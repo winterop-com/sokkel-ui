@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "d513a36"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "e14b359",
+            "note": "One row of stars a column apart; a fraction shown rounds to the nearest whole star, the words keep the figure."
+        }
     },
     "summary": "A rating in stars: chosen as a radio group, or shown, filled to the fraction an average has.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Rating.tsx"]},
@@ -84,5 +88,17 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "rows": 1,
+        "gap": 1,
+        "width": "As many stars as max, a column apart (2 px rounds up to one), at sm and md alike.",
+        "pieces": {
+            "star": {
+                "width": "1 column: a star given in warning, a star not given as star-empty in muted-foreground, opaque (40 percent cannot be drawn; the glyph's shape carries the difference)."
+            }
+        },
+        "note": "Shown, a fraction rounds to the nearest whole star, as a cell holds no part of a star; the words keep the figure (Rated 3.6 of 5). As a choice, keyboard focus is focus-ring-start and focus-ring-end in the gaps beside the star (reverse video without color); the pointer's preview, and a disabled star given, is the given glyph in muted-foreground. The focused star's name is the status line's tip.",
+        "glyphs": ["star", "star-empty", "focus-ring-start", "focus-ring-end"]
+    }
 }

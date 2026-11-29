@@ -20,7 +20,7 @@ export const TAGS_FIELD_WORDS: TagsFieldWords = {
     ...FIELD_WORDS,
     remove: (tag) => `Remove ${tag}`,
     duplicate: (tag) => `${tag} is in already`,
-    full: (count) => `Up to ${count.toLocaleString('en-US')} tags`,
+    full: (count) => (count === 1 ? 'Up to 1 tag' : `Up to ${count.toLocaleString('en-US')} tags`),
     suggestions: 'Suggestions',
 }
 
@@ -36,7 +36,7 @@ export const TAGS_FIELD_PART: WordsPart<TagsFieldWords> = {
 export const TAGS_FIELD_MESSAGES: WordMessages<TagsFieldWords> = {
     remove: 'Remove {tag}',
     duplicate: '{tag} is in already',
-    full: 'Up to {count, number} tags',
+    full: 'Up to {count, plural, one {# tag} other {# tags}}',
 }
 
 export interface TagsFieldProps extends Omit<FieldProps, 'children' | 'words'> {

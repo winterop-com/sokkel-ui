@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "6154594"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "e14b359",
+            "note": "The bell with its count in its end pad, and the panel a box on popover under or over it."
+        }
     },
     "summary": "What the app has told the viewer, behind a bell that counts the unread: a list of notices, each with its tone, title, a line and when it came, the unread marked, with Mark all as read.",
     "sources": {
@@ -20,7 +24,7 @@
         "notice": "A dot 8 across in its tone (neutral muted-foreground at 50 percent, good, warning, critical), then a column 2 apart: the title at text.sm (450 while unread), a line at text.xs in muted-foreground, and when at text.2xs in muted-foreground; while unread, on primary at 5 percent with a dot 8 across in primary at its end.",
         "empty": "With no notices: a bell struck through, 20 square, over the empty words, at text.sm in muted-foreground, padded 32 down."
     },
-    "standsOn": {"default": "background", "panel": "popover"},
+    "standsOn": {"default": "background", "panel": "popover", "notice": "popover"},
     "options": {
         "notices": {"type": "rows", "does": "Each notice: its id, title, line, time, tone and whether it is unread."},
         "onOpen": {"type": "callback", "does": "Makes each notice a button the app opens and marks read."},
@@ -30,7 +34,10 @@
     "sizes": {"panel": {"width": 320}, "notice": {"padX": 10, "padY": 8, "gap": 10, "radius": "radius-control"}},
     "states": {
         "rest": {"means": "The bell, with its count while any is unread."},
-        "open": {"means": "The panel open under the bell.", "reached": "the bell pressed"},
+        "open": {
+            "means": "The panel open under the bell; pressing a notice leaves it open.",
+            "reached": "the bell pressed"
+        },
         "unread": {
             "means": "A notice not read yet: on a wash with a dot, its title at 450.",
             "reached": "unread on the notice"
@@ -103,5 +110,30 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "width": "The bell a ghost icon button; the panel 320 px (38 columns, at most the window less 4), its end level with the bell's, under it or over it where there is more room.",
+        "pieces": {
+            "bell": {
+                "rows": 1,
+                "note": "parts/button, ghost, icon; while any is unread the count stands in its end pad (parts/count in the badge role, 99+ past 99), since a cell cannot hang a badge over a glyph's corner."
+            },
+            "head": {
+                "rows": 1,
+                "padX": 1,
+                "note": "The title, Mark all as read at its end, over a rule teed into the box."
+            },
+            "notice": {
+                "padX": 1,
+                "gap": 1,
+                "note": "The tone dot, a gap, then the title, the line and when, a row each; unread on its wash, the title in the body role (450 is not bold in a cell), a status-dot in primary at the title row's end; keyboard focus is focus-mark in ring down the notice's rows."
+            },
+            "list": {"rows": 21, "note": "384 px is read as 21 rows, then the list scrolls."},
+            "empty": {
+                "padY": 1,
+                "note": "The bell-off icon over the words, centered, a blank row above and below at regular."
+            }
+        },
+        "glyphs": ["bell", "bell-off", "status-dot", "focus-mark"]
+    }
 }
