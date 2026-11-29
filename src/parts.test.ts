@@ -126,7 +126,7 @@ import { CAMERA_CONTROL_WORDS, CameraControl, type CameraControlProps, type Came
 import { COLOR_FIELD_WORDS, COLOR_PICKER_WORDS, ColorField, ColorPicker } from '@winterop-com/sokkel-ui/ColorField'
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
-import { RATING_WORDS, Rating } from '@winterop-com/sokkel-ui/Rating'
+import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
 import { TOUR_WORDS, Tour } from '@winterop-com/sokkel-ui/Tour'
 import { NOTIFICATION_INBOX_WORDS, NotificationInbox, type NotificationInboxProps } from '@winterop-com/sokkel-ui/NotificationInbox'
 import {
@@ -11595,6 +11595,15 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
 
 // Color field
 
+const COLOR_FIELD = source('components/ColorField.tsx')
+/** The color picker's pieces, read from its source: the area, the hue track and a swatch. */
+const COLOR_PIECES = {
+    swatch: literalAfter(COLOR_FIELD, 'data-slot="color-field-swatch"', 'className='),
+    area: literalAfter(COLOR_FIELD, 'data-slot="color-area"', 'className='),
+    hue: literalAfter(COLOR_FIELD, '<SliderPrimitive.Track', 'className='),
+    swatches: literalAfter(COLOR_FIELD, 'data-slot="color-swatch"', 'cn('),
+}
+
 const COLOR_FIELD_ADAPTER: Adapter = {
     wordObjects: { COLOR_FIELD_WORDS, COLOR_PICKER_WORDS },
     complete: ['COLOR_PICKER_WORDS'],
@@ -11612,8 +11621,11 @@ const COLOR_FIELD_ADAPTER: Adapter = {
         swatches: 'COLOR_PICKER_WORDS.swatches',
     },
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => (size in COLOR_PIECES ? { layers: [COLOR_PIECES[size as keyof typeof COLOR_PIECES]], on: [] } : undefined),
+    paint: (_, name, state) =>
+        name in COLOR_PIECES
+            ? { layers: [COLOR_PIECES[name as keyof typeof COLOR_PIECES]], on: state === 'focus' ? ['focus-visible'] : [] }
+            : undefined,
     effect: () => skip('the color field states no effects'),
     keys: {
         'Alt, ArrowDown (the input has focus)': () =>
@@ -11677,6 +11689,10 @@ const tagsAfter = (text: string, key: string, props: Partial<TagsFieldProps> = {
     })
 }
 
+const TAGS_FIELD = source('components/TagsField.tsx')
+const tagsFieldPiece = (slot: 'tags-frame' | 'input') =>
+    draw(TagsField, TAGS_FIELD_PROPS).find((element) => (slot === 'input' ? element.tag === 'input' : element.attrs['data-slot'] === slot))
+
 const TAGS_FIELD_ADAPTER: Adapter = {
     wordObjects: { TAGS_FIELD_WORDS },
     complete: [],
@@ -11687,8 +11703,11 @@ const TAGS_FIELD_ADAPTER: Adapter = {
         suggestions: 'TAGS_FIELD_WORDS.suggestions',
     },
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => pieceWhere(tagsFieldPiece(size === 'frame' ? 'tags-frame' : 'input')),
+    paint: (_, name, state) => {
+        if (name === 'suggestions') return { layers: [literalAfter(TAGS_FIELD, 'data-slot="tags-suggestions"', 'className=')], on: [] }
+        return name === 'frame' ? pieceWhere(tagsFieldPiece('tags-frame'), state === 'focus' ? ['focus-within'] : []) : undefined
+    },
     effect: () => skip('the tags field states no effects'),
     keys: {
         'Enter (the input has focus)': () => {
@@ -11744,13 +11763,23 @@ const meterDrawn = (props: Partial<MeterProps> = {}) =>
 const meterTone = (props: Partial<MeterProps>) =>
     meterDrawn(props).find((element) => element.attrs['data-slot'] === 'meter')?.attrs['data-tone']
 
+/** The props that draw a meter in each tone. */
+const METER_TONES: Record<string, Partial<MeterProps>> = {
+    rest: {},
+    good: { value: 40, low: 70, high: 90 },
+    warning: { value: 80, low: 70, high: 90 },
+    critical: { value: 95, low: 70, high: 90 },
+}
+const meterPiece = (piece: string, state = 'rest') =>
+    pieceWhere(meterDrawn(METER_TONES[state]).find((element) => element.attrs['data-slot'] === `meter-${piece}`))
+
 const METER_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
     options: { optimum: unionIn(METER, 'MeterOptimum') },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => meterPiece(size),
+    paint: (_, name, state) => (state in METER_TONES ? meterPiece(name, state) : undefined),
     effect: () => skip('the meter states no effects'),
     keys: {},
     more: () => [
@@ -11777,6 +11806,14 @@ const METER_ADAPTER: Adapter = {
 
 const RATING = source('components/Rating.tsx')
 
+/** A star as a choice draws it: its icon, inside the label that rings it. */
+const ratingStar = (props: Partial<RatingProps> = {}) => {
+    const drawn = draw(Rating, { label: 'Export', defaultValue: 3, onValueChange: noop, ...props })
+    const label = drawn.find((element) => element.tag === 'label')
+    const icon = drawn.find((element) => element.tag === 'svg' && element.parent === label)
+    return { label, icon }
+}
+
 const RATING_ADAPTER: Adapter = {
     wordObjects: { RATING_WORDS },
     complete: ['RATING_WORDS'],
@@ -11788,8 +11825,12 @@ const RATING_ADAPTER: Adapter = {
         ],
     },
     options: { size: propValues(RATING, 'RatingProps', 'size') },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => pieceWhere(ratingStar({ size: size as RatingProps['size'] }).icon),
+    paint: (_, name, state) => {
+        if (name !== 'star') return undefined
+        const { label, icon } = ratingStar()
+        return state === 'focus' ? pieceWhere(label, ['has-focus-visible']) : pieceWhere(icon)
+    },
     effect: () => skip('the rating states no effects'),
     keys: {
         Tab: () => {
@@ -11848,6 +11889,8 @@ const liveTour = <T>(look: (box: HTMLElement, told: string[]) => T) => {
     )
 }
 
+const TOUR = source('components/Tour.tsx')
+
 const TOUR_ADAPTER: Adapter = {
     wordObjects: { TOUR_WORDS },
     complete: ['TOUR_WORDS'],
@@ -11862,8 +11905,17 @@ const TOUR_ADAPTER: Adapter = {
         skip: 'TOUR_WORDS.skip',
     },
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) =>
+        size === 'card'
+            ? {
+                  layers: [
+                      literalAfter(TOUR, 'data-slot="tour-step"', 'element === null ? '),
+                      literalAfter(TOUR, 'data-slot="tour-step"', '<div className='),
+                  ],
+                  on: [],
+              }
+            : undefined,
+    paint: (_, name) => (name === 'spotlight' ? { layers: [literalAfter(TOUR, 'box !== null && ')], on: [] } : undefined),
     effect: () => skip('the tour states no effects'),
     keys: {
         'Enter (the card is open)': () =>
@@ -11897,6 +11949,17 @@ const INBOX_PROPS: NotificationInboxProps = {
     ],
 }
 
+const NOTIFICATION_INBOX = source('components/NotificationInbox.tsx')
+/** A notice's classes in a state, read from its source: the row, the unread wash, and the press's hover and focus. */
+const noticeWhere = (state: string): Where => ({
+    layers: [
+        literalAfter(NOTIFICATION_INBOX, 'data-slot="notice"', 'cn('),
+        state === 'unread' ? literalAfter(NOTIFICATION_INBOX, 'data-slot="notice"', 'notice.unread === true && ') : '',
+        literalAfter(NOTIFICATION_INBOX, 'data-slot="notice"', 'onOpen !== undefined &&'),
+    ],
+    on: state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : [],
+})
+
 const NOTIFICATION_INBOX_ADAPTER: Adapter = {
     wordObjects: { NOTIFICATION_INBOX_WORDS },
     complete: ['NOTIFICATION_INBOX_WORDS'],
@@ -11908,8 +11971,13 @@ const NOTIFICATION_INBOX_ADAPTER: Adapter = {
         unread: 'NOTIFICATION_INBOX_WORDS.unread',
     },
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) =>
+        size === 'panel'
+            ? { layers: [literalAfter(NOTIFICATION_INBOX, '<PopoverContent', 'className=')], on: [] }
+            : size === 'notice'
+              ? noticeWhere('rest')
+              : undefined,
+    paint: (_, name, state) => (name === 'notice' ? noticeWhere(state) : undefined),
     effect: () => skip('the notification inbox states no effects'),
     keys: {
         'Enter (the bell or a notice has focus)': () => {
