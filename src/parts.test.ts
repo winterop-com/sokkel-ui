@@ -11876,7 +11876,17 @@ const TAGS_FIELD_ADAPTER: Adapter = {
     size: (size) => pieceWhere(tagsFieldPiece(size === 'frame' ? 'tags-frame' : 'input')),
     paint: (_, name, state) => {
         if (name === 'suggestions') return { layers: [literalAfter(TAGS_FIELD, 'data-slot="tags-suggestions"', 'className=')], on: [] }
-        return name === 'frame' ? pieceWhere(tagsFieldPiece('tags-frame'), state === 'focus' ? ['focus-within'] : []) : undefined
+        if (name === 'option') {
+            const rest = literalAfter(TAGS_FIELD, 'role="option"', 'className={cn(')
+            const marked = /index === marked \? '([^']*)' : '([^']*)'/.exec(TAGS_FIELD)
+            if (state === 'marked') return { layers: [rest, marked?.[1] ?? ''], on: [] }
+            return { layers: [rest, marked?.[2] ?? ''], on: state === 'hover' ? ['hover'] : [] }
+        }
+        if (name !== 'frame') return undefined
+        const props: Partial<TagsFieldProps> =
+            state === 'refused' ? { error: 'harbor is in already' } : state === 'disabled' ? { disabled: true } : {}
+        const frame = draw(TagsField, { ...TAGS_FIELD_PROPS, ...props }).find((element) => element.attrs['data-slot'] === 'tags-frame')
+        return pieceWhere(frame, state === 'focus' ? ['focus-within'] : [])
     },
     effect: () => skip('the tags field states no effects'),
     keys: {
