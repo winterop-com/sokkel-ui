@@ -52,7 +52,13 @@
         }
     },
     "sizes": {
-        "container": {"padX": 8, "gap": 6, "text": "text.xs", "radius": "radius-control", "note": "padX is the start; the end pads 2, beside the release button."},
+        "container": {
+            "padX": 8,
+            "gap": 6,
+            "text": "text.xs",
+            "radius": "radius-control",
+            "note": "padX is the start; the end pads 2, beside the release button."
+        },
         "mark": {"width": 14, "height": 14}
     },
     "states": {

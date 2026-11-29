@@ -8903,7 +8903,12 @@ const CHIP_ADAPTER: Adapter = {
         const on = state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : state === 'selected' ? ['data-selected'] : []
         if (group === 'pieces') {
             const pieces = chipPieces(drawChip({ onSelect: () => undefined, onRemove: () => undefined }))
-            return pieceWhere(name === 'remove' ? pieces.remove : pieces.face, on)
+            // The remove button takes the chip's ink (`inherit`): only its own classes are read.
+            if (name === 'remove') {
+                const where = pieceWhere(pieces.remove, on)
+                return where === undefined ? undefined : { ...where, around: [] }
+            }
+            return pieceWhere(pieces.face, on)
         }
         const hue = /^hue-(\w+)$/.exec(name)?.[1]
         const props: Partial<ChipProps> =
