@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "meter",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "d81fba4"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -12,8 +12,8 @@
     "sources": {"sokkel-ui": ["packages/core/src/components/ui/meter.tsx"]},
     "anatomy": {
         "container": "A row wrapping, 12 apart across and 6 down: the label and the value on the first line, the track under them across the whole width.",
-        "label": "At text.sm 500.",
-        "value": "At the line's end at text.sm in muted-foreground, tabular; in warning-ink in the warning tone, at 500 in critical-ink when critical. Without a format, the share as a whole percent.",
+        "label": "At text.action.",
+        "value": "At the line's end at text.sm in muted-foreground, tabular; in warning-ink in the warning tone, at 450 in critical-ink when critical. Without a format, the share as a whole percent.",
         "track": "6 tall, rounded full, on muted.",
         "indicator": "The track filled from its start to the value over the scale, rounded full: primary without bounds, else good, warning or critical."
     },
@@ -31,7 +31,7 @@
         },
         "format": {"type": "callback", "does": "Writes the value; a whole percent of the scale by default."}
     },
-    "sizes": {"track": {"height": 6}, "label": {"text": "text.sm"}},
+    "sizes": {"track": {"height": 6}, "label": {"text": "text.action"}},
     "states": {
         "rest": {"means": "No bounds: the bar in primary.", "reached": "neither low nor high"},
         "good": {
@@ -58,7 +58,7 @@
         "value": {
             "rest": {"ink": "muted-foreground", "text": "text.sm"},
             "warning": {"ink": "warning-ink"},
-            "critical": {"ink": "critical-ink", "weight": 500}
+            "critical": {"ink": "critical-ink", "weight": 450}
         }
     },
     "keyboard": [],

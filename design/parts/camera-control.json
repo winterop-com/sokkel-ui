@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "camera-control",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1ad1d7d"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -42,7 +42,7 @@
     "pieces": {
         "pad": {
             "rest": {"ground": "muted/60", "radius": "radius-surface"},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         }
     },
     "keyboard": [

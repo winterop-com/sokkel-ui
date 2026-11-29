@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "camera-wall",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "9bb3e9e"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -14,10 +14,10 @@
         "container": "A grid of equal columns (parts' Columns, fill), as many as fit with no tile narrower than min, 8 apart, rows packed dense.",
         "tile": "16:9, on terminal, rounded by radius-surface, its picture clipped to it, in terminal-foreground. With alert: ringed 2 wide in critical. Focused: first in the grid, and two columns wide and two rows tall once the wall is 42rem wide.",
         "picture": "The feed contained in the tile: the camera's src played muted and looping (playing on by default), its poster without one, or the app's picture. Offline: no picture, a camera-off icon 24 square in terminal-foreground at 50 percent in the middle.",
-        "state": "At the top start, 8 in: a chip on terminal/70, padded 6 across and 2 down, rounded by radius-mini, at text.2xs 500: a dot 6 across (live good; recording critical, breathing; offline faint; connecting a spinner 12 square in its place) then the state's word.",
+        "state": "At the top start, 8 in: a chip on terminal/70, padded 6 across and 2 down, rounded by radius-mini, at text.2xs 450: a dot 6 across (live good; recording critical, breathing; offline faint; connecting a spinner 12 square in its place) then the state's word.",
         "detections": "At the top end with more than none and not offline: a chip like the state's with an eye-scan icon 12 square and the count's phrase.",
         "enlarge": "With onFocusChange on a tile that draws the app's picture: an icon button (extra small) at the top end on terminal/70 with an enlarge or shrink icon, named by enlarge.",
-        "name": "At the foot: the camera's name at text.xs 500, cut with an ellipsis, padded 8 across, 16 above and 6 below, on a fade from terminal/85 up to nothing."
+        "name": "At the foot: the camera's name at text.xs 450, cut with an ellipsis, padded 8 across, 16 above and 6 below, on a fade from terminal/85 up to nothing."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -64,9 +64,10 @@
             "rest": {"ground": "terminal", "ink": "terminal-foreground", "radius": "radius-surface"},
             "hover": {"ground": "terminal-foreground/5"},
             "alert": {"ring": {"color": "critical", "width": 2}},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         },
-        "state": {"rest": {"ground": "terminal/70", "text": "text.2xs", "weight": 500, "radius": "radius-mini"}}
+        "state": {"rest": {"ground": "terminal/70", "text": "text.2xs", "weight": 450, "radius": "radius-mini"}},
+        "name": {"rest": {"text": "text.xs", "weight": 450}}
     },
     "keyboard": [
         {"keys": ["Tab"], "does": "Reaches each tile's button in turn when the wall has onFocusChange."},

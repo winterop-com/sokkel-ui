@@ -208,7 +208,7 @@ export function PictureZones({
                                     dragging.current = null
                                 }}
                                 onClick={(event) => event.stopPropagation()}
-                                className="pointer-events-auto absolute size-3 -translate-1/2 cursor-move touch-none rounded-full border-2 border-terminal bg-terminal-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                                className="pointer-events-auto absolute size-3 -translate-1/2 cursor-move touch-none rounded-full border-2 border-terminal bg-terminal-foreground outline-none focus-visible:ring-focus focus-visible:ring-ring/50"
                                 style={{ left: `${String(x * 100)}%`, top: `${String(y * 100)}%` }}
                             />
                         )),
@@ -238,7 +238,7 @@ export function PictureZones({
                             onDrawCancel?.()
                         }
                     }}
-                    className="pointer-events-auto absolute inset-0 cursor-crosshair outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                    className="pointer-events-auto absolute inset-0 cursor-crosshair outline-none focus-visible:ring-focus focus-visible:ring-ring/50 focus-visible:ring-inset"
                 >
                     <span className="absolute start-2 bottom-2 rounded-mini bg-terminal/80 px-1.5 py-0.5 text-2xs text-terminal-foreground">
                         {words.drawing}

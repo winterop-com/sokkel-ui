@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "color-field",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e0420cc"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -59,7 +59,7 @@
     "pieces": {
         "area": {
             "rest": {"radius": "radius-control"},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         },
         "swatches": {"rest": {"radius": "radius-control"}}
     },

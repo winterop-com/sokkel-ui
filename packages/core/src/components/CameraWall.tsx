@@ -169,7 +169,7 @@ function CameraTile({ camera, large, playing, words, onPress }: CameraTileProps)
                     aria-label={words.enlarge(camera.name)}
                     aria-pressed={large}
                     onClick={onPress}
-                    className="absolute inset-0 z-1 cursor-pointer rounded-surface outline-none hover:bg-terminal-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                    className="absolute inset-0 z-1 cursor-pointer rounded-surface outline-none hover:bg-terminal-foreground/5 focus-visible:ring-focus focus-visible:ring-ring/50 focus-visible:ring-inset"
                 />
             )}
 

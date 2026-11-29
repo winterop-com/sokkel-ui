@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "detection-timeline",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "628dfb9"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -14,7 +14,7 @@
     },
     "anatomy": {
         "container": "A grid of two columns, the lanes' names then their tracks, 12 apart across and 4 down, at text.xs.",
-        "lane": "One row: its name (the label, or Alerts at 500 in critical-ink) in muted-foreground cut with an ellipsis, then a track 20 tall on muted/60 rounded by radius-mini. The alerts' lane comes first when any span is an alert; then a lane per label, in the order first seen or as labels gives them.",
+        "lane": "One row: its name (the label, or Alerts at 450 in critical-ink) in muted-foreground cut with an ellipsis, then a track 20 tall on muted/60 rounded by radius-mini. The alerts' lane comes first when any span is an alert; then a lane per label, in the order first seen or as labels gives them.",
         "span": "A stretch on its lane from its start to its end over the video's length, 4 in from the track's top and bottom, no narrower than 4, rounded by radius-mini at 85 percent: critical on the alerts' lane, else its affiliation's track color, or primary without one.",
         "playhead": "With time: a line 2 wide in foreground across each track, 2 past its top and bottom, at the moment shown.",
         "axis": "Under the tracks: about six ticks on a step a reader counts in (1, 2, 5, 10, 15 or 30 seconds, then minutes), each the time at text.2xs in muted-foreground, the first at the start and the last held inside the end."
@@ -34,7 +34,7 @@
         "labels": {"type": "rows", "does": "Which labels get lanes, in this order."}
     },
     "sizes": {
-        "container": {"gap": 4, "text": "text.xs"},
+        "container": {"gap": 12, "text": "text.xs", "note": "The gap is across, between a lane's name and its track; the lanes stand 4 apart down."},
         "lane": {"height": 20, "radius": "radius-mini"},
         "playhead": {"width": 2}
     },

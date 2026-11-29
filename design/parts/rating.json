@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "rating",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "d513a36"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -44,7 +44,7 @@
     "pieces": {
         "star": {
             "rest": {"ink": "warning", "note": "Given; not given, muted-foreground at 40 percent."},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         }
     },
     "keyboard": [

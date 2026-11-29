@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "detection-overlay",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "6a0dd96"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -22,7 +22,7 @@
         "box": "With look box: the whole outline 2 wide, rounded by radius-mini.",
         "brackets": "With look brackets: only the four corners, each an L 12 long (no longer than half the box) and 2 wide, rounded by radius-mini at its corner.",
         "marker": "With look marker: a dot 10 across at the box's center, ringed 2 wide in terminal; the box is not drawn.",
-        "tag": "At the box's top edge, outside above it (inside, at its top, when the box touches the picture's top): a dot 6 across in its color, then its label, its id with ids, and its confidence as a whole percent, 4 apart, at text.2xs 500 in terminal-foreground on terminal/80, padded 4 across, rounded by radius-mini. With look marker it stands centered under the dot.",
+        "tag": "At the box's top edge, outside above it (inside, at its top, when the box touches the picture's top): a dot 6 across in its color, then its label, its id with ids, and its confidence as a whole percent, 4 apart, at text.2xs 450 in terminal-foreground on terminal/80, padded 4 across, rounded by radius-mini. With look marker it stands centered under the dot.",
         "trail": "With trail: a line 2 wide through the centers it passed in that many seconds, ending at where it is, in its color at 60 percent, its ends and joins round."
     },
     "standsOn": {"default": "terminal"},
@@ -78,14 +78,14 @@
         "mark": {
             "rest": {"edge": "primary", "radius": "radius-mini", "note": "track-<affiliation>, or primary without one."},
             "selected": {"ground": "primary/15", "note": "Its color at 15 percent."},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         },
         "tag": {
             "rest": {
                 "ground": "terminal/80",
                 "ink": "terminal-foreground",
                 "text": "text.2xs",
-                "weight": 500,
+                "weight": 450,
                 "radius": "radius-mini"
             }
         }

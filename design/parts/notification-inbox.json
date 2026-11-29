@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "notification-inbox",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "6154594"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -17,7 +17,7 @@
         "panel": "A popover 320 wide aligned to the bell's end, unpadded: the head, then the list or the empty state.",
         "head": "A row padded 12 across and 8 down over a border edge: the title at text.sm, and with any unread and onMarkAllRead, Mark all as read (ghost, extra small) at its end.",
         "list": "No taller than 384, scrolling, padded 4: each notice a row 10 apart, padded 10 across and 8 down, rounded by radius-control.",
-        "notice": "A dot 8 across in its tone (neutral muted-foreground at 50 percent, good, warning, critical), then a column 2 apart: the title at text.sm (500 while unread), a line at text.xs in muted-foreground, and when at text.2xs in muted-foreground; while unread, on primary at 5 percent with a dot 8 across in primary at its end.",
+        "notice": "A dot 8 across in its tone (neutral muted-foreground at 50 percent, good, warning, critical), then a column 2 apart: the title at text.sm (450 while unread), a line at text.xs in muted-foreground, and when at text.2xs in muted-foreground; while unread, on primary at 5 percent with a dot 8 across in primary at its end.",
         "empty": "With no notices: a bell struck through, 20 square, over the empty words, at text.sm in muted-foreground, padded 32 down."
     },
     "standsOn": {"default": "background", "panel": "popover"},
@@ -32,7 +32,7 @@
         "rest": {"means": "The bell, with its count while any is unread."},
         "open": {"means": "The panel open under the bell.", "reached": "the bell pressed"},
         "unread": {
-            "means": "A notice not read yet: on a wash with a dot, its title at 500.",
+            "means": "A notice not read yet: on a wash with a dot, its title at 450.",
             "reached": "unread on the notice"
         },
         "empty": {"means": "Nothing in the inbox: the empty words.", "reached": "no notices"},
@@ -51,7 +51,7 @@
             "rest": {"radius": "radius-control"},
             "unread": {"ground": "primary/5"},
             "hover": {"ground": "hover"},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         }
     },
     "keyboard": [

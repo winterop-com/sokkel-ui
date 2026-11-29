@@ -129,7 +129,7 @@ export function DetectionTimeline({ spans, duration, time, onSeek, labels, words
                                     data-slot="detection-span"
                                     aria-label={words.seek(name, formatTime(span.start))}
                                     onClick={() => onSeek(span.start)}
-                                    className="absolute inset-y-1 cursor-pointer rounded-mini opacity-85 outline-none hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50"
+                                    className="absolute inset-y-1 cursor-pointer rounded-mini opacity-85 outline-none hover:opacity-100 focus-visible:ring-focus focus-visible:ring-ring/50"
                                     style={style}
                                 />
                             )

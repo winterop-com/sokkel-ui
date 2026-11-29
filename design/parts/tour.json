@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "tour",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5cd2547"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
@@ -34,7 +34,7 @@
         }
     },
     "pieces": {
-        "spotlight": {"rest": {"edge": "primary", "radius": "radius-control", "note": "The dim around it in scrim."}}
+        "spotlight": {"rest": {"ring": {"color": "primary", "width": 2}, "radius": "radius-control", "note": "The dim around it in scrim."}}
     },
     "keyboard": [
         {
