@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "zone-layer",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
