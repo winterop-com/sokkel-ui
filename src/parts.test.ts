@@ -11524,8 +11524,24 @@ const DETECTION_GALLERY_ADAPTER: Adapter = {
         ],
     },
     options: { min: propValues(DETECTION_GALLERY, 'DetectionGalleryProps', 'min') },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => {
+        const drawn = detectionGallery({ onSelect: noop })
+        const tile = sightingTiles(drawn)[0]
+        if (size === 'container') return pieceWhere(drawn[0])
+        if (size === 'tile') return pieceWhere(tile)
+        if (size === 'name') return pieceWhere(drawn.find((element) => element.parent === tile && classesOf(element).includes('text-xs')))
+        return undefined
+    },
+    paint: (_, name, state) => {
+        const drawn = detectionGallery({ onSelect: noop, selected: state === 'selected' ? 's-1' : undefined })
+        const tile = sightingTiles(drawn)[0]
+        const on = state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : []
+        if (name === 'tile') return pieceWhere(tile, on)
+        if (name === 'crop')
+            return pieceWhere(drawn.find((element) => element.parent === tile && classesOf(element).includes('aspect-square')))
+        if (name === 'place') return pieceWhere(drawn.find((element) => element.parent === tile && classesOf(element).includes('text-2xs')))
+        return undefined
+    },
     effect: () => skip('the detection gallery states no effects'),
     keys: {
         Tab: () => {
@@ -11603,8 +11619,20 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         drawing: 'PICTURE_ZONES_WORDS.drawing',
     },
     options: { draw: ['region', 'line'] },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => {
+        const drawn = pictureZones({ selected: 'quay', onChange: noop })
+        if (size === 'handle') return pieceWhere(zoneHandles(drawn)[0])
+        if (size === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
+        return undefined
+    },
+    paint: (_, name, state) => {
+        const drawn = pictureZones({ selected: 'quay', onChange: noop })
+        const on = state === 'focus' ? ['focus-visible'] : []
+        if (name === 'region') return skip('a region is painted with SVG attributes, which more checks')
+        if (name === 'handle') return pieceWhere(zoneHandles(drawn)[0], on)
+        if (name === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
+        return undefined
+    },
     effect: () => skip('picture zones state no effects'),
     keys: {
         Tab: () => {
@@ -11663,7 +11691,15 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         const names = pictureZones()
             .filter((element) => element.attrs['data-slot'] === 'zone-name')
             .map((element) => element.text)
-        return [check('anatomy.name (each zone named)', 'Quay Gate line', names.join(' '))]
+        const region = pictureZones().find((element) => element.attrs['data-zone'] === 'quay')
+        return [
+            check('anatomy.name (each zone named)', 'Quay Gate line', names.join(' ')),
+            check(
+                'pieces.region.rest (filled in its tone at 12%, edged in it)',
+                'var(--primary) 0.12 var(--primary)',
+                `${region?.attrs.fill} ${region?.attrs['fill-opacity']} ${region?.attrs.stroke ?? region?.attrs.style}`,
+            ),
+        ]
     },
 }
 
@@ -11686,8 +11722,16 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
     complete: ['CAMERA_CONTROL_WORDS'],
     words: Object.fromEntries(Object.keys(CAMERA_CONTROL_WORDS).map((key) => [key, `CAMERA_CONTROL_WORDS.${key}`])),
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => {
+        const drawn = draw(CameraControl, CAMERA_CONTROL_PROPS)
+        if (size === 'container') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'camera-control'))
+        if (size === 'pad') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'camera-pad'))
+        return undefined
+    },
+    paint: (_, name, state) => {
+        const pad = draw(CameraControl, CAMERA_CONTROL_PROPS).find((element) => element.attrs['data-slot'] === 'camera-pad')
+        return name === 'pad' ? pieceWhere(pad, state === 'focus' ? ['focus-visible'] : []) : undefined
+    },
     effect: () => skip('the camera control states no effects'),
     keys: {
         Tab: () => {

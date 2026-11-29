@@ -166,7 +166,7 @@ export function CameraControl({
                     onKeyUp={onPadKey}
                     onBlur={() => release(() => onMove(null))}
                     data-slot="camera-pad"
-                    className="grid grid-cols-3 gap-1 rounded-surface bg-muted/60 p-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="grid grid-cols-3 gap-1 rounded-surface bg-muted/60 p-1.5 outline-none focus-visible:ring-focus focus-visible:ring-ring/50"
                 >
                     {PAD.map(({ way, move, icon }) =>
                         move === undefined ? (
