@@ -113,7 +113,7 @@ export function ColorPicker({ value, onValueChange, swatches = [], words: given,
                     if (event.currentTarget.hasPointerCapture(event.pointerId)) pointAt(event)
                 }}
                 onKeyDown={onAreaKey}
-                className="relative h-36 cursor-crosshair touch-none rounded-control outline-none focus-visible:ring-focus focus-visible:ring-ring"
+                className="relative h-36 cursor-crosshair touch-none rounded-control outline-none focus-visible:ring-focus focus-visible:ring-ring/50"
                 style={{
                     backgroundColor: pure,
                     backgroundImage: `linear-gradient(to top, hsl(${String(0)} 0% 0%), transparent), linear-gradient(to right, hsl(${String(0)} 0% 100%), transparent)`,
@@ -142,7 +142,7 @@ export function ColorPicker({ value, onValueChange, swatches = [], words: given,
                     >
                         <SliderPrimitive.Thumb
                             aria-label={words.hue}
-                            className="block size-4 rounded-full border-2 border-background shadow-surface ring-1 ring-foreground/40 outline-none focus-visible:ring-focus focus-visible:ring-ring"
+                            className="block size-4 rounded-full border-2 border-background shadow-surface ring-1 ring-foreground/40 outline-none focus-visible:ring-focus focus-visible:ring-ring/50"
                             style={{ backgroundColor: pure }}
                         />
                     </SliderPrimitive.Track>
@@ -165,7 +165,7 @@ export function ColorPicker({ value, onValueChange, swatches = [], words: given,
                                     if (read !== null) change(toHsv(read))
                                 }}
                                 className={cn(
-                                    'aspect-square w-full cursor-pointer rounded-control ring-1 ring-foreground/15 outline-none ring-inset focus-visible:ring-focus focus-visible:ring-ring',
+                                    'aspect-square w-full cursor-pointer rounded-control ring-1 ring-foreground/15 outline-none ring-inset focus-visible:ring-focus focus-visible:ring-ring/50',
                                     isChosen && 'ring-2 ring-foreground ring-offset-2 ring-offset-popover',
                                 )}
                                 style={{ backgroundColor: swatch.value }}

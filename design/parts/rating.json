@@ -44,7 +44,7 @@
     "pieces": {
         "star": {
             "rest": {"ink": "warning", "note": "Given; not given, muted-foreground at 40 percent."},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         }
     },
     "keyboard": [

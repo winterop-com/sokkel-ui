@@ -140,7 +140,7 @@ export function NotificationInbox({
                                             'flex w-full items-start gap-2.5 rounded-control px-2.5 py-2 text-start outline-none',
                                             notice.unread === true && 'bg-primary/5',
                                             onOpen !== undefined &&
-                                                'cursor-pointer hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring',
+                                                'cursor-pointer hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring/50',
                                         )}
                                     >
                                         <span

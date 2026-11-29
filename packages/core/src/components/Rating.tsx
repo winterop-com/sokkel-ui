@@ -117,7 +117,7 @@ export function Rating({
                         if (!disabled) setHover(star)
                     }}
                     className={cn(
-                        'relative cursor-pointer rounded-mini p-0.5 has-focus-visible:ring-focus has-focus-visible:ring-ring',
+                        'relative cursor-pointer rounded-mini p-0.5 has-focus-visible:ring-focus has-focus-visible:ring-ring/50',
                         disabled && 'cursor-not-allowed',
                     )}
                 >
