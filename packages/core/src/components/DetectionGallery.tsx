@@ -126,7 +126,7 @@ function SightingTile({ sighting, isSelected, format, label, onPress }: Sighting
             }}
             className={cn(
                 'group flex min-w-0 flex-col gap-1.5 rounded-surface p-1 text-start outline-none',
-                onPress !== undefined && 'cursor-pointer hover:bg-hover focus-visible:ring-3 focus-visible:ring-ring/50',
+                onPress !== undefined && 'cursor-pointer hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring/50',
                 isSelected && 'bg-primary/10 ring-1 ring-primary',
             )}
         >
