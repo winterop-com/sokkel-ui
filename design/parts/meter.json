@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "d81fba4"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "e14b359",
+            "note": "Two rows: the label and the value, then the track in rule-heavy with the indicator over the share in whole columns."
+        }
     },
     "summary": "How much of something there is on a known scale, as a bar: a disk filled, a quota used, a battery left. With bounds the bar takes a tone: good, warning or critical.",
     "sources": {"sokkel-ui": ["packages/core/src/components/ui/meter.tsx"]},
@@ -77,5 +81,26 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "rows": 2,
+        "gap": 1,
+        "width": "The width it is given.",
+        "density": "Nothing changes: the 6 px between the line and the track is no blank row.",
+        "pieces": {
+            "label": {
+                "rows": 1,
+                "note": "At the first row's start in the action role, cut first when the value needs the room; a column at least before the value."
+            },
+            "value": {
+                "rows": 1,
+                "note": "At the first row's end; the critical value's medium (450) is the body weight in a cell, not bold."
+            },
+            "track": {
+                "rows": 1,
+                "note": "Across the whole width in rule-heavy, as the stat tile's meter: the indicator's ground from the start over the share, rounded to whole columns, the track's ground past it. Without color the track past the value is the light rule, so the share still reads."
+            }
+        },
+        "glyphs": ["rule-heavy", "rule"]
+    }
 }

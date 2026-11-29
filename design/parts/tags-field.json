@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "cd072bd"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "e14b359",
+            "note": "The field frame wrapping its chips and input to more rows; the suggestions a box under it."
+        }
     },
     "summary": "Several short values typed into one field, each a chip: Enter or a comma adds one, Backspace in an empty input takes the last off, and suggestions are offered as the viewer types.",
     "sources": {
@@ -21,9 +25,10 @@
         "frame": "At least the control's height, wrapping, 4 apart, padded 6 across and 4 down, on field, edged in input, rounded by radius-control: the chips, then the input taking the rest of the line, never narrower than 96. Focused, edged and ringed 1 in ring; with an issue, edged in critical at 80 percent.",
         "chip": "Each tag as parts/chip with its remove button, named by remove.",
         "input": "24 tall, padded 4 across, at text.sm, no frame of its own; the placeholder only while there are no tags.",
-        "suggestions": "While the text matches suggestions not in already: a list under the frame, 4 below it, of up to six, padded 4, on popover, edged in border, rounded by radius-control, with a pop shadow; each padded 8 across and 4 down, the marked one on hover."
+        "suggestions": "While the text matches suggestions not in already: a list under the frame, 4 below it, of up to six, padded 4, on popover, edged in border, rounded by radius-control, with a pop shadow; each padded 8 across and 4 down, the marked one on hover.",
+        "option": "A suggestion in the list: padded 8 across and 4 down, rounded by radius-mini, on the hover ground while marked or under the pointer."
     },
-    "standsOn": {"default": "background"},
+    "standsOn": {"default": "background", "suggestions": "popover", "option": "popover"},
     "options": {
         "value": {"type": "rows", "does": "The tags."},
         "onValueChange": {"type": "callback", "does": "Called with the tags after each one added or removed."},
@@ -40,6 +45,11 @@
         "rest": {"means": "The tags and the input."},
         "focus": {"means": "The input focused: the frame edged and ringed in ring.", "reached": "Tab", "on": "keyboard"},
         "suggesting": {"means": "Suggestions open under the frame.", "reached": "typing text a suggestion holds"},
+        "hover": {"means": "The pointer over a suggestion: on the hover ground."},
+        "marked": {
+            "means": "A suggestion marked with the arrow keys: on the hover ground, taken by Enter.",
+            "reached": "ArrowDown or ArrowUp while suggestions are open"
+        },
         "refused": {
             "means": "A tag in already or past max: not added, the issue said.",
             "reached": "adding a duplicate, or a tag when full"
@@ -49,9 +59,12 @@
     "pieces": {
         "frame": {
             "rest": {"ground": "field", "edge": "input", "radius": "radius-control"},
-            "focus": {"edge": "ring", "ring": {"color": "ring", "width": 1}}
+            "focus": {"edge": "ring", "ring": {"color": "ring", "width": 1}},
+            "refused": {"edge": "critical/80"},
+            "disabled": {"opacity": "disabled-opacity"}
         },
-        "suggestions": {"rest": {"ground": "popover", "edge": "border", "radius": "radius-control"}}
+        "suggestions": {"rest": {"ground": "popover", "edge": "border", "radius": "radius-control"}},
+        "option": {"rest": {"radius": "radius-mini"}, "hover": {"ground": "hover"}, "marked": {"ground": "hover"}}
     },
     "keyboard": [
         {"keys": ["Enter"], "does": "Adds what is typed, or the marked suggestion.", "when": "the input has focus"},
@@ -67,19 +80,19 @@
     "words": {
         "remove": "Remove {tag}",
         "duplicate": "{tag} is in already",
-        "full": "Up to {count} tags",
+        "full": {"one": "Up to 1 tag", "other": "Up to {count} tags"},
         "suggestions": "Suggestions"
     },
     "messages": {
         "remove": {"id": "tagsField.remove", "en": "Remove {tag}"},
         "duplicate": {"id": "tagsField.duplicate", "en": "{tag} is in already"},
-        "full": {"id": "tagsField.full", "en": "Up to {count, number} tags"},
+        "full": {"id": "tagsField.full", "en": "Up to {count, plural, one {# tag} other {# tags}}"},
         "suggestions": {"id": "tagsField.suggestions", "en": "Suggestions"}
     },
     "samples": {
         "remove": [{"with": {"tag": "harbor"}, "says": "Remove harbor"}],
         "duplicate": [{"with": {"tag": "harbor"}, "says": "harbor is in already"}],
-        "full": [{"with": {"count": 3}, "says": "Up to 3 tags"}]
+        "full": [{"with": {"count": 1}, "says": "Up to 1 tag"}, {"with": {"count": 3}, "says": "Up to 3 tags"}]
     },
     "appText": {"label": "The field's label.", "tag": "Each tag."},
     "drift": [
@@ -95,5 +108,29 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "padX": 1,
+        "gap": 1,
+        "width": "The width its column gives it.",
+        "density": "Nothing changes: the 4 px between rows of chips, and above the suggestions, is no blank row.",
+        "pieces": {
+            "frame": {
+                "rows": 1,
+                "padX": 1,
+                "note": "The field frame every field shares: one row while the chips and the input fit, wrapping to more rows when they do not, each row with the frame's edge at its ends as a text area's rows."
+            },
+            "chip": {
+                "padX": 1,
+                "gap": 1,
+                "note": "parts/chip: its label and the remove x a column after it, chips a column apart. The remove is a pointer target, not a stop: Backspace takes tags off from the keyboard, and the button's name is the status line's tip under the pointer."
+            },
+            "input": {
+                "rows": 1,
+                "width": "The rest of the last row, never narrower than 96 px (11 columns), else a row of its own; the placeholder only while there are no tags. The issue mark takes its columns from the input, so an issue never changes the rows."
+            },
+            "suggestions": {"width": "The control's width, a box under it; the marked option takes focus-mark in ring."}
+        },
+        "glyphs": ["x", "focus-mark"]
+    }
 }
