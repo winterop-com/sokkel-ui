@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.37.5** is the latest release (2026-11-29): every part in preview is stable, its sizes and
+- **0.37.6** is the latest release (2026-11-30): the tags field says "Up to 1 tag" at one; the
+  chip's remove button is resolved in each tone's ink for a renderer that cannot blend; contract
+  0.37.6.
+- **0.37.5** (2026-11-29): every part in preview is stable, its sizes and
   paints checked by `parts.test`; the new parts' focus rings take the focus ring's width; contract
   0.37.5.
 - **0.37.4** (2026-11-28): a tree's middle cut keeps the last words of a
