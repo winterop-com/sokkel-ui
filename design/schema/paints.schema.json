@@ -48,7 +48,7 @@
                 "source": {
                     "type": "object",
                     "additionalProperties": {"type": "string"},
-                    "description": "Each field's authoring expression (`primary/80`, `mix(secondary, foreground 5%)`), the ring's and the outline's color under `ring` and `outline`, kept so verify-colors can draw the same expression in Chromium and compare. `standsOn` names the surface the piece stands on, which `flat` and `faded` are laid over."
+                    "description": "Each field's authoring expression (`primary/80`, `mix(secondary, foreground 5%)`), the ring's and the outline's color under `ring` and `outline`, kept so verify-colors can draw the same expression in Chromium and compare. `standsOn` names the surface the piece stands on, which `flat` and `faded` are laid over. `under`, on a piece keyed by its variant, is the variant's ground, laid over the surface beneath the piece."
                 },
                 "flat": {
                     "$ref": "#/$defs/flat",
@@ -69,6 +69,16 @@
                     "propertyNames": {"pattern": "^[a-z][a-z0-9-]*$"},
                     "additionalProperties": {"$ref": "#/$defs/faded"},
                     "description": "By each other surface the piece may stand on: `faded` drawn over that surface."
+                },
+                "solid": {
+                    "$ref": "#/$defs/flat",
+                    "description": "A piece drawn in its variant's ink (a key by variant for a piece whose ink is `inherit`, the chip's remove button), at an opacity below 1: every color field drawn at that opacity over the variant's flat ground, as CSS draws the piece at opacity. A renderer that cannot blend reads `solid[field]` in place of `flat` and the field."
+                },
+                "solidOn": {
+                    "type": "object",
+                    "propertyNames": {"pattern": "^[a-z][a-z0-9-]*$"},
+                    "additionalProperties": {"$ref": "#/$defs/flat"},
+                    "description": "By each other surface the piece may stand on: `solid` drawn over the variant's ground on that surface."
                 }
             }
         },

@@ -37,7 +37,10 @@
         },
         "onDrawCancel": {"type": "callback", "does": "Called when drawing is given up."}
     },
-    "sizes": {"handle": {"width": 12, "height": 12}, "name": {"padX": 4, "radius": "radius-mini", "note": "text.2xs at weight 450, as its paint says."}},
+    "sizes": {
+        "handle": {"width": 12, "height": 12},
+        "name": {"padX": 4, "radius": "radius-mini", "note": "text.2xs at weight 450, as its paint says."}
+    },
     "states": {
         "rest": {"means": "Each zone in its tone."},
         "selected": {"means": "The zone picked: heavier, its handles shown with onChange.", "reached": "selected"},

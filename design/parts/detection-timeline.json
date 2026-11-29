@@ -34,7 +34,11 @@
         "labels": {"type": "rows", "does": "Which labels get lanes, in this order."}
     },
     "sizes": {
-        "container": {"gap": 12, "text": "text.xs", "note": "The gap is across, between a lane's name and its track; the lanes stand 4 apart down."},
+        "container": {
+            "gap": 12,
+            "text": "text.xs",
+            "note": "The gap is across, between a lane's name and its track; the lanes stand 4 apart down."
+        },
         "lane": {"height": 20, "radius": "radius-mini"},
         "playhead": {"width": 2}
     },
