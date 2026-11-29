@@ -11127,13 +11127,56 @@ const DETECTION_PROPS: DetectionOverlayProps = {
 const detectionOverlay = (props: Partial<DetectionOverlayProps> = {}) => draw(DetectionOverlay, { ...DETECTION_PROPS, ...props })
 const detectionMarks = (elements: El[]) => elements.filter((element) => element.attrs['data-slot'] === 'detection')
 
+/**
+ * An element's classes with the colors its style sets read in: a class on `(--name)` as the token
+ * the style sets `--name` to, and a background the style sets as its `bg-` class.
+ */
+function styledClasses(element: El | undefined): string {
+    const style = element?.attrs.style ?? ''
+    let classes = classesOf(element)
+    for (const [, name, token] of style.matchAll(/(--[a-z0-9-]+):\s*var\(--([a-z0-9-]+)\)/g))
+        classes = classes.replaceAll(`(${name})`, token)
+    const ground = /background-color:\s*var\(--([a-z0-9-]+)\)/.exec(style)?.[1]
+    return ground === undefined ? classes : `${classes} bg-${ground}`
+}
+const styledWhere = (element: El | undefined, on: string[] = []): Where | undefined =>
+    element === undefined ? undefined : { layers: [styledClasses(element)], on, around: ancestors(element) }
+/** The first detection's mark, unselected unless asked, and what it holds. */
+function detectionPieces(props: Partial<DetectionOverlayProps> = {}) {
+    const drawn = detectionOverlay(props)
+    const mark = detectionMarks(drawn)[0]
+    const inside = drawn.filter((element) => element.parent === mark)
+    return {
+        mark,
+        tag: inside.find((element) => classesOf(element).includes('bg-terminal/80')),
+        corner: drawn.find((element) => element.parent?.parent === mark && classesOf(element).includes('size-3')),
+        marker: inside.find((element) => classesOf(element).includes('rounded-full')),
+    }
+}
+
 const DETECTION_OVERLAY_ADAPTER: Adapter = {
     wordObjects: { DETECTION_OVERLAY_WORDS },
     complete: ['DETECTION_OVERLAY_WORDS'],
     words: { detections: 'DETECTION_OVERLAY_WORDS.detections', detection: 'DETECTION_OVERLAY_WORDS.detection' },
     options: { look: unionIn(DETECTION_OVERLAY, 'DetectionLook') },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size, key) => {
+        if (size === 'box' && key === 'width') return skip('an outline width, which no size reader reads: checked under more')
+        if (size === 'brackets' && key === 'radius') return skip('each corner rounds only its own corner: checked under more')
+        if (size === 'tag' && key === 'text') return skip('the tag is at 500: its text is checked with its weight in pieces.tag')
+        if (size === 'box') return pieceWhere(detectionPieces().mark)
+        if (size === 'brackets') return pieceWhere(detectionPieces({ look: 'brackets' }).corner)
+        if (size === 'marker') return pieceWhere(detectionPieces({ look: 'marker' }).marker)
+        if (size === 'tag') return pieceWhere(detectionPieces().tag)
+        return undefined
+    },
+    paint: (_, name, state) => {
+        if (name === 'tag') return state === 'rest' ? pieceWhere(detectionPieces().tag) : undefined
+        if (name !== 'mark') return undefined
+        if (state === 'rest') return styledWhere(detectionPieces().mark)
+        if (state === 'selected') return styledWhere(detectionPieces({ selected: 'p-1' }).mark)
+        if (state === 'focus') return styledWhere(detectionPieces({ onSelect: noop }).mark, ['focus-visible'])
+        return undefined
+    },
     effect: () => skip('the detection overlay states no effects'),
     keys: {
         Tab: () => {
@@ -11173,6 +11216,12 @@ const DETECTION_OVERLAY_ADAPTER: Adapter = {
                 tags.find((tag) => tag.text.startsWith('person'))?.text,
             ),
             check('options.look (each look drawn)', 'box brackets marker', looks.join(' ')),
+            check('sizes.box.width (the outline, 2 wide)', '2', /\bborder-(\d)\b/.exec(classesOf(detectionPieces().mark))?.[1]),
+            check(
+                'sizes.brackets.radius (each corner at radius-mini)',
+                'radius-mini',
+                /\brounded-tl-mini\b/.test(classesOf(detectionPieces({ look: 'brackets' }).corner)) ? 'radius-mini' : undefined,
+            ),
             check(
                 'options.time (a detection shown only where its samples are)',
                 '2 0',
@@ -11190,6 +11239,13 @@ const VIDEO_FOLLOW_PROPS: VideoFollowProps = {
     detection: { id: 'p-1', label: 'person', samples: [{ t: 1, x: 0.4, y: 0.4, w: 0.1, h: 0.2 }] },
 }
 const videoFollow = (props: Partial<VideoFollowProps> = {}) => draw(VideoFollow, { ...VIDEO_FOLLOW_PROPS, ...props })
+/** The banner, its mark and the name it says. */
+function videoFollowPieces() {
+    const drawn = videoFollow()
+    const container = drawn.find((element) => element.attrs['data-slot'] === 'video-follow')
+    const inside = drawn.filter((element) => element.parent === container)
+    return { container, mark: inside.find((element) => element.tag === 'svg'), name: inside.find((element) => element.tag === 'span') }
+}
 
 const VIDEO_FOLLOW_ADAPTER: Adapter = {
     wordObjects: { VIDEO_FOLLOW_WORDS },
@@ -11200,8 +11256,16 @@ const VIDEO_FOLLOW_ADAPTER: Adapter = {
         release: 'VIDEO_FOLLOW_WORDS.release',
     },
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size, key) => {
+        if (size === 'container' && key === 'padX') return skip('the banner pads its start and its end apart: checked under more')
+        const { container, mark } = videoFollowPieces()
+        return pieceWhere(size === 'container' ? container : size === 'mark' ? mark : undefined)
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const { container, name: said } = videoFollowPieces()
+        return pieceWhere(name === 'container' ? container : name === 'name' ? said : undefined)
+    },
     effect: () => skip('video follow states no effects'),
     keys: {
         Tab: () => {
@@ -11224,6 +11288,13 @@ const VIDEO_FOLLOW_ADAPTER: Adapter = {
         return [
             check('states.rest (the banner names what it follows)', 'Following person p-1', said(videoFollow())),
             check('states.lost (no sample within hold of the moment)', 'Lost person p-1', said(videoFollow({ time: 5 }))),
+            check(
+                'sizes.container.padX (8 at the start, 2 at the end beside the release button)',
+                '8 2',
+                ((classes) => `${String(resolve([classes], [], READ.padStart))} ${String(resolve([classes], [], lengthOf('pe-')))}`)(
+                    classesOf(videoFollowPieces().container),
+                ),
+            ),
         ]
     },
 }
@@ -11241,6 +11312,24 @@ const CAMERA_WALL_PROPS: CameraWallProps = {
 }
 const cameraWall = (props: Partial<CameraWallProps> = {}) => draw(CameraWall, { ...CAMERA_WALL_PROPS, ...props })
 const cameraPresses = (elements: El[]) => elements.filter((element) => element.attrs['data-slot'] === 'camera-tile-press')
+/** A camera's tile, its press, its state chip and its name, by the camera's id. */
+function cameraPieces(id: string, props: Partial<CameraWallProps> = {}) {
+    const drawn = cameraWall({ onFocusChange: noop, ...props })
+    const tiles = drawn.filter((element) => element.attrs['data-slot'] === 'camera-tile')
+    const tile = tiles[CAMERA_WALL_PROPS.cameras.findIndex((camera) => camera.id === id)]
+    const inside = (element: El) => {
+        for (let up = element.parent; up !== undefined; up = up.parent) if (up === tile) return true
+        return false
+    }
+    const within = drawn.filter(inside)
+    return {
+        grid: drawn.find((element) => classesOf(element).includes('grid-flow-row-dense')),
+        tile,
+        press: within.find((element) => element.attrs['data-slot'] === 'camera-tile-press'),
+        state: within.find((element) => element.tag === 'span' && classesOf(element).includes('bg-terminal/70')),
+        name: within.find((element) => classesOf(element).includes('bg-linear-to-t')),
+    }
+}
 
 const CAMERA_WALL_ADAPTER: Adapter = {
     wordObjects: { CAMERA_WALL_WORDS },
@@ -11254,8 +11343,23 @@ const CAMERA_WALL_ADAPTER: Adapter = {
         enlarge: ['CAMERA_WALL_WORDS.enlarge', (said: (name: string) => string, fill) => said(String(fill.name))],
     },
     options: { min: propValues(CAMERA_WALL, 'CameraWallProps', 'min') },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size, key) => {
+        if (size === 'state' && key === 'text') return skip('the state is at 450: its text is checked with its weight in pieces.state')
+        if (size === 'name' && key === 'text') return skip('the name is at 450: its text is checked with its weight in pieces.name')
+        const pieces = cameraPieces('quay')
+        return pieceWhere(size === 'container' ? pieces.grid : size === 'state' ? pieces.state : size === 'name' ? pieces.name : undefined)
+    },
+    paint: (_, name, state) => {
+        const pieces = cameraPieces(state === 'alert' ? 'gate' : 'quay')
+        if (name === 'state') return state === 'rest' ? pieceWhere(pieces.state) : undefined
+        if (name === 'name') return state === 'rest' ? pieceWhere(pieces.name) : undefined
+        if (name !== 'tile' || pieces.tile === undefined || pieces.press === undefined) return undefined
+        if (state === 'rest' || state === 'alert') return pieceWhere(pieces.tile)
+        if (state === 'hover')
+            return { layers: [classesOf(pieces.tile), classesOf(pieces.press)], on: ['hover'], around: ancestors(pieces.tile) }
+        if (state === 'focus') return pieceWhere(pieces.press, ['focus-visible'])
+        return undefined
+    },
     effect: () => skip('the camera wall states no effects'),
     keys: {
         Tab: () => {
@@ -11322,6 +11426,17 @@ const DETECTION_TIMELINE_PROPS: DetectionTimelineProps = {
 const detectionTimeline = (props: Partial<DetectionTimelineProps> = {}) =>
     draw(DetectionTimeline, { ...DETECTION_TIMELINE_PROPS, ...props })
 const timelineSpans = (elements: El[]) => elements.filter((element) => element.attrs['data-slot'] === 'detection-span')
+/** The timeline, the first person lane's track, a span drawn in no affiliation's color and the playhead. */
+function timelinePieces() {
+    const drawn = detectionTimeline()
+    const lane = drawn.filter((element) => element.attrs['data-slot'] === 'detection-lane')[1]
+    return {
+        container: drawn.find((element) => element.attrs['data-slot'] === 'detection-timeline'),
+        lane: drawn.find((element) => element.parent === lane && element.tag === 'div'),
+        span: timelineSpans(drawn).find((span) => span.parent?.parent === lane),
+        playhead: drawn.find((element) => element.attrs['data-slot'] === 'detection-playhead'),
+    }
+}
 
 const DETECTION_TIMELINE_ADAPTER: Adapter = {
     wordObjects: { DETECTION_TIMELINE_WORDS },
@@ -11335,8 +11450,19 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
         ],
     },
     options: {},
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size) => {
+        const pieces = timelinePieces()
+        return styledWhere(
+            size === 'container' ? pieces.container : size === 'lane' ? pieces.lane : size === 'playhead' ? pieces.playhead : undefined,
+        )
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const pieces = timelinePieces()
+        return styledWhere(
+            name === 'lane' ? pieces.lane : name === 'span' ? pieces.span : name === 'playhead' ? pieces.playhead : undefined,
+        )
+    },
     effect: () => skip('the detection timeline states no effects'),
     keys: {
         Tab: () => {
