@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.37.4** is the latest release (2026-11-28): a tree's middle cut keeps the last words of a
+- **0.37.5** is the latest release (2026-11-29): every part in preview is stable, its sizes and
+  paints checked by `parts.test`; the new parts' focus rings take the focus ring's width; contract
+  0.37.5.
+- **0.37.4** (2026-11-28): a tree's middle cut keeps the last words of a
   label whose whole end does not fit; markdown keeps code in a table cell whole, and with
   `measureAlign="center"` centers its reading column and lets a table grow past it; contract 0.37.4.
 - **0.37.3** (2026-11-28): the shell focuses a new page's heading without
@@ -527,10 +530,10 @@ to `plan.md` when it ships.
 
 - **Tracks on video, and the parts other libraries have.** Found missing on 2026-11-28 against
   shadcn/ui, Base UI and Mantine, and against what video tracking consoles show, and all in the
-  same day, each its own PR and spec, in preview: `DetectionOverlay`, `VideoFollow`, `CameraWall`,
+  same day, each its own PR and spec, and stable since 0.37.5: `DetectionOverlay`, `VideoFollow`, `CameraWall`,
   `DetectionTimeline`, `DetectionGallery`, `PictureZones`, `CameraControl`, `ColorField`,
   `TagsField`, the meter, `Rating`, `Tour` and `NotificationInbox`. Next for them: an example app
-  that wears the video parts together, and moving each to stable once its looks settle.
+  that wears the video parts together.
 - **Size budgets guide, they are not a wall.** `size/budget.json` holds the dashboard start at
   214.6 kB and forms at 198.0 kB start and 67.5 kB lazy; both are full (tailwind-merge 3.7.1 added
   about 0.4 kB to each start, 2026-11-26). A change trims what it adds
