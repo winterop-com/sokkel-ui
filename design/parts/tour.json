@@ -34,7 +34,7 @@
         }
     },
     "pieces": {
-        "spotlight": {"rest": {"edge": "primary", "radius": "radius-control", "note": "The dim around it in scrim."}}
+        "spotlight": {"rest": {"ring": {"color": "primary", "width": 2}, "radius": "radius-control", "note": "The dim around it in scrim."}}
     },
     "keyboard": [
         {

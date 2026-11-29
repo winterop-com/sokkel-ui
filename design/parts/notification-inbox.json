@@ -51,7 +51,7 @@
             "rest": {"radius": "radius-control"},
             "unread": {"ground": "primary/5"},
             "hover": {"ground": "hover"},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         }
     },
     "keyboard": [
