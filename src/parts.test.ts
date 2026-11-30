@@ -13197,6 +13197,17 @@ const KIOSK_ADAPTER: Adapter = {
 const LINE_BADGE = source('components/LineBadge.tsx')
 const DEPARTURE_BOARD = source('components/DepartureBoard.tsx')
 
+const CALL_STAGE_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the call stage states no effects'),
+    keys: {},
+}
+
 const LINE_BADGE_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -13295,6 +13306,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'message-composer': MESSAGE_COMPOSER_ADAPTER,
     'call-bar': CALL_BAR_ADAPTER,
     'call-tile': CALL_TILE_ADAPTER,
+    'call-stage': CALL_STAGE_ADAPTER,
     letter: LETTER_ADAPTER,
     'detail-pane': DETAIL_PANE_ADAPTER,
     'board-item-panel': BOARD_ITEM_PANEL_ADAPTER,
