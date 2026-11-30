@@ -5,6 +5,16 @@ release and empties it.
 
 ## Added
 
+- `LineBadge`: a transit line's code in its color (a chart hue or a kind color), small, medium or
+  large, its name said after the code.
+- `DepartureBoard`: a station's departures under a head with a title, a second title and the clock:
+  each row's time (a late one struck through over its new time), line, destination, status (late,
+  cancelled, replaced or a new track, with its mark), track, and the stops it calls at, which a
+  troubled departure's note takes the place of. `lg` sets it for a wall; in a narrow room the stops
+  go under the destination.
+- `ServiceNotice`: a notice of an incident, work under way or planned work, as a traffic page lists
+  them: its stretch and times, unfolding into what happens, the lines and stations it may touch, and
+  links out that say they open another site.
 - `VideoPlayer`'s `live`: a live feed, such as a camera's, says Live beside its title where the
   position would be, and leaves out the skips, the speed and pause; its controls stay in sight, and
   a press on the picture only shows them. Only the app turns it on, so a live stream it does not

@@ -424,6 +424,9 @@ const CORE_AREAS: Record<string, string> = {
     UptimeBar: 'Data display',
     StatusWall: 'Data display',
     AlertTicker: 'Data display',
+    DepartureBoard: 'Data display',
+    LineBadge: 'Data display',
+    ServiceNotice: 'Data display',
     // Actions, dialogs and feedback.
     Banner: 'Actions, dialogs and feedback',
     Callout: 'Actions, dialogs and feedback',

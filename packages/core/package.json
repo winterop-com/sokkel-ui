@@ -368,6 +368,18 @@
             "types": "./dist/components/TagsField.d.ts",
             "import": "./dist/components/TagsField.js"
         },
+        "./DepartureBoard": {
+            "types": "./dist/components/DepartureBoard.d.ts",
+            "import": "./dist/components/DepartureBoard.js"
+        },
+        "./LineBadge": {
+            "types": "./dist/components/LineBadge.d.ts",
+            "import": "./dist/components/LineBadge.js"
+        },
+        "./ServiceNotice": {
+            "types": "./dist/components/ServiceNotice.d.ts",
+            "import": "./dist/components/ServiceNotice.js"
+        },
         "./Rating": {
             "types": "./dist/components/Rating.d.ts",
             "import": "./dist/components/Rating.js"
