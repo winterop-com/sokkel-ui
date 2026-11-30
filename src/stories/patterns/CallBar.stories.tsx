@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CallBar, type CallBarMenu } from '@winterop-com/sokkel-ui/CallBar'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
-import { CallStage, useCall, type CallState } from '../fixtures/call'
+import { CallScene, useCall, type CallState } from '../fixtures/call'
 
 /**
  * The controls of a video or audio call: the microphone and the camera with their device menus,
@@ -57,7 +57,7 @@ function Call() {
     const { call, bar } = useCall()
     return (
         <TooltipProvider>
-            <CallStage call={call} bar={<CallBar {...bar} shortcuts />} />
+            <CallScene call={call} bar={<CallBar {...bar} shortcuts />} />
         </TooltipProvider>
     )
 }

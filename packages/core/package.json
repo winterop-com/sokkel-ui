@@ -112,6 +112,10 @@
             "types": "./dist/components/CallBar.d.ts",
             "import": "./dist/components/CallBar.js"
         },
+        "./CallStage": {
+            "types": "./dist/components/CallStage.d.ts",
+            "import": "./dist/components/CallStage.js"
+        },
         "./CallTile": {
             "types": "./dist/components/CallTile.d.ts",
             "import": "./dist/components/CallTile.js"
