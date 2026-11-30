@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { BatteryLow, BatteryMedium, PlugZap, Wifi } from 'lucide-react'
 import { useState } from 'react'
 
 import { CameraWall, type Camera } from '@winterop-com/sokkel-ui/CameraWall'
@@ -6,6 +7,7 @@ import { DetectionOverlay } from '@winterop-com/sokkel-ui/DetectionOverlay'
 import { VideoPlayer } from '@winterop-com/sokkel-ui/media/VideoPlayer'
 import { STREET_DETECTIONS } from '../fixtures/detections'
 import clip from '../media/fixtures/clip.webm?url'
+import frame from '../media/fixtures/street-4.jpg?url'
 import street from '../media/fixtures/street.webm?url'
 
 /**
@@ -55,3 +57,45 @@ function FocusedStory() {
  * one's button to put it back.
  */
 export const Focused: StoryObj = { render: () => <FocusedStory /> }
+
+function HealthStory() {
+    const [awake, setAwake] = useState(false)
+    const cameras: Camera[] = [
+        {
+            id: 'harbor-gate',
+            name: 'Harbor gate',
+            state: 'recording',
+            src: `${street}#t=4`,
+            facts: [
+                { id: 'battery', label: 'Battery', value: '84%', icon: <BatteryMedium aria-hidden /> },
+                { id: 'signal', label: 'Signal', value: '−58 dBm', icon: <Wifi aria-hidden /> },
+                { id: 'lag', label: 'Behind live', value: '1.2 s' },
+            ],
+        },
+        {
+            id: 'juniper-yard',
+            name: 'Juniper yard',
+            state: awake ? 'connecting' : 'asleep',
+            poster: frame,
+            facts: [
+                { id: 'battery', label: 'Battery', value: '31%', icon: <BatteryLow aria-hidden /> },
+                { id: 'motion', label: 'Last motion', value: '12 min ago' },
+            ],
+        },
+        {
+            id: 'harbor-quay',
+            name: 'Harbor quay',
+            state: 'live',
+            src: `${clip}#t=6`,
+            facts: [{ id: 'power', label: 'On power', value: 'Mains', icon: <PlugZap aria-hidden /> }],
+        },
+    ]
+    return <CameraWall cameras={cameras} playing={false} onWake={() => setAwake(true)} min="md" className="p-6" />
+}
+
+/**
+ * Each camera's health as chips at its tile's foot: its battery, its signal, how far its picture
+ * stands behind live, or when it last saw motion. The yard camera is asleep, resting its battery:
+ * its last picture is shown under a button that wakes it, and pressed it connects.
+ */
+export const Health: StoryObj = { render: () => <HealthStory /> }

@@ -20,3 +20,7 @@ release and empties it.
   position would be, and leaves out the skips, the speed and pause; its controls stay in sight, and
   a press on the picture only shows them. Only the app turns it on, so a live stream it does not
   mark still pauses and seeks its window. Its word is `live` (id `videoPlayer.live`).
+- `CameraWall`: a camera's `facts` (its battery, signal, how far behind live, or when it last saw
+  motion) as chips at its tile's foot, and the `asleep` state: a camera resting its battery shows its
+  last picture under a button that wakes it, through the wall's `onWake` (words `asleep` and `wake`).
+  `CameraState` gains `asleep`; an app that maps every state names it too.

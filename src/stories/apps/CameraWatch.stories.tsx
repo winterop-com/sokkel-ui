@@ -186,7 +186,9 @@ function Frame({ place, camera, panel, children }: { place: Place; camera?: stri
                 label: one.name,
                 icon: Video,
                 href: '#',
-                description: { live: 'Live', recording: 'Recording', offline: 'Offline', connecting: 'Connecting' }[one.state],
+                description: { live: 'Live', recording: 'Recording', offline: 'Offline', connecting: 'Connecting', asleep: 'Asleep' }[
+                    one.state
+                ],
                 active: one.name === camera,
             })),
         },
