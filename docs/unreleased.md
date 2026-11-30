@@ -24,3 +24,8 @@ release and empties it.
   motion) as chips at its tile's foot, and the `asleep` state: a camera resting its battery shows its
   last picture under a button that wakes it, through the wall's `onWake` (words `asleep` and `wake`).
   `CameraState` gains `asleep`; an app that maps every state names it too.
+
+## Fixed
+
+- `CameraWall`: a player drawn in a tile, such as a live `VideoPlayer`, leaves out its own controls,
+  which covered the tile's name and facts at its foot. The same player outside a wall keeps them.

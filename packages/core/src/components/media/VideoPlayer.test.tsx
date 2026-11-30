@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { CameraWall } from '../CameraWall'
+import { VideoControlsContext } from './video-controls'
 import { VideoPlayer } from './VideoPlayer'
 
 const CLIP = 'clip.webm'
@@ -69,5 +71,27 @@ describe('VideoPlayer with renditions and the buttons of the app', () => {
         )
         expect(html.indexOf('>Theater<')).toBeGreaterThan(0)
         expect(html.indexOf('>Theater<')).toBeLessThan(html.indexOf('aria-label="Fullscreen"'))
+    })
+})
+
+describe('VideoPlayer in a frame that draws its own controls', () => {
+    it('leaves its bar hidden and out of reach, even when asked to show it', () => {
+        const html = renderToStaticMarkup(
+            <VideoControlsContext value={false}>
+                <VideoPlayer src={CLIP} live defaultControlsVisible />
+            </VideoControlsContext>,
+        )
+        expect(html).toContain('data-controls="hidden"')
+        expect(html).toContain('inert=""')
+    })
+
+    it("is how a camera wall's tile holds the player it is given", () => {
+        const html = renderToStaticMarkup(
+            <CameraWall
+                cameras={[{ id: 'gate', name: 'Gate', state: 'live', picture: <VideoPlayer src={CLIP} live defaultControlsVisible /> }]}
+            />,
+        )
+        expect(html).toContain('data-controls="hidden"')
+        expect(renderToStaticMarkup(<VideoPlayer src={CLIP} live defaultControlsVisible />)).toContain('data-controls="shown"')
     })
 })

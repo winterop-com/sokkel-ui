@@ -54,6 +54,8 @@ export interface CameraSpec {
     seed: number
     /** Whether the camera turns and zooms. */
     turns: boolean
+    /** Whether it runs on a battery, resting asleep until someone wakes it. */
+    battery?: boolean
     presets: { id: string; name: string; view: View }[]
 }
 
@@ -97,7 +99,7 @@ export const CAMERAS: readonly CameraSpec[] = [
         ],
     },
     { id: 'juniper-dock', name: 'Juniper dock', place: 'juniper', kind: 'water', seed: 37, turns: false, presets: [] },
-    { id: 'juniper-yard', name: 'Juniper yard', place: 'juniper', kind: 'land', seed: 41, turns: false, presets: [] },
+    { id: 'juniper-yard', name: 'Juniper yard', place: 'juniper', kind: 'land', seed: 41, turns: false, battery: true, presets: [] },
     {
         id: 'larkspur-road',
         name: 'Larkspur road',

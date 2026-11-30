@@ -154,7 +154,9 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                                 ? 'Live'
                                 : row.state === 'offline'
                                   ? 'Offline'
-                                  : 'Connecting',
+                                  : row.state === 'asleep'
+                                    ? 'Asleep'
+                                    : 'Connecting',
                     active: camera?.id === spec.id,
                 }
             }),

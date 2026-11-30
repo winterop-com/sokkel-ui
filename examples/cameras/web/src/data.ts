@@ -23,6 +23,8 @@ export interface CameraRow {
     preset: string | null
     /** Since when it has recorded, in scene seconds; null while it does not. */
     recordingSince: number | null
+    /** Since when a battery camera has rested, in scene seconds: its last picture is from then. */
+    asleepSince?: number
 }
 
 /** A zone on a camera's picture, its corners in the camera's panorama so it stays put as the camera turns. */
@@ -70,7 +72,8 @@ const START = now()
 export const cameras = collection<CameraRow>('cameras', () =>
     CAMERAS.map((camera) => ({
         id: camera.id,
-        state: camera.id === 'larkspur-pier' ? 'offline' : camera.id === 'juniper-yard' ? 'live' : 'recording',
+        state: camera.id === 'larkspur-pier' ? 'offline' : camera.battery === true ? 'asleep' : 'recording',
+        asleepSince: camera.battery === true ? START - 600 : undefined,
         view: HOME,
         preset: null,
         recordingSince: camera.id === 'larkspur-pier' || camera.id === 'juniper-yard' ? null : START - 3 * 3600,

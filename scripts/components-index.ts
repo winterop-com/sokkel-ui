@@ -61,6 +61,8 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
             'the suggestions at the caret both composers share; `ComposerMentions` and the types it names are exported by `Composer` and `MessageComposer`',
         'components/media/CaptionsMenu':
             "the captions button and menu `VideoPlayer` draws; its words are `VideoPlayer`'s and its options are in `media/captions`",
+        'components/media/video-controls':
+            "whether a player draws its own controls, which a camera wall's tile turns off around the player it holds",
         'components/media/sound-delay': "how far `SoundVisualizer` holds its picture back behind the output's latency",
         'components/media/sound-source': 'what `SoundVisualizer` listens through; `SoundSource` is exported by `SoundVisualizer`',
         'components/mermaid-config': "the config `MermaidDiagram` hands mermaid, with the keys a diagram's own text may not set",

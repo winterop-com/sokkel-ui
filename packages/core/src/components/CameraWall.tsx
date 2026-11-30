@@ -5,6 +5,7 @@ import { cn } from '../lib/cn'
 import { useWords, type WordMessages, type WordsPart } from '../lib/words'
 import { IconButton } from './IconButton'
 import { Columns } from './Layout'
+import { VideoControlsContext } from './media/video-controls'
 import { Spinner } from './ui/spinner'
 
 /**
@@ -202,7 +203,9 @@ function CameraTile({ camera, large, playing, words, onPress, onWake }: CameraTi
                     )}
                 </div>
             ) : camera.picture !== undefined ? (
-                <div className="absolute inset-0">{camera.picture}</div>
+                <div className="absolute inset-0">
+                    <VideoControlsContext value={false}>{camera.picture}</VideoControlsContext>
+                </div>
             ) : camera.src !== undefined ? (
                 <video
                     src={camera.src}
