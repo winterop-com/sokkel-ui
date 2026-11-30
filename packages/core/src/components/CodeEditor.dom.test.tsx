@@ -77,7 +77,12 @@ describe('following a link', () => {
             view.contentDOM.dispatchEvent(
                 new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, metaKey: held, ctrlKey: held }),
             )
+        // happy-dom fires selectionchange inside the editor's own update, where a browser queues it
+        // as a task of its own; the plain press moves the caret, so the editor is kept from it.
+        const unqueued = (event: Event) => event.stopImmediatePropagation()
+        document.addEventListener('selectionchange', unqueued, { capture: true })
         act(() => void press(false))
+        document.removeEventListener('selectionchange', unqueued, { capture: true })
         expect(onFollowLink).not.toHaveBeenCalled()
         act(() => void press(true))
         expect(onFollowLink).toHaveBeenCalledWith(expect.objectContaining({ target: 'Nightly export', heading: 'Steps' }))
