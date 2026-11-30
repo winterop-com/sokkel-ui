@@ -98,12 +98,12 @@ examples/
                  the operator's console and the sources, all reading one state kept in sync across
                  windows and tabs; live through its own proxy, each source falling back to its
                  simulation (its README says how)
-  cameras/      a camera watch: six cameras round harbor, juniper and larkspur, their pictures drawn
+  cameras/       a camera watch: six cameras round harbor, juniper and larkspur, their pictures drawn
                  live in the page and handed to the player as streams; a wall of them, one taken
                  large with the finder's boxes over it; a camera turned and zoomed, a box followed
                  and zones drawn on its picture that raise alerts behind the bell; its last half hour
                  reviewed on a timeline of what was seen, and sightings tagged
-  departures/   Tidevann's trains between harbor, juniper and larkspur: each station's departure
+  departures/    Tidevann's trains between harbor, juniper and larkspur: each station's departure
                  board worked out from the timetable and the clock, late, cancelled, replaced or on
                  another track as the notices and the day say, shown large on a wall with the
                  disruptions along its foot; the traffic page of incidents and work, ongoing and
@@ -128,6 +128,13 @@ examples/
                  and emoji in the composer, files attached, edits, pins and saved messages; search, a
                  call with its tiles and bar, people's profiles, and teammates who post, reply, react
                  and answer live
+  casework/      an analyst's workbench for public information: cases in the rail, each with its
+                 entities (organizations, vessels, aircraft, sites, domains, documents, accounts),
+                 the sources simulated collectors read on a timer, an evidence log of captures with
+                 their source, time and SHA-256 (previewed, checked again, imagery marked), a link
+                 graph, a timeline, a map of sites and of the tracks decoded from AIS and flight
+                 captures, notes in markdown whose [[links]] open entities, confidence and tags, and
+                 a findings report exported as markdown; search across every case
   example.mk     the targets every example's Makefile includes
 ```
 
@@ -168,7 +175,7 @@ From the repository root, every example has the same targets as `make <example>-
 `make examples-list` names them:
 
 ```sh
-make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201, Departures on 4202, Chat on 4203, Mail on 4204, Calendar on 4205)
+make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201, Departures on 4202, Chat on 4203, Mail on 4204, Calendar on 4205, Casework on 4206)
 make tasks-dev          # the web app's dev server
 make tasks-electron     # open it in Electron
 make tasks-tauri        # open it in Tauri
