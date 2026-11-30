@@ -6,7 +6,11 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.37.7** is the latest release (2026-11-30): the camera watch example wears the video parts
+- **0.38.0** is the latest release (2026-11-30): the transit parts (`LineBadge`, `DepartureBoard`,
+  `ServiceNotice`) and the departures example; a camera tile's facts and its asleep state (breaking:
+  `CameraState` gains `asleep`); `VideoPlayer`'s `live`, opt-in; a tile's player without its own
+  controls; contract 0.38.0.
+- **0.37.7** (2026-11-30): the camera watch example wears the video parts
   together, and a tour step without a target shows its card; contract 0.37.7.
 - **0.37.6** (2026-11-30): the tags field says "Up to 1 tag" at one; the
   chip's remove button is resolved in each tone's ink for a renderer that cannot blend; contract
