@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "2e58070"},
+        "sokkel-ui": {"state": "built", "as_of": "5834f32"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ebeb584",
@@ -28,7 +28,7 @@
         "strip": "The foot strip, drawn by the status line itself: the foot's ground and a rule above it, across the window under the content and the panel, beside the rail's foot cell. The shell gives it the room and draws no strip of its own.",
         "note": "A short note at the start, in its tone's ink, on one line; cut short first when the row runs out of room.",
         "liveDot": "With live: a dot before the note in the note's ink, a second dot pulsing out from it.",
-        "facts": "The facts at the end, each a status item, kept to most of the row and cut short after the note. Each fact keeps its whole width but the last, which alone gives way, its value cut short inside its own box, so no fact runs over the next.",
+        "facts": "The facts at the end, each a status item, kept to most of the row and cut short after the note. Each fact keeps its whole width; one with no room left drops out of sight whole, from the end, so only whole facts show, and a fact alone in a strip too narrow for it has its value cut short inside its own box.",
         "item": "One fact: an optional label, then its value; an identifier in the code face.",
         "itemLabel": "A fact's label before its value."
     },
