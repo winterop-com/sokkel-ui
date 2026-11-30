@@ -10,10 +10,11 @@ import { Maximize2 } from 'lucide-react'
 
 import { go } from 'tidevann-shared/router'
 import { PLACE_WORDS } from '../data'
-import { liveSource, viewOf } from '../feed'
+import { factsOf } from '../facts'
+import { liveSource, stillOf, viewOf } from '../feed'
 import { useLive } from '../parts/live'
 import { CAMERAS, countAt } from '../sim/world'
-import { sending, useWatch } from '../watch'
+import { sending, useWatch, wake } from '../watch'
 
 /** The camera taken large on the wall, kept as the viewer moves between pages. */
 export const focusedCamera = createStore<string | undefined>('harbor-gate', { key: 'wall-focused' })
@@ -53,6 +54,8 @@ export function Wall() {
             state: row?.state ?? 'connecting',
             detections: on ? countAt(spec.id, viewOf(spec.id), watch.now) : undefined,
             alert: alerting.has(spec.id),
+            facts: factsOf(spec, row, watch.now),
+            poster: row?.state === 'asleep' ? stillOf(spec.id, viewOf(spec.id), Math.floor(row.asleepSince ?? watch.now)) : undefined,
             picture: on ? (
                 <VideoPlayer
                     live
@@ -94,7 +97,13 @@ export function Wall() {
                 ]}
             />
             <div data-tour="wall">
-                <CameraWall cameras={cameras} focused={focused} onFocusChange={(id) => focusedCamera.set(id)} min="md" />
+                <CameraWall
+                    cameras={cameras}
+                    focused={focused}
+                    onFocusChange={(id) => focusedCamera.set(id)}
+                    onWake={(id) => void wake(id)}
+                    min="md"
+                />
             </div>
         </Stack>
     )

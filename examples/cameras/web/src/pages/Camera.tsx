@@ -13,7 +13,7 @@ import { createStore, useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { VideoPlayer } from '@winterop-com/sokkel-ui/media/VideoPlayer'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
-import { Circle, CircleOff, History, Move, Pencil, Plug, Power, Spline, Square, Trash2, Video } from 'lucide-react'
+import { Circle, CircleOff, History, Moon, Move, Pencil, Plug, Power, Spline, Square, Trash2, Video } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import { go } from 'tidevann-shared/router'
@@ -22,7 +22,7 @@ import { liveSource, setView, viewOf } from '../feed'
 import { formatClock } from '../format'
 import { useLive, useView } from '../parts/live'
 import { cameraOf, HOME, LABELS, toPanorama, toPicture, type CameraSpec, type Label, type View } from '../sim/world'
-import { reconnect, sending, setRecording, takeOffline, useWatch } from '../watch'
+import { reconnect, sending, setRecording, takeOffline, useWatch, wake } from '../watch'
 
 /** The detection the camera page follows, by camera. */
 export const followed = createStore<{ camera: string; id: string } | null>(null)
@@ -154,6 +154,11 @@ export function CameraPage({ id }: { id: string }) {
                                 <Plug aria-hidden />
                                 Reconnect
                             </Button>
+                        ) : row.state === 'asleep' ? (
+                            <Button size="sm" onClick={() => void wake(id)}>
+                                <Moon aria-hidden />
+                                Wake
+                            </Button>
                         ) : row.state === 'connecting' ? null : (
                             <>
                                 <Button variant="outline" size="sm" onClick={() => void setRecording(id, row.state !== 'recording')}>
@@ -182,11 +187,15 @@ export function CameraPage({ id }: { id: string }) {
             ) : (
                 <Empty>
                     <EmptyHeader>
-                        <EmptyTitle>{row.state === 'connecting' ? 'Connecting' : 'No picture'}</EmptyTitle>
+                        <EmptyTitle>
+                            {row.state === 'connecting' ? 'Connecting' : row.state === 'asleep' ? 'Asleep' : 'No picture'}
+                        </EmptyTitle>
                         <EmptyDescription>
                             {row.state === 'connecting'
                                 ? 'The camera is coming back on.'
-                                : 'The camera is offline. Reconnect it to see its picture.'}
+                                : row.state === 'asleep'
+                                  ? 'The camera rests its battery. Wake it to see its picture.'
+                                  : 'The camera is offline. Reconnect it to see its picture.'}
                         </EmptyDescription>
                     </EmptyHeader>
                 </Empty>

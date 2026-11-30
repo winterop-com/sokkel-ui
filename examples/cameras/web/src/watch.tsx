@@ -119,6 +119,20 @@ export async function reconnect(id: string): Promise<void> {
     }, 3000)
 }
 
+/** How long a battery camera stays awake once woken, in seconds, before it rests again. */
+export const AWAKE = 120
+
+/** Wakes a battery camera: it comes on live, and rests again after `AWAKE` unless someone set it recording. */
+export async function wake(id: string): Promise<void> {
+    await cameras.update(id, { state: 'connecting' })
+    setTimeout(() => {
+        void cameras.update(id, { state: 'live' })
+        setTimeout(() => {
+            void cameras.update(id, (row) => (row.state === 'live' ? { state: 'asleep', asleepSince: now() } : {}))
+        }, AWAKE * 1000)
+    }, 2000)
+}
+
 /** Starts or stops a camera's recording; a stopped camera stays live. */
 export async function setRecording(id: string, on: boolean): Promise<void> {
     await cameras.update(id, { state: on ? 'recording' : 'live', recordingSince: on ? now() : null })

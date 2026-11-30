@@ -1,6 +1,7 @@
 import { Ellipsis, Maximize, Minimize, PictureInPicture2, Play, RefreshCw, RotateCcw, RotateCw } from 'lucide-react'
 import {
     useCallback,
+    useContext,
     useEffect,
     useImperativeHandle,
     useMemo,
@@ -20,6 +21,7 @@ import { cn } from '../../lib/cn'
 import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '../../lib/fullscreen'
 import type { Store } from '../../lib/stored'
 import { Button } from '../ui/button'
+import { VideoControlsContext } from './video-controls'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -492,6 +494,7 @@ export function VideoPlayer({
     const video = useRef<HTMLVideoElement | null>(null)
     const controls = useRef<HTMLDivElement | null>(null)
     const covered = cover !== undefined && cover !== null && cover !== false
+    const bare = !useContext(VideoControlsContext)
     const [state, setState] = useState<Playback>({
         playing: false,
         started: false,
@@ -1231,6 +1234,7 @@ export function VideoPlayer({
     // A live feed keeps its controls up once it runs, as a camera's view keeps its name and Live in sight.
     const shown =
         !covered &&
+        !bare &&
         (live
             ? state.started || active || held || menuOpen
             : state.playing
@@ -1359,7 +1363,7 @@ export function VideoPlayer({
 
                 <div
                     ref={controls}
-                    inert={covered}
+                    inert={covered || bare}
                     className={cn(
                         'absolute inset-x-0 bottom-0 bg-linear-to-t from-terminal/90 via-terminal/55 to-transparent px-2 pt-10 pb-1.5 transition-opacity duration-base @lg:px-3',
                         shown ? 'opacity-100' : 'pointer-events-none opacity-0',
