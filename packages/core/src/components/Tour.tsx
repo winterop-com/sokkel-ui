@@ -52,6 +52,14 @@ export interface TourProps {
     words?: Partial<TourWords>
 }
 
+/** The middle of the window, a point a step without a target stands on. */
+const MIDDLE = {
+    getBoundingClientRect: () => DOMRect.fromRect({ x: window.innerWidth / 2, y: window.innerHeight / 2, width: 0, height: 0 }),
+}
+
+/** Moves a card under the middle up by half its height, so it stands centered on it. */
+const centered = ({ positioner }: { positioner: { height: number } }) => -positioner.height / 2
+
 /** The target's box on the page, followed as the page scrolls or resizes. */
 function useTargetBox(selector: string | undefined, open: boolean): { element: Element | null; box: DOMRect | null } {
     const [found, setFound] = useState<{ element: Element | null; box: DOMRect | null }>({ element: null, box: null })
@@ -128,11 +136,11 @@ export function Tour({ steps, open, onOpenChange, step, onStepChange, words: giv
                 }}
             >
                 <PopoverContent
-                    anchor={element ?? undefined}
+                    anchor={element ?? MIDDLE}
                     side={element === null ? 'bottom' : (current.side ?? 'bottom')}
-                    sideOffset={12}
+                    sideOffset={element === null ? centered : 12}
                     data-slot="tour-step"
-                    className={element === null ? 'fixed top-1/2 left-1/2 w-80 -translate-1/2' : 'w-80'}
+                    className="w-80"
                 >
                     <div className="flex flex-col gap-3">
                         <div className="flex items-baseline justify-between gap-2">

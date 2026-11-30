@@ -535,8 +535,9 @@ to `plan.md` when it ships.
   shadcn/ui, Base UI and Mantine, and against what video tracking consoles show, and all in the
   same day, each its own PR and spec, and stable since 0.37.5: `DetectionOverlay`, `VideoFollow`, `CameraWall`,
   `DetectionTimeline`, `DetectionGallery`, `PictureZones`, `CameraControl`, `ColorField`,
-  `TagsField`, the meter, `Rating`, `Tour` and `NotificationInbox`. Next for them: an example app
-  that wears the video parts together.
+  `TagsField`, the meter, `Rating`, `Tour` and `NotificationInbox`. The camera watch
+  (`examples/cameras`, 2026-11-30) wears the video parts together, with the inbox, the tags field
+  and the tour; it found the tour's step without a target drawn nowhere, fixed in the same change.
 - **Size budgets guide, they are not a wall.** `size/budget.json` holds the dashboard start at
   214.6 kB and forms at 198.0 kB start and 67.5 kB lazy; both are full (tailwind-merge 3.7.1 added
   about 0.4 kB to each start, 2026-11-26). A change trims what it adds

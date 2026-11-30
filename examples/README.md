@@ -98,6 +98,11 @@ examples/
                  the operator's console and the sources, all reading one state kept in sync across
                  windows and tabs; live through its own proxy, each source falling back to its
                  simulation (its README says how)
+  cameras/      a camera watch: six cameras round harbor, juniper and larkspur, their pictures drawn
+                 live in the page and handed to the player as streams; a wall of them, one taken
+                 large with the finder's boxes over it; a camera turned and zoomed, a box followed
+                 and zones drawn on its picture that raise alerts behind the bell; its last half hour
+                 reviewed on a timeline of what was seen, and sightings tagged
   example.mk     the targets every example's Makefile includes
 ```
 
@@ -138,7 +143,7 @@ From the repository root, every example has the same targets as `make <example>-
 `make examples-list` names them:
 
 ```sh
-make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200)
+make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201)
 make tasks-dev          # the web app's dev server
 make tasks-electron     # open it in Electron
 make tasks-tauri        # open it in Tauri
