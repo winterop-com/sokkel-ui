@@ -52,7 +52,8 @@ export function StatusLine({ note, tone = 'quiet', live = false, children }: Sta
             )}
             <div className="flex-1" />
             {children !== undefined && (
-                <div className="flex max-w-[70%] min-w-0 shrink-0 items-center justify-end gap-3 overflow-hidden text-page-foot-ink">
+                // Facts that do not fit wrap onto a row out of sight, so only whole facts show.
+                <div className="flex h-shell-foot max-w-[70%] min-w-0 shrink-0 flex-wrap content-start items-center justify-end gap-x-3 overflow-hidden text-page-foot-ink [&>*]:h-shell-foot">
                     {children}
                 </div>
             )}
@@ -67,13 +68,13 @@ export interface StatusItemProps {
 }
 
 /**
- * One fact at the foot strip's right end, an identifier in the code face when `code` is set. Each
- * fact keeps its whole width but the last, which alone gives way when the strip is narrow, its
- * value cut short inside its own box, so no fact runs over the next.
+ * One fact at the foot strip's right end, an identifier in the code face when `code` is set. A fact
+ * keeps its whole width, and one with no room left drops out of sight, from the end, so only whole
+ * facts show; a fact alone in a strip too narrow for it has its value cut short in its own box.
  */
 export function StatusItem({ label, children, code = false }: StatusItemProps) {
     return (
-        <span className="flex shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap last:min-w-0 last:shrink">
+        <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
             {label !== undefined && <span className="shrink-0 text-faint">{label}</span>}
             <span className={cn('min-w-0 truncate', code && 'font-mono text-foreground')}>{children}</span>
         </span>
