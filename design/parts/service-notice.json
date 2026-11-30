@@ -1,0 +1,107 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "service-notice",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "5642edf"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+    },
+    "summary": "A notice of trouble on a line, as a traffic page lists them: an incident, work under way or work planned, its stretch and times, unfolding into what happens, the lines and stations it may touch, and links out.",
+    "sources": {"sokkel-ui": ["packages/core/src/components/ServiceNotice.tsx"]},
+    "anatomy": {
+        "container": "parts/unfoldable: its heading the kind's mark and the stretch, its summary the times while folded.",
+        "mark": "A dot 10 across in the kind's color: critical for an incident, warning for work under way, info for planned work. The kind's name is said before the stretch to a screen reader.",
+        "times": "From, To and Updated, each word in muted-foreground before its value in tabular figures, wrapping as the room needs; unfolded, they stand first.",
+        "body": "What happens, at most a reading measure wide.",
+        "lines": "Under its head in muted-foreground, each line its badge (parts/line-badge) and where it runs.",
+        "stations": "Under its head, the stations it may touch, joined by commas.",
+        "links": "Under its head, each link out in primary-ink with an external mark, saying to a screen reader that it opens another site.",
+        "head": "Each section's head (the lines, the stations, the links) in muted-foreground, in the help text.",
+        "link": "A link out in primary-ink with an external mark, underlined under the pointer."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "title": {"type": "text", "does": "The stretch or the station it is about."},
+        "kind": {"values": ["incident", "work", "planned"], "does": "What it tells of."},
+        "from": {"type": "text", "does": "When it starts, as the app writes it."},
+        "to": {"type": "text", "does": "When it ends; an incident may have none yet."},
+        "updated": {"type": "text", "does": "When it was last changed."},
+        "lines": {"type": "rows", "does": "The lines it may touch, each a code, a hue and where it runs."},
+        "stations": {"type": "rows", "does": "The stations it may touch."},
+        "links": {"type": "rows", "does": "Links out, each a label and an address, opening another site."},
+        "open": {"type": "boolean", "does": "Whether it is unfolded, held from outside with onOpenChange."},
+        "defaultOpen": {"type": "boolean", "default": false, "does": "Whether it starts unfolded."}
+    },
+    "states": {
+        "rest": {"means": "Folded: the mark, the stretch and the times."},
+        "open": {
+            "means": "Unfolded: the times, what happens, the lines, the stations and the links.",
+            "reached": "pressing its row, or open"
+        },
+        "incident": {"means": "Something that happened: the mark in critical.", "reached": "kind incident"},
+        "work": {"means": "Work under way: the mark in warning.", "reached": "kind work"},
+        "planned": {"means": "Work planned ahead: the mark in info.", "reached": "kind planned"},
+        "hover": {"means": "The pointer over a link out: underlined.", "reached": "pointer over a link"}
+    },
+    "pieces": {
+        "mark": {"rest": {"mark": "info"}, "incident": {"mark": "critical"}, "work": {"mark": "warning"}},
+        "times": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "head": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "link": {"rest": {"ink": "primary-ink"}, "hover": {"underline": true}}
+    },
+    "keyboard": [
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Unfolds or folds it, as parts/unfoldable does.",
+            "when": "its row has focus"
+        },
+        {"keys": ["Tab"], "does": "Reaches its row, then each link while unfolded."}
+    ],
+    "words": {
+        "from": "From",
+        "to": "To",
+        "updated": "Updated",
+        "lines": "Lines that may be affected",
+        "stations": "Stations that may be affected",
+        "links": "More about your journey",
+        "leaves": "Opens another site",
+        "incident": "Incident",
+        "work": "Work under way",
+        "planned": "Planned work"
+    },
+    "messages": {
+        "from": {"id": "serviceNotice.from", "en": "From"},
+        "to": {"id": "serviceNotice.to", "en": "To"},
+        "updated": {"id": "serviceNotice.updated", "en": "Updated"},
+        "lines": {"id": "serviceNotice.lines", "en": "Lines that may be affected"},
+        "stations": {"id": "serviceNotice.stations", "en": "Stations that may be affected"},
+        "links": {"id": "serviceNotice.links", "en": "More about your journey"},
+        "leaves": {"id": "serviceNotice.leaves", "en": "Opens another site"},
+        "incident": {"id": "serviceNotice.incident", "en": "Incident"},
+        "work": {"id": "serviceNotice.work", "en": "Work under way"},
+        "planned": {"id": "serviceNotice.planned", "en": "Planned work"}
+    },
+    "appText": {
+        "title": "The stretch or station.",
+        "body": "What happens.",
+        "from": "When it starts.",
+        "to": "When it ends.",
+        "updated": "When it was changed."
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of b99664f its reports name no such part."
+        }
+    ]
+}

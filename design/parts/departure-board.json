@@ -1,0 +1,119 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "departure-board",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "5642edf"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+    },
+    "summary": "A station's departures as its board shows them: a head with the title and the clock, then one row a departure with its time, line, destination, status, track and the stops it calls at.",
+    "sources": {"sokkel-ui": ["packages/core/src/components/DepartureBoard.tsx"]},
+    "anatomy": {
+        "container": "A card rounded by radius-surface, its head and rows on one grid so each column lines up down the board.",
+        "head": "A band in primary: the title in semibold, a second title beside it lighter (such as the same word in another language), the track column's head over the track column, and the clock at the end in tabular figures.",
+        "row": "One departure, the rows a rule apart: the time (a late one struck through over its new time), the line's badge (parts/line-badge), the destination (struck through when cancelled), the status said in warning-ink with its mark, the track, and the stops it calls at in muted-foreground, which a troubled departure's note takes the place of, in warning-ink.",
+        "mark": "A round mark in warning beside a status that changes the journey: a triangle when cancelled, a bus when replaced, an i when the track changed.",
+        "empty": "Under the head, said in muted-foreground when nothing leaves.",
+        "status": "The status said in warning-ink in its own column, before its mark; in a narrow room said only to a screen reader.",
+        "via": "The stops it calls at, after the word via, joined by middle dots, in muted-foreground."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "departures": {
+            "type": "rows",
+            "does": "The departures, in the order shown: each with its time, an expected time when late, its line, destination, stops, track, status, a note on what the status means, and an operator's mark."
+        },
+        "subtitle": {"type": "text", "does": "A second title beside the first, lighter."},
+        "clock": {"type": "text", "does": "The time, at the head's end."},
+        "showVia": {
+            "type": "boolean",
+            "default": true,
+            "does": "Whether the stops are shown; a troubled departure's note takes their place either way."
+        },
+        "size": {
+            "values": ["md", "lg"],
+            "default": "md",
+            "does": "md for a board in a page; lg for a screen on a wall, its rows 56 tall in the page title's text."
+        }
+    },
+    "sizes": {
+        "md": {"height": 40, "padX": 12, "gap": 12, "text": "text.body"},
+        "lg": {"height": 56, "padX": 12, "gap": 12, "text": "text.page-title"}
+    },
+    "states": {
+        "rest": {"means": "A departure on time."},
+        "delayed": {
+            "means": "Late: its planned time struck through over the new one in warning-ink, and New time said.",
+            "reached": "status delayed, with expected"
+        },
+        "cancelled": {
+            "means": "Cancelled: its destination struck through, Cancelled said with its mark, and its note in place of the stops.",
+            "reached": "status cancelled"
+        },
+        "replaced": {
+            "means": "Replaced, such as by a bus: said with its mark, and its note in place of the stops.",
+            "reached": "status replaced"
+        },
+        "changed": {
+            "means": "Leaving from another track: the track in warning-ink, said with its mark.",
+            "reached": "status changed"
+        },
+        "empty": {"means": "Nothing to leave: said under the head.", "reached": "no departures"},
+        "narrow": {
+            "means": "Under 42rem each row's stops or note go under its destination, the track at its end, and the status said only to a screen reader.",
+            "reached": "a container under 42rem"
+        }
+    },
+    "pieces": {
+        "container": {"rest": {"ground": "card", "ink": "card-foreground", "radius": "radius-surface"}},
+        "head": {"rest": {"ground": "primary", "ink": "primary-foreground"}},
+        "row": {"rest": {"rule": "border"}},
+        "status": {"rest": {"ink": "warning-ink"}},
+        "mark": {"rest": {"ground": "warning", "ink": "background"}},
+        "via": {"rest": {"ink": "muted-foreground"}},
+        "empty": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [],
+    "words": {
+        "title": "Departures",
+        "track": "Track",
+        "cancelled": "Cancelled",
+        "replaced": "Replacement bus",
+        "changed": "New track",
+        "delayed": "New time {time}",
+        "via": "via",
+        "empty": "No departures"
+    },
+    "messages": {
+        "title": {"id": "departureBoard.title", "en": "Departures"},
+        "track": {"id": "departureBoard.track", "en": "Track"},
+        "cancelled": {"id": "departureBoard.cancelled", "en": "Cancelled"},
+        "replaced": {"id": "departureBoard.replaced", "en": "Replacement bus"},
+        "changed": {"id": "departureBoard.changed", "en": "New track"},
+        "delayed": {"id": "departureBoard.delayed", "en": "New time {time}"},
+        "via": {"id": "departureBoard.via", "en": "via"},
+        "empty": {"id": "departureBoard.empty", "en": "No departures"}
+    },
+    "samples": {"delayed": [{"with": {"time": "12:16"}, "says": "New time 12:16"}]},
+    "appText": {
+        "subtitle": "A second title.",
+        "clock": "The time.",
+        "departures": "Each departure's time, line, destination, stops, track and note."
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of b99664f its reports name no such part."
+        }
+    ]
+}
