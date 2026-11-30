@@ -277,6 +277,7 @@
         {"id": "composer", "file": "parts/composer.json", "status": "stable"},
         {"id": "message-composer", "file": "parts/message-composer.json", "status": "stable"},
         {"id": "call-bar", "file": "parts/call-bar.json", "status": "stable"},
+        {"id": "call-stage", "file": "parts/call-stage.json", "status": "preview"},
         {"id": "call-tile", "file": "parts/call-tile.json", "status": "stable"},
         {"id": "map-compass", "file": "parts/map-compass.json", "status": "stable"},
         {"id": "map-coordinates", "file": "parts/map-coordinates.json", "status": "stable"},
