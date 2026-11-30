@@ -12094,7 +12094,7 @@ const TOUR_ADAPTER: Adapter = {
         size === 'card'
             ? {
                   layers: [
-                      literalAfter(TOUR, 'data-slot="tour-step"', 'element === null ? '),
+                      literalAfter(TOUR, 'data-slot="tour-step"', 'className='),
                       literalAfter(TOUR, 'data-slot="tour-step"', '<div className='),
                   ],
                   on: [],

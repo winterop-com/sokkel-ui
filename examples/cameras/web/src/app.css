@@ -1,0 +1,11 @@
+@import '@winterop-com/sokkel-ui/styles.css';
+/* The primitives the app draws itself, which styles.css leaves out. */
+@import '@winterop-com/sokkel-ui/sources/primitives/aspect-ratio.css';
+
+/* The themes the settings offer beside the base one: darkroom for a dim watch room. */
+@import '@winterop-com/sokkel-ui/themes/darkroom.css';
+@import '@winterop-com/sokkel-ui/themes/contrast.css';
+@import '@winterop-com/sokkel-ui/themes/steel.css';
+
+/* The parts every example shares, which Tailwind would not find inside node_modules. */
+@source '../../../shared';
