@@ -5,8 +5,9 @@ release and empties it.
 
 ## Added
 
-- `LineBadge`: a transit line's code in its color (a chart hue or a kind color), small, medium or
-  large, its name said after the code.
+- `LineBadge`: a transit line's code in its color (a chart hue or a kind color, or the line's own
+  `color`, its code in `ink`, for an operator's colors), small, medium or large, its name said after
+  the code.
 - `DepartureBoard`: a station's departures under a head with a title, a second title and the clock:
   each row's time (a late one struck through over its new time), line, destination, status (late,
   cancelled, replaced or a new track, with its mark), track, and the stops it calls at, which a

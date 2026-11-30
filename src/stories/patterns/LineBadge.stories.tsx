@@ -23,6 +23,17 @@ export const Lines: StoryObj = {
     ),
 }
 
+/** Lines in their own colors, as an operator gives them, each code in the light ink drawn on a fill (`ink` sets another). */
+export const Own: StoryObj = {
+    render: () => (
+        <Row gap="sm" wrap>
+            <LineBadge code="L1" color="var(--good)" name="Harbor – Hillcrest" />
+            <LineBadge code="R13" color="var(--critical)" name="Juniper – Riverside" />
+            <LineBadge code="F2" color="var(--info)" name="Airport shuttle" />
+        </Row>
+    ),
+}
+
 /** The three sizes: small in a dense list, medium in a page, large on a board read across a hall. */
 export const Sizes: StoryObj = {
     render: () => (
