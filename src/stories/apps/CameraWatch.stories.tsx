@@ -235,6 +235,7 @@ function WallPage() {
                       <VideoPlayer
                           src={`${street}#t=4`}
                           preload="auto"
+                          live
                           title={camera.name}
                           picture={<DetectionOverlay detections={STREET_DETECTIONS} look="brackets" />}
                       />
@@ -366,6 +367,8 @@ function CameraPage() {
                 <VideoPlayer
                     src={`${street}#t=4`}
                     preload="auto"
+                    live
+                    defaultControlsVisible
                     title="Harbor gate · 14:02:04"
                     picture={
                         <>

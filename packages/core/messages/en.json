@@ -1186,6 +1186,7 @@
     "videoPlayer.failed": "The video could not be played",
     "videoPlayer.forward": "Forward 10 seconds",
     "videoPlayer.fullscreen": "Fullscreen",
+    "videoPlayer.live": "Live",
     "videoPlayer.more": "More",
     "videoPlayer.mute": "Mute",
     "videoPlayer.pause": "Pause",
