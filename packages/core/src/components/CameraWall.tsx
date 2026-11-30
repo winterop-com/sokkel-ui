@@ -1,4 +1,4 @@
-import { Maximize2, Minimize2, ScanEye, VideoOff } from 'lucide-react'
+import { Maximize2, Minimize2, Moon, ScanEye, VideoOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -7,8 +7,22 @@ import { IconButton } from './IconButton'
 import { Columns } from './Layout'
 import { Spinner } from './ui/spinner'
 
-/** How a camera's feed stands: live, live and kept, gone, or on its way. */
-export type CameraState = 'live' | 'recording' | 'offline' | 'connecting'
+/**
+ * How a camera's feed stands: live, live and kept, gone, on its way, or asleep: a camera on a
+ * battery resting until someone asks to see it, its last picture shown meanwhile.
+ */
+export type CameraState = 'live' | 'recording' | 'offline' | 'connecting' | 'asleep'
+
+/** A short fact about a camera's health, drawn as a chip at its tile's foot, such as its battery or signal. */
+export interface CameraFact {
+    id: string
+    /** What it is, said to a screen reader before the value and shown on hover: Battery, Signal. */
+    label: string
+    /** The value as the app writes it: 84%, −62 dBm, 1.2 s behind. */
+    value: ReactNode
+    /** A small mark before the value. */
+    icon?: ReactNode
+}
 
 /** One camera on a wall. */
 export interface Camera {
@@ -26,6 +40,8 @@ export interface Camera {
     detections?: number
     /** Something on it calls for a look: the tile is ringed in the critical color. */
     alert?: boolean
+    /** Facts about its health, as chips at the tile's foot after its name; they give way, clipped, before the name does. */
+    facts?: readonly CameraFact[]
 }
 
 export interface CameraWallWords {
@@ -33,6 +49,9 @@ export interface CameraWallWords {
     recording: string
     offline: string
     connecting: string
+    asleep: string
+    /** The button on an asleep camera that wakes it, by the camera's name. */
+    wake: (name: string) => string
     /** The chip of what the finder sees now, by how many. */
     detections: (count: number) => string
     /** A tile's name as a button that takes it large, by the camera's name. */
@@ -44,6 +63,8 @@ export const CAMERA_WALL_WORDS: CameraWallWords = {
     recording: 'Recording',
     offline: 'Offline',
     connecting: 'Connecting',
+    asleep: 'Asleep',
+    wake: (name) => `View ${name} live`,
     detections: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'detection' : 'detections'}`,
     enlarge: (name) => `Show ${name} large`,
 }
@@ -52,13 +73,14 @@ export const CAMERA_WALL_WORDS: CameraWallWords = {
 export const CAMERA_WALL_PART: WordsPart<CameraWallWords> = {
     id: 'cameraWall',
     words: CAMERA_WALL_WORDS,
-    args: { detections: 'count', enlarge: 'name' },
+    args: { detections: 'count', enlarge: 'name', wake: 'name' },
 }
 
 /** A camera wall's phrases as ICU messages in English, for the catalog. */
 export const CAMERA_WALL_MESSAGES: WordMessages<CameraWallWords> = {
     detections: '{count, plural, one {# detection} other {# detections}}',
     enlarge: 'Show {name} large',
+    wake: 'View {name} live',
 }
 
 export interface CameraWallProps {
@@ -69,6 +91,8 @@ export interface CameraWallProps {
     onFocusChange?: (id: string | undefined) => void
     /** Whether the tiles' own videos play; off, each stands on its first frame or its poster. */
     playing?: boolean
+    /** Wakes an asleep camera: its tile shows a button for it over its last picture. */
+    onWake?: (id: string) => void
     /** The narrowest a tile gets before the wall takes a column away. */
     min?: 'xs' | 'sm' | 'md' | 'lg'
     words?: Partial<CameraWallWords>
@@ -81,6 +105,7 @@ const DOT: Record<CameraState, string> = {
     recording: 'bg-critical motion-safe:animate-pulse',
     offline: 'bg-faint',
     connecting: 'bg-muted-foreground',
+    asleep: 'bg-faint',
 }
 
 /**
@@ -96,7 +121,16 @@ const DOT: Record<CameraState, string> = {
  * draws the app's `picture` (which takes its own presses), carries a button at its top that takes it
  * large.
  */
-export function CameraWall({ cameras, focused, onFocusChange, playing = true, min = 'sm', words: given, className }: CameraWallProps) {
+export function CameraWall({
+    cameras,
+    focused,
+    onFocusChange,
+    onWake,
+    playing = true,
+    min = 'sm',
+    words: given,
+    className,
+}: CameraWallProps) {
     const words = useWords(CAMERA_WALL_PART, given)
     return (
         <div className={cn('@container', className)}>
@@ -108,6 +142,7 @@ export function CameraWall({ cameras, focused, onFocusChange, playing = true, mi
                         large={camera.id === focused}
                         playing={playing}
                         words={words}
+                        onWake={onWake === undefined ? undefined : () => onWake(camera.id)}
                         onPress={
                             onFocusChange === undefined ? undefined : () => onFocusChange(camera.id === focused ? undefined : camera.id)
                         }
@@ -124,11 +159,13 @@ interface CameraTileProps {
     playing: boolean
     words: CameraWallWords
     onPress?: () => void
+    onWake?: () => void
 }
 
 /** One feed: the picture, its state and count at the top, its name at the foot. */
-function CameraTile({ camera, large, playing, words, onPress }: CameraTileProps) {
+function CameraTile({ camera, large, playing, words, onPress, onWake }: CameraTileProps) {
     const away = camera.state === 'offline'
+    const asleep = camera.state === 'asleep'
     return (
         <div
             data-slot="camera-tile"
@@ -144,6 +181,25 @@ function CameraTile({ camera, large, playing, words, onPress }: CameraTileProps)
             {away ? (
                 <div className="absolute inset-0 flex items-center justify-center text-terminal-foreground/50">
                     <VideoOff aria-hidden className="size-6" />
+                </div>
+            ) : asleep ? (
+                <div className="absolute inset-0 flex items-center justify-center">
+                    {camera.poster !== undefined && (
+                        <img src={camera.poster} alt="" className="absolute inset-0 size-full object-contain opacity-60" />
+                    )}
+                    {onWake === undefined ? (
+                        <Moon aria-hidden className="relative size-6 text-terminal-foreground/60" />
+                    ) : (
+                        <button
+                            type="button"
+                            data-slot="camera-tile-wake"
+                            onClick={onWake}
+                            className="relative z-3 inline-flex max-w-[90%] items-center gap-2 rounded-control bg-terminal/75 px-3 py-1.5 text-sm whitespace-nowrap text-terminal-foreground outline-none hover:bg-terminal/90 focus-visible:ring-focus focus-visible:ring-ring/50"
+                        >
+                            <Moon aria-hidden className="size-4 shrink-0" />
+                            <span className="truncate">{words.wake(camera.name)}</span>
+                        </button>
+                    )}
                 </div>
             ) : camera.picture !== undefined ? (
                 <div className="absolute inset-0">{camera.picture}</div>
@@ -162,7 +218,7 @@ function CameraTile({ camera, large, playing, words, onPress }: CameraTileProps)
                 <img src={camera.poster} alt="" className="absolute inset-0 size-full object-contain" />
             ) : null}
 
-            {onPress !== undefined && camera.picture === undefined && (
+            {onPress !== undefined && camera.picture === undefined && !(asleep && onWake !== undefined) && (
                 <button
                     type="button"
                     data-slot="camera-tile-press"
@@ -202,8 +258,25 @@ function CameraTile({ camera, large, playing, words, onPress }: CameraTileProps)
                     )}
                 </span>
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 truncate bg-linear-to-t from-terminal/85 to-transparent px-2 pt-4 pb-1.5 text-xs font-medium">
-                {camera.name}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 flex min-w-0 items-center gap-1.5 bg-linear-to-t from-terminal/85 to-transparent px-2 pt-4 pb-1.5 text-xs font-medium">
+                <span className="shrink-0 truncate">{camera.name}</span>
+                {camera.facts !== undefined && camera.facts.length > 0 && (
+                    // Facts that do not fit wrap onto a line out of sight, so only whole chips show.
+                    <span className="flex h-5 min-w-0 flex-1 flex-wrap justify-end gap-1 overflow-hidden">
+                        {camera.facts.map((fact) => (
+                            <span
+                                key={fact.id}
+                                title={fact.label}
+                                data-slot="camera-fact"
+                                className="flex shrink-0 items-center gap-1 rounded-mini bg-terminal/70 px-1.5 py-0.5 text-2xs font-medium whitespace-nowrap tabular-nums [&_svg]:size-3"
+                            >
+                                {fact.icon}
+                                <span className="sr-only">{fact.label} </span>
+                                {fact.value}
+                            </span>
+                        ))}
+                    </span>
+                )}
             </div>
         </div>
     )

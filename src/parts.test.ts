@@ -11352,6 +11352,8 @@ const CAMERA_WALL_ADAPTER: Adapter = {
         connecting: 'CAMERA_WALL_WORDS.connecting',
         detections: ['CAMERA_WALL_WORDS.detections', (said: (count: number) => string, fill) => said(Number(fill.count))],
         enlarge: ['CAMERA_WALL_WORDS.enlarge', (said: (name: string) => string, fill) => said(String(fill.name))],
+        asleep: 'CAMERA_WALL_WORDS.asleep',
+        wake: ['CAMERA_WALL_WORDS.wake', (said: (name: string) => string, fill) => said(String(fill.name))],
     },
     options: { min: propValues(CAMERA_WALL, 'CameraWallProps', 'min') },
     size: (size, key) => {
@@ -11361,6 +11363,17 @@ const CAMERA_WALL_ADAPTER: Adapter = {
         return pieceWhere(size === 'container' ? pieces.grid : size === 'state' ? pieces.state : size === 'name' ? pieces.name : undefined)
     },
     paint: (_, name, state) => {
+        if (name === 'fact' || name === 'wake') {
+            const drawn = draw(CameraWall, {
+                cameras: [
+                    { id: 'yard', name: 'Juniper yard', state: 'asleep', facts: [{ id: 'battery', label: 'Battery', value: '31%' }] },
+                ],
+                onWake: noop,
+            })
+            const found = drawn.find((element) => element.attrs['data-slot'] === (name === 'fact' ? 'camera-fact' : 'camera-tile-wake'))
+            if (name === 'fact') return state === 'rest' ? pieceWhere(found) : undefined
+            return pieceWhere(found, state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : [])
+        }
         const pieces = cameraPieces(state === 'alert' ? 'gate' : 'quay')
         if (name === 'state') return state === 'rest' ? pieceWhere(pieces.state) : undefined
         if (name === 'name') return state === 'rest' ? pieceWhere(pieces.name) : undefined
