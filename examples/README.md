@@ -122,6 +122,12 @@ examples/
                  holds a send for a moment to be undone, search with filters, selection with bulk
                  actions, snooze, conversations dragged onto a mailbox or a label, the keys, and
                  new mail and answers arriving on a simulated post
+  chat/          Tidevann's team chat: channels about harbor, juniper, larkspur and the nightly
+                 export, and direct messages, starred and ordered by drag, with unread counts and
+                 mentions; messages with reactions, threads (a reply sent to the channel too), @mentions
+                 and emoji in the composer, files attached, edits, pins and saved messages; search, a
+                 call with its tiles and bar, people's profiles, and teammates who post, reply, react
+                 and answer live
   example.mk     the targets every example's Makefile includes
 ```
 
@@ -162,7 +168,7 @@ From the repository root, every example has the same targets as `make <example>-
 `make examples-list` names them:
 
 ```sh
-make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201, Departures on 4202, Calendar on 4205, Mail on 4204)
+make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201, Departures on 4202, Chat on 4203, Mail on 4204, Calendar on 4205)
 make tasks-dev          # the web app's dev server
 make tasks-electron     # open it in Electron
 make tasks-tauri        # open it in Tauri
