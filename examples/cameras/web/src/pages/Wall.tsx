@@ -55,6 +55,7 @@ export function Wall() {
             alert: alerting.has(spec.id),
             picture: on ? (
                 <VideoPlayer
+                    live
                     source={liveSource(spec.id)}
                     title={spec.name}
                     muted

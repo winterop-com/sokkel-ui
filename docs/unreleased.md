@@ -7,5 +7,5 @@ release and empties it.
 
 - `VideoPlayer`'s `live`: a live feed, such as a camera's, says Live beside its title where the
   position would be, and leaves out the skips, the speed and pause; its controls stay in sight, and
-  a press on the picture only shows them. A stream with no end, or a source whose stats say live,
-  turns it on by itself. Its word is `live` (id `videoPlayer.live`).
+  a press on the picture only shows them. Only the app turns it on, so a live stream it does not
+  mark still pauses and seeks its window. Its word is `live` (id `videoPlayer.live`).

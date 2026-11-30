@@ -272,8 +272,9 @@ export interface VideoPlayerProps {
     onQualityChange?: (quality: string) => void
     /**
      * A live feed, such as a camera's, which has no length to seek along: the controls say Live
-     * where the position would be, and leave out the skips, the speed and the arrow keys' seek.
-     * Left out, the media says so itself: a stream with no end, or a source whose stats call it live.
+     * where the position would be, and leave out the skips, the speed, pause and the arrow keys' seek.
+     * Only the app turns it on: a live stream it does not mark keeps a player's controls, which can
+     * pause it and seek its window.
      */
     live?: boolean
     autoPlay?: boolean
@@ -368,8 +369,6 @@ interface Playback {
     volume: number
     muted: boolean
     rate: number
-    /** The media has no end: a live stream. */
-    endless: boolean
 }
 
 /** A stall or an error under way: a try waiting or loading, or the failure said once the tries are spent. */
@@ -457,7 +456,7 @@ export function VideoPlayer({
     captionDefaults,
     captionStore,
     rates: offered = MEDIA_RATES,
-    live: liveGiven,
+    live = false,
     defaultRate = 1,
     onRateChange,
     qualities = [],
@@ -502,9 +501,7 @@ export function VideoPlayer({
         volume: 1,
         muted: startMuted,
         rate: 1,
-        endless: false,
     })
-    const live = liveGiven ?? state.endless
     // A live feed plays at its own pace.
     const rates = live ? [] : offered
     const [scrub, setScrub] = useState<number | null>(null)
@@ -819,7 +816,6 @@ export function VideoPlayer({
                 volume: element.volume,
                 muted: element.muted,
                 rate: element.playbackRate,
-                endless: element.duration === Number.POSITIVE_INFINITY || attached.current?.stats?.(element)?.live === true,
             }))
         }
         const events = [

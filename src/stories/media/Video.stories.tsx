@@ -422,8 +422,8 @@ export const ControlsShown: StoryObj = {
 /**
  * A live feed, such as a camera's: no length to seek along, so the controls say Live beside its name
  * where the position would be, leave out the skips, the speed and pause, and stay in sight. A press
- * on the picture only shows them. The app's own buttons, here recording, stand among them. A stream
- * with no end, or a source that calls itself live, turns this on without `live`.
+ * on the picture only shows them. The app's own buttons, here recording, stand among them. Only the
+ * app turns it on: a live stream it does not mark keeps a player's controls.
  */
 export const Live: StoryObj = {
     render: () => (
