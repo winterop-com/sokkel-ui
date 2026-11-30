@@ -108,7 +108,7 @@ examples/
                  another track as the notices and the day say, shown large on a wall with the
                  disruptions along its foot; the traffic page of incidents and work, ongoing and
                  planned, searched by station or line; and the lines
-  calendar/     Tidevann's calendar around a fixed today: the day, the week and the month, events
+  calendar/      Tidevann's calendar around a fixed today: the day, the week and the month, events
                  dragged to another time and resized by their edge, and an agenda of the days ahead;
                  events made and edited, repeating every day, weekday, week, two weeks or month, a
                  repeating one moved or deleted once or every time, deletes undone; invitees whose
@@ -116,6 +116,12 @@ examples/
                  and larkspur calendars shown, hidden and ordered by drag; the mini month, search,
                  and Settings for the week's start, the weekends, working hours, the view it opens on
                  and the time zone every time is shown in
+  mail/          Tidevann's mail: the mailboxes and labels in the rail with their unread counts,
+                 conversations read as letters with their pictures, tables and files, a composer
+                 for new letters, replies and forwards that keeps its draft as it is typed and
+                 holds a send for a moment to be undone, search with filters, selection with bulk
+                 actions, snooze, conversations dragged onto a mailbox or a label, the keys, and
+                 new mail and answers arriving on a simulated post
   example.mk     the targets every example's Makefile includes
 ```
 
@@ -156,7 +162,7 @@ From the repository root, every example has the same targets as `make <example>-
 `make examples-list` names them:
 
 ```sh
-make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201, Departures on 4202, Calendar on 4205)
+make tasks-web          # build the web app and serve it (Tasks on 4180, Runs on 4181, Records on 4182, Models on 4183, Dataviz on 4184, Metrics on 4185, Music on 4186, Video on 4187, Notes on 4188, Podcasts on 4189, Status on 4190, Analytics on 4191, Studio on 4192, FHIR Workbench on 4193, DHIS2 Workbench on 4194, Dashboard on 4195, Cut on 4196, Harbor watch on 4197, Flight watch on 4198, Network watch on 4199, Control site on 4200, Camera watch on 4201, Departures on 4202, Calendar on 4205, Mail on 4204)
 make tasks-dev          # the web app's dev server
 make tasks-electron     # open it in Electron
 make tasks-tauri        # open it in Tauri
