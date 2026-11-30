@@ -35,18 +35,19 @@ describe('a status line', () => {
         )
     })
 
-    it('keeps each fact whole but the last, which alone gives way, clipped inside its own box, when the strip is narrow', () => {
+    it('drops a fact with no room out of sight whole, so only whole facts show when the strip is narrow', () => {
         const html = renderToStaticMarkup(
             <StatusLine note="Ready">
                 <StatusItem label="open alerts">3</StatusItem>
                 <StatusItem label="data">harbor, juniper, larkspur</StatusItem>
             </StatusLine>,
         )
+        const facts = (/<div class="([^"]*max-w-\[70%\][^"]*)">/.exec(html)?.[1] ?? '').replaceAll('&amp;', '&').replaceAll('&gt;', '>')
+        for (const rule of ['flex-wrap', 'h-shell-foot', 'overflow-hidden', '[&>*]:h-shell-foot']) expect(facts.split(' ')).toContain(rule)
         const items = html.match(/<span class="[^"]*whitespace-nowrap[^"]*">/g) ?? []
         expect(items).toHaveLength(2)
         for (const item of items) {
-            expect(item).toContain(' shrink-0 ')
-            expect(item).toContain('last:shrink')
+            expect(item).toContain('min-w-0')
             expect(item).toContain('overflow-hidden')
         }
     })

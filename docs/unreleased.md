@@ -18,3 +18,5 @@ release and empties it.
 - `Mentions`: the caret after a picked person is set as soon as the text is drawn, so a key typed
   right after lands after the mention and not at the end of the text.
 - `FilterChip` sizes its `icon` to the chip's text, as its menu rows do.
+- `StatusLine`: a fact with no room left drops out of sight whole, from the end, so a narrow strip
+  shows only whole facts instead of cutting the last at its edge.

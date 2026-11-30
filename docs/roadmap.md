@@ -499,14 +499,14 @@ to `plan.md` when it ships.
 
 ## Example apps
 
-- **The examples.** Twenty-three apps in `examples/<name>/{web,electron,tauri}`, each a Tidevann
+- **The examples.** Twenty-seven apps in `examples/<name>/{web,electron,tauri}`, each a Tidevann
   product built only on the packages' public exports, with a fake backend kept per app
   (`tidevann-shared`); `examples/README.md` says what each holds. Each passed a scripted
   click-through of every page and control. `make examples` builds them all, `make <name>-web|-dev|-electron|-tauri`
   runs one, building only what changed since the last run, `make apps` bundles every Tauri shell
   into `dist/apps/`, and Pages publishes the web apps at `/sokkel-ui/examples/` beside Storybook.
-- **CI starts each shell once (2026-11-24).** The examples workflow starts all 46 shells (23
-  Electron, 23 Tauri) on Linux under Xvfb with no network, and keeps a still of each window
+- **CI starts each shell once (2026-11-24).** The examples workflow starts all 54 shells (27
+  Electron, 27 Tauri) on Linux under Xvfb with no network, and keeps a still of each window
   (`scripts/shell-stills.ts`, the `shell-stills` artifact); a shell that exits, shows no window or
   draws nothing fails the run. The pointer waits outside the window, so no hover popup shows as a
   black box in a still. A Tauri still shows no map: WebKitGTK draws no WebGL with compositing off,
@@ -537,6 +537,24 @@ to `plan.md` when it ships.
       the buttons, at the rail's full width.
     - **Not covered yet:** real touch devices.
 
+- **What the four new examples found (2026-11-30).** Calendar, mail, chat and casework (an
+  analyst's workbench) were built on the parts as they are; each gap below is left out of its app
+  rather than built there. Fixed the same day: a week grid's narrow-lane titles, a toolbar title at
+  phone width, the caret after a picked mention, a filter chip's icon, the status line at 390, and
+  the call stage (`CallStage`). Still open:
+    - Calendar: making an event from an empty slot in `WeekGrid` and `MonthGrid`, working-hours
+      shading, a second time zone, parts for a repeat rule and the this-or-all question, a reply on
+      `EventDetails` people, a people multi-select, and an agenda over several days.
+    - Mail: `MessageRow` as a drop target and in a compact density, opening and downloading a file
+      from `AttachmentList`, a compact attach control for a mail composer, and contact suggestions
+      in `AddressInput`.
+    - Chat: `MessageComposer` handing over picked files and holding them before sending,
+      `ThreadView` typing, `ChatMessage` (an author press, scrolling to a message, editing in place,
+      mentions drawn), a lightbox for a picture in a message, `CallTile` color and speaking, and
+      `ProfileRow` presence.
+    - Casework: drawing a box in `ImageAnnotations`, `FileList` columns and row marks, `Rail`
+      unfolding a parent reached after it mounts, tabs that fit a phone, labeled and directed links
+      in `NetworkGraph`, and an offline basemap with coasts at regional zoom.
 - **Tracks on video, and the parts other libraries have.** Found missing on 2026-11-28 against
   shadcn/ui, Base UI and Mantine, and against what video tracking consoles show, and all in the
   same day, each its own PR and spec, and stable since 0.37.5: `DetectionOverlay`, `VideoFollow`, `CameraWall`,
