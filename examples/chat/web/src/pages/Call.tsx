@@ -1,6 +1,7 @@
 import { CallBar } from '@winterop-com/sokkel-ui/CallBar'
+import { CallStage } from '@winterop-com/sokkel-ui/CallStage'
 import { CallTile } from '@winterop-com/sokkel-ui/CallTile'
-import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
@@ -61,7 +62,18 @@ export function CallPage({ now }: { now: number }) {
                 count={`${callLength(call, now)}, ${String(people.length)} on the call`}
                 description={call.joined.length === 0 ? 'Waiting for the others to join.' : undefined}
             />
-            <Columns count={2} min="lg" gap="sm">
+            <CallStage
+                bar={
+                    <CallBar
+                        muted={call.muted[ME] === true}
+                        onMutedChange={(muted) => changeCall((at) => ({ muted: { ...at.muted, [ME]: muted } }))}
+                        handRaised={call.hands[ME] === true}
+                        onHandRaisedChange={(raised) => changeCall((at) => ({ hands: { ...at.hands, [ME]: raised } }))}
+                        onLeave={() => leaveCall(call)}
+                        shortcuts={{ camera: false }}
+                    />
+                }
+            >
                 {people.map((id) => (
                     <CallTile
                         key={id}
@@ -70,15 +82,7 @@ export function CallPage({ now }: { now: number }) {
                         handRaised={call.hands[id] === true}
                     />
                 ))}
-            </Columns>
-            <CallBar
-                muted={call.muted[ME] === true}
-                onMutedChange={(muted) => changeCall((at) => ({ muted: { ...at.muted, [ME]: muted } }))}
-                handRaised={call.hands[ME] === true}
-                onHandRaisedChange={(raised) => changeCall((at) => ({ hands: { ...at.hands, [ME]: raised } }))}
-                onLeave={() => leaveCall(call)}
-                shortcuts={{ camera: false }}
-            />
+            </CallStage>
         </Stack>
     )
 }

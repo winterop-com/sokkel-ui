@@ -4,7 +4,7 @@ import { CallBar } from '@winterop-com/sokkel-ui/CallBar'
 import { Center, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
-import { CallStage, useCall } from '../fixtures/call'
+import { CallScene, useCall } from '../fixtures/call'
 
 /**
  * A video call filling the window: a tile for each person on the call, and the call bar floating
@@ -28,7 +28,7 @@ function CallApp() {
         )
     return (
         <TooltipProvider>
-            <CallStage call={call} bar={<CallBar {...bar} shortcuts />} fill />
+            <CallScene call={call} bar={<CallBar {...bar} shortcuts />} fill />
         </TooltipProvider>
     )
 }

@@ -157,6 +157,17 @@ export function useMentions({
     const [place, setPlace] = useState<CSSProperties>({})
     const dismissed = useRef<number | null>(null)
     const known = useRef(new Map<string, MentionPerson>())
+    // Where the caret goes once the text a pick or `start` made is in the field: set as soon as it is
+    // drawn, so a key typed right after lands there and not at the end.
+    const caretAt = useRef<{ value: string; caret: number } | null>(null)
+    useLayoutEffect(() => {
+        const pending = caretAt.current
+        const element = area.current
+        if (pending === null || element === null || element.value !== pending.value) return
+        caretAt.current = null
+        element.focus()
+        element.setSelectionRange(pending.caret, pending.caret)
+    }, [value, area])
     const said = useRef('')
     const people = options?.people
     const limit = options?.limit ?? 8
@@ -238,12 +249,9 @@ export function useMentions({
         if (query === null || element === null) return
         known.current.set(person.id, person)
         const next = insertMention(value, query.start, element.selectionEnd, handleOf(person))
+        caretAt.current = { value: next.value, caret: next.caret }
         onChange(next.value)
         setQuery(null)
-        requestAnimationFrame(() => {
-            element.focus()
-            element.setSelectionRange(next.caret, next.caret)
-        })
     }
 
     const open = query !== null
@@ -279,13 +287,10 @@ export function useMentions({
             const lead = before === '' || /\s$/.test(before) ? '' : ' '
             const next = `${before}${lead}@${value.slice(to)}`
             const caret = from + lead.length + 1
+            caretAt.current = { value: next, caret }
             onChange(next)
             dismissed.current = null
             update(next, caret)
-            requestAnimationFrame(() => {
-                element.focus()
-                element.setSelectionRange(caret, caret)
-            })
         },
         areaProps: {
             'aria-autocomplete': options === undefined ? undefined : 'list',

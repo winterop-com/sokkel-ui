@@ -200,7 +200,8 @@ export function FilterChip({
                   onClear?.()
               }
     const searched = options !== undefined && (search ?? options.length > SEARCH_PAST)
-    const face = 'flex min-w-0 items-center gap-1.5 px-2.5 whitespace-nowrap hover:bg-hover data-popup-open:bg-hover'
+    const face =
+        'flex min-w-0 items-center gap-1.5 px-2.5 whitespace-nowrap hover:bg-hover data-popup-open:bg-hover [&>svg]:size-3.5 [&>svg]:shrink-0'
     const inner = (
         <>
             {icon}

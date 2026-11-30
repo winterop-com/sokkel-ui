@@ -4,8 +4,7 @@ import { Captions, LayoutGrid } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import type { CallBarItem, CallBarProps, CallDeviceList } from '@winterop-com/sokkel-ui/CallBar'
-import { Columns } from '@winterop-com/sokkel-ui/Layout'
-import { cn } from '@winterop-com/sokkel-ui/lib/cn'
+import { CallStage } from '@winterop-com/sokkel-ui/CallStage'
 import { CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { pictureOf } from './portraits'
 
@@ -119,37 +118,35 @@ export function useCall(start: Partial<CallState> = {}) {
  * as You, the last reaction given over it, captions at its foot when on, and the call bar (`bar`)
  * floating over the foot. With `fill` it fills the window's height, its tiles scrolling under the bar.
  */
-export function CallStage({ call, bar, fill = false }: { call: CallState; bar: ReactNode; fill?: boolean }) {
+export function CallScene({ call, bar, fill = false }: { call: CallState; bar: ReactNode; fill?: boolean }) {
     const last = call.given.at(-1)
     const people = call.grid ? ON_CALL.slice(1) : ON_CALL.slice(1, 2)
-    return (
-        <div className={cn('relative overflow-hidden bg-terminal', fill ? 'h-svh' : 'rounded-surface')}>
-            <div className={cn('p-3 pb-20', fill && 'absolute inset-0 overflow-y-auto')}>
-                <Columns count={2} min="sm" gap="sm">
-                    <CallTile
-                        name="You"
-                        image={call.cameraOff ? undefined : ON_CALL[0].image}
-                        muted={call.muted}
-                        handRaised={call.handRaised}
-                    />
-                    {people.map((person) => (
-                        <CallTile key={person.handle} name={person.name} image={person.image} muted={person.muted} />
-                    ))}
-                </Columns>
-            </div>
-            {last !== undefined && (
-                <span key={call.given.length} className="pointer-events-none absolute top-4 right-5 font-emoji text-emoji" aria-hidden>
-                    {last}
-                </span>
-            )}
-            {call.captions && (
-                <p className="absolute inset-x-6 bottom-18 text-center text-body text-terminal-foreground">
-                    <span className="rounded-control bg-terminal/80 px-2 py-0.5">
-                        grace: the import-orders run is back to green since this morning.
-                    </span>
-                </p>
-            )}
-            <div className="absolute inset-x-3 bottom-3">{bar}</div>
-        </div>
+    const stage = (
+        <CallStage
+            fill={fill}
+            bar={bar}
+            overlay={
+                <>
+                    {last !== undefined && (
+                        <span key={call.given.length} className="absolute top-4 right-5 font-emoji text-emoji" aria-hidden>
+                            {last}
+                        </span>
+                    )}
+                    {call.captions && (
+                        <p className="absolute inset-x-6 bottom-18 text-center text-body">
+                            <span className="rounded-control bg-terminal/80 px-2 py-0.5">
+                                grace: the import-orders run is back to green since this morning.
+                            </span>
+                        </p>
+                    )}
+                </>
+            }
+        >
+            <CallTile name="You" image={call.cameraOff ? undefined : ON_CALL[0].image} muted={call.muted} handRaised={call.handRaised} />
+            {people.map((person) => (
+                <CallTile key={person.handle} name={person.name} image={person.image} muted={person.muted} />
+            ))}
+        </CallStage>
     )
+    return fill ? <div className="h-svh">{stage}</div> : stage
 }
