@@ -379,7 +379,7 @@ export function WeekGrid<E extends CalendarEvent>({
                                                 <span
                                                     className={cn(
                                                         'truncate font-medium',
-                                                        '@max-[5rem]/event:line-clamp-(--title-lines) @max-[5rem]/event:wrap-break-word @max-[5rem]/event:whitespace-normal',
+                                                        '@max-[5rem]/event:line-clamp-(--title-lines) @max-[5rem]/event:hyphens-auto @max-[5rem]/event:whitespace-normal',
                                                         event.muted === true && 'line-through',
                                                     )}
                                                     style={{ '--title-lines': titleLines } as CSSProperties}

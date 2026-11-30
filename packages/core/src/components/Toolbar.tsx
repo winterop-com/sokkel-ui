@@ -461,7 +461,7 @@ export interface ToolbarTitleProps {
  */
 export function ToolbarTitle({ as: Heading = 'h2', children }: ToolbarTitleProps) {
     return (
-        <Heading data-slot="toolbar-title" className="min-w-0 flex-1 truncate text-detail-title">
+        <Heading data-slot="toolbar-title" className="min-w-0 flex-auto truncate text-detail-title">
             {children}
         </Heading>
     )
