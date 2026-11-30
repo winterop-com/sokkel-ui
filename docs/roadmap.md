@@ -6,7 +6,9 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.37.6** is the latest release (2026-11-30): the tags field says "Up to 1 tag" at one; the
+- **0.37.7** is the latest release (2026-11-30): the camera watch example wears the video parts
+  together, and a tour step without a target shows its card; contract 0.37.7.
+- **0.37.6** (2026-11-30): the tags field says "Up to 1 tag" at one; the
   chip's remove button is resolved in each tone's ink for a renderer that cannot blend; contract
   0.37.6.
 - **0.37.5** (2026-11-29): every part in preview is stable, its sizes and
