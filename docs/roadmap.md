@@ -495,14 +495,14 @@ to `plan.md` when it ships.
 
 ## Example apps
 
-- **The examples.** Twenty-two apps in `examples/<name>/{web,electron,tauri}`, each a Tidevann
+- **The examples.** Twenty-three apps in `examples/<name>/{web,electron,tauri}`, each a Tidevann
   product built only on the packages' public exports, with a fake backend kept per app
   (`tidevann-shared`); `examples/README.md` says what each holds. Each passed a scripted
   click-through of every page and control. `make examples` builds them all, `make <name>-web|-dev|-electron|-tauri`
   runs one, building only what changed since the last run, `make apps` bundles every Tauri shell
   into `dist/apps/`, and Pages publishes the web apps at `/sokkel-ui/examples/` beside Storybook.
-- **CI starts each shell once (2026-11-24).** The examples workflow starts all 44 shells (22
-  Electron, 22 Tauri) on Linux under Xvfb with no network, and keeps a still of each window
+- **CI starts each shell once (2026-11-24).** The examples workflow starts all 46 shells (23
+  Electron, 23 Tauri) on Linux under Xvfb with no network, and keeps a still of each window
   (`scripts/shell-stills.ts`, the `shell-stills` artifact); a shell that exits, shows no window or
   draws nothing fails the run. The pointer waits outside the window, so no hover popup shows as a
   black box in a still. A Tauri still shows no map: WebKitGTK draws no WebGL with compositing off,

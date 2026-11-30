@@ -127,6 +127,8 @@ import { COLOR_FIELD_WORDS, COLOR_PICKER_WORDS, ColorField, ColorPicker } from '
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
 import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
+import { DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
+import { ServiceNotice, SERVICE_NOTICE_WORDS } from '@winterop-com/sokkel-ui/ServiceNotice'
 import { TOUR_WORDS, Tour } from '@winterop-com/sokkel-ui/Tour'
 import { NOTIFICATION_INBOX_WORDS, NotificationInbox, type NotificationInboxProps } from '@winterop-com/sokkel-ui/NotificationInbox'
 import {
@@ -13177,6 +13179,84 @@ const KIOSK_ADAPTER: Adapter = {
     },
 }
 
+// Line badge, departure board and service notice
+
+const LINE_BADGE = source('components/LineBadge.tsx')
+const DEPARTURE_BOARD = source('components/DepartureBoard.tsx')
+
+const LINE_BADGE_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        hue: [
+            ...(/export type LineHue = ([^\n]+)/.exec(LINE_BADGE)?.[1] ?? '')
+                .split('|')
+                .flatMap((one) => (/^\s*(\d)\s*$/.exec(one) ?? []).slice(1)),
+            ...[...(/export type KindColor = ([^\n]+)/.exec(KIND_SOURCE)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+        ],
+        size: [...(/export type LineBadgeSize = ([^\n]+)/.exec(LINE_BADGE)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the line badge states no effects'),
+    keys: {},
+}
+
+const DEPARTURE_BOARD_ADAPTER: Adapter = {
+    wordObjects: { DEPARTURE_BOARD_WORDS },
+    complete: ['DEPARTURE_BOARD_WORDS'],
+    words: {
+        title: 'DEPARTURE_BOARD_WORDS.title',
+        track: 'DEPARTURE_BOARD_WORDS.track',
+        cancelled: 'DEPARTURE_BOARD_WORDS.cancelled',
+        replaced: 'DEPARTURE_BOARD_WORDS.replaced',
+        changed: 'DEPARTURE_BOARD_WORDS.changed',
+        delayed: ['DEPARTURE_BOARD_WORDS.delayed', (said: (time: string) => string, fill) => said(String(fill.time))],
+        via: 'DEPARTURE_BOARD_WORDS.via',
+        empty: 'DEPARTURE_BOARD_WORDS.empty',
+    },
+    options: {
+        size: [...(/export type DepartureBoardSize = ([^\n]+)/.exec(DEPARTURE_BOARD)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
+            (match) => match[1],
+        ),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the departure board states no effects'),
+    keys: {},
+}
+
+const SERVICE_NOTICE_ADAPTER: Adapter = {
+    wordObjects: { SERVICE_NOTICE_WORDS },
+    complete: ['SERVICE_NOTICE_WORDS'],
+    words: Object.fromEntries(Object.keys(SERVICE_NOTICE_WORDS).map((key) => [key, `SERVICE_NOTICE_WORDS.${key}`])),
+    options: { kind: ['incident', 'work', 'planned'] },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the service notice states no effects'),
+    keys: {
+        'Enter, Space (its row has focus)': () => {
+            const row = draw(ServiceNotice, { title: 'Harbor – Juniper', kind: 'planned', children: 'Closed.' }).find(
+                (element) => element.tag === 'button',
+            )
+            // A native button: a browser presses it on Enter and Space.
+            return row === undefined ? 'its row is not a button' : true
+        },
+        Tab: () => {
+            const drawn = draw(ServiceNotice, {
+                title: 'Harbor – Juniper',
+                kind: 'planned',
+                defaultOpen: true,
+                links: [{ label: 'Trains', href: 'https://example.org/trains' }],
+            })
+            const button = drawn.some((element) => element.tag === 'button')
+            const link = drawn.some((element) => element.tag === 'a' && element.attrs.href === 'https://example.org/trains')
+            return button && link ? true : 'its row is not a button, or its link not a link'
+        },
+    },
+}
+
 const ADAPTERS: Record<string, Adapter> = {
     button: BUTTON_ADAPTER,
     'text-field': TEXT_FIELD_ADAPTER,
@@ -13260,6 +13340,9 @@ const ADAPTERS: Record<string, Adapter> = {
     'tags-field': TAGS_FIELD_ADAPTER,
     meter: METER_ADAPTER,
     rating: RATING_ADAPTER,
+    'line-badge': LINE_BADGE_ADAPTER,
+    'departure-board': DEPARTURE_BOARD_ADAPTER,
+    'service-notice': SERVICE_NOTICE_ADAPTER,
     tour: TOUR_ADAPTER,
     'notification-inbox': NOTIFICATION_INBOX_ADAPTER,
     'task-card': TASK_CARD_ADAPTER,
