@@ -33,7 +33,7 @@ export const chosenZone = createStore<string | undefined>(undefined)
 /** A zone being drawn: the kind, on which camera. */
 const drawing = createStore<{ camera: string; kind: 'region' | 'line' } | null>(null)
 
-const STATE_WORDS = { live: 'Live', recording: 'Recording', offline: 'Offline', connecting: 'Connecting' } as const
+const STATE_WORDS = { live: 'Live', recording: 'Recording', offline: 'Offline', connecting: 'Connecting', asleep: 'Asleep' } as const
 
 /** A camera's zones as the picture shows them, through its view. */
 function shownZones(rows: readonly ZoneRow[], camera: string, view: View): PictureZone[] {
