@@ -171,6 +171,7 @@ export function CameraPage({ id }: { id: string }) {
             />
             {on ? (
                 <VideoPlayer
+                    live
                     source={liveSource(id)}
                     title={`${spec.name} · ${formatClock(watch.now)}`}
                     muted
