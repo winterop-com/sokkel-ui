@@ -45,7 +45,7 @@ import {
     type CaptionStyle,
 } from './captions'
 import { CaptionsMenu } from './CaptionsMenu'
-import { formatRate, MEDIA_RATES, PlayButton, Position, RateMenu, TransportButton, VolumeControl } from './MediaControls'
+import { formatRate, LiveMark, MEDIA_RATES, PlayButton, Position, RateMenu, TransportButton, VolumeControl } from './MediaControls'
 import { useOneSound } from './one-sound'
 import { type MediaRange } from './time'
 import {
@@ -133,6 +133,8 @@ export interface VideoPlayerWords {
     /** Said over the picture when the browser cannot play the source at all. */
     unsupported: string
     retry: string
+    /** Said where the position would be, on a live feed. */
+    live: string
 }
 
 export const VIDEO_PLAYER_WORDS: VideoPlayerWords = {
@@ -164,6 +166,7 @@ export const VIDEO_PLAYER_WORDS: VideoPlayerWords = {
     failed: 'The video could not be played',
     unsupported: 'This video cannot be played in this browser',
     retry: 'Retry',
+    live: 'Live',
 }
 
 /** Where a catalog holds a video player's words. */
@@ -267,6 +270,12 @@ export interface VideoPlayerProps {
     /** The `value` of the rendition chosen. */
     quality?: string
     onQualityChange?: (quality: string) => void
+    /**
+     * A live feed, such as a camera's, which has no length to seek along: the controls say Live
+     * where the position would be, and leave out the skips, the speed and the arrow keys' seek.
+     * Left out, the media says so itself: a stream with no end, or a source whose stats call it live.
+     */
+    live?: boolean
     autoPlay?: boolean
     loop?: boolean
     /** Start muted. */
@@ -359,6 +368,8 @@ interface Playback {
     volume: number
     muted: boolean
     rate: number
+    /** The media has no end: a live stream. */
+    endless: boolean
 }
 
 /** A stall or an error under way: a try waiting or loading, or the failure said once the tries are spent. */
@@ -445,7 +456,8 @@ export function VideoPlayer({
     crossOrigin,
     captionDefaults,
     captionStore,
-    rates = MEDIA_RATES,
+    rates: offered = MEDIA_RATES,
+    live: liveGiven,
     defaultRate = 1,
     onRateChange,
     qualities = [],
@@ -490,7 +502,11 @@ export function VideoPlayer({
         volume: 1,
         muted: startMuted,
         rate: 1,
+        endless: false,
     })
+    const live = liveGiven ?? state.endless
+    // A live feed plays at its own pace.
+    const rates = live ? [] : offered
     const [scrub, setScrub] = useState<number | null>(null)
     const [choice, choose] = useCaptionChoice(captionStore)
     const captions = captionSettings(choice, captionDefaults)
@@ -803,6 +819,7 @@ export function VideoPlayer({
                 volume: element.volume,
                 muted: element.muted,
                 rate: element.playbackRate,
+                endless: element.duration === Number.POSITIVE_INFINITY || attached.current?.stats?.(element)?.live === true,
             }))
         }
         const events = [
@@ -1168,16 +1185,17 @@ export function VideoPlayer({
         const element = video.current
         switch (event.key) {
             case ' ':
-                if (onButton || onSlider) return
+                if (onButton || onSlider || (live && state.started)) return
                 toggle()
                 break
             case 'k':
             case 'K':
+                if (live && state.started) return
                 toggle()
                 break
             case 'ArrowLeft':
             case 'ArrowRight':
-                if (onSlider || element === null) return
+                if (onSlider || element === null || live) return
                 seekTo(element.currentTime + (event.key === 'ArrowLeft' ? -SEEK_STEP : SEEK_STEP))
                 break
             case 'ArrowUp':
@@ -1206,10 +1224,22 @@ export function VideoPlayer({
             reveal()
             return
         }
+        // A live feed, once it runs, is watched, not paused: a press on its picture only shows the controls.
+        if (live && state.started) {
+            reveal()
+            return
+        }
         toggle()
     }
 
-    const shown = !covered && (state.playing ? active || held || menuOpen : state.started || active || held || menuOpen)
+    // A live feed keeps its controls up once it runs, as a camera's view keeps its name and Live in sight.
+    const shown =
+        !covered &&
+        (live
+            ? state.started || active || held || menuOpen
+            : state.playing
+              ? active || held || menuOpen
+              : state.started || active || held || menuOpen)
     const cueCss = captionCss(captions)
     // A menu stays inside the player while it fills the screen, and is free to reach past a small one otherwise.
     const menuRoom = fullscreen ? root : undefined
@@ -1351,19 +1381,22 @@ export function VideoPlayer({
                         if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
                     }}
                 >
-                    <div className="px-1">
-                        <Position
-                            tone="overlay"
-                            at={at}
-                            duration={state.duration}
-                            buffered={state.buffered}
-                            label={words.seek}
-                            onSeek={seekTo}
-                            onScrub={setScrub}
-                        />
-                    </div>
+                    {!live && (
+                        <div className="px-1">
+                            <Position
+                                tone="overlay"
+                                at={at}
+                                duration={state.duration}
+                                buffered={state.buffered}
+                                label={words.seek}
+                                onSeek={seekTo}
+                                onScrub={setScrub}
+                            />
+                        </div>
+                    )}
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
                         <div className="flex min-w-0 items-center">
+                            {live && <LiveMark label={words.live} className="shrink-0 px-1.5 text-terminal-foreground" />}
                             {title !== undefined && (
                                 <span className="hidden truncate px-1.5 text-sm font-medium text-terminal-foreground @md:inline">
                                     {title}
@@ -1371,13 +1404,17 @@ export function VideoPlayer({
                             )}
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <TransportButton tone="overlay" label={words.back} onClick={() => seekTo(at - SKIP)}>
-                                <RotateCcw aria-hidden />
-                            </TransportButton>
-                            <PlayButton tone="overlay" playing={state.playing} onToggle={toggle} words={words} />
-                            <TransportButton tone="overlay" label={words.forward} onClick={() => seekTo(at + SKIP)}>
-                                <RotateCw aria-hidden />
-                            </TransportButton>
+                            {!live && (
+                                <TransportButton tone="overlay" label={words.back} onClick={() => seekTo(at - SKIP)}>
+                                    <RotateCcw aria-hidden />
+                                </TransportButton>
+                            )}
+                            {!live && <PlayButton tone="overlay" playing={state.playing} onToggle={toggle} words={words} />}
+                            {!live && (
+                                <TransportButton tone="overlay" label={words.forward} onClick={() => seekTo(at + SKIP)}>
+                                    <RotateCw aria-hidden />
+                                </TransportButton>
+                            )}
                         </div>
                         <div className="flex min-w-0 items-center justify-end gap-0.5">
                             <div className="hidden @3xl:block">

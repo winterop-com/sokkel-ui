@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Activity, Maximize, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw, Volume2 } from 'lucide-react'
+import { Activity, Maximize, Pause, Play, RectangleHorizontal, RotateCcw, RotateCw, Square, Volume2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 
 import { createStore, useStore, type Store } from '@winterop-com/sokkel-ui/hooks/use-store'
@@ -25,6 +25,7 @@ import { UpNext } from '@winterop-com/sokkel-ui-media/UpNext'
 import { VideoStatsOverlay, type VideoStatsRow } from '@winterop-com/sokkel-ui-media/VideoStatsOverlay'
 import captions from './fixtures/captions.vtt?url'
 import clip from './fixtures/clip.webm?url'
+import street from './fixtures/street.webm?url'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /** The clip's English captions, on as it loads. */
@@ -413,6 +414,31 @@ export const ControlsShown: StoryObj = {
                 defaultControlsVisible
                 title="Coastline, morning to evening"
                 tracks={ENGLISH}
+            />
+        </Ground>
+    ),
+}
+
+/**
+ * A live feed, such as a camera's: no length to seek along, so the controls say Live beside its name
+ * where the position would be, leave out the skips, the speed and pause, and stay in sight. A press
+ * on the picture only shows them. The app's own buttons, here recording, stand among them. A stream
+ * with no end, or a source that calls itself live, turns this on without `live`.
+ */
+export const Live: StoryObj = {
+    render: () => (
+        <Ground>
+            <VideoPlayer
+                src={`${street}#t=4`}
+                preload="auto"
+                live
+                defaultControlsVisible
+                title="Harbor gate"
+                actions={
+                    <TransportButton tone="overlay" size="md" label="Stop recording">
+                        <Square aria-hidden />
+                    </TransportButton>
+                }
             />
         </Ground>
     ),
