@@ -1,0 +1,75 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "line-badge",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "5642edf"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+    },
+    "summary": "A transit line's code in its color: a small solid block, as a departure board, a timetable or a notice names a line.",
+    "sources": {"sokkel-ui": ["packages/core/src/components/LineBadge.tsx"]},
+    "anatomy": {
+        "container": "A block in the line's color, rounded by radius-mini, its code centered in semibold tabular figures in the page's own ground, which stands out on the color in either scheme. Without a hue, the block is the foreground. A line's own color fills it instead, its code in on-fill or the ink the app gives, the same in either scheme."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "code": {"type": "text", "does": "The line's code, such as R10 or H1."},
+        "hue": {
+            "values": ["1", "2", "3", "4", "5", "blue", "green", "jade", "pink", "teal", "violet"],
+            "does": "The line's color: one of the chart palette's five, or a kind color by name, as a chip's hue. None draws it in the foreground."
+        },
+        "color": {
+            "type": "text",
+            "does": "The line's own color, any CSS color, such as the one its operator gives it: it takes the place of hue and stays the same in either scheme."
+        },
+        "ink": {"type": "text", "does": "The code's color on the line's own color; the light ink drawn on a fill (on-fill) by default."},
+        "name": {
+            "type": "text",
+            "does": "What the line is called, such as where it runs: said to a screen reader after the code, and shown on hover."
+        },
+        "size": {
+            "values": ["sm", "md", "lg"],
+            "default": "md",
+            "does": "Small in a dense list, medium in a page, large on a board read across a hall."
+        }
+    },
+    "sizes": {
+        "sm": {"height": 16, "padX": 4, "text": "text.2xs"},
+        "md": {"height": 20, "padX": 6, "text": "text.badge"},
+        "lg": {"height": 32, "padX": 8, "text": "text.base"}
+    },
+    "states": {"rest": {"means": "The code in its color."}},
+    "variants": {
+        "hue-1": {"rest": {"ground": "chart-1", "ink": "background"}},
+        "hue-2": {"rest": {"ground": "chart-2", "ink": "background"}},
+        "hue-3": {"rest": {"ground": "chart-3", "ink": "background"}},
+        "hue-4": {"rest": {"ground": "chart-4", "ink": "background"}},
+        "hue-5": {"rest": {"ground": "chart-5", "ink": "background"}},
+        "hue-blue": {"rest": {"ground": "kind-blue", "ink": "background"}},
+        "hue-green": {"rest": {"ground": "kind-green", "ink": "background"}},
+        "hue-jade": {"rest": {"ground": "kind-jade", "ink": "background"}},
+        "hue-pink": {"rest": {"ground": "kind-pink", "ink": "background"}},
+        "hue-teal": {"rest": {"ground": "kind-teal", "ink": "background"}},
+        "hue-violet": {"rest": {"ground": "kind-violet", "ink": "background"}},
+        "none": {"rest": {"ground": "foreground", "ink": "background"}}
+    },
+    "keyboard": [],
+    "words": {},
+    "appText": {"code": "The line's code.", "name": "Where the line runs."},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of b99664f its reports name no such part."
+        }
+    ]
+}
