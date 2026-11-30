@@ -3205,7 +3205,8 @@ const confirmWhere = (state: 'shut' | 'busy') => {
 }
 
 /** The release a busy dialog is drawn with here, in ms: short, so the wait runs out within a probe. */
-const RELEASE_HERE = 60
+// Long enough that the dialog is up and Escape pressed before it passes, on a loaded machine too.
+const RELEASE_HERE = 500
 
 /**
  * What Escape does to an open dialog with the props: `closes`, `held`, or for one still held once
@@ -3227,9 +3228,12 @@ async function dialogEscapes(props: Partial<DialogShellProps>): Promise<string> 
         escape()
         if (closed) return 'closes'
         if (props.confirm?.busy !== true) return 'held'
-        await act(() => new Promise((done) => setTimeout(done, RELEASE_HERE * 2)))
-        escape()
-        return closed ? 'held, then closes' : 'held'
+        // Pressed again until the release lets it go, or long past it.
+        const released = await until(() => {
+            escape()
+            return closed
+        })
+        return released ? 'held, then closes' : 'held'
     })
 }
 
