@@ -232,14 +232,15 @@ function ComposeDialog({ start }: { start: Draft }) {
                 />
                 <FileField
                     id="compose-files"
-                    label="Attachments"
+                    label="Attach"
+                    variant="compact"
                     value={picked}
                     maxSize={MAX_SIZE}
                     stored={draft.files.map((file) => ({
                         id: file.id,
                         name: file.name,
                         size: file.size,
-                        image: file.src,
+                        image: file.kind === 'image' ? file.src : undefined,
                     }))}
                     onRemoveStored={(id) => change({ files: draft.files.filter((file) => file.id !== id) })}
                     onChange={(files) => {
