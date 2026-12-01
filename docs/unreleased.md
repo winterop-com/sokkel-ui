@@ -7,3 +7,6 @@ release and empties it.
 
 - `MessageRow` takes `density="compact"`: the sender, the subject with the text after it, the labels
   and the time on one line, for a long list. The mail example's compact setting uses it.
+- `AttachmentList` takes `onOpen` and `onDownload`: a press on a file's tile opens it, and a
+  download button saves it, with the words `open` and `download`. The mail example opens a letter's
+  files in a dialog or a new tab and saves them to disk.

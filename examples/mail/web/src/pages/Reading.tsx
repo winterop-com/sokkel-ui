@@ -93,7 +93,6 @@ function Files({ files }: { files: readonly MailFile[] }) {
                         </Button>
                     )
                 }
-                words={{ cancel: 'Close' }}
             >
                 {shown !== null && <FilePreview name={shown.name} kind={shown.kind} text={shown.text} />}
             </DialogShell>
