@@ -1,4 +1,15 @@
-import { Handle, Position, type Edge, type Node, type NodeProps, type NodeTypes } from '@xyflow/react'
+import {
+    BaseEdge,
+    EdgeLabelRenderer,
+    Handle,
+    Position,
+    type Edge,
+    type EdgeProps,
+    type EdgeTypes,
+    type Node,
+    type NodeProps,
+    type NodeTypes,
+} from '@xyflow/react'
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 import { useReducedMotion } from '@winterop-com/sokkel-ui/hooks/use-reduced-motion'
@@ -6,7 +17,7 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { KIND_FILL, kindOf, type KindColor } from '@winterop-com/sokkel-ui/lib/kind'
 import { useForceLayout } from './force'
 import { GraphCanvas, type GraphViewProps } from './GraphCanvas'
-import { layoutNetwork, spiralLayout, type GraphShape, type LayoutNode, type PlacedGraph } from './layout'
+import { layoutNetwork, NETWORK_EDGE, spiralLayout, type GraphShape, type LayoutNode, type PlacedGraph } from './layout'
 
 /** One thing in a network: a note, a person, a service. */
 export interface NetworkNode {
@@ -20,10 +31,16 @@ export interface NetworkNode {
     faint?: boolean
 }
 
-/** One link between two nodes; a network's links have no direction to read them in. */
+/** One link between two nodes, read either way unless it is `directed`. */
 export interface NetworkLink {
     source: string
     target: string
+    /** How the link reads, written at the middle of its line: `owns`, `manages`. */
+    label?: string
+    /** Read from `source` to `target`: an arrowhead at the target's dot. */
+    directed?: boolean
+    /** Drawn dashed, such as a link no better than a guess. */
+    dashed?: boolean
 }
 
 export type NetworkGraphProps = Omit<GraphViewProps, 'direction'> & {
@@ -107,6 +124,84 @@ function NetworkDot({ id, data, selected }: NodeProps<Node<DotData>>) {
 
 const NODE_TYPES: NodeTypes = { dot: NetworkDot }
 
+interface LineData extends Record<string, unknown> {
+    label?: string
+    directed: boolean
+    dashed: boolean
+    /** How far each end stops short of its dot's middle: the dot's radius, and a gap at an arrow's tip. */
+    fromGap: number
+    toGap: number
+    /** `lit` touches the node pointed at; `dim` does not, while one is. */
+    tone: 'plain' | 'lit' | 'dim'
+}
+
+/** The length of a link's arrowhead, and its width. */
+const ARROW = 7
+
+/**
+ * A link: a straight line between two dots, stopping at their edges, an arrowhead at the target's
+ * dot when it is directed, and its label at its middle.
+ */
+function NetworkLine({ id, sourceX, sourceY, targetX, targetY, data, selected }: EdgeProps<Edge<LineData>>) {
+    const length = Math.hypot(targetX - sourceX, targetY - sourceY) || 1
+    const ux = (targetX - sourceX) / length
+    const uy = (targetY - sourceY) / length
+    const fromGap = data?.fromGap ?? 0
+    const toGap = (data?.toGap ?? 0) + (data?.directed === true ? 2 : 0)
+    const short = fromGap + toGap >= length
+    const start = { x: sourceX + ux * fromGap, y: sourceY + uy * fromGap }
+    const tip = { x: targetX - ux * toGap, y: targetY - uy * toGap }
+    const base = { x: tip.x - ux * ARROW, y: tip.y - uy * ARROW }
+    const end = data?.directed === true ? base : tip
+    const tone = data?.tone ?? 'plain'
+    const stroke = selected === true || tone === 'lit' ? 'var(--foreground)' : 'var(--xy-edge-stroke)'
+    const opacity = tone === 'dim' ? 0.15 : 1
+    const half = ARROW / 2
+    const middle = { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 }
+    if (short) return null
+    return (
+        <>
+            <BaseEdge
+                id={id}
+                path={`M ${String(start.x)} ${String(start.y)} L ${String(end.x)} ${String(end.y)}`}
+                data-slot="network-link"
+                style={{
+                    stroke,
+                    strokeWidth: tone === 'lit' ? 1.5 : 1.25,
+                    strokeDasharray: data?.dashed === true ? '4 4' : undefined,
+                    opacity,
+                    transition: 'opacity 150ms',
+                }}
+            />
+            {data?.directed === true && (
+                <path
+                    aria-hidden
+                    data-slot="network-arrow"
+                    d={`M ${String(tip.x)} ${String(tip.y)} L ${String(base.x - uy * half)} ${String(base.y + ux * half)} L ${String(base.x + uy * half)} ${String(base.y - ux * half)} Z`}
+                    style={{ fill: stroke, opacity, transition: 'opacity 150ms' }}
+                />
+            )}
+            {data?.label !== undefined && data.label !== '' && (
+                <EdgeLabelRenderer>
+                    <span
+                        data-slot="network-link-label"
+                        className={cn(
+                            'nodrag nopan pointer-events-none absolute max-w-32 truncate rounded-chip border border-border bg-card px-1 text-graph-small text-muted-foreground transition-opacity',
+                            tone === 'lit' && 'text-foreground',
+                            tone === 'dim' && 'opacity-15',
+                        )}
+                        style={{ transform: `translate(-50%, -50%) translate(${String(middle.x)}px, ${String(middle.y)}px)` }}
+                    >
+                        {data.label}
+                    </span>
+                </EdgeLabelRenderer>
+            )}
+        </>
+    )
+}
+
+const EDGE_TYPES: EdgeTypes = { line: NetworkLine }
+
 /** The middle of a node's dot, from its top-left corner: the point a force layout moves. */
 const dotMiddle = (node: LayoutNode) => ({ x: node.width / 2, y: (node.height - NAME_GAP - NAME_LINE) / 2 })
 
@@ -118,14 +213,17 @@ function networkSignature(shape: GraphShape): string {
     return `${shape.nodes.map((node) => `${node.id}:${String(node.height)}`).join(',')}|${shape.edges.map((edge) => edge.id).join(',')}`
 }
 
+/** How long elk keeps a labeled network's edges, so a label has room between the dots. */
+const LABELED_EDGE = NETWORK_EDGE * 1.6
+
 /** A network's placement: a spiral at once, then where elk puts it once it answers; nothing is asked of elk while `enabled` is false. */
-function useNetworkLayout(shape: GraphShape, enabled: boolean): PlacedGraph & { settled: boolean } {
-    const signature = networkSignature(shape)
+function useNetworkLayout(shape: GraphShape, enabled: boolean, edgeLength: number): PlacedGraph & { settled: boolean } {
+    const signature = `${networkSignature(shape)}|${String(edgeLength)}`
     const [answer, setAnswer] = useState<{ signature: string; placed: PlacedGraph | null } | null>(null)
     useEffect(() => {
         if (!enabled) return
         let current = true
-        layoutNetwork(shape).then(
+        layoutNetwork(shape, undefined, edgeLength).then(
             (placed) => {
                 if (current) setAnswer({ signature, placed })
             },
@@ -147,9 +245,11 @@ function useNetworkLayout(shape: GraphShape, enabled: boolean): PlacedGraph & { 
 }
 
 /**
- * Things and the links between them with no direction to read them in, such as notes that link to
- * each other: each a dot in its group's color, larger the more links it has, its name under it, and
- * each link a straight line between two dots. elk lays it out by stress, so linked things gather
+ * Things and the links between them, such as notes that link to each other: each a dot in its
+ * group's color, larger the more links it has, its name under it, and each link a straight line
+ * between two dots. A link's `label` is written at its middle, such as how one thing stands to the
+ * other; a `directed` link ends in an arrowhead at its target's dot, and a `dashed` one is drawn
+ * dashed. elk lays it out by stress, so linked things gather
  * and the rest spread, each separate part laid out alone and the nodes with no link in a row under
  * them; a spiral holds the first frame until elk answers, and the view zooms out as far as it must
  * to show the whole of it. Pointing at a dot lights it, its links
@@ -212,7 +312,8 @@ export function NetworkGraph({
     )
     const force = layout === 'force'
     const reduced = useReducedMotion()
-    const stressed = useNetworkLayout(shape, !force)
+    const labeled = kept.some((link) => link.label !== undefined && link.label !== '')
+    const stressed = useNetworkLayout(shape, !force, labeled ? LABELED_EDGE : NETWORK_EDGE)
     const live = useForceLayout(shape, force ? networkSignature(shape) : '', {
         enabled: force,
         anchor: dotMiddle,
@@ -265,19 +366,27 @@ export function NetworkGraph({
         })
     }, [nodes, placed, selected, current, degree, lit])
 
-    const lines = useMemo<Edge[]>(
+    const lines = useMemo<Edge<LineData>[]>(
         () =>
-            shape.edges.map((edge) => {
+            shape.edges.map((edge, index) => {
+                const link = kept[index]
                 const touches = hovered !== null && (edge.source === hovered || edge.target === hovered)
                 return {
                     id: edge.id,
                     source: edge.source,
                     target: edge.target,
-                    type: 'straight',
-                    style: touches ? { stroke: 'var(--foreground)', strokeWidth: 1.5 } : hovered === null ? undefined : { opacity: 0.15 },
+                    type: 'line',
+                    data: {
+                        ...(link?.label === undefined ? {} : { label: link.label }),
+                        directed: link?.directed === true,
+                        dashed: link?.dashed === true,
+                        fromGap: dotSize(degree.get(edge.source) ?? 0) / 2,
+                        toGap: dotSize(degree.get(edge.target) ?? 0) / 2,
+                        tone: touches ? 'lit' : hovered === null ? 'plain' : 'dim',
+                    },
                 }
             }),
-        [shape, hovered],
+        [shape, kept, degree, hovered],
     )
 
     return (
@@ -286,6 +395,7 @@ export function NetworkGraph({
                 nodes={drawn}
                 edges={lines}
                 nodeTypes={NODE_TYPES}
+                edgeTypes={EDGE_TYPES}
                 settled={placed.settled}
                 fitMinZoom={fitMinZoom ?? NETWORK_FIT_ZOOM}
                 frame={frame}
