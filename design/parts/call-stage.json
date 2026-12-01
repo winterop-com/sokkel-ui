@@ -4,53 +4,28 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {
-            "state": "built",
-            "as_of": "d9d4db7"
-        },
-        "sokkel-egui": {
-            "state": "missing",
-            "as_of": "5532f68",
-            "note": "Not built yet."
-        },
-        "sokkel-tui": {
-            "state": "missing",
-            "as_of": "b99664f",
-            "note": "Not in sokkel-tui's reports as of b99664f."
-        }
+        "sokkel-ui": {"state": "built", "as_of": "dd52547"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
-    "summary": "A call's picture: the call tiles (parts/call-tile) in two columns for up to four people, three for up to nine and four past that, fewer as the room narrows, on the call's dark ground, which wears the dark scheme in either scheme, with the call bar (parts/call-bar) floating over its foot and room kept under the last row so the bar never covers a name.",
-    "sources": {
-        "sokkel-ui": [
-            "packages/core/src/components/CallStage.tsx"
-        ]
-    },
+    "summary": "A call's picture: the call tiles (parts/call-tile) in two columns for up to four people, three for up to nine and four past that, fewer as the room narrows, on the call's dark ground, which wears the dark scheme in either scheme (scheme dark), with the call bar (parts/call-bar) floating over its foot and the bar's height kept under the last row so the bar never covers a name.",
+    "sources": {"sokkel-ui": ["packages/core/src/components/CallStage.tsx"]},
     "anatomy": {
-        "container": "The stage: on terminal, its ink terminal-foreground, its content clipped to it; everything in it wears the dark scheme, so a tile's picture, initials and the call bar draw as on a dark page in either scheme. As tall as its tiles and rounded by radius-surface, or with fill as tall as its container, square, its tiles scrolling under the bar.",
-        "tiles": "The call tiles, in the order given, in equal columns 8 apart with 12 around them: two columns for up to four people, three for up to nine, four past that, and fewer while a column would be narrower than the small column width, down to one.",
+        "container": "The stage: on terminal, its ink terminal-foreground, its content clipped to it. It wears the dark scheme in either scheme (scheme dark): its own paints are the dark scheme's, and so are those of every part drawn in it, the call tiles and the call bar, so they draw as on a dark page on a light one too. As tall as its tiles and the bar and rounded by radius-surface, with no edge; or with fill as tall as its container, square, its tiles scrolling under the bar, and then it takes focus to scroll (words.label) with the focus ring inside its edge.",
+        "tiles": "The call tiles, in the order given, in equal columns 8 apart with 12 around them: two columns for up to four people, three for up to nine, four past that, and fewer while a column would be narrower than the column's least width (sizes.column.width, 160), down to one.",
         "overlay": "What the app draws over the tiles and under the bar, such as captions or a reaction just given; it takes no presses.",
-        "bar": "The call bar, 12 in from the stage's sides and foot, over the tiles; with a bar the tiles keep 80 under their last row."
+        "bar": "The call bar, 12 in from the stage's sides and foot. It stands after the tiles, so they keep the bar's own height and 12 more under their last row (the stage's 12 at its foot below it), and while a filled stage scrolls it stays 12 above the foot, over the tiles."
     },
-    "standsOn": {
-        "default": "terminal"
-    },
+    "scheme": "dark",
+    "standsOn": {"default": "terminal"},
     "options": {
-        "children": {
-            "type": "node",
-            "does": "The people on the call, a call tile each."
-        },
-        "bar": {
-            "type": "node",
-            "does": "The call bar, floating over the stage's foot."
-        },
-        "overlay": {
-            "type": "node",
-            "does": "Drawn over the tiles and under the bar."
-        },
+        "children": {"type": "node", "does": "The people on the call, a call tile each."},
+        "bar": {"type": "node", "does": "The call bar, floating over the stage's foot."},
+        "overlay": {"type": "node", "does": "Drawn over the tiles and under the bar."},
         "fill": {
             "type": "boolean",
             "default": false,
-            "does": "Fills its container's height, square, the tiles scrolling under the bar."
+            "does": "Fills its container's height, square, the tiles scrolling under the bar; the stage then takes focus, and the keys scroll it."
         }
     },
     "sizes": {
@@ -59,29 +34,49 @@
             "padY": 12,
             "gap": 8,
             "radius": "radius-surface",
-            "note": "80 under the last row with a bar; no radius with fill."
+            "note": "No radius with fill. With a bar, the bar's own height and 12 under the last row."
+        },
+        "column": {
+            "width": 160,
+            "note": "A column's least width: narrower, the stage takes a column away, down to one."
         },
         "bar": {
             "padX": 12,
             "padY": 12,
-            "note": "The bar's distance from the stage's sides and foot."
+            "note": "The bar's distance from the stage's sides and foot, and its distance from the last row."
         }
     },
     "states": {
-        "rest": {
-            "means": "The stage drawn."
+        "rest": {"means": "The stage drawn."},
+        "focus": {
+            "means": "Keyboard focus on a filled stage: the focus ring inside its edge.",
+            "reached": "Tab",
+            "on": "keyboard"
         }
+    },
+    "cells": {
+        "padX": 1,
+        "gap": 1,
+        "note": "Its corners square: a cell grid rounds only an edge, and the stage draws none. The bar keeps one blank row under the last row of tiles and stays on the stage's last row while the tiles scroll."
     },
     "pieces": {
         "container": {
-            "rest": {
-                "ground": "terminal",
-                "ink": "terminal-foreground"
-            }
+            "rest": {"ground": "terminal", "ink": "terminal-foreground"},
+            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width", "inset": "all"}}
         }
     },
-    "keyboard": [],
-    "words": {},
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches the stage, before its tiles' and the bar's controls.", "when": "fill"},
+        {"keys": ["ArrowUp", "ArrowDown"], "does": "Scrolls the tiles a line.", "when": "the filled stage has focus"},
+        {
+            "keys": ["PageUp", "PageDown", "Space"],
+            "does": "Scrolls the tiles a view's worth.",
+            "when": "the filled stage has focus"
+        },
+        {"keys": ["Home", "End"], "does": "Scrolls to the first or the last row.", "when": "the filled stage has focus"}
+    ],
+    "words": {"label": "People on the call"},
+    "messages": {"label": {"id": "callStage.label", "en": "People on the call"}},
     "drift": [
         {
             "renderer": "sokkel-egui",

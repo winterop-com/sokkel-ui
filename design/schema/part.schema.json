@@ -42,6 +42,10 @@
             "required": ["default"],
             "additionalProperties": {"$ref": "#/$defs/colorName"}
         },
+        "scheme": {
+            "description": "The scheme the part wears in either scheme, and every part drawn inside it with it: dark for a picture's ground such as a call's. The resolver resolves its paints in that scheme under both, and a renderer draws the parts inside it with that scheme's paints.",
+            "enum": ["dark"]
+        },
         "alsoStandsOn": {
             "description": "The other surfaces a piece (or variant) may stand on, by piece, with `default` for the rest: each a color token opaque in every theme and scheme. The resolver lays each paint over each of them as over standsOn, into the paint's `flatOn` and `fadedOn` by surface, so a translucent ground (a ghost button's hover in a section's head) has an opaque form wherever the part stands.",
             "type": "object",
