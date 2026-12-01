@@ -211,8 +211,9 @@ export interface RailProps {
     words?: Partial<RailWords>
     /** The ids of the unfolded parents, held from outside with `onExpandedChange`. */
     expanded?: string[]
+    /** Hears a parent folded or unfolded, by the reader or by the active entry reaching it. */
     onExpandedChange?: (expanded: string[]) => void
-    /** The parents unfolded at the start, beside those holding the active entry. */
+    /** The parents unfolded at the start, beside those that are or hold the active entry. */
     defaultExpanded?: string[]
     /** The parent whose flyout stands open at the start in a collapsed rail or a strip. */
     defaultFlyout?: string
@@ -261,9 +262,12 @@ export interface RailProps {
  * An entry with `entries` is a parent. Expanded, a chevron at its row's end folds and unfolds its
  * entries, indented under it and lined up under its label; a parent without an `href` of its own
  * folds on a press anywhere on its row, and the keyboard's right and left arrows unfold and fold
- * it. A parent holding the active entry starts unfolded, its label set apart, and wears the accent
- * itself while folded. The rail holds which parents are unfolded, starting from `defaultExpanded`;
- * `expanded` with `onExpandedChange` holds them from outside. Collapsed or as a strip, a parent opens its
+ * it. A parent that is or holds the active entry starts unfolded, its label set apart when it holds
+ * it, and wears the accent itself while folded. A parent the active entry moves to or into later
+ * unfolds too, however it was reached (a link, the palette, the address), the others staying as
+ * the reader left them. The rail holds which parents are unfolded, starting from
+ * `defaultExpanded`; `expanded` with `onExpandedChange` holds them from outside, and hears a parent
+ * the active entry reaches. Collapsed or as a strip, a parent opens its
  * entries in a small flyout beside it; `defaultFlyout` names one that starts open.
  *
  * Each entry's link, and the mark's, is a `Link`, drawn as the app's `LinkProvider` says, so an app
@@ -392,15 +396,11 @@ export function Rail({
     const drag = desktop === undefined ? undefined : ''
     const SortGroup = useContext(DragPartsContext).railGroup
     const unread = words.unread
-    const [ownOpen, setOwnOpen] = useState<string[]>(() => [
-        ...new Set([
-            ...defaultExpanded,
-            ...groups
-                .flatMap((group) => group.entries)
-                .filter(holdsActive)
-                .map((entry) => entry.id),
-        ]),
-    ])
+    const reached = groups
+        .flatMap((group) => group.entries)
+        .filter(reachedParent)
+        .map((entry) => entry.id)
+    const [ownOpen, setOwnOpen] = useState<string[]>(() => [...new Set([...defaultExpanded, ...reached])])
     const unfolded = expanded ?? ownOpen
     const fold = (id: string, next: boolean) => {
         const rest = unfolded.filter((other) => other !== id)
@@ -408,6 +408,23 @@ export function Rail({
         if (expanded === undefined) setOwnOpen(list)
         onExpandedChange?.(list)
     }
+    // A parent the shown place moves to or into unfolds, however the place was reached; the rest stay as the reader left them.
+    const reachedKey = reached.join('\n')
+    const [reachedBefore, setReachedBefore] = useState(reachedKey)
+    const [toReport, setToReport] = useState<string[] | null>(null)
+    if (reachedKey !== reachedBefore) {
+        setReachedBefore(reachedKey)
+        const next = unfoldReached(unfolded, reachedBefore === '' ? [] : reachedBefore.split('\n'), reached)
+        if (next !== unfolded) {
+            if (expanded === undefined) setOwnOpen(next)
+            if (onExpandedChange !== undefined) setToReport(next)
+        }
+    }
+    useEffect(() => {
+        if (toReport === null) return
+        setToReport(null)
+        onExpandedChange?.(toReport)
+    }, [toReport, onExpandedChange])
     const held = usePanelSize({
         size,
         onSizeChange,
@@ -653,6 +670,20 @@ const UNDRAWN_EDGE = 'relative after:absolute after:inset-y-0 after:-right-px af
 /** Whether one of a parent's entries is the active one. */
 function holdsActive(entry: RailEntry): boolean {
     return entry.entries?.some((child) => child.active === true) === true
+}
+
+/** Whether a parent is the place shown or holds it. */
+function reachedParent(entry: RailEntry): boolean {
+    return entry.entries !== undefined && entry.entries.length > 0 && (entry.active === true || holdsActive(entry))
+}
+
+/**
+ * The unfolded parents once the place shown has moved: each parent reached now that was not
+ * before is added, unless already unfolded; the list itself when nothing is added.
+ */
+export function unfoldReached(unfolded: string[], before: readonly string[], now: readonly string[]): string[] {
+    const added = now.filter((id) => !before.includes(id) && !unfolded.includes(id))
+    return added.length === 0 ? unfolded : [...unfolded, ...added]
 }
 
 /** The dot of an entry with something new and no count, ringed in the rail's ground so it reads as cut out. */

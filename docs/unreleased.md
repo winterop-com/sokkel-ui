@@ -51,3 +51,9 @@ release and empties it.
 
 - `CallStage`: the bar stands after the tiles, keeping its own height and 12 under the last row
   rather than a fixed 80, and sticks 12 above the foot while a filled stage scrolls.
+- `Rail`: a parent the active entry moves to or into after the rail mounts unfolds, however it was
+  reached, and an app holding `expanded` hears it through `onExpandedChange`; a parent that is
+  itself the active entry starts unfolded too. The casework example drops its own unfolding.
+- `TabsList`: a row of tabs wider than its box, as on a phone, scrolls sideways under faded edges
+  instead of pushing the page wide, and keeps the shown tab in view. The casework example's
+  entities are split by kind in line tabs.
