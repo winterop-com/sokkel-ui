@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 302 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 305 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -460,13 +460,16 @@ in (`geo`).
 
 | Component | Import | What it is | Story |
 | --- | --- | --- | --- |
+| **Agenda** | `@winterop-com/sokkel-ui/calendar/Agenda` | Several days' events as one list, the agenda of a calendar: each day under a head that stays at the top while its events scroll under it, saying Today or Tomorrow beside the date, then the day's events as `DayAgenda` lists them, the line at now on today. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) |
 | **DayAgenda** | `@winterop-com/sokkel-ui/calendar/DayAgenda` | One day's events as a list, the day view where a grid has no room, as on a phone: all-day events first, then each timed one with its times, its calendar's color, its title and its detail. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) |
 | **DayStrip** | `@winterop-com/sokkel-ui/calendar/DayStrip` | A row of days to choose from, as a phone's week view shows above its agenda: each day's letter over its number, today in the primary ink and the chosen day filled. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) |
 | **EventDetails** | `@winterop-com/sokkel-ui/calendar/EventDetails` | What an event is, as its popover or a dialog shows it: its color and title over the date and time, then a line for each fact the app gives (`facts`: the calendar, a run's state, a host), where it is, and who comes, their pictures up to `peopleShown` with a count of the rest and their names after. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-event-details--meeting) |
-| **EventPopover** | `@winterop-com/sokkel-ui/calendar/EventPopover` | An event drawn as a control that opens its details beside it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) (in DayAgenda) |
+| **EventPopover** | `@winterop-com/sokkel-ui/calendar/EventPopover` | An event drawn as a control that opens its details beside it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) (in Agenda) |
 | **MiniMonth** | `@winterop-com/sokkel-ui/calendar/MiniMonth` | A small month for a calendar's sidebar: the month's title with back and forward, and its days in whole weeks. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) |
 | **MonthGrid** | `@winterop-com/sokkel-ui/calendar/MonthGrid` | A month as a grid of days, each with its events in order: all-day ones as bars, timed ones as a dot, the time and the title. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) |
-| **WeekGrid** | `@winterop-com/sokkel-ui/calendar/WeekGrid` | Days side by side with the hours running down: the week view of a calendar, or any run of days. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month) |
+| **RepeatField** | `@winterop-com/sokkel-ui/calendar/RepeatField` | How an event repeats, as a form asks it: a choice named from its first day (every day, every weekday, every week on its weekday, every month on its date, every year on its day), or a custom rule of every so many days, weeks, months or years, a weekly one on the weekdays toggled; then when it ends (never, on a last day, or after a number of times), and the rule said in a line under it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-repeat-field--never) |
+| **SeriesScopeDialog** | `@winterop-com/sokkel-ui/calendar/SeriesScopeDialog` | The question a change to a repeating event asks before it is made: does it reach this event, this and the following ones, or all of them. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-series-scope-dialog--change) |
+| **WeekGrid** | `@winterop-com/sokkel-ui/calendar/WeekGrid` | Days side by side with the hours running down: the week view of a calendar, or any run of days. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-event-details--meeting) |
 
 ### Media
 

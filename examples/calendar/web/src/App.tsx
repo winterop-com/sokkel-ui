@@ -7,6 +7,7 @@ import { Search, type SearchResult } from '@winterop-com/sokkel-ui/Search'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
+import { SeriesScopeDialog, type SeriesScope } from '@winterop-com/sokkel-ui/calendar/SeriesScopeDialog'
 import type { CalendarEventChange } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
@@ -22,11 +23,11 @@ import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
 import { go } from 'tidevann-shared/router'
 import { EventDialog, type NewAt } from './EventDialog'
-import { changeTimes, deleteEvent, REPLY_WORDS, shownEvents, type Scope, type Shown } from './model'
+import { changeTimes, deleteEvent, REPLY_WORDS, shownEvents, type Shown } from './model'
 import { Agenda, agendaQuery, matches } from './pages/Agenda'
 import { CalendarView, type GridView } from './pages/CalendarView'
 import { Settings } from './pages/Settings'
-import { Detail, RepeatChoice } from './parts'
+import { Detail } from './parts'
 import { setHidden, settings, shown as shownStore, VIEWS, type View } from './settings'
 import { CALENDARS, calendarOf, events, serverNow, startAnswering } from './sim/calendar'
 import { dayKey, dayOf, wallIn, zoneLabel } from './sim/zones'
@@ -98,12 +99,12 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
         setDialog({ kind: 'new', at })
     }
     const change = ({ event, start, end }: CalendarEventChange<Shown>) => {
-        if (event.row.repeat === 'none') void changeTimes(event, start, end, options.zone, 'one')
+        if (event.row.repeat === null) void changeTimes(event, start, end, options.zone, 'this')
         else setDialog({ kind: 'change', event, start, end })
     }
     const askDelete = (event: Shown) => {
         setOpenEvent(null)
-        if (event.row.repeat === 'none') void deleteEvent(event, 'one')
+        if (event.row.repeat === null) void deleteEvent(event, 'this')
         else setDialog({ kind: 'delete', event })
     }
     const edit = (event: Shown) => {
@@ -111,7 +112,7 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
         setDialog({ kind: 'edit', event })
     }
     const renderDetail = (event: Shown) => <Detail event={event} onEdit={edit} onDelete={askDelete} />
-    const choose = (scope: Scope) => {
+    const choose = (scope: SeriesScope) => {
         if (dialog?.kind === 'change') void changeTimes(dialog.event, dialog.start, dialog.end, options.zone, scope)
         if (dialog?.kind === 'delete') void deleteEvent(dialog.event, scope)
         setDialog(null)
@@ -304,7 +305,13 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 />
             )}
             {(dialog?.kind === 'change' || dialog?.kind === 'delete') && (
-                <RepeatChoice action={dialog.kind} event={dialog.event} onChoose={choose} onClose={() => setDialog(null)} />
+                <SeriesScopeDialog
+                    open
+                    onOpenChange={(open) => !open && setDialog(null)}
+                    action={dialog.kind}
+                    event={dialog.event.title}
+                    onChoose={choose}
+                />
             )}
         </>
     )

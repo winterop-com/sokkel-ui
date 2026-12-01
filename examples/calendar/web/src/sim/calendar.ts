@@ -3,8 +3,9 @@
  * clock that starts at the server's fixed today, the occurrences a repeating event makes, and the
  * invitees who answer an invitation a few seconds after it is sent.
  */
+import { repeatDates, WEEKDAYS, type RepeatRule } from '@winterop-com/sokkel-ui/calendar/repeat'
 import type { KindColor } from '@winterop-com/sokkel-ui/lib/kind'
-import { addDays, addMonths, addWeeks, differenceInCalendarDays } from 'date-fns'
+import { addDays, differenceInCalendarDays } from 'date-fns'
 import { collection } from 'tidevann-shared/backend'
 
 import { dayKey, dayOf, HOME_ZONE, momentOf, wallIn } from './zones'
@@ -45,17 +46,6 @@ export interface Guest {
     asked?: number
 }
 
-export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'biweekly' | 'monthly'
-
-export const REPEATS: readonly { value: Repeat; label: string }[] = [
-    { value: 'none', label: 'Does not repeat' },
-    { value: 'daily', label: 'Every day' },
-    { value: 'weekdays', label: 'Every weekday' },
-    { value: 'weekly', label: 'Every week' },
-    { value: 'biweekly', label: 'Every two weeks' },
-    { value: 'monthly', label: 'Every month' },
-]
-
 /**
  * An event as the server keeps it. A timed event's `start` and `end` are moments (ISO, in UTC) and
  * it repeats by the clock of `zone`; an all-day event's are days (`YYYY-MM-DD`), its end its last day.
@@ -72,9 +62,8 @@ export interface EventRow {
     notes?: string
     organizer: Person
     guests: Guest[]
-    repeat: Repeat
-    /** The last day a repeating event happens on, `YYYY-MM-DD`; none for one that goes on. */
-    until?: string
+    /** How it repeats, by the clock of `zone` from its first time; null for an event that happens once. */
+    repeat: RepeatRule | null
     /** The days (`YYYY-MM-DD`, of their own start) of the occurrences taken out of a series. */
     skip: string[]
 }
@@ -110,7 +99,7 @@ type Seed = Omit<EventRow, 'zone' | 'skip' | 'repeat' | 'allDay' | 'guests'> &
     Partial<Pick<EventRow, 'repeat' | 'allDay' | 'guests' | 'skip'>>
 
 function seed(rows: readonly Seed[]): EventRow[] {
-    return rows.map((row) => ({ allDay: false, repeat: 'none', guests: [], skip: [], zone: HOME_ZONE, ...row }))
+    return rows.map((row) => ({ allDay: false, repeat: null, guests: [], skip: [], zone: HOME_ZONE, ...row }))
 }
 
 /** The calendar as the demo starts, placed around the server's today (a Thursday). */
@@ -122,7 +111,7 @@ function seedEvents(): EventRow[] {
             calendar: 'team',
             start: at(-24, '09:15'),
             end: at(-24, '09:30'),
-            repeat: 'weekdays',
+            repeat: { frequency: 'weekly', weekdays: WEEKDAYS },
             organizer: 'grace',
             guests: guests(['ada', 'yes'], ['linus', 'yes'], ['margaret', 'yes']),
             location: 'Video call',
@@ -134,7 +123,7 @@ function seedEvents(): EventRow[] {
             calendar: 'team',
             start: at(-31, '10:00'),
             end: at(-31, '11:00'),
-            repeat: 'weekly',
+            repeat: { frequency: 'weekly' },
             organizer: 'ada',
             guests: guests(['grace', 'yes'], ['linus', 'yes'], ['margaret', 'maybe']),
             location: 'Room Fjord',
@@ -146,7 +135,7 @@ function seedEvents(): EventRow[] {
             calendar: 'team',
             start: at(-20, '14:00'),
             end: at(-20, '15:00'),
-            repeat: 'biweekly',
+            repeat: { frequency: 'weekly', interval: 2 },
             organizer: 'margaret',
             guests: guests(['ada', 'yes'], ['grace', 'yes'], ['linus', 'no']),
             location: 'Room Fjord',
@@ -157,7 +146,7 @@ function seedEvents(): EventRow[] {
             calendar: 'team',
             start: at(-29, '13:00'),
             end: at(-29, '13:30'),
-            repeat: 'weekly',
+            repeat: { frequency: 'weekly' },
             organizer: 'grace',
             guests: guests(['ada', 'yes']),
             location: 'Video call',
@@ -168,8 +157,7 @@ function seedEvents(): EventRow[] {
             calendar: 'juniper',
             start: at(-14, '14:00'),
             end: at(-14, '14:45'),
-            repeat: 'weekly',
-            until: dayFrom(42),
+            repeat: { frequency: 'weekly', until: dayFrom(42) },
             organizer: 'ada',
             guests: guests(['linus', 'yes'], ['grace', 'no']),
             location: 'Video call',
@@ -181,7 +169,7 @@ function seedEvents(): EventRow[] {
             calendar: 'team',
             start: at(-30, '15:00'),
             end: at(-30, '16:00'),
-            repeat: 'monthly',
+            repeat: { frequency: 'monthly' },
             organizer: 'ada',
             guests: guests(['grace', 'yes'], ['linus', 'maybe'], ['margaret', 'yes']),
             location: 'Room Fjord',
@@ -351,7 +339,7 @@ function seedEvents(): EventRow[] {
     ])
 }
 
-export const events = collection<EventRow>('events', seedEvents)
+export const events = collection<EventRow>('event-rows', seedEvents)
 
 /** One time a row happens: its own start and end as moments (a day's midnight in the home zone for an all-day one) and its day. */
 export interface Occurrence {
@@ -366,15 +354,6 @@ export interface Occurrence {
     lastDay?: Date
 }
 
-/** The wall date `steps` repeats after `base`, by the row's rule. */
-function stepped(base: Date, repeat: Repeat, steps: number): Date {
-    if (repeat === 'daily' || repeat === 'weekdays') return addDays(base, steps)
-    if (repeat === 'weekly') return addWeeks(base, steps)
-    if (repeat === 'biweekly') return addWeeks(base, steps * 2)
-    if (repeat === 'monthly') return addMonths(base, steps)
-    return base
-}
-
 /**
  * The times `row` happens that touch the days from `from` to `to` (wall dates, at their midnights,
  * of the home zone's calendar for all-day ones and of the moments for timed ones): one for an
@@ -382,47 +361,33 @@ function stepped(base: Date, repeat: Repeat, steps: number): Date {
  */
 export function occurrences(row: EventRow, from: Date, to: Date): Occurrence[] {
     const found: Occurrence[] = []
-    const until = row.until === undefined ? undefined : dayOf(row.until)
     if (row.allDay) {
         const first = dayOf(row.start)
         const last = dayOf(row.end)
         if (first === undefined || last === undefined) return found
         const span = differenceInCalendarDays(last, first)
-        for (let step = 0; step < 2000; step += 1) {
-            const day = stepped(first, row.repeat, step)
-            if (day > to || (until !== undefined && day > until)) break
-            const end = addDays(day, span)
+        for (const day of repeatDates(row.repeat, first, addDays(from, -span), addDays(to, 1))) {
             const key = dayKey(day)
-            const weekend = day.getDay() === 0 || day.getDay() === 6
-            if (end >= from && !row.skip.includes(key) && !(row.repeat === 'weekdays' && weekend)) {
-                found.push({ row, key, firstDay: day, lastDay: end })
-            }
-            if (row.repeat === 'none') break
+            if (!row.skip.includes(key)) found.push({ row, key, firstDay: day, lastDay: addDays(day, span) })
         }
         return found
     }
     const start = new Date(row.start)
     const length = new Date(row.end).getTime() - start.getTime()
-    const base = wallIn(start, row.zone)
-    for (let step = 0; step < 2000; step += 1) {
-        const wall = stepped(base, row.repeat, step)
-        const moment = momentOf(wall, row.zone)
-        const day = new Date(wall.getFullYear(), wall.getMonth(), wall.getDate())
-        if (moment.getTime() > to.getTime() + 2 * 86_400_000 || (until !== undefined && day > until)) break
-        const end = new Date(moment.getTime() + length)
+    // The walls are in the row's zone and the window in the zone shown, so the window reaches two days further each way.
+    const reach = Math.ceil(length / 86_400_000) + 2
+    for (const wall of repeatDates(row.repeat, wallIn(start, row.zone), addDays(from, -reach), addDays(to, 2))) {
         const key = dayKey(wall)
-        const weekend = wall.getDay() === 0 || wall.getDay() === 6
-        if (end.getTime() >= from.getTime() - 2 * 86_400_000 && !row.skip.includes(key) && !(row.repeat === 'weekdays' && weekend)) {
-            found.push({ row, key, start: moment, end })
-        }
-        if (row.repeat === 'none') break
+        if (row.skip.includes(key)) continue
+        const moment = momentOf(wall, row.zone)
+        found.push({ row, key, start: moment, end: new Date(moment.getTime() + length) })
     }
     return found
 }
 
 /** The id an occurrence is shown under: the row's, with the day of a series' occurrence after it. */
 export function occurrenceId(row: EventRow, key: string): string {
-    return row.repeat === 'none' ? row.id : `${row.id}~${key}`
+    return row.repeat === null ? row.id : `${row.id}~${key}`
 }
 
 /** The row's id and the occurrence's day from an id `occurrenceId` made. */
