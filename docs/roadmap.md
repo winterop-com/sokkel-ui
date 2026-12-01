@@ -550,8 +550,7 @@ to `plan.md` when it ships.
       days. Fixed on 2026-12-01: making an event from an empty slot in `WeekGrid` and `MonthGrid`,
       working-hours shading, a second time zone, and a reply on `EventDetails` people; the people
       multi-select is `AsyncSelect` with `multiple` over `items`, each person's picture as its mark.
-    - Mail: `MessageRow` as a drop target, a compact attach control for a mail composer, and contact suggestions
-      in `AddressInput`.
+    - Mail: `MessageRow` as a drop target, and contact suggestions in `AddressInput`.
     - Chat: `MessageComposer` handing over picked files and holding them before sending,
       `ThreadView` typing, `ChatMessage` (an author press, scrolling to a message, editing in place,
       mentions drawn), a lightbox for a picture in a message, `CallTile` color and speaking, and

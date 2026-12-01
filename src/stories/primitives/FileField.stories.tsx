@@ -109,6 +109,23 @@ export const Uploading: StoryObj = {
     ),
 }
 
+/**
+ * The compact field a message being written takes: an attach button, and the files as chips after
+ * it, one going up with its ring; a file dropped on the row is taken too.
+ */
+export const Compact: StoryObj = {
+    render: () => (
+        <Live
+            id="compact-attach"
+            label="Attach"
+            variant="compact"
+            maxSize={10 * MEGABYTE}
+            initial={[PICKED_FILES[0], PICKED_FILES[1], PICTURE]}
+            progress={(file) => (file === PICKED_FILES[1] ? 0.4 : undefined)}
+        />
+    ),
+}
+
 /** The two files a record of runs holds already, as stored on the server. */
 const STORED = [
     { id: 'att-1', name: 'orders-2026-10.csv', size: 48_213 },

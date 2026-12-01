@@ -25,3 +25,5 @@ release and empties it.
   the rows and on a `FileTile`; `columns` adds the app's own columns after the listing's, reading
   fields an entry carries beside `FileEntry`'s, `hide` leaves out the size, time or owner, and
   `sortFiles` sorts by an app column's `sortValue` given the columns.
+- `FileField` takes `variant="compact"`: an attach button named by the label, and the files as
+  chips after it, each removable, for a message being written. The mail example's composer uses it.

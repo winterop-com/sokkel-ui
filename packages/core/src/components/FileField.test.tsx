@@ -106,3 +106,29 @@ describe('FileField', () => {
         expect(html).not.toContain('multiple')
     })
 })
+
+describe('a compact file field', () => {
+    const orders = file('orders.csv', 'text/csv', 2_100)
+    const html = renderToStaticMarkup(
+        <FileField
+            id="attach"
+            label="Attach"
+            variant="compact"
+            value={[orders]}
+            onChange={() => undefined}
+            stored={[{ id: 'kept', name: 'notes.yaml' }]}
+        />,
+    )
+
+    it('is a button named by its label, with no zone', () => {
+        expect(html).toContain('Attach')
+        expect(html).not.toContain('Drop files here')
+        expect(html).toContain('data-slot="file-field-compact"')
+    })
+
+    it('lists the stored files and the chosen ones as chips, each with a remove button', () => {
+        expect(html).toContain('Remove notes.yaml')
+        expect(html).toContain('Remove orders.csv')
+        expect(html).not.toContain('data-slot="attachment-list"')
+    })
+})
