@@ -4,7 +4,7 @@ import { createStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 export interface Settings {
     /** Put under every new letter, reply and forward. */
     signature: string
-    /** `comfortable` shows a line of each conversation's text in the list; `compact` leaves it out. */
+    /** `comfortable` gives each conversation three lines in the list; `compact` sets each on one. */
     density: 'comfortable' | 'compact'
     /** Where an open conversation is read: beside the list, under it, or in its place. */
     pane: 'right' | 'below' | 'off'

@@ -40,7 +40,7 @@ export function Settings({
                             id: 'density',
                             title: 'Density',
                             description:
-                                'Comfortable shows a line of each conversation’s text in the list; compact leaves it out, so more fit.',
+                                'Comfortable gives each conversation three lines in the list; compact sets each on one, so more fit.',
                             control: (
                                 <Segmented
                                     label="Density"
