@@ -18,3 +18,5 @@ release and empties it.
 - `EventDetails`: a person's `reply` (accepted, declined, tentative, none) marks their picture and
   lists the people with their replies under a count, the `organizer` first; `reply` with
   `onReplyChange` asks the reader's own answer at the foot.
+- `FileField` takes `variant="compact"`: an attach button named by the label, and the files as
+  chips after it, each removable, for a message being written. The mail example's composer uses it.

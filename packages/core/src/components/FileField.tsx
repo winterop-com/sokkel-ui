@@ -1,14 +1,17 @@
-import { CircleAlert, CloudUpload, X } from 'lucide-react'
+import { CircleAlert, CloudUpload, FileText, Paperclip, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useFileDrop } from '../hooks/use-file-drop'
 import { cn } from '../lib/cn'
 import { acceptList, checkFiles, type CheckedRefusal, type RefusalReason } from '../lib/uploads'
-import { AttachmentList, type AttachmentListWords } from './AttachmentList'
+import { ATTACHMENT_LIST_WORDS, AttachmentList, type AttachmentFile, type AttachmentListWords } from './AttachmentList'
+import { Chip } from './Chip'
 import { Field, FIELD_PART, FIELD_WORDS, describedBy, type FieldWords } from './Field'
 import { formatSize } from './FileList'
 import type { Issue } from './IssueMark'
 import { Button } from './ui/button'
+import { ProgressRing } from './ui/progress-ring'
+import { Spinner } from './ui/spinner'
 import { useLocale, useWords, type WordMessages, type WordsPart } from '../lib/words'
 import { writeCount } from '../lib/numbers'
 
@@ -215,6 +218,12 @@ export interface StoredFile {
     image?: string
 }
 
+/**
+ * How a file field is drawn: `zone`, a zone files are dropped on with the files listed under it;
+ * `compact`, a button and the files as chips beside it, for a message being written.
+ */
+export type FileFieldVariant = 'zone' | 'compact'
+
 export interface FileFieldProps {
     id: string
     label: string
@@ -268,6 +277,8 @@ export interface FileFieldProps {
     /** Hears the refused files change: a pick or a drop on the field, or one dismissed. */
     onRefusedChange?: (refused: CheckedRefusal[]) => void
     disabled?: boolean
+    /** `zone` by default; `compact` for an attach button with the files as chips. */
+    variant?: FileFieldVariant
     /** Classes for the field, such as its span in a grid. */
     className?: string
     words?: Partial<FileFieldWords>
@@ -289,6 +300,13 @@ export interface FileFieldProps {
  * Files held already, as when a record is edited, come as `stored`, listed first and removed
  * through `onRemoveStored`. `refused` with `onRefusedChange` holds the refused files from outside,
  * so files dropped on a page-wide `DropZone` with the field's limits reach it with what it refused.
+ *
+ * `variant="compact"` draws it small, for a message being written: a button with a paperclip,
+ * named by the label, and the files as chips in a row after it, each with its size on hover and a
+ * remove button (or a cancel one, with a spinner or a ring, while it goes up). It still takes
+ * files dropped on it, ringed while they are over it, and says a refused file under it. It has no
+ * `Field` around it, so the description, the hint and the issues are not drawn; `help` is the
+ * button's tooltip.
  */
 export function FileField({
     id,
@@ -318,6 +336,7 @@ export function FileField({
     refused: refusedProp,
     onRefusedChange,
     disabled = false,
+    variant = 'zone',
     className,
     words: given,
 }: FileFieldProps) {
@@ -361,6 +380,124 @@ export function FileField({
     }
     const drop = useFileDrop(add, !disabled)
     const over = drop.over
+    const listed: AttachmentFile[] = [
+        ...stored.map((held) => ({
+            id: `${STORED}${held.id}`,
+            name: held.name,
+            detail: held.size === undefined ? undefined : formatSize(held.size),
+            image: held.image,
+        })),
+        ...value.map((file) => {
+            const share = progress?.(file)
+            const uploading = share !== undefined && share < 1
+            return {
+                id: idOf(file),
+                name: file.name,
+                detail: failed?.(file) ?? formatSize(file.size),
+                image: previews.get(file),
+                uploading,
+                progress: uploading ? share : undefined,
+            }
+        }),
+    ]
+    const pickerInput = (
+        <input
+            ref={picker}
+            type="file"
+            hidden
+            tabIndex={-1}
+            multiple={many}
+            accept={acceptList(accept).join(',') || undefined}
+            disabled={disabled}
+            onChange={(event) => {
+                add([...(event.target.files ?? [])])
+                event.target.value = ''
+            }}
+        />
+    )
+    const refusals = refused.length > 0 && (
+        <ul role="alert" className="flex min-w-0 flex-col gap-1">
+            {refused.map((one, index) => (
+                <li key={`${one.file.name}-${String(index)}`} className="flex min-w-0 items-start gap-2 text-help">
+                    <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0 text-critical-ink" />
+                    <span className="min-w-0 flex-1 text-pretty">
+                        <span className="font-medium break-all text-foreground">{one.file.name}</span>{' '}
+                        <span className="text-critical-ink">{refusalText(one.reason, one.file, limits, words)}</span>
+                    </span>
+                    <button
+                        type="button"
+                        aria-label={words.dismiss(one.file.name)}
+                        title={words.dismiss(one.file.name)}
+                        onClick={() => setRefused(refused.filter((other) => other !== one))}
+                        className="-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50"
+                    >
+                        <X aria-hidden className="size-3.5" />
+                    </button>
+                </li>
+            ))}
+        </ul>
+    )
+
+    if (variant === 'compact') {
+        const fileWords = { ...ATTACHMENT_LIST_WORDS, ...words.files }
+        return (
+            <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
+                <div
+                    data-slot="file-field-compact"
+                    data-over={over || undefined}
+                    {...drop.handlers}
+                    className={cn(
+                        'flex min-w-0 flex-wrap items-center gap-1.5 rounded-control transition-colors',
+                        over && 'bg-primary/5 outline-2 outline-offset-2 outline-primary outline-dashed',
+                    )}
+                >
+                    <Button
+                        id={id}
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={disabled}
+                        title={typeof help === 'string' ? help : undefined}
+                        onClick={() => picker.current?.click()}
+                    >
+                        <Paperclip aria-hidden />
+                        {over ? words.dropping : label}
+                    </Button>
+                    {listed.map((file) => {
+                        const uploading = file.uploading === true
+                        const icon = uploading ? (
+                            file.progress === undefined ? (
+                                <Spinner aria-label={fileWords.uploading} />
+                            ) : (
+                                <ProgressRing value={file.progress} label={fileWords.uploading} />
+                            )
+                        ) : file.image !== undefined ? (
+                            <img src={file.image} alt="" className="size-3.5 rounded-mini object-cover" />
+                        ) : (
+                            <FileText aria-hidden />
+                        )
+                        const gone = uploading ? cancel : remove
+                        return (
+                            <Chip
+                                key={file.id}
+                                tone="outline"
+                                icon={icon}
+                                title={typeof file.detail === 'string' ? `${file.name} · ${file.detail}` : file.name}
+                                onRemove={disabled ? undefined : () => gone(file.id)}
+                                words={{ remove: uploading ? fileWords.cancel(file.name) : fileWords.remove(file.name) }}
+                                className="max-w-60"
+                            >
+                                {file.name}
+                            </Chip>
+                        )
+                    })}
+                    {pickerInput}
+                </div>
+                {error ? <p className="text-help text-critical-ink">{error}</p> : null}
+                {refusals}
+            </div>
+        )
+    }
 
     return (
         <div className={cn('flex min-w-0 flex-col gap-2', className)}>
@@ -410,65 +547,13 @@ export function FileField({
                     >
                         {words.choose(many)}
                     </Button>
-                    <input
-                        ref={picker}
-                        type="file"
-                        hidden
-                        tabIndex={-1}
-                        multiple={many}
-                        accept={acceptList(accept).join(',') || undefined}
-                        disabled={disabled}
-                        onChange={(event) => {
-                            add([...(event.target.files ?? [])])
-                            event.target.value = ''
-                        }}
-                    />
+                    {pickerInput}
                 </div>
             </Field>
-            {refused.length > 0 && (
-                <ul role="alert" className="flex min-w-0 flex-col gap-1">
-                    {refused.map((one, index) => (
-                        <li key={`${one.file.name}-${String(index)}`} className="flex min-w-0 items-start gap-2 text-help">
-                            <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0 text-critical-ink" />
-                            <span className="min-w-0 flex-1 text-pretty">
-                                <span className="font-medium break-all text-foreground">{one.file.name}</span>{' '}
-                                <span className="text-critical-ink">{refusalText(one.reason, one.file, limits, words)}</span>
-                            </span>
-                            <button
-                                type="button"
-                                aria-label={words.dismiss(one.file.name)}
-                                title={words.dismiss(one.file.name)}
-                                onClick={() => setRefused(refused.filter((other) => other !== one))}
-                                className="-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50"
-                            >
-                                <X aria-hidden className="size-3.5" />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {value.length + stored.length > 0 && (
+            {refusals}
+            {listed.length > 0 && (
                 <AttachmentList
-                    files={[
-                        ...stored.map((held) => ({
-                            id: `${STORED}${held.id}`,
-                            name: held.name,
-                            detail: held.size === undefined ? undefined : formatSize(held.size),
-                            image: held.image,
-                        })),
-                        ...value.map((file) => {
-                            const share = progress?.(file)
-                            const uploading = share !== undefined && share < 1
-                            return {
-                                id: idOf(file),
-                                name: file.name,
-                                detail: failed?.(file) ?? formatSize(file.size),
-                                image: previews.get(file),
-                                uploading,
-                                progress: uploading ? share : undefined,
-                            }
-                        }),
-                    ]}
+                    files={listed}
                     onRemove={disabled ? undefined : remove}
                     onCancel={disabled ? undefined : cancel}
                     words={words.files}
