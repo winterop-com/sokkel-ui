@@ -9400,7 +9400,13 @@ const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>>
 }
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {}
+const PENDING: Record<string, Record<string, string>> = {
+    'repeat-field': {
+        'words.describe': 'the rule without its end, which endsCount, endsUntil and withEnd say',
+        'words.describe with {"rule":"every 2 weeks on Monday and Thursday, 10 times","first":"2026-12-03"}':
+            'the rule without its end, which endsCount, endsUntil and withEnd say',
+    },
+}
 
 // Markdown view
 

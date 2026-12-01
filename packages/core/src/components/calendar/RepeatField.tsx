@@ -7,7 +7,17 @@ import { DateField } from '../DateField'
 import { Columns, Stack } from '../Layout'
 import { NumberField } from '../NumberField'
 import { SelectField } from '../SelectField'
-import { describeRepeat, intervalOf, isWeekdays, ordinal, weekdaysOf, WEEKDAYS, type RepeatFrequency, type RepeatRule } from './repeat'
+import {
+    intervalOf,
+    lastDayOf,
+    isWeekdays,
+    ordinal,
+    weekdaysOf,
+    WEEKDAYS,
+    repeatLine,
+    type RepeatFrequency,
+    type RepeatRule,
+} from './repeat'
 
 export type { RepeatFrequency, RepeatRule } from './repeat'
 
@@ -41,8 +51,16 @@ export interface RepeatFieldWords {
     endsAfter: string
     until: string
     count: string
-    /** The rule in a line under the field. */
+    /** The rule in a line under the field, without its end. */
     describe: (rule: RepeatRule, first: Date) => string
+    /** An end after a number of times, by how many: once, 10 times. */
+    endsCount: (count: number) => string
+    /** An end on a last day, by the day as `lastDay` writes it: until 3 March 2027. */
+    endsUntil: (day: string) => string
+    /** A last day written out, for `endsUntil`. */
+    lastDay: (date: Date) => string
+    /** The rule's line with its end after it. */
+    withEnd: (line: string, end: string) => string
 }
 
 /** A weekday's date in the week of 4 January 2026, a Sunday, for its name. */
@@ -72,7 +90,11 @@ export const REPEAT_FIELD_WORDS: RepeatFieldWords = {
     endsAfter: 'After a number of times',
     until: 'Last day',
     count: 'Times',
-    describe: (rule, first) => describeRepeat(rule, first),
+    describe: (rule, first) => repeatLine(rule, first),
+    endsCount: (count) => (count === 1 ? 'once' : `${count.toLocaleString('en-US')} times`),
+    endsUntil: (day) => `until ${day}`,
+    lastDay: (date) => format(date, 'd MMMM yyyy'),
+    withEnd: (line, end) => `${line}, ${end}`,
 }
 
 /** Where a catalog holds a repeat field's words, and the arguments its phrases name. */
@@ -86,6 +108,9 @@ export const REPEAT_FIELD_PART: WordsPart<RepeatFieldWords> = {
         weeks: 'count',
         months: 'count',
         years: 'count',
+        endsCount: 'count',
+        endsUntil: 'day',
+        withEnd: 'line end',
     },
 }
 
@@ -101,6 +126,19 @@ export const REPEAT_FIELD_MESSAGES: WordMessages<RepeatFieldWords> = {
     weekday: null,
     weekdayName: null,
     describe: null,
+    endsCount: '{count, plural, one {once} other {# times}}',
+    endsUntil: 'until {day}',
+    lastDay: null,
+    withEnd: '{line}, {end}',
+}
+
+/** The rule's line with its end, in the field's words. */
+function sayRule(words: RepeatFieldWords, rule: RepeatRule, first: Date): string {
+    const line = words.describe(rule, first)
+    const last = lastDayOf(rule)
+    if (last !== undefined) return words.withEnd(line, words.endsUntil(words.lastDay(last)))
+    if (rule.count !== undefined) return words.withEnd(line, words.endsCount(rule.count))
+    return line
 }
 
 type Choice = 'never' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly' | 'custom'
@@ -322,7 +360,7 @@ export function RepeatField({
             )}
             {value !== null && (
                 <p className="text-sm text-muted-foreground" aria-live="polite">
-                    {words.describe(value, first)}
+                    {sayRule(words, value, first)}
                 </p>
             )}
         </Stack>
