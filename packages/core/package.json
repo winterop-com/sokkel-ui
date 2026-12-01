@@ -884,6 +884,10 @@
             "types": "./dist/components/board/BoardColumn.d.ts",
             "import": "./dist/components/board/BoardColumn.js"
         },
+        "./calendar/Agenda": {
+            "types": "./dist/components/calendar/Agenda.d.ts",
+            "import": "./dist/components/calendar/Agenda.js"
+        },
         "./calendar/DayAgenda": {
             "types": "./dist/components/calendar/DayAgenda.d.ts",
             "import": "./dist/components/calendar/DayAgenda.js"
@@ -907,6 +911,18 @@
         "./calendar/events": {
             "types": "./dist/components/calendar/events.d.ts",
             "import": "./dist/components/calendar/events.js"
+        },
+        "./calendar/RepeatField": {
+            "types": "./dist/components/calendar/RepeatField.d.ts",
+            "import": "./dist/components/calendar/RepeatField.js"
+        },
+        "./calendar/repeat": {
+            "types": "./dist/components/calendar/repeat.d.ts",
+            "import": "./dist/components/calendar/repeat.js"
+        },
+        "./calendar/SeriesScopeDialog": {
+            "types": "./dist/components/calendar/SeriesScopeDialog.d.ts",
+            "import": "./dist/components/calendar/SeriesScopeDialog.js"
         },
         "./calendar/MiniMonth": {
             "types": "./dist/components/calendar/MiniMonth.d.ts",

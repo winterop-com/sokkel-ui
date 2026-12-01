@@ -2,6 +2,7 @@ import { AsyncSelect } from '@winterop-com/sokkel-ui/AsyncSelect'
 import { DateField } from '@winterop-com/sokkel-ui/DateField'
 import { DateTimeField } from '@winterop-com/sokkel-ui/DateTimeField'
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
+import { RepeatField, type RepeatRule } from '@winterop-com/sokkel-ui/calendar/RepeatField'
 import { Dot } from '@winterop-com/sokkel-ui/Dot'
 import { Field } from '@winterop-com/sokkel-ui/Field'
 import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -14,7 +15,7 @@ import { addDays, addMinutes, differenceInCalendarDays, differenceInMinutes, sta
 import { useState } from 'react'
 
 import { REPLY_WORDS, saveEvent, type Shown } from './model'
-import { CALENDARS, ME, PEOPLE, REPEATS, type CalendarId, type EventRow, type Person, type Repeat } from './sim/calendar'
+import { CALENDARS, ME, PEOPLE, type CalendarId, type EventRow, type Person } from './sim/calendar'
 import { dayKey, dayOf, momentOf, wallKey, wallOf, zoneLabel } from './sim/zones'
 
 /**
@@ -55,8 +56,7 @@ export function EventDialog({
     const [allDay, setAllDay] = useState(row?.allDay ?? at?.allDay ?? false)
     const [start, setStart] = useState<string | null>((row?.allDay ?? at?.allDay) === true ? dayKey(first) : wallKey(first))
     const [end, setEnd] = useState<string | null>((row?.allDay ?? at?.allDay) === true ? dayKey(last) : wallKey(last))
-    const [repeat, setRepeat] = useState<Repeat>(row?.repeat ?? 'none')
-    const [until, setUntil] = useState<string | null>(row?.until ?? null)
+    const [repeat, setRepeat] = useState<RepeatRule | null>(row?.repeat ?? null)
     const [location, setLocation] = useState(row?.location ?? '')
     const [notes, setNotes] = useState(row?.notes ?? '')
     const [invited, setInvited] = useState<Person[]>(row?.guests.map((guest) => guest.name) ?? [])
@@ -111,7 +111,7 @@ export function EventDialog({
                 : { start: momentOf(from, zone).toISOString(), end: momentOf(to, zone).toISOString() }
         let placed = times(startWall, endWall)
         // A series keeps its first occurrence where it was, moved by as much as this one moved.
-        if (row !== undefined && editing !== undefined && row.repeat !== 'none' && repeat !== 'none' && row.allDay === allDay) {
+        if (row !== undefined && editing !== undefined && row.repeat !== null && repeat !== null && row.allDay === allDay) {
             if (allDay) {
                 const shift = differenceInCalendarDays(startWall, editing.start)
                 const base = addDays(dayOf(row.start) ?? startWall, shift)
@@ -136,8 +136,7 @@ export function EventDialog({
                 organizer,
                 guests: invited.map((name) => row?.guests.find((guest) => guest.name === name) ?? { name, reply: 'waiting' }),
                 repeat,
-                until: repeat === 'none' ? undefined : (until ?? undefined),
-                skip: row !== undefined && repeat !== 'none' ? row.skip : [],
+                skip: row !== undefined && repeat !== null ? row.skip : [],
             },
             row?.id,
         ).then(
@@ -161,28 +160,19 @@ export function EventDialog({
             width="lg"
             title={row === undefined ? 'New event' : 'Edit event'}
             description={
-                row !== undefined && row.repeat !== 'none' ? 'This event repeats: the changes reach every time it happens.' : undefined
+                row !== undefined && row.repeat !== null ? 'This event repeats: the changes reach every time it happens.' : undefined
             }
             confirm={{ label: row === undefined ? 'Create' : 'Save', onConfirm: save, why, busy, busyLabel: 'Saving' }}
         >
             <Stack gap="lg">
                 <TextField id="event-title" label="Title" value={title} onChange={setTitle} onEnter={save} autoFocus required />
-                <Columns count={2} min="sm" fields>
-                    <SelectField
-                        id="event-calendar"
-                        label="Calendar"
-                        value={calendar}
-                        onChange={(value) => setCalendar(value as CalendarId)}
-                        options={CALENDARS.map((one) => ({ value: one.id, label: one.name, icon: <Dot kind={one.color} /> }))}
-                    />
-                    <SelectField
-                        id="event-repeat"
-                        label="Repeats"
-                        value={repeat}
-                        onChange={(value) => setRepeat(value as Repeat)}
-                        options={REPEATS}
-                    />
-                </Columns>
+                <SelectField
+                    id="event-calendar"
+                    label="Calendar"
+                    value={calendar}
+                    onChange={(value) => setCalendar(value as CalendarId)}
+                    options={CALENDARS.map((one) => ({ value: one.id, label: one.name, icon: <Dot kind={one.color} /> }))}
+                />
                 <SwitchField id="event-all-day" label="All day" checked={allDay} onCheckedChange={switchAllDay} />
                 {allDay ? (
                     <Columns count={2} min="md" fields>
@@ -232,19 +222,14 @@ export function EventDialog({
                         />
                     </Columns>
                 )}
-                {repeat !== 'none' && (
-                    <DateField
-                        id="event-until"
-                        label="Until"
-                        hint="Optional"
-                        value={until}
-                        onValueChange={setUntil}
-                        min={start?.slice(0, 10)}
-                        fallback="Without a last day it goes on."
-                        today={todayKey}
-                        weekStartsOn={weekStartsOn}
-                    />
-                )}
+                <RepeatField
+                    id="event-repeat"
+                    value={repeat}
+                    onValueChange={setRepeat}
+                    first={startWall ?? first}
+                    weekStartsOn={weekStartsOn}
+                    today={todayKey}
+                />
                 <TextField id="event-location" label="Location" value={location} onChange={setLocation} placeholder="Room Fjord" />
                 <Field id="event-invitees" label="Invitees" description={`Organized by ${organizer}.`}>
                     <AsyncSelect<Person>
@@ -260,6 +245,7 @@ export function EventDialog({
                             const reply = row?.guests.find((guest) => guest.name === person)?.reply
                             return reply === undefined ? undefined : REPLY_WORDS[reply]
                         }}
+                        words={{ placeholder: 'Add people' }}
                     />
                 </Field>
                 <TextField id="event-notes" label="Notes" value={notes} onChange={setNotes} multiline rows={3} maxRows={8} />

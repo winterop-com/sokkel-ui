@@ -1,16 +1,15 @@
-import { DayAgenda } from '@winterop-com/sokkel-ui/calendar/DayAgenda'
+import { Agenda as AgendaList } from '@winterop-com/sokkel-ui/calendar/Agenda'
 import { eventsOn } from '@winterop-com/sokkel-ui/calendar/events'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { Fill, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageState } from '@winterop-com/sokkel-ui/PageState'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
-import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { Toolbar, ToolbarTitle } from '@winterop-com/sokkel-ui/Toolbar'
 import { useIsMobile } from '@winterop-com/sokkel-ui/hooks/use-mobile'
 import { createStore, useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
-import { addDays, format, isSameDay } from 'date-fns'
+import { addDays, format } from 'date-fns'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -49,8 +48,8 @@ export function matches(row: EventRow, query: string): boolean {
 }
 
 /**
- * The days ahead as lists, from the chosen day: four weeks at a time, each day with something on
- * it under its own heading. A search looks through the coming year instead.
+ * The days ahead as one list, from the chosen day: four weeks at a time, each day with something
+ * on it under its own head. A search looks through the coming year instead.
  */
 export function Agenda({
     anchor,
@@ -81,8 +80,7 @@ export function Agenda({
     const found = rows.filter((row) => !searching || matches(row, query))
     const events = shownEvents(found, hidden, anchor, last, options.zone)
     const days = Array.from({ length: span }, (_, index) => addDays(anchor, index))
-        .map((day) => ({ day, list: eventsOn(events, day) }))
-        .filter(({ list }) => list.length > 0)
+    const empty = days.every((day) => eventsOn(events, day).length === 0)
     const goTo = (day: Date) => go(`/agenda/${dayKey(day)}`)
     return (
         <Stack gap="none" className="h-full min-h-0">
@@ -112,29 +110,17 @@ export function Agenda({
                 <Page>
                     <PageState
                         loading={false}
-                        empty={days.length === 0}
+                        empty={empty}
                         emptyMessage={searching ? `Nothing in the coming year matches "${query.trim()}".` : 'Nothing in these four weeks.'}
                     >
-                        <Stack gap="xl">
-                            {days.map(({ day, list }) => (
-                                <Section
-                                    key={dayKey(day)}
-                                    title={format(day, 'EEEE d MMMM')}
-                                    meta={isSameDay(day, now) ? 'Today' : undefined}
-                                    variant="boxed"
-                                    flush
-                                >
-                                    <DayAgenda
-                                        day={day}
-                                        events={list}
-                                        now={now}
-                                        renderDetail={renderDetail}
-                                        openEvent={openEvent}
-                                        onOpenEventChange={onOpenEventChange}
-                                    />
-                                </Section>
-                            ))}
-                        </Stack>
+                        <AgendaList
+                            days={days}
+                            events={events}
+                            now={now}
+                            renderDetail={renderDetail}
+                            openEvent={openEvent}
+                            onOpenEventChange={onOpenEventChange}
+                        />
                     </PageState>
                 </Page>
             </Fill>

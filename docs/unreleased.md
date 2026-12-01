@@ -44,6 +44,15 @@ release and empties it.
   offers the people who match under the field, best first, and picking one adds their address with
   their name; `suggestContacts` is the match, and `defaultText` the text typed on the first render.
   The mail example's composer suggests the people the post knows.
+- `RepeatField` (`calendar/RepeatField`, preview): how an event repeats, as a choice named from its
+  first day or a custom rule (every so many days, weeks, months or years, a weekly one on the weekdays
+  toggled), when it ends, and the rule said under it. Its value is a `RepeatRule`; `calendar/repeat`
+  holds `repeatDates`, which turns a rule into the times it falls on, and `describeRepeat`.
+- `SeriesScopeDialog` (`calendar/SeriesScopeDialog`, preview): the question a change to a repeating
+  event asks, this event, this and the following ones, or all of them, with Save or Delete.
+- `Agenda` (`calendar/Agenda`, preview): several days as one list, each day under a head that stays at
+  the top, Today and Tomorrow said, its events as `DayAgenda` lists them; `emptyDays="show"` lists the
+  empty days too.
 - `CallStage`: a filled stage takes focus, so the arrow keys, Page Up and Page Down, Space, Home
   and End scroll its tiles; its name is `words.label` (id `callStage.label`).
 

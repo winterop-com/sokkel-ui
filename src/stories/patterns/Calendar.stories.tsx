@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { Agenda as AgendaPart } from '@winterop-com/sokkel-ui/calendar/Agenda'
 import { DayAgenda as DayAgendaPart } from '@winterop-com/sokkel-ui/calendar/DayAgenda'
 import { DayStrip as DayStripPart } from '@winterop-com/sokkel-ui/calendar/DayStrip'
 import type { CalendarEventChange } from '@winterop-com/sokkel-ui/calendar/event-change'
@@ -74,6 +75,35 @@ export const DayAgenda: StoryObj = {
         <div className="w-96 max-w-full p-6">
             <DayAgendaPart day={at(5, 0)} events={EVENTS} now={NOW} />
         </div>
+    ),
+}
+
+/**
+ * Two weeks from 2 November as one list: each day with something on it under its own head, which
+ * stays at the top while its events scroll under it, Today and Tomorrow said beside their dates.
+ */
+export const Agenda: StoryObj = {
+    render: () => (
+        <AgendaPart
+            days={Array.from({ length: 14 }, (_, index) => at(2 + index, 0))}
+            events={EVENTS}
+            now={NOW}
+            className="h-svh overflow-y-auto"
+        />
+    ),
+}
+
+/** The same two weeks with the empty days listed too, each saying so. */
+export const AgendaEmptyDays: StoryObj = {
+    name: 'Agenda empty days',
+    render: () => (
+        <AgendaPart
+            days={Array.from({ length: 14 }, (_, index) => at(2 + index, 0))}
+            events={EVENTS}
+            now={NOW}
+            emptyDays="show"
+            className="h-svh overflow-y-auto"
+        />
     ),
 }
 

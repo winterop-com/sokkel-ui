@@ -545,11 +545,11 @@ to `plan.md` when it ships.
   analyst's workbench) were built on the parts as they are; each gap below is left out of its app
   rather than built there. Fixed the same day: a week grid's narrow-lane titles, a toolbar title at
   phone width, the caret after a picked mention, a filter chip's icon, the status line at 390, and
-  the call stage (`CallStage`). Still open:
-    - Calendar: parts for a repeat rule and the this-or-all question, and an agenda over several
-      days. Fixed on 2026-12-01: making an event from an empty slot in `WeekGrid` and `MonthGrid`,
-      working-hours shading, a second time zone, and a reply on `EventDetails` people; the people
-      multi-select is `AsyncSelect` with `multiple` over `items`, each person's picture as its mark.
+  the call stage (`CallStage`). Every calendar gap was closed on 2026-12-01: making an event from an
+  empty slot in `WeekGrid` and `MonthGrid`, working-hours shading, a second time zone, a reply on
+  `EventDetails` people, a repeat rule (`RepeatField`), the this-or-all question
+  (`SeriesScopeDialog`) and an agenda over several days (`Agenda`); the people multi-select is
+  `AsyncSelect` with `multiple` over `items`, each person's picture as its mark. Still open:
     - Mail: `MessageRow` as a drop target, waiting for a flow that drops onto a conversation: the
       example's drags all land on the rail, which `RailDrops` serves.
     - Chat: nothing left. Fixed on 2026-12-01: `MessageComposer` holding the files picked, pasted
