@@ -6,7 +6,11 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.2** is the latest release (2026-12-01): what the calendar, mail, chat and casework
+- **0.38.3** is the latest release (2026-12-01): a repeat field's end in catalog words of its
+  own, and Enter on a series scope choice confirms a change, never a delete; contract 0.38.3, with
+  the terminal's answers for 0.38.2 (sixteen-color terminal grounds, inset rings in cells, a call
+  tile's grounds by color, the reader's own mention, and cells for the new parts).
+- **0.38.2** (2026-12-01): what the calendar, mail, chat and casework
   examples found missing, each worn by its example: making an event from an empty slot, working
   hours and a second zone in `WeekGrid`, replies in `EventDetails`, and `RepeatField`,
   `SeriesScopeDialog` and `Agenda` in preview; `MessageRow`'s compact density, opening and
