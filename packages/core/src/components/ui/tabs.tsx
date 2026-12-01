@@ -1,5 +1,6 @@
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '../../lib/utils'
 
@@ -17,7 +18,7 @@ function Tabs({ className, orientation = 'horizontal', ...props }: TabsProps) {
 }
 
 const tabsListVariants = cva(
-    'group/tabs-list inline-flex w-fit items-center justify-center rounded-control p-0.75 text-muted-foreground group-data-horizontal/tabs:h-(--density-control) group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none max-md:group-data-horizontal/tabs:h-auto',
+    'group/tabs-list inline-flex w-fit max-w-full items-center justify-center rounded-control p-0.75 text-muted-foreground group-data-horizontal/tabs:h-(--density-control) group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none max-md:group-data-horizontal/tabs:h-auto',
     {
         variants: {
             variant: {
@@ -33,12 +34,52 @@ const tabsListVariants = cva(
 
 export type TabsListProps = TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>
 
+/**
+ * The row of tabs. Laid across and wider than its box, as on a phone, it scrolls sideways under
+ * faded edges, the page staying put, and keeps the shown tab in view as it changes.
+ */
 function TabsList({ className, variant = 'default', ...props }: TabsListProps) {
+    const list = useRef<HTMLDivElement>(null)
+    const [scrolls, setScrolls] = useState(false)
+    useEffect(() => {
+        const element = list.current
+        if (element === null || element.getAttribute('aria-orientation') === 'vertical') return
+        /** Scrolls the row alone, never the page, so the shown tab stands whole inside it. */
+        const reveal = () => {
+            const shown = element.querySelector<HTMLElement>('[role="tab"][data-active]')
+            if (shown === null) return
+            const box = element.getBoundingClientRect()
+            const tab = shown.getBoundingClientRect()
+            // Clear of the faded edges, as wide as `scroll-fade-x` draws them.
+            const room = Math.min(box.width * 0.12, 40)
+            if (tab.left < box.left + room) element.scrollLeft -= box.left + room - tab.left
+            else if (tab.right > box.right - room) element.scrollLeft += tab.right - (box.right - room)
+        }
+        const measure = () => {
+            setScrolls(element.scrollWidth > element.clientWidth + 1)
+            reveal()
+        }
+        measure()
+        const resized = new ResizeObserver(measure)
+        resized.observe(element)
+        const changed = new MutationObserver(reveal)
+        changed.observe(element, { subtree: true, attributeFilter: ['data-active'] })
+        return () => {
+            resized.disconnect()
+            changed.disconnect()
+        }
+    }, [])
     return (
         <TabsPrimitive.List
+            ref={list}
             data-slot="tabs-list"
             data-variant={variant}
-            className={cn(tabsListVariants({ variant }), className)}
+            data-scrolls={scrolls || undefined}
+            className={cn(
+                tabsListVariants({ variant }),
+                'data-scrolls:scroll-fade-x data-scrolls:scrollbar-none data-scrolls:justify-start data-scrolls:overflow-x-auto data-scrolls:overscroll-x-contain',
+                className,
+            )}
             {...props}
         />
     )
@@ -55,6 +96,8 @@ function TabsTrigger({ className, ...props }: TabsTriggerProps) {
                 'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent',
                 'data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground',
                 'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
+                // In a row that scrolls, the line under the shown tab stays inside it, where it is not cut off.
+                'group-data-scrolls/tabs-list:shrink-0 group-data-scrolls/tabs-list:group-data-horizontal/tabs:after:bottom-0',
                 className,
             )}
             {...props}

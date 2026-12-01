@@ -114,3 +114,38 @@ export const JobPage: StoryObj = {
         </Stack>
     ),
 }
+
+const MANY = [
+    ['overview', 'Overview'],
+    ['runs', 'Runs 128'],
+    ['steps', 'Steps 5'],
+    ['files', 'Files 42'],
+    ['logs', 'Logs'],
+    ['schedule', 'Schedule'],
+    ['alerts', 'Alerts 3'],
+    ['history', 'History'],
+    ['settings', 'Settings'],
+] as const
+
+/** More tabs than a phone holds, in both looks: the row scrolls sideways under faded edges and keeps the shown tab, Alerts, in view. */
+export const ManyTabs: StoryObj = {
+    name: 'Many tabs',
+    render: () => (
+        <Stack gap="xl">
+            {(['line', 'default'] as const).map((variant) => (
+                <Tabs key={variant} defaultValue="alerts">
+                    <TabsList variant={variant}>
+                        {MANY.map(([value, label]) => (
+                            <TabsTrigger key={value} value={value}>
+                                {label}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                    <TabsContent value="alerts" className="text-muted-foreground">
+                        Three alerts on nightly-export this week.
+                    </TabsContent>
+                </Tabs>
+            ))}
+        </Stack>
+    ),
+}
