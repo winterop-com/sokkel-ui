@@ -96,7 +96,8 @@ export function Settings({
                         {
                             id: 'workingHours',
                             title: 'Working hours',
-                            description: 'The day and the week open at the first hour, and a new event is placed inside them.',
+                            description:
+                                'The day and the week open at the first hour and shade the hours outside them, and a new event is placed inside them.',
                             layout: 'below',
                             control: (
                                 <Row gap="md" wrap>
@@ -130,6 +131,29 @@ export function Settings({
                                     value={options.zone}
                                     onChange={(zone) => setSettings({ zone })}
                                     options={ZONES.map((zone) => ({ value: zone.id, label: zone.label, detail: zone.id }))}
+                                />
+                            ),
+                        },
+                        {
+                            id: 'secondZone',
+                            title: 'Second time zone',
+                            description: 'Its hours stand beside the first in the day and the week.',
+                            layout: 'below',
+                            keywords: ['timezone', 'clock'],
+                            control: (
+                                <SelectField
+                                    id="second-zone"
+                                    label="Zone"
+                                    value={options.secondZone}
+                                    onChange={(secondZone) => setSettings({ secondZone })}
+                                    options={[
+                                        { value: '', label: 'None' },
+                                        ...ZONES.filter((zone) => zone.id !== options.zone).map((zone) => ({
+                                            value: zone.id,
+                                            label: zone.label,
+                                            detail: zone.id,
+                                        })),
+                                    ]}
                                 />
                             ),
                         },
@@ -173,8 +197,8 @@ export function Settings({
                     setSettings({ defaultView, weekStartsOn, weekends })
                 }
                 if (chosen === 'hours') {
-                    const { dayStart, dayEnd, zone } = DEFAULT_SETTINGS
-                    setSettings({ dayStart, dayEnd, zone })
+                    const { dayStart, dayEnd, zone, secondZone } = DEFAULT_SETTINGS
+                    setSettings({ dayStart, dayEnd, zone, secondZone })
                 }
                 if (chosen === 'appearance') appearance.setSettings({ ...DEFAULT_APPEARANCE })
             }}

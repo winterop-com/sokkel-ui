@@ -1,17 +1,16 @@
 import { CheckboxField } from '@winterop-com/sokkel-ui/CheckboxField'
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
-import { EventDetails, type EventFact } from '@winterop-com/sokkel-ui/calendar/EventDetails'
+import { EventDetails, type EventFact, type EventReply } from '@winterop-com/sokkel-ui/calendar/EventDetails'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
-import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { SortableList } from '@winterop-com/sokkel-ui/Sortable'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { format } from 'date-fns'
-import { CalendarDays, CheckCheck, Repeat as RepeatIcon, UserRound } from 'lucide-react'
+import { CalendarDays, Repeat as RepeatIcon } from 'lucide-react'
 
-import { mayChange, repliesLine, reply, type Scope, type Shown } from './model'
+import { mayChange, reply, type Scope, type Shown } from './model'
 import { setHidden, shown as shownStore } from './settings'
 import { calendarOf, ME, type EventRow, type Reply } from './sim/calendar'
 import { dayOf } from './sim/zones'
@@ -35,6 +34,10 @@ export function repeatLine(row: EventRow, start: Date): string | undefined {
     return until === undefined ? rule : `${rule}, until ${format(until, 'd MMMM')}`
 }
 
+/** A guest's reply as the event's details draw it, and back. */
+const AS_EVENT_REPLY: Record<Reply, EventReply> = { yes: 'accepted', maybe: 'tentative', no: 'declined', waiting: 'none' }
+const FROM_EVENT_REPLY: Record<Exclude<EventReply, 'none'>, Reply> = { accepted: 'yes', tentative: 'maybe', declined: 'no' }
+
 /** An event's popover: what it is, who comes and how they answered; its organizer edits or deletes it, a guest answers. */
 export function Detail({ event, onEdit, onDelete }: { event: Shown; onEdit: (event: Shown) => void; onDelete: (event: Shown) => void }) {
     const { row } = event
@@ -42,19 +45,18 @@ export function Detail({ event, onEdit, onDelete }: { event: Shown; onEdit: (eve
     const facts: EventFact[] = [{ id: 'calendar', icon: <CalendarDays />, content: calendar.name }]
     const repeats = repeatLine(row, event.start)
     if (repeats !== undefined) facts.push({ id: 'repeat', icon: <RepeatIcon />, content: repeats })
-    facts.push({
-        id: 'organizer',
-        icon: <UserRound />,
-        content: row.organizer === ME ? 'Organized by you' : `Organized by ${row.organizer}`,
-    })
-    if (row.guests.length > 0) facts.push({ id: 'replies', icon: <CheckCheck />, content: repliesLine(row) })
     const mine = row.guests.find((guest) => guest.name === ME)
     return (
         <EventDetails
             event={event}
             facts={facts}
             location={row.location}
-            people={[row.organizer, ...row.guests.map((guest) => guest.name)].map((name) => ({ name }))}
+            people={[
+                { name: row.organizer, organizer: true },
+                ...row.guests.map((guest) => ({ name: guest.name, reply: AS_EVENT_REPLY[guest.reply] })),
+            ]}
+            reply={mine === undefined ? undefined : AS_EVENT_REPLY[mine.reply]}
+            onReplyChange={mine === undefined || mayChange(row) ? undefined : (answer) => reply(row, FROM_EVENT_REPLY[answer])}
             notes={row.notes}
             actions={
                 mayChange(row) ? (
@@ -66,18 +68,6 @@ export function Detail({ event, onEdit, onDelete }: { event: Shown; onEdit: (eve
                             Edit
                         </Button>
                     </>
-                ) : mine !== undefined ? (
-                    <Segmented<Reply>
-                        label="Your reply"
-                        size="sm"
-                        value={mine.reply}
-                        onValueChange={(answer) => reply(row, answer)}
-                        options={[
-                            { value: 'yes', label: 'Going' },
-                            { value: 'maybe', label: 'Maybe' },
-                            { value: 'no', label: 'Not going' },
-                        ]}
-                    />
                 ) : undefined
             }
         />

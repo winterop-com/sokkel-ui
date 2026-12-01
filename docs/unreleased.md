@@ -10,3 +10,11 @@ release and empties it.
 - `AttachmentList` takes `onOpen` and `onDownload`: a press on a file's tile opens it, and a
   download button saves it, with the words `open` and `download`. The mail example opens a letter's
   files in a dialog or a new tab and saves them to disk.
+- `WeekGrid` and `MonthGrid`: `onCreateEvent` hears a press or a drag on empty time (a day's hours,
+  the all-day strip, a month's days) with the stretch it covers, an outline drawn while it is dragged;
+  `createMinutes` sets how long a pressed one lasts. In the month the day's number then opens the day.
+- `WeekGrid`: `workingHours` shades the hours outside the working day and the days not worked, and
+  `secondZone` adds a gutter of hours in another zone, each zone named over its gutter (`zoneLabel`).
+- `EventDetails`: a person's `reply` (accepted, declined, tentative, none) marks their picture and
+  lists the people with their replies under a count, the `organizer` first; `reply` with
+  `onReplyChange` asks the reader's own answer at the foot.

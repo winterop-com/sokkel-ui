@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { DayAgenda as DayAgendaPart } from '@winterop-com/sokkel-ui/calendar/DayAgenda'
 import { DayStrip as DayStripPart } from '@winterop-com/sokkel-ui/calendar/DayStrip'
 import type { CalendarEventChange } from '@winterop-com/sokkel-ui/calendar/event-change'
-import { weekOf, type CalendarEvent } from '@winterop-com/sokkel-ui/calendar/events'
+import { weekOf, type CalendarEvent, type CalendarSlot } from '@winterop-com/sokkel-ui/calendar/events'
 import { MiniMonth as MiniMonthPart } from '@winterop-com/sokkel-ui/calendar/MiniMonth'
 import { MonthGrid as MonthGridPart } from '@winterop-com/sokkel-ui/calendar/MonthGrid'
 import { WeekGrid as WeekGridPart } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
@@ -131,5 +131,75 @@ export const MonthMoves: StoryObj = {
     render: function Render() {
         const { events, change } = useEvents()
         return <MonthGridPart month={NOW} events={events} now={NOW} max={3} onEventMove={change} onEventResize={change} className="h-svh" />
+    },
+}
+
+/** The events in the story's state, a new one added for each slot pressed or dragged. */
+function useNewEvents() {
+    const [events, setEvents] = useState(EVENTS)
+    const add = (slot: CalendarSlot) =>
+        setEvents((now) => [...now, { id: `new-${String(now.length)}`, title: 'New event', color: 'teal', ...slot }])
+    return { events, add }
+}
+
+/**
+ * The working day shaded from 08:00 to 17:00 on weekdays, the weekend shaded whole, and New York's
+ * hours in a second gutter before Oslo's.
+ */
+export const WorkingHours: StoryObj = {
+    name: 'Working hours',
+    render: () => (
+        <WeekGridPart
+            days={weekOf(NOW)}
+            events={EVENTS}
+            now={NOW}
+            workingHours={{ start: 8, end: 17 }}
+            zoneLabel="Oslo"
+            secondZone={{ label: 'New York', offset: -360 }}
+            className="h-svh"
+        />
+    ),
+}
+
+/**
+ * New events from empty time: a press makes an hour from the quarter pressed, a drag down the hours
+ * outlines the stretch with its times, and a press or a drag in the all-day strip makes whole days.
+ */
+export const WeekNew: StoryObj = {
+    name: 'Week new',
+    render: function Render() {
+        const { events, add } = useNewEvents()
+        return (
+            <WeekGridPart
+                days={weekOf(NOW)}
+                events={events}
+                now={NOW}
+                workingHours={{ start: 8, end: 17 }}
+                onCreateEvent={add}
+                className="h-svh"
+            />
+        )
+    },
+}
+
+/**
+ * New all-day events from the month: a press on a day's empty room makes that day, and a drag across
+ * days washes them and makes them all. The day's number opens the day.
+ */
+export const MonthNew: StoryObj = {
+    name: 'Month new',
+    render: function Render() {
+        const { events, add } = useNewEvents()
+        return (
+            <MonthGridPart
+                month={NOW}
+                events={events}
+                now={NOW}
+                max={3}
+                onCreateEvent={add}
+                onSelectDay={() => undefined}
+                className="h-svh"
+            />
+        )
     },
 }

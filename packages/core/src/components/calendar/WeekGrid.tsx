@@ -6,6 +6,7 @@ import {
     useRef,
     useState,
     type CSSProperties,
+    type MouseEvent as ReactMouseEvent,
     type PointerEvent as ReactPointerEvent,
     type ReactNode,
 } from 'react'
@@ -17,10 +18,31 @@ import type { CalendarCarry, CalendarEventDrag } from './calendar-drag'
 import { landingAt, movedBy, movedTo, resizedBy, snapTo, SNAP_MINUTES, type CalendarEventChange } from './event-change'
 import { useCalendarDrag, useEventKeys } from './event-keys'
 import { EventPopover, useOpenEvent } from './EventPopover'
-import { CALENDAR_PART, gridMinute, layoutDay, layoutSpans, type CalendarEvent, type CalendarWords } from './events'
+import {
+    atMinute,
+    CALENDAR_PART,
+    gridMinute,
+    layoutDay,
+    layoutSpans,
+    offHours,
+    stretchOf,
+    type CalendarEvent,
+    type CalendarSlot,
+    type CalendarWords,
+    type WorkingHours,
+} from './events'
 import { followPress } from './follow-press'
 
 export type { CalendarEventChange } from './event-change'
+export type { CalendarSlot, WorkingHours } from './events'
+
+/** A second time zone, drawn as its own gutter of hours beside the first. */
+export interface SecondZone {
+    /** Its name, over its gutter. */
+    label: string
+    /** How far its clock is ahead of the one shown, in minutes; behind is negative. */
+    offset: number
+}
 
 export interface WeekGridProps<E extends CalendarEvent> {
     days: readonly Date[]
@@ -50,11 +72,35 @@ export interface WeekGridProps<E extends CalendarEvent> {
     canChange?: (event: E) => boolean
     /** The minutes a moved or resized event snaps to. */
     snapMinutes?: number
+    /**
+     * Hears a press or a drag on empty time, for a new event: a press gives `createMinutes` from the
+     * snapped time pressed, a drag the snapped stretch it covers in its day. In the all-day strip,
+     * shown then even with no all-day events, a press or a drag across days gives those days. A
+     * finger only presses, so the hours still scroll under it.
+     */
+    onCreateEvent?: (slot: CalendarSlot) => void
+    /** How long an event made by a press on empty time lasts, in minutes. */
+    createMinutes?: number
+    /** The working day: the hours outside it, and the days not worked, are shaded. */
+    workingHours?: WorkingHours
+    /** The name of the zone the times are shown in, over its gutter. */
+    zoneLabel?: string
+    /** A second time zone, with its own gutter of hours before the first. */
+    secondZone?: SecondZone
     className?: string
     words?: Partial<CalendarWords>
 }
 
 const NO_DRAG: CalendarEventDrag | undefined = undefined
+
+/** A new event's stretch being drawn: minutes in one day, or days in the all-day strip. */
+type Draft = { day: number; from: number; to: number } | { allDay: true; from: number; to: number }
+
+/** A time `offset` minutes from the hour on a day's grid, for a second zone's gutter. */
+const zoneTime = (hour: number, offset: number) => atMinute(new Date(2000, 0, 1), (((hour * 60 + offset) % 1440) + 1440) % 1440)
+
+/** Whether a press landed on a control, such as an event, rather than on empty time. */
+const onControl = (target: EventTarget) => target instanceof Element && target.closest('button, a, [role="button"]') !== null
 
 /** Where a carried event would land: a timed one's day and minute, an all-day one's shift in days. */
 type Landing = { id: string; day: number; minute: number } | { id: string; shift: number }
@@ -84,6 +130,13 @@ const sameLanding = (a: Landing | null, b: Landing | null): boolean =>
  * its end. From the keyboard, Alt with the arrows moves the focused event (up and down by the
  * snap, left and right by a day) and with Shift moves its end. The drag engine loads only for a
  * view that moves its events.
+ *
+ * With `onCreateEvent` empty time makes a new event: a press gives `createMinutes` from the time
+ * pressed, and a drag down the hours outlines the stretch it gives, its times written in it; in the
+ * all-day strip a press or a drag across days gives whole days. The view adds nothing itself: the
+ * app opens its own form with the stretch. `workingHours` shades the hours outside the working day
+ * and the days not worked. `secondZone` adds a gutter of hours in another zone before the first,
+ * each zone named over its gutter (the first by `zoneLabel`).
  */
 export function WeekGrid<E extends CalendarEvent>({
     days,
@@ -100,6 +153,11 @@ export function WeekGrid<E extends CalendarEvent>({
     onEventResize,
     canChange,
     snapMinutes = SNAP_MINUTES,
+    onCreateEvent,
+    createMinutes = 60,
+    workingHours,
+    zoneLabel,
+    secondZone,
     className,
     words: given,
 }: WeekGridProps<E>) {
@@ -113,13 +171,17 @@ export function WeekGrid<E extends CalendarEvent>({
     const [resizing, setResizing] = useState<CalendarEventChange<E> | null>(null)
     const [landing, setLanding] = useState<Landing | null>(null)
     const grab = useRef<number | null>(null)
+    const [draft, setDraft] = useState<Draft | null>(null)
+    // A click after a drawn stretch was put back with Escape, which makes nothing.
+    const unclick = useRef(false)
 
     const shown =
         resizing === null
             ? events
             : events.map((event) => (event.id === resizing.event.id ? { ...event, start: resizing.start, end: resizing.end } : event))
     const spans = layoutSpans(shown, days)
-    const rows = spans.reduce((most, span) => Math.max(most, span.row + 1), 0)
+    const rows = spans.reduce((most, span) => Math.max(most, span.row + 1), onCreateEvent === undefined ? 0 : 1)
+    const gutter = secondZone === undefined ? 'w-14' : 'w-28'
     const columns = { gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }
     const nowMinutes = now === undefined ? null : now.getHours() * 60 + now.getMinutes()
 
@@ -189,6 +251,74 @@ export function WeekGrid<E extends CalendarEvent>({
         )
     }
 
+    /** The minute of the day a point in a day's column stands at. */
+    const minuteAt = (column: HTMLElement, y: number) => ((y - column.getBoundingClientRect().top) / hourHeight) * 60
+    /** The day under a point across the columns, or -1. */
+    const dayAt = (x: number) => dayColumns().findIndex((column) => x >= column.left && x < column.right)
+    const timed = (day: number, from: number, to: number): CalendarSlot => ({
+        start: atMinute(days[day], from),
+        end: atMinute(days[day], to),
+        allDay: false,
+    })
+    const whole = (from: number, to: number): CalendarSlot => ({
+        start: days[Math.min(from, to)],
+        end: days[Math.max(from, to)],
+        allDay: true,
+    })
+    /** Follows a mouse press on empty time, drawing the stretch it covers, and hears it when let go. */
+    const draw = (press: ReactPointerEvent<HTMLElement>, at: (point: { x: number; y: number }) => Draft | null) => {
+        unclick.current = false
+        if (onCreateEvent === undefined || press.pointerType === 'touch' || onControl(press.target)) return
+        let moved = false
+        followPress(
+            press,
+            'default',
+            (point) => {
+                moved = true
+                setDraft(at(point))
+            },
+            (point) => {
+                setDraft(null)
+                if (point === null) {
+                    unclick.current = moved
+                    return
+                }
+                const stretch = at(point)
+                if (stretch === null) return
+                onCreateEvent('day' in stretch ? timed(stretch.day, stretch.from, stretch.to) : whole(stretch.from, stretch.to))
+            },
+        )
+    }
+    const pressTime = (day: number) => (press: ReactPointerEvent<HTMLElement>) => {
+        const column = press.currentTarget
+        const anchor = minuteAt(column, press.clientY)
+        draw(press, (point) => ({ day, ...stretchOf(anchor, minuteAt(column, point.y), snapMinutes) }))
+    }
+    const clickTime = (day: number) => (click: ReactMouseEvent<HTMLElement>) => {
+        if (onCreateEvent === undefined || onControl(click.target) || unclick.current) {
+            unclick.current = false
+            return
+        }
+        const minute = Math.floor(minuteAt(click.currentTarget, click.clientY) / snapMinutes) * snapMinutes
+        const from = Math.min(Math.max(minute, 0), 24 * 60 - snapMinutes)
+        onCreateEvent(timed(day, from, from + createMinutes))
+    }
+    const pressDays = (press: ReactPointerEvent<HTMLElement>) => {
+        const anchor = dayAt(press.clientX)
+        draw(press, (point) => {
+            const to = dayAt(point.x)
+            return anchor === -1 || to === -1 ? null : { allDay: true, from: Math.min(anchor, to), to: Math.max(anchor, to) }
+        })
+    }
+    const clickDays = (click: ReactMouseEvent<HTMLElement>) => {
+        const day = dayAt(click.clientX)
+        if (onCreateEvent === undefined || onControl(click.target) || unclick.current || day === -1) {
+            unclick.current = false
+            return
+        }
+        onCreateEvent(whole(day, day))
+    }
+
     const changes = (event: E) => keys.changes(event)
     /** The event's control, dragged when the view moves events and the engine is here. */
     const dragged = (event: E, day: number, preview: () => ReactNode, draw: (drag: CalendarEventDrag | undefined) => ReactNode) =>
@@ -215,7 +345,18 @@ export function WeekGrid<E extends CalendarEvent>({
     const view = (
         <div ref={root} className={cn('flex min-h-0 flex-col overflow-hidden', className)}>
             <div className="flex shrink-0 [scrollbar-gutter:stable] overflow-hidden border-b border-border">
-                <div className="w-14 shrink-0" />
+                <div className={cn('flex shrink-0 items-end pb-1 text-2xs text-muted-foreground', gutter)}>
+                    {secondZone !== undefined && (
+                        <span className="w-14 truncate pr-2 text-right" title={secondZone.label}>
+                            {secondZone.label}
+                        </span>
+                    )}
+                    {(zoneLabel !== undefined || secondZone !== undefined) && (
+                        <span className="w-14 truncate pr-2 text-right" title={zoneLabel}>
+                            {zoneLabel}
+                        </span>
+                    )}
+                </div>
                 <div className="grid flex-1" style={columns}>
                     {days.map((day) => {
                         const today = now !== undefined && isSameDay(day, now)
@@ -243,10 +384,23 @@ export function WeekGrid<E extends CalendarEvent>({
             </div>
             {rows > 0 && (
                 <div className="flex shrink-0 [scrollbar-gutter:stable] overflow-hidden border-b border-border-strong">
-                    <div className="flex w-14 shrink-0 items-start justify-end pt-1.5 pr-2 text-xs text-muted-foreground">
+                    <div className={cn('flex shrink-0 items-start justify-end pt-1.5 pr-2 text-xs text-muted-foreground', gutter)}>
                         {words.allDay}
                     </div>
-                    <div className="relative grid flex-1 gap-y-1 py-1" style={{ ...columns, gridTemplateRows: `repeat(${rows}, 1.5rem)` }}>
+                    <div
+                        data-creates={onCreateEvent === undefined ? undefined : true}
+                        onPointerDown={onCreateEvent === undefined ? undefined : pressDays}
+                        onClick={onCreateEvent === undefined ? undefined : clickDays}
+                        className="relative grid flex-1 gap-y-1 py-1"
+                        style={{ ...columns, gridTemplateRows: `repeat(${rows}, 1.5rem)` }}
+                    >
+                        {draft !== null && 'allDay' in draft && (
+                            <span
+                                aria-hidden
+                                className="pointer-events-none mx-1 rounded-md border-2 border-dashed border-primary bg-primary/5"
+                                style={{ gridColumn: `${draft.from + 1} / span ${draft.to - draft.from + 1}`, gridRow: `1 / span ${rows}` }}
+                            />
+                        )}
                         {days.map((day, index) => (
                             <div
                                 key={day.toISOString()}
@@ -318,6 +472,19 @@ export function WeekGrid<E extends CalendarEvent>({
             )}
             <div ref={body} className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto">
                 <div className="relative flex" style={{ height: 24 * hourHeight }}>
+                    {secondZone !== undefined && (
+                        <div className="relative w-14 shrink-0" aria-label={secondZone.label}>
+                            {Array.from({ length: 23 }, (_, index) => index + 1).map((hour) => (
+                                <span
+                                    key={hour}
+                                    className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
+                                    style={{ top: hour * hourHeight }}
+                                >
+                                    {words.time(zoneTime(hour, secondZone.offset))}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                     <div className="relative w-14 shrink-0">
                         {Array.from({ length: 23 }, (_, index) => index + 1).map((hour) => (
                             <span
@@ -355,8 +522,21 @@ export function WeekGrid<E extends CalendarEvent>({
                                     key={day.toISOString()}
                                     ref={ref}
                                     data-calendar-day={dayIndex}
+                                    data-creates={onCreateEvent === undefined ? undefined : true}
+                                    onPointerDown={onCreateEvent === undefined ? undefined : pressTime(dayIndex)}
+                                    onClick={onCreateEvent === undefined ? undefined : clickTime(dayIndex)}
                                     className={cn('relative border-l border-border', today && 'bg-primary/[0.03]')}
                                 >
+                                    {workingHours !== undefined &&
+                                        offHours(day, workingHours).map(([from, to]) => (
+                                            <div
+                                                key={from}
+                                                aria-hidden
+                                                data-off-hours
+                                                className="pointer-events-none absolute inset-x-0 bg-muted/60"
+                                                style={{ top: from * hourHeight, height: (to - from) * hourHeight }}
+                                            />
+                                        ))}
                                     {layoutDay(shown, day).map(({ event, from, to, column: lane, columns: share }) => {
                                         const height = Math.max(((to - from) / 60) * hourHeight, hourHeight / 2) - 2
                                         const roomy = height >= 40
@@ -458,6 +638,18 @@ export function WeekGrid<E extends CalendarEvent>({
                                                     ) - 2,
                                             }}
                                         />
+                                    )}
+                                    {draft !== null && 'day' in draft && draft.day === dayIndex && (
+                                        <span
+                                            aria-hidden
+                                            className="pointer-events-none absolute inset-x-0.5 z-20 overflow-hidden rounded-md border-2 border-dashed border-primary bg-primary/5 px-1.5 text-xs leading-4 text-primary-ink tabular-nums"
+                                            style={{
+                                                top: (draft.from / 60) * hourHeight + 1,
+                                                height: ((draft.to - draft.from) / 60) * hourHeight - 2,
+                                            }}
+                                        >
+                                            {words.time(atMinute(day, draft.from))} - {words.time(atMinute(day, draft.to))}
+                                        </span>
                                     )}
                                     {today && nowMinutes !== null && (
                                         <div
