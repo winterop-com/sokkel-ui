@@ -10,25 +10,13 @@ import { ask, asked, useChat } from './state'
 /** A channel's name: lower-case letters, digits and dashes. */
 const NAME = /^[a-z0-9][a-z0-9-]{1,39}$/
 
-/** The questions a menu or a button asked, over the page: edit or delete a message, a new channel, a channel's topic. */
+/** The questions a menu or a button asked, over the page: delete a message, a new channel, a channel's topic. */
 export function Dialogs() {
     const chat = useChat()
-    const { edit, remove, channel } = useStore(asked)
+    const { remove, channel } = useStore(asked)
     const topicOf: Channel | null = channel === null || channel === 'new' ? null : channel
     return (
         <>
-            <PromptDialog
-                open={edit !== null}
-                onOpenChange={(open) => !open && ask({ edit: null })}
-                title="Edit message"
-                label="Message"
-                defaultValue={edit?.text ?? ''}
-                onSubmit={async (text) => {
-                    if (edit === null) return
-                    await messages.update(edit.id, { text: text.trim(), edited: Date.now() })
-                }}
-                words={{ submit: 'Save' }}
-            />
             <ConfirmDialog
                 open={remove !== null}
                 onOpenChange={(open) => !open && ask({ remove: null })}

@@ -231,12 +231,26 @@ export function startTeammates(): () => void {
                 if (now?.started !== call.started) return
                 const who = now.joined.length === 0 ? undefined : pick(now.joined)
                 if (who !== undefined) {
-                    if (Math.random() < 0.7) changeCall((at) => ({ muted: { ...at.muted, [who]: at.muted[who] !== true } }))
+                    if (Math.random() < 0.7)
+                        changeCall((at) => {
+                            const muted = at.muted[who] !== true
+                            return { muted: { ...at.muted, [who]: muted }, speaking: muted && at.speaking === who ? null : at.speaking }
+                        })
                     else changeCall((at) => ({ hands: { ...at.hands, [who]: at.hands[who] !== true } }))
                 }
                 later(between(5000, 10000), stir)
             }
             later(8000, stir)
+            // Now and then someone with their microphone on speaks for a while, then falls quiet.
+            const talk = () => {
+                const now = live.get().call
+                if (now?.started !== call.started) return
+                const open = now.joined.filter((one) => now.muted[one] !== true)
+                const who = now.speaking === null && open.length > 0 ? pick(open) : null
+                changeCall(() => ({ speaking: who }))
+                later(who === null ? between(1500, 4000) : between(2500, 6000), talk)
+            }
+            later(3000, talk)
         })
     })
 

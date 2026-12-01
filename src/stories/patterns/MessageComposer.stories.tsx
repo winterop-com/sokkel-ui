@@ -136,6 +136,43 @@ export const Emoji: StoryObj = {
     ),
 }
 
+/** A chart of the run's rejected rows, as a picture someone attaches. */
+const CHART = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96"><rect width="160" height="96" fill="#e8eef6"/><rect x="16" y="52" width="20" height="32" fill="#3b6fb6"/><rect x="48" y="30" width="20" height="54" fill="#3b6fb6"/><rect x="80" y="62" width="20" height="22" fill="#3b6fb6"/><rect x="112" y="18" width="20" height="66" fill="#c2475a"/></svg>`
+
+/** A composer holding files picked to send, as a draft keeps them. */
+function Files() {
+    const [value, setValue] = useState('The rows that failed last night, and the chart of them.')
+    const [files, setFiles] = useState<File[]>(() => [
+        new File([CHART], 'rejected-rows.svg', { type: 'image/svg+xml' }),
+        new File(['row,order,amount\n112,A-20431,n/a\n340,A-20659,"12,50"\n'], 'orders-failed.csv', { type: 'text/csv' }),
+    ])
+    return (
+        <Channel>
+            <MessageComposer
+                value={value}
+                onChange={setValue}
+                onSend={() => setValue('')}
+                attach
+                files={files}
+                onFilesChange={setFiles}
+                emojiPicker
+                defaultFormatting={false}
+                words={{ placeholder: 'Message #harbor-ops' }}
+            />
+        </Channel>
+    )
+}
+
+/**
+ * Files picked with add, pasted or dropped on the composer, held under the text until they are
+ * sent: a picture with its thumbnail and a file with its mark, each with its type and size and a
+ * remove button. Send is open with files alone, and hands them over with the text.
+ */
+export const HeldFiles: StoryObj = {
+    name: 'Held files',
+    render: () => <Files />,
+}
+
 /** The same suggestions from the app's own search, which answers for each query typed; here it holds Grace for `@gr`. */
 export const MentionSearch: StoryObj = {
     name: 'Mention search',

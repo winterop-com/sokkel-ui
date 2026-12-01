@@ -28,6 +28,30 @@ export const Marks: StoryObj = {
     ),
 }
 
+/** Each person's tile on a ground of their own color, the one their initials wear, so a tile reads as theirs at a glance. */
+export const Colors: StoryObj = {
+    render: () => (
+        <Columns count={4} min="xs" gap="sm">
+            <CallTile name="Ada Berg" color="blue" />
+            <CallTile name="Grace Holm" color="violet" image={pictureOf('grace')} />
+            <CallTile name="Linus Dahl" color="green" muted />
+            <CallTile name="Margaret Lund" color="pink" />
+        </Columns>
+    ),
+}
+
+/** A ring inside the edge of the tile of the person speaking, over their video too. */
+export const Speaking: StoryObj = {
+    render: () => (
+        <Columns count={2} min="sm" gap="sm">
+            <CallTile name="Grace Holm" color="violet" image={pictureOf('grace')} speaking />
+            <CallTile name="Linus Dahl" speaking>
+                <img src={HARBOR_DUSK} alt="" />
+            </CallTile>
+        </Columns>
+    ),
+}
+
 /** The picture follows the tile: small tiles keep it at 64, a large one grows it toward 160. */
 export const Sizes: StoryObj = {
     render: () => (

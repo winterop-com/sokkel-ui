@@ -49,6 +49,52 @@ function press(target: HTMLElement, init: KeyboardEventInit & { keyCode?: number
     return event
 }
 
+describe('MessageComposer files', () => {
+    const csv = () => new File(['row,amount\n112,n/a\n'], 'orders-failed.csv', { type: 'text/csv' })
+
+    it('holds the files picked, each with a remove button, and opens Send for them alone', () => {
+        const at = mount({ attach: true })
+        const send = at.querySelector('button[aria-label="Send"]') as HTMLButtonElement
+        expect(send.disabled).toBe(true)
+        const input = at.querySelector('input[type="file"]') as HTMLInputElement
+        Object.defineProperty(input, 'files', { value: [csv()], configurable: true })
+        act(() => {
+            input.dispatchEvent(new Event('change', { bubbles: true }))
+        })
+        expect(at.textContent).toContain('orders-failed.csv')
+        expect(at.textContent).toContain('CSV, 19 B')
+        expect(send.disabled).toBe(false)
+        act(() => (at.querySelector('button[aria-label="Remove orders-failed.csv"]') as HTMLButtonElement).click())
+        expect(at.textContent).not.toContain('orders-failed.csv')
+        expect(send.disabled).toBe(true)
+    })
+
+    it('hands the files held to onSend with the text, and lets them go', () => {
+        const onSend = vi.fn()
+        const onFilesChange = vi.fn()
+        const file = csv()
+        const at = mount({ initial: 'The rows', attach: true, files: [file], onFilesChange, onSend })
+        press(area(at), { key: 'Enter' })
+        expect(onSend).toHaveBeenCalledWith([file])
+        expect(onFilesChange).toHaveBeenLastCalledWith([])
+    })
+
+    it('opens the browser picker from add with attach, and calls onAttach without it', () => {
+        const onAttach = vi.fn()
+        const plain = mount({ onAttach })
+        expect(plain.querySelector('input[type="file"]')).toBeNull()
+        act(() => (plain.querySelector('button[aria-label="Attach"]') as HTMLButtonElement).click())
+        expect(onAttach).toHaveBeenCalledTimes(1)
+        act(() => root?.unmount())
+        const picking = mount({ attach: { accept: 'image/*' } })
+        const input = picking.querySelector('input[type="file"]') as HTMLInputElement
+        expect(input.accept).toBe('image/*')
+        const click = vi.spyOn(input, 'click').mockImplementation(() => {})
+        act(() => (picking.querySelector('button[aria-label="Attach"]') as HTMLButtonElement).click())
+        expect(click).toHaveBeenCalledTimes(1)
+    })
+})
+
 describe('MessageComposer', () => {
     it('sends on Enter and keeps Shift+Enter for a new line', () => {
         const onSend = vi.fn()

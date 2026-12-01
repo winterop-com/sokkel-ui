@@ -13,9 +13,10 @@ export const ChatContext = createContext<ChatData>({ channels: [], messages: [] 
 
 export const useChat = () => useContext(ChatContext)
 
-/** What a message's menu asked for, answered by a dialog over the page. */
+/** What a message's menu asked for: an edit, made in place where it was asked, or a question answered by a dialog over the page. */
 export interface Asked {
-    edit: Message | null
+    /** The message being edited, and where: the conversation, the thread or the pins. */
+    edit: { id: string; place: string } | null
     remove: Message | null
     channel: 'new' | Channel | null
 }

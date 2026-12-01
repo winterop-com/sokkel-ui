@@ -2,7 +2,6 @@ import { AttachmentList } from '@winterop-com/sokkel-ui/AttachmentList'
 import { ChannelHeader, type ChannelHeaderAction } from '@winterop-com/sokkel-ui/ChannelHeader'
 import { Conversation, ConversationStart, ThreadView } from '@winterop-com/sokkel-ui/Conversation'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
-import { ChatTyping } from '@winterop-com/sokkel-ui/ChatMessage'
 import { Fill, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PersonAvatar } from '@winterop-com/sokkel-ui/PersonAvatar'
 import { ProfileRow } from '@winterop-com/sokkel-ui/ProfileRow'
@@ -210,7 +209,7 @@ function Pins({ channel, header }: { channel: Channel; header: ReactNode }) {
                 {pinned.length === 0 ? (
                     <Nothing title="Nothing pinned">Pin a message from its menu to keep it here.</Nothing>
                 ) : (
-                    pinned.map((message) => <MessageView key={message.id} message={message} />)
+                    pinned.map((message) => <MessageView key={message.id} message={message} place="pins" />)
                 )}
             </Fill>
         </Stack>
@@ -224,15 +223,11 @@ export function ThreadPanel({ channel, parent }: { channel: Channel; parent: Mes
     const typing = useTyping(`thread:${parent.id}`)
     return (
         <ThreadView
-            parent={<MessageView message={parent} />}
-            composer={
-                <>
-                    {typing !== undefined && <ChatTyping>{typing}</ChatTyping>}
-                    <Compose key={parent.id} channel={channel} parent={parent.id} />
-                </>
-            }
+            parent={<MessageView message={parent} place="thread" />}
+            typing={typing}
+            composer={<Compose key={parent.id} channel={channel} parent={parent.id} />}
         >
-            <MessageList list={replies} all={chat.messages} />
+            <MessageList list={replies} all={chat.messages} place="thread" />
         </ThreadView>
     )
 }
@@ -268,7 +263,8 @@ export function DetailsPanel({ channel }: { channel: Channel }) {
                                 key={id}
                                 name={id === ME ? `${person?.name ?? id} (you)` : (person?.name ?? id)}
                                 color={kindOf(id)}
-                                detail={`${person?.role ?? ''}, ${presence[id] === 'active' ? 'active' : 'away'}`}
+                                presence={presence[id] ?? 'offline'}
+                                detail={person?.role}
                                 href={`#/people/${id}`}
                             />
                         )

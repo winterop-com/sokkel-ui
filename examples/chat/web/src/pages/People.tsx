@@ -40,7 +40,8 @@ export function People() {
                         key={person.id}
                         name={person.id === ME ? `${person.name} (you)` : person.name}
                         color={kindOf(person.id)}
-                        detail={`${person.role}, ${person.team}, ${PRESENCE[presence[person.id] ?? 'offline'].toLowerCase()}`}
+                        presence={presence[person.id] ?? 'offline'}
+                        detail={`${person.role}, ${person.team}`}
                         href={`#/people/${person.id}`}
                         actions={
                             person.id === ME ? undefined : (
@@ -76,6 +77,7 @@ export function Profile({ person }: { person: Person }) {
                 size="lg"
                 name={person.name}
                 color={kindOf(person.id)}
+                presence={presence}
                 detail={`@${person.id}, ${person.role}`}
                 actions={
                     mine ? undefined : (

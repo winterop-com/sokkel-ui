@@ -29,6 +29,7 @@ import {
     type MarkdownTree,
 } from '../lib/markdown-parse'
 import { hasMath } from '../lib/math'
+import { mentionSpans, type MentionPerson } from '../lib/mentions'
 import { TABLE_HEAD_TEXT } from '../lib/table'
 import { Code } from './Code'
 import { highlightMark } from './Highlight'
@@ -331,6 +332,49 @@ export interface MarkdownLinks {
      * nothing, the embed is drawn as a link to the note in a frame of its own.
      */
     embed?: (target: string, heading?: string) => ReactNode
+}
+
+/**
+ * People a text can mention as `@handle` (`lib/mentions`): each mention of one of them is drawn as a
+ * chip, in the primary wash, or the warning wash when it names the reader.
+ */
+export interface MarkdownMentions {
+    /** The people who can be mentioned; an `@` naming no one of them stays text. */
+    people: readonly Pick<MentionPerson, 'id' | 'name' | 'handle'>[]
+    /** The reader's id: a mention of them is drawn in the warning wash. */
+    me?: string
+    /** Follows a mention, such as to the person's profile; without it a mention is a chip, not a button. */
+    onOpen?: (id: string) => void
+}
+
+/** Makes each mention of one of `people` in the text, outside code, links and math, a span naming the person. */
+function rehypeMentions(people: readonly Pick<MentionPerson, 'id' | 'handle'>[]) {
+    const split = (value: string): HastNode[] => {
+        const spans = mentionSpans(value, people)
+        if (spans.length === 0) return [{ type: 'text', value }]
+        const out: HastNode[] = []
+        let at = 0
+        for (const span of spans) {
+            if (span.start > at) out.push({ type: 'text', value: value.slice(at, span.start) })
+            out.push(element('span', { dataMention: span.id }, [{ type: 'text', value: value.slice(span.start, span.end) }]))
+            at = span.end
+        }
+        if (at < value.length) out.push({ type: 'text', value: value.slice(at) })
+        return out
+    }
+    const skipped = (node: HastNode) =>
+        /^(code|pre|a)$/.test(node.tagName ?? '') || String(node.properties?.className ?? '').includes('katex')
+    const visit = (node: HastNode) => {
+        if (node.children === undefined || skipped(node)) return
+        node.children = node.children.flatMap((child) => {
+            if (child.type === 'text') return split(child.value ?? '')
+            visit(child)
+            return [child]
+        })
+    }
+    return () => (tree: HastNode) => {
+        if (people.length > 0) visit(tree)
+    }
 }
 
 function partFor(parts: MarkdownParts | undefined, id: string): ReactNode {
@@ -880,6 +924,8 @@ export interface MarkdownProps {
     live?: boolean
     /** Marks each place these words stand in the text, in any case and outside code, as a search's matches are marked. */
     highlight?: string
+    /** Draws each `@handle` of one of these people, outside code and links, as a chip. */
+    mentions?: MarkdownMentions
     /**
      * Follows a link inside the app: called with a link's address on a plain press, which stays in
      * the page when it answers true, such as a time in an episode's notes (`#t=754`) or a route of
@@ -974,6 +1020,7 @@ interface ViewContext {
     words: MarkdownWords
     parts: MarkdownParts | undefined
     links: MarkdownLinks | undefined
+    mentions: MarkdownMentions | undefined
     /** The latest `onLink`, read on a press. */
     follow: { readonly current: ((href: string) => boolean) | undefined }
     following: boolean
@@ -985,6 +1032,7 @@ const View = createContext<ViewContext>({
     words: MARKDOWN_WORDS,
     parts: undefined,
     links: undefined,
+    mentions: undefined,
     follow: { current: undefined },
     following: false,
     Diagram: undefined,
@@ -1090,8 +1138,34 @@ export const MARKDOWN_COMPONENTS: Components = {
         )
     },
     span: function Span({ children, node: _node, ...props }) {
-        const { parts, links } = useContext(View)
+        const { parts, links, mentions } = useContext(View)
         const record = props as Record<string, unknown>
+        const mentioned = record['data-mention'] as string | undefined
+        if (mentioned !== undefined && mentions !== undefined) {
+            const person = mentions.people.find((one) => one.id === mentioned)
+            const chip = cn(
+                'rounded-sm px-0.5 font-medium',
+                mentioned === mentions.me ? 'bg-warning/20 text-foreground' : 'bg-primary/12 text-primary-ink',
+            )
+            if (mentions.onOpen === undefined)
+                return (
+                    <span data-mention={mentioned} title={person?.name} className={chip}>
+                        {children}
+                    </span>
+                )
+            const open = mentions.onOpen
+            return (
+                <button
+                    type="button"
+                    data-mention={mentioned}
+                    title={person?.name}
+                    onClick={() => open(mentioned)}
+                    className={cn(chip, 'cursor-pointer outline-none hover:underline focus-visible:ring-focus focus-visible:ring-ring/50')}
+                >
+                    {children}
+                </button>
+            )
+        }
         const embed = record['data-embed'] as string | undefined
         if (embed !== undefined)
             return (
@@ -1218,6 +1292,7 @@ export const MarkdownView = memo(function MarkdownView({
     links,
     live = true,
     highlight = '',
+    mentions,
     onLink,
     className,
     words: givenWords,
@@ -1231,8 +1306,14 @@ export const MarkdownView = memo(function MarkdownView({
     follow.current = onLink
     const following = onLink !== undefined
     const view = useMemo<ViewContext>(
-        () => ({ streaming, words, parts, links, follow, following, Diagram }),
-        [streaming, words, parts, links, following, Diagram],
+        () => ({ streaming, words, parts, links, mentions, follow, following, Diagram }),
+        [streaming, words, parts, links, mentions, following, Diagram],
+    )
+    // The handles are held by their text, so a list made anew each render keeps the plugins.
+    const handlesKey = JSON.stringify(mentions?.people.map((person) => [person.id, person.handle ?? null]) ?? [])
+    const handles = useMemo(
+        () => (JSON.parse(handlesKey) as [string, string | null][]).map(([id, handle]) => ({ id, handle: handle ?? undefined })),
+        [handlesKey],
     )
     // While streaming, the text drawn trails the text given when React is busy, so tokens that land
     // faster than a parse are drawn together rather than one parse each.
@@ -1296,9 +1377,10 @@ export const MarkdownView = memo(function MarkdownView({
         }
         plugins.push(rehypeText({ images, schemes, inline, headingOffset: offset, live, resolveUrl }))
         plugins.push(rehypeDocument(anchors))
+        if (handles.length > 0) plugins.push(rehypeMentions(handles))
         if (highlight.trim() !== '') plugins.push(rehypeHighlight(highlight))
         return plugins
-    }, [allowHtml, htmlEngine, anchors, katex, math, images, schemes, inline, offset, live, highlight, resolveUrl])
+    }, [allowHtml, htmlEngine, anchors, katex, math, images, schemes, inline, offset, live, handles, highlight, resolveUrl])
     const urlTransform = useCallback<UrlTransform>(
         (url, key, node) => {
             if (key === 'src' && node.tagName === 'img' && resolveUrl !== undefined) {

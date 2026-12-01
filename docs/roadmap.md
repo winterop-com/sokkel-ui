@@ -551,10 +551,10 @@ to `plan.md` when it ships.
       working-hours shading, a second time zone, and a reply on `EventDetails` people; the people
       multi-select is `AsyncSelect` with `multiple` over `items`, each person's picture as its mark.
     - Mail: `MessageRow` as a drop target, and contact suggestions in `AddressInput`.
-    - Chat: `MessageComposer` handing over picked files and holding them before sending,
-      `ThreadView` typing, `ChatMessage` (an author press, scrolling to a message, editing in place,
-      mentions drawn), a lightbox for a picture in a message, `CallTile` color and speaking, and
-      `ProfileRow` presence.
+    - Chat: nothing left. Fixed on 2026-12-01: `MessageComposer` holding the files picked, pasted
+      or dropped until Send hands them over (`attach`), `ThreadView` typing, `ChatMessage`'s author
+      press (`onAuthor`), `reveal`, edit in place (`editing`) and `lightbox`, mentions drawn by
+      `Markdown` (`mentions`), `CallTile` color and speaking, and `ProfileRow` presence.
     - Casework: `Rail` unfolding a parent reached after it mounts, tabs that fit a phone, labeled
       and directed links in `NetworkGraph`, and an offline basemap with coasts at regional zoom.
 - **Tracks on video, and the parts other libraries have.** Found missing on 2026-11-28 against

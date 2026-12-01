@@ -31,6 +31,37 @@ describe('ChatMessage', () => {
         expect(continued).toContain('09:42')
     })
 
+    it('makes the author a button with onAuthor, its picture hidden from the keyboard beside it', () => {
+        expect(draw()).not.toContain('<button')
+        const html = draw({ onAuthor: () => {} })
+        expect(html).toMatch(/<button[^>]*>ada<\/button>/)
+        expect(html).toMatch(/<button[^>]*tabindex="-1"[^>]*aria-hidden="true"/)
+    })
+
+    it('draws a message revealed as highlighted', () => {
+        expect(draw()).not.toContain('data-revealed')
+        const html = draw({ reveal: true })
+        expect(html).toContain('data-revealed="true"')
+        expect(html).toContain('bg-warning/10')
+    })
+
+    it('edits in place: the text in a field with Cancel and Save, the body and the hover bar away', () => {
+        const editing = { text: 'nightly-export failed at upload', onSave: () => {}, onCancel: () => {} }
+        const html = draw({ editing, onReply: () => {} })
+        expect(html).toContain('aria-label="Edit message"')
+        expect(html).toContain('>Cancel<')
+        expect(html).toContain('>Save<')
+        expect(html).not.toContain('Reply in thread')
+        expect(html.match(/nightly-export failed at upload/g)).toHaveLength(1)
+        expect(html).toContain('</textarea>')
+    })
+
+    it('opens a picture full screen with lightbox', () => {
+        const files = [{ id: 'p1', name: 'harbor.jpg', kind: 'image' as const, url: 'https://example.org/harbor.jpg' }]
+        expect(draw({ files })).not.toContain('Open the image full screen')
+        expect(draw({ files, lightbox: true })).toContain('aria-label="Open the image full screen"')
+    })
+
     it('says it was edited, with the time on hover when given', () => {
         expect(draw()).not.toContain('(edited)')
         expect(draw({ edited: true })).toContain('(edited)')

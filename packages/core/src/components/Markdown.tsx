@@ -10,6 +10,7 @@ export type {
     MarkdownInlineCode,
     MarkdownHeading,
     MarkdownLinks,
+    MarkdownMentions,
     MarkdownParts,
     MarkdownProps,
     MarkdownTree,
@@ -97,6 +98,10 @@ function useMathEngine(needed: boolean): MathEngine | undefined {
  * `onOpen`, and a link to a note `exists` says is not there drawn faint. With `onTag` each `#tag` is
  * a chip that follows the tag. Neither is read in code. `wikiLinksIn` and `tagsIn` in
  * `lib/wiki-links` read the same links and tags from the text, for backlinks and a list of tags.
+ *
+ * `mentions` draws each `@handle` of the people it lists as a chip in the primary wash, one naming
+ * the reader (`me`) in the warning wash, and with `onOpen` a button that follows the person. Code,
+ * links and math keep theirs as text. `mentionsIn` in `lib/mentions` reads the same mentions.
  *
  * `onLink` keeps the links the app answers for in the page, such as the times in a podcast's show
  * notes, which seek the player; a press with a modifier key, or on a link it declines, opens a new tab.

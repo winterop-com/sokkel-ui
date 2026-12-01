@@ -1,14 +1,15 @@
 import { ChatDay, ChatMessage, ChatNewDivider, type ChatFile, type ChatThread } from '@winterop-com/sokkel-ui/ChatMessage'
-import { Markdown } from '@winterop-com/sokkel-ui/Markdown'
+import { Markdown, type MarkdownMentions } from '@winterop-com/sokkel-ui/Markdown'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Fragment, type ReactNode } from 'react'
+import { go } from 'tidevann-shared/router'
 
-import { channels, ME, messages, toggleReactionOf, type Message } from './data'
+import { channels, ME, messages, PEOPLE, toggleReactionOf, type Message } from './data'
 import { clock, dayLabel, fullTime, when } from './format'
 import { live } from './live'
-import { ask } from './state'
+import { ask, asked } from './state'
 
 /** A message's files as the chat draws them: a picture kept with it, or a card. */
 const filesOf = (message: Message): ChatFile[] =>
@@ -28,8 +29,17 @@ export function threadOf(message: Message, all: readonly Message[]): ChatThread 
     return { count: replies.length, people, last: when(replies[replies.length - 1].at) }
 }
 
+/** The people a message can mention, for its chips: the reader's own drawn in the warning wash, each opening the person's profile. */
+const MENTIONS: MarkdownMentions = {
+    people: PEOPLE.map((person) => ({ id: person.id, name: person.name })),
+    me: ME,
+    onOpen: (id) => go(`/people/${id}`),
+}
+
 export interface MessageViewProps {
     message: Message
+    /** Where it is shown, so an edit opens in place there only: the conversation, the thread or the pins. */
+    place?: string
     continued?: boolean
     highlighted?: boolean
     /** Its thread line, in the conversation's column. */
@@ -39,9 +49,23 @@ export interface MessageViewProps {
     onMarkUnread?: () => void
 }
 
-/** One message with everything it does: reactions, the thread, and its menu (copy, save, pin, mark unread, and edit and delete for the reader's own). */
-export function MessageView({ message, continued = false, highlighted = false, thread, onOpenThread, onMarkUnread }: MessageViewProps) {
+/**
+ * One message with everything it does: its author opening their profile, mentions, pictures full
+ * screen, reactions, the thread, and its menu (copy, save, pin, mark unread, and for the reader's
+ * own, edit in place and delete). A message a search or a list landed on is scrolled to and marked.
+ */
+export function MessageView({
+    message,
+    place = 'conversation',
+    continued = false,
+    highlighted = false,
+    thread,
+    onOpenThread,
+    onMarkUnread,
+}: MessageViewProps) {
     const landed = useStore(live).landed === message.id
+    const edit = useStore(asked).edit
+    const editing = edit !== null && edit.id === message.id && edit.place === place
     const mine = message.author === ME
     const menu = (
         <>
@@ -65,7 +89,7 @@ export function MessageView({ message, continued = false, highlighted = false, t
             {mine && (
                 <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => ask({ edit: message })}>Edit message</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => ask({ edit: { id: message.id, place } })}>Edit message</DropdownMenuItem>
                     <DropdownMenuItem variant="destructive" onClick={() => ask({ remove: message })}>
                         Delete message
                     </DropdownMenuItem>
@@ -79,9 +103,24 @@ export function MessageView({ message, continued = false, highlighted = false, t
             time={clock(message.at)}
             timeTitle={fullTime(message.at)}
             continued={continued}
+            onAuthor={() => go(`/people/${message.author}`)}
             editedAt={message.edited === null ? undefined : when(message.edited)}
-            highlighted={highlighted || landed}
+            editing={
+                editing
+                    ? {
+                          text: message.text,
+                          onSave: (text) => {
+                              ask({ edit: null })
+                              if (text.trim() !== message.text) void messages.update(message.id, { text: text.trim(), edited: Date.now() })
+                          },
+                          onCancel: () => ask({ edit: null }),
+                      }
+                    : undefined
+            }
+            highlighted={highlighted}
+            reveal={landed}
             files={filesOf(message)}
+            lightbox
             reactions={message.reactions.map((reaction) => ({
                 id: reaction.emoji,
                 icon: reaction.emoji,
@@ -100,7 +139,7 @@ export function MessageView({ message, continued = false, highlighted = false, t
             onReply={onOpenThread}
             menu={menu}
         >
-            <Markdown content={message.text} />
+            <Markdown content={message.text} mentions={MENTIONS} />
         </ChatMessage>
     )
 }
@@ -122,6 +161,7 @@ function runsOn(before: Message | undefined, message: Message): boolean {
 export function MessageList({
     list,
     all,
+    place,
     read,
     openThread,
     onOpenThread,
@@ -129,6 +169,7 @@ export function MessageList({
 }: {
     list: readonly Message[]
     all: readonly Message[]
+    place?: string
     read?: number
     openThread?: string
     onOpenThread?: (message: Message) => void
@@ -146,6 +187,7 @@ export function MessageList({
                 {isNew && <ChatNewDivider />}
                 <MessageView
                     message={message}
+                    place={place}
                     continued={!isNew && runsOn(before, message)}
                     highlighted={openThread === message.id}
                     thread={message.parent === null ? threadOf(message, all) : undefined}

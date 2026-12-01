@@ -11,6 +11,11 @@ import { settings } from './settings'
 /** What is being written, by conversation id or `thread:<message id>`, kept while the page is open. */
 const drafts = createStore<Record<string, string>>({})
 
+/** The files waiting to be sent, by the same places. */
+const held = createStore<Record<string, File[]>>({})
+
+const NONE: File[] = []
+
 const MENTIONABLE: MentionPerson[] = PEOPLE.filter((person) => person.id !== ME).map((person) => ({
     id: person.id,
     name: person.name,
@@ -43,54 +48,46 @@ async function shared(file: File): Promise<SharedFile> {
     }
 }
 
-/** Asks the browser for files to share. */
-function chooseFiles(): Promise<File[]> {
-    return new Promise((resolve) => {
-        const input = document.createElement('input')
-        input.type = 'file'
-        input.multiple = true
-        input.addEventListener('change', () => resolve(Array.from(input.files ?? [])))
-        input.click()
-    })
-}
-
 /**
  * The composer at a conversation's foot or a thread's: Enter sends, `@` suggests the teammates,
- * the emoji button puts an emoji in, and Attach shares the files chosen at once, with what is
- * written as their message. In a thread the reply can go to the conversation as well.
+ * the emoji button puts an emoji in, and the files attached, pasted or dropped wait in the
+ * composer until they are sent with what is written. Each place keeps its own draft, files and
+ * all, while the page is open. In a thread the reply can go to the conversation as well.
  */
 export function Compose({ channel, parent }: { channel: Channel; parent?: string }) {
     const where = parent === undefined ? channel.id : `thread:${parent}`
     const draft = useStore(drafts)[where] ?? ''
+    const files = useStore(held)[where] ?? NONE
     const options = useStore(settings)
     const [also, setAlso] = useState(false)
     const setDraft = (value: string) => drafts.update((now) => ({ ...now, [where]: value }))
+    const setFiles = (next: File[]) => held.update((now) => ({ ...now, [where]: next }))
     const name = channel.kind === 'direct' ? channel.name : `#${channel.name}`
-    const send = (files: SharedFile[] = []) => {
+    const send = async (chosen: File[]) => {
         const text = draft.trim()
-        if (text === '' && files.length === 0) return
+        if (text === '' && chosen.length === 0) return
         setDraft('')
-        void post({ channel: channel.id, author: ME, text, parent: parent ?? null, also: parent !== undefined && also, files })
+        try {
+            const kept = await Promise.all(chosen.map(shared))
+            await post({ channel: channel.id, author: ME, text, parent: parent ?? null, also: parent !== undefined && also, files: kept })
+        } catch (failure) {
+            setDraft(text)
+            setFiles(chosen)
+            toast.add({
+                type: 'error',
+                title: 'Not sent',
+                description: failure instanceof Error ? failure.message : String(failure),
+            })
+        }
     }
     return (
         <MessageComposer
             value={draft}
             onChange={setDraft}
-            onSend={() => send()}
-            onAttach={() => {
-                void chooseFiles().then(async (chosen) => {
-                    if (chosen.length === 0) return
-                    try {
-                        send(await Promise.all(chosen.map(shared)))
-                    } catch (failure) {
-                        toast.add({
-                            type: 'error',
-                            title: 'Not shared',
-                            description: failure instanceof Error ? failure.message : String(failure),
-                        })
-                    }
-                })
-            }}
+            onSend={(chosen) => void send(chosen)}
+            attach
+            files={files}
+            onFilesChange={setFiles}
             emojiPicker={{ storeKey: 'emoji' }}
             mentions={{ people: MENTIONABLE }}
             defaultFormatting={parent === undefined && options.formatting}
