@@ -79,7 +79,7 @@ export function composeFrom(thread: Thread, mode: Exclude<DraftMode, 'new'>): vo
 /** The largest file the demo keeps, since it keeps them in the browser's storage. */
 const MAX_SIZE = 1_500_000
 
-/** Reads a file from the reader's disk as a letter carries it: an image as a data URI, a text as its text. */
+/** Reads a file from the reader's disk as a letter carries it: a text as its text, any other as a data URI. */
 function readFile(file: File): Promise<MailFile> {
     const kind = kindOf(file.name, file.type)
     const base: MailFile = {
@@ -88,20 +88,13 @@ function readFile(file: File): Promise<MailFile> {
         size: file.size,
         kind,
     }
-    if (kind === 'image') {
-        return new Promise((resolve) => {
-            const reader = new FileReader()
-            reader.onload = () =>
-                resolve({
-                    ...base,
-                    src: typeof reader.result === 'string' ? reader.result : undefined,
-                })
-            reader.onerror = () => resolve(base)
-            reader.readAsDataURL(file)
-        })
-    }
     if (kind === 'table' || kind === 'json' || kind === 'text' || kind === 'code') return file.text().then((text) => ({ ...base, text }))
-    return Promise.resolve(base)
+    return new Promise((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve({ ...base, src: typeof reader.result === 'string' ? reader.result : undefined })
+        reader.onerror = () => resolve(base)
+        reader.readAsDataURL(file)
+    })
 }
 
 const TITLES: Record<DraftMode, string> = {

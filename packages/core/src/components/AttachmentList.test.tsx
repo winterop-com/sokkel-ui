@@ -22,3 +22,21 @@ describe('AttachmentList buttons', () => {
         expect(html).not.toContain('Remove nightly-export.yaml')
     })
 })
+
+describe('AttachmentList open and download', () => {
+    it('gives a file a press that opens it and a download button, but not one still uploading', () => {
+        const html = renderToStaticMarkup(<AttachmentList files={FILES} onOpen={() => undefined} onDownload={() => undefined} />)
+        expect(html).toContain('Open orders.csv')
+        expect(html).toContain('Download orders.csv')
+        expect(html).not.toContain('Open nightly-export.yaml')
+        expect(html).not.toContain('Download nightly-export.yaml')
+    })
+
+    it('says its words as given', () => {
+        const html = renderToStaticMarkup(
+            <AttachmentList files={FILES} onDownload={() => undefined} words={{ download: (name) => `Save ${name}` }} />,
+        )
+        expect(html).toContain('Save orders.csv')
+        expect(html).not.toContain('Open orders.csv')
+    })
+})

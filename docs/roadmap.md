@@ -549,8 +549,7 @@ to `plan.md` when it ships.
     - Calendar: making an event from an empty slot in `WeekGrid` and `MonthGrid`, working-hours
       shading, a second time zone, parts for a repeat rule and the this-or-all question, a reply on
       `EventDetails` people, a people multi-select, and an agenda over several days.
-    - Mail: `MessageRow` as a drop target, opening and downloading a file
-      from `AttachmentList`, a compact attach control for a mail composer, and contact suggestions
+    - Mail: `MessageRow` as a drop target, a compact attach control for a mail composer, and contact suggestions
       in `AddressInput`.
     - Chat: `MessageComposer` handing over picked files and holding them before sending,
       `ThreadView` typing, `ChatMessage` (an author press, scrolling to a message, editing in place,
