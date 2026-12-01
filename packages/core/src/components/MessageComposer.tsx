@@ -563,8 +563,7 @@ export function MessageComposer({
             {...drop.handlers}
             data-drop-over={drop.over || undefined}
             className={cn(
-                '@container/composer relative flex min-w-0 flex-col rounded-composer border border-border-strong bg-field text-sm focus-within:border-ring',
-                drop.over && 'border-ring bg-primary/5',
+                '@container/composer relative flex min-w-0 flex-col rounded-composer border border-border-strong bg-field text-sm focus-within:border-ring data-drop-over:border-ring data-drop-over:bg-primary/5',
                 disabled && 'opacity-60',
                 className,
             )}
