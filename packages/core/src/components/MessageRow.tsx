@@ -9,6 +9,9 @@ import { Highlight } from './Highlight'
 import { literalRanges } from '../lib/search'
 import { writeCount } from '../lib/numbers'
 
+/** How much room a row takes: `comfortable` gives the text a line of its own; `compact` sets everything on one line. */
+export type MessageRowDensity = 'comfortable' | 'compact'
+
 /** A label a message carries: its name, and the color of its dot as any CSS color. */
 export interface MessageLabel {
     id: string
@@ -78,6 +81,8 @@ export interface MessageRowProps {
      * label follows the pointer unless the data says otherwise.
      */
     drag?: DragData
+    /** `comfortable` by default: sender, subject and text each on a line. */
+    density?: MessageRowDensity
     className?: string
     words?: Partial<MessageRowWords>
 }
@@ -92,6 +97,10 @@ export interface MessageRowProps {
  * star are drawn only with their handlers, so a list that cannot select or star has no dead
  * controls. `highlight` marks every place a search term occurs in the sender, subject and text,
  * and starts the text shortly before its first match.
+ *
+ * `density="compact"` sets the row on one line for a long list: the sender at a fixed width, then
+ * the subject with the text after it in the muted ink, cut short where the room ends, the labels
+ * (left out of a narrow row) and the time; the checkbox and the star stand side by side.
  *
  * With `drag` the row drags as a whole to a target elsewhere on the page, and from the keyboard by
  * the grip at its end, shown on hover or focus; it fades while it is dragged.
@@ -113,9 +122,11 @@ export function MessageRow({
     onOpen,
     highlight,
     drag,
+    density = 'comfortable',
     className,
     words: given,
 }: MessageRowProps) {
+    const compact = density === 'compact'
     const words = useWords(MESSAGE_ROW_PART, given)
     const gutter = onCheckedChange !== undefined || onStarredChange !== undefined
     return (
@@ -128,8 +139,10 @@ export function MessageRow({
                     data-unread={unread || undefined}
                     data-open={open || undefined}
                     data-dragging={source.dragging || undefined}
+                    data-density={density}
                     className={cn(
-                        'relative flex gap-3 border-b border-border px-3 py-2.5 text-sm transition-colors',
+                        'relative flex gap-3 border-b border-border px-3 text-sm transition-colors',
+                        compact ? '@container/row items-center py-1.5' : 'py-2.5',
                         DRAG_GROUP,
                         open ? 'bg-sidebar-accent' : checked ? 'bg-accent' : 'hover:bg-hover',
                         source.dragging && 'opacity-40',
@@ -154,6 +167,7 @@ export function MessageRow({
                         highlight={highlight}
                         words={words}
                         gutter={gutter}
+                        compact={compact}
                     />
                     {source.enabled && (
                         <div className="flex shrink-0 items-center">
@@ -190,16 +204,45 @@ function RowBody({
     highlight,
     words,
     gutter,
+    compact,
 }: Required<Pick<MessageRowProps, 'from' | 'subject' | 'time' | 'unread' | 'starred' | 'attachment' | 'labels' | 'open' | 'checked'>> &
     Pick<MessageRowProps, 'snippet' | 'count' | 'onCheckedChange' | 'onStarredChange' | 'onOpen' | 'highlight'> & {
         words: MessageRowWords
         gutter: boolean
+        compact: boolean
     }) {
+    const strong = unread ? 'font-semibold text-foreground' : 'text-foreground'
+    const marks = (
+        <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 text-xs text-muted-foreground tabular-nums">
+            {attachment && <Paperclip className="size-3.5" aria-label={words.attachment} />}
+            {!gutter && starred && <Star className="size-3.5 fill-current text-warning" aria-label={words.unstar} />}
+            <span className={cn(unread && 'font-medium text-foreground')}>{time}</span>
+        </span>
+    )
+    const chips = labels.map((label) => (
+        <span
+            key={label.id}
+            className="inline-flex h-5 shrink-0 items-center gap-1 rounded-chip border border-border px-1.5 text-xs text-muted-foreground"
+        >
+            <span className="size-1.5 rounded-full bg-faint" style={label.color ? { background: label.color } : undefined} />
+            {label.label}
+        </span>
+    ))
+    const dot = unread && (
+        <span className="size-2 shrink-0 rounded-full bg-primary">
+            <span className="sr-only">{words.unread}</span>
+        </span>
+    )
+    const thread = count !== undefined && count > 1 && (
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title={words.thread(count)}>
+            {count}
+        </span>
+    )
     return (
         <>
             {open && <span className="absolute inset-y-0 left-0 w-0.5 bg-primary" aria-hidden />}
             {gutter && (
-                <div data-no-drag className="flex shrink-0 flex-col items-center gap-2.5 pt-0.5">
+                <div data-no-drag className={cn('flex shrink-0 items-center', compact ? 'gap-2' : 'flex-col gap-2.5 pt-0.5')}>
                     {onCheckedChange !== undefined && (
                         <Checkbox checked={checked} onCheckedChange={(next) => onCheckedChange(next)} aria-label={words.select(from)} />
                     )}
@@ -223,50 +266,57 @@ function RowBody({
             <button
                 type="button"
                 aria-current={open || undefined}
-                className="flex min-w-0 flex-1 flex-col gap-0.5 text-left outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring"
+                className={cn(
+                    'flex min-w-0 flex-1 text-left outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring',
+                    compact ? 'items-center gap-2' : 'flex-col gap-0.5',
+                )}
                 onClick={onOpen}
             >
-                <span className="flex min-w-0 items-center gap-2">
-                    {unread && (
-                        <span className="size-2 shrink-0 rounded-full bg-primary">
-                            <span className="sr-only">{words.unread}</span>
+                {compact ? (
+                    <>
+                        <span className="flex w-28 min-w-0 shrink-0 items-center gap-2 @lg/row:w-40">
+                            {dot}
+                            <span className={cn('min-w-0 truncate', strong)}>
+                                <Marked text={from} term={highlight} />
+                            </span>
+                            {thread}
                         </span>
-                    )}
-                    <span className={cn('min-w-0 truncate', unread ? 'font-semibold text-foreground' : 'text-foreground')}>
-                        <Marked text={from} term={highlight} />
-                    </span>
-                    {count !== undefined && count > 1 && (
-                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title={words.thread(count)}>
-                            {count}
+                        <span className="min-w-0 flex-1 truncate">
+                            <span className={strong}>
+                                <Marked text={subject} term={highlight} />
+                            </span>
+                            {snippet !== undefined && (
+                                <span className="text-muted-foreground">
+                                    {' – '}
+                                    <Marked text={excerpt(snippet, highlight)} term={highlight} />
+                                </span>
+                            )}
                         </span>
-                    )}
-                    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 text-xs text-muted-foreground tabular-nums">
-                        {attachment && <Paperclip className="size-3.5" aria-label={words.attachment} />}
-                        {!gutter && starred && <Star className="size-3.5 fill-current text-warning" aria-label={words.unstar} />}
-                        <span className={cn(unread && 'font-medium text-foreground')}>{time}</span>
-                    </span>
-                </span>
-                <span className="flex min-w-0 items-center gap-2">
-                    <span className={cn('min-w-0 truncate', unread ? 'font-semibold text-foreground' : 'text-foreground')}>
-                        <Marked text={subject} term={highlight} />
-                    </span>
-                    {labels.map((label) => (
-                        <span
-                            key={label.id}
-                            className="inline-flex h-5 shrink-0 items-center gap-1 rounded-chip border border-border px-1.5 text-xs text-muted-foreground"
-                        >
-                            <span
-                                className="size-1.5 rounded-full bg-faint"
-                                style={label.color ? { background: label.color } : undefined}
-                            />
-                            {label.label}
+                        <span className="flex shrink-0 items-center gap-2 @max-lg/row:hidden">{chips}</span>
+                        {marks}
+                    </>
+                ) : (
+                    <>
+                        <span className="flex min-w-0 items-center gap-2">
+                            {dot}
+                            <span className={cn('min-w-0 truncate', strong)}>
+                                <Marked text={from} term={highlight} />
+                            </span>
+                            {thread}
+                            {marks}
                         </span>
-                    ))}
-                </span>
-                {snippet !== undefined && (
-                    <span className="truncate text-muted-foreground">
-                        <Marked text={excerpt(snippet, highlight)} term={highlight} />
-                    </span>
+                        <span className="flex min-w-0 items-center gap-2">
+                            <span className={cn('min-w-0 truncate', strong)}>
+                                <Marked text={subject} term={highlight} />
+                            </span>
+                            {chips}
+                        </span>
+                        {snippet !== undefined && (
+                            <span className="truncate text-muted-foreground">
+                                <Marked text={excerpt(snippet, highlight)} term={highlight} />
+                            </span>
+                        )}
+                    </>
                 )}
             </button>
         </>

@@ -475,7 +475,8 @@ export function Mailbox({
                                     : `To: ${draft.to.map((one) => one.name ?? one.address).join(', ')}`
                             }
                             subject={draft.subject.trim() === '' ? '(no subject)' : draft.subject}
-                            snippet={options.density === 'compact' ? undefined : draft.body.replace(/\s+/g, ' ')}
+                            snippet={draft.body.replace(/\s+/g, ' ')}
+                            density={options.density}
                             time={listTime(draft.at, now)}
                             attachment={draft.files.length > 0}
                             checked={selected.includes(draft.id)}
@@ -492,7 +493,8 @@ export function Mailbox({
                             key={one.id}
                             from={party(one, sentBox)}
                             subject={one.subject}
-                            snippet={options.density === 'compact' ? undefined : plain(one.letters[one.letters.length - 1].body)}
+                            snippet={plain(one.letters[one.letters.length - 1].body)}
+                            density={options.density}
                             time={snoozedBox && one.snoozedUntil !== undefined ? aheadTime(one.snoozedUntil, now) : listTime(one.at, now)}
                             unread={one.unread}
                             starred={one.starred}

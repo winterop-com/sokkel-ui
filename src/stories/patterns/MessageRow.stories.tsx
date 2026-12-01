@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { MessageRow, type MessageLabel } from '@winterop-com/sokkel-ui/MessageRow'
+import { MessageRow, type MessageLabel, type MessageRowDensity } from '@winterop-com/sokkel-ui/MessageRow'
 import { Surface } from '@winterop-com/sokkel-ui/Section'
 
 /** A row of a message list, alone and in a list column with every mark it carries. */
@@ -12,7 +12,7 @@ function Column({ children }: { children: React.ReactNode }) {
     return <Surface className="mx-auto w-full max-w-md">{children}</Surface>
 }
 
-function Rows({ highlight }: { highlight?: string }) {
+function Rows({ highlight, density }: { highlight?: string; density?: MessageRowDensity }) {
     const [checked, setChecked] = useState<string[]>(['b'])
     const [starred, setStarred] = useState<string[]>(['a'])
     const rows = [
@@ -66,6 +66,7 @@ function Rows({ highlight }: { highlight?: string }) {
                     onCheckedChange={(on) => setChecked((current) => (on ? [...current, row.id] : current.filter((id) => id !== row.id)))}
                     onStarredChange={(on) => setStarred((current) => (on ? [...current, row.id] : current.filter((id) => id !== row.id)))}
                     highlight={highlight}
+                    density={density}
                 />
             ))}
         </>
@@ -96,6 +97,15 @@ export const List: StoryObj = {
         <Column>
             <Rows />
         </Column>
+    ),
+}
+
+/** The same rows in the compact density, each on one line, for a long list; it fills the width it is given. */
+export const Compact: StoryObj = {
+    render: () => (
+        <Surface>
+            <Rows density="compact" />
+        </Surface>
     ),
 }
 
