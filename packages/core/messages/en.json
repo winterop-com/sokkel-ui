@@ -154,6 +154,7 @@
     "callBar.shortcutGroup": "Call",
     "callBar.shortcutMicrophone": "Mute or unmute",
     "callBar.unmute": "Unmute",
+    "callStage.label": "People on the call",
     "callTile.handRaised": "Hand raised",
     "callTile.muted": "Muted",
     "callTile.speaking": "Speaking",

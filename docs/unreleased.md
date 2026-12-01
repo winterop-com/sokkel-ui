@@ -53,9 +53,13 @@ release and empties it.
 - `Agenda` (`calendar/Agenda`, preview): several days as one list, each day under a head that stays at
   the top, Today and Tomorrow said, its events as `DayAgenda` lists them; `emptyDays="show"` lists the
   empty days too.
+- `CallStage`: a filled stage takes focus, so the arrow keys, Page Up and Page Down, Space, Home
+  and End scroll its tiles; its name is `words.label` (id `callStage.label`).
 
 ## Fixed
 
+- `CallStage`: the bar stands after the tiles, keeping its own height and 12 under the last row
+  rather than a fixed 80, and sticks 12 above the foot while a filled stage scrolls.
 - `Rail`: a parent the active entry moves to or into after the rail mounts unfolds, however it was
   reached, and an app holding `expanded` hears it through `onExpandedChange`; a parent that is
   itself the active entry starts unfolded too. The casework example drops its own unfolding.
