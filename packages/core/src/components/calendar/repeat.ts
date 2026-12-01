@@ -104,24 +104,35 @@ export const ordinal = (day: number): string => `${day.toLocaleString('en-US')}$
 const joined = (names: readonly string[]) =>
     names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`
 
+/** A rule in English without its end: `Every week on Monday and Thursday`, `Every 2 months on the 5th`. */
+export function repeatLine(rule: RepeatRule, first: Date, weekStartsOn: 0 | 1 = 1): string {
+    const every = intervalOf(rule)
+    const unit = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[rule.frequency]
+    const head = every === 1 ? `Every ${unit}` : `Every ${String(every)} ${unit}s`
+    if (isWeekdays(rule, first)) return 'Every weekday'
+    if (rule.frequency === 'weekly') {
+        const names = weekdaysOf(rule, first, weekStartsOn).map((day) => format(addDays(startOfDay(first), day - first.getDay()), 'EEEE'))
+        return `${head} on ${joined(names)}`
+    }
+    if (rule.frequency === 'monthly') return `${head} on the ${ordinal(first.getDate())}`
+    if (rule.frequency === 'yearly') return `${head} on ${format(first, 'd MMMM')}`
+    return head
+}
+
+/** A rule's last day, at midnight, when it ends on one. */
+export function lastDayOf(rule: RepeatRule): Date | undefined {
+    const end = pastUntil(rule.until)
+    return end === undefined ? undefined : addDays(end, -1)
+}
+
 /**
  * A rule in English, as a line under the event: `Every week on Monday and Thursday, until 14
  * January 2027`, `Every 2 months on the 5th, 10 times`.
  */
 export function describeRepeat(rule: RepeatRule, first: Date, weekStartsOn: 0 | 1 = 1): string {
-    const every = intervalOf(rule)
-    const unit = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[rule.frequency]
-    const head = every === 1 ? `Every ${unit}` : `Every ${String(every)} ${unit}s`
-    let line: string
-    if (isWeekdays(rule, first)) line = 'Every weekday'
-    else if (rule.frequency === 'weekly') {
-        const names = weekdaysOf(rule, first, weekStartsOn).map((day) => format(addDays(startOfDay(first), day - first.getDay()), 'EEEE'))
-        line = `${head} on ${joined(names)}`
-    } else if (rule.frequency === 'monthly') line = `${head} on the ${ordinal(first.getDate())}`
-    else if (rule.frequency === 'yearly') line = `${head} on ${format(first, 'd MMMM')}`
-    else line = head
-    const end = pastUntil(rule.until)
-    if (end !== undefined) return `${line}, until ${format(addDays(end, -1), 'd MMMM yyyy')}`
+    const line = repeatLine(rule, first, weekStartsOn)
+    const last = lastDayOf(rule)
+    if (last !== undefined) return `${line}, until ${format(last, 'd MMMM yyyy')}`
     if (rule.count !== undefined) return `${line}, ${rule.count === 1 ? 'once' : `${String(rule.count)} times`}`
     return line
 }
