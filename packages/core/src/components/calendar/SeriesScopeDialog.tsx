@@ -64,7 +64,8 @@ export interface SeriesScopeDialogProps {
  * The question a change to a repeating event asks before it is made: does it reach this event, this
  * and the following ones, or all of them. A short dialog names the event, lists the `scopes`
  * offered with the first chosen, and confirms with Save, or with Delete in the critical tone for a
- * delete, or with Enter on a choice; Cancel or Escape makes no change. The app makes the change with the scope it hears.
+ * delete; Enter on a choice confirms a change, never a delete, which takes a press on Delete. Cancel
+ * or Escape makes no change. The app makes the change with the scope it hears.
  */
 export function SeriesScopeDialog({
     open,
@@ -92,10 +93,10 @@ export function SeriesScopeDialog({
                 onConfirm: () => onChoose(scope),
             }}
         >
-            {/* Enter on a choice confirms it, as the verb does. */}
+            {/* Enter on a choice confirms a change, as Save does; a delete waits for a press on Delete. */}
             <div
                 onKeyDown={(press) => {
-                    if (press.key !== 'Enter' || press.nativeEvent.isComposing) return
+                    if (action !== 'change' || press.key !== 'Enter' || press.nativeEvent.isComposing) return
                     press.preventDefault()
                     onChoose(scope)
                 }}

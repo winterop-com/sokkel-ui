@@ -40,6 +40,7 @@
             "does": "Chooses the next or the previous scope.",
             "when": "the choices have focus"
         },
+        {"keys": ["Enter"], "does": "Confirms a change, as Save does; a delete takes a press on Delete.", "when": "the choices have focus, in a change"},
         {"keys": ["Escape"], "does": "Closes it, making no change."}
     ],
     "words": {
@@ -86,5 +87,8 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "note": "The dialog at sm, a box at every width; the choices a choice list without descriptions, a row each, on the popover's ground."
+    }
 }

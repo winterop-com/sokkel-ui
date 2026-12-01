@@ -5,7 +5,7 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "628dfb9"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
     "summary": "Where things were seen over a video, as a playback bar marked with them: the spans that call for a look on a lane of their own, a lane per kind of thing, a playhead at the moment shown and the time along the foot; presses seek the player.",
@@ -77,12 +77,6 @@
     },
     "samples": {"seek": [{"with": {"name": "person p-23", "time": "0:04"}, "says": "Go to person p-23 at 0:04"}]},
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

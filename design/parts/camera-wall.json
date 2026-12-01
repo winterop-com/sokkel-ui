@@ -5,7 +5,7 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "baf1991"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
     "summary": "Cameras side by side, as a watch room shows them: each feed in a tile of the video's shape with its name, its state, how many things the finder sees in it and a critical ring on one that calls for a look; the focused camera first and two tiles across, so one feed is watched closely with the rest in view.",
@@ -125,12 +125,6 @@
     },
     "appText": {"name": "The camera's name."},
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

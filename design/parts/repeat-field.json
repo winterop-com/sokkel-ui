@@ -20,7 +20,7 @@
         "every": "With Custom: a number field (parts/text-field) of how many, 1 to 99, with its stepper, beside a select of the period (days, weeks, months, years, said in the count chosen), two columns from the small width and one under it.",
         "weekdays": "With Custom and weeks: On, then a toggle for each weekday from the week's first, round, 32 across, 6 apart, its short name in it; a toggle pressed is filled in primary, one not pressed is a field with its edge. The last weekday pressed stays pressed.",
         "ends": "Once it repeats: a select of how it ends beside, for On a day, a date field of the last day, no earlier than the first day, or, for After, a number field of the times, 1 to 999.",
-        "summary": "Once it repeats: the rule in one line in muted-foreground, said again to a screen reader as it changes."
+        "summary": "Once it repeats: the rule in one line in muted-foreground (words.describe), its end after it in words.withEnd (words.endsCount, or words.endsUntil over words.lastDay), said again to a screen reader as it changes."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -86,7 +86,11 @@
         "endsAfter": "After a number of times",
         "until": "Last day",
         "count": "Times",
-        "describe": "Every 2 weeks on Monday and Thursday, 10 times"
+        "describe": "Every 2 weeks on Monday and Thursday",
+        "endsCount": {"one": "once", "other": "3 times"},
+        "endsUntil": "until 3 March 2027",
+        "lastDay": "3 March 2027",
+        "withEnd": "Every 2 weeks on Monday and Thursday, 10 times"
     },
     "messages": {
         "label": {"id": "repeatField.label", "en": "Repeats"},
@@ -115,7 +119,11 @@
         "endsAfter": {"id": "repeatField.endsAfter", "en": "After a number of times"},
         "until": {"id": "repeatField.until", "en": "Last day"},
         "count": {"id": "repeatField.count", "en": "Times"},
-        "describe": null
+        "describe": null,
+        "endsCount": {"id": "repeatField.endsCount", "en": "{count, plural, one {once} other {# times}}"},
+        "endsUntil": {"id": "repeatField.endsUntil", "en": "until {day}"},
+        "lastDay": null,
+        "withEnd": {"id": "repeatField.withEnd", "en": "{line}, {end}"}
     },
     "samples": {
         "weekly": [{"with": {"date": "2026-12-03"}, "says": "Every week on Thursday"}],
@@ -133,9 +141,13 @@
         "describe": [
             {
                 "with": {"rule": "every 2 weeks on Monday and Thursday, 10 times", "first": "2026-12-03"},
-                "says": "Every 2 weeks on Monday and Thursday, 10 times"
+                "says": "Every 2 weeks on Monday and Thursday"
             }
-        ]
+        ],
+        "endsCount": [{"with": {"count": 1}, "says": "once"}, {"with": {"count": 10}, "says": "10 times"}],
+        "endsUntil": [{"with": {"day": "3 March 2027"}, "says": "until 3 March 2027"}],
+        "lastDay": [{"with": {"date": "2027-03-03"}, "says": "3 March 2027"}],
+        "withEnd": [{"with": {"line": "Every day", "end": "10 times"}, "says": "Every day, 10 times"}]
     },
     "drift": [
         {
@@ -150,5 +162,8 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "note": "Its select, number and date fields are those parts' cells. The number field's stepper has no cell form: Up and Down step it. A weekday toggle is a one-row control 4 columns wide between edge glyphs, a column apart; round has no cell form. Two columns of fields from the small width."
+    }
 }
