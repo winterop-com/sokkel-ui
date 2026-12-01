@@ -5,7 +5,7 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1ad1d7d"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
     "summary": "The controls of a camera that turns and zooms: a pad of eight directions around a home button, a zoom in and out beside it, and the camera's presets under them. A direction or a zoom acts for as long as it is held.",
@@ -85,12 +85,6 @@
     },
     "appText": {"preset": "Each preset's name."},
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

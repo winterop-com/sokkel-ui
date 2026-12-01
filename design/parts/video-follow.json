@@ -5,7 +5,7 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "df38670"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
     "summary": "Keeps a video's view on one detection, as map-follow keeps a map on one track: the player comes in on the part of the picture around it and moves with it, and a banner in a corner says what is followed, or that the finder has lost it, with a button that lets it go.",
@@ -105,12 +105,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

@@ -5661,6 +5661,12 @@ const CALL_BAR_ADAPTER: Adapter = {
 
 const CALL_TILES = once(() => ({
     plain: draw(CallTile, { name: 'Grace Holm' }),
+    ...Object.fromEntries(
+        (['blue', 'green', 'jade', 'pink', 'teal', 'violet'] as const).map((color) => [
+            color,
+            draw(CallTile, { name: 'Grace Holm', color }),
+        ]),
+    ),
     marked: draw(CallTile, { name: 'Grace Holm', muted: true, handRaised: true }),
     speaking: draw(CallTile, { name: 'Grace Holm', speaking: true }),
 }))
@@ -5687,10 +5693,13 @@ const CALL_TILE_ADAPTER: Adapter = {
         if (size === 'picture') return skip('a clamp the size reader cannot resolve: its least, share and most are read in more')
         return pieceWhere(key === 'icon' ? pieces.icon : pieces.name)
     },
-    paint: (_, name) =>
-        name === 'speaking'
+    paint: (group, name) => {
+        const tiles: Record<string, El[]> = CALL_TILES()
+        if (group === 'variants') return pieceWhere(callTilePieces(tiles[name] ?? []).container)
+        return name === 'speaking'
             ? pieceWhere(callTilePieces(CALL_TILES().speaking).speaking)
-            : pieceWhere(callTilePieces(CALL_TILES().plain)[name as 'container' | 'name']),
+            : pieceWhere(callTilePieces(CALL_TILES().plain)[name as 'container' | 'name'])
+    },
     effect: () => skip('a tile states no effects'),
     keys: {},
     more: () => {
@@ -9400,13 +9409,7 @@ const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>>
 }
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {
-    'repeat-field': {
-        'words.describe': 'the rule without its end, which endsCount, endsUntil and withEnd say',
-        'words.describe with {"rule":"every 2 weeks on Monday and Thursday, 10 times","first":"2026-12-03"}':
-            'the rule without its end, which endsCount, endsUntil and withEnd say',
-    },
-}
+const PENDING: Record<string, Record<string, string>> = {}
 
 // Markdown view
 
@@ -9442,6 +9445,7 @@ const markdownView = once(() => ({
     }),
     document: draw(PlainMarkdown, { content: MARKDOWN_TEXT, scale: 'document' }),
     mention: draw(PlainMarkdown, { content: 'cc @grace', mentions: { people: [{ id: 'grace', name: 'Grace Holm' }] } }),
+    mentionMe: draw(PlainMarkdown, { content: 'cc @grace', mentions: { people: [{ id: 'grace', name: 'Grace Holm' }], me: 'grace' } }),
 }))
 /** The root's own classes read through one of its descendant selectors, such as `[&_blockquote]`. */
 const markdownThrough = (scale: 'message' | 'document', selector: string): Where | undefined => {
@@ -9459,6 +9463,7 @@ const MARKDOWN_PIECES: Record<string, () => Where | undefined> = {
     mark: () => markdownThrough('message', '[&_mark[data-marked]]'),
     tag: () => pieceWhere(markdownView().message.find((element) => element.attrs['data-tag'] !== undefined)),
     mention: () => pieceWhere(markdownView().mention.find((element) => element.attrs['data-mention'] !== undefined)),
+    mentionMe: () => pieceWhere(markdownView().mentionMe.find((element) => element.attrs['data-mention'] !== undefined)),
     searchMark: () =>
         pieceWhere(markdownView().message.find((element) => element.tag === 'mark' && element.attrs['data-marked'] === undefined)),
     embedFrame: () => pieceWhere(markdownView().message.find((element) => element.attrs['data-embed'] === 'Nightly export')),
@@ -13360,6 +13365,19 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
         weeks: ['REPEAT_FIELD_WORDS.weeks', (said: (count: number) => string, fill) => said(Number(fill.count))],
         months: ['REPEAT_FIELD_WORDS.months', (said: (count: number) => string, fill) => said(Number(fill.count))],
         years: ['REPEAT_FIELD_WORDS.years', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        endsCount: ['REPEAT_FIELD_WORDS.endsCount', (said: (count: number) => string, fill) => said(Number(fill.count ?? 2))],
+        endsUntil: ['REPEAT_FIELD_WORDS.endsUntil', (said: (day: string) => string, fill) => said(String(fill.day ?? '3 March 2027'))],
+        lastDay: [
+            'REPEAT_FIELD_WORDS.lastDay',
+            (said: (date: Date) => string, fill) => said(sampleDay({ date: String(fill.date ?? '2027-03-03') })),
+        ],
+        withEnd: [
+            'REPEAT_FIELD_WORDS.withEnd',
+            (said: (line: string, end: string) => string, fill) =>
+                fill.line === undefined
+                    ? said('Every 2 weeks on Monday and Thursday', '10 times')
+                    : said(String(fill.line), String(fill.end)),
+        ],
         describe: [
             'REPEAT_FIELD_WORDS.describe',
             (said: (rule: RepeatRule, first: Date) => string, fill) =>
@@ -13418,6 +13436,12 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
         'ArrowDown, ArrowUp (the choices have focus)': skip(
             "Base UI's radio group moves its choice on the arrows in a browser; the server draws the dialog closed",
         ),
+        'Enter (the choices have focus, in a change)': () =>
+            /action !== 'change' \|\| press\.key !== 'Enter'[^}]*onChoose\(scope\)/s.test(
+                source('components/calendar/SeriesScopeDialog.tsx'),
+            )
+                ? true
+                : 'Enter on a choice does not confirm a change alone',
         Escape: skip("Base UI's dialog closes on Escape in a browser; the server draws it closed"),
     },
 }

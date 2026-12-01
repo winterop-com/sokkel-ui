@@ -13,7 +13,7 @@
         "sokkel-ui": ["packages/core/src/components/CallTile.tsx", "packages/core/src/components/PersonAvatar.tsx"]
     },
     "anatomy": {
-        "container": "The tile: 16:9, rounded by radius-surface, its content clipped to it, on terminal-foreground at 10 percent; with color, on the person's kind color at 25 percent instead, the color their initials wear too. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
+        "container": "The tile: 16:9, rounded by radius-surface, its content clipped to it, on terminal-foreground at 10 percent; with color, on the person's kind color at 25 percent instead (variants: plain without color, else by color), the color their initials wear too. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
         "picture": "Without video: the person's picture (or their initials on their color, as PersonAvatar draws them), round, centered, 16 percent of the tile's width (28 of its height), never under 64 nor over 160; the initials grow with it, from text.page to text.display.",
         "video": "With video (children): it fills the tile, cropped to it, in place of the picture.",
         "speaking": "While speaking: a ring 3 wide in good inside the tile's edge, following its corners, over the video too, named words.speaking.",
@@ -58,9 +58,7 @@
         "speaking": {"means": "The person is speaking: the ring inside the tile's edge.", "reached": "speaking"}
     },
     "pieces": {
-        "container": {
-            "rest": {"ground": "terminal-foreground/10", "note": "With color: kind-<color>/25, such as kind-violet/25."}
-        },
+        "container": {"rest": {"note": "Its ground is its variant's: plain without color, else the person's color."}},
         "speaking": {
             "rest": {"note": "Not drawn while they are quiet."},
             "speaking": {"ring": {"color": "good", "width": 3}}
@@ -93,5 +91,17 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "variants": {
+        "plain": {"rest": {"ground": "terminal-foreground/10"}},
+        "blue": {"rest": {"ground": "kind-blue/25"}},
+        "green": {"rest": {"ground": "kind-green/25"}},
+        "jade": {"rest": {"ground": "kind-jade/25"}},
+        "pink": {"rest": {"ground": "kind-pink/25"}},
+        "teal": {"rest": {"ground": "kind-teal/25"}},
+        "violet": {"rest": {"ground": "kind-violet/25"}}
+    },
+    "cells": {
+        "note": "The speaking ring is a box in good round the tile's outermost cells, the picture and the name chip inside it, the chip a row up while it shows. With color, the tile's ground is its variant's flat on terminal; in sixteen colors, the initials take the kind their name picks."
+    }
 }

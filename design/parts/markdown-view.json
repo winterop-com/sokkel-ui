@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "fc9d27e",
-            "note": "A markdown widget of its own, built before this spec: no tables, math, images, footnotes or frontmatter."
+            "as_of": "f75a8a6",
+            "note": "A markdown widget of its own: tables drawn after this spec, as of f75a8a6; math, images, footnotes and frontmatter are not read, their text shown as written."
         },
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "No markdown view yet."}
     },
@@ -61,7 +61,8 @@
         "searchMark": "With highlight: each place the words stand, in any case and outside code and math, on primary/15 in primary-ink.",
         "part": "<!-- part:ID -->: the app's own part for that ID, a block on a line of its own (12 above and below) and inline in a sentence; nothing where the app has none.",
         "footnotes": "Footnote references as superscript links, and the notes listed at the end, each with a link back.",
-        "caret": "With caret while streaming: a 6 by 16 block in foreground after the last words, pulsing."
+        "caret": "With caret while streaming: a 6 by 16 block in foreground after the last words, pulsing.",
+        "mentionMe": "A mention naming the reader (me): as mention, on warning/20 in foreground."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
@@ -208,17 +209,12 @@
         },
         "link": {"rest": {"ink": "primary-ink", "underline": true}},
         "tag": {"rest": {"ground": "primary/12", "underline": false}},
-        "mention": {
-            "rest": {
-                "ground": "primary/12",
-                "ink": "primary-ink",
-                "note": "Naming the reader: warning/20 in foreground."
-            }
-        },
+        "mention": {"rest": {"ground": "primary/12", "ink": "primary-ink"}},
         "mark": {"rest": {"ground": "warning/25", "note": "In the text's own ink."}},
         "searchMark": {"rest": {"ground": "primary/15", "ink": "primary-ink"}},
         "embedFrame": {"rest": {"edge": "border", "note": "A note's link with no embed drawn by the app."}},
-        "embedRule": {"rest": {"edge": "border-strong", "note": "The rule at the start of a note the app draws."}}
+        "embedRule": {"rest": {"edge": "border-strong", "note": "The rule at the start of a note the app draws."}},
+        "mentionMe": {"rest": {"ground": "warning/20", "ink": "foreground"}}
     },
     "keyboard": [
         {
@@ -263,7 +259,7 @@
             "renderer": "sokkel-egui",
             "what": "gaps",
             "spec": "This spec.",
-            "today": "As of fc9d27e a hand-written markdown widget with no tables, math, images, footnotes or frontmatter, built before this spec and not yet compared against it."
+            "today": "As of f75a8a6 a hand-written markdown widget built before this spec; it draws tables after the spec, and math, images, footnotes and frontmatter are not read, their text shown as written."
         },
         {
             "renderer": "sokkel-tui",
@@ -271,5 +267,6 @@
             "spec": "This spec.",
             "today": "As of b99664f there is no markdown view."
         }
-    ]
+    ],
+    "cells": {"note": "A mention's 2 of padding across is a column each side; its 500 weight is not drawn bold."}
 }

@@ -5,7 +5,7 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e0420cc"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
     "summary": "A color typed (six or three hex digits after #, or rgb(r, g, b)) or picked, kept as #rrggbb: a field with a swatch of the color at its end that opens a picker of saturation and brightness, hue and swatches.",
@@ -99,12 +99,6 @@
     "samples": {"areaValue": [{"with": {"saturation": 70, "brightness": 85}, "says": "Saturation 70%, brightness 85%"}]},
     "appText": {"label": "The field's label.", "swatch": "Each swatch's name."},
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

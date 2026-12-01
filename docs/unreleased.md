@@ -10,4 +10,5 @@ release and empties it.
   `repeatField.endsUntil`) over `lastDay`, and `withEnd` (`repeatField.withEnd`), which puts the end
   after the rule's line. `describe` now says the rule without its end, and `repeatLine` and
   `lastDayOf` in `calendar/repeat` are its parts; `describeRepeat` still says the whole line.
-- `SeriesScopeDialog`: Enter on a choice confirms it, as the verb does.
+- `SeriesScopeDialog`: Enter on a choice confirms a change, as Save does; a delete still takes a
+  press on Delete.

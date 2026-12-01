@@ -27,7 +27,7 @@ afterEach(() => {
 const settle = () => act(async () => new Promise((done) => setTimeout(done, 30)))
 
 describe('SeriesScopeDialog', () => {
-    it('confirms the choice with Enter on it, as the verb does', async () => {
+    it('confirms a change with Enter on a choice, as Save does', async () => {
         const onChoose = vi.fn()
         host = document.createElement('div')
         document.body.append(host)
@@ -44,5 +44,23 @@ describe('SeriesScopeDialog', () => {
             choice?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
         })
         expect(onChoose).toHaveBeenCalledWith('all')
+    })
+
+    it('leaves a delete to a press on Delete: Enter on a choice confirms nothing', async () => {
+        const onChoose = vi.fn()
+        host = document.createElement('div')
+        document.body.append(host)
+        root = createRoot(host)
+        act(() =>
+            root?.render(
+                <SeriesScopeDialog open onOpenChange={() => {}} action="delete" event="Standup" defaultScope="all" onChoose={onChoose} />,
+            ),
+        )
+        await settle()
+        const choice = document.querySelector<HTMLElement>('[role="radio"][aria-checked="true"], input[type="radio"]:checked')
+        act(() => {
+            choice?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        })
+        expect(onChoose).not.toHaveBeenCalled()
     })
 })
