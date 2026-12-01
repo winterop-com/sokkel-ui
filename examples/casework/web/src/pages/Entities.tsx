@@ -1,4 +1,3 @@
-import { ChipBar } from '@winterop-com/sokkel-ui/ChipBar'
 import { DataTable, type DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { ConfirmDialog } from '@winterop-com/sokkel-ui/DialogShell'
@@ -11,6 +10,7 @@ import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
 import { TagsField } from '@winterop-com/sokkel-ui/TagsField'
 import { wikiLinksIn } from '@winterop-com/sokkel-ui/lib/wiki-links'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@winterop-com/sokkel-ui/primitives/tabs'
 import { toMgrs } from '@winterop-com/sokkel-ui-tracking/geo'
 import { FileSearch, Link2, NotebookText, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -129,31 +129,31 @@ export function Entities({ view, selected }: { view: CaseView; selected: string 
                     </Button>
                 }
             />
-            <Stack gap="md">
-                <ChipBar
-                    label="Kind"
-                    value={kind}
-                    onValueChange={setKind}
-                    chips={[
-                        { value: 'all', label: `All ${String(lines.length)}` },
-                        ...present.map((one) => ({
-                            value: one,
-                            label: `${ENTITY_PLURALS[one]} ${String(lines.filter((row) => row.kind === one).length)}`,
-                        })),
-                    ]}
-                />
-                <DataTable
-                    rowHeight="auto"
-                    columns={COLUMNS}
-                    rows={shown}
-                    rowKey={(row) => row.id}
-                    onOpen={(row) => go(`/cases/${caseId}/entities/${row.id}`)}
-                    opened={(row) => row.id === selected}
-                    searchBy={(row) => `${row.name} ${row.summary} ${row.tags.join(' ')} ${row.facts.map((fact) => fact.value).join(' ')}`}
-                    defaultSort={{ column: 'name', direction: 'asc' }}
-                    empty="No entity of this kind."
-                />
-            </Stack>
+            <Tabs value={kind} onValueChange={(next: 'all' | EntityKind) => setKind(next)}>
+                <TabsList variant="line">
+                    <TabsTrigger value="all">{`All ${String(lines.length)}`}</TabsTrigger>
+                    {present.map((one) => (
+                        <TabsTrigger key={one} value={one}>
+                            {`${ENTITY_PLURALS[one]} ${String(lines.filter((row) => row.kind === one).length)}`}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+                <TabsContent value={kind}>
+                    <DataTable
+                        rowHeight="auto"
+                        columns={COLUMNS}
+                        rows={shown}
+                        rowKey={(row) => row.id}
+                        onOpen={(row) => go(`/cases/${caseId}/entities/${row.id}`)}
+                        opened={(row) => row.id === selected}
+                        searchBy={(row) =>
+                            `${row.name} ${row.summary} ${row.tags.join(' ')} ${row.facts.map((fact) => fact.value).join(' ')}`
+                        }
+                        defaultSort={{ column: 'name', direction: 'asc' }}
+                        empty="No entity of this kind."
+                    />
+                </TabsContent>
+            </Tabs>
             <NewEntityDialog
                 key={String(creating)}
                 open={creating}
