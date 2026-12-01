@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { AddressInput, type Address } from '@winterop-com/sokkel-ui/AddressInput'
+import { AddressInput, type Address, type Contact } from '@winterop-com/sokkel-ui/AddressInput'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /** A field of recipients as chips: empty, filled, with an address that is not one, and bare in a form. */
@@ -13,10 +13,39 @@ function Ground({ children }: { children: React.ReactNode }) {
     )
 }
 
-function Live({ start, label, bare = false }: { start: Address[]; label?: string; bare?: boolean }) {
+const CONTACTS: Contact[] = [
+    { name: 'Ada', address: 'ada@example.org' },
+    { name: 'Grace', address: 'grace@example.org' },
+    { name: 'Linus', address: 'linus@example.org' },
+    { name: 'Margaret', address: 'margaret@example.org' },
+    { name: 'Tidevann scheduler', address: 'scheduler@tidevann.example.org' },
+    { name: 'Tidevann digest', address: 'digest@tidevann.example.org' },
+]
+
+function Live({
+    start,
+    label,
+    bare = false,
+    contacts,
+    defaultText,
+}: {
+    start: Address[]
+    label?: string
+    bare?: boolean
+    contacts?: Contact[]
+    defaultText?: string
+}) {
     const [value, setValue] = useState(start)
     return (
-        <AddressInput value={value} onChange={setValue} label={label} bare={bare} className={bare ? 'border-b border-border' : undefined} />
+        <AddressInput
+            value={value}
+            onChange={setValue}
+            label={label}
+            bare={bare}
+            contacts={contacts}
+            defaultText={defaultText}
+            className={bare ? 'border-b border-border' : undefined}
+        />
     )
 }
 
@@ -44,6 +73,15 @@ export const Filled: StoryObj = {
                     { address: 'margaret@example', name: 'Margaret' },
                 ]}
             />
+        </Ground>
+    ),
+}
+
+/** Contacts offered as an address is typed, best match first; one already in the field is not offered again. */
+export const Suggestions: StoryObj = {
+    render: () => (
+        <Ground>
+            <Live label="To" contacts={CONTACTS} start={[{ address: 'grace@example.org', name: 'Grace' }]} defaultText="a" />
         </Ground>
     ),
 }

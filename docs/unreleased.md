@@ -40,3 +40,7 @@ release and empties it.
 - `CallTile` `color` (the tile's ground in the person's color) and `speaking` (a ring inside its
   edge, named by the new word `callTile.speaking`).
 - `ProfileRow` `presence`: the dot at the picture's corner.
+- `AddressInput` takes `contacts` (each a `Contact`: a name, an address and a picture): typing
+  offers the people who match under the field, best first, and picking one adds their address with
+  their name; `suggestContacts` is the match, and `defaultText` the text typed on the first render.
+  The mail example's composer suggests the people the post knows.

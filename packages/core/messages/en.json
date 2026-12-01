@@ -15,6 +15,7 @@
     "addressInput.placeholder": "Add people",
     "addressInput.remove": "Remove {who}",
     "addressInput.removeInvalid": "Remove them",
+    "addressInput.suggestions": "Suggestions",
     "alertTicker.empty": "No alerts",
     "alertTicker.position": "{index, number} of {count, number}",
     "answerColumn.again": "Run again",
