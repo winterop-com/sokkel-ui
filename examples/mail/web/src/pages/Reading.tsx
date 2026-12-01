@@ -1,4 +1,5 @@
 import { AttachmentList } from '@winterop-com/sokkel-ui/AttachmentList'
+import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
 import { Dot } from '@winterop-com/sokkel-ui/Dot'
 import { FilePreview } from '@winterop-com/sokkel-ui/FilePreview'
 import { FileTypeIcon } from '@winterop-com/sokkel-ui/FileList'
@@ -12,18 +13,25 @@ import { StarButton } from '@winterop-com/sokkel-ui/StarButton'
 import { useSplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { Badge } from '@winterop-com/sokkel-ui/primitives/badge'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
-import { Archive, ArchiveRestore, ArrowLeft, Forward, Inbox, MailOpen, Reply, ReplyAll, Trash2 } from 'lucide-react'
+import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
+import { Archive, ArchiveRestore, ArrowLeft, Download, Forward, Inbox, MailOpen, Reply, ReplyAll, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { destroy, move, setStarred, setUnread } from '../actions'
 import { composeFrom } from '../compose'
 import { detailOf, labelOf, ME, nameOf, snoozed, type Letter, type MailFile, type Thread } from '../data'
+import { openFile, saveFile } from '../files'
 import { aheadTime, counted, letterTime } from '../format'
 import { LabelMenu, SnoozeMenu } from '../parts/menus'
 import { pictureOf } from '../pictures'
 
-/** The files of a letter: its pictures, each opening full screen among the others, then the rest, with a look inside those that can be read. */
+/**
+ * The files of a letter: its pictures, each opening full screen among the others, then the rest,
+ * with a look inside those that can be read. A file opens whole in a dialog when it can be read,
+ * and in a new tab when it cannot; each saves to disk.
+ */
 function Files({ files }: { files: readonly MailFile[] }) {
+    const [shown, setShown] = useState<MailFile | null>(null)
     const images = files.filter((file) => file.kind === 'image' && pictureOf(file) !== undefined)
     const others = files.filter((file) => !images.includes(file))
     const gallery = images.map((file) => ({
@@ -55,11 +63,40 @@ function Files({ files }: { files: readonly MailFile[] }) {
                         detail: detailOf(file),
                         icon: <FileTypeIcon kind={file.kind} />,
                     }))}
+                    onOpen={(id) => {
+                        const file = others.find((one) => one.id === id)
+                        if (file === undefined) return
+                        if (file.text !== undefined) setShown(file)
+                        else if (!openFile(file)) toast.add({ title: `${file.name} was kept without its contents` })
+                    }}
+                    onDownload={(id) => {
+                        const file = others.find((one) => one.id === id)
+                        if (file !== undefined && !saveFile(file)) toast.add({ title: `${file.name} was kept without its contents` })
+                    }}
                 />
             )}
             {readable.map((file) => (
                 <FilePreview key={file.id} name={file.name} kind={file.kind} text={file.text} maxRows={6} />
             ))}
+            <DialogShell
+                open={shown !== null}
+                onOpenChange={(open) => {
+                    if (!open) setShown(null)
+                }}
+                width="xl"
+                title={shown?.name ?? ''}
+                actions={
+                    shown !== null && (
+                        <Button variant="ghost" onClick={() => saveFile(shown)}>
+                            <Download aria-hidden />
+                            Download
+                        </Button>
+                    )
+                }
+                words={{ cancel: 'Close' }}
+            >
+                {shown !== null && <FilePreview name={shown.name} kind={shown.kind} text={shown.text} />}
+            </DialogShell>
         </>
     )
 }

@@ -65,7 +65,7 @@ export interface MailFile {
     kind: FileKind
     /** The contents of a table, JSON or text file. */
     text?: string
-    /** An image's data URI, for one attached from the reader's own disk. */
+    /** The contents as a data URI, for an image or another file that is not text attached from the reader's own disk. */
     src?: string
     /** An image drawn from a scene, for one in the seed or in simulated mail. */
     scene?: Scene

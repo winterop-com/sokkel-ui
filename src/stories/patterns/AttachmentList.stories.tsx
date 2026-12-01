@@ -28,6 +28,28 @@ export const Files: StoryObj = {
     render: () => <AttachmentList files={FILES} />,
 }
 
+/** Files that open with a press on the tile and save from their download button; what was pressed shows above them. */
+export const Opening: StoryObj = {
+    render: function Render() {
+        const [said, setSaid] = useState<string | null>(null)
+        const name = (id: string) => FILES.find((file) => file.id === id)?.name ?? id
+        return (
+            <Stack>
+                {said !== null && (
+                    <Banner tone="info" onDismiss={() => setSaid(null)}>
+                        {said}
+                    </Banner>
+                )}
+                <AttachmentList
+                    files={FILES}
+                    onOpen={(id) => setSaid(`Opened ${name(id)}`)}
+                    onDownload={(id) => setSaid(`Downloaded ${name(id)}`)}
+                />
+            </Stack>
+        )
+    },
+}
+
 /** Files waiting to be sent, each with a remove button. */
 export const Removable: StoryObj = {
     render: function Render() {
