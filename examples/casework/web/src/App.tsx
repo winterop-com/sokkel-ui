@@ -104,12 +104,6 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
     const view = place === 'cases' && second !== undefined ? caseView(desk, second) : undefined
     const section = (third ?? '') as Section
     const item = fourth === undefined ? undefined : decodeURIComponent(fourth)
-    // The case open now unfolds its sections in the rail, however it was reached; the others stay as the reader left them.
-    const [unfolded, setUnfolded] = useState<string[]>([])
-    const current = view === undefined ? undefined : `case-${view.row.id}`
-    useEffect(() => {
-        if (current !== undefined) setUnfolded((list) => (list.includes(current) ? list : [...list, current]))
-    }, [current])
     const missing =
         !['cases', 'search'].includes(place) ||
         (place === 'cases' && second !== undefined && desk.ready && view === undefined) ||
@@ -263,8 +257,6 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
                         markHref="#/cases"
                         name="Casework"
                         groups={groups}
-                        expanded={unfolded}
-                        onExpandedChange={setUnfolded}
                         foot={
                             <AccountMenu
                                 name={ME}
