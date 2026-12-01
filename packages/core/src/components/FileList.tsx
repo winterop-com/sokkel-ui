@@ -25,9 +25,78 @@ export interface FileEntry {
     owner?: string
     /** A picture of the file for the grid, as a URL or a data URI. */
     thumbnail?: string
+    /** What sets the file apart, such as not read yet or flagged, drawn after its name. */
+    marks?: readonly FileMark[]
 }
 
-export type FileSortKey = 'name' | 'size' | 'modified' | 'owner'
+/** The color a file's mark is drawn in. */
+export type FileMarkTone = 'accent' | 'info' | 'good' | 'warning' | 'critical' | 'muted'
+
+/**
+ * One thing that sets a file apart, such as not read yet or flagged: a dot in its tone, or its icon
+ * when it has one, named by its label to a screen reader and in a tooltip.
+ */
+export interface FileMark {
+    label: string
+    /** `accent` when left out. */
+    tone?: FileMarkTone
+    icon?: LucideIcon
+}
+
+const MARK_DOT: Record<FileMarkTone, string> = {
+    accent: 'bg-primary',
+    info: 'bg-info',
+    good: 'bg-good',
+    warning: 'bg-warning',
+    critical: 'bg-critical',
+    muted: 'bg-muted-foreground',
+}
+
+const MARK_INK: Record<FileMarkTone, string> = {
+    accent: 'text-primary',
+    info: 'text-info-ink',
+    good: 'text-good-ink',
+    warning: 'text-warning-ink',
+    critical: 'text-critical-ink',
+    muted: 'text-muted-foreground',
+}
+
+export interface FileMarksProps {
+    marks: readonly FileMark[] | undefined
+    className?: string
+}
+
+/** A file's marks in a row, each a dot or an icon in its tone, named by its label. */
+export function FileMarks({ marks, className }: FileMarksProps) {
+    if (marks === undefined || marks.length === 0) return null
+    return (
+        <span data-slot="file-marks" className={cn('flex shrink-0 items-center gap-1', className)}>
+            {marks.map((mark) => {
+                const tone = mark.tone ?? 'accent'
+                const Icon = mark.icon
+                return Icon === undefined ? (
+                    <span
+                        key={mark.label}
+                        role="img"
+                        aria-label={mark.label}
+                        title={mark.label}
+                        className={cn('size-2 shrink-0 rounded-full', MARK_DOT[tone])}
+                    />
+                ) : (
+                    <span key={mark.label} role="img" aria-label={mark.label} title={mark.label} className="flex shrink-0">
+                        <Icon aria-hidden className={cn('size-3.5', MARK_INK[tone])} />
+                    </span>
+                )
+            })}
+        </span>
+    )
+}
+
+/** The listing's own columns besides the name, which is always drawn. */
+export type FileListColumn = 'size' | 'modified' | 'owner'
+
+/** A column a listing sorts by: its own, or the id of one of the app's `columns`. */
+export type FileSortKey = 'name' | FileListColumn | (string & {})
 
 export interface FileSort {
     key: FileSortKey
@@ -113,10 +182,19 @@ export function formatSize(bytes: number): string {
     return `${tenths < 10 ? tenths.toFixed(1) : Math.round(value)} ${units[unit]}`
 }
 
-/** The entries in the order a sort asks for, folders always before files. */
-export function sortFiles<T extends FileEntry>(entries: readonly T[], sort: FileSort): T[] {
+/**
+ * The entries in the order a sort asks for, folders always before files. A key that is none of the
+ * listing's own sorts by the `sortValue` of the app's column with that id, given its `columns`.
+ */
+export function sortFiles<T extends FileEntry>(
+    entries: readonly T[],
+    sort: FileSort,
+    columns: readonly Pick<DataColumn<T>, 'id' | 'sortValue'>[] = [],
+): T[] {
     const sign = sort.direction === 'asc' ? 1 : -1
+    const own = columns.find((column) => column.id === sort.key)?.sortValue
     const value = (entry: T): string | number => {
+        if (own !== undefined) return own(entry)
         if (sort.key === 'size') return entry.size ?? 0
         if (sort.key === 'modified') return entry.modifiedAt ?? entry.modified
         if (sort.key === 'owner') return entry.owner ?? ''
@@ -155,9 +233,9 @@ function pressable(onPress: (() => void) | undefined) {
     }
 }
 
-export interface FileListProps {
+export interface FileListProps<T extends FileEntry = FileEntry> {
     /** The rows in the order to draw them; `sortFiles` orders them by `sort`. */
-    entries: readonly FileEntry[]
+    entries: readonly T[]
     sort?: FileSort
     onSortChange?: (sort: FileSort) => void
     selected?: readonly string[]
@@ -165,7 +243,16 @@ export interface FileListProps {
     onSelectedChange?: (ids: string[]) => void
     /** The row whose file is open, as in a preview beside the listing. */
     active?: string
-    onOpen?: (entry: FileEntry) => void
+    onOpen?: (entry: T) => void
+    /**
+     * Columns of the app's own after the listing's, such as where a file came from or who checked
+     * it, each reading its entry: an entry may carry fields of the app's beside `FileEntry`'s. A
+     * column with a `sortValue` sorts from its head as the listing's own do, and `onSortChange`
+     * hears its id as the key.
+     */
+    columns?: readonly DataColumn<T>[]
+    /** The listing's own columns left out, such as the owner of files that all have one. */
+    hide?: readonly FileListColumn[]
     /** What an empty folder shows in place of the rows. */
     empty?: ReactNode
     /**
@@ -176,7 +263,7 @@ export interface FileListProps {
      */
     onReorder?: (from: number, to: number) => void
     /** What a row is called by its grip and to a screen reader as it moves; its name without it. */
-    rowLabel?: (entry: FileEntry) => string
+    rowLabel?: (entry: T) => string
     /**
      * What a target elsewhere on the page, such as a tree's folders, takes the rows as, each
      * carrying its entry as `row`; given, the rows drag out by their grips whether or not they
@@ -184,13 +271,13 @@ export interface FileListProps {
      */
     dragKind?: string
     /** What a row's menu offers, opened from a button at its end or a right-click: rename, move, delete. */
-    rowActions?: DataTableProps<FileEntry>['rowActions']
+    rowActions?: DataTableProps<T>['rowActions']
     /** The folder's entries are on their way: placeholder rows stand in for them. */
     loading?: boolean
     /** Why the folder did not load, said in place of its rows. */
-    error?: DataTableProps<FileEntry>['error']
+    error?: DataTableProps<T>['error']
     /** How the failed read ended, as the table says it. */
-    status?: DataTableProps<FileEntry>['status']
+    status?: DataTableProps<T>['status']
     /** Tries the read again, from a button under the failure. */
     onRetry?: () => void
     /** Keeps where the rows are scrolled under this key, and puts it back when a listing with the same key returns. */
@@ -211,11 +298,14 @@ export interface FileListProps {
  * On a narrow box each row is its name over a quiet line of its size and time, so a listing beside
  * an open panel or on a phone still reads.
  *
+ * An entry's `marks` stand after its name, such as a dot for a file not read yet or a flag; the
+ * app's own `columns` follow the listing's, and `hide` leaves out the listing's it has no use for.
+ *
  * With `onReorder` the folder is in the reader's order, its rows dragged by their grips, and with
  * `dragKind` its rows drag out to targets elsewhere on the page, such as a tree's folders, as
  * `DataTable`'s do.
  */
-export function FileList({
+export function FileList<T extends FileEntry = FileEntry>({
     entries,
     sort,
     onSortChange,
@@ -223,6 +313,8 @@ export function FileList({
     onSelectedChange,
     active,
     onOpen,
+    columns: own = [],
+    hide = [],
     empty,
     onReorder,
     rowLabel = (entry) => entry.name,
@@ -236,11 +328,11 @@ export function FileList({
     className,
     words: given,
     tableWords,
-}: FileListProps) {
+}: FileListProps<T>) {
     const words = useWords<FileListWords>(FILE_LIST_PART, given)
     // A column sorts from its head only when the app hears it; the app orders the entries, folders first.
-    const sortable = (value: (entry: FileEntry) => string | number) => (onSortChange === undefined ? {} : { sortValue: value })
-    const columns: DataColumn<FileEntry>[] = [
+    const sortable = (value: (entry: T) => string | number) => (onSortChange === undefined ? {} : { sortValue: value })
+    const listing: DataColumn<T>[] = [
         {
             ...sortable((entry) => entry.name),
             id: 'name',
@@ -251,6 +343,7 @@ export function FileList({
                 <span className="flex min-w-0 items-center gap-2">
                     <FileTypeIcon kind={entry.kind} />
                     <span className="truncate">{entry.name}</span>
+                    <FileMarks marks={entry.marks} />
                 </span>
             ),
         },
@@ -280,12 +373,18 @@ export function FileList({
             cell: (entry) => (entry.owner === undefined ? null : <span className="text-muted-foreground">{entry.owner}</span>),
         },
     ]
+    const columns = [
+        ...listing.filter((column) => !(hide as readonly string[]).includes(column.id)),
+        ...own.map(({ sortValue, ...column }) =>
+            onSortChange === undefined || sortValue === undefined ? column : { ...column, sortValue },
+        ),
+    ]
     /** A press on a head: the other way round on the sorted column, else that column's own first way. */
     const changeSort = (next: DataSort | null) => {
         if (onSortChange === undefined) return
         const key = (next?.column ?? sort?.key ?? 'name') as FileSortKey
         const flipped = sort?.key === key ? (sort.direction === 'asc' ? 'desc' : 'asc') : undefined
-        onSortChange({ key, direction: flipped ?? (key === 'name' || key === 'owner' ? 'asc' : 'desc') })
+        onSortChange({ key, direction: flipped ?? (key === 'size' || key === 'modified' ? 'desc' : 'asc') })
     }
     return (
         <DataTable
@@ -334,7 +433,7 @@ export interface FileTileProps {
 
 /**
  * One file as a tile: its picture when it has one, its kind's icon on a wash when not, then the
- * name and the size. The checkbox in its corner shows on hover, on focus, and whenever anything
+ * name with its marks and the size. The checkbox in its corner shows on hover, on focus, and whenever anything
  * is selected, so a selection grows by pressing boxes rather than hunting for them. With `drag`
  * the tile drags as a whole to a target elsewhere on the page, and from the keyboard by the grip
  * in its corner, shown on hover or focus.
@@ -407,6 +506,7 @@ function TileFace({
             <div className="flex min-w-0 items-center gap-1.5 border-t border-border px-2.5 py-2">
                 <FileTypeIcon kind={entry.kind} className="size-3.5" />
                 <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                <FileMarks marks={entry.marks} />
             </div>
             <div className="-mt-1.5 truncate px-2.5 pb-2 text-xs text-muted-foreground tabular-nums">
                 {[entry.size === undefined ? '' : formatSize(entry.size), entry.modified].filter((part) => part !== '').join(' · ')}

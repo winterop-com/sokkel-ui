@@ -618,6 +618,7 @@
     "freshness.never": "No data",
     "freshness.seconds": "{count, number} s ago",
     "freshness.updated": "Updated {time}",
+    "imageAnnotations.draw": "Drag on the picture to draw a box.",
     "imageLightbox.actual": "Actual size",
     "imageLightbox.close": "Close",
     "imageLightbox.count": "{index} of {total}",

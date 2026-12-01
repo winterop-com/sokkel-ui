@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Flag } from 'lucide-react'
 import { useState } from 'react'
 
 import { FileGrid, FileList, sortFiles, type FileEntry, type FileSort } from '@winterop-com/sokkel-ui/FileList'
+import type { DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { FilePreview } from '@winterop-com/sokkel-ui/FilePreview'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { Section } from '@winterop-com/sokkel-ui/Section'
@@ -133,6 +135,60 @@ function Ordered() {
     )
 }
 
+/** A file with the job that wrote it, for a column of the app's own. */
+interface JobFile extends FileEntry {
+    job: string
+}
+
+const JOB_OF: Record<string, string> = {
+    exports: 'nightly-export',
+    orders: 'import-orders',
+    summary: 'nightly-export',
+    dusk: 'send-digest',
+    bergen: 'sync-inventory',
+    oslo: 'sync-inventory',
+    chart: 'rebuild-index',
+    readme: 'nightly-export',
+    schedule: 'sync-inventory',
+    report: 'send-digest',
+    backup: 'nightly-export',
+}
+
+const JOB_COLUMNS: DataColumn<JobFile>[] = [
+    {
+        id: 'job',
+        header: 'Job',
+        width: '9rem',
+        stack: 'secondary',
+        sortValue: (entry) => entry.job,
+        cell: (entry) => <span className="text-muted-foreground">{entry.job}</span>,
+    },
+]
+
+const MARKED: JobFile[] = FILES.map((entry) => ({
+    ...entry,
+    job: JOB_OF[entry.id] ?? 'nightly-export',
+    ...(entry.id === 'orders' || entry.id === 'chart' ? { marks: [{ label: 'Not opened yet' }] } : {}),
+    ...(entry.id === 'backup' ? { marks: [{ label: 'Flagged', tone: 'critical' as const, icon: Flag }] } : {}),
+}))
+
+function Marked() {
+    const [sort, setSort] = useState<FileSort>({ key: 'job', direction: 'asc' })
+    return (
+        <Stack gap="none" className="h-svh p-6">
+            <FileList
+                entries={sortFiles(MARKED, sort, JOB_COLUMNS)}
+                sort={sort}
+                onSortChange={setSort}
+                columns={JOB_COLUMNS}
+                hide={['owner']}
+                onOpen={() => undefined}
+                className="min-h-0"
+            />
+        </Stack>
+    )
+}
+
 function Tiles() {
     const [selected, setSelected] = useState<string[]>(['bergen'])
     return (
@@ -247,6 +303,9 @@ export const List: StoryObj = { name: 'File list', render: () => <Rows /> }
  * a line showing where, and Alt (Option) with the up and down arrows moves the active row.
  */
 export const Ordered_: StoryObj = { name: 'Manual order', render: () => <Ordered /> }
+
+/** Two files not opened yet and one flagged, marked after their names, and the job that wrote each in a column of the app's own, sorted by it, with the owner left out. */
+export const Marks: StoryObj = { name: 'Marks and columns', render: () => <Marked /> }
 
 /** The same folder as tiles: pictures for images, icons for the rest. */
 export const Grid: StoryObj = { name: 'File grid', render: () => <Tiles /> }
