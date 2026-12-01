@@ -130,6 +130,22 @@ export const World: StoryObj = {
     name: 'World',
     render: () => <Over title="World" basemap={WORLD_BASEMAP} />,
 }
+/** A fjord coast at a region's scale over the World basemap: past a large country's zoom it draws the finer coasts it carries, fetched then, still with no network. */
+export const WorldCoasts: StoryObj = {
+    parameters: { frame: 'none' },
+    name: 'World coasts',
+    render: () => (
+        <Page title="World" period="A fjord coast">
+            <MapView
+                label="A fjord coast over the World basemap"
+                defaultBasemap={WORLD_BASEMAP}
+                basemaps={[WORLD_BASEMAP]}
+                camera={{ center: [5.6, 60.8], zoom: 6.5 }}
+                className="flex-1"
+            />
+        </Page>
+    ),
+}
 /** The ground alone in the token colors, which reaches no network. */
 export const Blank: StoryObj = {
     parameters: { frame: 'none' },

@@ -59,6 +59,11 @@ release and empties it.
   at its target's dot, and a `dashed` one is drawn dashed; every line now stops at the dots' edges,
   and a network with labels is laid out with longer links to give them room. The casework example's
   link graph is a network of its entities, colored by kind, with the links labeled and directed.
+- The World basemap draws finer coasts at a region's scale: from zoom 3.5 (`WORLD_DETAIL_ZOOM`) it
+  draws Natural Earth's 1:50m countries (`loadWorldDetail`, about 1.4 MB, 450 kB compressed),
+  fetched the first time a map is zoomed in that far, still with no network. A geometry `Basemap`
+  takes `detail` (`BasemapDetail`: finer `geometry` and the `zoom` it is drawn from). The casework
+  example's map of a fjord coast draws its bays and islands.
 
 ## Fixed
 

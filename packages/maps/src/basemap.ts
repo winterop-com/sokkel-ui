@@ -28,6 +28,12 @@ export interface Basemap {
      */
     geometry?: () => Promise<FeatureCollection>
     /**
+     * Finer outlines drawn in place of `geometry` from a zoom on, such as `loadWorldDetail`'s coasts
+     * at a region's scale: fetched the first time the map is zoomed that far in, so a map that stays
+     * at a continent's scale never fetches them.
+     */
+    detail?: BasemapDetail
+    /**
      * A small image of the basemap, shown in the switcher: its address, or a function that fetches
      * it, so a page that never opens the switcher fetches no preview.
      */
@@ -41,6 +47,12 @@ export interface Basemap {
     attribution?: Credit[]
     tileSize?: number
     maxZoom?: number
+}
+
+/** A geometry basemap's finer outlines, and the zoom they are drawn from. */
+export interface BasemapDetail {
+    geometry: () => Promise<FeatureCollection>
+    zoom: number
 }
 
 /** Two basemaps the map chooses between by the document's scheme, until someone picks one. */
@@ -142,8 +154,22 @@ export const LAND_LAYER_ID = 'wui-land'
 /** The id of the borders between a geometry basemap's land. */
 export const BORDER_LAYER_ID = 'wui-land-border'
 
+/** The id a geometry basemap's finer land is drawn under from its detail zoom, as a source and as a layer. */
+export const LAND_DETAIL_LAYER_ID = 'wui-land-detail'
+
+/** The id of the borders between a geometry basemap's finer land. */
+export const BORDER_DETAIL_LAYER_ID = 'wui-land-detail-border'
+
 /** The layers a basemap brings, which a basemap change replaces; every other `wui-` layer is the map's own. */
-const BASEMAP_IDS = new Set([GROUND_LAYER_ID, TILES_LAYER_ID, VEIL_LAYER_ID, LAND_LAYER_ID, BORDER_LAYER_ID])
+const BASEMAP_IDS = new Set([
+    GROUND_LAYER_ID,
+    TILES_LAYER_ID,
+    VEIL_LAYER_ID,
+    LAND_LAYER_ID,
+    BORDER_LAYER_ID,
+    LAND_DETAIL_LAYER_ID,
+    BORDER_DETAIL_LAYER_ID,
+])
 
 /** Whether a layer or source is one a basemap brings, rather than one of the map's own. */
 export const isBasemapLayer = (id: string): boolean => BASEMAP_IDS.has(id)
@@ -201,20 +227,41 @@ export function rasterStyle(basemap: Basemap, dark: boolean): StyleSpecification
     }
 }
 
-/** The style of a geometry basemap: its outlines as land in `land`, with borders in `border`, over the ground. */
-export function geometryStyle(data: FeatureCollection, { land, border }: { land: string; border: string }): StyleSpecification {
+/**
+ * The style of a geometry basemap: its outlines as land in `land`, with borders in `border`, over
+ * the ground. Given `detail`, its finer outlines are drawn in their place from `detail.zoom` on.
+ */
+export function geometryStyle(
+    data: FeatureCollection,
+    { land, border }: { land: string; border: string },
+    detail?: { data: FeatureCollection; zoom: number },
+): StyleSpecification {
+    const layers = (source: string, fill: string, line: string, zooms: { minzoom?: number; maxzoom?: number }): LayerSpecification[] => [
+        { id: fill, type: 'fill', source, ...zooms, paint: { 'fill-color': land } },
+        {
+            id: line,
+            type: 'line',
+            source,
+            ...zooms,
+            layout: { 'line-join': 'round' },
+            paint: { 'line-color': border, 'line-width': 0.6 },
+        },
+    ]
+    if (detail === undefined)
+        return {
+            version: 8,
+            sources: { [LAND_LAYER_ID]: { type: 'geojson', data } },
+            layers: layers(LAND_LAYER_ID, LAND_LAYER_ID, BORDER_LAYER_ID, {}),
+        }
     return {
         version: 8,
-        sources: { [LAND_LAYER_ID]: { type: 'geojson', data } },
+        sources: {
+            [LAND_LAYER_ID]: { type: 'geojson', data },
+            [LAND_DETAIL_LAYER_ID]: { type: 'geojson', data: detail.data },
+        },
         layers: [
-            { id: LAND_LAYER_ID, type: 'fill', source: LAND_LAYER_ID, paint: { 'fill-color': land } },
-            {
-                id: BORDER_LAYER_ID,
-                type: 'line',
-                source: LAND_LAYER_ID,
-                layout: { 'line-join': 'round' },
-                paint: { 'line-color': border, 'line-width': 0.6 },
-            },
+            ...layers(LAND_LAYER_ID, LAND_LAYER_ID, BORDER_LAYER_ID, { maxzoom: detail.zoom }),
+            ...layers(LAND_DETAIL_LAYER_ID, LAND_DETAIL_LAYER_ID, BORDER_DETAIL_LAYER_ID, { minzoom: detail.zoom }),
         ],
     }
 }

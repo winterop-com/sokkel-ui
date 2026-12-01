@@ -1,4 +1,4 @@
-import type { Feature } from 'geojson'
+import type { Feature, FeatureCollection } from 'geojson'
 import { Download, Expand, Globe, LocateFixed, Map as MapIcon, Minus, Plus, Shrink } from 'lucide-react'
 import type { Map as MapLibreMap, MapGeoJSONFeature, PaddingOptions, PointLike, StyleSpecification } from 'maplibre-gl'
 import { Fragment, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
@@ -954,6 +954,32 @@ export function MapView({
         setReading((value) => value + 1)
     }, [ground])
 
+    // A geometry basemap's finer outlines, fetched once the map is first zoomed in near where they are drawn.
+    const [detailed, setDetailed] = useState<{ id: string; data: FeatureCollection } | null>(null)
+    const detail = shownBasemap.geometry !== undefined && !hasTiles(shownBasemap) ? shownBasemap.detail : undefined
+    const detailData = detailed !== null && detailed.id === shownBasemap.id ? detailed.data : undefined
+    const detailFor = shownBasemap.id
+    useEffect(() => {
+        if (map === null || detail === undefined || detailData !== undefined) return
+        let live = true
+        const near = () => {
+            if (map.getZoom() < detail.zoom - 0.5) return
+            map.off('zoom', near)
+            detail.geometry().then(
+                (data) => {
+                    if (live) setDetailed({ id: detailFor, data })
+                },
+                (reason: unknown) => console.error('The basemap’s finer outlines could not be loaded.', reason),
+            )
+        }
+        near()
+        map.on('zoom', near)
+        return () => {
+            live = false
+            map.off('zoom', near)
+        }
+    }, [map, detail, detailData, detailFor])
+
     // The basemap's style, composed with the map's own layers; a change of basemap, scheme or
     // opacity is a diff of the style, so the data layers and their feature state stay.
     const styleKey = basemapKey(shownBasemap)
@@ -987,12 +1013,26 @@ export function MapView({
         }
         if (basemap.style !== undefined) loadStyle(basemap.style).then(apply, fail)
         else if (basemap.geometry !== undefined && !hasTiles(basemap))
-            basemap.geometry().then((data) => apply(geometryStyle(data, { land: palette.land, border: palette.border })), fail)
+            basemap
+                .geometry()
+                .then(
+                    (data) =>
+                        apply(
+                            geometryStyle(
+                                data,
+                                { land: palette.land, border: palette.border },
+                                basemap.detail === undefined || detailData === undefined
+                                    ? undefined
+                                    : { data: detailData, zoom: basemap.detail.zoom },
+                            ),
+                        ),
+                    fail,
+                )
         else apply(rasterStyle(basemap, dark))
         return () => {
             cancelled = true
         }
-    }, [map, scope, ready, styleKey, dark, reading, basemapOpacity, basemapVisible])
+    }, [map, scope, ready, styleKey, dark, reading, basemapOpacity, basemapVisible, detailData])
 
     useEffect(() => {
         if (map === null || scope === null || !ready) return
