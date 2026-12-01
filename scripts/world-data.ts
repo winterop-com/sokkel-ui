@@ -1,12 +1,13 @@
 /**
- * Write the world's countries the maps package loads, packages/maps/src/data/countries-110m.json,
- * from Natural Earth's 1:110m Admin 0 countries at the pinned version, keeping only what a map
- * draws: each country's outline, its ISO 3166-1 alpha-3 code as the feature's id (Natural Earth's
- * own code where a country has none) and its name. Positions are rounded to two decimals, a
- * kilometer or so, finer than the scale draws. Antarctica is left out.
+ * Write the world's countries the maps package loads, packages/maps/src/data/countries-110m.json
+ * and countries-50m.json, from Natural Earth's 1:110m and 1:50m Admin 0 countries at the pinned
+ * version, keeping only what a map draws: each country's outline, its ISO 3166-1 alpha-3 code as the
+ * feature's id (Natural Earth's own code where a country has none) and its name. Positions are
+ * rounded to two decimals, a kilometer or so, about what the 1:50m scale holds. Antarctica is left
+ * out.
  *
- *   bun scripts/world-data.ts                 fetch the pinned file and write the data
- *   bun scripts/world-data.ts <file.geojson>  write it from a copy already on disk
+ *   bun scripts/world-data.ts                                  fetch the pinned files and write the data
+ *   bun scripts/world-data.ts <110m.geojson> <50m.geojson>     write it from copies already on disk
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,8 +15,10 @@ import { join } from 'node:path'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson'
 
 const VERSION = 'v5.1.2'
-const SOURCE = `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${VERSION}/geojson/ne_110m_admin_0_countries.geojson`
-const OUT = join(import.meta.dirname, '..', 'packages', 'maps', 'src', 'data', 'countries-110m.json')
+const SCALES = ['110m', '50m'] as const
+const source = (scale: string) =>
+    `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/${VERSION}/geojson/ne_${scale}_admin_0_countries.geojson`
+const out = (scale: string) => join(import.meta.dirname, '..', 'packages', 'maps', 'src', 'data', `countries-${scale}.json`)
 
 interface RawProperties {
     NAME: string
@@ -56,18 +59,20 @@ function country(raw: Feature<Polygon | MultiPolygon, RawProperties>): Feature<P
     return { type: 'Feature', id, properties: { name: NAME }, geometry: { type: 'MultiPolygon', coordinates } }
 }
 
-const given = process.argv[2]
-const text = given === undefined ? await (await fetch(SOURCE)).text() : readFileSync(given, 'utf8')
-const raw = JSON.parse(text) as FeatureCollection<Polygon | MultiPolygon, RawProperties>
-const countries = raw.features
-    .map(country)
-    // Antarctica is left out: no country figures sit on it, and the Mercator map stretches it across its whole width.
-    .filter((one): one is NonNullable<typeof one> => one !== null && one.id !== 'ATA')
-    .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+for (const [index, scale] of SCALES.entries()) {
+    const given = process.argv[2 + index]
+    const text = given === undefined ? await (await fetch(source(scale))).text() : readFileSync(given, 'utf8')
+    const raw = JSON.parse(text) as FeatureCollection<Polygon | MultiPolygon, RawProperties>
+    const countries = raw.features
+        .map(country)
+        // Antarctica is left out: no country figures sit on it, and the Mercator map stretches it across its whole width.
+        .filter((one): one is NonNullable<typeof one> => one !== null && one.id !== 'ATA')
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)))
 
-// One country a line, so a new version shows as a diff of the countries it changes.
-const out = `{"type":"FeatureCollection","features":[\n${countries.map((one) => JSON.stringify(one)).join(',\n')}\n]}\n`
-writeFileSync(OUT, out)
-console.log(
-    `wrote packages/maps/src/data/countries-110m.json from Natural Earth ${VERSION}: ${String(countries.length)} countries, ${String(Buffer.byteLength(out))} bytes`,
-)
+    // One country a line, so a new version shows as a diff of the countries it changes.
+    const written = `{"type":"FeatureCollection","features":[\n${countries.map((one) => JSON.stringify(one)).join(',\n')}\n]}\n`
+    writeFileSync(out(scale), written)
+    console.log(
+        `wrote packages/maps/src/data/countries-${scale}.json from Natural Earth ${VERSION}: ${String(countries.length)} countries, ${String(Buffer.byteLength(written))} bytes`,
+    )
+}
