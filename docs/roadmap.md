@@ -6,7 +6,11 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.0** is the latest release (2026-11-30): the transit parts (`LineBadge`, `DepartureBoard`,
+- **0.38.1** is the latest release (2026-12-01): `CallStage`, a call's tiles on its dark ground with
+  the bar at its foot; whole words in a narrow week-grid lane, a toolbar title that keeps its width,
+  the caret after a picked mention, a filter chip's icon sized, and a status line that drops a fact
+  whole; the calendar, mail, chat and casework examples; contract 0.38.1.
+- **0.38.0** (2026-11-30): the transit parts (`LineBadge`, `DepartureBoard`,
   `ServiceNotice`) and the departures example; a camera tile's facts and its asleep state (breaking:
   `CameraState` gains `asleep`); `VideoPlayer`'s `live`, opt-in; a tile's player without its own
   controls; contract 0.38.0.
