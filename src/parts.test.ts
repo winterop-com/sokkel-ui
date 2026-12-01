@@ -5415,6 +5415,7 @@ const MESSAGE_ON: Record<string, string[]> = {
     open: ['data-popup-open'],
     disabled: ['disabled'],
     within: ['focus-within'],
+    over: ['data-drop-over'],
 }
 
 const MESSAGE_COMPOSER_ADAPTER: Adapter = {
@@ -5657,9 +5658,11 @@ const CALL_BAR_ADAPTER: Adapter = {
 const CALL_TILES = once(() => ({
     plain: draw(CallTile, { name: 'Grace Holm' }),
     marked: draw(CallTile, { name: 'Grace Holm', muted: true, handRaised: true }),
+    speaking: draw(CallTile, { name: 'Grace Holm', speaking: true }),
 }))
 const callTilePieces = (elements: El[]) => ({
     container: byData(elements, 'data-slot', 'call-tile'),
+    speaking: byData(elements, 'data-slot', 'call-tile-speaking'),
     picture: byData(elements, 'data-slot', 'avatar'),
     name: byData(elements, 'data-slot', 'call-tile-name'),
     icon: elements.find((element) => element.tag === 'svg'),
@@ -5673,14 +5676,17 @@ const tilePicture = () => {
 const CALL_TILE_ADAPTER: Adapter = {
     wordObjects: { CALL_TILE_WORDS },
     complete: ['CALL_TILE_WORDS'],
-    words: { muted: 'CALL_TILE_WORDS.muted', handRaised: 'CALL_TILE_WORDS.handRaised' },
-    options: {},
+    words: { muted: 'CALL_TILE_WORDS.muted', handRaised: 'CALL_TILE_WORDS.handRaised', speaking: 'CALL_TILE_WORDS.speaking' },
+    options: { color: kindsIn(source('lib/kind.ts'), 'KindColor') },
     size: (size, key) => {
         const pieces = callTilePieces(CALL_TILES().marked)
         if (size === 'picture') return skip('a clamp the size reader cannot resolve: its least, share and most are read in more')
         return pieceWhere(key === 'icon' ? pieces.icon : pieces.name)
     },
-    paint: (_, name) => pieceWhere(callTilePieces(CALL_TILES().plain)[name as 'container' | 'name']),
+    paint: (_, name) =>
+        name === 'speaking'
+            ? pieceWhere(callTilePieces(CALL_TILES().speaking).speaking)
+            : pieceWhere(callTilePieces(CALL_TILES().plain)[name as 'container' | 'name']),
     effect: () => skip('a tile states no effects'),
     keys: {},
     more: () => {
@@ -9390,9 +9396,7 @@ const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>>
 }
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {
-    'call-tile': { 'words.CALL_TILE_WORDS.speaking': 'the ring while a person speaks' },
-}
+const PENDING: Record<string, Record<string, string>> = {}
 
 // Markdown view
 
@@ -9427,6 +9431,7 @@ const markdownView = once(() => ({
         links: { onOpen: () => undefined, onTag: () => undefined, embed: (target) => (target === 'Retry a run' ? 'drawn' : null) },
     }),
     document: draw(PlainMarkdown, { content: MARKDOWN_TEXT, scale: 'document' }),
+    mention: draw(PlainMarkdown, { content: 'cc @grace', mentions: { people: [{ id: 'grace', name: 'Grace Holm' }] } }),
 }))
 /** The root's own classes read through one of its descendant selectors, such as `[&_blockquote]`. */
 const markdownThrough = (scale: 'message' | 'document', selector: string): Where | undefined => {
@@ -9443,6 +9448,7 @@ const MARKDOWN_PIECES: Record<string, () => Where | undefined> = {
     link: () => markdownThrough('message', '[&_a]'),
     mark: () => markdownThrough('message', '[&_mark[data-marked]]'),
     tag: () => pieceWhere(markdownView().message.find((element) => element.attrs['data-tag'] !== undefined)),
+    mention: () => pieceWhere(markdownView().mention.find((element) => element.attrs['data-mention'] !== undefined)),
     searchMark: () =>
         pieceWhere(markdownView().message.find((element) => element.tag === 'mark' && element.attrs['data-marked'] === undefined)),
     embedFrame: () => pieceWhere(markdownView().message.find((element) => element.attrs['data-embed'] === 'Nightly export')),

@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "218db47"},
+        "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "fc9d27e",
@@ -21,7 +21,7 @@
             "packages/core/src/components/PlainMarkdown.tsx (PlainMarkdown: without them)",
             "packages/core/src/components/MermaidDiagram.tsx (the diagram frame)",
             "packages/core/src/components/ui/code-block.tsx (a fence's frame and copy)",
-            "packages/core/src/lib/wiki-links.ts, lib/highlighter.tsx, lib/math.ts, lib/markdown-html.ts"
+            "packages/core/src/lib/wiki-links.ts, lib/mentions.ts, lib/highlighter.tsx, lib/math.ts, lib/markdown-html.ts"
         ]
     },
     "anatomy": {
@@ -49,6 +49,7 @@
         "link": "A link in primary-ink, underlined 2 below. A link to a place in the page stays in it, one the app answers for (onLink) stays in the app, any other opens in a new tab. A link whose scheme is not allowed is drawn as its words.",
         "wikiLink": "With links: [[Note]], [[Note|words]] and [[Note#Heading]] as links the app follows (onOpen), the heading after a chevron; with href, each carries the address it returns, a plain press following it through onOpen and a press with a modifier key or the middle button left to the browser, else #; a link to a note that does not exist drawn at 60 percent. Never read inside code.",
         "tag": "With links and onTag: #tag as a chip on primary/12, no underline, that the app follows.",
+        "mention": "With mentions: @handle of one of the people given (lib/mentions reads them alike: after a space, an opening mark or the start, its handle's case aside, a full stop after it not its own) as a chip padded 2 across at 500, on primary/12 in primary-ink, or on warning/20 in foreground when it names the reader (me), the person's name on hover; with onOpen a button that follows the person, underlined on hover. Never read inside code, links or math; an @ naming no one stays text.",
         "image": "An image at its own size, at most the view's width. With images off: its alt text and address as text, and nothing fetched.",
         "embed": "With links, ![[...]]: a note drawn by the app (links.embed) set off by a 2 wide border-strong rule at its start and 12 in, or without it the note's link in a 1px border frame; an image file as an image, a number after its bar as its width (300) or width and height (300x200), other words as its alt text; any other file as a link to it. Never a stray !.",
         "embedFrame": "The frame round a note's link when the app draws no embed: a 1px border edge.",
@@ -137,6 +138,11 @@
             "type": "callback",
             "does": "Links between notes and tags: onOpen(target, heading), href(target, heading), exists(target), onTag(tag), embed(target, heading)."
         },
+        "mentions": {
+            "type": "node",
+            "does": "Draws each @handle of these people as a chip: { people (id, name, handle), me, onOpen(id) }.",
+            "sokkel-ui": "MarkdownMentions"
+        },
         "live": {
             "type": "boolean",
             "default": true,
@@ -202,6 +208,13 @@
         },
         "link": {"rest": {"ink": "primary-ink", "underline": true}},
         "tag": {"rest": {"ground": "primary/12", "underline": false}},
+        "mention": {
+            "rest": {
+                "ground": "primary/12",
+                "ink": "primary-ink",
+                "note": "Naming the reader: warning/20 in foreground."
+            }
+        },
         "mark": {"rest": {"ground": "warning/25", "note": "In the text's own ink."}},
         "searchMark": {"rest": {"ground": "primary/15", "ink": "primary-ink"}},
         "embedFrame": {"rest": {"edge": "border", "note": "A note's link with no embed drawn by the app."}},

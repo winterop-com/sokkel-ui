@@ -4,26 +4,33 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "b615777"},
+        "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
         "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
     },
-    "summary": "One person on a call: a 16:9 tile on the call's dark ground, their video filling it or their picture centered and sized to the tile, their name at its foot on a dark chip, with a struck microphone while muted and a hand while raised. Tiles sit in a grid on the call's picture, the call bar (parts/call-bar) floating over its foot.",
+    "summary": "One person on a call: a 16:9 tile on the call's dark ground, or on a ground of their own color, their video filling it or their picture centered and sized to the tile, their name at its foot on a dark chip, with a struck microphone while muted and a hand while raised, and a ring inside its edge while they speak. Tiles sit in a grid on the call's picture, the call bar (parts/call-bar) floating over its foot.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/CallTile.tsx", "packages/core/src/components/PersonAvatar.tsx"]
     },
     "anatomy": {
-        "container": "The tile: 16:9, rounded by radius-surface, its content clipped to it, on terminal-foreground at 10 percent. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
+        "container": "The tile: 16:9, rounded by radius-surface, its content clipped to it, on terminal-foreground at 10 percent; with color, on the person's kind color at 25 percent instead, the color their initials wear too. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
         "picture": "Without video: the person's picture (or their initials on their color, as PersonAvatar draws them), round, centered, 16 percent of the tile's width (28 of its height), never under 64 nor over 160; the initials grow with it, from text.page to text.display.",
         "video": "With video (children): it fills the tile, cropped to it, in place of the picture.",
+        "speaking": "While speaking: a ring 3 wide in good inside the tile's edge, following its corners, over the video too, named words.speaking.",
         "name": "At the tile's foot, 8 in from its start and its foot: the name on a dark chip, rounded by radius-control, padded 6 across, text.help, cut with an ellipsis before the tile's edge; a struck microphone (words.muted) while muted and a hand (words.handRaised) while raised before the name, 14 square, 4 apart."
     },
     "standsOn": {"default": "terminal"},
     "options": {
         "name": {"type": "text", "does": "The person's name, at the tile's foot and their picture's name."},
         "image": {"type": "text", "does": "Their picture's address; without one, their initials on their color."},
+        "color": {
+            "values": ["blue", "green", "jade", "pink", "teal", "violet"],
+            "does": "Their color: the tile's ground at 25 percent and their initials' wash; without it the call's own ground, the initials' color following from the name.",
+            "sokkel-ui": "KindColor"
+        },
         "muted": {"type": "boolean", "default": false, "does": "A struck microphone before the name."},
         "handRaised": {"type": "boolean", "default": false, "does": "A hand before the name."},
+        "speaking": {"type": "boolean", "default": false, "does": "A ring inside the tile's edge."},
         "children": {"type": "node", "does": "Their video, filling the tile in place of the picture."}
     },
     "sizes": {
@@ -46,16 +53,26 @@
         "pictureMax": {"value": 160, "note": "The picture never grows past this."},
         "nameInset": {"value": 8, "note": "The name chip's distance from the tile's start and foot."}
     },
-    "states": {"rest": {"means": "The tile drawn."}},
+    "states": {
+        "rest": {"means": "The tile drawn."},
+        "speaking": {"means": "The person is speaking: the ring inside the tile's edge.", "reached": "speaking"}
+    },
     "pieces": {
-        "container": {"rest": {"ground": "terminal-foreground/10"}},
+        "container": {
+            "rest": {"ground": "terminal-foreground/10", "note": "With color: kind-<color>/25, such as kind-violet/25."}
+        },
+        "speaking": {
+            "rest": {"note": "Not drawn while they are quiet."},
+            "speaking": {"ring": {"color": "good", "width": 3}}
+        },
         "name": {"rest": {"ground": "terminal/70", "ink": "terminal-foreground", "text": "text.help"}}
     },
     "keyboard": [],
-    "words": {"muted": "Muted", "handRaised": "Hand raised"},
+    "words": {"muted": "Muted", "handRaised": "Hand raised", "speaking": "Speaking"},
     "messages": {
         "muted": {"id": "callTile.muted", "en": "Muted"},
-        "handRaised": {"id": "callTile.handRaised", "en": "Hand raised"}
+        "handRaised": {"id": "callTile.handRaised", "en": "Hand raised"},
+        "speaking": {"id": "callTile.speaking", "en": "Speaking"}
     },
     "appText": {"name": "The person's name."},
     "rendererSpecific": {
