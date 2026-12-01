@@ -4,7 +4,7 @@ import { ChipBar } from '@winterop-com/sokkel-ui/ChipBar'
 import { CopyButton } from '@winterop-com/sokkel-ui/CopyButton'
 import { DataTable, type DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
-import { FileList, formatSize, sortFiles, type FileEntry, type FileSort } from '@winterop-com/sokkel-ui/FileList'
+import { FileList, formatSize, sortFiles, type FileEntry, type FileMark, type FileSort } from '@winterop-com/sokkel-ui/FileList'
 import { FilePreview } from '@winterop-com/sokkel-ui/FilePreview'
 import { ImageAnnotations } from '@winterop-com/sokkel-ui/ImageAnnotations'
 import { ImageLightbox } from '@winterop-com/sokkel-ui/ImageLightbox'
@@ -19,7 +19,7 @@ import { CheckCheck, Download, FilePlus, FileSearch, Scale, ScanSearch, ShieldCh
 import { useState } from 'react'
 import { go } from 'tidevann-shared/router'
 
-import { captures, findings } from '../data'
+import { captures, findings, newId } from '../data'
 import type { CaseView } from '../desk'
 import { formatWhen } from '../format'
 import { picture, pictureSrc } from '../imagery'
@@ -47,6 +47,25 @@ export function sourceWords(capture: CaptureRow): string {
 
 type Filter = 'all' | 'new' | SourceKind | 'file'
 
+/** A capture as a row of the log, with where it came from for the source column. */
+interface CaptureEntry extends FileEntry {
+    source: string
+}
+
+const CAPTURE_COLUMNS: DataColumn<CaptureEntry>[] = [
+    {
+        id: 'source',
+        header: 'Source',
+        width: '8rem',
+        stack: 'secondary',
+        sortValue: (entry) => entry.source,
+        cell: (entry) => <span className="text-muted-foreground">{entry.source}</span>,
+    },
+]
+
+const NOT_REVIEWED: FileMark = { label: 'Not reviewed' }
+const CITED: FileMark = { label: 'Cited in a finding', tone: 'muted', icon: Scale }
+
 /** The case's evidence log: every capture with its source, time and size, newest first; a row opens it beside the list. */
 export function Evidence({ view, selected }: { view: CaseView; selected: string | undefined }) {
     const [filter, setFilter] = useState<Filter>('all')
@@ -58,18 +77,25 @@ export function Evidence({ view, selected }: { view: CaseView; selected: string 
     const shown = view.captures.filter((capture) =>
         filter === 'all' ? true : filter === 'new' ? !capture.reviewed : capture.kind === filter,
     )
-    const entries: FileEntry[] = sortFiles(
-        shown.map((capture) => ({
-            id: capture.id,
-            name: capture.name,
-            kind: capture.file,
-            size: capture.size,
-            modified: formatWhen(capture.at),
-            modifiedAt: new Date(capture.at).toISOString(),
-            owner: capture.by,
-            ...(capture.picture === undefined ? {} : { thumbnail: pictureOf(capture) }),
-        })),
+    const cited = new Set(view.findings.flatMap((finding) => finding.evidence))
+    const entries: CaptureEntry[] = sortFiles(
+        shown.map((capture) => {
+            const marks = [...(capture.reviewed ? [] : [NOT_REVIEWED]), ...(cited.has(capture.id) ? [CITED] : [])]
+            return {
+                id: capture.id,
+                name: capture.name,
+                kind: capture.file,
+                size: capture.size,
+                modified: formatWhen(capture.at),
+                modifiedAt: new Date(capture.at).toISOString(),
+                owner: capture.by,
+                source: sourceWords(capture),
+                ...(marks.length === 0 ? {} : { marks }),
+                ...(capture.picture === undefined ? {} : { thumbnail: pictureOf(capture) }),
+            }
+        }),
         sort,
+        CAPTURE_COLUMNS,
     )
     const kinds = [...SOURCE_KINDS, 'file' as const].filter((kind) => view.captures.some((capture) => capture.kind === kind))
     const picked = chosen.filter((id) => shown.some((capture) => capture.id === id))
@@ -78,7 +104,7 @@ export function Evidence({ view, selected }: { view: CaseView; selected: string 
             <PageHeader
                 title="Evidence"
                 count={view.captures.length}
-                description="Every capture the collectors and the analysts brought in, with its source, its time and its SHA-256."
+                description="Every capture the collectors and the analysts brought in, with its source, its time and its SHA-256. A dot marks one not reviewed yet, the scales one a finding cites."
                 actions={
                     <>
                         {picked.length > 0 && (
@@ -122,6 +148,7 @@ export function Evidence({ view, selected }: { view: CaseView; selected: string 
                     onSelectedChange={setChosen}
                     active={selected}
                     onOpen={(entry) => go(`/cases/${caseId}/evidence/${entry.id}`)}
+                    columns={CAPTURE_COLUMNS}
                     empty="No capture here yet. The collectors bring new ones in as they run."
                     words={{ owner: 'Collected by', modified: 'Captured' }}
                 />
@@ -143,6 +170,7 @@ export function CapturePanel({ view, id }: { view: CaseView; id: string }) {
     const capture = view.captures.find((one) => one.id === id)
     const [checked, setChecked] = useState<{ id: string; matches: boolean } | null>(null)
     const [activeMark, setActiveMark] = useState<string | undefined>(undefined)
+    const [naming, setNaming] = useState<string | undefined>(undefined)
     const [stating, setStating] = useState(false)
     if (capture === undefined)
         return (
@@ -316,8 +344,11 @@ export function CapturePanel({ view, id }: { view: CaseView; id: string }) {
             stackTitle: 'free',
             cell: (row) => (
                 <InlineEdit
+                    key={row.id === naming ? `${row.id}-naming` : row.id}
                     label={`Label of mark ${String(row.index)}`}
                     value={row.label}
+                    placeholder="Name it"
+                    defaultEditing={row.id === naming}
                     onSave={(label) =>
                         captures
                             .update(capture.id, (current) => ({
@@ -355,6 +386,14 @@ export function CapturePanel({ view, id }: { view: CaseView; id: string }) {
                                       numbered
                                       active={activeMark}
                                       onActiveChange={setActiveMark}
+                                      onDraw={(rect) => {
+                                          const id = newId('mark')
+                                          void captures.update(capture.id, (current) => ({
+                                              marks: [...(current.marks ?? []), { id, ...rect }],
+                                          }))
+                                          setActiveMark(id)
+                                          setNaming(id)
+                                      }}
                                   />
                                   <DataTable
                                       rowHeight="auto"
@@ -378,7 +417,7 @@ export function CapturePanel({ view, id }: { view: CaseView; id: string }) {
                                                   })),
                                           },
                                       ]}
-                                      empty="No mark on the picture."
+                                      empty="No mark on the picture. Drag on it to draw one."
                                   />
                               </Stack>
                           </PanelSection>

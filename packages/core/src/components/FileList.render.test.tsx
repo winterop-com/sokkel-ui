@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { FileList, FileTile, type FileEntry } from './FileList'
+import { FileList, FileTile, sortFiles, type FileEntry } from './FileList'
 
 const ENTRIES: FileEntry[] = [
     { id: 'a', name: 'orders-9.csv', kind: 'table', size: 18_000, modified: 'Nov 4', owner: 'ada' },
@@ -43,5 +43,38 @@ describe('a file tile', () => {
             <FileTile entry={ENTRIES[0]} onSelectedChange={() => undefined} words={{ selectEntry: (name) => `${name}, choose` }} />,
         )
         expect(html).toContain('aria-label="orders-9.csv, choose"')
+    })
+})
+
+describe('a file listing’s marks and columns', () => {
+    const MARKED = [
+        { ...ENTRIES[0]!, marks: [{ label: 'Not reviewed' }, { label: 'Flagged', tone: 'critical' as const }], source: 'feed' },
+        { ...ENTRIES[1]!, source: 'web' },
+    ]
+
+    it('draws each mark after the name, named to a screen reader', () => {
+        const html = renderToStaticMarkup(<FileList entries={MARKED} />)
+        expect(html).toContain('aria-label="Not reviewed"')
+        expect(html).toContain('aria-label="Flagged"')
+        expect(html).toContain('bg-critical')
+    })
+
+    it('draws the app’s columns after its own and leaves out the hidden', () => {
+        const html = renderToStaticMarkup(
+            <FileList
+                entries={MARKED}
+                hide={['owner']}
+                columns={[{ id: 'source', header: 'Source', width: '6rem', cell: (entry) => entry.source }]}
+            />,
+        )
+        expect(html).toContain('Source')
+        expect(html).toContain('feed')
+        expect(html).not.toContain('Owner')
+    })
+
+    it('sorts by an app column’s value', () => {
+        const by = [{ id: 'source', sortValue: (entry: (typeof MARKED)[number]) => entry.source }]
+        expect(sortFiles(MARKED, { key: 'source', direction: 'asc' }, by).map((entry) => entry.source)).toEqual(['feed', 'web'])
+        expect(sortFiles(MARKED, { key: 'source', direction: 'desc' }, by).map((entry) => entry.source)).toEqual(['web', 'feed'])
     })
 })

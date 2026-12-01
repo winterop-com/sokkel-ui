@@ -555,9 +555,8 @@ to `plan.md` when it ships.
       `ThreadView` typing, `ChatMessage` (an author press, scrolling to a message, editing in place,
       mentions drawn), a lightbox for a picture in a message, `CallTile` color and speaking, and
       `ProfileRow` presence.
-    - Casework: drawing a box in `ImageAnnotations`, `FileList` columns and row marks, `Rail`
-      unfolding a parent reached after it mounts, tabs that fit a phone, labeled and directed links
-      in `NetworkGraph`, and an offline basemap with coasts at regional zoom.
+    - Casework: `Rail` unfolding a parent reached after it mounts, tabs that fit a phone, labeled
+      and directed links in `NetworkGraph`, and an offline basemap with coasts at regional zoom.
 - **Tracks on video, and the parts other libraries have.** Found missing on 2026-11-28 against
   shadcn/ui, Base UI and Mantine, and against what video tracking consoles show, and all in the
   same day, each its own PR and spec, and stable since 0.37.5: `DetectionOverlay`, `VideoFollow`, `CameraWall`,

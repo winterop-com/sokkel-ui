@@ -65,3 +65,22 @@ export const WithList: StoryObj = {
     name: 'With a list',
     render: () => <Linked />,
 }
+
+function Drawing() {
+    const [boxes, setBoxes] = useState<ImageBox[]>(BOXES.slice(0, 2))
+    return (
+        <ImageAnnotations
+            src={HARBOR_DUSK}
+            alt="A harbor at dusk"
+            boxes={boxes}
+            numbered
+            onDraw={(rect) => setBoxes((list) => [...list, { id: `drawn-${String(list.length + 1)}`, ...rect, label: 'by hand' }])}
+            className="max-w-xl"
+        />
+    )
+}
+
+/** A drag over the picture draws a new box, dashed while it is drawn; here each one is added, tagged by hand. */
+export const Draw: StoryObj = {
+    render: () => <Drawing />,
+}
