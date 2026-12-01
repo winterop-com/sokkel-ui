@@ -1,4 +1,4 @@
-import { AddressInput, isAddress, type Address } from '@winterop-com/sokkel-ui/AddressInput'
+import { AddressInput, isAddress, type Address, type Contact } from '@winterop-com/sokkel-ui/AddressInput'
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
 import { FileField } from '@winterop-com/sokkel-ui/FileField'
 import { InlineField } from '@winterop-com/sokkel-ui/InlineField'
@@ -11,9 +11,12 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { addressOf, drafts, freshId, kindOf, ME, nameOf, type Draft, type DraftMode, type MailFile, type Thread } from './data'
+import { addressOf, drafts, freshId, kindOf, ME, nameOf, PEOPLE, type Draft, type DraftMode, type MailFile, type Thread } from './data'
 import { letterTime } from './format'
 import { settings } from './settings'
+
+/** The people the composer suggests as an address is typed: everyone the post knows but the reader. */
+const CONTACTS: readonly Contact[] = PEOPLE.filter((person) => person.address !== ME)
 
 /** The draft open in the composer, if any. */
 export const composing = createStore<Draft | null>(null)
@@ -216,8 +219,15 @@ function ComposeDialog({ start }: { start: Draft }) {
             words={{ cancel: 'Close' }}
         >
             <Stack gap="none">
-                <AddressInput label="To" bare value={draft.to} onChange={(to) => change({ to })} autoFocus={draft.to.length === 0} />
-                <AddressInput label="Cc" bare value={draft.cc} onChange={(cc) => change({ cc })} />
+                <AddressInput
+                    label="To"
+                    bare
+                    value={draft.to}
+                    onChange={(to) => change({ to })}
+                    contacts={CONTACTS}
+                    autoFocus={draft.to.length === 0}
+                />
+                <AddressInput label="Cc" bare value={draft.cc} onChange={(cc) => change({ cc })} contacts={CONTACTS} />
                 <InlineField id="compose-subject" label="Subject">
                     <Input bare id="compose-subject" value={draft.subject} onChange={(event) => change({ subject: event.target.value })} />
                 </InlineField>

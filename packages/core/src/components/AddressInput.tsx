@@ -1,10 +1,11 @@
 import { X } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { useWords, type WordMessages, type WordsPart } from '../lib/words'
 import { ISSUE_PART, ISSUE_WORDS, IssueMark, worst, type Issue, type IssueWords } from './IssueMark'
+import { PersonAvatar } from './PersonAvatar'
 import { Input } from './ui/input'
 
 /** One recipient: the address, and the name to show in its place when there is one. */
@@ -13,8 +14,18 @@ export interface Address {
     name?: string
 }
 
+/** Someone the field suggests as the address is typed: their name, their address and their picture. */
+export interface Contact {
+    name: string
+    address: string
+    /** Their picture, drawn over their initials once it has loaded. */
+    picture?: string
+}
+
 export interface AddressInputWords extends IssueWords {
     placeholder: string
+    /** The list of contacts offered under the field. */
+    suggestions: string
     remove: (who: string) => string
     invalid: string
     /** The field's issue when addresses are not shaped like addresses. */
@@ -24,6 +35,7 @@ export interface AddressInputWords extends IssueWords {
 
 export const ADDRESS_INPUT_WORDS: AddressInputWords = {
     placeholder: 'Add people',
+    suggestions: 'Suggestions',
     remove: (who) => `Remove ${who}`,
     invalid: 'Not an email address',
     issue: (count) =>
@@ -85,6 +97,35 @@ export function parseAddresses(text: string): Address[] {
         })
 }
 
+/** How many contacts the field offers at most. */
+const OFFERED = 6
+
+/**
+ * The contacts that match typed text, best first: a name that starts with it, then a word of the
+ * name, then an address, then any that holds it. Case is ignored, and an address in the field
+ * already is not offered again.
+ */
+export function suggestContacts(contacts: readonly Contact[], text: string, taken: readonly Address[] = [], max = OFFERED): Contact[] {
+    const term = text.trim().toLowerCase()
+    if (term === '') return []
+    const held = new Set(taken.map((entry) => entry.address.toLowerCase()))
+    const rank = (contact: Contact): number => {
+        const name = contact.name.toLowerCase()
+        const address = contact.address.toLowerCase()
+        if (name.startsWith(term)) return 0
+        if (name.split(/\s+/).some((word) => word.startsWith(term))) return 1
+        if (address.startsWith(term)) return 2
+        return name.includes(term) || address.includes(term) ? 3 : -1
+    }
+    return contacts
+        .filter((contact) => !held.has(contact.address.toLowerCase()))
+        .map((contact) => ({ contact, at: rank(contact) }))
+        .filter((entry) => entry.at >= 0)
+        .sort((a, b) => a.at - b.at)
+        .slice(0, max)
+        .map((entry) => entry.contact)
+}
+
 export interface AddressInputProps {
     value: readonly Address[]
     onChange: (value: Address[]) => void
@@ -93,6 +134,10 @@ export interface AddressInputProps {
     /** A short label inside the field before the chips: `To`, `Cc`. */
     label?: ReactNode
     bare?: boolean
+    /** People the app knows; typing offers those that match, and picking one adds their address with their name. */
+    contacts?: readonly Contact[]
+    /** Text already typed on the first render, as a draft reopened mid-word. */
+    defaultText?: string
     /** Whether an address is acceptable; a chip that is not is marked. */
     valid?: (address: string) => boolean
     autoFocus?: boolean
@@ -117,6 +162,11 @@ export interface AddressInputProps {
  * server's refusal; the form shows the count beside its verb with `IssueCount`, and the field never
  * grows a message under it. `bare` drops the field's own frame, for a form whose rows are divided
  * by rules, such as a message being written.
+ *
+ * With `contacts`, what is typed offers the people who match under the field, each with their
+ * picture, name and address, best match first; the arrow keys move through them, Enter or Tab takes
+ * the one marked and Escape closes the list, and a press on one takes it. The field holds only
+ * addresses, so an address no contact has is still typed in full.
  */
 export function AddressInput({
     value,
@@ -124,6 +174,8 @@ export function AddressInput({
     id,
     label,
     bare = false,
+    contacts = [],
+    defaultText = '',
     valid = isAddress,
     autoFocus = false,
     issues: extra = [],
@@ -133,8 +185,12 @@ export function AddressInput({
     words: given,
 }: AddressInputProps) {
     const words = useWords(ADDRESS_INPUT_PART, given)
-    const [draft, setDraft] = useState('')
+    const [draft, setDraft] = useState(defaultText)
+    const [marked, setMarked] = useState(-1)
+    const [closed, setClosed] = useState(false)
     const input = useRef<HTMLInputElement>(null)
+    const list = useId()
+    const offered = closed ? [] : suggestContacts(contacts, draft, value)
     const wrong = value.filter((entry) => !valid(entry.address))
     const issues: Issue[] = [
         ...(wrong.length === 0
@@ -150,11 +206,21 @@ export function AddressInput({
         ...extra,
     ]
     const tone = worst(issues)
+    const type = (text: string) => {
+        setDraft(text)
+        setMarked(-1)
+        setClosed(false)
+    }
     const commit = (text: string) => {
         const added = parseAddresses(text)
-        setDraft('')
+        type('')
         if (added.length > 0) onChange([...value, ...added])
     }
+    const pick = (contact: Contact) => {
+        type('')
+        onChange([...value, { address: contact.address, name: contact.name }])
+    }
+    const choice = marked >= 0 && marked < offered.length ? offered[marked] : undefined
     return (
         <div className={cn('relative min-w-0', className)}>
             <div
@@ -212,21 +278,37 @@ export function AddressInput({
                     placeholder={value.length === 0 ? words.placeholder : undefined}
                     aria-label={id !== undefined ? undefined : typeof label === 'string' ? label : words.placeholder}
                     aria-invalid={tone === 'critical' || undefined}
+                    role={contacts.length > 0 ? 'combobox' : undefined}
+                    aria-expanded={contacts.length > 0 ? offered.length > 0 : undefined}
+                    aria-controls={offered.length > 0 ? list : undefined}
+                    aria-autocomplete={contacts.length > 0 ? 'list' : undefined}
+                    aria-activedescendant={choice === undefined ? undefined : `${list}-${String(marked)}`}
                     className="h-(--density-control-xs) min-w-24 flex-1 px-1 placeholder:text-faint"
                     onChange={(event) => {
                         const text = event.target.value
                         if (/[,;]/.test(text)) commit(text)
-                        else setDraft(text)
+                        else type(text)
                     }}
                     onKeyDown={(event) => {
-                        if (event.key === 'Enter' && draft.trim() !== '') {
+                        if (offered.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+                            event.preventDefault()
+                            const step = event.key === 'ArrowDown' ? 1 : -1
+                            setMarked((at) => (at < 0 && step < 0 ? offered.length - 1 : (at + step + offered.length) % offered.length))
+                        } else if (choice !== undefined && (event.key === 'Enter' || event.key === 'Tab')) {
+                            event.preventDefault()
+                            pick(choice)
+                        } else if (event.key === 'Escape' && offered.length > 0) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            setClosed(true)
+                        } else if (event.key === 'Enter' && draft.trim() !== '') {
                             event.preventDefault()
                             commit(draft)
                         } else if (event.key === 'Backspace' && draft === '' && value.length > 0) {
                             event.preventDefault()
                             const last = value[value.length - 1]
                             onChange(value.slice(0, -1))
-                            setDraft(last.address)
+                            type(last.address)
                         }
                     }}
                     onPaste={(event) => {
@@ -238,6 +320,40 @@ export function AddressInput({
                     onBlur={() => commit(draft)}
                 />
             </div>
+            {offered.length > 0 && (
+                <ul
+                    id={list}
+                    role="listbox"
+                    aria-label={words.suggestions}
+                    data-slot="address-suggestions"
+                    className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-control border border-border bg-popover p-1 text-sm text-popover-foreground shadow-pop"
+                >
+                    {offered.map((contact, index) => (
+                        <li
+                            key={contact.address}
+                            id={`${list}-${String(index)}`}
+                            role="option"
+                            aria-selected={index === marked}
+                            onPointerDown={(event) => {
+                                event.preventDefault()
+                                pick(contact)
+                                input.current?.focus()
+                            }}
+                            onPointerMove={() => setMarked(index)}
+                            className={cn(
+                                'flex min-w-0 cursor-pointer items-center gap-2 rounded-mini px-2 py-1.5',
+                                index === marked && 'bg-hover',
+                            )}
+                        >
+                            <span aria-hidden className="flex shrink-0">
+                                <PersonAvatar name={contact.name} image={contact.picture} size="sm" />
+                            </span>
+                            <span className="min-w-0 truncate">{contact.name}</span>
+                            <span className="ml-auto min-w-0 shrink truncate pl-2 text-xs text-muted-foreground">{contact.address}</span>
+                        </li>
+                    ))}
+                </ul>
+            )}
             <IssueMark issues={issues} open={issueOpen} onOpenChange={onIssueOpenChange} words={words} className="top-1 bottom-auto my-0" />
         </div>
     )

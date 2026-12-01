@@ -550,7 +550,8 @@ to `plan.md` when it ships.
       days. Fixed on 2026-12-01: making an event from an empty slot in `WeekGrid` and `MonthGrid`,
       working-hours shading, a second time zone, and a reply on `EventDetails` people; the people
       multi-select is `AsyncSelect` with `multiple` over `items`, each person's picture as its mark.
-    - Mail: `MessageRow` as a drop target, and contact suggestions in `AddressInput`.
+    - Mail: `MessageRow` as a drop target, waiting for a flow that drops onto a conversation: the
+      example's drags all land on the rail, which `RailDrops` serves.
     - Chat: nothing left. Fixed on 2026-12-01: `MessageComposer` holding the files picked, pasted
       or dropped until Send hands them over (`attach`), `ThreadView` typing, `ChatMessage`'s author
       press (`onAuthor`), `reveal`, edit in place (`editing`) and `lightbox`, mentions drawn by
