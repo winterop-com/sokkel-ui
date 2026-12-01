@@ -22,6 +22,57 @@ export interface CalendarEvent {
     muted?: boolean
 }
 
+/**
+ * A stretch of empty time pressed or dragged on a calendar, for a new event: a timed one's start and
+ * end, or an all-day one's first and last day at their midnights.
+ */
+export interface CalendarSlot {
+    start: Date
+    end: Date
+    allDay: boolean
+}
+
+/** The working day, outside of which a week grid shades the hours. */
+export interface WorkingHours {
+    /** The hour the working day starts, as 8, or 8.5 for half past. */
+    start: number
+    /** The hour it ends. */
+    end: number
+    /** The weekdays worked, 0 for Sunday; Monday to Friday without it. */
+    days?: readonly number[]
+}
+
+const WORKDAYS: readonly number[] = [1, 2, 3, 4, 5]
+
+/** The stretches of a day outside the working hours, as hours from its midnight: the whole day when it is not worked. */
+export function offHours(day: Date, working: WorkingHours): [number, number][] {
+    if (!(working.days ?? WORKDAYS).includes(day.getDay())) return [[0, 24]]
+    const start = Math.min(Math.max(working.start, 0), 24)
+    const end = Math.min(Math.max(working.end, start), 24)
+    return (
+        [
+            [0, start],
+            [end, 24],
+        ] as [number, number][]
+    ).filter(([from, to]) => to > from)
+}
+
+/**
+ * The stretch a press at minute `anchor` dragged to minute `at` covers, snapped to `step`: from the
+ * anchor down to where the pointer is, or from there up to the anchor's step when dragged above it.
+ */
+export function stretchOf(anchor: number, at: number, step: number): { from: number; to: number } {
+    const day = 24 * 60
+    const start = Math.min(Math.max(Math.floor(anchor / step) * step, 0), day - step)
+    const end = Math.min(Math.max(Math.round(at / step) * step, 0), day)
+    return end > start ? { from: start, to: end } : { from: Math.min(end, start), to: start + step }
+}
+
+/** A day's wall date at `minute` from its midnight; past the day's end, the next day's. */
+export function atMinute(day: Date, minute: number): Date {
+    return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minute)
+}
+
 /** A timed event placed in a day's column: which share of the width it takes, and where. */
 export interface PlacedEvent<E extends CalendarEvent = CalendarEvent> {
     event: E

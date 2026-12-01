@@ -1,10 +1,11 @@
-import { CheckboxField } from '@winterop-com/sokkel-ui/CheckboxField'
+import { AsyncSelect } from '@winterop-com/sokkel-ui/AsyncSelect'
 import { DateField } from '@winterop-com/sokkel-ui/DateField'
 import { DateTimeField } from '@winterop-com/sokkel-ui/DateTimeField'
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
 import { Dot } from '@winterop-com/sokkel-ui/Dot'
-import { FieldGroup } from '@winterop-com/sokkel-ui/FieldGroup'
+import { Field } from '@winterop-com/sokkel-ui/Field'
 import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { PersonAvatar } from '@winterop-com/sokkel-ui/PersonAvatar'
 import { SelectField } from '@winterop-com/sokkel-ui/SelectField'
 import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
@@ -16,10 +17,14 @@ import { REPLY_WORDS, saveEvent, type Shown } from './model'
 import { CALENDARS, ME, PEOPLE, REPEATS, type CalendarId, type EventRow, type Person, type Repeat } from './sim/calendar'
 import { dayKey, dayOf, momentOf, wallKey, wallOf, zoneLabel } from './sim/zones'
 
-/** Where a new event starts: its day and time on the wall clock of the zone shown, and how long it lasts. */
+/**
+ * Where a new event lies: its start and end on the wall clock of the zone shown, or its first and
+ * last day when it lasts all day.
+ */
 export interface NewAt {
     start: Date
-    minutes: number
+    end: Date
+    allDay: boolean
 }
 
 /**
@@ -44,12 +49,12 @@ export function EventDialog({
 }) {
     const row = editing?.row
     const first = editing?.start ?? at?.start ?? today
-    const last = editing?.end ?? addMinutes(first, at?.minutes ?? 60)
+    const last = editing?.end ?? at?.end ?? addMinutes(first, 60)
     const [title, setTitle] = useState(row?.title ?? '')
     const [calendar, setCalendar] = useState<CalendarId>(row?.calendar ?? 'team')
-    const [allDay, setAllDay] = useState(row?.allDay ?? false)
-    const [start, setStart] = useState<string | null>(row?.allDay === true ? dayKey(first) : wallKey(first))
-    const [end, setEnd] = useState<string | null>(row?.allDay === true ? dayKey(last) : wallKey(last))
+    const [allDay, setAllDay] = useState(row?.allDay ?? at?.allDay ?? false)
+    const [start, setStart] = useState<string | null>((row?.allDay ?? at?.allDay) === true ? dayKey(first) : wallKey(first))
+    const [end, setEnd] = useState<string | null>((row?.allDay ?? at?.allDay) === true ? dayKey(last) : wallKey(last))
     const [repeat, setRepeat] = useState<Repeat>(row?.repeat ?? 'none')
     const [until, setUntil] = useState<string | null>(row?.until ?? null)
     const [location, setLocation] = useState(row?.location ?? '')
@@ -241,24 +246,22 @@ export function EventDialog({
                     />
                 )}
                 <TextField id="event-location" label="Location" value={location} onChange={setLocation} placeholder="Room Fjord" />
-                <FieldGroup label="Invitees" description={`Organized by ${organizer}.`}>
-                    <Stack gap="xs">
-                        {PEOPLE.filter((person) => person !== organizer).map((person) => {
+                <Field id="event-invitees" label="Invitees" description={`Organized by ${organizer}.`}>
+                    <AsyncSelect<Person>
+                        id="event-invitees"
+                        multiple
+                        items={PEOPLE.filter((person) => person !== organizer)}
+                        value={invited}
+                        onValueChange={setInvited}
+                        itemKey={(person) => person}
+                        itemLabel={(person) => person}
+                        itemMark={(person) => <PersonAvatar name={person} size="2xs" />}
+                        itemMeta={(person) => {
                             const reply = row?.guests.find((guest) => guest.name === person)?.reply
-                            return (
-                                <CheckboxField
-                                    key={person}
-                                    label={person}
-                                    description={reply === undefined ? undefined : REPLY_WORDS[reply]}
-                                    checked={invited.includes(person)}
-                                    onCheckedChange={(on) =>
-                                        setInvited(on ? [...invited, person] : invited.filter((other) => other !== person))
-                                    }
-                                />
-                            )
-                        })}
-                    </Stack>
-                </FieldGroup>
+                            return reply === undefined ? undefined : REPLY_WORDS[reply]
+                        }}
+                    />
+                </Field>
                 <TextField id="event-notes" label="Notes" value={notes} onChange={setNotes} multiline rows={3} maxRows={8} />
             </Stack>
         </DialogShell>

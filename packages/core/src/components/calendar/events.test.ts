@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
-import { eventsOn, gridMinute, layoutDay, layoutSpans, weekOf, type CalendarEvent } from './events'
+import { eventsOn, gridMinute, layoutDay, layoutSpans, offHours, stretchOf, weekOf, type CalendarEvent } from './events'
 
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 10, day, hour, minute)
 
@@ -105,5 +105,31 @@ describe('a day the clocks change', () => {
             expect([placed.from, placed.to], `${month + 1}-${day}`).toEqual([600, 660])
             expect(gridMinute(start)).toBe(600)
         }
+    })
+})
+
+describe('a stretch drawn on empty time', () => {
+    test('runs from the snapped press down to the snapped pointer', () => {
+        expect(stretchOf(9 * 60 + 7, 10 * 60 + 40, 15)).toEqual({ from: 9 * 60, to: 10 * 60 + 45 })
+    })
+
+    test('runs up to the end of the pressed step when dragged above it, and is never shorter than a step', () => {
+        expect(stretchOf(9 * 60 + 7, 8 * 60 + 20, 15)).toEqual({ from: 8 * 60 + 15, to: 9 * 60 + 15 })
+        expect(stretchOf(9 * 60 + 7, 9 * 60 + 2, 15)).toEqual({ from: 9 * 60, to: 9 * 60 + 15 })
+    })
+
+    test('stays inside the day', () => {
+        expect(stretchOf(23 * 60 + 55, 25 * 60, 15)).toEqual({ from: 23 * 60 + 45, to: 24 * 60 })
+    })
+})
+
+describe('the hours outside the working day', () => {
+    test('are the morning before and the evening after on a day worked, and the whole of one not worked', () => {
+        expect(offHours(at(16, 0), { start: 8, end: 17 })).toEqual([
+            [0, 8],
+            [17, 24],
+        ])
+        expect(offHours(at(21, 0), { start: 8, end: 17 })).toEqual([[0, 24]])
+        expect(offHours(at(21, 0), { start: 0, end: 24, days: [6] })).toEqual([])
     })
 })

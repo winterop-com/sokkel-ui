@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
-import type { CalendarEvent } from './events'
+import type { CalendarEvent, CalendarSlot } from './events'
 import { WeekGrid, type WeekGridProps } from './WeekGrid'
 
 declare global {
@@ -97,5 +97,32 @@ describe('WeekGrid', () => {
         act(() => root?.unmount())
         host?.remove()
         expect(mount({ now: at(1, 12) }).querySelector('[aria-label="Now"]')).not.toBeNull()
+    })
+
+    it('shades the hours outside the working day, and the whole of a day not worked', () => {
+        const drawn = mount({ days: [...DAYS, new Date(2026, 10, 21)], workingHours: { start: 8, end: 17.5 } })
+        const shades = [...drawn.querySelectorAll<HTMLElement>('[data-calendar-day]')].map((column) =>
+            [...column.querySelectorAll<HTMLElement>('[data-off-hours]')].map((shade) => [shade.style.top, shade.style.height]),
+        )
+        expect(shades[0]).toEqual([
+            ['0px', `${8 * 48}px`],
+            [`${17.5 * 48}px`, `${6.5 * 48}px`],
+        ])
+        expect(shades[3]).toEqual([['0px', `${24 * 48}px`]])
+    })
+
+    it("writes a second zone's hours in a gutter of its own, its name over it", () => {
+        const drawn = mount({ zoneLabel: 'Oslo', secondZone: { label: 'New York', offset: -360 } })
+        const gutter = drawn.querySelector<HTMLElement>('[aria-label="New York"]')
+        expect(gutter?.textContent?.startsWith('19:0020:00')).toBe(true)
+        expect(drawn.textContent).toContain('Oslo')
+    })
+
+    it('hears a press on empty time as an hour from the quarter pressed', () => {
+        const made: CalendarSlot[] = []
+        const drawn = mount({ onCreateEvent: (slot) => made.push(slot) })
+        const tuesday = drawn.querySelectorAll<HTMLElement>('[data-calendar-day]')[1]
+        act(() => tuesday.dispatchEvent(new MouseEvent('click', { bubbles: true, clientY: 10.4 * 48 })))
+        expect(made).toEqual([{ start: at(1, 10, 15), end: at(1, 11, 15), allDay: false }])
     })
 })

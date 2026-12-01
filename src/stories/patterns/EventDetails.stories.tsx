@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Activity, CalendarDays, Server } from 'lucide-react'
 import { useState } from 'react'
 
-import { EventDetails } from '@winterop-com/sokkel-ui/calendar/EventDetails'
+import { EventDetails, type EventPerson, type EventReply } from '@winterop-com/sokkel-ui/calendar/EventDetails'
 import { weekOf, type CalendarEvent } from '@winterop-com/sokkel-ui/calendar/events'
 import { WeekGrid } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
@@ -85,6 +85,34 @@ export const Crowded: StoryObj = {
         </Surface>
     ),
 }
+
+function WithReplies() {
+    const [reply, setReply] = useState<EventReply>('none')
+    const people: EventPerson[] = [
+        { name: 'grace', image: pictureOf('grace'), organizer: true, reply: 'accepted' },
+        { name: 'ada', image: pictureOf('ada'), reply },
+        { name: 'linus', image: pictureOf('linus'), reply: 'declined' },
+        { name: 'margaret', image: pictureOf('margaret'), reply: 'tentative' },
+    ]
+    return (
+        <Surface className="w-80 max-w-full p-3.5">
+            <EventDetails
+                event={REVIEW}
+                facts={[{ id: 'calendar', icon: <CalendarDays />, content: 'Team' }]}
+                location="Room Fjord"
+                people={people}
+                reply={reply}
+                onReplyChange={setReply}
+            />
+        </Surface>
+    )
+}
+
+/**
+ * An invitation: each person's reply marked on their picture and said beside their name, the counts
+ * on the people line, and the reader's own answer asked at the foot, not yet given.
+ */
+export const Replies: StoryObj = { parameters: { frame: 'padded' }, render: () => <WithReplies /> }
 
 function InGrid() {
     const [open, setOpen] = useState<string | null>('review')

@@ -3,7 +3,7 @@ import { DayStrip } from '@winterop-com/sokkel-ui/calendar/DayStrip'
 import { weekOf } from '@winterop-com/sokkel-ui/calendar/events'
 import { MiniMonth } from '@winterop-com/sokkel-ui/calendar/MiniMonth'
 import { MonthGrid, monthDays } from '@winterop-com/sokkel-ui/calendar/MonthGrid'
-import { WeekGrid, type CalendarEventChange } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
+import { WeekGrid, type CalendarEventChange, type CalendarSlot } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { Fill, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
@@ -20,7 +20,7 @@ import { mayChange, shownEvents, type Shown } from '../model'
 import { CalendarToggles } from '../parts'
 import type { Settings } from '../settings'
 import type { CalendarId, EventRow } from '../sim/calendar'
-import { dayKey } from '../sim/zones'
+import { dayKey, momentOf, zoneLabel, zoneOffset } from '../sim/zones'
 
 export type GridView = 'day' | 'week' | 'month'
 
@@ -58,6 +58,7 @@ export function CalendarView({
     onOpenEventChange,
     onChange,
     onNew,
+    onCreate,
 }: {
     view: GridView
     anchor: Date
@@ -70,6 +71,8 @@ export function CalendarView({
     onOpenEventChange: (id: string | null) => void
     onChange: (change: CalendarEventChange<Shown>) => void
     onNew: () => void
+    /** Opens a new event on the stretch pressed or dragged on empty time. */
+    onCreate: (slot: CalendarSlot) => void
 }) {
     const phone = useIsMobile()
     const [mini, setMini] = useState(anchor)
@@ -89,7 +92,24 @@ export function CalendarView({
     const step = (by: number) =>
         goTo(view, view === 'day' ? addDays(anchor, by) : view === 'week' ? addWeeks(anchor, by) : addMonths(anchor, by))
     const canChange = (event: Shown) => mayChange(event.row)
-    const shared = { now, renderDetail, openEvent, onOpenEventChange, onEventMove: onChange, onEventResize: onChange, canChange }
+    const shared = {
+        now,
+        renderDetail,
+        openEvent,
+        onOpenEventChange,
+        onEventMove: onChange,
+        onEventResize: onChange,
+        canChange,
+        onCreateEvent: onCreate,
+    }
+    const second = options.secondZone !== '' && options.secondZone !== options.zone ? options.secondZone : undefined
+    // The second zone's offset at noon on the first day shown.
+    const noon = new Date(days[0] ?? anchor)
+    noon.setHours(12, 0, 0, 0)
+    const secondZone =
+        second === undefined
+            ? undefined
+            : { label: zoneLabel(second), offset: zoneOffset(momentOf(noon, options.zone), options.zone, second) }
 
     let grid: ReactNode
     if (phone) {
@@ -143,6 +163,9 @@ export function CalendarView({
                 days={days}
                 events={events}
                 scrollToHour={options.dayStart}
+                workingHours={{ start: options.dayStart, end: options.dayEnd }}
+                zoneLabel={second === undefined ? undefined : zoneLabel(options.zone)}
+                secondZone={secondZone}
                 onSelectDay={(day) => goTo('day', day)}
                 className="flex-1"
             />

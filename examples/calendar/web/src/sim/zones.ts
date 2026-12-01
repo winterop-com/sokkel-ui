@@ -55,6 +55,11 @@ export function wallIn(moment: Date, zone: string): Date {
     return new Date(year, month - 1, day, hour, minute, second)
 }
 
+/** How far `to`'s clock is ahead of `from`'s at `moment`, in minutes. */
+export function zoneOffset(moment: Date, from: string, to: string): number {
+    return Math.round((wallIn(moment, to).getTime() - wallIn(moment, from).getTime()) / 60_000)
+}
+
 /** How far `zone`'s clock is ahead of UTC at `moment`, in milliseconds. */
 function offsetAt(moment: number, zone: string): number {
     const [year, month, day, hour, minute, second] = clockIn(new Date(moment), zone)

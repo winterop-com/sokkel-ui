@@ -20,13 +20,24 @@ export interface Settings {
     weekends: boolean
     /** The zone every time is shown and typed in. */
     zone: string
+    /** A second zone whose hours the day and the week show beside the first, or '' for none. */
+    secondZone: string
 }
 
-export const DEFAULT_SETTINGS: Settings = { weekStartsOn: 1, dayStart: 8, dayEnd: 17, defaultView: 'week', weekends: true, zone: HOME_ZONE }
+export const DEFAULT_SETTINGS: Settings = {
+    weekStartsOn: 1,
+    dayStart: 8,
+    dayEnd: 17,
+    defaultView: 'week',
+    weekends: true,
+    zone: HOME_ZONE,
+    secondZone: '',
+}
 
 export const settings = createStore<Settings>(DEFAULT_SETTINGS, {
     key: 'settings',
     check: (value) => typeof value === 'object' && value !== null && 'weekStartsOn' in value && 'zone' in value,
+    normalize: (value) => ({ ...DEFAULT_SETTINGS, ...value }),
 })
 
 export function setSettings(patch: Partial<Settings>): void {

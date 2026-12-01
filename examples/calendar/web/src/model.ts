@@ -146,11 +146,3 @@ export async function saveEvent(fields: Omit<EventRow, 'id'>, id: string | undef
 
 /** The words for a reply, as the guest list says them. */
 export const REPLY_WORDS: Record<Reply, string> = { yes: 'Going', maybe: 'Maybe', no: 'Not going', waiting: 'Not answered' }
-
-/** How the guests have answered, as one line: "2 going, 1 maybe, 1 not answered". */
-export function repliesLine(row: EventRow): string {
-    const counts = (['yes', 'maybe', 'no', 'waiting'] as const)
-        .map((reply) => [reply, row.guests.filter((guest) => guest.reply === reply).length] as const)
-        .filter(([, count]) => count > 0)
-    return counts.map(([reply, count]) => `${String(count)} ${REPLY_WORDS[reply].toLowerCase()}`).join(', ')
-}

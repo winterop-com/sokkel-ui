@@ -546,9 +546,10 @@ to `plan.md` when it ships.
   rather than built there. Fixed the same day: a week grid's narrow-lane titles, a toolbar title at
   phone width, the caret after a picked mention, a filter chip's icon, the status line at 390, and
   the call stage (`CallStage`). Still open:
-    - Calendar: making an event from an empty slot in `WeekGrid` and `MonthGrid`, working-hours
-      shading, a second time zone, parts for a repeat rule and the this-or-all question, a reply on
-      `EventDetails` people, a people multi-select, and an agenda over several days.
+    - Calendar: parts for a repeat rule and the this-or-all question, and an agenda over several
+      days. Fixed on 2026-12-01: making an event from an empty slot in `WeekGrid` and `MonthGrid`,
+      working-hours shading, a second time zone, and a reply on `EventDetails` people; the people
+      multi-select is `AsyncSelect` with `multiple` over `items`, each person's picture as its mark.
     - Mail: `MessageRow` as a drop target, a compact attach control for a mail composer, and contact suggestions
       in `AddressInput`.
     - Chat: `MessageComposer` handing over picked files and holding them before sending,

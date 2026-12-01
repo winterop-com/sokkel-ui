@@ -13,7 +13,7 @@ import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { Toaster, toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
-import { addDays, format, startOfDay } from 'date-fns'
+import { addDays, addMinutes, format, startOfDay } from 'date-fns'
 import { CalendarDays, CalendarPlus, Eye, EyeOff, ListTodo, Settings as SettingsIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -91,11 +91,11 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
         } else {
             start.setHours(options.dayStart, 0, 0, 0)
         }
-        return { start, minutes: 60 }
+        return { start, end: addMinutes(start, 60), allDay: false }
     }
-    const openNew = () => {
+    const openNew = (at: NewAt = newAt()) => {
         setOpenEvent(null)
-        setDialog({ kind: 'new', at: newAt() })
+        setDialog({ kind: 'new', at })
     }
     const change = ({ event, start, end }: CalendarEventChange<Shown>) => {
         if (event.row.repeat === 'none') void changeTimes(event, start, end, options.zone, 'one')
@@ -173,7 +173,7 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
         {
             title: 'Calendar',
             commands: [
-                { id: 'new-event', label: 'New event', icon: CalendarPlus, onSelect: openNew },
+                { id: 'new-event', label: 'New event', icon: CalendarPlus, onSelect: () => openNew() },
                 ...(['day', 'week', 'month'] as const).map((each) => ({
                     id: `view-${each}`,
                     label: `Show the ${each}`,
@@ -212,7 +212,7 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
         renderDetail,
         openEvent,
         onOpenEventChange: setOpenEvent,
-        onNew: openNew,
+        onNew: () => openNew(),
     }
     const page =
         missing || anchor === undefined ? (
@@ -224,7 +224,7 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
         ) : view === 'agenda' ? (
             <Agenda {...shared} anchor={anchor} />
         ) : (
-            <CalendarView {...shared} view={view} anchor={anchor} onChange={change} />
+            <CalendarView {...shared} view={view} anchor={anchor} onChange={change} onCreate={openNew} />
         )
 
     return (

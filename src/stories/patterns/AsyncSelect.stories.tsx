@@ -6,6 +6,8 @@ import { AsyncSelect, type AsyncPage } from '@winterop-com/sokkel-ui/AsyncSelect
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
 import { Field } from '@winterop-com/sokkel-ui/Field'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
+import { PersonAvatar } from '@winterop-com/sokkel-ui/PersonAvatar'
+import { pictureOf } from '../fixtures/portraits'
 import { REGIONS } from '../fixtures/weekRuns'
 
 /**
@@ -291,6 +293,38 @@ export const Disabled: StoryObj = { render: () => <Steps disabled /> }
 
 /** Picking several: the list stays open as each is ticked, the first page of a long answer listed. */
 export const PickSeveral: StoryObj = { name: 'Pick several', render: () => <Places chosen={['Austria Central']} open /> }
+
+const PEOPLE = ['ada', 'grace', 'linus', 'margaret']
+const REPLIES: Record<string, string> = { grace: 'Going', linus: 'Not answered' }
+
+function Invitees() {
+    const [value, setValue] = useState<string[]>(['grace', 'linus'])
+    return (
+        <Ground>
+            <Field label="Invitees" id="invitees">
+                <AsyncSelect
+                    id="invitees"
+                    multiple
+                    value={value}
+                    onValueChange={setValue}
+                    items={PEOPLE}
+                    itemKey={(person) => person}
+                    itemLabel={(person) => person}
+                    itemMark={(person) => <PersonAvatar name={person} image={pictureOf(person)} size="2xs" />}
+                    itemMeta={(person) => REPLIES[person]}
+                    defaultOpen
+                    words={{ placeholder: 'Add people' }}
+                />
+            </Field>
+        </Ground>
+    )
+}
+
+/**
+ * People chosen from a list held here, each with their picture as its mark in the list and on its
+ * chip, and how they have answered at the row's end: an event's invitees.
+ */
+export const People: StoryObj = { render: () => <Invitees /> }
 
 const LABELS = ['nightly', 'hourly', 'export', 'warehouse', 'csv', 'orders', 'retry-on-failure']
 
