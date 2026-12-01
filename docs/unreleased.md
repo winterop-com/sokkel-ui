@@ -55,6 +55,10 @@ release and empties it.
   empty days too.
 - `CallStage`: a filled stage takes focus, so the arrow keys, Page Up and Page Down, Space, Home
   and End scroll its tiles; its name is `words.label` (id `callStage.label`).
+- `NetworkGraph`: a link's `label` is written at its middle, a `directed` link ends in an arrowhead
+  at its target's dot, and a `dashed` one is drawn dashed; every line now stops at the dots' edges,
+  and a network with labels is laid out with longer links to give them room. The casework example's
+  link graph is a network of its entities, colored by kind, with the links labeled and directed.
 
 ## Fixed
 

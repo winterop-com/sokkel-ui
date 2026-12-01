@@ -556,8 +556,7 @@ to `plan.md` when it ships.
       or dropped until Send hands them over (`attach`), `ThreadView` typing, `ChatMessage`'s author
       press (`onAuthor`), `reveal`, edit in place (`editing`) and `lightbox`, mentions drawn by
       `Markdown` (`mentions`), `CallTile` color and speaking, and `ProfileRow` presence.
-    - Casework: labeled and directed links in `NetworkGraph`, and an offline basemap with coasts at
-      regional zoom.
+    - Casework: an offline basemap with coasts at regional zoom.
 - **Tracks on video, and the parts other libraries have.** Found missing on 2026-11-28 against
   shadcn/ui, Base UI and Mantine, and against what video tracking consoles show, and all in the
   same day, each its own PR and spec, and stable since 0.37.5: `DetectionOverlay`, `VideoFollow`, `CameraWall`,

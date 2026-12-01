@@ -9,6 +9,7 @@ import {
     fittedZoom,
     fromElk,
     LayoutAbandoned,
+    NETWORK_EDGE,
     layoutGraph,
     layoutNetwork,
     MAX_ZOOM,
@@ -219,5 +220,18 @@ describe('a network', () => {
         const placed = await layoutNetwork(NETWORK, fake)
         expect(placed.nodes.map((node) => node.x)).toEqual([0, 10, 20, 30, 40])
         expect(placed.edges.every((one) => one.points === undefined)).toBe(true)
+    })
+
+    test('keeps its edges near the length asked for', async () => {
+        const asked: string[] = []
+        const fake: ElkEngine = {
+            layout: (graph) => {
+                asked.push(graph.layoutOptions['elk.stress.desiredEdgeLength'] ?? '')
+                return Promise.resolve({ children: graph.children.map((child) => ({ id: child.id, x: 0, y: 0 })), edges: [] })
+            },
+        }
+        await layoutNetwork(NETWORK, fake)
+        await layoutNetwork(NETWORK, fake, 208)
+        expect(asked).toEqual([String(NETWORK_EDGE), '208'])
     })
 })

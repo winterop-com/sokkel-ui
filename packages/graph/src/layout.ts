@@ -556,10 +556,10 @@ export const NETWORK_EDGE = 130
  * nodes gather and the rest spread, each part of the network laid out alone and the parts packed
  * side by side, the nodes with no edge in a row under them.
  */
-export function networkOptions(): Record<string, string> {
+export function networkOptions(edgeLength = NETWORK_EDGE): Record<string, string> {
     return {
         'elk.algorithm': 'stress',
-        'elk.stress.desiredEdgeLength': String(NETWORK_EDGE),
+        'elk.stress.desiredEdgeLength': String(edgeLength),
         'elk.spacing.nodeNode': String(NODE_GAP),
         'elk.separateConnectedComponents': 'true',
         'elk.spacing.componentComponent': String(RANK_GAP),
@@ -594,11 +594,14 @@ export function spiralLayout(shape: GraphShape): PlacedGraph {
     }
 }
 
-/** Place a network with elk, loading it first unless an engine is given; edges are drawn straight, so their routes are not read. */
-export async function layoutNetwork(shape: GraphShape, elk?: ElkEngine): Promise<PlacedGraph> {
+/**
+ * Place a network with elk, loading it first unless an engine is given, each edge kept near
+ * `edgeLength`; edges are drawn straight, so their routes are not read.
+ */
+export async function layoutNetwork(shape: GraphShape, elk?: ElkEngine, edgeLength = NETWORK_EDGE): Promise<PlacedGraph> {
     if (shape.nodes.length === 0) return { nodes: [], edges: [] }
     const using = elk ?? (await loadElk())
-    const graph: ElkGraph = { ...toElk(shape), layoutOptions: networkOptions() }
+    const graph: ElkGraph = { ...toElk(shape), layoutOptions: networkOptions(edgeLength) }
     const laid = await using.layout(graph)
     const placed = fromElk(shape, laid)
     return { ...placed, edges: placed.edges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target })) }

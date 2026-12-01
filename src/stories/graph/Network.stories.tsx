@@ -113,3 +113,39 @@ export const Vault: Story = { render: () => <Network nodes={NOTES} links={LINKS}
 export const Live: Story = {
     render: () => <Network nodes={NOTES} links={LINKS} layout="force" meta={`${String(NOTES.length)} notes, live`} />,
 }
+
+/** Tidevann's services, jobs and people, and how each stands to the others. */
+const PARTS: NetworkNode[] = [
+    { id: 'api', label: 'api', group: 'Services' },
+    { id: 'worker', label: 'worker', group: 'Services' },
+    { id: 'scheduler', label: 'scheduler', group: 'Services' },
+    { id: 'export', label: 'nightly-export', group: 'Jobs' },
+    { id: 'inventory', label: 'sync-inventory', group: 'Jobs' },
+    { id: 'digest', label: 'send-digest', group: 'Jobs' },
+    { id: 'ada', label: 'ada', group: 'People' },
+    { id: 'grace', label: 'grace', group: 'People' },
+    { id: 'harbor', label: 'harbor', group: 'Projects' },
+]
+
+const RELATIONS: NetworkLink[] = [
+    { source: 'scheduler', target: 'export', label: 'starts', directed: true },
+    { source: 'scheduler', target: 'inventory', label: 'starts', directed: true },
+    { source: 'scheduler', target: 'digest', label: 'starts', directed: true },
+    { source: 'worker', target: 'export', label: 'runs', directed: true },
+    { source: 'worker', target: 'inventory', label: 'runs', directed: true },
+    { source: 'api', target: 'worker', label: 'queues for', directed: true },
+    { source: 'ada', target: 'export', label: 'owns', directed: true },
+    { source: 'grace', target: 'inventory', label: 'owns', directed: true },
+    { source: 'grace', target: 'digest', label: 'reviews', directed: true, dashed: true },
+    { source: 'export', target: 'harbor', label: 'writes to', directed: true },
+    { source: 'ada', target: 'grace', label: 'pairs with' },
+]
+
+/**
+ * Links that read one way, each labeled with how its source stands to its target and ending in an
+ * arrowhead at the target's dot; a link with no direction has none, and one not settled is dashed.
+ */
+export const Labeled: Story = {
+    name: 'Labeled links',
+    render: () => <Network nodes={PARTS} links={RELATIONS} meta="How the parts stand" />,
+}
