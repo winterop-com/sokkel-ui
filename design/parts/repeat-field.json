@@ -1,0 +1,154 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "repeat-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+    },
+    "summary": "How an event repeats, as an event's form asks it: a choice named from the event's first day (does not repeat, every day, every weekday, every week on its weekday, every month on its date, every year on its day, or custom); a custom rule's every so many days, weeks, months or years and, weekly, the weekdays toggled; then when it ends (never, on a last day, or after a number of times), and the rule said in a line under it. Its value is a rule, which the calendar's repeat module turns into the times it falls on.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/calendar/RepeatField.tsx",
+            "packages/core/src/components/calendar/repeat.ts"
+        ]
+    },
+    "anatomy": {
+        "choice": "A select field (parts/select) under the label, its options the ready rules named from the first day, and Custom.",
+        "every": "With Custom: a number field (parts/text-field) of how many, 1 to 99, with its stepper, beside a select of the period (days, weeks, months, years, said in the count chosen), two columns from the small width and one under it.",
+        "weekdays": "With Custom and weeks: On, then a toggle for each weekday from the week's first, round, 32 across, 6 apart, its short name in it; a toggle pressed is filled in primary, one not pressed is a field with its edge. The last weekday pressed stays pressed.",
+        "ends": "Once it repeats: a select of how it ends beside, for On a day, a date field of the last day, no earlier than the first day, or, for After, a number field of the times, 1 to 999.",
+        "summary": "Once it repeats: the rule in one line in muted-foreground, said again to a screen reader as it changes."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "value": {
+            "type": "rows",
+            "does": "The rule (its frequency, interval, weekdays, last day or count), or null for an event that does not repeat; held from outside with onValueChange."
+        },
+        "first": {"type": "text", "does": "The event's first start, which the ready rules are named from."},
+        "weekStartsOn": {
+            "values": ["0", "1"],
+            "default": "1",
+            "does": "The weekday the toggles and the last day's calendar start on: 1 for Monday, 0 for Sunday."
+        },
+        "today": {"type": "text", "does": "The day the last day's calendar marks as today."},
+        "disabled": {"type": "boolean", "default": false, "does": "Turns every field and toggle off."}
+    },
+    "layout": {"gap": 12, "toggle": 32, "toggleGap": 6},
+    "states": {
+        "rest": {"means": "The choice alone: it does not repeat."},
+        "repeating": {
+            "means": "A ready rule chosen: the ends and the summary under the choice.",
+            "reached": "a ready rule chosen, or value"
+        },
+        "custom": {
+            "means": "Custom chosen: every and the period, and the weekdays for weeks.",
+            "reached": "Custom chosen, or a value no ready rule is"
+        },
+        "pressed": {"means": "A weekday toggled on: filled in primary.", "reached": "pressing a weekday"},
+        "disabled": {"means": "Turned off.", "reached": "disabled"}
+    },
+    "pieces": {
+        "weekdays": {
+            "rest": {"ground": "field", "edge": "input", "ink": "foreground"},
+            "pressed": {"ground": "primary", "edge": "primary", "ink": "primary-foreground"}
+        },
+        "summary": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches the choice, then each field and weekday toggle in turn."},
+        {"keys": ["Enter", "Space"], "does": "Toggles the weekday.", "when": "a weekday toggle has focus"}
+    ],
+    "words": {
+        "label": "Repeats",
+        "never": "Does not repeat",
+        "daily": "Every day",
+        "weekdays": "Every weekday",
+        "weekly": "Every week on Thursday",
+        "monthly": "Every month on the 3rd",
+        "yearly": "Every year on 3 December",
+        "custom": "Custom",
+        "every": "Every",
+        "period": "Period",
+        "days": {"one": "day", "other": "days"},
+        "weeks": {"one": "week", "other": "weeks"},
+        "months": {"one": "month", "other": "months"},
+        "years": {"one": "year", "other": "years"},
+        "on": "On",
+        "weekday": "Mo",
+        "weekdayName": "Monday",
+        "ends": "Ends",
+        "endsNever": "Never",
+        "endsOn": "On a day",
+        "endsAfter": "After a number of times",
+        "until": "Last day",
+        "count": "Times",
+        "describe": "Every 2 weeks on Monday and Thursday, 10 times"
+    },
+    "messages": {
+        "label": {"id": "repeatField.label", "en": "Repeats"},
+        "never": {"id": "repeatField.never", "en": "Does not repeat"},
+        "daily": {"id": "repeatField.daily", "en": "Every day"},
+        "weekdays": {"id": "repeatField.weekdays", "en": "Every weekday"},
+        "weekly": null,
+        "monthly": {
+            "id": "repeatField.monthly",
+            "en": "Every month on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
+        },
+        "yearly": null,
+        "custom": {"id": "repeatField.custom", "en": "Custom"},
+        "every": {"id": "repeatField.every", "en": "Every"},
+        "period": {"id": "repeatField.period", "en": "Period"},
+        "days": {"id": "repeatField.days", "en": "{count, plural, one {day} other {days}}"},
+        "weeks": {"id": "repeatField.weeks", "en": "{count, plural, one {week} other {weeks}}"},
+        "months": {"id": "repeatField.months", "en": "{count, plural, one {month} other {months}}"},
+        "years": {"id": "repeatField.years", "en": "{count, plural, one {year} other {years}}"},
+        "on": {"id": "repeatField.on", "en": "On"},
+        "weekday": null,
+        "weekdayName": null,
+        "ends": {"id": "repeatField.ends", "en": "Ends"},
+        "endsNever": {"id": "repeatField.endsNever", "en": "Never"},
+        "endsOn": {"id": "repeatField.endsOn", "en": "On a day"},
+        "endsAfter": {"id": "repeatField.endsAfter", "en": "After a number of times"},
+        "until": {"id": "repeatField.until", "en": "Last day"},
+        "count": {"id": "repeatField.count", "en": "Times"},
+        "describe": null
+    },
+    "samples": {
+        "weekly": [{"with": {"date": "2026-12-03"}, "says": "Every week on Thursday"}],
+        "monthly": [
+            {"with": {"day": 3}, "says": "Every month on the 3rd"},
+            {"with": {"day": 21}, "says": "Every month on the 21st"}
+        ],
+        "yearly": [{"with": {"date": "2026-12-03"}, "says": "Every year on 3 December"}],
+        "days": [{"with": {"count": 1}, "says": "day"}, {"with": {"count": 2}, "says": "days"}],
+        "weeks": [{"with": {"count": 1}, "says": "week"}, {"with": {"count": 2}, "says": "weeks"}],
+        "months": [{"with": {"count": 1}, "says": "month"}, {"with": {"count": 2}, "says": "months"}],
+        "years": [{"with": {"count": 1}, "says": "year"}, {"with": {"count": 2}, "says": "years"}],
+        "weekday": [{"with": {"day": 1}, "says": "Mo"}],
+        "weekdayName": [{"with": {"day": 1}, "says": "Monday"}],
+        "describe": [
+            {
+                "with": {"rule": "every 2 weeks on Monday and Thursday, 10 times", "first": "2026-12-03"},
+                "says": "Every 2 weeks on Monday and Thursday, 10 times"
+            }
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of b99664f its reports name no such part."
+        }
+    ]
+}

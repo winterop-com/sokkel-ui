@@ -1,0 +1,83 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "agenda",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+    },
+    "summary": "Several days' events as one list, a calendar's agenda: each day under a head that stays at the top while its events scroll under it, Today or Tomorrow said beside the date, then its events as a day's list draws them (all-day ones first, then each timed one with its times, its calendar's color bar, title and detail, the line at now on today). Days with nothing on them are left out, or listed and said to be empty; when no day has anything, one line says so.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/calendar/Agenda.tsx",
+            "packages/core/src/components/calendar/DayAgenda.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "The days in order, one section each, as wide as its container; the app scrolls it.",
+        "head": "A day's head: the date in the action text, with Today or Tomorrow after it in muted-foreground, over a rule in border; it sticks to the top of the scrolling container on the background while its day's events pass under it. Today's date is in primary-ink.",
+        "events": "The day's events as a day's list draws them: each row its times in a column, its calendar's color as a bar, its title and its detail, pressable when the app gives details.",
+        "now": "On today, a line in critical at the place of now among the events, the time in critical-ink before it.",
+        "empty": "A line in muted-foreground, centered: the empty word for the whole list, or for a day listed with nothing on it."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "days": {"type": "rows", "does": "The days it lists, in order."},
+        "events": {"type": "rows", "does": "The events, each with a start and an end, all day or timed."},
+        "now": {"type": "text", "does": "The current time, for Today, Tomorrow and the line at now."},
+        "emptyDays": {
+            "values": ["hide", "show"],
+            "default": "hide",
+            "does": "Days with nothing on them: left out, or listed with a line saying so."
+        },
+        "renderDetail": {"type": "callback", "does": "What an event's popover holds; pressing an event opens it."},
+        "openEvent": {
+            "type": "text",
+            "does": "The id of the event whose details are open, held from outside with onOpenEventChange."
+        },
+        "onSelectEvent": {"type": "callback", "does": "Hears an event pressed, without details."}
+    },
+    "states": {
+        "rest": {"means": "The days and their events."},
+        "today": {
+            "means": "Today's head: its date in primary-ink, Today after it, the line at now among its events.",
+            "reached": "now on a listed day"
+        },
+        "empty": {
+            "means": "No day has anything: the one empty line.",
+            "reached": "no events on any day, with emptyDays hide"
+        }
+    },
+    "pieces": {
+        "head": {
+            "rest": {"ground": "background", "ink": "foreground", "rule": "border"},
+            "today": {"ink": "primary-ink"}
+        },
+        "empty": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [{"keys": ["Tab"], "does": "Reaches each event in turn; Enter or Space opens its details."}],
+    "words": {"day": "Thursday 3 December", "today": "Today", "tomorrow": "Tomorrow", "empty": "Nothing scheduled"},
+    "messages": {
+        "day": null,
+        "today": {"id": "agenda.today", "en": "Today"},
+        "tomorrow": {"id": "agenda.tomorrow", "en": "Tomorrow"},
+        "empty": {"id": "agenda.empty", "en": "Nothing scheduled"}
+    },
+    "samples": {"day": [{"with": {"date": "2026-12-03"}, "says": "Thursday 3 December"}]},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of b99664f its reports name no such part."
+        }
+    ]
+}
