@@ -12,6 +12,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { HARBOR_DUSK, LIGHTHOUSE } from '../fixtures/photos'
 import { pictureOf } from '../fixtures/portraits'
 import { useReactionState } from '../fixtures/reactions'
 import clip from '../media/fixtures/clip.webm?url'
@@ -66,6 +67,20 @@ export const Message: StoryObj = {
         </Ground>
     ),
 }
+
+function AuthorStory() {
+    const [opened, setOpened] = useState<string | null>(null)
+    return (
+        <Ground>
+            <ChatMessage author="grace" image={GRACE.image} time="10:15" onAuthor={() => setOpened('grace')} {...BAR}>
+                <Markdown content={opened === null ? 'Press my name or my picture.' : `Opened ${opened}'s profile.`} />
+            </ChatMessage>
+        </Ground>
+    )
+}
+
+/** The author's picture and name as one button, such as to their profile: the name underlined on hover. */
+export const Author: StoryObj = { render: () => <AuthorStory /> }
 
 /**
  * A run of one author's messages: only the first carries her picture and name. The third is held
@@ -173,6 +188,48 @@ export const Edited: StoryObj = {
     ),
 }
 
+function EditingStory() {
+    const [text, setText] = useState('Batch size is back to 500. Tonight’s run will tell.')
+    const [editing, setEditing] = useState(true)
+    const [edited, setEdited] = useState(false)
+    return (
+        <Ground>
+            <ChatMessage author="grace" image={GRACE.image} time="16:40" {...BAR}>
+                <Markdown content="`rebuild-index` took 41 minutes last night, up from 12." />
+            </ChatMessage>
+            <ChatMessage
+                author="ada"
+                image={ADA.image}
+                time="16:48"
+                edited={edited}
+                editing={
+                    editing
+                        ? {
+                              text,
+                              onSave: (next) => {
+                                  setText(next)
+                                  setEdited(true)
+                                  setEditing(false)
+                              },
+                              onCancel: () => setEditing(false),
+                          }
+                        : undefined
+                }
+                {...BAR}
+                menu={<DropdownMenuItem onClick={() => setEditing(true)}>Edit message</DropdownMenuItem>}
+            >
+                <Markdown content={text} />
+            </ChatMessage>
+        </Ground>
+    )
+}
+
+/**
+ * A message edited in place: its body a field holding the text, Escape or Cancel to put the edit
+ * by, Enter or Save to keep it; the hover bar stays away meanwhile. Edit message in the menu opens it again.
+ */
+export const Editing: StoryObj = { render: () => <EditingStory /> }
+
 /** Who is writing now, under the last message: one person, two, and several. */
 export const Typing: StoryObj = {
     render: () => (
@@ -206,6 +263,38 @@ export const Links: StoryObj = {
     ),
 }
 
+/** The people a message can mention, and the reader. */
+const MENTIONS = {
+    people: [
+        { id: 'ada', name: 'Ada Berg' },
+        { id: 'grace', name: 'Grace Holm' },
+        { id: 'linus', name: 'Linus Dahl' },
+        { id: 'margaret', name: 'Margaret Lund' },
+    ],
+    me: 'ada',
+    onOpen: noop,
+}
+
+/**
+ * Mentions drawn as chips in the primary wash, one of the reader in the warning wash; each opens
+ * the person. An `@` that names no one, and one in code, stay text.
+ */
+export const Mentions: StoryObj = {
+    render: () => (
+        <Ground>
+            <ChatMessage author="margaret" image={MARGARET.image} time="09:41" {...BAR}>
+                <Markdown
+                    mentions={MENTIONS}
+                    content="@ada is `12,50` a decimal comma? @linus switched the feed on Monday, so @grace can leave the scheduler alone."
+                />
+            </ChatMessage>
+            <ChatMessage author="linus" image={LINUS.image} time="09:44" {...BAR}>
+                <Markdown mentions={MENTIONS} content="Right. Mail @harbor-team or write `@margaret` in the config, and ask @nobody." />
+            </ChatMessage>
+        </Ground>
+    ),
+}
+
 /** A voice note plays in one line under its message, and a video in the library's player. */
 export const Media: StoryObj = {
     render: () => (
@@ -232,8 +321,29 @@ export const Media: StoryObj = {
     ),
 }
 
+/** Pictures that open full screen when pressed, the arrows moving between the message's pictures. */
+export const Pictures: StoryObj = {
+    render: () => (
+        <Ground>
+            <ChatMessage
+                author="margaret"
+                image={MARGARET.image}
+                time="12:05"
+                lightbox
+                files={[
+                    { id: 'p1', name: 'harbor-at-dusk.jpg', kind: 'image', url: HARBOR_DUSK },
+                    { id: 'p2', name: 'lighthouse.jpg', kind: 'image', url: LIGHTHOUSE },
+                ]}
+                {...BAR}
+            >
+                The two from the harbor site visit.
+            </ChatMessage>
+        </Ground>
+    ),
+}
+
 /** The days of the Day dividers and Channel stories, oldest first. */
-function Days({ unreadFrom = false }: { unreadFrom?: boolean }) {
+function Days({ unreadFrom = false, landed = false }: { unreadFrom?: boolean; landed?: boolean }) {
     const { of } = useReactionState({
         deploy: [
             { id: 'done', icon: <Check aria-hidden />, label: 'Done', count: 3, mine: true },
@@ -264,6 +374,7 @@ function Days({ unreadFrom = false }: { unreadFrom?: boolean }) {
                     time="10:15"
                     {...BAR}
                     {...of('m5')}
+                    reveal={landed}
                     thread={{ count: 2, people: [LINUS, ADA], last: 'Wednesday at 10:40' }}
                     onOpenThread={noop}
                 >
@@ -336,6 +447,22 @@ export const DayDividers: StoryObj = {
             <Stack gap="none" reverse className="h-svh overflow-y-auto bg-background text-foreground">
                 <div className="pb-4">
                     <Days />
+                </div>
+            </Stack>
+        </TooltipProvider>
+    ),
+}
+
+/**
+ * A message brought into view and marked, as one a pin or a search lands on: grace's from
+ * Wednesday, scrolled to the middle of a conversation that opened at its end.
+ */
+export const Reveal: StoryObj = {
+    render: () => (
+        <TooltipProvider>
+            <Stack gap="none" reverse className="h-svh overflow-y-auto bg-background text-foreground">
+                <div className="pb-4">
+                    <Days landed />
                 </div>
             </Stack>
         </TooltipProvider>
@@ -434,7 +561,7 @@ function Reply({ placeholder, thread = false }: { placeholder: string; thread?: 
             value={draft}
             onChange={setDraft}
             onSend={() => setDraft('')}
-            onAttach={noop}
+            attach
             emojiPicker
             onMention={noop}
             defaultFormatting={!thread}
@@ -455,8 +582,8 @@ function Reply({ placeholder, thread = false }: { placeholder: string; thread?: 
 
 /**
  * A thread as a side panel holds it: the message it started from, the replies right under it with
- * one author's replies in a row grouped into a run, an edited reply, and the reply box after the
- * last one.
+ * one author's replies in a row grouped into a run, an edited reply, who is writing a reply, and
+ * the reply box after the last one.
  */
 export const Thread: StoryObj = {
     render: () => (
@@ -470,6 +597,7 @@ export const Thread: StoryObj = {
                         </ChatMessage>
                     }
                     composer={<Reply placeholder="Reply" thread />}
+                    typing="grace is typing"
                 >
                     <ChatMessage author="grace" image={GRACE.image} time="09:20" {...BAR}>
                         <Markdown content="Same file as last week? The export from juniper changed its number format on Monday." />

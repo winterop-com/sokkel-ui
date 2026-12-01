@@ -79,21 +79,31 @@ export interface ThreadViewProps {
     composer?: ReactNode
     /** The replies, oldest first, as `ChatMessage`s. */
     children?: ReactNode
+    /** Who is writing a reply now, under the replies, as the conversation shows it. */
+    typing?: ReactNode
     className?: string
 }
 
 /**
  * A thread, as a side panel shows it: the message it started from, its replies right under it, and
  * the reply box after the last one, all in one column that scrolls. Replies by the same author in a
- * row are given `continued`, so they read as one run.
+ * row are given `continued`, so they read as one run. `typing` says who is writing a reply, between
+ * the last reply and the box, as `Conversation` says it over its composer.
  */
-export function ThreadView({ parent, composer, children, className }: ThreadViewProps) {
+export function ThreadView({ parent, composer, children, typing, className }: ThreadViewProps) {
     return (
         <div className={cn('flex h-full min-h-0 flex-col', className)}>
             <div className="min-h-0 flex-1 overflow-y-auto pt-1 pb-4">
                 {parent}
                 {children}
-                {composer !== undefined && <div className="px-(--density-chat-inset) pt-3">{composer}</div>}
+                {typing !== undefined && (
+                    <div className="pt-2">
+                        <ChatTyping>{typing}</ChatTyping>
+                    </div>
+                )}
+                {composer !== undefined && (
+                    <div className={cn('px-(--density-chat-inset)', typing === undefined ? 'pt-3' : 'pt-1')}>{composer}</div>
+                )}
             </div>
         </div>
     )

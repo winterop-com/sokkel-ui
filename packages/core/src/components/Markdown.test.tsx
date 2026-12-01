@@ -213,3 +213,27 @@ describe('Markdown math', () => {
         expect(html).not.toMatch(/style="[^"]*red/)
     })
 })
+
+describe('Markdown mentions', () => {
+    const people = [
+        { id: 'ada', name: 'Ada Berg' },
+        { id: 'u-grace', name: 'Grace Holm', handle: 'grace' },
+    ]
+
+    it('draws each mention of the people given as a chip, the reader in the warning wash', () => {
+        const html = renderToStaticMarkup(
+            <Markdown content="@grace and @ada, not @nobody nor `@grace` in code." mentions={{ people, me: 'ada' }} />,
+        )
+        expect(html).toMatch(/<span data-mention="u-grace" title="Grace Holm" class="[^"]*bg-primary\/12[^"]*">@grace<\/span>/)
+        expect(html).toMatch(/<span data-mention="ada" title="Ada Berg" class="[^"]*bg-warning\/20[^"]*">@ada<\/span>/)
+        expect(html).toContain('@nobody')
+        expect(html.match(/data-mention/g)).toHaveLength(2)
+    })
+
+    it('makes a mention a button with onOpen, and leaves the text alone without mentions', () => {
+        expect(renderToStaticMarkup(<Markdown content="cc @grace" mentions={{ people, onOpen: () => {} }} />)).toMatch(
+            /<button type="button" data-mention="u-grace"/,
+        )
+        expect(renderToStaticMarkup(<Markdown content="cc @grace" />)).not.toContain('data-mention')
+    })
+})

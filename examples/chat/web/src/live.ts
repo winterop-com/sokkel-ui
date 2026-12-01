@@ -11,6 +11,8 @@ export interface Call {
     joined: string[]
     muted: Record<string, boolean>
     hands: Record<string, boolean>
+    /** Who is speaking now, if anyone. */
+    speaking: string | null
 }
 
 /** What lasts only while the page is open: who is around, who is typing where, the call, and the message a search landed on. */
@@ -49,7 +51,9 @@ export function typingNote(names: readonly string[]): string | undefined {
 
 export function startCall(channel: string): void {
     live.update((now) =>
-        now.call !== null ? now : { ...now, call: { channel, started: Date.now(), joined: [], muted: { [ME]: false }, hands: {} } },
+        now.call !== null
+            ? now
+            : { ...now, call: { channel, started: Date.now(), joined: [], muted: { [ME]: false }, hands: {}, speaking: null } },
     )
 }
 

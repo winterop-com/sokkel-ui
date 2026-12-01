@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { insertMention, matchPeople, mentionKey, mentionQuery, mentionsIn, type MentionPerson } from './mentions'
+import { insertMention, matchPeople, mentionKey, mentionQuery, mentionSpans, mentionsIn, type MentionPerson } from './mentions'
 
 const PEOPLE: MentionPerson[] = [
     { id: 'u-ada', name: 'Ada Berg', handle: 'ada' },
@@ -46,6 +46,15 @@ describe('insertMention', () => {
 
     it('adds a space before text that follows at once', () => {
         expect(insertMention('@,', 0, 1, 'ada')).toEqual({ value: '@ada ,', caret: 5 })
+    })
+})
+
+describe('mentionSpans', () => {
+    it('gives each mention from its @ to its handle, leaving out a full stop after it', () => {
+        const text = 'Thanks @grace. And @Linus, not @nobody.'
+        const spans = mentionSpans(text, PEOPLE)
+        expect(spans.map((span) => span.id)).toEqual(['u-grace', 'u-linus'])
+        expect(spans.map((span) => text.slice(span.start, span.end))).toEqual(['@grace', '@Linus'])
     })
 })
 

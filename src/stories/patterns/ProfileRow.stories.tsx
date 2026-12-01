@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Bookmark, Share2 } from 'lucide-react'
 
+import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { ProfileRow } from '@winterop-com/sokkel-ui/ProfileRow'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { pictureOf } from '../fixtures/portraits'
@@ -27,6 +28,17 @@ export const Linked: StoryObj = {
                 </Button>
             }
         />
+    ),
+}
+
+/** Whether each person is around, as a dot at their picture's corner: active, away, and offline. */
+export const Presence: StoryObj = {
+    render: () => (
+        <Stack gap="lg">
+            <ProfileRow name="Grace Holm" detail="Platform lead, harbor" image={pictureOf('grace')} presence="active" href="#" />
+            <ProfileRow name="Linus Dahl" detail="Data engineer, juniper" color="green" presence="away" href="#" />
+            <ProfileRow name="Margaret Lund" detail="Product manager, larkspur" image={pictureOf('margaret')} presence="offline" href="#" />
+        </Stack>
     ),
 }
 

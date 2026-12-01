@@ -1,16 +1,19 @@
 import { IconButton } from './IconButton'
 import { ChevronRight, Ellipsis, FileText, MessageSquareText, SmilePlus } from 'lucide-react'
-import { isValidElement, memo, useState, type CSSProperties, type ReactNode } from 'react'
+import { isValidElement, memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { composing } from '../lib/keys'
 import { useWords, type WordMessages, type WordsPart } from '../lib/words'
 import type { DragData } from './DragDrop'
 import { DRAG_GROUP, DragSource, DragSourceGrip, GRIP_ON_HOVER } from './DragSource'
+import { ImageLightbox, type ImageLightboxWords } from './ImageLightbox'
 import { AudioPlayer } from './media/AudioPlayer'
 import { VideoPlayer, type VideoPlayerWords } from './media/VideoPlayer'
 import { PersonAvatar } from './PersonAvatar'
 import { ReactionChips, ReactionPopover, mineOf, type ChatReaction, type ReactionBarProps } from './ReactionBar'
 import { Button } from './ui/button'
+import { Textarea } from './ui/textarea'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
@@ -65,6 +68,16 @@ export interface ChatMessageWords {
     player: Partial<VideoPlayerWords>
     /** A file's grip, with `fileDrag`: what the keyboard picks the file up by. */
     dragFile: (name: string) => string
+    /** The text being edited in place, for a screen reader. */
+    editLabel: string
+    /** Puts the edit by, keeping the message as it was. */
+    cancelEdit: string
+    /** Keeps the edit. */
+    saveEdit: string
+    /** The keys an edit in place answers to, under it. */
+    editKeys: string
+    /** With `lightbox`, the words of a picture opened full screen. */
+    lightbox: Partial<ImageLightboxWords>
 }
 
 export const CHAT_MESSAGE_WORDS: ChatMessageWords = {
@@ -78,6 +91,11 @@ export const CHAT_MESSAGE_WORDS: ChatMessageWords = {
     viewThread: 'View thread',
     player: {},
     dragFile: (name) => `Drag ${name}`,
+    editLabel: 'Edit message',
+    cancelEdit: 'Cancel',
+    saveEdit: 'Save',
+    editKeys: 'Escape to cancel, Enter to save',
+    lightbox: {},
 }
 
 /** Where a catalog holds a chat message's words, and the arguments its phrases name. */
@@ -109,6 +127,67 @@ const BODY = cn(
 
 /** Lets the "(edited)" mark follow the last line of a body made of blocks, as markdown is. */
 const INLINE_END = '[&>div:nth-last-child(2)]:inline [&>div:nth-last-child(2)>p:last-child]:inline [&>p:nth-last-child(2)]:inline'
+
+/** A picture sent with a message, as the message draws it. */
+const PICTURE = 'max-h-60 max-w-[min(100%,24rem)] rounded-lg border border-border object-cover'
+
+/** A message being edited in place: its text as written, and what keeps or drops the edit. */
+export interface ChatMessageEdit {
+    /** The text the edit starts from, as the message was written. */
+    text: string
+    /** Hears the text kept, by Save or Enter; an empty text is not kept. */
+    onSave: (text: string) => void
+    /** Hears Cancel or Escape. */
+    onCancel: () => void
+}
+
+/**
+ * The editor in a message's body's place: the text in a field that grows with it, the caret at its
+ * end, Escape to cancel and Enter to save (Shift+Enter breaks the line), and the two buttons under it.
+ */
+function EditInPlace({ edit, words }: { edit: ChatMessageEdit; words: ChatMessageWords }) {
+    const [draft, setDraft] = useState(edit.text)
+    const field = useRef<HTMLTextAreaElement>(null)
+    useEffect(() => {
+        const area = field.current
+        if (area === null) return
+        area.focus()
+        area.setSelectionRange(area.value.length, area.value.length)
+    }, [])
+    const empty = draft.trim() === ''
+    const save = () => {
+        if (!empty) edit.onSave(draft)
+    }
+    return (
+        <div data-slot="chat-message-edit" className="mt-0.5 flex flex-col gap-1.5">
+            <Textarea
+                ref={field}
+                value={draft}
+                aria-label={words.editLabel}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault()
+                        edit.onCancel()
+                    } else if (event.key === 'Enter' && !event.shiftKey && !composing(event)) {
+                        event.preventDefault()
+                        save()
+                    }
+                }}
+                className="max-h-60 min-h-10 leading-6"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="mr-auto text-xs text-muted-foreground">{words.editKeys}</span>
+                <Button variant="outline" size="sm" onClick={edit.onCancel}>
+                    {words.cancelEdit}
+                </Button>
+                <Button size="sm" disabled={empty} onClick={save}>
+                    {words.saveEdit}
+                </Button>
+            </div>
+        </div>
+    )
+}
 
 /** Tells a person given by name from a picture given as a node. */
 export function isChatPerson(who: ReactNode | ChatPerson): who is ChatPerson {
@@ -154,6 +233,17 @@ export interface ChatMessageProps {
     editedAt?: string
     /** Drawn as the message a link or a search landed on. */
     highlighted?: boolean
+    /**
+     * Brings the message into view, centered in the list that scrolls it, each time it turns true,
+     * and draws it highlighted while it is: the message a pin, a search or a link landed on.
+     */
+    reveal?: boolean
+    /** Makes the author's picture and name a button, such as one that opens their profile. */
+    onAuthor?: () => void
+    /** Edits the message in place: its body becomes a field holding the text, with Cancel and Save. */
+    editing?: ChatMessageEdit
+    /** Opens a picture full screen (`ImageLightbox`) when pressed, moving between the message's pictures. */
+    lightbox?: boolean
     /** Held in its hover look, as while a picker opened from it is showing. */
     active?: boolean
     files?: readonly ChatFile[]
@@ -198,6 +288,13 @@ export interface ChatMessageProps {
  * the page, and from the keyboard by its grip, shown on hover or focus. Links in the body carry a
  * link glyph; an edited message says so after its last line. The actions float at the top right on hover: react, reply in thread and a
  * menu, each given by its handler or items.
+ *
+ * `onAuthor` makes the picture and the name a button, such as to the author's profile. `reveal`
+ * scrolls the message to the middle of its list and marks it, for one a pin or a search landed on.
+ * `editing` edits it in place: the body becomes a field with its text, Escape or Cancel puts the edit
+ * by and Enter or Save keeps it, the hover bar away meanwhile. With `lightbox` a picture opens full
+ * screen (`ImageLightbox`), moving between the message's pictures. Mentions are drawn by the body's
+ * `Markdown`, given `mentions`.
  */
 export const ChatMessage = memo(function ChatMessage({
     author,
@@ -209,6 +306,10 @@ export const ChatMessage = memo(function ChatMessage({
     edited = false,
     editedAt,
     highlighted = false,
+    reveal = false,
+    onAuthor,
+    editing,
+    lightbox = false,
     active = false,
     files,
     fileDrag,
@@ -232,15 +333,25 @@ export const ChatMessage = memo(function ChatMessage({
     const lit = active || menuOpen || reacting
     const isEdited = edited || editedAt !== undefined
     const canReact = onReaction !== undefined || onAddReaction !== undefined
-    const hasBar = canReact || onReply !== undefined || menu !== undefined || actions !== undefined
+    const hasBar = editing === undefined && (canReact || onReply !== undefined || menu !== undefined || actions !== undefined)
+    const self = useRef<HTMLElement>(null)
+    useEffect(() => {
+        if (!reveal) return
+        const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+        self.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+    }, [reveal])
+    const pictures = (files ?? []).filter((file) => file.kind === 'image' && file.url !== undefined)
+    const face = <ChatFace who={avatar ?? { name: author, image }} className="text-sm font-semibold" />
     return (
         <article
+            ref={self}
             data-active={lit || undefined}
+            data-revealed={reveal || undefined}
             className={cn(
                 'group/chat relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2.5 px-(--density-chat-inset) hover:bg-hover',
                 continued ? 'py-(--density-chat-follow)' : 'pt-(--density-chat-gap) pb-(--density-chat-follow)',
-                lit && 'bg-muted/40',
-                highlighted && 'bg-warning/10 hover:bg-warning/15',
+                (lit || editing !== undefined) && 'bg-muted/40',
+                (highlighted || reveal) && 'bg-warning/10 hover:bg-warning/15',
                 className,
             )}
         >
@@ -255,32 +366,57 @@ export const ChatMessage = memo(function ChatMessage({
                     >
                         {time}
                     </time>
+                ) : onAuthor !== undefined ? (
+                    // The name after it is the same button for the keyboard and a screen reader.
+                    <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-hidden
+                        onClick={onAuthor}
+                        className="mt-1 flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-muted text-sm font-semibold outline-none hover:opacity-85"
+                    >
+                        {face}
+                    </button>
                 ) : (
                     <span className="mt-1 flex size-9 items-center justify-center overflow-hidden rounded-lg bg-muted text-sm font-semibold">
-                        <ChatFace who={avatar ?? { name: author, image }} className="text-sm font-semibold" />
+                        {face}
                     </span>
                 )}
             </div>
             <div className="flex min-w-0 flex-col">
                 {!continued && (
                     <header className="flex min-w-0 items-baseline gap-2">
-                        <span className="truncate text-sm font-semibold">{author}</span>
+                        {onAuthor === undefined ? (
+                            <span className="truncate text-sm font-semibold">{author}</span>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={onAuthor}
+                                className="min-w-0 cursor-pointer truncate rounded-mini text-sm font-semibold outline-none hover:underline focus-visible:ring-focus focus-visible:ring-ring/50"
+                            >
+                                {author}
+                            </button>
+                        )}
                         <time title={timeTitle} className="shrink-0 text-xs text-muted-foreground tabular-nums">
                             {time}
                         </time>
                     </header>
                 )}
-                <div className={cn(BODY, isEdited && INLINE_END)} style={{ '--chat-link-icon': LINK_ICON } as CSSProperties}>
-                    {children}
-                    {isEdited && (
-                        <span
-                            title={editedAt === undefined ? undefined : words.editedAt(editedAt)}
-                            className="ml-1 text-xs text-muted-foreground"
-                        >
-                            {words.edited}
-                        </span>
-                    )}
-                </div>
+                {editing !== undefined ? (
+                    <EditInPlace edit={editing} words={words} />
+                ) : (
+                    <div className={cn(BODY, isEdited && INLINE_END)} style={{ '--chat-link-icon': LINK_ICON } as CSSProperties}>
+                        {children}
+                        {isEdited && (
+                            <span
+                                title={editedAt === undefined ? undefined : words.editedAt(editedAt)}
+                                className="ml-1 text-xs text-muted-foreground"
+                            >
+                                {words.edited}
+                            </span>
+                        )}
+                    </div>
+                )}
                 {files !== undefined && files.length > 0 && (
                     <div className="mt-1.5 flex flex-wrap gap-2">
                         {files.map((file) =>
@@ -311,14 +447,22 @@ export const ChatMessage = memo(function ChatMessage({
                                             <span
                                                 ref={source.ref}
                                                 {...source.press}
+                                                // The picture moves by the drag source only, never by the browser's own image drag.
+                                                onDragStart={(event) => event.preventDefault()}
                                                 className={cn(DRAG_GROUP, 'relative block', source.dragging && 'opacity-40')}
                                             >
-                                                <img
-                                                    src={file.url}
-                                                    alt={file.name}
-                                                    draggable={false}
-                                                    className="max-h-60 max-w-[min(100%,24rem)] rounded-lg border border-border object-cover"
-                                                />
+                                                {lightbox ? (
+                                                    <ImageLightbox
+                                                        src={file.url}
+                                                        alt={file.name}
+                                                        images={pictures.map((one) => ({ src: one.url ?? '', alt: one.name }))}
+                                                        index={pictures.indexOf(file)}
+                                                        words={words.lightbox}
+                                                        className={PICTURE}
+                                                    />
+                                                ) : (
+                                                    <img src={file.url} alt={file.name} draggable={false} className={PICTURE} />
+                                                )}
                                                 <DragSourceGrip
                                                     source={source}
                                                     size="icon-xs"

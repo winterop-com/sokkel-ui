@@ -20,11 +20,14 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
+import { useFileDrop } from '../hooks/use-file-drop'
 import { useWords, type WordsPart } from '../lib/words'
 import { cn } from '../lib/cn'
 import { returnFocusOnKeyboard } from '../lib/focus'
 import { composing, touchTyping } from '../lib/keys'
+import { AttachmentList, type AttachmentListWords } from './AttachmentList'
 import { EmojiPickerPopover, type EmojiPickerPopoverProps } from './EmojiPicker'
+import { formatSize } from './FileList'
 import { Markdown, type MarkdownWords } from './Markdown'
 import { MENTION_PART, MentionList, useMentions, type ComposerMentions, type MentionWords } from './Mentions'
 import { Segmented } from './Segmented'
@@ -116,6 +119,8 @@ export interface MessageComposerWords {
     markdown?: Partial<MarkdownWords>
     /** The words of the people a mention suggests. */
     mentions?: Partial<MentionWords>
+    /** The words of the files held to send, such as each one's remove button. */
+    attachments?: Partial<AttachmentListWords>
 }
 
 export const MESSAGE_COMPOSER_WORDS: MessageComposerWords = {
@@ -224,14 +229,70 @@ export function MessageComposerAction({ label, onClick, children, pressed, disab
     )
 }
 
+/** What add picks: the kinds of file the browser's picker offers, as an `accept` attribute takes them. */
+export interface MessageComposerAttach {
+    accept?: string
+}
+
+/** Pictures of the image files among `files`, made once per file and let go when the file leaves or the composer unmounts. */
+function usePictures(files: readonly File[]): ReadonlyMap<File, string> {
+    const made = useRef(new Map<File, string>())
+    const [pictures, setPictures] = useState<ReadonlyMap<File, string>>(new Map())
+    useEffect(() => {
+        const kept = made.current
+        let changed = false
+        for (const [file, url] of kept) {
+            if (files.includes(file)) continue
+            URL.revokeObjectURL(url)
+            kept.delete(file)
+            changed = true
+        }
+        for (const file of files) {
+            if (!file.type.startsWith('image/') || kept.has(file)) continue
+            kept.set(file, URL.createObjectURL(file))
+            changed = true
+        }
+        if (changed) setPictures(new Map(kept))
+    }, [files])
+    useEffect(() => {
+        const kept = made.current
+        return () => {
+            for (const url of kept.values()) URL.revokeObjectURL(url)
+            kept.clear()
+        }
+    }, [])
+    return pictures
+}
+
+const NO_FILES: readonly File[] = []
+
+/** A file's type as its name ends, and its size: `PNG, 24 KB`. */
+function fileDetail(file: File): string {
+    const dot = file.name.lastIndexOf('.')
+    const kind = dot > 0 ? file.name.slice(dot + 1).toUpperCase() : ''
+    return [kind, formatSize(file.size)].filter((part) => part !== '').join(', ')
+}
+
 /** The emoji picker's options in a composer: its recent emoji, skin tone and words, and whether it starts open. */
 export type MessageComposerEmojiPicker = Omit<EmojiPickerPopoverProps, 'onPick' | 'trigger' | 'anchor'>
 
 export interface MessageComposerProps {
     value: string
     onChange: (value: string) => void
-    onSend: () => void
+    /** Hears Enter or Send, with the files held to send (none without `attach`); sending lets the files go. */
+    onSend: (files: File[]) => void
+    /** Called by add, which the app answers itself; `attach` picks files and holds them instead. */
     onAttach?: () => void
+    /**
+     * Offers add, which opens the browser's file picker; the files picked, pasted or dropped on the
+     * composer are held in it, each with a remove button, until Send hands them to `onSend`.
+     * `true`, or what the picker offers.
+     */
+    attach?: boolean | MessageComposerAttach
+    /** The files held to send, when the app holds them, such as a draft kept per conversation; with `onFilesChange`. */
+    files?: readonly File[]
+    /** Hears the files held as they are added, removed, or let go by a send. */
+    onFilesChange?: (files: File[]) => void
     /** Called by the emoji button, which the app answers itself; `emojiPicker` opens the picker instead. */
     onEmoji?: () => void
     /**
@@ -296,6 +357,10 @@ export interface MessageComposerProps {
  * no `schedule`, it calls `onSendLater` at once. A reply in a thread can also go to its channel,
  * by `alsoSendTo`.
  *
+ * With `attach`, add opens the browser's file picker, and the files picked, pasted or dropped on the
+ * composer are held in it, between the text and the row, each with a picture or a file's mark and a
+ * remove button. Send is open with files and no text, hands the files to `onSend`, and lets them go.
+ *
  * `mentions` suggests people at the caret as an `@` is typed or the mention button is pressed:
  * the arrow keys move through them, Enter or Tab puts the one chosen in as `@handle` (Enter then
  * does not send), and Escape closes them. `mentions.onChange` hears the ids the text mentions;
@@ -306,6 +371,9 @@ export function MessageComposer({
     onChange,
     onSend,
     onAttach,
+    attach,
+    files: givenFiles,
+    onFilesChange,
     onEmoji,
     emojiPicker,
     onMention,
@@ -351,7 +419,22 @@ export function MessageComposer({
     const wasPreviewing = useRef(previewing)
     const picked = useRef(false)
     const id = useId()
-    const empty = value.trim() === ''
+    const picking = attach !== undefined && attach !== false
+    const [ownFiles, setOwnFiles] = useState<readonly File[]>([])
+    const held = picking ? (givenFiles ?? ownFiles) : NO_FILES
+    const setFiles = (next: File[]) => {
+        setOwnFiles(next)
+        onFilesChange?.(next)
+    }
+    const addFiles = (more: readonly File[]) => {
+        if (!picking || disabled || more.length === 0) return
+        setFiles([...held, ...more.filter((file) => !held.includes(file))])
+    }
+    const pictures = usePictures(held)
+    const picker = useRef<HTMLInputElement>(null)
+    const drop = useFileDrop(addFiles, picking && !disabled)
+    const noText = value.trim() === ''
+    const empty = noText && held.length === 0
     // Read once: on a touch screen Enter breaks the line, as its keyboard has no Shift+Enter to reach for.
     const [touch] = useState(touchTyping)
 
@@ -444,7 +527,8 @@ export function MessageComposer({
     }
 
     const send = () => {
-        onSend()
+        onSend([...held])
+        if (held.length > 0) setFiles([])
         if (previewing) setMode('write')
     }
 
@@ -476,8 +560,11 @@ export function MessageComposer({
     return (
         <div
             ref={root}
+            {...drop.handlers}
+            data-drop-over={drop.over || undefined}
             className={cn(
                 '@container/composer relative flex min-w-0 flex-col rounded-composer border border-border-strong bg-field text-sm focus-within:border-ring',
+                drop.over && 'border-ring bg-primary/5',
                 disabled && 'opacity-60',
                 className,
             )}
@@ -646,6 +733,13 @@ export function MessageComposer({
                         mention.onInput(event.target.value, event.target.selectionStart)
                     }}
                     onSelect={(event) => mention.onSelect(event.currentTarget.value, event.currentTarget.selectionStart)}
+                    onPaste={(event) => {
+                        // Files pasted with no text of their own, such as a screenshot, are held to send.
+                        const pasted = [...event.clipboardData.files]
+                        if (!picking || pasted.length === 0 || event.clipboardData.types.includes('text/plain')) return
+                        event.preventDefault()
+                        addFiles(pasted)
+                    }}
                     onKeyDown={(event) => {
                         if (mention.onKeyDown(event)) return
                         if (event.key === 'Enter' && !event.shiftKey && !touch && !composing(event)) {
@@ -657,7 +751,7 @@ export function MessageComposer({
                 />
                 {previewing && (
                     <div className="col-start-1 row-start-1 max-h-96 min-w-0 overflow-y-auto px-3 py-2 text-sm leading-6 wrap-break-word">
-                        {empty ? (
+                        {noText ? (
                             <p className="text-muted-foreground">{words.nothingToPreview}</p>
                         ) : (
                             <Markdown content={value} words={words.markdown} math={math} />
@@ -666,6 +760,20 @@ export function MessageComposer({
                 )}
             </div>
             {mention.list !== null && !previewing && <MentionList {...mention.list} />}
+            {held.length > 0 && (
+                <AttachmentList
+                    files={held.map((file, index) => ({
+                        id: String(index),
+                        name: file.name,
+                        detail: fileDetail(file),
+                        image: pictures.get(file),
+                    }))}
+                    onRemove={disabled ? undefined : (index) => setFiles(held.filter((_, at) => String(at) !== index))}
+                    size="xs"
+                    words={words.attachments}
+                    className="px-3 pb-2"
+                />
+            )}
             {alsoSendTo !== undefined && (
                 <label htmlFor={`${id}-also`} className="flex items-center gap-2 px-3 pb-1 text-xs text-muted-foreground">
                     <Checkbox id={`${id}-also`} checked={alsoSend} onCheckedChange={(checked) => onAlsoSendChange?.(checked)} />
@@ -675,12 +783,27 @@ export function MessageComposer({
                 </label>
             )}
             <div className="flex items-center gap-0.5 px-2 pb-1.5">
-                {onAttach !== undefined && (
+                {picking && (
+                    <input
+                        ref={picker}
+                        type="file"
+                        multiple
+                        hidden
+                        tabIndex={-1}
+                        accept={attach === true ? undefined : attach.accept}
+                        onChange={(event) => {
+                            addFiles([...(event.target.files ?? [])])
+                            event.target.value = ''
+                        }}
+                    />
+                )}
+                {(onAttach !== undefined || picking) && (
                     <button
                         type="button"
                         aria-label={words.attach}
                         title={words.attach}
-                        onClick={onAttach}
+                        disabled={picking && disabled}
+                        onClick={picking ? () => picker.current?.click() : onAttach}
                         className="mr-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground outline-none hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50"
                     >
                         <Plus className="size-4" aria-hidden />

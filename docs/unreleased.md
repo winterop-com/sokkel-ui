@@ -27,3 +27,16 @@ release and empties it.
   `sortFiles` sorts by an app column's `sortValue` given the columns.
 - `FileField` takes `variant="compact"`: an attach button named by the label, and the files as
   chips after it, each removable, for a message being written. The mail example's composer uses it.
+- `MessageComposer` `attach`: add opens the browser's file picker, and the files picked, pasted or
+  dropped on the composer wait in it as removable attachments until Send hands them to `onSend`
+  (which now hears them: `onSend(files)`); `files` and `onFilesChange` hold them from the app.
+  Send is open with files and no text.
+- `ChatMessage`: `onAuthor` makes the author's picture and name a button; `reveal` scrolls the
+  message into view and marks it; `editing` edits it in place (Cancel and Save, Escape and
+  Enter); `lightbox` opens its pictures full screen in `ImageLightbox`.
+- `Markdown` `mentions`: each `@handle` of the people given drawn as a chip, the reader's own in
+  the warning wash, a button with `onOpen`. `mentionSpans` in `lib/mentions` finds them.
+- `ThreadView` `typing`: who is writing a reply, between the replies and the reply box.
+- `CallTile` `color` (the tile's ground in the person's color) and `speaking` (a ring inside its
+  edge, named by the new word `callTile.speaking`).
+- `ProfileRow` `presence`: the dot at the picture's corner.

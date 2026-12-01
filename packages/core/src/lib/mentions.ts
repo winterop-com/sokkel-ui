@@ -61,21 +61,32 @@ export function insertMention(text: string, start: number, caret: number, handle
     return { value, caret: start + token.length + 1 }
 }
 
-/** The ids of the people the text mentions, each once, in the order first mentioned. */
-export function mentionsIn(text: string, people: readonly Pick<MentionPerson, 'id' | 'handle'>[]): string[] {
+/** One mention in a text: where its `@` starts, where its handle ends, and the id of the person it names. */
+export interface MentionSpan {
+    start: number
+    end: number
+    id: string
+}
+
+/** Every mention of one of `people` in the text, in order, each `@handle` from its `@` to its handle's end. */
+export function mentionSpans(text: string, people: readonly Pick<MentionPerson, 'id' | 'handle'>[]): MentionSpan[] {
     const byHandle = new Map(people.map((person) => [handleOf(person).toLowerCase(), person.id]))
-    const found: string[] = []
+    const spans: MentionSpan[] = []
     for (const match of text.matchAll(/@([\p{L}\p{M}\p{N}._-]+)/gu)) {
         const at = match.index
         if (!opens(text[at - 1])) continue
         // A sentence's full stop or a dash after a handle is not part of it.
         let end = match[1].length
         while (end > 0 && '._-'.includes(match[1][end - 1])) end -= 1
-        const handle = match[1].slice(0, end).toLowerCase()
-        const id = byHandle.get(handle)
-        if (id !== undefined && !found.includes(id)) found.push(id)
+        const id = byHandle.get(match[1].slice(0, end).toLowerCase())
+        if (id !== undefined) spans.push({ start: at, end: at + 1 + end, id })
     }
-    return found
+    return spans
+}
+
+/** The ids of the people the text mentions, each once, in the order first mentioned. */
+export function mentionsIn(text: string, people: readonly Pick<MentionPerson, 'id' | 'handle'>[]): string[] {
+    return [...new Set(mentionSpans(text, people).map((span) => span.id))]
 }
 
 /**

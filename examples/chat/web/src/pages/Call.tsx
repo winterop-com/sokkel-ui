@@ -4,6 +4,7 @@ import { CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
+import { kindOf } from '@winterop-com/sokkel-ui/lib/kind'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 import { go } from 'tidevann-shared/router'
@@ -32,8 +33,8 @@ export function leaveCall(call: Call): void {
 }
 
 /**
- * The call the reader is on: a tile for each person on it, muted and raised hands marked as they
- * change, and the call bar to mute, raise a hand and leave.
+ * The call the reader is on: a tile for each person on it in their own color, a ring around whoever
+ * speaks, muted and raised hands marked as they change, and the call bar to mute, raise a hand and leave.
  */
 export function CallPage({ now }: { now: number }) {
     const chat = useChat()
@@ -78,8 +79,10 @@ export function CallPage({ now }: { now: number }) {
                     <CallTile
                         key={id}
                         name={id === ME ? `${personOf(ME)?.name ?? ME} (you)` : (personOf(id)?.name ?? id)}
+                        color={kindOf(id)}
                         muted={call.muted[id] === true}
                         handRaised={call.hands[id] === true}
+                        speaking={call.speaking === id}
                     />
                 ))}
             </CallStage>
