@@ -44,9 +44,13 @@ release and empties it.
   offers the people who match under the field, best first, and picking one adds their address with
   their name; `suggestContacts` is the match, and `defaultText` the text typed on the first render.
   The mail example's composer suggests the people the post knows.
+- `CallStage`: a filled stage takes focus, so the arrow keys, Page Up and Page Down, Space, Home
+  and End scroll its tiles; its name is `words.label` (id `callStage.label`).
 
 ## Fixed
 
+- `CallStage`: the bar stands after the tiles, keeping its own height and 12 under the last row
+  rather than a fixed 80, and sticks 12 above the foot while a filled stage scrolls.
 - `Rail`: a parent the active entry moves to or into after the rail mounts unfolds, however it was
   reached, and an app holding `expanded` hears it through `onExpandedChange`; a parent that is
   itself the active entry starts unfolded too. The casework example drops its own unfolding.

@@ -22,6 +22,7 @@ import { Unfoldable } from '@winterop-com/sokkel-ui/Unfoldable'
 import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
 import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
+import { CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
 import { CALL_TILE_WORDS, CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { CHART_LEGEND_WORDS, ChartLegend } from '@winterop-com/sokkel-ui-charts/ChartLegend'
 import { CHART_WORDS, KINDS } from '@winterop-com/sokkel-ui-charts/kinds'
@@ -13205,15 +13206,27 @@ const KIOSK_ADAPTER: Adapter = {
 const LINE_BADGE = source('components/LineBadge.tsx')
 const DEPARTURE_BOARD = source('components/DepartureBoard.tsx')
 
+const CALL_STAGE = source('components/CallStage.tsx')
+/** A filled stage takes focus, so the browser's own scrolling keys move its tiles. */
+const callStageScrolls = (): true | string =>
+    /tabIndex=\{fill \? 0 : undefined\}/.test(CALL_STAGE) && /overflow-y-auto/.test(CALL_STAGE)
+        ? true
+        : 'the filled stage does not take focus to scroll'
+
 const CALL_STAGE_ADAPTER: Adapter = {
-    wordObjects: {},
-    complete: [],
-    words: {},
+    wordObjects: { CALL_STAGE_WORDS },
+    complete: ['CALL_STAGE_WORDS'],
+    words: { label: 'CALL_STAGE_WORDS.label' },
     options: {},
     size: () => skip('preview'),
     paint: () => skip('preview'),
-    effect: () => skip('the call stage states no effects'),
-    keys: {},
+    effect: () => skip('preview'),
+    keys: {
+        'Tab (fill)': callStageScrolls,
+        'ArrowUp, ArrowDown (the filled stage has focus)': callStageScrolls,
+        'PageUp, PageDown, Space (the filled stage has focus)': callStageScrolls,
+        'Home, End (the filled stage has focus)': callStageScrolls,
+    },
 }
 
 const LINE_BADGE_ADAPTER: Adapter = {
