@@ -23,6 +23,9 @@ import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardIte
 import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
 import { CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
+import { Agenda, AGENDA_WORDS } from '@winterop-com/sokkel-ui/calendar/Agenda'
+import { RepeatField, REPEAT_FIELD_WORDS, type RepeatRule } from '@winterop-com/sokkel-ui/calendar/RepeatField'
+import { SERIES_SCOPE_DIALOG_WORDS, type SeriesAction } from '@winterop-com/sokkel-ui/calendar/SeriesScopeDialog'
 import { CALL_TILE_WORDS, CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { CHART_LEGEND_WORDS, ChartLegend } from '@winterop-com/sokkel-ui-charts/ChartLegend'
 import { CHART_WORDS, KINDS } from '@winterop-com/sokkel-ui-charts/kinds'
@@ -13302,7 +13305,121 @@ const SERVICE_NOTICE_ADAPTER: Adapter = {
     },
 }
 
+// Agenda, repeat field and series scope dialog
+
+/** A sample's `YYYY-MM-DD` as that day's local midnight; the spec's own words are said of Thursday 3 December 2026. */
+const sampleDay = (fill: Record<string, string | number>) => new Date(`${String(fill.date ?? '2026-12-03')}T00:00`)
+
+const AGENDA_ADAPTER: Adapter = {
+    wordObjects: { AGENDA_WORDS },
+    complete: ['AGENDA_WORDS'],
+    words: {
+        day: ['AGENDA_WORDS.day', (said: (date: Date) => string, fill) => said(sampleDay(fill))],
+        today: 'AGENDA_WORDS.today',
+        tomorrow: 'AGENDA_WORDS.tomorrow',
+        empty: 'AGENDA_WORDS.empty',
+    },
+    options: { emptyDays: ['hide', 'show'] },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the agenda states no effects'),
+    keys: {
+        Tab: () => {
+            const day = new Date(2026, 10, 16)
+            const drawn = draw(Agenda, {
+                days: [day],
+                events: [{ id: 'export', title: 'nightly-export', start: new Date(2026, 10, 16, 2), end: new Date(2026, 10, 16, 3) }],
+                renderDetail: () => 'nightly-export',
+            })
+            // A native button: a browser reaches it with Tab and presses it on Enter and Space.
+            return drawn.some((element) => element.tag === 'button') ? true : 'its events are not buttons'
+        },
+    },
+}
+
+/** A custom weekly rule: every two weeks on Monday and Thursday, ten times. */
+const CUSTOM_RULE: RepeatRule = { frequency: 'weekly', interval: 2, weekdays: [1, 4], count: 10 }
+
+const REPEAT_FIELD_ADAPTER: Adapter = {
+    wordObjects: { REPEAT_FIELD_WORDS },
+    complete: ['REPEAT_FIELD_WORDS'],
+    words: {
+        ...Object.fromEntries(Object.keys(REPEAT_FIELD_WORDS).map((key) => [key, `REPEAT_FIELD_WORDS.${key}`])),
+        weekly: ['REPEAT_FIELD_WORDS.weekly', (said: (date: Date) => string, fill) => said(sampleDay(fill))],
+        yearly: ['REPEAT_FIELD_WORDS.yearly', (said: (date: Date) => string, fill) => said(sampleDay(fill))],
+        monthly: ['REPEAT_FIELD_WORDS.monthly', (said: (day: number) => string, fill) => said(Number(fill.day ?? 3))],
+        weekday: ['REPEAT_FIELD_WORDS.weekday', (said: (day: number) => string, fill) => said(Number(fill.day ?? 1))],
+        weekdayName: ['REPEAT_FIELD_WORDS.weekdayName', (said: (day: number) => string, fill) => said(Number(fill.day ?? 1))],
+        days: ['REPEAT_FIELD_WORDS.days', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        weeks: ['REPEAT_FIELD_WORDS.weeks', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        months: ['REPEAT_FIELD_WORDS.months', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        years: ['REPEAT_FIELD_WORDS.years', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        describe: [
+            'REPEAT_FIELD_WORDS.describe',
+            (said: (rule: RepeatRule, first: Date) => string, fill) =>
+                said(CUSTOM_RULE, sampleDay({ date: String(fill.first ?? '2026-12-03') })),
+        ],
+    },
+    options: { weekStartsOn: ['0', '1'] },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the repeat field states no effects'),
+    keys: {
+        Tab: () => {
+            const drawn = draw(RepeatField, {
+                id: 'repeat',
+                value: CUSTOM_RULE,
+                onValueChange: () => undefined,
+                first: new Date(2026, 11, 3),
+            })
+            const toggles = drawn.filter((element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined)
+            return toggles.length === 7 ? true : `${String(toggles.length)} weekday toggles, not 7`
+        },
+        'Enter, Space (a weekday toggle has focus)': () => {
+            const drawn = draw(RepeatField, {
+                id: 'repeat',
+                value: CUSTOM_RULE,
+                onValueChange: () => undefined,
+                first: new Date(2026, 11, 3),
+            })
+            // Native buttons: a browser presses them on Enter and Space.
+            return drawn.some((element) => element.tag === 'button' && element.attrs['aria-pressed'] === 'true')
+                ? true
+                : 'no weekday toggle is a pressed button'
+        },
+    },
+}
+
+const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
+    wordObjects: { SERIES_SCOPE_DIALOG_WORDS },
+    complete: ['SERIES_SCOPE_DIALOG_WORDS'],
+    words: {
+        ...Object.fromEntries(Object.keys(SERIES_SCOPE_DIALOG_WORDS).map((key) => [key, `SERIES_SCOPE_DIALOG_WORDS.${key}`])),
+        title: [
+            'SERIES_SCOPE_DIALOG_WORDS.title',
+            (said: (action: SeriesAction, event: string) => string, fill) => said('change', String(fill.event)),
+        ],
+        titleDelete: [
+            'SERIES_SCOPE_DIALOG_WORDS.title',
+            (said: (action: SeriesAction, event: string) => string, fill) => said('delete', String(fill.event)),
+        ],
+    },
+    options: { action: ['change', 'delete'], defaultScope: ['this', 'following', 'all'] },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the series scope dialog states no effects'),
+    keys: {
+        'ArrowDown, ArrowUp (the choices have focus)': skip(
+            "Base UI's radio group moves its choice on the arrows in a browser; the server draws the dialog closed",
+        ),
+        Escape: skip("Base UI's dialog closes on Escape in a browser; the server draws it closed"),
+    },
+}
+
 const ADAPTERS: Record<string, Adapter> = {
+    agenda: AGENDA_ADAPTER,
+    'repeat-field': REPEAT_FIELD_ADAPTER,
+    'series-scope-dialog': SERIES_SCOPE_DIALOG_ADAPTER,
     button: BUTTON_ADAPTER,
     'text-field': TEXT_FIELD_ADAPTER,
     table: TABLE_ADAPTER,

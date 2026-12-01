@@ -1,0 +1,90 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "series-scope-dialog",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
+        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+    },
+    "summary": "The question a change to a repeating event asks before it is made: does it reach this event, this and the following ones, or all of them. A small dialog (parts/dialog) names the event in its title, asks under it, lists the scopes offered as a choice list with the first chosen, and confirms with Save, or with Delete in the critical tone for a delete; Cancel makes no change.",
+    "sources": {"sokkel-ui": ["packages/core/src/components/calendar/SeriesScopeDialog.tsx"]},
+    "anatomy": {
+        "dialog": "parts/dialog at its small width, a box sized to its content on a phone.",
+        "choices": "A choice list: each scope a row with its radio and its name, the chosen one filled.",
+        "confirm": "The dialog's confirming verb: Save for a change, Delete in the destructive variant for a delete."
+    },
+    "standsOn": {"default": "popover"},
+    "options": {
+        "open": {"type": "boolean", "does": "Whether it is open, held from outside with onOpenChange."},
+        "action": {"values": ["change", "delete"], "does": "What is being done to the event."},
+        "event": {"type": "text", "does": "The event's title, named in the title."},
+        "scopes": {
+            "type": "rows",
+            "does": "The scopes offered, in order, of this, following and all; all three by default."
+        },
+        "defaultScope": {
+            "values": ["this", "following", "all"],
+            "does": "The scope chosen when it opens; the first offered by default."
+        },
+        "onChoose": {"type": "callback", "does": "Hears the scope chosen once the verb is pressed."}
+    },
+    "states": {
+        "rest": {"means": "Open, the first scope chosen."},
+        "delete": {"means": "A delete: its verb Delete in the destructive variant.", "reached": "action delete"}
+    },
+    "keyboard": [
+        {
+            "keys": ["ArrowDown", "ArrowUp"],
+            "does": "Chooses the next or the previous scope.",
+            "when": "the choices have focus"
+        },
+        {"keys": ["Escape"], "does": "Closes it, making no change."}
+    ],
+    "words": {
+        "title": "Change {event}?",
+        "titleDelete": "Delete {event}?",
+        "question": "It repeats. Which of its events?",
+        "this": "This event",
+        "following": "This and the following events",
+        "all": "All events",
+        "change": "Save",
+        "delete": "Delete"
+    },
+    "messages": {
+        "title": {
+            "id": "seriesScopeDialog.title",
+            "en": "{action, select, delete {Delete {event}?} other {Change {event}?}}"
+        },
+        "question": {"id": "seriesScopeDialog.question", "en": "It repeats. Which of its events?"},
+        "this": {"id": "seriesScopeDialog.this", "en": "This event"},
+        "following": {"id": "seriesScopeDialog.following", "en": "This and the following events"},
+        "all": {"id": "seriesScopeDialog.all", "en": "All events"},
+        "change": {"id": "seriesScopeDialog.change", "en": "Save"},
+        "delete": {"id": "seriesScopeDialog.delete", "en": "Delete"},
+        "titleDelete": {
+            "id": "seriesScopeDialog.title",
+            "en": "{action, select, delete {Delete {event}?} other {Change {event}?}}",
+            "with": {"action": "delete"}
+        }
+    },
+    "samples": {
+        "title": [{"with": {"action": "change", "event": "Planning"}, "says": "Change Planning?"}],
+        "titleDelete": [{"with": {"event": "Planning"}, "says": "Delete Planning?"}]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of b99664f its reports name no such part."
+        }
+    ]
+}
