@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
+        "sokkel-ui": {"state": "built", "as_of": "c5ed2df"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "0bec480",
@@ -101,7 +101,7 @@
         },
         "expanded": {
             "type": "rows",
-            "does": "The ids of the unfolded parents. A parent holding the active entry starts unfolded; defaultExpanded adds to those.",
+            "does": "The ids of the unfolded parents. A parent that is or holds the active entry starts unfolded, and one the active entry moves to or into later unfolds, the others staying as the reader left them; defaultExpanded adds to those at the start. Held from outside, the change is heard.",
             "sokkel-ui": "expanded, onExpandedChange, defaultExpanded"
         },
         "defaultFlyout": {
@@ -306,7 +306,7 @@
         },
         "open": {
             "means": "A parent's entries shown: unfolded under its row in the expanded rail (the chevron turned 90 degrees), or in a flyout beside a collapsed rail or a strip.",
-            "reached": "a press on a parent or its chevron, ArrowRight, defaultExpanded, defaultFlyout"
+            "reached": "a press on a parent or its chevron, ArrowRight, the active entry moving to or into it, defaultExpanded, defaultFlyout"
         },
         "collapsed": {
             "means": "The rail narrowed to its icons: icon entries named in tooltips, a rule in each group title's place, the mark the control that expands it.",
