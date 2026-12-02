@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.3** is the latest release (2026-12-01): a repeat field's end in catalog words of its
+- **0.38.4** is the latest release (2026-12-02): under fuzzy matching the command palette's groups
+  go by their best match, as under terms and a score; contract 0.38.4, which also keeps a dark part
+  dark in a sixteen-color terminal and leaves inks on its black as they are.
+- **0.38.3** (2026-12-01): a repeat field's end in catalog words of its
   own, and Enter on a series scope choice confirms a change, never a delete; contract 0.38.3, with
   the terminal's answers for 0.38.2 (sixteen-color terminal grounds, inset rings in cells, a call
   tile's grounds by color, the reader's own mention, and cells for the new parts).
