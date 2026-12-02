@@ -21,7 +21,7 @@ import { Checkbox } from './ui/checkbox'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from './ui/context-menu'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Spinner } from './ui/spinner'
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { TOOLTIP_DELAY, Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 import { Highlight } from './Highlight'
 import { literalRanges } from '../lib/search'
 import { useClamped } from '../hooks/use-clamped'
@@ -639,7 +639,9 @@ function TreeLabel({ label, query, cut, trail }: { label: string; query: string;
     const cutShort = clamped || headEnd !== undefined || trailClamped
     const [hovered, setHovered] = useState(false)
     const [keyed, setKeyed] = useState(false)
+    const [rowHovered, setRowHovered] = useState(false)
     // The row, not the label, takes the focus: its tooltip shows while the row has it from the keyboard.
+    // A mouse resting anywhere on the row shows it too, after the tooltip's wait.
     useEffect(() => {
         const row = box.current?.closest<HTMLElement>('[role="treeitem"]')
         if (row === null || row === undefined) return
@@ -652,11 +654,26 @@ function TreeLabel({ label, query, cut, trail }: { label: string; query: string;
         }
         const focus = () => setKeyed(visible())
         const blur = () => setKeyed(false)
+        let wait: ReturnType<typeof setTimeout> | undefined
+        const enter = (event: PointerEvent) => {
+            if (event.pointerType !== 'mouse') return
+            clearTimeout(wait)
+            wait = setTimeout(() => setRowHovered(true), TOOLTIP_DELAY)
+        }
+        const leave = () => {
+            clearTimeout(wait)
+            setRowHovered(false)
+        }
         row.addEventListener('focus', focus)
         row.addEventListener('blur', blur)
+        row.addEventListener('pointerenter', enter)
+        row.addEventListener('pointerleave', leave)
         return () => {
+            clearTimeout(wait)
             row.removeEventListener('focus', focus)
             row.removeEventListener('blur', blur)
+            row.removeEventListener('pointerenter', enter)
+            row.removeEventListener('pointerleave', leave)
         }
     }, [])
     const tailPart = (
@@ -687,10 +704,13 @@ function TreeLabel({ label, query, cut, trail }: { label: string; query: string;
     return (
         <Tooltip
             disabled={!cutShort}
-            open={cutShort && (hovered || keyed)}
-            onOpenChange={(next) => {
+            open={cutShort && (hovered || rowHovered || keyed)}
+            onOpenChange={(next, details) => {
                 setHovered(next)
-                if (!next) setKeyed(false)
+                if (next) return
+                setKeyed(false)
+                // Leaving the label for the rest of the row keeps the row's hover; Escape or a press ends it.
+                if (details.reason !== 'trigger-hover') setRowHovered(false)
             }}
         >
             {/* `static` keeps the trigger's finger hit area off: the row is the target. */}

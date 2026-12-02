@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Tree, type TreeNode, type TreeProps } from './Tree'
+import { TOOLTIP_DELAY } from './ui/tooltip'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -323,6 +324,28 @@ describe('a long label', () => {
         const at = await mount(<Tree nodes={series} label="Pages" />)
         expect(await tipOf(rowOf(at, 'b'))).toBe(series[1].label)
         expect(rowOf(at, 'b')?.querySelector('[title]')).toBeNull()
+        wide.mockRestore()
+        narrow.mockRestore()
+    })
+
+    it('gives its whole text in a tooltip once a mouse rests anywhere on the row', async () => {
+        const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400)
+        const narrow = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(120)
+        const at = await mount(<Tree nodes={series} label="Pages" />)
+        const row = rowOf(at, 'b') as HTMLElement
+        const pointer = (type: string) => Object.assign(new MouseEvent(type), { pointerType: 'mouse' })
+        vi.useFakeTimers()
+        act(() => row.dispatchEvent(pointer('pointerenter')))
+        expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull()
+        act(() => vi.advanceTimersByTime(TOOLTIP_DELAY))
+        vi.useRealTimers()
+        await act(async () => await Promise.resolve())
+        expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(series[1].label)
+        await act(async () => {
+            row.dispatchEvent(pointer('pointerleave'))
+            await Promise.resolve()
+        })
+        expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull()
         wide.mockRestore()
         narrow.mockRestore()
     })
