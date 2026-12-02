@@ -532,8 +532,12 @@ function MarkedPart({ text, from, to, query }: { text: string; from: number; to:
 
 /** The head's least room in a middle cut, in spacing steps: a row too narrow to keep the whole tail beside it cuts at the end. */
 const HEAD_MIN_STEPS = 6
-/** The fewest characters of the head a middle cut keeps; one that would keep fewer cuts at the end, so "Resha… entries" never stands for a label. */
-const HEAD_MIN_CHARS = 8
+/**
+ * The fewest characters of the head a middle cut keeps; one that would keep fewer cuts at the end, so
+ * "Sc… field" never stands for a label. Kept low so a narrow series still shows the end that tells
+ * its rows apart ("Harb… 147"); an app whose titles read better cut at the end passes `cut="end"`.
+ */
+const HEAD_MIN_CHARS = 4
 
 function headMin(): number {
     const root = getComputedStyle(document.documentElement)

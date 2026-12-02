@@ -302,7 +302,7 @@ describe('a long label', () => {
         canvas.mockRestore()
     })
 
-    it('cuts at the end with cut="middle" where the head would keep fewer than eight letters', async () => {
+    it('cuts at the end with cut="middle" where the head would keep fewer than four letters', async () => {
         const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(110)
         const tailWidth = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 80, 16))
         const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
