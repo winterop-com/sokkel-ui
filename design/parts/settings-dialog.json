@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "425190c",
+            "note": "The section list takes its sizes from the text roles (a section text-sm with py-1.5, a group title text-xs with pb-1, groups 16 apart) and matches the web's to the pixel. Drift: a below row's control sits about 2 px lower than on the web."
+        },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
     "summary": "An app's preferences as one large dialog over the page it was opened from, on its own route (principle 9): a head with the title and a close; the sections in a column under their group titles, with a search over every setting at its top; the shown section's rows beside it, scrolling on their own; and a footer with Reset to defaults for the shown section, a note that changes are kept as they are made, and Done. Below 768 it fills the screen, and the column is a list of sections to go into.",
