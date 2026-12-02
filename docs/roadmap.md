@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.5** is the latest release (2026-12-02): contract 0.38.5, the terminal's answers: one
+- **0.38.6** is the latest release (2026-12-02): a rail's pressed entry wears the accent on its
+  icon alone, apart from the place shown, in every form of the rail; contract 0.38.6, the rail's
+  pressed state.
+- **0.38.5** (2026-12-02): contract 0.38.5, the terminal's answers: one
   legibility rule for sixteen colors, an app's own color there, and the transit parts in cells (a
   line badge's least widths, the departure board and the service notice), with three new glyphs.
 - **0.38.4** (2026-12-02): under fuzzy matching the command palette's groups
