@@ -104,3 +104,14 @@ describe('the caret line', () => {
         expect(view.dom.classList.contains('cm-activeLine-always')).toBe(false)
     })
 })
+
+describe('leaving the editor', () => {
+    it('tells a screen reader how to leave an editable editor, and says nothing on a read-only one', async () => {
+        const view = await draw(<CodeEditor label="Job" value="a" words={{ leave: 'Tab rykker inn.' }} />)
+        const hint = view.contentDOM.getAttribute('aria-describedby')
+        expect(hint).not.toBeNull()
+        expect(document.getElementById(hint ?? '')?.textContent).toBe('Tab rykker inn.')
+        await act(async () => root?.render(<CodeEditor label="Job" value="a" readOnly />))
+        expect(view.contentDOM.getAttribute('aria-describedby')).toBeNull()
+    })
+})

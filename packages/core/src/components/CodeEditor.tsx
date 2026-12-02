@@ -42,7 +42,7 @@ import {
     type KeyBinding as EditorKey,
 } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 
@@ -51,7 +51,7 @@ import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { isApple } from '../lib/keys'
 import { onPluginsChange, pluginLanguage, pluginLanguageForMediaType, type PluginLanguageNames } from '../lib/plugins'
 import { wikiLinksIn, type WikiLink } from '../lib/wiki-links'
-import { useWords } from '../lib/words'
+import { useWords, type WordsPart } from '../lib/words'
 import { bracketColors as colorBrackets, indentGuides as drawGuides } from './code/guides'
 import { jq } from './code/jq'
 import { markdown } from './code/markdown'
@@ -254,9 +254,26 @@ export function languageForMediaType(mediaType: string | null | undefined): Code
 
 const built = new WeakMap<CodeLanguageSpec, LanguageSupport>()
 
-/** The editable text's name for a screen reader, and its id for a form's label. */
-function contentAttributes(label: string, id: string | undefined): Extension {
-    return EditorView.contentAttributes.of(id === undefined ? { 'aria-label': label } : { 'aria-label': label, id })
+/** The words a code editor says itself, beside its schema check's. */
+export interface CodeEditorWords {
+    /** Read to a screen reader on the editable text: how to leave an editor whose Tab indents. */
+    leave: string
+}
+
+export const CODE_EDITOR_WORDS: CodeEditorWords = {
+    leave: 'Tab indents. Press Escape, then Tab, to move on.',
+}
+
+/** Where a catalog holds a code editor's own words. */
+export const CODE_EDITOR_PART: WordsPart<CodeEditorWords> = { id: 'codeEditor', words: CODE_EDITOR_WORDS }
+
+/** The editable text's name for a screen reader, its id for a form's label, and what describes it. */
+function contentAttributes(label: string, id: string | undefined, describedBy: string | undefined): Extension {
+    return EditorView.contentAttributes.of({
+        'aria-label': label,
+        ...(id === undefined ? {} : { id }),
+        ...(describedBy === undefined ? {} : { 'aria-describedby': describedBy }),
+    })
 }
 
 function languageExtension(given: CodeLanguage): Extension {
@@ -777,8 +794,8 @@ export interface CodeEditorProps {
      * stream of several documents gives the first as `value` and every one in `documents`.
      */
     onDocument?: (value: unknown, documents?: readonly unknown[]) => void
-    /** The words the schema check says, in English unless given. */
-    words?: Partial<CodeSchemaWords>
+    /** The words the schema check says and the editor's own (`leave`), in English unless given. */
+    words?: Partial<CodeSchemaWords> & Partial<CodeEditorWords>
     /** CodeMirror's own words (the find bar, the fold marks), by their English text, to translate them. */
     phrases?: Readonly<Record<string, string>>
     placeholder?: string
@@ -876,6 +893,10 @@ export function CodeEditor({
     const schema = given ?? (named !== undefined && named.address === address ? named.schema : undefined)
     const [languageReady, setLanguageReady] = useState(0)
     const schemaWords = useWords(SCHEMA_PART)
+    const editorWords = useWords(CODE_EDITOR_PART, givenWords)
+    // An editor whose Tab indents says how to leave it, to a screen reader, on its editable text.
+    const hint = `${useId()}-leave`
+    const describedBy = readOnly ? undefined : hint
     const props = useRef({
         marks,
         completions,
@@ -1150,7 +1171,7 @@ export function CodeEditor({
                     THEME,
                     parts.phrases.of(phrases === undefined ? [] : EditorState.phrases.of(phrases)),
                     parts.placeholder.of(placeholder !== undefined ? placeholderText(placeholder) : []),
-                    parts.attributes.of(contentAttributes(label, id)),
+                    parts.attributes.of(contentAttributes(label, id, describedBy)),
                     EditorView.domEventHandlers({ blur: () => void props.current.onBlur?.() }),
                     EditorView.updateListener.of((update) => {
                         if (update.transactions.length > 0) reportProblems(update.state)
@@ -1263,10 +1284,10 @@ export function CodeEditor({
             effects: [
                 compartments.current.placeholder.reconfigure(placeholder !== undefined ? placeholderText(placeholder) : []),
                 compartments.current.phrases.reconfigure(phrases === undefined ? [] : EditorState.phrases.of(phrases)),
-                compartments.current.attributes.reconfigure(contentAttributes(label, id)),
+                compartments.current.attributes.reconfigure(contentAttributes(label, id, describedBy)),
             ],
         })
-    }, [placeholder, phrases, label, id])
+    }, [placeholder, phrases, label, id, describedBy])
 
     useEffect(() => {
         view.current?.dispatch({ effects: compartments.current.language.reconfigure(languageExtension(language)) })
@@ -1441,6 +1462,12 @@ export function CodeEditor({
                     'bg-(--editor-paper) [--editor-paper:color-mix(in_oklab,var(--muted)_40%,var(--background))]',
                 className,
             )}
-        />
+        >
+            {describedBy !== undefined && (
+                <span id={describedBy} className="sr-only">
+                    {editorWords.leave}
+                </span>
+            )}
+        </div>
     )
 }
