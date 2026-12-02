@@ -13,6 +13,7 @@ import { useWords, type WordMessages, type WordsPart } from '../lib/words'
 import { ProblemLine } from './ProseText'
 import { SearchResultBody, type SearchDetailTone } from './Search'
 import { Button } from './ui/button'
+import { commandScore } from './ui/cmdk'
 import { Kbd, KbdGroup } from './ui/kbd'
 import { Spinner } from './ui/spinner'
 
@@ -186,8 +187,9 @@ export const PALETTE_SEARCH_MESSAGES: WordMessages<PaletteSearchWords> = {
  * How the palette matches its commands to what is typed. `fuzzy` finds a command by the letters
  * typed in their order, best match first. `terms` wants every word typed in the command's label,
  * keywords, hint, code, second line or group title, and lists a label starting with what is typed
- * first, then a label holding it, then a label holding every word, then the rest; each group keeps
- * its best first. A function scores a command itself: 0 leaves it out, higher comes first.
+ * first, then a label holding it, then a label holding every word, then the rest. A function scores
+ * a command itself: 0 leaves it out, higher comes first. Whichever way, each group lists its best
+ * first, and the groups go by their best command, ties in the order given.
  */
 export type PaletteFilter = 'fuzzy' | 'terms' | ((command: PaletteCommand, query: string, group: string) => number)
 
@@ -410,8 +412,8 @@ export function CommandPalette({
         setQuery(next)
         setRefusal(undefined)
     }
-    const score = filter === 'fuzzy' ? undefined : filter === 'terms' ? termScore : filter
-    const listed = useMemo(() => (score === undefined ? merged : filterCommands(merged, query, score)), [merged, query, score])
+    const score = filter === 'fuzzy' ? fuzzyScore : filter === 'terms' ? termScore : filter
+    const listed = useMemo(() => filterCommands(merged, query, score), [merged, query, score])
     const answer = useSearch(search?.search, query, { enabled: open, minQuery: search?.minQuery, debounce: search?.debounce })
     const found = answer.groups.filter((group) => group.results.length > 0)
     // An earlier query's results stay while the next answer comes, out of reach at once, and dimmed and passed
@@ -450,7 +452,7 @@ export function CommandPalette({
             description={description ?? words.placeholder}
             className={cn(WIDTH[width], className)}
         >
-            <Command shouldFilter={score === undefined} className="p-(--palette-inset)" value={chosen} onValueChange={setChosen}>
+            <Command shouldFilter={false} className="p-(--palette-inset)" value={chosen} onValueChange={setChosen}>
                 {description !== undefined && (
                     <p aria-hidden className="px-(--palette-row-inset-x) pt-1 pb-2 text-sm text-pretty text-muted-foreground">
                         {description}
@@ -694,6 +696,15 @@ function Keys({ keys }: { keys: readonly string[] }) {
 }
 
 /** The value cmdk holds a command's row by, which the chosen row is known by. */
+/** The fuzzy score of a command: its label and id, then its keywords and second line, by `commandScore`. */
+function fuzzyScore(command: PaletteCommand, query: string): number {
+    return commandScore(
+        rowValue(command).trim(),
+        query,
+        findBy(command)?.map((word) => word.trim()),
+    )
+}
+
 function rowValue(command: PaletteCommand): string {
     return `${command.label} ${command.id}`
 }
