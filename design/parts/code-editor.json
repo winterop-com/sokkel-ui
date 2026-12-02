@@ -454,8 +454,13 @@
         },
         {
             "keys": ["Tab", "Shift+Tab"],
-            "does": "Indents or outdents the line or the selection (indentWithTab); Escape, then Tab, leaves the editor, as words.leave tells a screen reader on the editable text while it is editable.",
-            "when": "the editor has focus and is not read only"
+            "does": "Indents or outdents the line or the selection (indentWithTab); Escape, then Tab, leaves the editor, as words.leave tells a screen reader on the editable text.",
+            "when": "the editor has focus, is not read only, and is not variant line"
+        },
+        {
+            "keys": ["Tab", "Shift+Tab"],
+            "does": "Moves focus to the next or the previous control, as from a field: one line has nothing to indent, and it says no leave hint.",
+            "when": "variant line"
         },
         {
             "keys": ["Mod+Z", "Mod+Y", "Mod+Shift+Z"],
