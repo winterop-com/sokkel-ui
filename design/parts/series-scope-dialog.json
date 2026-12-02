@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "edd2ec6",
+            "note": "Enter on a choice confirms a change, never a delete."
+        }
     },
     "summary": "The question a change to a repeating event asks before it is made: does it reach this event, this and the following ones, or all of them. A small dialog (parts/dialog) names the event in its title, asks under it, lists the scopes offered as a choice list with the first chosen, and confirms with Save, or with Delete in the critical tone for a delete; Cancel makes no change.",
     "sources": {"sokkel-ui": ["packages/core/src/components/calendar/SeriesScopeDialog.tsx"]},
@@ -40,7 +44,11 @@
             "does": "Chooses the next or the previous scope.",
             "when": "the choices have focus"
         },
-        {"keys": ["Enter"], "does": "Confirms a change, as Save does; a delete takes a press on Delete.", "when": "the choices have focus, in a change"},
+        {
+            "keys": ["Enter"],
+            "does": "Confirms a change, as Save does; a delete takes a press on Delete.",
+            "when": "the choices have focus, in a change"
+        },
         {"keys": ["Escape"], "does": "Closes it, making no change."}
     ],
     "words": {
