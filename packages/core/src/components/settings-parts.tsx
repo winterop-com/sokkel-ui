@@ -171,7 +171,7 @@ export function SettingsNavList({ groups, shown, onChoose, ground }: SettingsNav
                         type="button"
                         aria-current={chosen ? 'page' : undefined}
                         className={cn(
-                            'flex items-center gap-2.5 rounded-md px-2 text-left text-sm transition-colors outline-none focus-visible:outline-focus focus-visible:outline-ring',
+                            'flex items-center gap-2.5 rounded-md px-2 text-left text-sm transition-colors outline-none focus-visible:outline-focus focus-visible:outline-ring focus-visible:outline-solid',
                             dialog
                                 ? [
                                       'text-popover-foreground max-md:min-h-finger md:py-1.5',

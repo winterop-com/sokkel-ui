@@ -539,6 +539,20 @@ describe('the examples', () => {
 })
 
 describe('the components', () => {
+    it('draw a focus outline with a style, so one beside `outline-none` shows', () => {
+        // `outline-none` sets the outline's style to none, and a width and a color alone leave it so.
+        const bare: string[] = []
+        for (const path of DRAWN) {
+            const lines = text(path).split('\n')
+            lines.forEach((line, at) => {
+                if (!/focus-visible:outline-(?:focus|\d)\b/.test(line)) return
+                if (!lines.slice(Math.max(0, at - 3), at + 4).some((near) => near.includes('outline-solid')))
+                    bare.push(`${relative(ROOT, path)}:${String(at + 1)}`)
+            })
+        }
+        expect(bare, bare.join('\n')).toEqual([])
+    })
+
     it('export the type of their props as `<Component>Props`, beside them', () => {
         const missing: string[] = []
         for (const path of Object.values(SOURCES).flat()) {

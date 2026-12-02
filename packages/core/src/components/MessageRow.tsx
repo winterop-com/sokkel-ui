@@ -253,7 +253,7 @@ function RowBody({
                             aria-label={starred ? words.unstar : words.star}
                             title={starred ? words.unstar : words.star}
                             className={cn(
-                                'flex size-4 items-center justify-center rounded-sm outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring',
+                                'flex size-4 items-center justify-center rounded-sm outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
                                 starred ? 'text-warning' : 'text-faint hover:text-foreground',
                             )}
                             onClick={() => onStarredChange(!starred)}
@@ -267,7 +267,7 @@ function RowBody({
                 type="button"
                 aria-current={open || undefined}
                 className={cn(
-                    'flex min-w-0 flex-1 text-left outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring',
+                    'flex min-w-0 flex-1 text-left outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
                     compact ? 'items-center gap-2' : 'flex-col gap-0.5',
                 )}
                 onClick={onOpen}
