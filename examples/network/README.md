@@ -63,9 +63,9 @@ put on a command line.
 
 ```sh
 cd examples/network
-MAXMIND_LICENSE_REF='op://Private/MaxMind/license key' make geolite
+MAXMIND_LICENSE_REF='op://<vault>/<item>/<license key field>' make geolite
 # With the account id too, for MaxMind's newer download:
-MAXMIND_LICENSE_REF='op://Private/MaxMind/license key' MAXMIND_ACCOUNT_REF='op://Private/MaxMind/account id' make geolite
+MAXMIND_LICENSE_REF='op://<vault>/<item>/<license key field>' MAXMIND_ACCOUNT_REF='op://<vault>/<item>/<account id field>' make geolite
 ```
 
 Run it again to refresh the file; a running server or shell picks up the new file as it lands.

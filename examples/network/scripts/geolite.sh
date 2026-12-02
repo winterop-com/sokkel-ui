@@ -3,18 +3,18 @@
 # forbids redistributing it, and MaxMind updates it twice a week, so it is fetched, never committed.
 #
 # The license key is read at run time from 1Password, through the reference in MAXMIND_LICENSE_REF
-# (such as op://Private/MaxMind/license key). It is held in this script's memory only: never written
+# (such as op://<vault>/<item>/<license key field>). It is held in this script's memory only: never written
 # to disk, never printed, and handed to curl on its standard input rather than on its command line,
 # where other processes could read it. MAXMIND_ACCOUNT_REF, or MAXMIND_ACCOUNT_ID, names the account
 # too, for MaxMind's newer download with the account and key as basic auth; without either, the key
 # goes in the older download's address.
 #
-#   MAXMIND_LICENSE_REF='op://Private/MaxMind/license key' examples/network/scripts/geolite.sh
+#   MAXMIND_LICENSE_REF='op://<vault>/<item>/<license key field>' examples/network/scripts/geolite.sh
 
 set -euo pipefail
 
 if [[ -z "${MAXMIND_LICENSE_REF:-}" ]]; then
-    echo "Set MAXMIND_LICENSE_REF to the 1Password reference of the MaxMind license key, such as op://Private/MaxMind/license key." >&2
+    echo "Set MAXMIND_LICENSE_REF to the 1Password reference of the MaxMind license key, such as op://<vault>/<item>/<license key field>." >&2
     exit 2
 fi
 command -v op >/dev/null || { echo "The 1Password CLI (op) is not installed." >&2; exit 2; }
