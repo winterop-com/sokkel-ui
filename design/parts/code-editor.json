@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
         "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
-        "sokkel-tui": {"state": "missing", "as_of": "64f4b19"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "e960423",
+            "note": "Built: the field, pane and line variants (line: one row, no gutter, Enter runs, Tab moves focus); JSON, YAML, SQL and shell colored into the code-* colors by a small scanner, other languages in the text's ink; the line-number gutter (at least 5 columns) and activeLine; line and range marks in their tones, a lint gutter with a status dot, the message in the status line; invalid, placeholder, readOnly and onRun (Ctrl+Enter); scrolling that keeps the caret in view; Tab and Shift+Tab indenting by two spaces, undo and redo, Escape then Tab leaving, words.leave in the status line. Not built: selection and bracket matching, the schema checks and their words, completion and hover, find and replace, folding, and wiki links."
+        }
     },
     "summary": "The code editor: a document in a language, colored by its tokens in the code-* colors, with line numbers, the caret's line shaded, bracket matching, undo and Tab indenting. Marks wash a line or underline a range (in JSON or YAML the value at a path) in a tone, a message on hover and a dot in the gutter; a JSON Schema checks a JSON or YAML document as it is typed and completes its keys and values, a key whose object requires keys going in whole as a snippet; the app's words are offered while typing and described on hover. A find and replace bar, a fold gutter, brackets colored by depth and indent guides are options, dropped past a megabyte. Boxed like a field, filling a pane, or one line at a control's height as a query bar. In markdown it completes [[links]] to other notes and follows one clicked with Mod held.",
     "sources": {
