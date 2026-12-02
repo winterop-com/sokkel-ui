@@ -95,8 +95,10 @@ describe('normalizeMath', () => {
         }
         for (const piece of ['$a ', '\\( ', '\\[ ']) {
             time(piece.repeat(1_000))
-            const short = Math.min(time(piece.repeat(10_000)), time(piece.repeat(10_000)))
-            const long = Math.min(time(piece.repeat(100_000)), time(piece.repeat(100_000)))
+            // The fastest of three runs, so a collection landing in one run does not count.
+            const fastest = (source: string) => Math.min(time(source), time(source), time(source))
+            const short = fastest(piece.repeat(10_000))
+            const long = fastest(piece.repeat(100_000))
             if (long < 50) continue
             expect(long / Math.max(short, 1)).toBeLessThan(30)
         }
