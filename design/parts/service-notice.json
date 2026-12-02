@@ -103,5 +103,10 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "gap": 1,
+        "glyphs": ["status-dot", "arrow-up-right"],
+        "note": "An unfoldable whose row is the kind's mark (status-dot in the mark paint), a column, then the stretch. Folded, the times stand under it at the indent: each its word in muted-foreground, a column, its value in the foreground, two columns between times, wrapping whole. Unfolded, what it holds starts at the indent: the times in the help role, what happens wrapped at 65 columns, then the lines, the stations and the links, each under its head in the help role and muted-foreground, sections a blank row apart at regular and none at compact. A line is its md badge, as wide as the widest, a column before where it runs; the stations joined by commas and wrapped; the links in a row two columns apart, wrapping, each its label in primary-ink, a column, then arrow-up-right, underlined under the pointer. Tab reaches the row, then each link while open; a link with focus takes focus-ring-start and focus-ring-end in ring beside it, as a one-row control does. The kind's name is the row's tip; a link's tip says its address and that it opens another site."
+    }
 }

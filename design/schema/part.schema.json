@@ -239,6 +239,10 @@
             "properties": {
                 "height": {"$ref": "#/$defs/length"},
                 "width": {"$ref": "#/$defs/length"},
+                "minWidth": {
+                    "$ref": "#/$defs/length",
+                    "description": "The least width: a narrower content is centered in it."
+                },
                 "padX": {"$ref": "#/$defs/length"},
                 "padXWithIcon": {"$ref": "#/$defs/length"},
                 "padY": {"$ref": "#/$defs/length"},
