@@ -7042,7 +7042,18 @@ const CODE_EDITOR_ADAPTER: Adapter = {
                 ? true
                 : 'Enter does not run in the line variant'
         },
-        'Tab, Shift+Tab (the editor has focus and is not read only)': () => {
+        'Tab, Shift+Tab (variant line)': () => {
+            const line = editorHears(
+                { variant: 'line' },
+                [['Tab'], ['Tab', { shiftKey: true }]],
+                (said, box, events) =>
+                    said.length === 0 &&
+                    events.every((event) => event?.defaultPrevented !== true) &&
+                    box.querySelector('.cm-content')?.getAttribute('aria-describedby') === null,
+            )
+            return line ? true : 'Tab is held, or a leave hint said, in the line variant'
+        },
+        'Tab, Shift+Tab (the editor has focus, is not read only, and is not variant line)': () => {
             const indents = editorHears({}, [['Tab'], ['Tab', { shiftKey: true }]], (said) => said)
             const readOnly = editorHears(
                 { readOnly: true },
