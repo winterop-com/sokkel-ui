@@ -47,7 +47,7 @@ export function ProfileRow({ name, detail, image, color, presence, href, size = 
                         'group/profile flex min-w-0 items-center',
                         large ? 'gap-4' : 'gap-3',
                         href !== undefined &&
-                            'rounded-mini outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring',
+                            'rounded-mini outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
                     )}
                 >
                     <PersonAvatar name={name} image={image} color={color} presence={presence} size={large ? 'xl' : 'lg'} />

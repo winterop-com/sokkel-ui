@@ -131,7 +131,7 @@ export function Segmented<T extends string>({
                         aria-disabled={off || undefined}
                         disabled={disabled}
                         className={cn(
-                            'transition-colors outline-none focus-visible:z-10 focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-ring',
+                            'transition-colors outline-none focus-visible:z-10 focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid',
                             OPTION[variant],
                             size === 'md'
                                 ? cn(
