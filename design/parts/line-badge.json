@@ -24,7 +24,10 @@
             "type": "text",
             "does": "The line's own color, any CSS color, such as the one its operator gives it: it takes the place of hue and stays the same in either scheme."
         },
-        "ink": {"type": "text", "does": "The code's color on the line's own color; the light ink drawn on a fill (on-fill) by default."},
+        "ink": {
+            "type": "text",
+            "does": "The code's color on the line's own color; the light ink drawn on a fill (on-fill) by default."
+        },
         "name": {
             "type": "text",
             "does": "What the line is called, such as where it runs: said to a screen reader after the code, and shown on hover."
@@ -36,9 +39,9 @@
         }
     },
     "sizes": {
-        "sm": {"height": 16, "padX": 4, "text": "text.2xs"},
-        "md": {"height": 20, "padX": 6, "text": "text.badge"},
-        "lg": {"height": 32, "padX": 8, "text": "text.base"}
+        "sm": {"height": 16, "minWidth": 28, "padX": 4, "text": "text.2xs"},
+        "md": {"height": 20, "minWidth": 36, "padX": 6, "text": "text.badge"},
+        "lg": {"height": 32, "minWidth": 56, "padX": 8, "text": "text.base"}
     },
     "states": {"rest": {"means": "The code in its color."}},
     "variants": {
@@ -71,5 +74,15 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "rows": 1,
+        "padX": 1,
+        "sizes": {
+            "sm": {"rows": 1, "padX": 1, "width": "at least 3 columns"},
+            "md": {"rows": 1, "padX": 1, "width": "at least 4 columns"},
+            "lg": {"rows": 1, "padX": 1, "width": "at least 7 columns"}
+        },
+        "note": "One row at every size, the code centered in semibold at every size; the sizes differ only in their least width (minWidth). A board or a notice sets every badge in a column as wide as the widest. radius-mini draws no corner in a one-row block. A line's own color is drawn as given, and in sixteen colors as colorDepth.ansi16.appColor says (reverse video), as is the foreground of a badge without a hue. Without color, typed brackets mark the ends. The line's name is the status line's tip while the pointer is over it."
+    }
 }
