@@ -1955,6 +1955,14 @@ const RAIL_ADAPTER: Adapter = {
                 if (state.startsWith('pressed')) return at(railRow(rail({ groups: PRESSED }), 'Files'), state)
                 if (state.startsWith('holding')) return at(railRow(rail({ groups: HOLDING }), 'Services'), state)
                 return at(railRow(expanded, active ? 'Runs' : 'Schedules'), state)
+            case 'entryIcon': {
+                const elements = state.startsWith('pressed') ? rail({ groups: PRESSED }) : expanded
+                const row = railRow(elements, state.startsWith('pressed') ? 'Files' : 'Schedules')
+                return at(
+                    elements.find((element) => element.tag === 'svg' && element.parent === row),
+                    state,
+                )
+            }
             case 'description':
                 return at(byText(rail({ groups: DESCRIBED }), 'span', active ? 'Every run, newest first' : 'When each job starts'), state)
             case 'count':
