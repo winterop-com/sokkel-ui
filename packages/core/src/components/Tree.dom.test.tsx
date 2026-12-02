@@ -270,23 +270,39 @@ describe('a long label', () => {
     })
 
     it('cuts the head with cut="middle" to the room the tail leaves it, its ellipsis right before the tail', async () => {
-        const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100)
+        const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(112)
         const tailWidth = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 32, 16))
         const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             font: '',
             measureText: (text: string) => ({ width: text.length * 8 }),
         } as unknown as CanvasRenderingContext2D)
-        const at = await mount(<Tree nodes={[{ id: 'a', label: 'The Satan Bug' }]} label="Pages" cut="middle" />)
+        const at = await mount(<Tree nodes={[{ id: 'a', label: 'The Satanic Bug' }]} label="Pages" cut="middle" />)
         const row = rowOf(at, 'a')
-        expect(row?.querySelector('span.truncate')?.textContent).toBe('The Sat\u2026')
+        expect(row?.querySelector('span.truncate')?.textContent).toBe('The Sata\u2026')
         expect(row?.querySelector('span.whitespace-pre')?.textContent).toBe(' Bug')
-        expect(await tipOf(row)).toBe('The Satan Bug')
+        expect(await tipOf(row)).toBe('The Satanic Bug')
         width.mockRestore()
         tailWidth.mockRestore()
         canvas.mockRestore()
     })
 
-    it('cuts at the end with cut="middle" where the head would keep fewer than four letters', async () => {
+    it('names a row cut short by its whole text, the cut hidden from a screen reader', async () => {
+        const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(112)
+        const tailWidth = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 32, 16))
+        const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+            font: '',
+            measureText: (text: string) => ({ width: text.length * 8 }),
+        } as unknown as CanvasRenderingContext2D)
+        const at = await mount(<Tree nodes={[{ id: 'a', label: 'The Satanic Bug' }]} label="Pages" cut="middle" />)
+        const row = rowOf(at, 'a')
+        expect(row?.querySelector('.sr-only')?.textContent).toBe('The Satanic Bug')
+        expect(row?.querySelector('.contents[aria-hidden="true"]')?.textContent).toBe('The Sata\u2026 Bug')
+        width.mockRestore()
+        tailWidth.mockRestore()
+        canvas.mockRestore()
+    })
+
+    it('cuts at the end with cut="middle" where the head would keep fewer than eight letters', async () => {
         const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(110)
         const tailWidth = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 80, 16))
         const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
