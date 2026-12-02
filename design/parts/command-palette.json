@@ -5,7 +5,7 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "5a45415"},
+        "sokkel-egui": {"state": "partial", "as_of": "8a0d6b1"},
         "sokkel-tui": {"state": "partial", "as_of": "64f4b19"}
     },
     "summary": "One search over everything an app can do, over the page on Mod+K, which closes it again: a dialog box a third of the way down the window with the search at its top, the commands in groups under their titles (each row its icon, its label, a quiet hint or code after it, and at its end a summary, its kind or the keys that run it), the app's own search results under them, and an optional strip at its foot. Its active row wears the highlight every list of choices does. Choosing a row runs it and closes the palette. A command whose onSelect answers a promise holds the palette open and its row busy until it settles: fulfilled, the palette closes; rejected, it stays and says why under the rows. Once it has run busy-release (5 seconds) a Stop waiting row appears, and it or Escape lets the palette go, the command left to settle unheard.",
@@ -434,7 +434,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5a45415, CommandPalette matches the spec's ends, rows, search icon, empty, edge and shadow, list and matching (fuzzy as cmdk 1.1.1's commandScore, terms, or the app's score), and has a command's promise (busy and held open, the Running row, Stop waiting), the app's search, width, Home and End, and Mod+K closing it. Not yet: meta and metaTone, hint tones, code, mono, sequences, kind, verbs and the foot, two-line rows, disabled commands, description, wrap, ranks, the touch screen's Close, finger rows below 768, and the words title and close; a refused command's line is not reported."
+            "today": "As of 8a0d6b1, CommandPalette matches the spec's ends, rows, search icon, empty, edge and shadow, list and matching (fuzzy as cmdk 1.1.1's commandScore, terms, or the app's score, the groups by their best command under each), and has a command's promise (busy and held open, the Running row, Stop waiting), the app's search, width, Home and End, and Mod+K closing it. Not yet: meta and metaTone, hint tones, code, mono, sequences, kind, verbs and the foot, two-line rows, disabled commands, description, wrap, ranks, the touch screen's Close, finger rows below 768, and the words title and close; a refused command's line is not reported."
         },
         {
             "renderer": "sokkel-tui",
