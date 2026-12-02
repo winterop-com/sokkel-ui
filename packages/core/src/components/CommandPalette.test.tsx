@@ -50,3 +50,28 @@ describe('CommandPalette summaries', () => {
         expect(html).not.toContain('text-critical-ink')
     })
 })
+
+describe('CommandPalette matching', () => {
+    it('puts the group with the best fuzzy match first, as terms and a score do', () => {
+        const html = renderToStaticMarkup(
+            <CommandPalette
+                open
+                onOpenChange={() => undefined}
+                defaultQuery="nig"
+                groups={[
+                    { title: 'Go to', commands: [{ id: 'settings', label: 'Settings', onSelect: () => undefined }] },
+                    {
+                        title: 'Jobs',
+                        commands: [
+                            { id: 'rebuild-index', label: 'Rebuild index', onSelect: () => undefined },
+                            { id: 'nightly-export', label: 'Nightly export', onSelect: () => undefined },
+                        ],
+                    },
+                ]}
+            />,
+        )
+        expect(html.indexOf('Nightly export')).toBeGreaterThan(-1)
+        expect(html.indexOf('Jobs')).toBeLessThan(html.indexOf('Go to'))
+        expect(html).not.toContain('Rebuild index')
+    })
+})
