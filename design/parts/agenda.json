@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "edd2ec6",
+            "note": "All day from calendar.allDay; the details popover is the app's, anchored by Agenda::event_area."
+        }
     },
     "summary": "Several days' events as one list, a calendar's agenda: each day under a head that stays at the top while its events scroll under it, Today or Tomorrow said beside the date, then its events as a day's list draws them (all-day ones first, then each timed one with its times, its calendar's color bar, title and detail, the line at now on today). Days with nothing on them are left out, or listed and said to be empty; when no day has anything, one line says so.",
     "sources": {

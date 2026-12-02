@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "c5ed2df"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "0bec480",
-            "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. No markHref, so the head has no link home."
+            "as_of": "6a62051",
+            "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. No markHref, so the head has no link home. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds; the unfolded set is kept inside the widget, so there is no expanded held from outside nor onExpandedChange. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel."
         },
         "sokkel-tui": {"state": "partial", "as_of": "64f4b19"}
     },
@@ -539,39 +539,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "entry inset",
-            "spec": "An entry pads 12 at its start, the 2 wide bar inside it: the icon at 12, the label at 40.",
-            "today": "As of 267236c: the icon at 10 and the label at 38, 2 toward the start."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "entry corners",
-            "spec": "radius-sm at the start (3.5, floored to 3) and radius-md at the end, in every state.",
-            "today": "The active row's start corners are 2; the hover wash rounds radius-md all round."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "collapsed group rule",
-            "spec": "The rule keeps the title's room: 16 above, its 20 line, 6 below and 4 to the first entry (46 from the last entry before), the rule 26 down.",
-            "today": "26 from the last entry before to the next group's first, the rule 20 down."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "keyboard focus",
-            "spec": "Entries take keyboard focus and show it in the button's focus look: a 2px ring outline 2 off, on keyboard focus only.",
-            "today": "An entry senses clicks but paints no focus."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "collapsed entry tooltip",
-            "spec": "A collapsed entry's name shows in the library's one tooltip (parts/tooltip), 8 away.",
-            "today": "As of 267236c: egui's own on_hover_text (frame.rs:202), not the library's tooltip."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 9038006, Rail has groups with titles, entries with an icon, a description (text-pretty) and a count, the active entry's bar and wash, the hover wash, collapse at 240 / 57 with tooltips, the mark, and the drawer on a phone. Not yet: parents (fold, chevron, flyout), the unread and color dots, resize and expand by the edge, the strip variant, a body, reordering, and finger-tall rows below 768."
+            "today": "As of 5a45415, Rail matches the spec's entry inset, corners, collapsed groups, keyboard focus and collapsed tooltip, and has parents that fold with their chevron (unfolding as the active entry reaches them), the color dot, the body and finger-tall rows below 768. Not yet: a collapsed parent's flyout, the unread dot, resizing by the edge, the strip, and reordering."
         },
         {
             "renderer": "sokkel-tui",

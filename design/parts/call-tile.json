@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "edd2ec6",
+            "note": "The six color variants and plain. Open with the owner (c21): which variant a 16-color terminal draws, and the ink on ansi-black under the 3:1 rule."
+        }
     },
     "summary": "One person on a call: a 16:9 tile on the call's dark ground, or on a ground of their own color, their video filling it or their picture centered and sized to the tile, their name at its foot on a dark chip, with a struck microphone while muted and a hand while raised, and a ring inside its edge while they speak. Tiles sit in a grid on the call's picture, the call bar (parts/call-bar) floating over its foot.",
     "sources": {
@@ -102,6 +106,6 @@
         "violet": {"rest": {"ground": "kind-violet/25"}}
     },
     "cells": {
-        "note": "The speaking ring is a box in good round the tile's outermost cells, the picture and the name chip inside it, the chip a row up while it shows. With color, the tile's ground is its variant's flat on terminal; in sixteen colors, the initials take the kind their name picks."
+        "note": "The speaking ring is a box in good round the tile's outermost cells, the picture and the name chip inside it, the chip a row up while it shows. With color, the tile's ground is its variant's flat on terminal. In sixteen colors a variant's ground (a wash) takes no index of its own: the tile stands on the stage's terminal (ansi-black), and the initials alone carry the color, in their kind's index; without color, the initials take the kind their name picks."
     }
 }

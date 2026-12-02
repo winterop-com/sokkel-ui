@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "5834f32"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebeb584",
-            "note": "Each fact keeps its whole width but the last, whose value is cut short in its own box; the drift below is still open."
+            "as_of": "6b2a6e5",
+            "note": "A fact with no room drops out whole, from the end; a fact alone in a strip too narrow for it has its value cut short. The drift below is still open."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
