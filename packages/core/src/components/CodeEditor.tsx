@@ -896,7 +896,7 @@ export function CodeEditor({
     const editorWords = useWords(CODE_EDITOR_PART, givenWords)
     // An editor whose Tab indents says how to leave it, to a screen reader, on its editable text.
     const hint = `${useId()}-leave`
-    const describedBy = readOnly ? undefined : hint
+    const describedBy = readOnly || variant === 'line' ? undefined : hint
     const props = useRef({
         marks,
         completions,
@@ -1158,7 +1158,13 @@ export function CodeEditor({
                         optionClass: (option) =>
                             (option as { deprecated?: boolean }).deprecated === true ? 'cm-completion-deprecated' : '',
                     }),
-                    keymap.of([...completionKeymap, ...defaultKeymap, ...(link === undefined ? historyKeymap : []), indentWithTab]),
+                    // One line, as a query bar, has nothing to indent: its Tab moves on, as a field's does.
+                    keymap.of([
+                        ...completionKeymap,
+                        ...defaultKeymap,
+                        ...(link === undefined ? historyKeymap : []),
+                        ...(oneLine ? [] : [indentWithTab]),
+                    ]),
                     parts.search.of(extensions.search()),
                     parts.language.of(languageExtension(language)),
                     parts.schema.of(extensions.schema()),
