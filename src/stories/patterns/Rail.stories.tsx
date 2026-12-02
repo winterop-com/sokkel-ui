@@ -17,6 +17,7 @@ import {
     Plus,
     Search,
     Server,
+    Settings,
     Star,
     Webhook,
     Workflow,
@@ -310,6 +311,7 @@ function RibbonRail() {
     const [shown, setShown] = useState<string | null>('files')
     const column = RIBBON.find((one) => one.id === shown)
     const groups: RailGroup[] = [
+        { id: 'home', entries: [{ id: 'home', label: 'Home', icon: House, href: '#', active: true }] },
         {
             id: 'columns',
             entries: RIBBON.map(({ id, label, icon }) => ({
@@ -320,6 +322,7 @@ function RibbonRail() {
                 onSelect: () => setShown(id === shown ? null : id),
             })),
         },
+        { id: 'settings', entries: [{ id: 'settings', label: 'Settings', icon: Settings, href: '#' }] },
     ]
     return (
         <Frame>
@@ -334,9 +337,10 @@ function RibbonRail() {
 }
 
 /**
- * The strip as an editor's ribbon: each entry a press, not a place, that shows its column beside the
- * strip without changing the address, pressed while its column is shown; pressing the shown one
- * again folds the column away.
+ * The strip as an editor's ribbon: Home and Settings are places, and the entries between them are
+ * presses that show their column beside the strip without changing the address. Home, the place
+ * shown, wears the accent wash; the pressed entry wears the accent on its icon alone, so the two
+ * never read as two current places. Pressing the shown one again folds the column away.
  */
 export const Ribbon: StoryObj = { render: () => <RibbonRail /> }
 

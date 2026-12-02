@@ -56,7 +56,9 @@ export interface RailEntry {
     /**
      * Makes the entry a press instead of a place: drawn as a button with the entry's face and
      * tooltip, pressed (`aria-pressed`) while `active`, that changes no address, such as an editor's
-     * ribbon switching the column beside it. Give it in place of `href`; `placeCommands` runs it.
+     * ribbon switching the column beside it. While pressed it wears the accent on its icon alone, never
+     * the wash of the place shown, so a press and a place can both be on at once. Give it in place of
+     * `href`; `placeCommands` runs it.
      */
     onSelect?: () => void
     active?: boolean
@@ -667,6 +669,20 @@ const HEAD_BUTTON = cn(
 /** Covers the rail's edge along its head, where the window's buttons straddle it, in the rail's own ground. */
 const UNDRAWN_EDGE = 'relative after:absolute after:inset-y-0 after:-right-px after:w-px after:bg-sidebar'
 
+/**
+ * How an entry is marked: `current` the place shown (the accent wash), `pressed` a press that is on
+ * (the accent on its icon alone, so it never reads as a second place), `idle` neither.
+ */
+type EntryLook = 'current' | 'pressed' | 'idle'
+
+function lookOf(entry: RailEntry): EntryLook {
+    if (entry.active !== true) return 'idle'
+    return entry.onSelect !== undefined && entry.href === undefined ? 'pressed' : 'current'
+}
+
+/** A pressed entry's icon: the accent on the mark alone. */
+const PRESSED_MARK = 'text-sidebar-primary'
+
 /** Whether one of a parent's entries is the active one. */
 function holdsActive(entry: RailEntry): boolean {
     return entry.entries?.some((child) => child.active === true) === true
@@ -731,7 +747,7 @@ function RowFace({ entry, active, unread, end = true }: { entry: RailEntry; acti
     const described = entry.description !== undefined
     return (
         <>
-            <EntryMark entry={entry} className={cn('size-4', described && 'mt-0.75')} />
+            <EntryMark entry={entry} className={cn('size-4', described && 'mt-0.75', lookOf(entry) === 'pressed' && PRESSED_MARK)} />
             <EntryText entry={entry} active={active} />
             {end && <RowEnd entry={entry} unread={unread} />}
         </>
@@ -759,14 +775,17 @@ function Corner({ entry, unread, dot = 'top-1 right-1' }: { entry: RailEntry; un
     )
 }
 
-/** A collapsed rail's icon entry: a square tile, washed while its place is shown. */
-function iconClass(active: boolean, extra?: string): string {
+/** A collapsed rail's icon entry: a square tile, washed while its place is shown, its icon in the accent while pressed. */
+function iconClass(look: EntryLook | boolean, extra?: string): string {
+    const shown = look === true ? 'current' : look === false ? 'idle' : look
     return cn(
         'relative mx-auto flex h-(--density-row) w-9 items-center justify-center rounded-md',
         FOCUS,
-        active
+        shown === 'current'
             ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-            : cn('text-muted-foreground hover:bg-hover hover:text-foreground', extra),
+            : shown === 'pressed'
+              ? cn(PRESSED_MARK, 'hover:bg-hover', extra)
+              : cn('text-muted-foreground hover:bg-hover hover:text-foreground', extra),
     )
 }
 
@@ -774,7 +793,7 @@ function iconClass(active: boolean, extra?: string): string {
  * An expanded row's look: `active` wears the accent bar over a wash, `holding` sets a parent's label
  * apart. A `described` row grows to hold the description under its label, its icon level with the label.
  */
-function rowClass(state: 'active' | 'holding' | 'idle', inset: 'none' | 'icon' | 'text' = 'none', described = false): string {
+function rowClass(state: 'active' | 'pressed' | 'holding' | 'idle', inset: 'none' | 'icon' | 'text' = 'none', described = false): string {
     return cn(
         'flex w-full gap-3 rounded-l-sm rounded-r-md border-l-2 pr-3 text-left text-sm',
         FOCUS,
@@ -782,10 +801,16 @@ function rowClass(state: 'active' | 'holding' | 'idle', inset: 'none' | 'icon' |
         inset === 'none' ? 'pl-2.5' : inset === 'icon' ? 'pl-9.5' : 'pl-5.5',
         state === 'active'
             ? 'border-sidebar-primary bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-            : state === 'holding'
+            : state === 'holding' || state === 'pressed'
               ? 'border-transparent font-medium text-foreground hover:bg-hover'
               : 'border-transparent text-muted-foreground hover:bg-hover hover:text-foreground',
     )
+}
+
+/** An entry's expanded row state from its look. */
+function lookState(entry: RailEntry): 'active' | 'pressed' | 'idle' {
+    const look = lookOf(entry)
+    return look === 'current' ? 'active' : look
 }
 
 /** What waits at an expanded row's end: its count, or its unread dot. */
@@ -870,12 +895,8 @@ function RailParent({ entry, open, onOpen, unread }: { entry: RailEntry; open: b
                         <Fragment key={child.id}>
                             {renderLink(
                                 child,
-                                <RowFace entry={child} active={child.active === true} unread={unread} />,
-                                rowClass(
-                                    child.active === true ? 'active' : 'idle',
-                                    marked ? 'icon' : 'text',
-                                    child.description !== undefined,
-                                ),
+                                <RowFace entry={child} active={lookOf(child) === 'current'} unread={unread} />,
+                                rowClass(lookState(child), marked ? 'icon' : 'text', child.description !== undefined),
                             )}
                         </Fragment>
                     ))}
@@ -918,8 +939,8 @@ function Flyout({
                     <Fragment key={child.id}>
                         {renderLink(
                             child,
-                            <RowFace entry={child} active={child.active === true} unread={unread} />,
-                            rowClass(child.active === true ? 'active' : 'idle', 'none', child.description !== undefined),
+                            <RowFace entry={child} active={lookOf(child) === 'current'} unread={unread} />,
+                            rowClass(lookState(child), 'none', child.description !== undefined),
                         )}
                     </Fragment>
                 ))}
@@ -1036,24 +1057,26 @@ function Strip({
     )
 }
 
-function stripClass(active: boolean): string {
+function stripClass(look: EntryLook | boolean): string {
+    const shown = look === true ? 'current' : look === false ? 'idle' : look
     return cn(
         'group/entry flex flex-col items-center gap-0.5 rounded-md',
         FOCUS,
-        active ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+        shown === 'idle' ? 'text-muted-foreground hover:text-foreground' : 'font-medium text-foreground',
     )
 }
 
 /** A strip entry's face: its icon on a tile, a count or dot at the tile's corner, and its short label under it. */
-function StripFace({ entry, active, unread }: { entry: RailEntry; active: boolean; unread: string }) {
+function StripFace({ entry, active, unread }: { entry: RailEntry; active: EntryLook | boolean; unread: string }) {
+    const shown = active === true ? 'current' : active === false ? 'idle' : active
     return (
         <>
             <span
                 className={cn(
                     'relative flex size-9 items-center justify-center rounded-md transition-colors',
-                    active
+                    shown === 'current'
                         ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                        : 'group-hover/entry:bg-hover group-data-popup-open/entry:bg-hover',
+                        : cn(shown === 'pressed' && PRESSED_MARK, 'group-hover/entry:bg-hover group-data-popup-open/entry:bg-hover'),
                 )}
             >
                 {entry.dot === undefined ? <EntryMark entry={entry} initial className="size-5" /> : <Dot color={entry.dot} />}
@@ -1065,8 +1088,8 @@ function StripFace({ entry, active, unread }: { entry: RailEntry; active: boolea
 }
 
 function StripLink({ entry, unread }: { entry: RailEntry; unread: string }) {
-    const active = entry.active === true
-    return renderLink(entry, <StripFace entry={entry} active={active} unread={unread} />, stripClass(active))
+    const look = lookOf(entry)
+    return renderLink(entry, <StripFace entry={entry} active={look} unread={unread} />, stripClass(look))
 }
 
 function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: boolean; unread: string }) {
@@ -1084,7 +1107,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
                                     onClick={entry.onSelect}
                                     aria-label={entry.label}
                                     aria-pressed={entry.active === true}
-                                    className={iconClass(entry.active === true)}
+                                    className={iconClass(lookOf(entry))}
                                 >
                                     <EntryMark entry={entry} initial />
                                     <Corner entry={entry} unread={unread} />
@@ -1095,7 +1118,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
                                     href={entry.href}
                                     aria-label={entry.label}
                                     aria-current={entry.active ? 'page' : undefined}
-                                    className={iconClass(entry.active === true)}
+                                    className={iconClass(lookOf(entry))}
                                 >
                                     <EntryMark entry={entry} initial />
                                     <Corner entry={entry} unread={unread} />
@@ -1110,7 +1133,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
     }
     return renderLink(
         entry,
-        <RowFace entry={entry} active={entry.active === true} unread={unread} />,
-        rowClass(entry.active === true ? 'active' : 'idle', 'none', entry.description !== undefined),
+        <RowFace entry={entry} active={lookOf(entry) === 'current'} unread={unread} />,
+        rowClass(lookState(entry), 'none', entry.description !== undefined),
     )
 }

@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { CalendarClock, Folder, Play, Server, Workflow } from 'lucide-react'
+import { CalendarClock, Files, Folder, Play, Server, Workflow } from 'lucide-react'
 import { act, createElement, Fragment, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -1780,6 +1780,17 @@ const DESCRIBED: RailGroup[] = [
     },
 ]
 /** A parent with a page of its own, unfolded over the active entry. */
+/** A rail whose Files press is on beside Runs, the place shown. */
+const PRESSED: RailGroup[] = [
+    {
+        id: 'mixed',
+        entries: [
+            { id: 'runs', label: 'Runs', icon: Play, href: '#/runs', active: true },
+            { id: 'files', label: 'Files', icon: Files, onSelect: () => undefined, active: true },
+        ],
+    },
+]
+
 const HOLDING: RailGroup[] = [
     {
         id: 'build',
@@ -1858,7 +1869,10 @@ const expandControl = (elements: El[]) =>
 const groupTitle = (elements: El[]) => byText(elements, 'p', 'Operate')
 const railEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator')
 const stripEntry = (elements: El[], label: string) =>
-    elements.find((element) => element.tag === 'a' && classesOf(element).includes('group/entry') && element.text.endsWith(label))
+    elements.find(
+        (element) =>
+            (element.tag === 'a' || element.tag === 'button') && classesOf(element).includes('group/entry') && element.text.endsWith(label),
+    )
 const stripTile = (elements: El[], label: string) => {
     const entry = stripEntry(elements, label)
     return elements.find((element) => element.parent === entry && classesOf(element).includes('size-9'))
@@ -1938,6 +1952,7 @@ const RAIL_ADAPTER: Adapter = {
                     state,
                 )
             case 'entry':
+                if (state.startsWith('pressed')) return at(railRow(rail({ groups: PRESSED }), 'Files'), state)
                 if (state.startsWith('holding')) return at(railRow(rail({ groups: HOLDING }), 'Services'), state)
                 return at(railRow(expanded, active ? 'Runs' : 'Schedules'), state)
             case 'description':
@@ -1968,6 +1983,7 @@ const RAIL_ADAPTER: Adapter = {
                     state,
                 )
             case 'iconEntry':
+                if (state.startsWith('pressed')) return at(iconEntry(rail({ groups: PRESSED, collapsed: true }), 'Files'), state)
                 return at(iconEntry(collapsed, active ? 'Runs' : state === 'open' ? 'Projects' : 'Schedules'), state)
             case 'tooltip':
                 // Opened in a portal, which a server drawing leaves out: its classes are read from the source.
@@ -1986,8 +2002,10 @@ const RAIL_ADAPTER: Adapter = {
                     }
                 return at(footCell(expanded), state)
             case 'stripEntry':
+                if (state.startsWith('pressed')) return at(stripEntry(rail({ groups: PRESSED, variant: 'strip' }), 'Files'), state)
                 return at(stripEntry(strip, active ? 'Runs' : 'Schedules'), state)
             case 'stripTile':
+                if (state.startsWith('pressed')) return at(stripTile(rail({ groups: PRESSED, variant: 'strip' }), 'Files'), state)
                 return at(stripTile(strip, active ? 'Runs' : 'Schedules'), state)
             default:
                 return undefined

@@ -209,3 +209,34 @@ describe("Rail's head", () => {
         expect(drawn).toMatch(/<button[^>]*aria-label="Close the navigation"/)
     })
 })
+
+describe('Rail presses', () => {
+    const MIXED: RailGroup[] = [
+        {
+            id: 'mixed',
+            entries: [
+                { id: 'library', label: 'Library', icon: Disc3, href: '#library', active: true },
+                { id: 'radio', label: 'Radio', icon: Radio, onSelect: () => undefined, active: true },
+            ],
+        },
+    ]
+
+    /** The entry holding `marker` in its attributes, from its tag to its end. */
+    const entryOf = (html: string, marker: RegExp, end: string): string =>
+        new RegExp(`<[^>]*${marker.source}[^>]*>[\\s\\S]*?${end}`).exec(html)?.[0] ?? ''
+
+    it('marks a pressed entry apart from the current place, in every form of the rail', () => {
+        const forms = [
+            renderToStaticMarkup(<Rail name="Tidevann" groups={MIXED} />),
+            renderToStaticMarkup(<Rail name="Tidevann" groups={MIXED} collapsed />),
+            renderToStaticMarkup(<Rail variant="strip" name="Tidevann" groups={MIXED} />),
+        ]
+        for (const html of forms) {
+            const place = entryOf(html, /aria-current="page"/, '</a>')
+            const press = entryOf(html, /aria-pressed="true"/, '</button>')
+            expect(place).toContain('bg-sidebar-accent')
+            expect(press).not.toContain('bg-sidebar-accent')
+            expect(press).toContain('text-sidebar-primary')
+        }
+    })
+})
