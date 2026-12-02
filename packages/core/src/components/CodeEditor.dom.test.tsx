@@ -115,3 +115,21 @@ describe('leaving the editor', () => {
         expect(view.contentDOM.getAttribute('aria-describedby')).toBeNull()
     })
 })
+
+describe('a one-line editor', () => {
+    it('leaves Tab to the page, as a field does, and says no way out', async () => {
+        const view = await draw(<CodeEditor label="Query" value="status:failed" variant="line" />)
+        const tab = new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, bubbles: true, cancelable: true })
+        view.contentDOM.dispatchEvent(tab)
+        expect(tab.defaultPrevented).toBe(false)
+        expect(view.state.doc.toString()).toBe('status:failed')
+        expect(view.contentDOM.getAttribute('aria-describedby')).toBeNull()
+    })
+
+    it('indents on Tab in a field, holding the key', async () => {
+        const view = await draw(<CodeEditor label="Job" value="a" />)
+        const tab = new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, bubbles: true, cancelable: true })
+        view.contentDOM.dispatchEvent(tab)
+        expect(tab.defaultPrevented).toBe(true)
+    })
+})
