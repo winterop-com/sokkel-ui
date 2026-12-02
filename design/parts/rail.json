@@ -296,9 +296,14 @@
             "sokkel-ui": "focus-visible: every control of the rail (the home link, the head's control, the collapsed mark, an expanded, icon or strip entry, a parent's chevron button) draws the button's own focus look, a 2px ring outline 2 off; the edge shows its line."
         },
         "active": {
-            "means": "The entry of the place shown; a parent folded over the active entry wears it too. A press entry wears it while active, as pressed.",
+            "means": "The entry of the place shown; a parent folded over the active entry wears it too.",
             "reached": "the route (an entry's active)",
-            "sokkel-ui": "aria-current=page; aria-pressed on a press entry"
+            "sokkel-ui": "aria-current=page"
+        },
+        "pressed": {
+            "means": "A press entry (onSelect, no href) while active: what it chose is shown (a column beside the strip, a panel), but it is not a place, so it is marked more quietly than the place shown, the accent on its icon alone and no wash, the same in the expanded rail, the collapsed rail and a strip.",
+            "reached": "an entry's active, on a press entry",
+            "sokkel-ui": "aria-pressed"
         },
         "holding": {
             "means": "A parent unfolded over the active entry: its label set apart while its child wears the accent.",
@@ -384,7 +389,8 @@
             },
             "active+hover": {"ground": "sidebar-accent", "ink": "sidebar-accent-foreground"},
             "holding": {"ink": "foreground", "weight": 450},
-            "holding+hover": {"ground": "hover", "ink": "foreground"}
+            "holding+hover": {"ground": "hover", "ink": "foreground"},
+            "pressed": {"ink": "foreground", "weight": 450, "note": "Its icon in sidebar-primary."}
         },
         "description": {
             "rest": {"ink": "muted-foreground", "text": "text.help"},
@@ -423,7 +429,8 @@
             "hover": {"ground": "hover", "ink": "foreground"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
             "active": {"ground": "sidebar-accent", "ink": "sidebar-accent-foreground"},
-            "open": {"ground": "hover", "note": "A parent while its flyout is open."}
+            "open": {"ground": "hover", "note": "A parent while its flyout is open."},
+            "pressed": {"ink": "sidebar-primary"}
         },
         "tooltip": {
             "rest": {
@@ -453,13 +460,15 @@
             "rest": {"ink": "muted-foreground"},
             "hover": {"ink": "foreground"},
             "active": {"ink": "foreground", "weight": 450},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
+            "pressed": {"ink": "foreground", "weight": 450}
         },
         "stripTile": {
             "rest": {"radius": "radius-md"},
             "hover": {"ground": "hover"},
             "active": {"ground": "sidebar-accent", "ink": "sidebar-accent-foreground"},
-            "open": {"ground": "hover", "note": "A parent while its flyout is open."}
+            "open": {"ground": "hover", "note": "A parent while its flyout is open."},
+            "pressed": {"ink": "sidebar-primary"}
         }
     },
     "keyboard": [
