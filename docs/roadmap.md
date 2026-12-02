@@ -6,7 +6,9 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.6** is the latest release (2026-12-02): a rail's pressed entry wears the accent on its
+- **0.38.7** is the latest release (2026-12-02): contract 0.38.7, the rail's entry icon a piece of
+  its own, its pressed ink a field; no change to the packages.
+- **0.38.6** (2026-12-02): a rail's pressed entry wears the accent on its
   icon alone, apart from the place shown, in every form of the rail; contract 0.38.6, the rail's
   pressed state.
 - **0.38.5** (2026-12-02): contract 0.38.5, the terminal's answers: one
