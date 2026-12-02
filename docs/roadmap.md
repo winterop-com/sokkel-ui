@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.7** is the latest release (2026-12-02): contract 0.38.7, the rail's entry icon a piece of
+- **0.38.8** is the latest release (2026-12-02): keyboard focus rings back on Segmented and a dozen
+  more controls, a code editor that says how to leave it, a tree's cut label read whole to a screen
+  reader, and contents entries that wrap; contract 0.38.8, the code editor's leave word.
+- **0.38.7** (2026-12-02): contract 0.38.7, the rail's entry icon a piece of
   its own, its pressed ink a field; no change to the packages.
 - **0.38.6** (2026-12-02): a rail's pressed entry wears the accent on its
   icon alone, apart from the place shown, in every form of the rail; contract 0.38.6, the rail's

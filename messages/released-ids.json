@@ -306,6 +306,7 @@
     "code.startWithLetter",
     "codeBlock.copied",
     "codeBlock.copy",
+    "codeEditor.leave",
     "colorField.clear",
     "colorField.example",
     "colorField.pick",
