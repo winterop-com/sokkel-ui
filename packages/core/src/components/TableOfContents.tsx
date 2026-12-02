@@ -127,18 +127,19 @@ export function TableOfContents({ entries, active, onJump, className, words: giv
                                 }}
                                 style={{ paddingLeft: `calc(${entry.level - top} * 0.75rem + 0.75rem)` }}
                                 className={cn(
-                                    '-ml-px flex items-center gap-2 border-l-2 py-1 pr-2 leading-snug outline-none focus-visible:ring-focus focus-visible:ring-ring',
+                                    '-ml-px flex items-start gap-2 border-l-2 py-1 pr-2 leading-snug outline-none focus-visible:ring-focus focus-visible:ring-ring',
                                     on
                                         ? 'border-primary font-medium text-foreground'
                                         : 'border-transparent text-muted-foreground hover:border-border-strong hover:text-foreground',
                                 )}
                             >
                                 {(entry.icon !== undefined || entry.state !== undefined) && (
-                                    <span className="flex size-4 shrink-0 items-center justify-center">
+                                    // Level with the first line, the label wrapping under its own start.
+                                    <span className="flex h-lh w-4 shrink-0 items-center justify-center">
                                         {entry.state !== undefined ? <StateMark state={entry.state} words={words} /> : entry.icon}
                                     </span>
                                 )}
-                                <span className="min-w-0 truncate">{entry.label}</span>
+                                <span className="min-w-0 text-pretty break-words">{entry.label}</span>
                             </a>
                         </li>
                     )
