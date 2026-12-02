@@ -454,7 +454,7 @@
         },
         {
             "keys": ["Tab", "Shift+Tab"],
-            "does": "Indents or outdents the line or the selection (indentWithTab); Escape, then Tab, leaves the editor.",
+            "does": "Indents or outdents the line or the selection (indentWithTab); Escape, then Tab, leaves the editor, as words.leave tells a screen reader on the editable text while it is editable.",
             "when": "the editor has focus and is not read only"
         },
         {
@@ -530,7 +530,8 @@
         "issue.unchecked": "The schema cannot be checked: {reason}",
         "issue.other": "{message}",
         "syntax": "Not valid {language}",
-        "deprecated": "deprecated"
+        "deprecated": "deprecated",
+        "leave": "Tab indents. Press Escape, then Tab, to move on."
     },
     "messages": {
         "issue.required": {"id": "schema.required", "en": "Missing the property {property}"},
@@ -568,7 +569,8 @@
         "issue.unchecked": {"id": "schema.unchecked", "en": "The schema cannot be checked: {reason}"},
         "issue.other": {"id": "schema.other", "en": "{message}"},
         "syntax": {"id": "schema.syntax", "en": "Not valid {language, select, json {JSON} other {YAML}}"},
-        "deprecated": {"id": "schema.deprecated", "en": "deprecated"}
+        "deprecated": {"id": "schema.deprecated", "en": "deprecated"},
+        "leave": {"id": "codeEditor.leave", "en": "Tab indents. Press Escape, then Tab, to move on."}
     },
     "samples": {
         "issue.required": [{"with": {"property": "schedule"}, "says": "Missing the property schedule"}],

@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "8a0d6b1"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "8a0d6b1",
+            "note": "Rows and group titles take their heights from the tokens (py-1.5 on text-sm and text-xs, 32 and 30 at normal), and the rule between groups shows only while nothing is typed, as cmdk's separator; the cameras and runs palettes match the web's rows to the pixel. Meta is not built: a row's hint stands at its end where the web's meta stands beside the label."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "7a57efe",
