@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "dd52547"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "built", "as_of": "edd2ec6"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "7a57efe",
+            "note": "In sixteen colors the stage and the call bar wear the dark scheme (colorDepth.ansi16.darkScheme), so the bar stays dark in a light terminal."
+        }
     },
     "summary": "A call's picture: the call tiles (parts/call-tile) in two columns for up to four people, three for up to nine and four past that, fewer as the room narrows, on the call's dark ground, which wears the dark scheme in either scheme (scheme dark), with the call bar (parts/call-bar) floating over its foot and the bar's height kept under the last row so the bar never covers a name.",
     "sources": {"sokkel-ui": ["packages/core/src/components/CallStage.tsx"]},
