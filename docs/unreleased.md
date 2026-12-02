@@ -14,3 +14,5 @@ release and empties it.
   Tab, moves on), on its editable text. The words are `CODE_EDITOR_WORDS.leave` (message
   `codeEditor.leave`), given through `words`, which now takes the editor's own words beside the
   schema check's.
+- TableOfContents: a long entry wraps onto further lines, under its own start, rather than being cut
+  with no way to read the rest; its mark stays level with the first line.
