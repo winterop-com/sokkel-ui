@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.4** is the latest release (2026-12-02): under fuzzy matching the command palette's groups
+- **0.38.5** is the latest release (2026-12-02): contract 0.38.5, the terminal's answers: one
+  legibility rule for sixteen colors, an app's own color there, and the transit parts in cells (a
+  line badge's least widths, the departure board and the service notice), with three new glyphs.
+- **0.38.4** (2026-12-02): under fuzzy matching the command palette's groups
   go by their best match, as under terms and a score; contract 0.38.4, which also keeps a dark part
   dark in a sixteen-color terminal and leaves inks on its black as they are.
 - **0.38.3** (2026-12-01): a repeat field's end in catalog words of its

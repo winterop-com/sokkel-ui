@@ -1,4 +1,4 @@
 # Unreleased
 
-What changed since 0.38.4, for the next release's notes. A release copies this into its GitHub
+What changed since 0.38.5, for the next release's notes. A release copies this into its GitHub
 release and empties it.

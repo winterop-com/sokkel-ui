@@ -8,8 +8,8 @@
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
         "sokkel-tui": {
             "state": "built",
-            "as_of": "edd2ec6",
-            "note": "The six color variants and plain. Open with the owner (c21): which variant a 16-color terminal draws, and the ink on ansi-black under the 3:1 rule."
+            "as_of": "7a57efe",
+            "note": "The six color variants and plain. In sixteen colors the tile stands on terminal and the initials alone carry the color; inks on ansi-black keep their index (onBlack)."
         }
     },
     "summary": "One person on a call: a 16:9 tile on the call's dark ground, or on a ground of their own color, their video filling it or their picture centered and sized to the tile, their name at its foot on a dark chip, with a struck microphone while muted and a hand while raised, and a ring inside its edge while they speak. Tiles sit in a grid on the call's picture, the call bar (parts/call-bar) floating over its foot.",
