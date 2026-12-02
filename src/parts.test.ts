@@ -58,7 +58,7 @@ import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, ty
 import { DASHBOARD_PANEL_WORDS, DashboardPanel, SPAN, type DashboardPanelProps } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { STAT_PANEL_WORDS, StatPanel, type StatPanelProps } from '@winterop-com/sokkel-ui/dashboard/StatPanel'
 import { THRESHOLD_LEGEND_WORDS, ThresholdLegend } from '@winterop-com/sokkel-ui/dashboard/ThresholdLegend'
-import { CodeEditor, SCHEMA_WORDS, sayIssue, type CodeEditorProps } from '@winterop-com/sokkel-ui/CodeEditor'
+import { CODE_EDITOR_WORDS, CodeEditor, SCHEMA_WORDS, sayIssue, type CodeEditorProps } from '@winterop-com/sokkel-ui/CodeEditor'
 import { COMPUTED_FIELD_WORDS, ComputedField, type ComputedFieldProps } from '@winterop-com/sokkel-ui/ComputedField'
 import { DATE_FIELD_WORDS, DateField } from '@winterop-com/sokkel-ui/DateField'
 import { DetailPane } from '@winterop-com/sokkel-ui/DetailPane'
@@ -6967,9 +6967,10 @@ const withBoolean = (text: string, props: string, prop: string) => {
 }
 
 const CODE_EDITOR_ADAPTER: Adapter = {
-    wordObjects: { SCHEMA_WORDS },
-    complete: ['SCHEMA_WORDS'],
+    wordObjects: { SCHEMA_WORDS, CODE_EDITOR_WORDS },
+    complete: ['SCHEMA_WORDS', 'CODE_EDITOR_WORDS'],
     words: {
+        leave: 'CODE_EDITOR_WORDS.leave',
         ...Object.fromEntries(
             ISSUE_KINDS.map((kind) => [
                 `issue.${kind}`,

@@ -246,6 +246,7 @@
     "code.startWithLetter": "Start with a letter.",
     "codeBlock.copied": "Copied",
     "codeBlock.copy": "Copy",
+    "codeEditor.leave": "Tab indents. Press Escape, then Tab, to move on.",
     "colorField.clear": "Clear",
     "colorField.example": "Write six hex digits after #, or rgb(r, g, b).",
     "colorField.pick": "Choose a color",

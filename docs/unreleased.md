@@ -10,3 +10,7 @@ release and empties it.
 - Keyboard focus draws its ring again on Segmented, TextLink, ApiLink, ThemeCards, settings sections,
   MessageRow, RelativeTime, ProfileRow, ShowMore, SignIn's links and the graph's controls: their
   outline had a width and a color but no style beside `outline-none`, so nothing showed.
+- CodeEditor: an editable editor tells a screen reader how to leave it (Tab indents; Escape, then
+  Tab, moves on), on its editable text. The words are `CODE_EDITOR_WORDS.leave` (message
+  `codeEditor.leave`), given through `words`, which now takes the editor's own words beside the
+  schema check's.
