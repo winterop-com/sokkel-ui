@@ -10,7 +10,11 @@
             "as_of": "6a62051",
             "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. No markHref, so the head has no link home. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds; the unfolded set is kept inside the widget, so there is no expanded held from outside nor onExpandedChange. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel."
         },
-        "sokkel-tui": {"state": "partial", "as_of": "64f4b19"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "44e535d",
+            "note": "The pressed state (RailEntry::press) expanded, collapsed and in the strip: the icon in sidebar-primary, the label in foreground at 450, no wash or bar; folds never follow a pressed entry. The strip's active label takes the label role."
+        }
     },
     "summary": "The app's places down the window's start: a head with the mark and the name, groups of entries, and a foot cell for the account. Expanded, collapsed to its icons, or a strip of labeled icons; its end edge resizes it, and pulled outward expands a collapsed rail.",
     "sources": {
@@ -39,6 +43,7 @@
         "groupTitle": "A group's title over its entries, upper case. A group without a title stands at the top.",
         "groupRule": "A collapsed rail's rule in a group title's place.",
         "entry": "One place in the expanded rail: its mark (an icon, a color dot, or nothing for a rail of text), its label, an optional description under the label, and at its end a count, an unread dot or a parent's chevron. The active one wears a bar at its start over a wash. An entry that is a press (onSelect, no href) draws the same face as a button, pressed while active, in the strip and the collapsed and expanded rail alike.",
+        "entryIcon": "An expanded entry's mark: its icon, color dot or nothing, in the row's ink; in the accent alone while the entry is a press that is on.",
         "description": "An entry's second line, under its label, saying what the place holds; it wraps.",
         "count": "How many wait at a place, at the expanded row's end.",
         "cornerCount": "A count at an icon's upper corner, in a collapsed rail and a strip, cut out of the rail's ground.",
@@ -390,7 +395,13 @@
             "active+hover": {"ground": "sidebar-accent", "ink": "sidebar-accent-foreground"},
             "holding": {"ink": "foreground", "weight": 450},
             "holding+hover": {"ground": "hover", "ink": "foreground"},
-            "pressed": {"ink": "foreground", "weight": 450, "note": "Its icon in sidebar-primary."}
+            "pressed": {"ink": "foreground", "weight": 450}
+        },
+        "entryIcon": {
+            "rest": {
+                "note": "An expanded entry's icon (or dot): the row's ink, which it takes in every state but pressed."
+            },
+            "pressed": {"ink": "sidebar-primary"}
         },
         "description": {
             "rest": {"ink": "muted-foreground", "text": "text.help"},

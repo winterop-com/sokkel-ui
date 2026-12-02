@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5642edf"},
         "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "c927669",
+            "note": "As its cells note says: times two columns apart, a focused link's ring in ring, arrow-up-right."
+        }
     },
     "summary": "A notice of trouble on a line, as a traffic page lists them: an incident, work under way or work planned, its stretch and times, unfolding into what happens, the lines and stations it may touch, and links out.",
     "sources": {"sokkel-ui": ["packages/core/src/components/ServiceNotice.tsx"]},
