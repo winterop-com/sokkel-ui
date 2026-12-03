@@ -5,10 +5,14 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
-        "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "c569020",
+            "note": "Built (00f78b4): the field, pane and line variants; JSON, YAML, jq, markdown, SQL, shell and Jinja colored into the code-* colors; line numbers, the active line and bracket matching; undo, redo and Tab indenting, Escape then Tab leaving an editable editor, words.leave describing the text to a screen reader; marks, the lint gutter and the message on hover; JSON Schema checks on JSON and YAML with completion of keys and values; completions, hover, wiki links followed with Mod held, find and replace, folding, bracket colors, indent guides, reveal, invalid, placeholder and readOnly; run on Enter in the line variant and Mod-Enter otherwise. Phrases are words: CodeEditorWords carries the find bar's and fold marks' words with English defaults, beside the schema issue words. Partial: keys (Mod-Enter runs and Mod-s saves, no map of further bindings) and languageWords (jq's built-ins and keywords always offered, with no switch). Not built: yamlVersion (YAML read as 1.2 only) and resolveSchema (a document's own $schema or yaml-language-server line is not looked up)."
+        },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "e960423",
+            "as_of": "262e8cf",
             "note": "Built: the field, pane and line variants (line: one row, no gutter, Enter runs, Tab moves focus); JSON, YAML, SQL and shell colored into the code-* colors by a small scanner, other languages in the text's ink; the line-number gutter (at least 5 columns) and activeLine; line and range marks in their tones, a lint gutter with a status dot, the message in the status line; invalid, placeholder, readOnly and onRun (Ctrl+Enter); scrolling that keeps the caret in view; Tab and Shift+Tab indenting by two spaces, undo and redo, Escape then Tab leaving, words.leave in the status line. Not built: selection and bracket matching, the schema checks and their words, completion and hover, find and replace, folding, and wiki links."
         }
     },
