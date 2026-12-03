@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.11** is the latest release (2026-12-03): a new page's own focus, such as `Markdown`
+- **0.38.12** is the latest release (2026-12-04): no change to the packages; contract 0.38.12, with
+  sixteen colors going by each paint's source token (c24): faint tints plain at rest, reverse video
+  for states and text marks, every color token mapped, and words legible on a light terminal.
+- **0.38.11** (2026-12-03): a new page's own focus, such as `Markdown`
   opened at a `line`, keeps it over the route's heading; contract 0.38.11.
 - **0.38.10** (2026-12-03): `Markdown` opens a text at a line of its source,
   and a tree row cut short gives its tooltip anywhere the mouse rests on it; contract 0.38.10, with

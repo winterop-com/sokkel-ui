@@ -8,8 +8,8 @@
         "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "b99664f",
-            "note": "The side panel on side-panel.base.rest.panel and the banner's slot on the banner's paints; not yet the shell's rule of 0.31.0, the status vocabulary or message ids."
+            "as_of": "2e82af6",
+            "note": "The side panel on side-panel.base.rest.panel and the banner's slot on the banner's paints; not yet the shell's rule of 0.31.0, the status vocabulary or message ids. A route change (v0.14.1) moves the focus to the page's first stop, a terminal heading being no stop, and leaves it where a part of the new page put it on a stop of its own (a markdown view opened at a line)."
         }
     },
     "summary": "The frame every sokkel app has, on every target: the rail of places on the left, a thin top bar with the trail, search and palette, the page with its header as the one thing that scrolls, the settings dialog on its own route over the page, the status foot, and the states a page's read lands in.",
