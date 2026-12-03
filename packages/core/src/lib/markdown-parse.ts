@@ -706,6 +706,28 @@ const ALIGNS: ReadonlySet<unknown> = new Set(['left', 'right', 'center'])
 /** How deep a given tree is drawn; anything deeper is left out. */
 const DEEPEST = 64
 
+/** A point of a given position: its line, and its column and offset when they are numbers of their kind. */
+function safePoint(given: unknown): { line: number; column: number; offset?: number } | undefined {
+    if (given === null || typeof given !== 'object') return undefined
+    const { line, column, offset } = given as Record<string, unknown>
+    if (typeof line !== 'number' || !Number.isInteger(line) || line < 1) return undefined
+    const point: { line: number; column: number; offset?: number } = {
+        line,
+        column: typeof column === 'number' && Number.isInteger(column) && column >= 1 ? column : 1,
+    }
+    if (typeof offset === 'number' && Number.isInteger(offset) && offset >= 0) point.offset = offset
+    return point
+}
+
+/** A given node's place in the text, kept when both its ends name a line, so `Markdown`'s `line` can find it. */
+function safePosition(given: unknown): { start: object; end: object } | undefined {
+    if (given === null || typeof given !== 'object') return undefined
+    const raw = given as Record<string, unknown>
+    const start = safePoint(raw.start)
+    const end = safePoint(raw.end)
+    return start === undefined || end === undefined ? undefined : { start, end }
+}
+
 /** One node of a given tree, rebuilt from the fields a node may have, each of its kind; undefined for what is no node. */
 function safeNode(given: unknown, depth: number): MarkdownNode | undefined {
     if (given === null || typeof given !== 'object' || Array.isArray(given)) return undefined
@@ -726,6 +748,8 @@ function safeNode(given: unknown, depth: number): MarkdownNode | undefined {
         if (typeof value === 'boolean') node[key] = value
     }
     if (Array.isArray(raw.align)) node.align = raw.align.map((align) => (ALIGNS.has(align) ? align : null))
+    const position = safePosition(raw.position)
+    if (position !== undefined) node.position = position
     if (Array.isArray(raw.children)) {
         node.children = depth >= DEEPEST ? [] : raw.children.flatMap((child) => safeNode(child, depth + 1) ?? [])
     } else if (raw.type !== 'text' && !WORD_FIELDS.some((key) => key in node)) node.children = []
@@ -737,12 +761,12 @@ function safeNode(given: unknown, depth: number): MarkdownNode | undefined {
  * of its kind (words as text, numbers as numbers, a table's alignments from `left`, `right` and
  * `center`), and no more: no `data`, which in mdast can name any element and property to draw, so
  * only text read here may say what is drawn. What is no node is left out, and so is anything deeper
- * than 64 levels.
+ * than 64 levels. A node's `position` is kept when its ends name lines.
  */
 export function cleanTree(tree: MarkdownTree): MarkdownTree {
     const root = safeNode(tree, 0)
     const safe: MarkdownNode = { type: 'root', children: root?.type === 'root' ? (root.children ?? []) : [] }
-    clean(safe, false)
+    clean(safe, true)
     return safe as unknown as MarkdownTree
 }
 

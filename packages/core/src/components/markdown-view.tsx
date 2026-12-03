@@ -298,6 +298,7 @@ interface HastNode {
     value?: string
     properties?: Record<string, unknown>
     children?: HastNode[]
+    position?: { start?: { line?: number }; end?: { line?: number } }
 }
 
 function hastText(node: HastNode): string {
@@ -658,6 +659,77 @@ function rehypeText({ images, schemes, inline, headingOffset, live, resolveUrl }
     }
 }
 
+/** The elements a block of the text is drawn as, which carry the lines it was written on. */
+const LINED_BLOCKS: ReadonlySet<string> = new Set([
+    'p',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'ul',
+    'ol',
+    'li',
+    'pre',
+    'blockquote',
+    'table',
+    'tr',
+    'hr',
+    'div',
+    'details',
+])
+
+/** Gives each block whose place in the text is known its first and last line, as `data-line` and `data-line-end`. */
+function rehypeLines() {
+    const visit = (node: HastNode) => {
+        const start = node.position?.start?.line
+        if (node.type === 'element' && LINED_BLOCKS.has(node.tagName ?? '') && typeof start === 'number') {
+            const end = node.position?.end?.line
+            node.properties = { ...node.properties, dataLine: start, dataLineEnd: typeof end === 'number' ? end : start }
+        }
+        for (const child of node.children ?? []) visit(child)
+    }
+    return () => (tree: HastNode) => visit(tree)
+}
+
+/** A block's lines, from what the tree gave it, for a part drawn in its place to carry on. */
+function linesOf(props: object): { 'data-line'?: unknown; 'data-line-end'?: unknown } {
+    const record = props as Record<string, unknown>
+    return { 'data-line': record['data-line'], 'data-line-end': record['data-line-end'] }
+}
+
+/** The block drawn for `line`: the innermost one written across it, else the first written after it. */
+function blockAt(host: HTMLElement, line: number): HTMLElement | undefined {
+    let within: HTMLElement | undefined
+    let span = Infinity
+    let after: HTMLElement | undefined
+    let from = Infinity
+    for (const block of host.querySelectorAll<HTMLElement>('[data-line]')) {
+        const start = Number(block.dataset.line)
+        const end = Number(block.dataset.lineEnd ?? start)
+        if (!Number.isFinite(start) || !Number.isFinite(end)) continue
+        // A later block on the same lines is a deeper one, so a tie goes to it.
+        if (start <= line && line <= end && end - start <= span) {
+            within = block
+            span = end - start
+        } else if (start > line && start < from) {
+            after = block
+            from = start
+        }
+    }
+    const found = within ?? after
+    // A part drawn in a block's place stands in a box of no layout of its own: its first element is the one shown.
+    if (found !== undefined && found.classList.contains('contents')) return (found.firstElementChild as HTMLElement | null) ?? undefined
+    return found
+}
+
+/** How long the block a `line` brought into view stays marked, in milliseconds. */
+const REACHED_MS = 2000
+
+/** The block a `line` brought into view, marked while it stays so. */
+const REACHED = '[&_[data-reached]]:rounded-sm [&_[data-reached]]:bg-warning/10 [&_[data-reached]]:outline-none'
+
 /** Marks each place the words stand in the text's own words, in any case, outside code and math. */
 function rehypeHighlight(words: string) {
     const needle = words.trim().toLowerCase()
@@ -924,6 +996,12 @@ export interface MarkdownProps {
     live?: boolean
     /** Marks each place these words stand in the text, in any case and outside code, as a search's matches are marked. */
     highlight?: string
+    /**
+     * Opens the text at this line of its source (1-based): once drawn, the innermost block written
+     * across the line, or the first after it, is scrolled into view, marked for a moment and given the
+     * focus. A `tree` needs its nodes' `position` for it; `content` is read with them while it is set.
+     */
+    line?: number
     /** Draws each `@handle` of one of these people, outside code and links, as a chip. */
     mentions?: MarkdownMentions
     /**
@@ -1089,7 +1167,7 @@ export const MARKDOWN_COMPONENTS: Components = {
         const frame = cn('my-3 rounded-surface border px-3 py-2.5 [&_p]:my-1', callout.frame)
         if (fold === undefined) {
             return (
-                <div data-callout={kind} className={cn('flex gap-2.5 [&>div>*:last-child]:mb-0', frame)}>
+                <div data-callout={kind} {...linesOf(props)} className={cn('flex gap-2.5 [&>div>*:last-child]:mb-0', frame)}>
                     {icon}
                     <div className="min-w-0 flex-1">{children}</div>
                 </div>
@@ -1098,7 +1176,7 @@ export const MARKDOWN_COMPONENTS: Components = {
         // The title, drawn first, is what a press folds and unfolds by.
         const [title, ...body] = Children.toArray(children).filter((child) => typeof child !== 'string' || child.trim() !== '')
         return (
-            <details data-callout={kind} open={fold === 'open'} className={cn('group', frame)}>
+            <details data-callout={kind} {...linesOf(props)} open={fold === 'open'} className={cn('group', frame)}>
                 <summary className="flex cursor-pointer list-none gap-2.5 [&::-webkit-details-marker]:hidden">
                     {icon}
                     <span className="min-w-0 flex-1 [&>p]:!my-0">{title}</span>
@@ -1123,16 +1201,18 @@ export const MARKDOWN_COMPONENTS: Components = {
         const embed = record['data-embed'] as string | undefined
         if (embed !== undefined)
             return (
-                <Embed target={embed} heading={record['data-heading'] as string | undefined} links={links} block>
-                    {children}
-                </Embed>
+                <div className="contents" {...linesOf(props)}>
+                    <Embed target={embed} heading={record['data-heading'] as string | undefined} links={links} block>
+                        {children}
+                    </Embed>
+                </div>
             )
         const part = record['data-part'] as string | undefined
         if (part === undefined) return <div {...props}>{children}</div>
         const drawn = partFor(parts, part)
         if (drawn === undefined || drawn === null) return null
         return (
-            <div data-part={part} className="my-3">
+            <div data-part={part} {...linesOf(props)} className="my-3">
                 {drawn}
             </div>
         )
@@ -1247,17 +1327,25 @@ export const MARKDOWN_COMPONENTS: Components = {
             </Link>
         )
     },
-    pre: function Pre({ children }) {
+    pre: function Pre({ children, node: _node, ...props }) {
         const { streaming, words, Diagram } = useContext(View)
         const { language, value } = fence(children)
         if (language === 'mermaid' && Diagram !== undefined) {
             return (
-                <div className="mermaid-block">
+                <div className="mermaid-block" {...linesOf(props)}>
                     <Diagram code={value} streaming={streaming} words={words.diagram} />
                 </div>
             )
         }
-        return <Code value={value} language={language} words={words.code} />
+        const code = <Code value={value} language={language} words={words.code} />
+        const lines = linesOf(props)
+        return lines['data-line'] === undefined ? (
+            code
+        ) : (
+            <div className="contents" {...lines}>
+                {code}
+            </div>
+        )
     },
 }
 
@@ -1292,6 +1380,7 @@ export const MarkdownView = memo(function MarkdownView({
     links,
     live = true,
     highlight = '',
+    line,
     mentions,
     onLink,
     className,
@@ -1332,6 +1421,8 @@ export const MarkdownView = memo(function MarkdownView({
     const linked = links !== undefined || !live
     const tagged = live && links?.onTag !== undefined
     const reader = math && katex !== undefined ? katex.remarkMath : undefined
+    // While a line is asked for, the text is read with each node's place in it.
+    const lined = line !== undefined
     // The tree, read once while the text and what it is read by stand: a render for anything else (a
     // highlight, a caret, a scheme) draws it again without reading it again.
     const parsed = useMemo(
@@ -1346,9 +1437,9 @@ export const MarkdownView = memo(function MarkdownView({
                 wikiLinks: linked,
                 tags: tagged,
                 partMarker: word,
-                positions: false,
+                positions: lined,
             }),
-        [tree, given, reader, math, useMath, inlineBracketMath, streaming, frontmatter, linked, tagged, word],
+        [tree, given, reader, math, useMath, inlineBracketMath, streaming, frontmatter, linked, tagged, word, lined],
     )
     // A tree given from elsewhere is rebuilt from what a node may hold; one read here is that already.
     const safe = useMemo(() => (tree === undefined ? parsed : cleanTree(parsed)), [tree, parsed])
@@ -1370,6 +1461,8 @@ export const MarkdownView = memo(function MarkdownView({
         if (allowHtml && htmlEngine !== undefined) {
             plugins.push(htmlEngine.rehypeRaw, [htmlEngine.rehypeSanitize, htmlEngine.schemaWithSchemes(schemes)])
         }
+        // After sanitizing, which keeps no data attribute of its own accord.
+        plugins.push(rehypeLines())
         // After sanitizing, so KaTeX's own markup is kept.
         // Strict off: a character KaTeX has no metrics for (a dash, an IPA letter) is drawn without a warning.
         if (katex !== undefined && math) {
@@ -1413,12 +1506,35 @@ export const MarkdownView = memo(function MarkdownView({
         ),
         [remark, toHast, rehype, urlTransform, skipHtml],
     )
+    const settling = (needsMath && katex === undefined) || (allowHtml && htmlEngine === undefined)
+    const root = useRef<HTMLElement>(null)
+    // The line and text last opened at, so a draw for anything else (a token, a caret) keeps the reader's place.
+    const reached = useRef<{ line: number; tree: unknown } | undefined>(undefined)
+    useEffect(() => {
+        const host = root.current
+        if (line === undefined || settling || host === null) return
+        if (reached.current?.line === line && reached.current.tree === safe) return
+        const block = blockAt(host, line)
+        if (block === undefined) return
+        reached.current = { line, tree: safe }
+        block.scrollIntoView({ block: 'center' })
+        if (!block.hasAttribute('tabindex')) block.tabIndex = -1
+        block.focus({ preventScroll: true })
+        block.setAttribute('data-reached', '')
+        const fade = setTimeout(() => block.removeAttribute('data-reached'), REACHED_MS)
+        return () => {
+            clearTimeout(fade)
+            block.removeAttribute('data-reached')
+        }
+    }, [line, safe, settling])
     const Root = inline ? 'span' : 'div'
     return (
         <Root
-            data-settling={(needsMath && katex === undefined) || (allowHtml && htmlEngine === undefined) ? '' : undefined}
+            ref={root as never}
+            data-settling={settling ? '' : undefined}
             className={cn(
                 PROSE,
+                lined && REACHED,
                 !inline && PROSE_TYPE,
                 HEADINGS[scale],
                 INLINE_CODE[inlineCode],
