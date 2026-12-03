@@ -166,6 +166,32 @@ describe('awaitHeading', () => {
         expect(old.focused).toBe(false)
     })
 
+    it('leaves the focus where a part of the new page put it, as Markdown at a line does', () => {
+        const link = { id: 'link' }
+        const block = { id: 'block' }
+        const h1 = heading({ shown: false })
+        const page = Object.assign(area(h1), { contains: (node: unknown) => node === block || node === link })
+        const focus = { activeElement: link as unknown }
+        vi.stubGlobal('document', focus)
+        awaitHeading(page, [], 3000, link as unknown as Element)
+        focus.activeElement = block
+        h1.shown = true
+        later()
+        expect(h1.focused).toBe(false)
+        expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('still moves the focus from the link pressed to the new page’s heading', () => {
+        const link = { id: 'link' }
+        const h1 = heading({ shown: false })
+        const page = Object.assign(area(h1), { contains: (node: unknown) => node === link })
+        vi.stubGlobal('document', { activeElement: link })
+        awaitHeading(page, [], 3000, link as unknown as Element)
+        h1.shown = true
+        later()
+        expect(h1.focused).toBe(true)
+    })
+
     it('gives up after the wait', () => {
         const h1 = heading({ shown: false })
         awaitHeading(area(h1), undefined, 3000)

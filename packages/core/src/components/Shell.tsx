@@ -201,15 +201,24 @@ export function focusHeading(area: ParentNode | null, before: HeadingMarks = [])
     return true
 }
 
+/** The element that has the focus, or null where there is no document. */
+const focusedNow = (): Element | null => (typeof document === 'undefined' ? null : document.activeElement)
+
 /**
  * Focuses a new page's heading (`focusHeading`) once it shows, looking again every 50 ms while the
- * page loads, for `wait` ms at most and until the reader presses a key or the pointer. Returns the
- * way to stop looking.
+ * page loads, for `wait` ms at most and until the reader presses a key or the pointer. A part of the
+ * page that moves the focus into it itself, such as `Markdown` opened at a `line`, keeps it: the
+ * looking stops once the focus is inside the area on anything but `focused`, what had it as the
+ * route changed. Returns the way to stop looking.
  */
-export function awaitHeading(area: HTMLElement, before?: HeadingMarks, wait = 3000): () => void {
+export function awaitHeading(area: HTMLElement, before?: HeadingMarks, wait = 3000, focused: Element | null = focusedNow()): () => void {
     const done = new AbortController()
     const stop = () => done.abort()
-    const look = () => (focusHeading(area, before) || (wait -= 50) < 0) && stop()
+    const placed = () => {
+        const now = focusedNow()
+        return now !== null && now !== focused && now !== area && area.contains(now)
+    }
+    const look = () => (placed() || focusHeading(area, before) || (wait -= 50) < 0) && stop()
     const timer = setInterval(look, 50)
     done.signal.onabort = () => clearInterval(timer)
     for (const type of ['keydown', 'pointerdown']) addEventListener(type, stop, { capture: true, signal: done.signal })
@@ -285,7 +294,7 @@ export function awaitHeading(area: HTMLElement, before?: HeadingMarks, wait = 30
  * keeps the content's place per screen, and a new `contentKey` mounts the content afresh, as after
  * the server has come back. Given `routeKey`, each new route moves the focus to the page's main
  * heading (`awaitHeading`), out of the search field or the palette it was opened from, once the page
- * shows it.
+ * shows it, unless a part of the page moves the focus into it first, as `Markdown` opened at a `line` does.
  *
  * A screen holds its own head above the scroller with `ShellHead`, such as its `PageHeader` and its
  * tabs, so they stay in view while the content under them scrolls; the content stays the one
@@ -502,9 +511,10 @@ export function Shell({
     const [page, setPage] = useState<HTMLElement | null>(null)
     // The headings shown as the route changes are read before the new page draws, so none is taken for the new one's.
     useEffect(watchInput, [])
-    const [moved, setMoved] = useState<[Key | undefined, HeadingMarks?]>([routeKey])
-    if (moved[0] !== routeKey) setMoved([routeKey, headingMarks(page)])
-    useEffect(() => (page && moved[1] ? awaitHeading(page, moved[1]) : undefined), [moved, page])
+    // So is what has the focus, so a part of the new page that takes it before the heading shows keeps it.
+    const [moved, setMoved] = useState<[Key | undefined, HeadingMarks?, (Element | null)?]>([routeKey])
+    if (moved[0] !== routeKey) setMoved([routeKey, headingMarks(page), focusedNow()])
+    useEffect(() => (page && moved[1] ? awaitHeading(page, moved[1], undefined, moved[2]) : undefined), [moved, page])
 
     const toggle = panel !== undefined && !stripping && (
         <button
