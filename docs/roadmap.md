@@ -6,7 +6,9 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.10** is the latest release (2026-12-03): `Markdown` opens a text at a line of its source,
+- **0.38.11** is the latest release (2026-12-03): a new page's own focus, such as `Markdown`
+  opened at a `line`, keeps it over the route's heading; contract 0.38.11.
+- **0.38.10** (2026-12-03): `Markdown` opens a text at a line of its source,
   and a tree row cut short gives its tooltip anywhere the mouse rests on it; contract 0.38.10, with
   sixteen colors leaving out a reverse wash under state marks and any ground over the map.
 - **0.38.9** (2026-12-02): Tab moves on from a one-line code editor, as from a field; contract
