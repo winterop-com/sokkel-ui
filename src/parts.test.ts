@@ -9484,9 +9484,10 @@ const markdownView = once(() => ({
     document: draw(PlainMarkdown, { content: MARKDOWN_TEXT, scale: 'document' }),
     mention: draw(PlainMarkdown, { content: 'cc @grace', mentions: { people: [{ id: 'grace', name: 'Grace Holm' }] } }),
     mentionMe: draw(PlainMarkdown, { content: 'cc @grace', mentions: { people: [{ id: 'grace', name: 'Grace Holm' }], me: 'grace' } }),
+    lined: draw(PlainMarkdown, { content: MARKDOWN_TEXT, line: 1 }),
 }))
 /** The root's own classes read through one of its descendant selectors, such as `[&_blockquote]`. */
-const markdownThrough = (scale: 'message' | 'document', selector: string): Where | undefined => {
+const markdownThrough = (scale: 'message' | 'document' | 'lined', selector: string): Where | undefined => {
     const root = markdownView()[scale][0]
     return root === undefined ? undefined : { layers: [classesOf(root)], on: [selector], around: [] }
 }
@@ -9499,6 +9500,7 @@ const MARKDOWN_PIECES: Record<string, () => Where | undefined> = {
     inlineCode: () => markdownThrough('message', '[&_:not(pre)>code]'),
     link: () => markdownThrough('message', '[&_a]'),
     mark: () => markdownThrough('message', '[&_mark[data-marked]]'),
+    reached: () => markdownThrough('lined', '[&_[data-reached]]'),
     tag: () => pieceWhere(markdownView().message.find((element) => element.attrs['data-tag'] !== undefined)),
     mention: () => pieceWhere(markdownView().mention.find((element) => element.attrs['data-mention'] !== undefined)),
     mentionMe: () => pieceWhere(markdownView().mentionMe.find((element) => element.attrs['data-mention'] !== undefined)),

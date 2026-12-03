@@ -630,6 +630,34 @@ function Contents() {
     )
 }
 
+/** The lines a check names in the long page: its paragraphs' first lines, a few through the page. */
+const CHECKED = PAGE.split('\n')
+    .map((text, at) => ({ line: at + 1, text }))
+    .filter(({ text }) => /^[A-Z]/.test(text))
+    .filter((_, at, all) => at % Math.max(1, Math.floor(all.length / 5)) === 0)
+    .slice(1, 6)
+
+/** The long page opened at a line a check names, as a link to `notes/page.md:41` would open it. */
+function AtLine() {
+    const [line, setLine] = useState(CHECKED[2]?.line ?? 1)
+    return (
+        <Stack gap="md" className="h-svh p-6">
+            <Field id="open-at" label="Open at">
+                <NativeSelect id="open-at" value={String(line)} onChange={(event) => setLine(Number(event.target.value))}>
+                    {CHECKED.map((check) => (
+                        <NativeSelectOption key={check.line} value={String(check.line)}>
+                            Line {check.line}
+                        </NativeSelectOption>
+                    ))}
+                </NativeSelect>
+            </Field>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+                <Markdown content={PAGE} scale="document" measure line={line} />
+            </div>
+        </Stack>
+    )
+}
+
 /** A form's parts beside it, each with a mark for its state: complete, needing attention, not started. */
 function FormOutline() {
     return (
@@ -737,6 +765,11 @@ export const Tree: StoryObj = { name: 'From a tree', render: () => <FromTree /> 
  * can find it again in the text.
  */
 export const Placed_: StoryObj = { name: 'Positions', render: () => <Positions /> }
+/**
+ * A long page opened at a line of its source, as a check's `notes/page.md:41` opens it: `line`
+ * scrolls the block written there into view, marks it for a moment and gives it the focus.
+ */
+export const AtLine_: StoryObj = { name: 'At a line', render: () => <AtLine /> }
 
 /**
  * The lines that link to a note, each drawn as Markdown in the row that opens its note: strong

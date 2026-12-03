@@ -131,6 +131,12 @@ function useMathEngine(needed: boolean): MathEngine | undefined {
  * hidden, as an HTML comment is. Not read, and so shown as typed: inline footnotes `^[...]` and block
  * ids `^id`; a single line break stays a space, as CommonMark has it.
  *
+ * `line` opens the text at a line of its source, as a check naming `notes/x.md:174` does: once
+ * drawn, the innermost block written across the line, or the first after it, is scrolled into view,
+ * marked for a moment and given the focus. A `tree` carries the lines in its nodes' `position`
+ * (`parseMarkdown(text, { positions: true })`, or a server's own); each block whose lines are known
+ * carries them as `data-line` and `data-line-end`, for an app that scrolls by itself.
+ *
  * `measure` holds the prose to a reading measure in a wide pane, tables and code keeping the full width.
  */
 export const Markdown = memo(function Markdown(props: MarkdownProps) {
