@@ -16,8 +16,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "555b9ae",
-            "note": "A head wraps to two rows where it must (layout.headLines, contract 0.32.0)."
+            "as_of": "87a5672",
+            "note": "A head wraps to two rows where it must (layout.headLines, contract 0.32.0); in sixteen colors the selected row goes by its paint source, in reverse video (v0.14.2)."
         }
     },
     "summary": "The one table: every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows at the density's row height, drawing only those in view; heads that sort and resize; selection with a bar; one row picked for a detail beside it; rows stacked as cards when its own box is narrow.",
