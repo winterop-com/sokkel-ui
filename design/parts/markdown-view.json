@@ -59,6 +59,7 @@
         "comment": "An HTML comment: never drawn, with or without allowHtml.",
         "mark": "==words==: a highlight on warning/25 in the text's own ink.",
         "searchMark": "With highlight: each place the words stand, in any case and outside code and math, on primary/15 in primary-ink.",
+        "reached": "The block a line opened at: on warning/10 with small rounded corners, for 2 seconds; it keeps the focus after.",
         "part": "<!-- part:ID -->: the app's own part for that ID, a block on a line of its own (12 above and below) and inline in a sentence; nothing where the app has none.",
         "footnotes": "Footnote references as superscript links, and the notes listed at the end, each with a link back.",
         "caret": "With caret while streaming: a 6 by 16 block in foreground after the last words, pulsing.",
@@ -153,6 +154,10 @@
             "type": "text",
             "does": "Marks each place these words stand, in any case and outside code and math, as a search's matches are marked."
         },
+        "line": {
+            "type": "number",
+            "does": "Opens the text at this line of its source, 1-based: once drawn, the innermost block written across the line (or the first written after it) is scrolled into view, marked as reached for 2 seconds and given the focus. It opens again when the line or the text changes, never on a draw for anything else. A tree needs its nodes' position for it; a text is read with positions while it is set. Each block whose place is known carries its first and last line (data-line and data-line-end on the web), for an app that scrolls by itself."
+        },
         "onLink": {
             "type": "callback",
             "does": "Called with a link's address on a plain press; answering true keeps the press in the page (a time in an episode's notes, an app route)."
@@ -212,6 +217,7 @@
         "mention": {"rest": {"ground": "primary/12", "ink": "primary-ink"}},
         "mark": {"rest": {"ground": "warning/25", "note": "In the text's own ink."}},
         "searchMark": {"rest": {"ground": "primary/15", "ink": "primary-ink"}},
+        "reached": {"rest": {"ground": "warning/10", "note": "For 2 seconds after line opens the text there."}},
         "embedFrame": {"rest": {"edge": "border", "note": "A note's link with no embed drawn by the app."}},
         "embedRule": {"rest": {"edge": "border-strong", "note": "The rule at the start of a note the app draws."}},
         "mentionMe": {"rest": {"ground": "warning/20", "ink": "foreground"}}

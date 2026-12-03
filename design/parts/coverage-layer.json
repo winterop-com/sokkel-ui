@@ -108,5 +108,8 @@
             "spec": "This spec.",
             "today": "As of b99664f its reports name no such part."
         }
-    ]
+    ],
+    "cells": {
+        "note": "In sixteen colors a coverage cone draws no fill: its edges carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
+    }
 }
