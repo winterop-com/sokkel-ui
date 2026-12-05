@@ -260,9 +260,7 @@ describe('Rail strip without labels', () => {
 
     it("is the collapsed rail's width, where the labeled strip is wider", () => {
         expect(strip()).toContain('w-[calc(3.5rem+1px)]')
-        expect(strip()).toContain('data-labels="false"')
         expect(strip({ labels: true })).toContain('w-18')
-        expect(strip({ labels: true })).not.toContain('data-labels')
     })
 
     it("draws each entry as the collapsed rail's icon tile, named by its label and drawing no label", () => {

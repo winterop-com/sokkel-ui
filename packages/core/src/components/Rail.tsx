@@ -568,12 +568,7 @@ export function Rail({
                     }
                 >
                     {groups.map((group, index) => (
-                        <nav
-                            key={group.id}
-                            aria-label={group.title ?? name}
-                            // A group without a title at the top keeps room above its first entry for the entry's focus look.
-                            className={cn('flex flex-col gap-1 px-2', index === 0 && group.title === undefined && 'pt-1')}
-                        >
+                        <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
                             {group.title !== undefined &&
                                 (collapsed ? <GroupRule /> : <GroupLabel className="px-2 pt-4 pb-1.5">{group.title}</GroupLabel>)}
                             <SortGroup group={group}>
@@ -662,6 +657,9 @@ function Droppable({ entry, children }: { entry: RailEntry; children: ReactEleme
 
 /** The collapsed rail's width, its icons' column and its 1px edge; a strip without labels is as wide. */
 const COLLAPSED_WIDTH = 'w-[calc(3.5rem+1px)]'
+
+/** A group's column; one without a title at the top keeps room above its first entry for the entry's focus look. */
+const groupClass = (group: RailGroup, index: number) => cn('flex flex-col gap-1 px-2', index === 0 && group.title === undefined && 'pt-1')
 
 /** A collapsed rail's rule in a group title's place, centered in the title's line. */
 function GroupRule() {
@@ -1035,7 +1033,6 @@ function Strip({
     return (
         <aside
             data-variant="strip"
-            data-labels={labels ? undefined : 'false'}
             className={cn(
                 'flex h-full shrink-0 flex-col border-r border-border-strong bg-sidebar text-sidebar-foreground [--avatar-ring:var(--color-sidebar)]',
                 labels ? 'w-18' : COLLAPSED_WIDTH,
@@ -1087,11 +1084,7 @@ function Strip({
             ) : (
                 <div className="min-h-0 flex-1 overflow-y-auto pb-3">
                     {groups.map((group, index) => (
-                        <nav
-                            key={group.id}
-                            aria-label={group.title ?? name}
-                            className={cn('flex flex-col gap-1 px-2', index === 0 && group.title === undefined && 'pt-1')}
-                        >
+                        <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
                             {(index > 0 || group.title !== undefined) && <GroupRule />}
                             {group.entries.map((entry) =>
                                 entry.entries !== undefined && entry.entries.length > 0 ? (
