@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "67997fe"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it and its cells note says: a track one cell with a leader for its heading, the trail in grid-dot, labels and clusters as chips. Not yet: motion between reports (coasting, gliding); glow, halo, ripple and pulse are blends, not drawn."
+        }
     },
     "summary": "Moving things on a map: each track a symbol for its kind turned to its heading, in its affiliation's color, ringed in the card color over a soft glow, its label beside it and its trail behind it fading into the past. A track with a speed and a heading keeps moving between reports and settles onto each new one; any other glides to where it is. The selected track is ringed in the selection color inside a halo that breathes, a new track appears in a ripple and a hostile one pulses. With motion reduced nothing moves but to where it was reported. Dense tracks may gather into counted clusters.",
     "sources": {"sokkel-ui": ["packages/maps/src/TrackLayer.tsx", "packages/maps/src/layer.ts (useRenderedPoints)"]},
@@ -212,13 +216,13 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
+            "today": "As of ebf2a56, no such part."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe, as proposal c17 reads it and its cells note says: a track one cell with a leader for its heading, the trail in grid-dot, labels and clusters as chips. Not yet: motion between reports (coasting, gliding); glow, halo, ripple and pulse are blends, not drawn."
         }
     ],
     "cells": {

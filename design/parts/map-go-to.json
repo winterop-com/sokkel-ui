@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "982188f"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it: one row, the card's 1 px ring left out beside the field's own edge, the issue a second row in critical-ink."
+        }
     },
     "summary": "A small field over a map that takes a position as latitude, longitude (decimal degrees, with or without hemisphere letters) and flies there on Enter, holding the camera from then on. What does not read as a position is marked and said under the field.",
     "sources": {"sokkel-ui": ["packages/maps/src/MapGoTo.tsx", "packages/maps/src/geodesy.ts (parseCoordinates)"]},
@@ -73,13 +77,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of ebf2a56, no such part."
         }
     ]
 }

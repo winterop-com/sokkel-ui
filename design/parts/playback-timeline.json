@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it: seven rows in a box, the strip two rows of spark-levels; the zone is an offset from UTC, and a tick's step (Shift with an arrow) cannot reach a terminal part."
+        }
     },
     "summary": "A time to look back at, such as a map's tracks an hour ago: an axis with day and hour ticks on the zone's clock, the live edge marked, a strip of activity as bars over it, and a playhead to drag or move with the keys. Play moves the time on, Step back and Step forward move it by a step, and Live returns to now; a drag or step that reaches the live edge, or ends within 8 of it, returns to live too. Its axis is the run timeline's (parts/run-timeline).",
     "sources": {
@@ -134,13 +138,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of ebf2a56, no such part."
         }
     ]
 }

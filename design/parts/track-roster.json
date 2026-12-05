@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it: its own list in the table's look (a card is two rows), the bar with search, count and sort, the group heads folding. Not yet: the filter bar (the filters are held in the roster's state)."
+        }
     },
     "summary": "The tracks a console watches as one list: a table's list (parts/table) of track-card rows gathered under their affiliations' heads, friend first, each head with its count and folding its group; its bar holds a search, filters on the affiliation, the kind and the states, and a sort menu, the list having no column heads. The track picked is drawn as chosen and shared with a map; one picked from outside unfolds its group and comes into view without taking the focus.",
     "sources": {
@@ -76,13 +80,13 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
+            "today": "As of ebf2a56, no such part."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe, as proposal c17 reads it: its own list in the table's look (a card is two rows), the bar with search, count and sort, the group heads folding. Not yet: the filter bar (the filters are held in the roster's state)."
         }
     ]
 }

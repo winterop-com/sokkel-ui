@@ -9,7 +9,11 @@
             "as_of": "97f92d8",
             "note": "The busy state is proposed: TextField has none yet (QuickAdd and the inline edit draw it)."
         },
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Label, input (control tall, finger tall on a phone), placeholder, help, error and a growing text area; mono, readOnly and disabled only on Input; hint, description, required and issues only through Field. keyHint, fallback, the word mark, numeric, rows and maxRows not drawn yet."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -325,12 +329,23 @@
         ]
     },
     "drift": [
-        {"renderer": "sokkel-egui", "what": "width", "spec": "Fills the room it is given.", "today": "280 unless set."},
+        {
+            "renderer": "sokkel-egui",
+            "what": "width",
+            "spec": "Fills the room it is given.",
+            "today": "As of ebf2a56, it fills the room down a column, but in a horizontal row it is 280 unless set."
+        },
         {
             "renderer": "sokkel-egui",
             "what": "missing",
             "spec": "keyHint, fallback, the warning tone, issue actions, multiline, mono, numeric, readOnly, phone sizes.",
-            "today": "Not built. Since d163191 the field draws through Field: the required mark, the hint, the description, the help and the issue mark at the control's end, fields lined up across a Columns row; inputs are 32 tall with their edge since 68c156c."
+            "today": "As of ebf2a56, TextField itself takes only a label, a placeholder, help, an error, a width and multiline (at least 112 tall, growing). mono, read_only and enabled are on Input alone. Hint, description, the required star and issues (tone and text) are on Field, which an app wraps round an Input. Not built: keyHint, monoLabel, fallback, requiredMark word, an issue's detail and actions, issueOpen held from outside, numeric, rows and maxRows, readOnly that stays focusable (Input's read_only is not interactive and sits on muted), and the warning+focus ring (warning/25, 1px)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "error and issue mark",
+            "spec": "A problem said by the issue mark at the control's end (a control-sm button, 4 from the end, opening its popover); the help never replaced; the value's end keeps 36 while an issue shows.",
+            "today": "As of ebf2a56, TextField says its error under the input in place of the help. Field with an error alone draws a 20 mark 18 from the end that says it on hover; only with issues does it draw the button and popover. Input keeps no room at its end for the mark."
         },
         {
             "renderer": "sokkel-egui",

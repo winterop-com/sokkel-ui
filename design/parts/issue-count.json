@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: counts without a list, the warning tone, the keys and the list's sizes."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: between the figures the box's upright line in the face's edge (the warnings' 25 percent rule has no paint); the list a box on popover above the face."
+        }
     },
     "summary": "A form's issues as one control beside its verb: a figure for each kind, the errors that stop the submit in the critical ink and the warnings in the warning ink, on the tint of the worst. Pressing it opens the issues right there, each naming its field, and choosing one goes to that field and opens its mark. Nothing is drawn at zero. A dialog takes it in its count slot, beside its verbs.",
     "sources": {
@@ -133,12 +137,5 @@
             "Its counts are never said at zero: the part draws nothing then."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

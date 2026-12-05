@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "c5ed2df"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "6a62051",
-            "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. No markHref, so the head has no link home. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds; the unfolded set is kept inside the widget, so there is no expanded held from outside nor onExpandedChange. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel."
+            "as_of": "ebf2a56",
+            "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. No markHref, so the head has no link home. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds; the unfolded set is kept inside the widget, so there is no expanded held from outside nor onExpandedChange. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel. Built since (to ebf2a56): unread dots, a collapsed parent's flyout, resizing by the end edge, the strip, reordering by drag and Alt+arrows, and a pressed entry wearing the accent on its icon alone in the expanded and collapsed rail, the strip and the flyout."
         },
         "sokkel-tui": {
             "state": "partial",

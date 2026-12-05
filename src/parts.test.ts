@@ -3038,7 +3038,11 @@ const TOOLTIP_ADAPTER: Adapter = {
         return [
             check('options.side.default', 'top', defaultIn(TOOLTIP, 'function TooltipContent(', 'side')),
             check('options.align.default', 'center', defaultIn(TOOLTIP, 'function TooltipContent(', 'align')),
-            check('options.sideOffset.default', '4', defaultIn(TOOLTIP, 'function TooltipContent(', 'sideOffset')),
+            check(
+                'options.sideOffset.default',
+                String(SPECS.get('tooltip')?.options?.sideOffset?.default),
+                defaultIn(TOOLTIP, 'function TooltipContent(', 'sideOffset'),
+            ),
             check('options.delay.default', String(SPECS.get('tooltip')?.options?.delay?.default), ownDefault ? delay : undefined),
             ...layoutChecks('tooltip', {
                 maxWidth: () => (/(?:^|\s)max-w-xs(?:\s|$)/.test(TOOLTIP_BOX) && xs !== undefined ? String(Number(xs) * 16) : undefined),

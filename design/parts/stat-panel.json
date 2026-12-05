@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow, info, the value with format or decimals, unit, note, no data, and the target meter. Not yet: compared, the menu, href or onSelect, loading, error, stale."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -325,9 +329,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not all built",
+            "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 1a87987 StatPanel draws the target meter (target(value, range), a 6 tall track, a tick at the target, Target and its value under it, the tile 144 tall), and stat tiles at size lg keep one height in a row. Not yet: the rest of the tile as specified here."
+            "today": "As of ebf2a56, StatPanel draws the tile (112, 144 with a target meter), thresholds and color with colorMode value, background and none, the sparkline across the foot, the delta with its arrow in its tone, info, the value with format or decimals and grouped thousands, the unit, the note, no data, and the target meter. Not yet: compared after the delta, the menu, href and onSelect (the tile as one link or button), loading, error with Retry, stale; the title on one line cut short (spec up to two, its whole text on hover); the sparkline at 45 percent with a target too (spec a quarter); and words.target (Target is fixed)."
         }
     ]
 }

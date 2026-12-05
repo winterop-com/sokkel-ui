@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "218db47"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Not yet: the panel's sheet and strip, ? and G sequences."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "2e82af6",
@@ -262,9 +266,27 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "still to build",
-            "spec": "This spec.",
-            "today": "As of sokkel-egui 1a87987: Shell lays out the Rail, the TopBar and the StatusLine (each with its own spec and drift) with the rail's foot cell level with the status line, PageHeader and PageState (each with its own spec and drift), Section, SettingsDialog with appearance settings and setting rows, Dialog, Select and the tooltip, DropdownMenu, CommandPalette on Mod+K, the drawer on a phone, the side panel (Shell::panel with SidePanel, parts/side-panel) and the banner in its slot (parts/banner); the account menu offers Appearance and no scheme rows of its own (5a0158e). Every widget names itself to a screen reader. Working apps run on it, with settings over the page on Mod+comma and from the rail. Not yet: the panel's toggle in the corner, and settings as a route: egui has no URL, so the dialog is open state the app holds. The page's scroll gutter is 11, where the spec proposes 10."
+            "what": "panel below 1024",
+            "spec": "A sheet from the right below breakpoint-lg; below 768 with panelStrip its tabs in a strip at the foot.",
+            "today": "As of ebf2a56, the panel stays a column from 768 up; below 768 the frame draws no panel, and there is no panelStrip."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "panel toggle size",
+            "spec": "density.control square, 8 from the window's end.",
+            "today": "As of ebf2a56, the shut toggle matches; the open one in the panel's corner is 28 square at every density (centered 24 from the end)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "keys",
+            "spec": "? opens the keyboard shortcuts dialog; G then a letter goes to a place.",
+            "today": "As of ebf2a56, the frame has no shortcuts dialog on ? and no G sequences (the palette only draws a sequence's keys)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "scroll gutter",
+            "spec": "contentScrollbar scrollbar-width wide (10).",
+            "today": "As of ebf2a56, SCROLL_GUTTER is 11."
         },
         {
             "renderer": "sokkel-tui",

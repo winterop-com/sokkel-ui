@@ -5,8 +5,16 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
-        "sokkel-tui": {"state": "partial", "as_of": "64f4b19"}
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Drawn: action rows a control tall (a finger on a phone), 6 in, icon and label, keys or a hint at the end, labels, separators, destructive and disabled rows, the accent highlight, the popup look, and start, center or end alignment. Not yet: check and radio rows, the gutter, submenus, side, the window cap and keys."
+        },
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "Radio rows by status-dot, inset rows and labels, align, scrolling past the window, one level of submenu opened by the pointer too (c14). side is not read: as its cells note says, a menu opens under its trigger, else over it."
+        }
     },
     "summary": "A menu of actions opened from a trigger: rows a control tall with an icon, a label and the keys that do the same, groups under labels, separators, check and radio rows with their marks in a gutter at the start, rows that open a submenu beside them, and destructive rows in the destructive ink. As wide as its widest row; every row a finger tall on a phone; the arrows stop at its first and last rows.",
     "sources": {
@@ -312,55 +320,37 @@
             "renderer": "sokkel-egui",
             "what": "width",
             "spec": "As wide as its widest row, at least the trigger and 128, at most the window less 32.",
-            "today": "As of 26b411f (menu.rs unchanged since 5dd7c34): at least 220 too (width's default), with no most."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "row height",
-            "spec": "density.control tall on one line (32, 28 compact), a finger below 768.",
-            "today": "As of 26b411f (menu.rs unchanged since 5dd7c34): 30 tall at every density."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "popup edge and shadow",
-            "spec": "Every popup's look: a 1px border-strong edge inside the box, and elevation-pop under the menu and its submenus.",
-            "today": "A 1px foreground/10 stroke inside the box; one shadow 0 4 blur 12, black at 24 (90 in dark)."
+            "today": "As of ebf2a56, at least 220 too (width's default), with no most."
         },
         {
             "renderer": "sokkel-egui",
             "what": "icon ink",
             "spec": "An icon in its row's ink: popover-foreground, accent-foreground highlighted, destructive in a destructive row.",
-            "today": "muted-foreground unless the row is lit, destructive or tinted."
+            "today": "As of ebf2a56, muted-foreground unless the row is lit, destructive or tinted."
         },
         {
             "renderer": "sokkel-egui",
             "what": "keys at a row's end",
             "spec": "text.help tracked 0.1em, in accent-foreground in a highlighted row.",
-            "today": "text.help with 1 of extra letter spacing, muted-foreground in every row."
+            "today": "As of ebf2a56, text.help with 1 of extra letter spacing; the ink is right."
         },
         {
             "renderer": "sokkel-egui",
             "what": "destructive highlight in dark",
             "spec": "destructive/10 in light, destructive/20 in dark.",
-            "today": "destructive/10 in both schemes."
+            "today": "As of ebf2a56, destructive/10 in both schemes."
         },
         {
             "renderer": "sokkel-egui",
             "what": "story path",
             "spec": "Specimens pair by sokkel-ui's path, Primitives/Menus/DropdownMenu.",
-            "today": "The egui story is at Primitives/Menus/Dropdown menu."
+            "today": "As of ebf2a56, the egui story is at Primitives/Menus/Dropdown menu."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 26b411f, DropdownMenu draws actions 30 tall, 6 in, with a 16 icon and 22 to the label, keys or a hint at the end, labels in text.badge, separators, destructive and disabled rows, the accent highlight under the pointer, and start or end alignment. Not yet: check and radio rows, the gutter, inset, submenus, side, finger-tall rows below 768, the trigger's finger hit area, and the keys (opening from the keyboard, the arrows stopping at the ends, Home, End, typing, Enter, Space, ArrowRight, ArrowLeft, Escape)."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 64f4b19, drawn from the spec in cells, with radio rows; one submenu level."
+            "today": "As of ebf2a56, DropdownMenu draws actions a control tall (a finger below 768), 6 in, with a 16 icon and 8 to the label, keys or a hint at the end, labels in text.badge, separators, destructive and disabled rows, the accent highlight with accent-foreground ink, the popup's border-strong edge on elevation-pop, and start, center or end alignment. Not yet: check and radio rows, the gutter, inset, submenus, side, the trigger's finger hit area, and the keys (opening from the keyboard, the arrows stopping at the ends, Home, End, typing, Enter, Space, ArrowRight, ArrowLeft, Escape)."
         }
     ]
 }

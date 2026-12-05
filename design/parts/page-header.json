@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The title in text.page-title, the count on its baseline, the code right under it, the description 4 down at 65ch, chips and meta, a MetaLine, back, title and description edited in place, actions wrapping 12 under. Not yet: trail, aside, lead, items and More, actionsFill, singleLine."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -275,33 +279,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "lines under the title",
-            "spec": "The code right under the title, the description 4 under what is above it, the meta 6.",
-            "today": "As of dfb6079 (page.rs unchanged since b73200b): every line 4 apart (item_spacing.y), the code included."
+            "what": "meta line",
+            "spec": "layout.metaTop 6 above the meta; its facts 12 apart, wrapping with metaRowGap 4.",
+            "today": "As of ebf2a56, chips and meta words stand 8 under what is above, on one row that never wraps; a MetaLine stands 6 under."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "count's line",
-            "spec": "On the title's baseline, 8 after it.",
-            "today": "8 after the title, centered on its line (ui.horizontal)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "description width",
-            "spec": "At most a reading measure, 65ch of its own text.",
-            "today": "At most 640."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "actions that wrap",
-            "spec": "The actions stay on the title's row while there is room and wrap under it, 12 down, when there is not.",
-            "today": "Laid out once from the row's end beside the title block; they never go under the title."
+            "what": "back size",
+            "spec": "IconButton at icon-sm: density.control-sm square, a finger square below 768.",
+            "today": "As of ebf2a56, 28 square at every density and on a phone."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 9038006, PageHeader draws the title in text.page-title and page-title-ink (else foreground), a count in text.help, chips as its meta, the code under the title in the code face, a description in text.body, the back button, the title edited in place, and actions from the row's end. Not yet: the trail, the aside, the lead, items folding into More with the primary and wordsOnly, actionsFill, singleLine, and the words trail, more and moreWays."
+            "today": "As of ebf2a56, PageHeader draws the title in text.page-title and page-title-ink, the count in text.help on its baseline 8 after it, the code right under it, the description 4 under at most 65ch, chips and meta, a MetaLine 6 under, the back button, the title and description edited in place, and actions from the row's end that wrap under the words 12 down. Not yet: the trail, trailInTop and inShell, the aside, the lead, items folding into More with primary and wordsOnly, actionsFill and fillFrom, singleLine, and the words trail, more and moreWays."
         }
     ]
 }

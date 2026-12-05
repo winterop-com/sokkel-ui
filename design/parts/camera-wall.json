@@ -10,7 +10,11 @@
             "as_of": "d900cf5",
             "note": "The asleep state with its wake, the facts (battery, signal, behind live), and a tile's player without its own controls (with_video_controls(ui, false, ..)). Drift: egui has no poster, so an asleep tile dims the last frame the app painted, the picture at asleep_since, where the web shows the poster image."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "missing",
+            "as_of": "f137bfe",
+            "note": "Not drawn; proposal c10 is its reading in cells, asked before it draws the video parts."
+        }
     },
     "summary": "Cameras side by side, as a watch room shows them: each feed in a tile of the video's shape with its name, its state, how many things the finder sees in it and a critical ring on one that calls for a look; the focused camera first and two tiles across, so one feed is watched closely with the rest in view.",
     "sources": {"sokkel-ui": ["packages/core/src/components/CameraWall.tsx", "packages/core/src/components/Layout.tsx"]},
@@ -133,7 +137,7 @@
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe it is not drawn."
         },
         {
             "renderer": "sokkel-egui",

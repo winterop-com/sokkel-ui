@@ -7,13 +7,13 @@
         "sokkel-ui": {"state": "built", "as_of": "2e58070"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebeb584",
-            "note": "SidePanel and the Shell's panel, PanelSection and GroupLabel built before this spec, not yet compared with it. The tabs follow it: when the labels do not fit beside the toggle and every tab has an icon, each stands as its 32 wide icon with its label in a tooltip; tabs without icons scroll."
+            "as_of": "ebf2a56",
+            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or tabs 28 tall that stand as icons when they do not fit; the content scrolling; PanelSection and GroupLabel; the shell's column, start edge, drag and double press. Not yet: soleTab, tab keys, the edge's line and keys, the sheet."
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "b99664f",
-            "note": "Shell::panel on side-panel.base.rest.panel at the content's end behind an edge, and DetailPane with PaneSection for it; not yet its tabs and head."
+            "as_of": "f137bfe",
+            "note": "The head with its tabs or title, the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14). Not as its cells note says: the head keeps 1 column at its end, not 6 for the panel toggle (sokkel-tui's shell draws none), and stands under the top bar rather than level with it."
         }
     },
     "summary": "The panel beside a page at the window's end, as the shell's panel region holds it: a head as tall as the top bar with the panel's tabs (or its title when it has one tab), the shown tab's content scrolling under it, and a start edge that drags to resize it. PanelSection is the titled section inside it: a quiet uppercase heading with optional actions at its line's end, over its content, a rule under each section but the last.",
@@ -255,15 +255,33 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not yet compared",
-            "spec": "This spec.",
-            "today": "As of 1a87987 SidePanel and the Shell's panel, PanelSection and GroupLabel are built, from before this spec; not yet compared with it."
+            "what": "tabs",
+            "spec": "soleTab title or tab; ArrowLeft, ArrowRight, Home and End move between the tabs, and a focused tab wears the 2px ring.",
+            "today": "As of ebf2a56, one tab is always a title (no soleTab tab); the tabs take no arrow, Home or End keys and draw no focus ring."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "edge",
+            "spec": "A 2 wide primary line in its 8 wide hit area while hovered, focused or dragged; the arrows move it by 16, Home, End and Enter; between minSize 280 and maxSize 640.",
+            "today": "As of ebf2a56, the 8 wide hit area changes the cursor and drags, a double press puts back the width; no line is drawn, it takes no keys, and its widest is the column less 320, with no minSize or maxSize option."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "sheet",
+            "spec": "Below breakpoint-lg a sheet from the window's end, 48 short of it, on the scrim, with no edges.",
+            "today": "As of ebf2a56, the panel stays a column from 768 up, and below 768 the shell draws no panel at all."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "panel section",
+            "spec": "The heading row at least 28 tall with actions; a rule under each section but the last.",
+            "today": "As of ebf2a56, the heading row is 20 tall with or without actions, and a rule is drawn under every section, the last too."
         },
         {
             "renderer": "sokkel-tui",
-            "what": "head, resize and words",
-            "spec": "This spec: the head with its tabs or title, the resize edge and its keys, the words.",
-            "today": "As of b99664f a side panel (Shell::panel) at the content's end on side-panel.base.rest.panel behind an edge, covering the page below md (90 columns) where this spec covers it below lg (120 columns), and the detail pane for it (DetailPane, PaneSection). Not yet: its tabs and its head; its close, resize and words are not reported, and its words are not keyed by their message ids yet."
+            "what": "the head",
+            "spec": "Its cells note: the head's end keeps 6 columns for the shell's panel toggle, and the head is as tall as the top bar and level with it.",
+            "today": "As of f137bfe the head keeps 1 column at its end, since sokkel-tui's shell draws no panel toggle, and stands in the content under the top bar (proposal c14, 3)."
         }
     ]
 }

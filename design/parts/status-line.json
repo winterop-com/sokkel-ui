@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5834f32"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "6b2a6e5",
-            "note": "A fact with no room drops out whole, from the end; a fact alone in a strip too narrow for it has its value cut short. The drift below is still open."
+            "state": "built",
+            "as_of": "ebf2a56",
+            "note": "Drawn from the spec: the note in its tone, the live dot pulsing 8 before it, facts and labelled items 12 apart at the end in at most 70 percent of the row, dropping whole from the end, a lone fact cut short, a code value in foreground's code face."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
@@ -132,24 +132,5 @@
             "The note and the facts are laid out as galleys cut short with an ellipsis; nothing wraps."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "padding and gaps",
-            "spec": "12 at each end; the facts 12 apart.",
-            "today": "As of 267236c: 16 at each end; the facts and items 16 apart."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "item value",
-            "spec": "A value in the foot's ink; an identifier (code) in the code face, in foreground.",
-            "today": "Every item's value in foreground, in the body face."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "room for the facts",
-            "spec": "The facts keep up to 70 percent of the row; the note is cut short first.",
-            "today": "The note takes up to half the row; facts and items have fixed widths of their own."
-        }
-    ]
+    "drift": []
 }

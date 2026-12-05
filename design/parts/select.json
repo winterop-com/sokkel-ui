@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Drawn: the field trigger (sizes default and sm, plus quiet and bare), the value or placeholder, the chevron, swatches, dots and codes, and the list on the popup look with control-tall rows lit in the accent and a check. Not yet: widest, list placement over the trigger, invalid, disabled, readOnly, option icons and details, groups, scroll arrows, mono, keys."
+        },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19", "note": "With swatches, details and alignItemWithTrigger."}
     },
     "summary": "One value chosen from a list: a trigger that shows the chosen option, or the placeholder, with a chevron at its end, and the list it opens: rows padded 4 in from its edge, each with an optional lead (an icon, or a theme's swatch) 8 before the label, a quiet detail at the row's end or under the label, and a check on the chosen one; groups under labels, separators between them, and arrows that scroll a long list. As a field it wears the text field's frame (parts/text-field): the label, the help and the issue mark.",
@@ -417,49 +421,43 @@
             "renderer": "sokkel-egui",
             "what": "trigger width",
             "spec": "As wide as what it shows, as the widest label with widest, or the room it is given.",
-            "today": "As of 26b411f (overlay.rs unchanged since bee2a97): 220 unless set with width()."
+            "today": "As of ebf2a56, 220 unless set with width(), or the whole row where the row justifies (a setting's control under its words)."
         },
         {
             "renderer": "sokkel-egui",
             "what": "trigger edge and ring",
             "spec": "The input edge, the ring edge and a 1px ring with keyboard focus; nothing of its own while open.",
-            "today": "The ring edge while open or focused, and the shared 2px focus ring 2 off."
+            "today": "As of ebf2a56, the ring edge while open or focused, and the shared 2px focus ring 2 off on any focus."
         },
         {
             "renderer": "sokkel-egui",
             "what": "trigger hover",
             "spec": "No look in light; input/50 in dark.",
-            "today": "The hover ground in both schemes, while closed."
+            "today": "As of ebf2a56, the hover ground in both schemes, while closed."
         },
         {
             "renderer": "sokkel-egui",
             "what": "list placement",
             "spec": "Laid over the trigger with the chosen row level with the value when a pointer opened it and there is room, else under it 4 away; at least 144 wide.",
-            "today": "Always under, 4 away, as wide as the trigger with no least width."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "list edge and shadow",
-            "spec": "Every popup's look: a 1px border-strong edge inside the box, and elevation-pop under it.",
-            "today": "A 1px foreground/10 stroke inside the box; one shadow 0 4 blur 12, black at 24 (90 in dark)."
+            "today": "As of ebf2a56, always under, 4 away, as wide as the trigger with no least width."
         },
         {
             "renderer": "sokkel-egui",
             "what": "rows",
-            "spec": "density.control tall (32, 28 compact; a finger below 768); the label 6 in, the check 8 from the end; highlighted in accent with accent-foreground ink.",
-            "today": "density.control less 4 (28, 24 compact); the label 8 in, the check centered 14 from the end; highlighted in hover with popover-foreground ink."
+            "spec": "The label 6 in, the check 8 from the end.",
+            "today": "As of ebf2a56, the label 8 in, the check centered 14 from the end."
         },
         {
             "renderer": "sokkel-egui",
             "what": "swatch",
             "spec": "Corners half of --radius; in a row at the row's 6 inset.",
-            "today": "Corners half of radius-control; in a row 8 in. In the trigger it matches: 10 in, the label 36 in."
+            "today": "As of ebf2a56, corners half of radius-control; in a row 8 in. In the trigger it matches: 10 in, the label 46 in."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 26b411f, Select draws the field trigger at density.control with the value, the chevron and an optional swatch, and a list of rows with a check on the chosen one. Since d163191 options carry a code each and the trigger a placeholder. Not yet: size sm, the quiet variant, widest, invalid, disabled and readOnly, option icons and details (end and below, chosenDetail), disabled options, groups with labels and separators, scroll arrows, mono, finger-tall rows below 768, and the keys (opening from the keyboard, the arrows, Home, End, typing, Enter, Space, Escape)."
+            "today": "As of ebf2a56, Select draws the field trigger at density.control (control-sm with small, a finger on a phone) with the value or the placeholder, the chevron, an optional swatch, dot or code; the quiet and bare forms; and a list on the popup look, padded 4, of control-tall rows lit in accent with accent-foreground ink and a check on the chosen one. Not yet: widest, invalid, disabled and readOnly, option icons and details (end and below, chosenDetail), disabled options, groups with labels and separators, scroll arrows, mono, and the keys (opening from the keyboard, the arrows, Home, End, typing, Enter, Space, Escape)."
         }
     ]
 }
