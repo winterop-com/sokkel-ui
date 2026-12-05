@@ -13,7 +13,7 @@
         "sokkel-tui": {
             "state": "partial",
             "as_of": "ec843a9",
-            "note": "Drawn as its cells note says: 16:9 tiles at min, the focused two by two from 80 columns, the state and detections chips (the count alone where the phrase has no room), enlarge, the name row, the alert and focus rings, offline's video-off; each picture handed to the app. Not yet: the asleep wake and the facts (not read for cells), and the hover wash, whose flat form (base.hover.tile) is resolved over background rather than terminal, a near-white wash in light."
+            "note": "Drawn as its cells note says: 16:9 tiles at min, the focused two by two from 80 columns, the state and detections chips (the count alone where the phrase has no room), enlarge, the name row, the alert and focus rings, offline's video-off; each picture handed to the app. Not yet: the asleep wake and the facts (not read for cells), and the hover wash (base.hover.tile, whose flat form now stands on terminal)."
         }
     },
     "summary": "Cameras side by side, as a watch room shows them: each feed in a tile of the video's shape with its name, its state, how many things the finder sees in it and a critical ring on one that calls for a look; the focused camera first and two tiles across, so one feed is watched closely with the rest in view.",
@@ -29,7 +29,13 @@
         "wake": "Asleep, the camera's poster at 60 percent with, in the middle, a button on terminal/75 rounded by radius-control, padded 12 across and 6 down, at text.sm: a moon 16 square and words.wake; without onWake, a moon 24 square in terminal-foreground at 60 percent alone.",
         "fact": "After the name at the tile's foot, the camera's facts (its battery, signal, how far behind live): each a chip on terminal/70 padded 6 across and 2 down, rounded by radius-mini, at text.2xs 450 in tabular figures, its icon 12 square before the value and its label said to a screen reader and shown on hover. They take the room the name leaves, clipped from the end."
     },
-    "standsOn": {"default": "background", "state": "terminal", "fact": "terminal", "wake": "terminal"},
+    "standsOn": {
+        "default": "background",
+        "tile": "terminal",
+        "state": "terminal",
+        "fact": "terminal",
+        "wake": "terminal"
+    },
     "options": {
         "cameras": {
             "type": "rows",
@@ -145,7 +151,7 @@
         "width": "As many tiles across as fit at min, xs, sm, md and lg read as 24, 32, 40 and 48 columns, a column apart (8 px); no blank row between rows of tiles (8 px).",
         "pieces": {
             "tile": {
-                "note": "Its picture at 16:9 by the cell's shape: w columns wide, round(w * 9 / 32) rows. Alert: the tile drawn inside a box in critical, its first and last row and column given to the ring, the picture inside it. Focused: first and two tiles across and two down from 42 rem (about 80 columns)."
+                "note": "Its picture at 16:9 by the cell's shape: w columns wide, round(w * 9 / 32) rows. Alert: the tile drawn inside a box in critical, its first and last row and column given to the ring, the picture inside it. Focused: first and two tiles across and two down from 42 rem (about 80 columns). Hover, with onFocusChange: the tile's cells where no picture is drawn on its hover flat ground, terminal-foreground at 5 percent over the tile's terminal."
             },
             "state": {
                 "rows": 1,

@@ -268,10 +268,14 @@ export function useMentions({
                 dismissed.current = query.start
                 setQuery(null)
             } else if (move === 'down') {
-                // The arrows stop at the first and last people, as every list of choices does.
+                // The arrows stop at the first and last people, and Home and End reach them, as every list of choices does.
                 setActive((current) => Math.min(current + 1, found.length - 1))
             } else if (move === 'up') {
                 setActive((current) => Math.max(current - 1, 0))
+            } else if (move === 'first') {
+                setActive(0)
+            } else if (move === 'last') {
+                setActive(found.length - 1)
             } else if (move === 'pick') {
                 pick(found[Math.min(active, found.length - 1)])
             }

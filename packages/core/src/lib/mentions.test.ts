@@ -105,6 +105,17 @@ describe('mentionKey', () => {
         expect(mentionKey('Escape', 0, false)).toBe('close')
     })
 
+    it('sends the choice to the first and last people with Home and End', () => {
+        expect(mentionKey('Home', 3, false)).toBe('first')
+        expect(mentionKey('End', 3, false)).toBe('last')
+        expect(mentionKey('End', 3, true)).toBe('last')
+    })
+
+    it('leaves Home and End to the caret when no one is shown', () => {
+        expect(mentionKey('Home', 0, false)).toBeUndefined()
+        expect(mentionKey('End', 0, true)).toBeUndefined()
+    })
+
     it('picks no one from an older query while the search answers, and keeps Enter from sending', () => {
         expect(mentionKey('Enter', 3, true)).toBe('hold')
         expect(mentionKey('Tab', 3, true)).toBe('hold')

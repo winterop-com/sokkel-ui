@@ -19,6 +19,9 @@ release and empties it.
 
 ## Changed
 
+- `Composer`, `MessageComposer`: while the mention list is open, Home and End choose its first and
+  last person, as every list of choices does, and the caret stays where it is; with the list closed
+  they move the caret as before. `mentionKey` answers `first` and `last` for them.
 - `TooltipContent`: the box stands 6 from its trigger by default, up from 4 (`sideOffset`), so its
   arrow clears the trigger. Every tooltip that takes the default moves with it, an `IconButton`'s
   name, a `Button`'s reason and `SwitchField`'s reason among them; the collapsed rail keeps its own 8.
