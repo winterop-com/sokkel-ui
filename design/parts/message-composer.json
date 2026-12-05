@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {"state": "built", "as_of": "52bb81b"},
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "2f7ea4b",
-            "note": "The toolbar fitting its groups with More, the code block's languages, Write and Preview, also send, Send with its schedule, and an emoji picker at the caret; attach, files held as a row each, and Send with files alone; the mention list as parts/composer's (c16, 9), mention putting an @ in and opening it. Not yet, as sokkel-tui's plan says: the markdown preview. Not drawn, as the cells note says: the over state, and no mark or picture for a held file."
+            "state": "built",
+            "as_of": "50f5be4",
+            "note": "The toolbar fitting its groups with More, the code block's languages, Write and Preview, also send, Send with its schedule, and an emoji picker at the caret; attach, files held as a row each, and Send with files alone; the mention list as parts/composer's (c16, 9), mention putting an @ in and opening it. The preview: the draft through sokkel-tui's markdown view at the message scale, the people the composer can mention drawn as mentions, in the text's place at least as tall as the text and 21 rows (384 px) at most, scrolling by its keys and the wheel, its links and copies stops after the text's place; nothing typed while previewing, the emoji picker and the composer's own mention shut with the formats; nothingToPreview for an empty draft. Not drawn, as the cells note says: the over state, and no mark or picture for a held file."
         }
     },
     "summary": "Where a message to people is written, as at the foot of a team chat's channel: a box on the field's ground, rounded by radius-composer, with the formatting toolbar on top (its groups as its width has room for, the rest behind More, and Write and Preview at its end), the text that grows with what is typed, and a row under it with add, the text style toggle, emoji and mention at the start, then the app's actions, and a round Send at the end with an optional schedule menu. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. A toolbar button wraps the selection in markdown; the code block button puts it in a fence named for the language chosen. Preview draws the message as a sent one is.",
@@ -247,6 +247,11 @@
             "when": "the suggestion list is open"
         },
         {
+            "keys": ["Home", "End"],
+            "does": "Reaches the first and the last person suggested, as every list of choices does; the caret stays where it is.",
+            "when": "the suggestion list is open"
+        },
+        {
             "keys": ["Enter", "Tab"],
             "does": "Puts the person chosen in as @handle; Enter does not send. While the app's search answers, it waits.",
             "when": "the suggestion list is open"
@@ -345,6 +350,7 @@
         }
     ],
     "cells": {
+        "pieces": {"mentionList": {"note": "As parts/composer's cells draw it."}},
         "note": "A terminal has no file picker: add asks the app for files, which may offer a path prompt or a file tree. Files dragged onto a terminal arrive as a paste of their paths (escaped, quoted, or file://); a paste of nothing but paths to files that exist is the drop, held as files. A terminal reports no drag over, so over is not drawn. A held file is a row: its name, its type and size in muted-foreground at text.help, and its remove; no mark or picture."
     }
 }

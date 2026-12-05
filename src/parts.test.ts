@@ -5225,6 +5225,11 @@ const MENTION_PROBES: Adapter['keys'] = {
         mentionsHear(['ArrowDown', 'ArrowDown', 'ArrowUp', 'Enter']) === 'kept kept kept change:Ask @grace  shut'
             ? true
             : 'the arrows do not move through the people, stopping at the ends',
+    'Home, End (the suggestion list is open)': () =>
+        mentionsHear(['End', 'Enter']) === 'kept change:Ask @linus  shut' &&
+        mentionsHear(['End', 'Home', 'Enter']) === 'kept kept change:Ask @ada  shut'
+            ? true
+            : 'Home and End do not reach the first and the last person',
     'Enter, Tab (the suggestion list is open)': () =>
         mentionsHear(['Enter']) === 'change:Ask @ada  shut' &&
         mentionsHear(['ArrowDown', 'Tab']) === 'kept change:Ask @grace  shut' &&

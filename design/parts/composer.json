@@ -148,6 +148,16 @@
         "mentionListMaxHeight": {"value": 256},
         "mentionOffset": {"value": 4, "note": "The room between the caret's line and the suggestions."}
     },
+    "cells": {
+        "pieces": {
+            "mentionList": {
+                "padX": 1,
+                "width": "30 columns (256 px), or the composer's width less two columns where that is narrower.",
+                "note": "A popup in the dropdown menu's paints (its box, the item rows, the chosen row on accent in accent-foreground, as every list of choices), 256 px wide (30 columns) or the composer's width less two columns, and at most 256 px tall (15 rows, its box included), scrolling to keep the chosen row in view. It stands over the caret's line, its last row touching the line (the 4 px offset is no row), or under the line where the window has no room above; its words start under the @, the box kept inside the composer's width. A person is a row: the name, their detail beside it in muted-foreground (the web's second line in one row), and @handle at the row's end in the help role (the web's small monospace); the avatar is left out, its picture being the app's. With no one to show, one row of mentions.empty, or the spinner and mentions.searching while the app's search answers. The status line says mentions.label and the person chosen, which the web gives a screen reader. From sokkel-tui's proposal, section c16, item 9."
+            }
+        },
+        "glyphs": ["box", "spinner", "ellipsis"]
+    },
     "states": {
         "rest": {"means": "Stacked and empty: the text with its placeholder, attach, and Send shut."},
         "within": {
@@ -247,6 +257,11 @@
         {
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves through the people suggested; it stops at the first and the last.",
+            "when": "the suggestion list is open"
+        },
+        {
+            "keys": ["Home", "End"],
+            "does": "Reaches the first and the last person suggested, as every list of choices does; the caret stays where it is.",
             "when": "the suggestion list is open"
         },
         {

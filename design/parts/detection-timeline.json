@@ -9,7 +9,7 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "ec843a9",
-            "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis; Tab and Enter seek, a press on a lane seeks. The span's 85 percent over the lane is not resolved (C10): every span is drawn at full strength, its hover form."
+            "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis; Tab and Enter seek, a press on a lane seeks. Every span at full strength, its hover form, as C10 decides for cells."
         }
     },
     "summary": "Where things were seen over a video, as a playback bar marked with them: the spans that call for a look on a lane of their own, a lane per kind of thing, a playhead at the moment shown and the time along the foot; presses seek the player.",
@@ -91,7 +91,7 @@
             },
             "span": {
                 "rows": 1,
-                "note": "The columns from its start to its end, rounded outward so a span never vanishes (no narrower than a column, as 4 px is), filling its row: the 4 px inset top and bottom is no cell. In critical on the alerts' lane, else track-<affiliation>, or primary, at 85 percent over the lane's flat ground; under the pointer at full strength, the span's ground."
+                "note": "The columns from its start to its end, rounded outward so a span never vanishes (no narrower than a column, as 4 px is), filling its row: the 4 px inset top and bottom is no cell. In critical on the alerts' lane, else track-<affiliation>, or primary, at full strength, the span's ground, at rest and under the pointer alike: the 85 percent over the lane is not drawn in cells, since the lane under it is translucent and cannot be resolved (open questions, C10)."
             },
             "playhead": {
                 "width": "1 column",
@@ -103,6 +103,6 @@
             }
         },
         "glyphs": ["ellipsis", "scroll-track", "focus-ring-start", "focus-ring-end"],
-        "note": "Tab reaches each span and Enter seeks to its start; a press on a lane seeks to that column's moment. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. The span's 85 percent over the lane is not among the resolved paints yet (open questions, C10)."
+        "note": "Tab reaches each span and Enter seeks to its start; a press on a lane seeks to that column's moment. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. In cells a span is drawn at its full-strength form, its hover form, never at 85 percent over the lane (open questions, C10)."
     }
 }

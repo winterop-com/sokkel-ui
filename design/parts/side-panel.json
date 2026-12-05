@@ -274,8 +274,8 @@
         {
             "renderer": "sokkel-egui",
             "what": "panel section",
-            "spec": "The heading row at least 28 tall with actions; a rule under each section but the last.",
-            "today": "As of ebf2a56, the heading row is 20 tall with or without actions, and a rule is drawn under every section, the last too."
+            "spec": "A rule under each section but the last.",
+            "today": "As of 89cbb0d, panel_section draws a rule under every section, the last too (it cannot know it is last); DetailPane leaves the last one off. The heading row is 28 tall with actions."
         },
         {
             "renderer": "sokkel-tui",

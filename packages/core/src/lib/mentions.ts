@@ -113,8 +113,11 @@ export function matchPeople<P extends MentionPerson>(people: readonly P[], query
         .map((one) => one.person)
 }
 
-/** What a key does in open suggestions: close them, move the choice, pick it, hold it until the search answers, or nothing. */
-export type MentionKey = 'close' | 'down' | 'up' | 'pick' | 'hold'
+/**
+ * What a key does in open suggestions: close them, move the choice a step or to the first or last,
+ * pick it, hold it until the search answers, or nothing.
+ */
+export type MentionKey = 'close' | 'down' | 'up' | 'first' | 'last' | 'pick' | 'hold'
 
 /**
  * What a key does while suggestions show `count` people. While the app's search has not answered the
@@ -128,5 +131,7 @@ export function mentionKey(key: string, count: number, searching: boolean): Ment
     if (count === 0) return undefined
     if (key === 'ArrowDown') return 'down'
     if (key === 'ArrowUp') return 'up'
+    if (key === 'Home') return 'first'
+    if (key === 'End') return 'last'
     return choose ? 'pick' : undefined
 }
