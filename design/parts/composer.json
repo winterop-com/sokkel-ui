@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. Not yet: dictation, the drop overlay, the mention list and the video dialog."
+            "as_of": "2f7ea4b",
+            "note": "As proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. The mention list (c16, 9): the people suggested at the caret from the app's list or its search, a popup over the caret's line in the dropdown menu's paints with the chosen row on accent, a row each (name, detail, @handle), the empty and searching words, Up and Down stopping at the ends with Home and End, Enter or Tab putting @handle and a space in (never sending, waiting while the search answers), Escape until the next @, the pointer; no avatar. Not yet: dictation, the drop overlay and the video dialog."
         }
     },
     "summary": "Where a message to an assistant is written: a box on the field's ground, rounded by radius-composer, holding a text that grows with what is typed up to textMaxHeight, the files waiting to go, and the controls: attach, the app's tools, the microphone and a round Send, which becomes Stop while an answer streams. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. Files come in by the attach button, a paste or a drop; Send waits while a file uploads or a dictation runs. Stacked, the text is on top and the controls in a row under it. Inline, it is one line, a pill, until the text (or the placeholder, while there is none) does not fit there or files, dictation or a failure show: then it opens into the box, and it closes back once the text fits again, its corners easing between the two.",
@@ -341,7 +341,7 @@
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. Not yet: dictation, the drop overlay, the mention list and the video dialog."
+            "today": "As of 2f7ea4b, as proposal c16 reads it, stacked and inline, files as one-row chips, the mention list (c16, 9); the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. Not yet: dictation, the drop overlay and the video dialog."
         }
     ]
 }

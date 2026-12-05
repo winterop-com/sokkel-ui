@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "df38670"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "missing",
-            "as_of": "f137bfe",
-            "note": "Not drawn; proposal c10 is its reading in cells, asked before it draws the video parts."
+            "state": "built",
+            "as_of": "31a6c59",
+            "note": "Drawn as its cells note says: the banner on the container's flat ground; the region handed to the app in the picture's shares, eased over motion-base, the overlay's marks scaled to it. Lost, the crosshair takes primary's stepped-back form whatever the affiliation, as C10 decides."
         }
     },
     "summary": "Keeps a video's view on one detection, as map-follow keeps a map on one track: the player comes in on the part of the picture around it and moves with it, and a banner in a corner says what is followed, or that the finder has lost it, with a button that lets it go.",
@@ -108,12 +108,29 @@
             "While zoomed, what the picture layer draws scales with the picture, its tags included."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe it is not drawn."
-        }
-    ]
+    "cells": {
+        "rows": 1,
+        "gap": 1,
+        "width": "Its words' width, cut where the picture is narrower.",
+        "pieces": {
+            "container": {
+                "rows": 1,
+                "padX": 1,
+                "note": "One row in the picture's top start corner, padded a column at its start and none at its end, on the container's flat ground: the blur behind it has no cell form."
+            },
+            "mark": {
+                "width": "1 column",
+                "note": "The crosshair glyph in the detection's color; while lost the stepped-back form detection-overlay steps a mark back to, which in cells is primary's for every affiliation (open questions, C10)."
+            },
+            "name": {
+                "note": "Following and its name, or Lost and its name, cut with an ellipsis; 450 is the body weight in a cell."
+            },
+            "release": {"note": "An icon button with x, named by release."},
+            "view": {
+                "note": "The app's: the renderer works out the region the anatomy says (room times the detection's larger side, at least a fifth of the picture, kept inside it) and hands it to the app in the picture's shares, and draws the overlay's marks scaled to it. The easing is a step a frame over motion-base."
+            }
+        },
+        "glyphs": ["crosshair", "x", "ellipsis"],
+        "note": "Its picture is the app's (index.json's cell rules): a renderer that cannot draw it leaves the picture's cells to the app, view included, and draws the banner and the marks over them."
+    }
 }

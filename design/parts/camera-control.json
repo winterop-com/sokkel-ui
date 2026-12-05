@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "1ad1d7d"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "missing",
-            "as_of": "f137bfe",
-            "note": "Not drawn; proposal c10 is its reading in cells, asked before it draws the video parts."
+            "state": "built",
+            "as_of": "ec843a9",
+            "note": "Drawn as its cells note says: the pad, the zoom and the wrapping presets. Held from the keyboard until 500 ms after the last press, or at a reported release (kitty); by the pointer until its release. A held button is drawn in its hover paint; without color the held state does not show."
         }
     },
     "summary": "The controls of a camera that turns and zooms: a pad of eight directions around a home button, a zoom in and out beside it, and the camera's presets under them. A direction or a zoom acts for as long as it is held.",
@@ -88,12 +88,46 @@
         "presets": {"id": "cameraControl.presets", "en": "Presets"}
     },
     "appText": {"preset": "Each preset's name."},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe it is not drawn."
-        }
-    ]
+    "cells": {
+        "gap": 1,
+        "width": "The pad's 13 columns (three buttons of 3, a column apart, padded a column across), a column, then the zoom's 3.",
+        "density": "The pad and the zoom keep their rows. The blank row between them and the presets (12 px) is there at regular and gone at compact.",
+        "pieces": {
+            "pad": {
+                "rows": 3,
+                "padX": 1,
+                "padY": 0,
+                "gap": 1,
+                "note": "Three rows of three icon buttons (parts/button's secondary, 3 columns: the glyph padded a column each side), a column apart (4 px), on the pad's flat ground padded a column across and no row down (6 px): diagonal-up-left, arrow-up, diagonal-up-right; arrow-left, house (ghost), arrow-right; diagonal-down-left, arrow-down, diagonal-down-right."
+            },
+            "zoom": {
+                "rows": 2,
+                "gap": 0,
+                "note": "A column of two icon buttons a column right of the pad (12 px), zoom-in over zoom-out, in the pad's first two rows."
+            },
+            "presets": {
+                "rows": 1,
+                "gap": 1,
+                "note": "A row of small outline buttons under the pad, a column apart, wrapping to more rows; the one the camera stands at secondary."
+            }
+        },
+        "glyphs": [
+            "diagonal-up-left",
+            "arrow-up",
+            "diagonal-up-right",
+            "arrow-left",
+            "house",
+            "arrow-right",
+            "diagonal-down-left",
+            "arrow-down",
+            "diagonal-down-right",
+            "zoom-in",
+            "zoom-out",
+            "edge-start",
+            "edge-end",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "Held, where the terminal reports no key's release (index.json's cell rules): a direction or a zoom from the keyboard moves while presses keep coming, the terminal's own repeat, and stops 500 ms after the last; under the kitty keyboard protocol with release events the release stops it at once. A pointer press holds until its release, which mouse reporting carries. The arrows on the pad move it; a diagonal only by the pad's buttons, since two arrows held at once never arrive. Keyboard focus on a button is as on any one-row control."
+    }
 }

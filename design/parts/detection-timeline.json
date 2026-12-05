@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "628dfb9"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "missing",
-            "as_of": "f137bfe",
-            "note": "Not drawn; proposal c10 is its reading in cells, asked before it draws the video parts."
+            "state": "built",
+            "as_of": "ec843a9",
+            "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis; Tab and Enter seek, a press on a lane seeks. The span's 85 percent over the lane is not resolved (C10): every span is drawn at full strength, its hover form."
         }
     },
     "summary": "Where things were seen over a video, as a playback bar marked with them: the spans that call for a look on a lane of their own, a lane per kind of thing, a playhead at the moment shown and the time along the foot; presses seek the player.",
@@ -80,12 +80,29 @@
         "seek": {"id": "detectionTimeline.seek", "en": "Go to {name} at {time}"}
     },
     "samples": {"seek": [{"with": {"name": "person p-23", "time": "0:04"}, "says": "Go to person p-23 at 0:04"}]},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe it is not drawn."
-        }
-    ]
+    "cells": {
+        "gap": 1,
+        "width": "The width it is given: the lanes' names as wide as the widest, at most 16 columns, then a column (12 px), then the tracks across the rest.",
+        "density": "Nothing changes: the 4 px between lanes is no blank row, so the lanes stand row on row and the axis is the row under the last.",
+        "pieces": {
+            "lane": {
+                "rows": 1,
+                "note": "Its name in muted-foreground, cut with an ellipsis (Alerts in critical-ink, its 450 the body weight in a cell), then its track: the lane's flat ground across the track's columns. The track's 20 px is the row."
+            },
+            "span": {
+                "rows": 1,
+                "note": "The columns from its start to its end, rounded outward so a span never vanishes (no narrower than a column, as 4 px is), filling its row: the 4 px inset top and bottom is no cell. In critical on the alerts' lane, else track-<affiliation>, or primary, at 85 percent over the lane's flat ground; under the pointer at full strength, the span's ground."
+            },
+            "playhead": {
+                "width": "1 column",
+                "note": "With time: the column at the moment, scroll-track's glyph in foreground over the lane's and the span's ground in each lane's row; the 2 px past the track is no cell."
+            },
+            "axis": {
+                "rows": 1,
+                "note": "One row under the tracks: each tick's time in muted-foreground at its column, the last held inside the end; fewer ticks where the times would touch (a tick's words and a column apart)."
+            }
+        },
+        "glyphs": ["ellipsis", "scroll-track", "focus-ring-start", "focus-ring-end"],
+        "note": "Tab reaches each span and Enter seeks to its start; a press on a lane seeks to that column's moment. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. The span's 85 percent over the lane is not among the resolved paints yet (open questions, C10)."
+    }
 }

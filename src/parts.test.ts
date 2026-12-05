@@ -11641,6 +11641,9 @@ const DETECTION_GALLERY_ADAPTER: Adapter = {
         if (name === 'crop')
             return pieceWhere(drawn.find((element) => element.parent === tile && classesOf(element).includes('aspect-square')))
         if (name === 'place') return pieceWhere(drawn.find((element) => element.parent === tile && classesOf(element).includes('text-2xs')))
+        // The confidence stands over the crop's top end, a child of the crop.
+        if (name === 'confidence')
+            return pieceWhere(drawn.find((element) => element.parent?.parent === tile && classesOf(element).includes('bg-terminal/75')))
         return undefined
     },
     effect: () => skip('the detection gallery states no effects'),

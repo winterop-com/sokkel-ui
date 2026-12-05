@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Built without emoji sequences: egui lays text out a character at a time and shapes no sequences, so there are no skin tones or country flags; the group heads do not stick while the grid scrolls; no popover form yet."
+            "as_of": "5c4599d",
+            "note": "Built without emoji sequences: egui lays text out a character at a time and shapes no sequences, so there are no skin tones or country flags (no tone button, no skinTone or storeKey). The group heads stick at the grid's top as it scrolls, the next pushing the last up; EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. Its grid is 280 tall, so the box is about 374, not 384."
         },
         "sokkel-tui": {
             "state": "built",
@@ -325,7 +325,13 @@
             "renderer": "sokkel-egui",
             "what": "emoji sequences",
             "spec": "This spec.",
-            "today": "As of ebf2a56: no skin tones or flags, no sticking group heads (each heading scrolls with its grid), no popover (no trigger, side, align, closeOnPick or storeKey; an app wraps it in a popup itself)."
+            "today": "As of 5c4599d: no skin tones or flags, no tone button or storeKey."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "height",
+            "spec": "This spec.",
+            "today": "As of 5c4599d the grid is 280 tall, so the box is about 374, not 384."
         }
     ]
 }
