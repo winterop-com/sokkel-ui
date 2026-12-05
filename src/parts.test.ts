@@ -101,6 +101,7 @@ import {
     type ChatReaction,
     type ReactionBarProps,
 } from '@winterop-com/sokkel-ui/ReactionBar'
+import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import { Rail, RAIL_SIZE, RAIL_WORDS, type RailGroup, type RailProps } from '@winterop-com/sokkel-ui/Rail'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
 import { ResizeHandle, type ResizeHandleProps } from '@winterop-com/sokkel-ui/ResizeHandle'
@@ -1877,6 +1878,11 @@ const stripTile = (elements: El[], label: string) => {
     const entry = stripEntry(elements, label)
     return elements.find((element) => element.parent === entry && classesOf(element).includes('size-9'))
 }
+/** The account's compact face in a strip's foot, with or without the strip's labels: its menu's button. */
+const stripAccount = (labels: boolean) =>
+    rail({ variant: 'strip', labels, foot: createElement(AccountMenu, { name: 'ada' }) }).find(
+        (element) => element.tag === 'button' && element.attrs['aria-label'] === 'Account',
+    )
 /** The foot cell the rail draws in its own column; the docked one is drawn into the shell's foot row, a portal no server drawing reaches. */
 const footCell = (elements: El[]) =>
     elements.find((element) => element.parent?.tag === 'aside' && classesOf(element).includes('h-shell-foot'))
@@ -1916,6 +1922,8 @@ const RAIL_ADAPTER: Adapter = {
             edge: [expanded, railEdge(expanded)],
             strip: [strip, strip.find((element) => element.tag === 'aside')],
             stripTile: [strip, stripTile(strip, 'Schedules')],
+            stripAccount: [[], stripAccount(true)],
+            iconStripAccount: [[], stripAccount(false)],
         }
         // The collapsed rail's tooltip is the library's, in a portal a server drawing leaves out: its box's classes are read from the source.
         if (size === 'tooltip') return { layers: [railTip()], on: [] }
@@ -2015,6 +2023,8 @@ const RAIL_ADAPTER: Adapter = {
             case 'stripTile':
                 if (state.startsWith('pressed')) return at(stripTile(rail({ groups: PRESSED, variant: 'strip' }), 'Files'), state)
                 return at(stripTile(strip, active ? 'Runs' : 'Schedules'), state)
+            case 'stripAccount':
+                return at(stripAccount(true), state)
             default:
                 return undefined
         }

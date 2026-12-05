@@ -25,12 +25,13 @@ import {
 import { useState, type ReactNode } from 'react'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
-import { PersonAvatar } from '@winterop-com/sokkel-ui/PersonAvatar'
 import { Rail, type RailEntry, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
+import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import { SubNav } from '@winterop-com/sokkel-ui/SubNav'
+import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { routerLink } from '../fixtures/router'
@@ -81,15 +82,19 @@ function strip(waiting: boolean, nested = false): RailGroup[] {
     return [{ id: 'places', entries }]
 }
 
-/** The foot of a strip: a button that makes something new, and the account's avatar with its presence. */
+/** The foot of a strip: a button that makes something new, and the account, its avatar alone on a tile with its menu. */
 const STRIP_FOOT = (
     <>
         <IconButton label="Create" variant="secondary" size="icon-lg">
             <Plus aria-hidden />
         </IconButton>
-        <IconButton label="Account" size="icon-lg">
-            <PersonAvatar name="ada" color="blue" image={pictureOf('ada')} size="lg" shape="square" presence="active" />
-        </IconButton>
+        <AccountMenu
+            name="ada"
+            image={pictureOf('ada')}
+            where="tidevann.example.org"
+            onSettings={() => undefined}
+            onSignOut={() => undefined}
+        />
     </>
 )
 
@@ -343,6 +348,76 @@ function RibbonRail() {
  * never read as two current places. Pressing the shown one again folds the column away.
  */
 export const Ribbon: StoryObj = { render: () => <RibbonRail /> }
+
+/** The foot of an icon strip: a button that makes something new, and the account at the collapsed rail's size. */
+const ICON_FOOT = (
+    <>
+        <IconButton label="Create">
+            <Plus aria-hidden />
+        </IconButton>
+        <AccountMenu
+            name="ada"
+            image={pictureOf('ada')}
+            where="tidevann.example.org"
+            onSettings={() => undefined}
+            onSignOut={() => undefined}
+        />
+    </>
+)
+
+function IconStripRail() {
+    const [shown, setShown] = useState<string | null>('files')
+    const column = RIBBON.find((one) => one.id === shown)
+    const groups: RailGroup[] = [
+        { id: 'home', entries: [{ id: 'home', label: 'Home', icon: House, href: '#', active: true }] },
+        {
+            id: 'columns',
+            entries: RIBBON.map(({ id, label, icon }) => ({
+                id,
+                label,
+                icon,
+                active: id === shown,
+                count: id === 'starred' ? 3 : undefined,
+                onSelect: () => setShown(id === shown ? null : id),
+            })),
+        },
+        { id: 'settings', entries: [{ id: 'settings', label: 'Settings', icon: Settings, href: '#' }] },
+    ]
+    return (
+        <TooltipProvider>
+            <Shell
+                rail={
+                    <Rail
+                        variant="strip"
+                        labels={false}
+                        mark={<TidevannMark />}
+                        name="Tidevann"
+                        markHref="#"
+                        groups={groups}
+                        foot={ICON_FOOT}
+                    />
+                }
+                top={<TopBar trail={[{ label: 'harbor', href: '#' }, { label: column?.label ?? 'Home' }]} onSearch={() => undefined} />}
+            >
+                <Row gap="none" align="stretch" className="h-full min-h-0">
+                    {column !== undefined && (
+                        <SubNav title={column.label}>
+                            <Tree label={column.label} nodes={column.items.map((item) => ({ id: item, label: item }))} />
+                        </SubNav>
+                    )}
+                </Row>
+            </Shell>
+        </TooltipProvider>
+    )
+}
+
+/**
+ * The strip without its labels (`labels={false}`), beside the top bar and a column of the app's
+ * own: the collapsed rail's size, each entry its icon alone with its label in the tooltip, the
+ * groups divided by the collapsed rail's rule. The tile leads home and the foot keeps its create
+ * button and the account; the strip never collapses or resizes.
+ */
+export const IconStrip: StoryObj = { name: 'Icon strip', render: () => <IconStripRail /> }
 
 /** The navigation, collapsing and expanding as it is asked to, its mark and name a link home. */
 function Navigation({ collapsed: start, collapseWith }: { collapsed: boolean; collapseWith?: 'button' | 'mark' }) {

@@ -230,6 +230,7 @@ describe('Rail presses', () => {
             renderToStaticMarkup(<Rail name="Tidevann" groups={MIXED} />),
             renderToStaticMarkup(<Rail name="Tidevann" groups={MIXED} collapsed />),
             renderToStaticMarkup(<Rail variant="strip" name="Tidevann" groups={MIXED} />),
+            renderToStaticMarkup(<Rail variant="strip" labels={false} name="Tidevann" groups={MIXED} />),
         ]
         for (const html of forms) {
             const place = entryOf(html, /aria-current="page"/, '</a>')
@@ -238,5 +239,56 @@ describe('Rail presses', () => {
             expect(press).not.toContain('bg-sidebar-accent')
             expect(press).toContain('text-sidebar-primary')
         }
+    })
+})
+
+describe('Rail strip without labels', () => {
+    const TWO: RailGroup[] = [...GROUPS, { id: 'more', entries: [{ id: 'saved', label: 'Saved', icon: Radio, href: '#saved', count: 3 }] }]
+    const strip = (props: Partial<Parameters<typeof Rail>[0]> = {}) =>
+        renderToStaticMarkup(
+            <Rail
+                variant="strip"
+                labels={false}
+                name="Tidevann"
+                mark="T"
+                markHref="#home"
+                groups={TWO}
+                foot={<button type="button">ada</button>}
+                {...props}
+            />,
+        )
+
+    it("is the collapsed rail's width, where the labeled strip is wider", () => {
+        expect(strip()).toContain('w-[calc(3.5rem+1px)]')
+        expect(strip({ labels: true })).toContain('w-18')
+    })
+
+    it("draws each entry as the collapsed rail's icon tile, named by its label and drawing no label", () => {
+        const html = strip()
+        expect(html).toMatch(/<a [^>]*aria-label="Library"[^>]*class="[^"]*h-\(--density-row\) w-9/)
+        expect(html).toMatch(/<a [^>]*aria-label="Radio"/)
+        expect(html).not.toContain('>Library</span>')
+        expect(html).toMatch(/<svg[^>]*class="[^"]*size-4/)
+        expect(html).not.toMatch(/<svg[^>]*class="[^"]*size-5/)
+    })
+
+    it("keeps its tile as a link home, the head's size", () => {
+        expect(strip()).toMatch(/<a [^>]*href="#home"[^>]*><span title="Tidevann" class="[^"]*size-8/)
+    })
+
+    it('keeps its foot, and draws no collapse control or edge', () => {
+        const html = strip()
+        expect(html).toContain('>ada</button>')
+        expect(html).not.toContain('Collapse the navigation')
+        expect(html).not.toContain('Expand the navigation')
+        expect(html).not.toContain('role="separator"')
+    })
+
+    it("divides its groups with the collapsed rail's rule", () => {
+        expect(strip().match(/h-\(--text-xs--line-height\)/g)).toHaveLength(1)
+    })
+
+    it('puts a count over the icon, as the collapsed rail does', () => {
+        expect(strip()).toMatch(/aria-label="Saved"[\s\S]*?ring-sidebar[^>]*>3</)
     })
 })
