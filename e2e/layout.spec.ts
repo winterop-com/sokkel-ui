@@ -88,9 +88,41 @@ function cutDiagrams(): string[] {
     return found
 }
 
+/** Seconds each story took on CI, which `bun scripts/layout-durations.ts <run id>` refreshes. */
+const DURATIONS = 'e2e/layout-durations.json'
+
+/**
+ * The stories of one shard when `LAYOUT_SHARD` is `<n>/<total>`, as CI runs them, else every story.
+ * Longest first, each story goes to the shard with the least time so far, so the shards take about
+ * as long as each other; a story not measured yet counts as the median. A shard runs its stories
+ * longest first too, so no long one starts last.
+ */
+function shard(all: Entry[]): Entry[] {
+    const spec = process.env.LAYOUT_SHARD
+    if (spec === undefined || spec === '') return all
+    const [current, total] = spec.split('/').map(Number)
+    if (!Number.isInteger(current) || !Number.isInteger(total) || current < 1 || current > total)
+        throw new Error(`LAYOUT_SHARD="${spec}" is not <n>/<total>`)
+    const measured = existsSync(DURATIONS) ? (JSON.parse(readFileSync(DURATIONS, 'utf8')) as Record<string, number>) : {}
+    const known = Object.values(measured).toSorted((a, b) => a - b)
+    const median = known.length === 0 ? 1 : known[Math.floor(known.length / 2)]
+    const cost = (story: Entry) => measured[story.id] ?? median
+    const ordered = all.toSorted((a, b) => cost(b) - cost(a) || (a.id < b.id ? -1 : 1))
+    const load = Array.from({ length: total }, () => 0)
+    const mine: Entry[] = []
+    for (const story of ordered) {
+        const least = load.indexOf(Math.min(...load))
+        load[least] += cost(story)
+        if (least === current - 1) mine.push(story)
+    }
+    return mine
+}
+
 const stories: Entry[] = existsSync(INDEX)
-    ? Object.values((JSON.parse(readFileSync(INDEX, 'utf8')) as { entries: Record<string, Entry> }).entries).filter(
-          (entry) => entry.type === 'story' && !entry.tags?.includes('no-screenshot'),
+    ? shard(
+          Object.values((JSON.parse(readFileSync(INDEX, 'utf8')) as { entries: Record<string, Entry> }).entries).filter(
+              (entry) => entry.type === 'story' && !entry.tags?.includes('no-screenshot'),
+          ),
       )
     : []
 
