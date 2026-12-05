@@ -10,7 +10,11 @@
             "as_of": "abba973",
             "note": "Drawn from the resolved chip paints: tones, hues, both sizes, the faces, the remove button and the keys. Its dash is 3 on 3, and words.remove a string (a function of the words is sokkel-ui's)."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it, with the remove and the selected chip; absent's dashed edge drawn whole in border-strong. Not drawn by the part: the menu (the app opens a DropdownMenu under the chip)."
+        }
     },
     "summary": "A short value as a chip: a tag on a job, a state that has no run color, a value that is absent. Its tone says how it reads: neutral, a semantic color's wash with its own ink, outline (a hairline edge) or absent (dashed, muted). hue gives it a category's color instead, from the chart palette or a kind color. It may be a button (onSelect, a toggle with selected), a link (href), a menu's trigger (menu), and may end in a remove button (onRemove). No press on it reaches a row or a card around it. A badge says how loud a value is; a chip is a value that can be pressed, chosen, removed or opened.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Chip.tsx", "packages/core/src/lib/kind.ts (KIND_CHIP)"]},
@@ -240,7 +244,7 @@
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe, as proposal c11 reads it, with the remove and the selected chip; absent's dashed edge drawn whole in border-strong. Not drawn by the part: the menu (the app opens a DropdownMenu under the chip)."
         }
     ]
 }

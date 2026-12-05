@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: the method at 500, the path cut with the whole on hover, href and the copy button."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: one row on muted/50 flattened, the edge in its end cells; the copy button is sokkel-tui's own glyph (no copy icon in glyphs.json); copying and opening are the app's."
+        }
     },
     "summary": "A small chip naming the request behind a screen, its method and path: GET /api/jobs/nightly-export. A press on its copy button copies the method and the path (or the app's own value, such as a curl line); with href the path is a link to the API's reference or the raw response; with open the whole chip is one link that opens the address in a new tab. The method is quiet for a read, in the warning ink for a write and in the critical ink for a delete.",
     "sources": {
@@ -113,12 +117,5 @@
             "The copy button is CopyButton, the library's one; it takes the chip's copy and copied."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

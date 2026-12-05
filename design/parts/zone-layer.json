@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines. Not drawn: a toned zone's solid fill (no resolved color) and the glow."
+        }
     },
     "summary": "Areas on a map, each in its tone: its inside a light wash of the tone, diagonal lines in it or nothing, inside a solid or a dashed edge, and its label written at its middle. The zone under the pointer deepens; the selected zone is edged in the selection color. With glow, a soft blurred line in each zone's tone stands just outside its edge.",
     "sources": {
@@ -115,13 +119,13 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
+            "today": "As of ebf2a56, no such part."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe, as proposal c17 reads it and its cells note says: the edge stepped through cells, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines. Not drawn: a toned zone's solid fill (no resolved color) and the glow."
         }
     ],
     "cells": {

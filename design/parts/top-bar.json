@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f). Not yet: trailEnds ancestor and the back chevron; the palette's edge turns ring on any focus."
+        },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
     "summary": "The thin bar over the content: a search field at its start, the trail to the current screen, the button that opens the command palette, and the screen's actions at its end. On a phone the trail keeps its last crumb and the palette's button is an icon.",
@@ -280,28 +284,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "order at the end",
-            "spec": "The palette's button, then the screen's actions at the very end, 12 apart; the actions 6 apart.",
-            "today": "As of 267236c: the actions, then the palette's button at the very end, 6 apart."
-        },
-        {"renderer": "sokkel-egui", "what": "chevron size", "spec": "14.", "today": "12."},
-        {
-            "renderer": "sokkel-egui",
-            "what": "crumb gap",
-            "spec": "4 between a crumb and a chevron.",
-            "today": "6 (item_spacing)."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "palette focus",
             "spec": "On keyboard focus only: a 2px ring outline 2 off, as every control of the frame.",
-            "today": "The shared focus_ring: 2 wide, 2 off the box, on any focus."
+            "today": "As of ebf2a56 the palette's button (search_button, palette_keys_button) turns its edge ring and adds a 1px ring outside it on any focus (response.has_focus), a press included, not on keyboard focus only."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 9038006, TopBar draws the bar, a trail of plain words (the last in the action weight), the mark, the search field with its keys (Mod drawn as the command glyph), the palette's button with its word and a key cap, actions, and room for the window's buttons on desktop. Not yet: crumbs as links with a hover, code crumbs, trailEnds ancestor and the back chevron, and the phone layout (last crumb, palette as a finger-square icon)."
+            "spec": "trailEnds ancestor: a chevron after the last crumb, and below 768 the back chevron before it.",
+            "today": "As of ebf2a56 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "search field below 768",
+            "spec": "Below 768 the search field gives way to the palette's button.",
+            "today": "As of ebf2a56 TopBar draws the start it is given (the search field) at every width; below 768 only the palette's button turns into the icon, so an app leaves the field out itself."
         }
     ]
 }

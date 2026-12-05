@@ -68,14 +68,7 @@
     "keyboard": [],
     "words": {},
     "appText": {"label": "What is measured."},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ],
+    "drift": [],
     "cells": {
         "rows": 2,
         "gap": 1,

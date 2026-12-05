@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "67997fe"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it: one cell at every size, an aircraft's triangle turned in eight ways."
+        }
     },
     "summary": "What a tracked thing is, as a map draws it: its kind's shape filled in its affiliation's color and turned to its heading, so a list, a card and a task's line show a track as the map does.",
     "sources": {"sokkel-ui": ["packages/core/src/components/TrackGlyph.tsx", "packages/core/src/lib/tracks.ts"]},
@@ -77,13 +81,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of ebf2a56, no such part."
         }
     ]
 }

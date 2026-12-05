@@ -5,7 +5,7 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
         "sokkel-tui": {
             "state": "built",
             "as_of": "edd2ec6",
@@ -87,13 +87,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of ebf2a56, no such part."
         }
     ],
     "cells": {

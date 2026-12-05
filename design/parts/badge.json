@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: kind, the trailing icon, links with focus and hover wash, ghost and link hovers."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: one row, the edge in the pad cells, a link badge a stop. kindOf is a 32-bit FNV-1a hash of the name modulo six (blue, green, jade, pink, teal, violet), a hash the spec does not name."
+        }
     },
     "summary": "A short value as a chip: a state, a version, a count, a tag. Its variants say how loud it is; kind draws it in one of the six kind colors, a wash edged faintly in the color with its ink, for a categorical value a reader learns to tell apart at a glance (what sort of form a card is, which domain a code belongs to). The same value wears the same color wherever it is shown.",
     "sources": {
@@ -88,12 +92,5 @@
             "An aria-invalid badge wears the shared issue edge (INVALID_EDGE)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

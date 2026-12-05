@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
-        "sokkel-egui": {"state": "missing", "as_of": "5532f68", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c17 reads it: links stepped through cells, dashed, with their measures and arcs, heavier under the pointer or selected. Not drawn: the flow; casings and glows are blends."
+        }
     },
     "summary": "Lines between two positions, each in its tone over a casing in the card color: straight on the map or along the great circle, solid or dashed, and with measure a chip midway saying the distance and the bearing from where it starts, as the ruler's does. The link under the pointer thickens; the selected one is drawn in the selection color. Hundreds of links stay cheap. With arc the links curve off the line between their ends; with flow, light runs along each from its start to its end, faster, more often and brighter the busier the link.",
     "sources": {
@@ -128,13 +132,13 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
+            "today": "As of ebf2a56, no such part."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe, as proposal c17 reads it: links stepped through cells, dashed, with their measures and arcs, heavier under the pointer or selected. Not drawn: the flow; casings and glows are blends."
         }
     ]
 }

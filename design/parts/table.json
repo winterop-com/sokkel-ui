@@ -16,8 +16,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "87a5672",
-            "note": "A head wraps to two rows where it must (layout.headLines, contract 0.32.0); in sixteen colors the selected row goes by its paint source, in reverse video (v0.14.2)."
+            "as_of": "f137bfe",
+            "note": "A select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. Not yet: the date editor, row and column reordering, the columns menu, the grid view and F2."
         }
     },
     "summary": "The one table: every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows at the density's row height, drawing only those in view; heads that sort and resize; selection with a bar; one row picked for a detail beside it; rows stacked as cards when its own box is narrow.",
@@ -656,7 +656,7 @@
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 555b9ae, drawn from the spec in cells: the table and list variants, the bar, groups, trees, details, row actions, paging, editing (text only), column resize, and heads that wrap to two rows where they must (layout.headLines). Not yet: date and select editors, reordering, the grid, and its words keyed by their message ids."
+            "today": "As of f137bfe, a select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. Not yet: the date editor, row and column reordering, the columns menu, the grid view and F2."
         }
     ]
 }

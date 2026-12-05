@@ -5,8 +5,16 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
-        "sokkel-tui": {"state": "missing", "as_of": "64f4b19"}
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The date-only form (YYYY-MM-DD typed or picked from a calendar) in Field's frame; other formats, min and max, the clear button, weekStartsOn, readOnly, disabled, issues and the calendar's keys not drawn yet."
+        },
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c12 reads it: the pick is chevron-down (no calendar icon), Down opens the calendar, a shut day in faint; the month and weekday names are sokkel-tui's words, which the spec does not have."
+        }
     },
     "summary": "A date typed in one format, with a calendar beside it to pick from. The value is a day with no time and no zone, YYYY-MM-DD, whatever format the field is written in. What is typed is read by that format alone (a pasted ISO date always reads) and written in it again once the field is left; text that is not a date keeps the value as it was and is said by the field's issue mark once the field is left. A date outside min and max is kept and said at once, with an action that puts in the bound, and the calendar offers none. An optional field that holds a date empties with a clear button. The field's label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
@@ -335,7 +343,13 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of d163191, DateField draws the date-only form (YYYY-MM-DD typed or picked from a calendar) through Field: the required mark, the description, the help and the issue mark at the control's end. Not yet: other formats, min and max with their issue and its action, the clear button, today and weekStartsOn, and Alt+ArrowDown."
+            "today": "As of ebf2a56, DateField draws the date-only form (YYYY-MM-DD typed, or picked from a calendar lined up with the input's start, closing on a pick, Escape or a press outside) through Field: the required star, the description, the help and an error mark at the control's end that says it on hover. Today is given to it. Not yet: other formats, min and max with their issue and its action, the clear button, weekStartsOn (Calendar has week_start, DateField does not pass it), open held from outside, readOnly, disabled, issues, onIssueChange, mono, Alt+ArrowDown, and the calendar's keys (arrows, PageUp, PageDown, Home, End, Enter, Space; Escape closes without putting focus back on the pick button)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "issue mark and pick button",
+            "spec": "The frame's buttons control-xs square (24, 20 compact), 4 apart at the control's end; the issue mark said once the field is left.",
+            "today": "As of ebf2a56, the pick button is 28 square, 18 from the end, and Field's error mark is drawn in the same spot over it. Unreadable text is said as it is typed, not once the field is left."
         }
     ]
 }

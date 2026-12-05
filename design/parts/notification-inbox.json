@@ -97,14 +97,7 @@
         "body": "Each notice's line.",
         "when": "When each came, as the app writes it."
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ],
+    "drift": [],
     "cells": {
         "width": "The bell a ghost icon button; the panel 320 px (38 columns, at most the window less 4), its end level with the bell's, under it or over it where there is more room.",
         "pieces": {

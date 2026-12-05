@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: one Tab stop, arrows that move and choose, Space, the dark ground and the radio level with the first line."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: one stop, the arrows choosing; the radio is status-dot chosen and grid-dot not, glyphs.json having no radio."
+        }
     },
     "summary": "Pick one of a few choices, each a row with its radio, its name and a line saying what choosing it means. The whole row is pressable and the chosen one is filled, so the choice reads at a glance where a bare radio would be easy to miss.",
     "sources": {
@@ -93,12 +97,5 @@
             "labelledBy names the list by the id of a visible heading (aria-labelledby), where label is not given."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

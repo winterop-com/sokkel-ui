@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Boxed and flat: the head at panel-head on its ground with its rule, the title, the meta 8 after it, a description the head grows to hold, actions at the end, the body padded panel-pad or flush. Not yet: tones critical and graph, fill, the actions and meta wrapping under the title."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -207,15 +211,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "insets",
-            "spec": "density.panel-pad (12, 8 compact) across the head and round the body.",
-            "today": "As of dfb6079 (display.rs unchanged since b73200b): Card pads the head's title 16 and its body 16 at both densities."
+            "what": "head row",
+            "spec": "Actions 4 apart; they go under the title when it would keep less than titleBasis 160, and the meta drops under it below metaBasis 96.",
+            "today": "As of ebf2a56, a boxed section's actions are 8 apart (a flat one's 4); actions and meta always stay on the title's line, the description narrowing to half the head at most."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "Built in crates/core/src/widgets/section.rs (as of 1a87987), with the meta, the actions, a description the head grows to hold, flush, and the flat variant. Not yet: the tones critical and graph, and fill."
+            "today": "As of ebf2a56, Section draws the boxed and flat variants with the meta, the actions, a description the head grows to hold, and flush, padded density.panel-pad. Not yet: the tones critical (its mark and 2px rule) and graph (the dot grid on canvas), fill, and headingId."
         },
         {
             "renderer": "sokkel-egui",

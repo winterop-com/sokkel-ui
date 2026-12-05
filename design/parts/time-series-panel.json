@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The chart frame (title, subtitle, info, actions, empty), lines over gradient or solid fills, stacking, dashed references, threshold lines, marks, the legend as list, table or none. Not yet: step, min and max, mark labels, threshold figures, ThresholdLegend, the frame's menu and loading."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -228,9 +232,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
+            "what": "threshold lines and marks",
+            "spec": "Each threshold after the first a dashed line 1 wide, its figure written at the line's end; a mark's label and value written short at its end.",
+            "today": "As of ebf2a56, threshold lines are 1.25 wide with no figure written; a mark writes its value alone, with no label."
+        },
+        {
+            "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b7e1763, TimeSeriesPanel draws its mark as this spec's mark does (a dashed line across at a value, its value written at its end, the axis reaching it); the series' fills, stacking, steps, the dashed references, the legend and its table, ThresholdLegend and the frame are not built."
+            "today": "As of ebf2a56, TimeSeriesPanel draws the frame's head (title, subtitle, info, actions) and empty, series as lines over gradient or solid areas, stacked, dashed references, threshold lines, marks with the axis reaching them, and the legend as a list, a table with legendStats, or none. Not yet: step, min and max, ThresholdLegend (list and bar, thresholdLabels, noData), and the frame's menu, loading, file and fullscreen."
         }
     ]
 }

@@ -10,7 +10,11 @@
             "as_of": "3ffb400",
             "note": "Drawn from the spec, `numeric` through a tabular helper (IBM Plex Sans's figures are already one width)."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: every line one row; columns 2 from 90 columns of the list's own width."
+        }
     },
     "summary": "Facts about one thing as terms and values: a run's state and duration, a service's base address. A value that is missing is a quiet dash, never a blank. The pairs stand side by side (each term in a column beside its value, every pair sharing the list's term column), stacked (each term over its value) or in a row that wraps, for a strip of facts under a title; columns 2 sets the side and stacked pairs two to a row from md, and size sm fits a narrow inspector.",
     "sources": {
@@ -85,12 +89,5 @@
             "parts/detail-pane draws each section's facts as this list, side by side."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

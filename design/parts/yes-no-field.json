@@ -7,10 +7,14 @@
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "d163191",
-            "note": "YesNoField built before this spec, not yet compared."
+            "as_of": "ebf2a56",
+            "note": "Yes and No as a Segmented (a finger tall on a phone), Not answered, Clear as a ghost sm button with the eraser, yesOnly, required, error and issues on the issue mark. disabled not drawn yet."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "No yes-no field yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As its cells note says; disabled, the answer is told by its bold alone, the chosen option having no faded form (c12)."
+        }
     },
     "summary": "A question answered yes or no that may also be left unanswered: Yes and No side by side, neither chosen until one is, and Clear beside them once answered, which takes the answer back, so an optional question never has to keep a No it was not given. While unanswered it says so. A required question has no Clear, and yesOnly offers Yes alone, for a question that keeps no No. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
@@ -239,15 +243,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not compared yet",
-            "spec": "This spec.",
-            "today": "As of d163191, YesNoField was built before this spec and has not been compared with it: Yes and No as a Segmented, Not answered, and Clear as a ghost sm button with the eraser. It takes one error, said under the field (parts/text-field's drift), and no issues or disabled."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built",
-            "spec": "This spec.",
-            "today": "As of b99664f there is no yes-no field."
+            "what": "disabled",
+            "spec": "disabled: the choice faded and out of the tab order, Clear disabled.",
+            "today": "As of ebf2a56, YesNoField has no disabled option; the choice and Clear are always live."
         }
     ]
 }

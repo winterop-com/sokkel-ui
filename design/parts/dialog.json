@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Drawn: the box at sm to xl widths held to the window, the edge and elevation-dialog, title and description, a body that scrolls, the status line, the footer band, the phone sheet, DialogShell (Cancel, an other answer, a shut confirm with why) and ConfirmDialog with busy-release. Not yet: corner close, header bar, footer note and count, Back, dismissible, focus."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -306,39 +310,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "width",
-            "spec": "md (512) by default, sm, lg, xl and full by name; at most the window less 32.",
-            "today": "As of 26b411f (overlay.rs unchanged since bee2a97): 384 unless set with width(), not held to the window."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "edge and shadow",
-            "spec": "A 1px border-strong edge, and elevation-dialog under it; a full-screen sheet has neither.",
-            "today": "A 1px foreground/10 stroke inside the box, and a shadow 0 14 blur 44, black at 18 percent (47 in dark)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "footer height",
-            "spec": "16 over and under the verbs, under a 1px rule: 65 at regular, 61 at compact.",
-            "today": "64 at every density, its rule inside it."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "verbs",
             "spec": "Cancel, Back, the actions and the confirm placed by the dialog from its options, one row while they fit, else a line each with the confirm on top.",
-            "today": "The app's footer closure, laid out from the end in one row."
+            "today": "As of ebf2a56, the app's footer closure, laid out from the end in one row; DialogShell places Cancel, one other answer and the confirm, and never wraps them."
         },
         {
             "renderer": "sokkel-egui",
             "what": "story path",
             "spec": "Specimens pair by sokkel-ui's Patterns/Dialogs.",
-            "today": "The egui story is at Primitives/Overlays/Dialog."
+            "today": "As of ebf2a56, the egui story is at Primitives/Overlays/Dialog."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 26b411f, Dialog draws the box padded 16, the title and description 8 apart, the body 16 under them and a footer band on muted/50 under a rule, over a shade/10 backdrop; ConfirmDialog draws the question, the detail, Cancel and a default or destructive answer, busy. Not yet: the corner close, the header bar, status, the footer's note and count, a shut confirm with its reason, back, actions, the nested shade, the phone sheet below 768 and fit, initial and final focus, a body that scrolls inside the window, dismissible false and closeOnOutsidePress, and the busy confirm's release (Stop waiting after busy-release)."
+            "today": "As of ebf2a56, Dialog draws the box (512 by default, at most the window less 32 across and 64 down, a border-strong edge on elevation-dialog), the title and description 8 apart, a body that scrolls, the status line, the footer band 65 tall (61 compact) under its rule, and below 768 a full-screen sheet; DialogShell gives Cancel, an other answer and a confirm shut with its reason; ConfirmDialog stays a 384 box with busy and Stop waiting after busy-release. Not yet: the corner close, the header bar, the footer's note and count, back, more than one action, busy on DialogShell, the phone option fit for Dialog, the nested shade, initial and final focus, dismissible false and closeOnOutsidePress."
         }
     ]
 }

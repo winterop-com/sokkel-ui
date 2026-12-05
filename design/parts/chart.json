@@ -5,11 +5,15 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
-        "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The look drawn with the painter: the series order, grid lines, axes, tooltips, and 7 kinds from rows (bar, line, area, pie, donut, heatmap, scatter). The other kinds, statuses, steps, marks, and a legend that hides and emphasizes series are not drawn yet."
+        },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "b99664f",
-            "note": "The look for the time series panel only; its glyphs (spark-levels, swatch) from glyphs.json."
+            "as_of": "f137bfe",
+            "note": "The time series panel's lines and areas, stacked and stepped series, the legend hiding series, marks and targets, the tooltip said in the status line, on the chart paints (c14). Not drawn: the other kinds, for which its cells note has no reading yet."
         }
     },
     "summary": "The look every chart kind shares, drawn from rows: a chart takes rows, a kind that says how to draw them and the fields to read, and draws in the theme it sits in. Quiet axes in border with their labels in muted-foreground, grid lines across the value axis a step lighter than the border, series in the theme's categorical order (or the colors a spec names, or each run state's status color with statuses), a line one and a half wide, bars at most 28 wide, a tooltip on the popover's look with a swatch, a label and a figure per series, dashed lines across at a scale's steps and down at marked categories, and a legend beside the chart whose entries hide or emphasize their series. A figure that is not there is the dash, and is left out of a tooltip. A candlestick draws open, high, low and close per category, rises in good and falls in critical, with an optional volume panel, moving averages and zoom. This spec is the look and the shared behavior; the kinds (bar, line, area, donut and the rest) are not specified one by one yet, and the frame around a chart (title, menu, export, expand, data view, loading, empty and failed) is parts/dashboard-panel's.",
@@ -449,15 +453,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
+            "what": "gaps",
             "spec": "This spec.",
-            "today": "As of b7e1763 the chart look is not built as a whole; StatPanel and TimeSeriesPanel draw their own (parts/time-series-panel)."
+            "today": "As of ebf2a56, Chart draws 7 of the 28 kinds from rows (bar, line, area, pie, donut, heatmap, scatter); there is no candlestick. ChartSpec has no statuses, steps, marks, targets, hidden or hovered; only LineChart draws a target line. The legend shows swatches and names but is not made of buttons: no hiding, no emphasis, no keyboard, and no hidden or blurred states. The tooltip writes figures in the help role, not the code face at 450, and its swatch is an 8 dot (spec 10). SERIES_ORDER and the grid line (border 65 percent into card, oklab) match."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f the look is drawn for the time series panel only (axes, grid, labels, the legend), its glyphs read from glyphs.json; the other kinds are not built."
+            "today": "As of f137bfe, the time series panel's lines and areas, stacked and stepped series, the legend hiding series, marks and targets, the tooltip said in the status line, on the chart paints (c14). Not drawn: the other kinds, for which its cells note has no reading yet."
         }
     ]
 }
