@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: its indents, summary, wrapSummary, controlled open, a static row and the phone height."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: the row's pad columns hold the focus ring; the content is the app's."
+        }
     },
     "summary": "A heading that opens what is under it. The whole heading row is the control: the chevron turns, the row says whether it is open, and it washes under the pointer the way a menu row does. A line under the heading can say in short what is folded away while it is shut, facts can stand at the row's end, and a row with nothing to unfold is static, lined up with the rest. Held open while forced, as a filter does while it is typed.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Unfoldable.tsx"]},
@@ -121,12 +125,5 @@
             "The chevron turns with a CSS transition."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

@@ -7,10 +7,10 @@
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "1a87987",
-            "note": "JsonTree built before this spec, not yet compared with it."
+            "as_of": "ebf2a56",
+            "note": "The tree in the code face on 20 tall lines, folding under a 14 chevron, counts when folded, the guide line, scalars inked by type, open and limit with the step. Not yet: focus rings, the step's hover and name, grouped counts, the key 16 in."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "No JSON tree yet."}
+        "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."}
     },
     "summary": "A JSON value as a tree that folds, in the code face: each list or object a line with a disclosure, its key and its opening bracket, open to a depth and folded below it, a folded one showing how many entries it holds; its entries one under the other behind a guide line; strings, numbers, booleans and null inked by type. An open list or object draws its first entries up to a limit and a step under them that draws as many more.",
     "sources": {
@@ -182,15 +182,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not yet compared",
+            "what": "gaps",
             "spec": "This spec.",
-            "today": "As of 1a87987 JsonTree is built, from before this spec; not yet compared with it."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f there is no JSON tree."
+            "today": "As of ebf2a56, JsonTree draws the spec's lines, chevron, guide, inks, open and limit. Not yet: a node's key 14 in after its chevron (spec 16, level with a leaf); the folded count padded by a space each side (spec 4); counts and Show {count} more written without grouping (1200, spec 1,200); no focus ring on a node or the step; the step has no hover underline and does not name itself to a screen reader."
         }
     ]
 }

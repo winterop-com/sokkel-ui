@@ -75,14 +75,7 @@
         "rated": [{"with": {"stars": "3.6", "total": 5}, "says": "Rated 3.6 of 5"}]
     },
     "appText": {"label": "What the stars rate."},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ],
+    "drift": [],
     "cells": {
         "rows": 1,
         "gap": 1,

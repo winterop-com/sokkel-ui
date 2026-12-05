@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5cd2547"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c15 reads it: the dim the layers' scrim, the spotlight a box in primary round the target, the card 38 columns; Tab moves between its buttons."
+        }
     },
     "summary": "A guided tour of a page: one step at a time, each a card beside the part of the page it is about, that part cut out of a dimmed page and outlined.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Tour.tsx", "packages/core/src/components/ui/popover.tsx"]},
@@ -60,12 +64,5 @@
     },
     "samples": {"progress": [{"with": {"step": 2, "steps": 4}, "says": "2 of 4"}]},
     "appText": {"title": "Each step's title.", "body": "Each step's words."},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

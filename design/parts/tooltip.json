@@ -4,8 +4,12 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-ui": {"state": "built", "as_of": "de9aaf0"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Drawn: the inverted box (12 by 6, radius-md, text.help, at most 320) 6 from its trigger, its arrow, 500 ms under the pointer, at once on keyboard focus, and tap with tip-hold. Not yet: side and align (always under), key caps, a delay group, Escape and the finger hit area."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -27,7 +31,7 @@
     },
     "anatomy": {
         "trigger": "The control the tooltip speaks for. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size.",
-        "box": "The line on the foreground ground in the background's ink: one line as wide as its words up to 320, then wrapping. Beside the trigger, above it by default, 4 away, centered on it.",
+        "box": "The line on the foreground ground in the background's ink: one line as wide as its words up to 320, then wrapping. Beside the trigger, above it by default, 6 away, centered on it, so the arrow clears the trigger.",
         "arrow": "A 10 square turned 45 degrees at the box's edge toward the trigger, in the box's ground.",
         "keys": "The key that does the same, after the words: a small key cap on a wash of the background over the box's ground."
     },
@@ -45,7 +49,7 @@
             "does": "Where along that side the box lines up with the trigger.",
             "sokkel-ui": "TooltipContent align"
         },
-        "sideOffset": {"type": "length", "default": 4, "does": "How far the box stands from the trigger."},
+        "sideOffset": {"type": "length", "default": 6, "does": "How far the box stands from the trigger."},
         "delay": {
             "type": "number",
             "default": 500,
@@ -90,7 +94,10 @@
     },
     "layout": {
         "maxWidth": 320,
-        "gap": {"value": 4, "note": "Between the trigger and the box."},
+        "gap": {
+            "value": 6,
+            "note": "Between the trigger and the box: the arrow, half of it out past the box's edge, clears the trigger."
+        },
         "keysPadEnd": {"value": 6, "note": "The box's end pad when it holds keys."},
         "openDelay": {
             "value": 500,
@@ -168,14 +175,20 @@
         {
             "renderer": "sokkel-egui",
             "what": "side",
-            "spec": "Above the trigger by default, 4 away, centered; side and align as options.",
-            "today": "As of 26b411f (overlay.rs unchanged since bee2a97): always under the trigger (RectAlign::BOTTOM), 4 away."
+            "spec": "Above the trigger by default, centered; side and align as options.",
+            "today": "As of ebf2a56, tooltip() always draws under the trigger (RectAlign::BOTTOM); no side or align option. Its 6 gap (since c82bd69) is the spec's."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "arrow",
+            "spec": "A 10 square turned 45 degrees, half of it out past the box's edge.",
+            "today": "As of ebf2a56, a triangle 10 wide at the box's edge, 5 out toward the trigger."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 26b411f, the tooltip draws the box on the foreground ground in the background's ink, radius-md, padded 12 by 6, text.help, at most 320 wide, on hover and keyboard focus. Not yet: the arrow, keys, side and align, a delay group, Escape, the finger hit area below 768, and tap."
+            "today": "As of ebf2a56, the tooltip draws the box on the foreground ground in the background's ink, radius-md, padded 12 by 6, text.help, at most 320 wide, with its arrow, after 500 ms under the pointer or at once on keyboard focus, and held tip-hold after a tap. Not yet: keys, side and align, a delay group, Escape, and the finger hit area below 768."
         }
     ]
 }

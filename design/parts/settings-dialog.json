@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "425190c",
-            "note": "The section list takes its sizes from the text roles (a section text-sm with py-1.5, a group title text-xs with pb-1, groups 16 apart) and matches the web's to the pixel. Drift: a below row's control sits about 2 px lower than on the web."
+            "as_of": "ebf2a56",
+            "note": "Drawn: the 896 by 704 box held to the window, the head, the column with search, group titles and entries, the pane with headings and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back. Not yet: search narrowing, entry focus, reset's question, phoneStart, resetScope, lead and foot."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
@@ -364,69 +364,45 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "column ground",
-            "spec": "No ground of its own: the popover's.",
-            "today": "As of 26b411f (settings.rs unchanged since bee2a97): muted at 30 percent."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "edge and shadow",
-            "spec": "parts/dialog's: a 1px border-strong edge, and elevation-dialog under it.",
-            "today": "A 1px foreground/10 stroke inside the box, and a shadow 0 14 blur 44, black at 18 percent (47 in dark)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "height",
-            "spec": "704, at most the window less 64.",
-            "today": "704, at most the window less 96."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "search",
             "spec": "The column keeps only the sections with a match, the shown one marked; the pane shows the shown section's matching rows, or the first section left.",
-            "today": "The column keeps every section, none marked; the pane lists every section's matching rows under their headings."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "group titles",
-            "spec": "16 under the search or the last entry, 20 tall, then 4 and 2 to the first entry.",
-            "today": "12 under the search, 14 under the last entry, 20 tall, then 10 to the first entry: the title 4 higher and later groups 2 lower."
+            "today": "As of ebf2a56, the column keeps every section, none marked; the pane lists every section's matching rows under their headings."
         },
         {
             "renderer": "sokkel-egui",
             "what": "entry hover and focus",
             "spec": "Under the pointer the hover ground and the foreground ink; with keyboard focus a 2px ring.",
-            "today": "The hover ground with the ink left muted; no focus ring."
+            "today": "As of ebf2a56, the hover ground with the ink left muted; no focus ring."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "rows",
-            "spec": "The control at the end while the row is 512 wide, else under the words; a note under both; a rule between rows, none under the last.",
-            "today": "The control always at the end, 32 from the words; no note; a rule under every row, the last too."
+            "what": "close size",
+            "spec": "density.control-sm (28, 24 compact), a finger on a phone.",
+            "today": "As of ebf2a56, 28 at every density, a finger on a phone."
         },
         {
             "renderer": "sokkel-egui",
             "what": "reset",
             "spec": "Asks once more (a ConfirmDialog with words.resetSection, words.resetSectionDetail, words.resetConfirm and words.cancel) before it resets the shown section.",
-            "today": "SettingsOutcome.reset at once; an app that asks draws its own ConfirmDialog."
+            "today": "As of ebf2a56, SettingsOutcome.reset at once; an app that asks draws its own ConfirmDialog."
         },
         {
             "renderer": "sokkel-egui",
             "what": "words",
-            "spec": "noMatch \"No setting matches the search.\", and searchLabel, clear, resetSection, resetSectionDetail, resetAll, resetAllDetail, resetConfirm, cancel and back.",
-            "today": "no_match \"No setting matches\"; the other words are missing."
+            "spec": "noMatch \"No setting matches the search.\", and searchLabel, clear, resetSection, resetSectionDetail, resetAll, resetAllDetail, resetConfirm and cancel.",
+            "today": "As of ebf2a56, no_match \"No setting matches\"; title, close, reset, done, saved, search and back are there, the others missing."
         },
         {
             "renderer": "sokkel-egui",
             "what": "story path",
             "spec": "Specimens pair by sokkel-ui's Apps/Settings.",
-            "today": "The egui story is at Patterns/Settings dialog."
+            "today": "As of ebf2a56, the egui story is at Patterns/Settings dialog."
         },
         {
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 26b411f, SettingsDialog draws the box at 896 by 704, the head (48, the title, a 28 close 16 from the end), the column (224, padded 12, the search, group titles, entries 34 tall and 2 apart with the shown one on secondary at text.action), the pane padded 32 by 20 with the section's title and its rows (16 down, title text.action, description text.body muted), and the footer (65, muted/50 under a rule, Reset to defaults while the section has reset, words.saved, Done); reset false; since 1a87987 a choice list with each theme's sample (theme_settings' theme_list), and the search over every setting's words and keywords. Not yet: the phone (the full-screen sheet below 768, the list and the section with Back, phoneStart), resetScope all, the app's own footer note, a section's heading, lead and foot, the nested shade under the reset's question, Enter and Space on an entry, and the route."
+            "today": "As of ebf2a56, SettingsDialog draws the box at 896 by 704 (at most the window less 32 and 64) with the border-strong edge on elevation-dialog; the head (48, the title, a close 16 from the end); the column (224, no ground, the search, group titles 16 apart, entries a line and 12 tall, 2 apart, the shown one on secondary at text.action); the pane padded 32 by 20 with the section's heading and its rows (the control trailing from 512, else 12 under the words, a note, rules only between rows); the footer (65, muted/50 under a rule, Reset to defaults while the section has reset, words.saved, Done); and below 768 a sheet with the list of sections and Back. Not yet: phoneStart, resetScope all, a section's lead and foot, the nested shade under the reset's question, and the route."
         }
     ]
 }

@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: the placeholder, moving aside, the lifted copy, Escape, the keys and the words."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c13 reads it: a picked-up card moves through the grid itself, its ring in grip-vertical; the screen reader's words in the status line. Not drawn: handle grip (the app's SortableGrip) and kind (a drop on a target outside the grid)."
+        }
     },
     "summary": "Cards the reader puts in order, as many across as the room holds. A card is dragged as a whole (or by a grip the app draws in it), the rest moving aside to show where it lands; letting go moves it, and Escape puts it back. With a card focused, the arrow keys move it a place, the focus following it, and Space or Enter picks it up to move it further. A screen reader hears each step.",
     "sources": {
@@ -114,7 +118,7 @@
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
+            "today": "As of f137bfe, as proposal c13 reads it: a picked-up card moves through the grid itself, its ring in grip-vertical; the screen reader's words in the status line. Not drawn: handle grip (the app's SortableGrip) and kind (a drop on a target outside the grid)."
         }
     ]
 }

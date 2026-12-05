@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: environment, the app's states, quiet, checks, recheck, the tooltip and the keys."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c15 reads it: the face a ghost button at sm, the menu the dropdown's popup, the tooltip said in the status line; well, down and checking by circle-check, circle-alert and rotate-cw (no plug glyph); the checking pulse drawn still (principle 21)."
+        }
     },
     "summary": "The server an app talks to, for the top bar's actions: a dot in the state's color (pulsing while the app asks), the server's name and its version in the code face, opening a menu that says the state in words with the server's facts under it, Check again, and the app's own items. The app may add states of its own (degraded), draw a quiet face that is a silent dot until something is wrong, and list every check behind the state in a tooltip on the face and in the menu.",
     "sources": {
@@ -166,12 +170,5 @@
             "words.checkedAt is said with RelativeTime's relativeTime, in the app's locale."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

@@ -16,3 +16,9 @@ release and empties it.
   without), its name in the library's tooltip beside it, the same menu opening beside the strip. It
   takes this from the strip (`RailStripFoot`, which the strip sets around its `foot`), so the app
   writes the same `<AccountMenu>` it puts in a rail's foot cell, whatever `collapsed` says.
+
+## Changed
+
+- `TooltipContent`: the box stands 6 from its trigger by default, up from 4 (`sideOffset`), so its
+  arrow clears the trigger. Every tooltip that takes the default moves with it, an `IconButton`'s
+  name, a `Button`'s reason and `SwitchField`'s reason among them; the collapsed rail keeps its own 8.

@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
-        "sokkel-tui": {"state": "missing", "as_of": "64f4b19"}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c13 reads it: the sections as parts/detail-pane's, the bar one row of rule-heavy; read only, the box in faint and the words in muted-foreground, since the step's faded.readOnly has no colors."
+        }
     },
     "summary": "One work item of a board as a side panel's tab holds it, in two parts that work together. BoardItemPanel: a head with the item's code over its title and a line of its column's chip and its labels, then its description, its fields, its checklist and its activity, each a section of its own (parts/detail-pane's sections), drawn only when given. BoardChecklist: the checklist as such a section, its heading saying the steps done of the steps in all, a bar filled as far, and each step a checkbox field that ticks it, a done step's words struck through and quiet. The checklist is held from outside: a tick calls onStepChange; without it the steps are read only.",
     "sources": {
@@ -189,7 +193,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 1a87987 there is no board item panel or checklist."
+            "today": "As of ebf2a56, there is no board item panel or checklist."
         }
     ]
 }

@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The six variants at xs, sm, default and lg, icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, and IconButton (xs, sm, md; label as name and tooltip). Not yet: icon-lg, destructiveHover, opensMenu, inGroup, invalid, keyboard-only focus ring."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
@@ -352,22 +356,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "secondary hover",
-            "spec": "The resolved paint button.secondary.hover.container (mix(secondary, foreground 5%) in oklch, resolved at build time).",
-            "today": "lerp_to_gamma, a blend in gamma space."
+            "what": "focus ring trigger",
+            "spec": "on: keyboard.",
+            "today": "As of ebf2a56, drawn on any focus (focus_ring checks has_focus); keyboard-only needs the last input kind tracked."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "focus ring trigger",
-            "spec": "on: keyboard.",
-            "today": "Drawn on any focus (has_focus); keyboard-only needs the last input kind tracked."
+            "what": "sm with an icon",
+            "spec": "padXWithIcon 6.",
+            "today": "As of ebf2a56, 8 (pad - 2 from sm's 10)."
         },
-        {"renderer": "sokkel-egui", "what": "sm with an icon", "spec": "padXWithIcon 6.", "today": "8 (pad - 2)."},
         {
             "renderer": "sokkel-egui",
             "what": "missing options and states",
-            "spec": "Icon sizes, IconButton (label, shortcut), destructiveHover, opensMenu and open, inGroup, iconPlace end, invalid, phone heights below md, the xs hit area, and a reason's tooltip on a tap.",
-            "today": "Not built. pressed is built since 68c156c (a toggle's muted ground)."
+            "spec": "icon-lg, IconButton's tooltip and shortcut, destructiveHover, opensMenu and open, inGroup, invalid, and the xs hit area.",
+            "today": "As of ebf2a56, not built: no icon-lg; IconButton's tooltip is its label alone, with no longer sentence and no shortcut; no destructiveHover, opensMenu or open, inGroup or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap."
         }
     ]
 }

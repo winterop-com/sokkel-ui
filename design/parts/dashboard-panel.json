@@ -5,11 +5,15 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
-        "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "DashboardPanel draws the frame, the head with title and subtitle, actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Loading, empty, failed with Retry, and the stale mark are not drawn yet."
+        },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "b99664f",
-            "note": "In cells as proposal c4 reads it, the stale mark from glyphs.json; not yet the expanded dialog and the panel menu's own menu."
+            "as_of": "f137bfe",
+            "note": "As proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). Not yet: an arranged grid's grip, size and remove."
         }
     },
     "summary": "The frame every dashboard panel shares: a box on the card ground with a head holding the title, a quiet subtitle such as the range it covers, a stale mark, the app's actions and the panel's own tools (expand, the panel menu, an arranged grid's grip and size), then the content, padded or flush, and an optional foot. It spans part of a twelve-column grid by its own width. Loading dims the content under a bar; empty says so in the content's place; failed puts what failed and Retry there; stale keeps the content and marks the head. Loading, empty, failed and stale never stand in for each other. A chart panel and a time series panel stand in it; a stat tile (parts/stat-panel) draws a smaller head of its own on the same states.",
@@ -249,15 +253,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
+            "what": "gaps",
             "spec": "This spec.",
-            "today": "As of 1a87987 there is no dashboard panel frame."
+            "today": "As of ebf2a56, DashboardPanel has no loading (no bar after 300 ms, no body at half strength), no empty (only the chart panels write words.empty in their own body), no error with technical and Retry, and no stale mark. PanelWords holds expand, menu, close and away but not empty, failed, retry or stale. The head, its rules, the foot, the spans by grid width and the 176-wide menu match."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f, drawn in cells as proposal c4 reads it: the grid by its own width, the head with the subtitle, the stale mark (glyphs.json) and the tools, the body padded or flush, the foot; loading, empty, failed with Retry and stale. Not yet: the expanded dialog, the panel menu's own menu, and its words keyed by their message ids."
+            "today": "As of f137bfe, as proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). Not yet: an arranged grid's grip, size and remove."
         }
     ]
 }

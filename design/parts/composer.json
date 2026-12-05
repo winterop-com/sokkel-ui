@@ -5,8 +5,16 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
-        "sokkel-tui": {"state": "missing", "as_of": "64f4b19"}
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "Composer (chat.rs) draws the stacked box and the inline pill that opens into it, attach, the tools, Send and Stop, file and image chips, Enter and Shift+Enter, and disabled. Dictation, mentions, dropped files, and audio and video attachments are not drawn yet."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "As proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. Not yet: dictation, the drop overlay, the mention list and the video dialog."
+        }
     },
     "summary": "Where a message to an assistant is written: a box on the field's ground, rounded by radius-composer, holding a text that grows with what is typed up to textMaxHeight, the files waiting to go, and the controls: attach, the app's tools, the microphone and a round Send, which becomes Stop while an answer streams. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. Files come in by the attach button, a paste or a drop; Send waits while a file uploads or a dictation runs. Stacked, the text is on top and the controls in a row under it. Inline, it is one line, a pill, until the text (or the placeholder, while there is none) does not fit there or files, dictation or a failure show: then it opens into the box, and it closes back once the text fits again, its corners easing between the two.",
     "sources": {
@@ -325,9 +333,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
+            "what": "gaps",
+            "spec": "This spec.",
+            "today": "As of ebf2a56, there is no dictation (no microphone, strip, failure line or Escape to cancel), no mentions list, and no files dragged over (no over state, primary ring or drop words). Attachments are image or file only, drawn as chips: no image squares, recordings or videos, no accept, onRefuse or onCancel. The within ring shows only while the text has focus, not a control. The corners do not ease between pill and box. On a touch screen Enter still sends. Below 768 the buttons are not finger squares. ComposerWords lacks drop, cancel, close and the dictation and mention words."
+        },
+        {
+            "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 1a87987 there is no composer."
+            "today": "As of f137bfe, as proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. Not yet: dictation, the drop overlay, the mention list and the video dialog."
         }
     ]
 }

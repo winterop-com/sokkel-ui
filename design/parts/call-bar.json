@@ -5,8 +5,12 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "missing", "as_of": "1a87987"},
-        "sokkel-tui": {"state": "missing", "as_of": "64f4b19"}
+        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c16 reads it: controls three columns, the rooms by the bar's own width (69 and 50 columns), floating or docked, Ctrl+D and Ctrl+E; the microphone and camera are sokkel-tui's own glyphs."
+        }
     },
     "summary": "The controls of a video or audio call, as a round bar floating over the call's picture (placement floating) or a strip docked across its foot (docked): the microphone and the camera, each a toggle with a chevron beside it opening the app's lists of devices with the chosen one checked; sharing the screen; reactions, a toggle that opens the reaction bar (parts/reaction-bar) in the bar's own surface, above its controls; raising a hand; more, the app's own rows; and Leave. A muted microphone and a camera turned off are drawn in the critical tone; sharing, a raised hand and open reactions are drawn pressed. Each control is offered only when its handler is given, and one of the bar's menus is open at a time. Every control is round, and a finger square below md. The bar measures its own room: under 576 the share and hand buttons move into more, and under 416 the device lists follow as submenus there, so the bar never widens the page.",
     "sources": {
@@ -311,7 +315,7 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of 1a87987 there is no call bar."
+            "today": "As of ebf2a56, there is no call bar."
         }
     ]
 }

@@ -7,10 +7,10 @@
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "d163191",
-            "note": "ComputedField built before this spec, not yet compared."
+            "as_of": "ebf2a56",
+            "note": "Drawn from the spec: worked out as the label's hint, the value with its unit read only on muted and out of the tab order, the pending placeholder, the calculator and why, the formula in the code face. numeric not drawn yet."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "No computed field yet."}
+        "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."}
     },
     "summary": "An answer a form works out itself rather than asks: its label with a note that it is worked out, the value read only in the place an input would take, and under it why it is what it is, with the rule in the code face. Until the answers it reads are given it says so in the value's place. It takes no focus for typing, is out of the tab order, and is never counted as unanswered. The label and help are parts/text-field's; it has no issues.",
     "sources": {
@@ -130,15 +130,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not compared yet",
-            "spec": "This spec.",
-            "today": "As of d163191, ComputedField was built before this spec and has not been compared with it: worked out beside the label, the value with its unit read only, the calculator and the formula under it. It has no numeric option."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built",
-            "spec": "This spec.",
-            "today": "As of b99664f there is no computed field."
+            "what": "numeric",
+            "spec": "numeric: the value in figures that line up (tabular).",
+            "today": "As of ebf2a56, ComputedField has no numeric option; the value is in the body face's own figures."
         }
     ]
 }

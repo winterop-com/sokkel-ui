@@ -7,10 +7,14 @@
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "d163191",
-            "note": "TimeField built before this spec, 24-hour only, not yet compared."
+            "as_of": "ebf2a56",
+            "note": "The 24-hour clock alone, hh:mm with a colon, and a list of times every step minutes. The 12-hour clock, seconds, zone, min and max, clear, readOnly, disabled and the list's keys not drawn yet."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "No time field yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As its cells note says, the zone a column before the buttons; Down opens the list (c12)."
+        }
     },
     "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read, and what reads is written again in the field's clock once the field is left; text that is not a time keeps the value as it was and is said by the issue mark once the field is left. A time outside min and max is kept and said at once, with an action that puts in the bound, and the list offers only the times between them, every step minutes. zone names the zone the time is read in after the input. An optional field that holds a time empties with a clear button. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
@@ -350,15 +354,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not compared yet",
+            "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of d163191, TimeField was built before this spec and has not been compared with it. It draws the 24-hour clock alone, hh:mm read with a colon: no clock option (the 12-hour form and its period words), no seconds, zone, min and max with their issue and its action, clear button, readOnly or disabled, Alt+ArrowDown, or the list's keys; it does not read 930, 9.30 or a period word. Its unreadable word is one sentence with the example, its error is said under the field (parts/text-field's drift), and its list rows are control tall with the chosen one on primary."
+            "today": "As of ebf2a56, TimeField draws the 24-hour clock alone, hh:mm read with a colon, in Field's frame, with a pick button opening the day's times every step minutes (128 wide, at most 256 tall). Not yet: the clock option (the 12-hour form and its period words), seconds, zone, min and max with their issue and its action, the clear button, readOnly, disabled, issues, onIssueChange, mono, Alt+ArrowDown and the list's keys; it does not read 930, 9.30 or a period word, and does not write the time again once the field is left. Its unreadable word is one sentence with the example."
         },
         {
-            "renderer": "sokkel-tui",
-            "what": "not built",
-            "spec": "This spec.",
-            "today": "As of b99664f there is no time field."
+            "renderer": "sokkel-egui",
+            "what": "list and frame buttons",
+            "spec": "The list lined up with the frame's start; a time 32 tall in text.sm, the chosen one on secondary at 450; the frame buttons control-xs square (24, 20 compact); the issue said once the field is left.",
+            "today": "As of ebf2a56, the list is lined up with the input's end; its rows are density.control tall in text.body with the chosen one on primary. The pick button is 28 square, 18 from the end, and Field's error mark is drawn in the same spot over it. Unreadable text is said as it is typed."
         }
     ]
 }

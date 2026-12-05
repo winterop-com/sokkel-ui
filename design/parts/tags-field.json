@@ -95,14 +95,7 @@
         "full": [{"with": {"count": 1}, "says": "Up to 1 tag"}, {"with": {"count": 3}, "says": "Up to 3 tags"}]
     },
     "appText": {"label": "The field's label.", "tag": "Each tag."},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ],
+    "drift": [],
     "cells": {
         "padX": 1,
         "gap": 1,

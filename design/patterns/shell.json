@@ -5,11 +5,15 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "218db47"},
-        "sokkel-egui": {"state": "partial", "as_of": "1a87987"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ebf2a56",
+            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Not yet: the panel's sheet and strip, ? and G sequences."
+        },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "2e82af6",
-            "note": "The side panel on side-panel.base.rest.panel and the banner's slot on the banner's paints; not yet the shell's rule of 0.31.0, the status vocabulary or message ids. A route change (v0.14.1) moves the focus to the page's first stop, a terminal heading being no stop, and leaves it where a part of the new page put it on a stop of its own (a markdown view opened at a line)."
+            "as_of": "ab44f08",
+            "note": "The frame on its runtime (app::run_shell): the rail with its drawer below md under the scrim, the top bar, the status line, the banner's slot, the side panel as a column and a sheet below lg, full screen, the palette on Ctrl+K, settings over the page with its back stack, the account menu as principle 9 has it (Appearance opens Settings there, no scheme of its own; 9d2862c), the shortcuts dialog (?), the search (/), one focus through the frame and the page, a route change moving the focus to the page's first stop, a page taller than its view scrolling; below md the menu button a stop that opens the drawer, Tab kept inside the open drawer with the account a stop in it, Escape back to the menu button (7d37124, ab44f08); words by message id and the status vocabulary. Not yet: the panel toggle (none is drawn; parts/side-panel)."
         }
     },
     "summary": "The frame every sokkel app has, on every target: the rail of places on the left, a thin top bar with the trail, search and palette, the page with its header as the one thing that scrolls, the settings dialog on its own route over the page, the status foot, and the states a page's read lands in.",
@@ -262,15 +266,33 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "still to build",
-            "spec": "This spec.",
-            "today": "As of sokkel-egui 1a87987: Shell lays out the Rail, the TopBar and the StatusLine (each with its own spec and drift) with the rail's foot cell level with the status line, PageHeader and PageState (each with its own spec and drift), Section, SettingsDialog with appearance settings and setting rows, Dialog, Select and the tooltip, DropdownMenu, CommandPalette on Mod+K, the drawer on a phone, the side panel (Shell::panel with SidePanel, parts/side-panel) and the banner in its slot (parts/banner); the account menu offers Appearance and no scheme rows of its own (5a0158e). Every widget names itself to a screen reader. Working apps run on it, with settings over the page on Mod+comma and from the rail. Not yet: the panel's toggle in the corner, and settings as a route: egui has no URL, so the dialog is open state the app holds. The page's scroll gutter is 11, where the spec proposes 10."
+            "what": "panel below 1024",
+            "spec": "A sheet from the right below breakpoint-lg; below 768 with panelStrip its tabs in a strip at the foot.",
+            "today": "As of ebf2a56, the panel stays a column from 768 up; below 768 the frame draws no panel, and there is no panelStrip."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "panel toggle size",
+            "spec": "density.control square, 8 from the window's end.",
+            "today": "As of ebf2a56, the shut toggle matches; the open one in the panel's corner is 28 square at every density (centered 24 from the end)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "keys",
+            "spec": "? opens the keyboard shortcuts dialog; G then a letter goes to a place.",
+            "today": "As of ebf2a56, the frame has no shortcuts dialog on ? and no G sequences (the palette only draws a sequence's keys)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "scroll gutter",
+            "spec": "contentScrollbar scrollbar-width wide (10).",
+            "today": "As of ebf2a56, SCROLL_GUTTER is 11."
         },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of b99664f, drawn from the spec in cells, with the side panel (Shell::panel, on side-panel.base.rest.panel) and the banner's slot (on banner.{tone}.rest.container). Not yet: the shell's rule of contract 0.31.0 (light and dark chosen only in Settings › Appearance and the command palette, principle 9), the status vocabulary (index.json statuses), words keyed by their message ids, what lies under the drawer flattened under its scrim (T2), and the panel's toggle as this spec draws it."
+            "today": "As of ab44f08, drawn on its runtime with the side panel, the banner's slot, the drawer under its scrim (T2) and kept by the keyboard, the account menu as principle 9 has it, words by message id and the status vocabulary. Not yet: the panel toggle (none is drawn)."
         }
     ]
 }

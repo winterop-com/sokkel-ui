@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec: the plain stat (dot, unit, change, note, trend) and the tile, a control only with href or selectable; a value is never cut."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: the change's arrows are arrow-up and arrow-down, emphasis an opaque edge in the dot's color, a tile's focus its edge in ring."
+        }
     },
     "summary": "One number with what it counts: runs today, the failure rate, the median duration. A change against an earlier period stands beside it, inked by whether the change is good, which the app says, since a rise in failures and a rise in runs mean opposite things. A state's dot may lead the label; as a tile it stands on a card of its own and may be one control that goes to what it counts; emphasis edges the one tile that asks for work in its dot's color, and size lg draws the one hero figure larger than its neighbors.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Stat.tsx", "packages/core/src/components/Dot.tsx"]},
@@ -118,12 +122,5 @@
             "emphasis is border-[color-mix(in_oklab,var(--stat-tone)_55%,transparent)], --stat-tone being the dot."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }

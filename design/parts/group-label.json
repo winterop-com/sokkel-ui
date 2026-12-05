@@ -10,7 +10,11 @@
             "as_of": "cb26531",
             "note": "Drawn from the spec, one function the rail uses too; `as` is the web's element (rendererSpecific)."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "f137bfe",
+            "note": "As proposal c11 reads it: one row in capitals, the tracking not drawn."
+        }
     },
     "summary": "The small heading over a group of entries: a rail's group, a panel's section, a palette's kind, a table's run of rows. One look for all of them, in capitals, a little tracked, in the faint ink, so a theme or a change reaches every group at once.",
     "sources": {"sokkel-ui": ["packages/core/src/components/GroupLabel.tsx"]},
@@ -34,12 +38,5 @@
             "as picks the element it is drawn as (p by default; h2, h3, h4, span, div) by where it sits in the page's outline: a heading where it heads a section, a p or a span where it only labels. A renderer with no elements of its own marks a heading its own way, if at all."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such part."
-        }
-    ]
+    "drift": []
 }
