@@ -11,3 +11,8 @@ release and empties it.
   the collapsed rail draws them. Unlike a `nav` rail held `collapsed`, it keeps the strip's `foot`
   stacked at its bottom and its tile as a link to `markHref`, and it never collapses or resizes.
   `labels` is true by default, and a `nav` rail ignores it.
+- `AccountMenu`: in a strip's foot, with or without its labels, it draws a compact face: the avatar
+  alone, centered on a square tile as large as the strip's other foot controls (36 with labels, 32
+  without), its name in the library's tooltip beside it, the same menu opening beside the strip. It
+  takes this from the strip (`RailStripFoot`, which the strip sets around its `foot`), so the app
+  writes the same `<AccountMenu>` it puts in a rail's foot cell, whatever `collapsed` says.

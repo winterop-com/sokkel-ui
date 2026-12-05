@@ -25,7 +25,6 @@ import {
 import { useState, type ReactNode } from 'react'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
-import { PersonAvatar } from '@winterop-com/sokkel-ui/PersonAvatar'
 import { Rail, type RailEntry, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
@@ -83,15 +82,19 @@ function strip(waiting: boolean, nested = false): RailGroup[] {
     return [{ id: 'places', entries }]
 }
 
-/** The foot of a strip: a button that makes something new, and the account's avatar with its presence. */
+/** The foot of a strip: a button that makes something new, and the account, its avatar alone on a tile with its menu. */
 const STRIP_FOOT = (
     <>
         <IconButton label="Create" variant="secondary" size="icon-lg">
             <Plus aria-hidden />
         </IconButton>
-        <IconButton label="Account" size="icon-lg">
-            <PersonAvatar name="ada" color="blue" image={pictureOf('ada')} size="lg" shape="square" presence="active" />
-        </IconButton>
+        <AccountMenu
+            name="ada"
+            image={pictureOf('ada')}
+            where="tidevann.example.org"
+            onSettings={() => undefined}
+            onSignOut={() => undefined}
+        />
     </>
 )
 
@@ -346,15 +349,19 @@ function RibbonRail() {
  */
 export const Ribbon: StoryObj = { render: () => <RibbonRail /> }
 
-/** The foot of an icon strip: a button that makes something new, and the account's avatar with its presence, at the collapsed rail's size. */
+/** The foot of an icon strip: a button that makes something new, and the account at the collapsed rail's size. */
 const ICON_FOOT = (
     <>
         <IconButton label="Create">
             <Plus aria-hidden />
         </IconButton>
-        <IconButton label="Account">
-            <PersonAvatar name="ada" color="blue" image={pictureOf('ada')} size="sm" presence="active" />
-        </IconButton>
+        <AccountMenu
+            name="ada"
+            image={pictureOf('ada')}
+            where="tidevann.example.org"
+            onSettings={() => undefined}
+            onSignOut={() => undefined}
+        />
     </>
 )
 

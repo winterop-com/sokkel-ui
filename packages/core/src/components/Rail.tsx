@@ -19,7 +19,7 @@ import { cn } from '../lib/cn'
 import { useTrafficLights } from '../lib/desktop'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { DragPartsContext } from './drag-parts'
-import { RailCollapsed, ShellDesktop, ShellDrawer, ShellFootCell, ShellRailMode } from './shell-context'
+import { RailCollapsed, RailStripFoot, ShellDesktop, ShellDrawer, ShellFootCell, ShellRailMode } from './shell-context'
 import { ResizeHandle } from './ResizeHandle'
 import { Count } from './Count'
 import { Dot } from './Dot'
@@ -252,7 +252,8 @@ export interface RailProps {
  * channels: each entry an icon with its short label under it, the active one's icon on a soft
  * wash, a count or an unread dot at the icon's upper corner, clear of the icon and of the column's
  * edge. The mark, when given, is the workspace's tile at the top, and `foot` stacks its items at
- * the bottom, such as an add button and the account's avatar. A strip neither collapses nor resizes.
+ * the bottom, such as an add button and the account; an `AccountMenu` there draws its compact face,
+ * the avatar alone on a tile the strip's size. A strip neither collapses nor resizes.
  * With `labels={false}` the strip is drawn at the collapsed rail's size, as an icon strip beside a
  * sidebar of the app's own: its tile the head's 32, each entry the collapsed rail's icon tile with
  * its label in the tooltip, the groups divided by the collapsed rail's rule, a parent's flyout as
@@ -1099,7 +1100,7 @@ function Strip({
             )}
             {foot !== undefined && (
                 <div className={cn('flex shrink-0 flex-col items-center', labels ? 'gap-3 px-1 pt-2 pb-3' : 'gap-1 px-2 pt-2 pb-3')}>
-                    {foot}
+                    <RailStripFoot value={labels ? 'labels' : 'icons'}>{foot}</RailStripFoot>
                 </div>
             )}
         </aside>

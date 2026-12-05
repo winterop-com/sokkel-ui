@@ -6,8 +6,9 @@ import { ShortcutRegistry, useShortcuts } from '../hooks/use-shortcuts'
 import { cn } from '../lib/cn'
 import { POPUP } from '../lib/popup'
 import { useWords, type WordsPart } from '../lib/words'
-import { RailCollapsed, ShellDrawer, ShellShortcuts } from './shell-context'
+import { RailCollapsed, RailStripFoot, ShellDrawer, ShellShortcuts } from './shell-context'
 import { menu as Menu } from './ui/deferred-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 /** A row an app adds to the account menu: its words, its icon and what choosing it does. */
 export interface AccountMenuRow {
@@ -64,6 +65,10 @@ export interface AccountMenuProps {
  * stays.
  *
  * Expanded, it fills the cell edge to edge; collapsed, it is the picture or the initial alone. In
+ * a strip's foot (`Rail` `variant="strip"`, with or without its labels) it draws its compact face,
+ * whatever `collapsed` says: the avatar alone, centered on a square tile as large as the strip's
+ * other foot controls, its name in the library's tooltip beside it, the same menu opening beside the
+ * strip. In
  * the shell's drawer on a narrow window it is drawn expanded, as the rail there is, and a row
  * chosen in its menu closes the drawer as well.
  *
@@ -95,6 +100,7 @@ export function AccountMenu({
     const drawer = useContext(ShellDrawer)
     // A rail a screen narrows through the shell decides in place of the app's own.
     const narrowed = useContext(RailCollapsed)
+    const strip = useContext(RailStripFoot)
     const collapsed = drawer === undefined && (narrowed ?? kept)
     const inShell = useContext(ShortcutRegistry) !== undefined
     const shellShortcuts = useContext(ShellShortcuts)
@@ -137,25 +143,53 @@ export function AccountMenu({
                 if (!open && details.reason === 'item-press') drawer?.close()
             }}
         >
-            <Menu.Trigger
-                aria-label={words.account}
-                className="@container mx-1.5 my-1 flex h-[calc(100%-0.5rem)] w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-md pr-1.5 pl-2.5 text-sm outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid data-popup-open:bg-hover"
-            >
-                {avatar('size-6')}
-                {!collapsed && (
-                    <>
-                        <span className="flex min-w-0 flex-1 items-baseline gap-1.5 text-left">
-                            <span className="max-w-full shrink-0 truncate font-medium">{name}</span>
-                            {detail !== undefined && (
-                                <span className="min-w-0 truncate text-xs text-muted-foreground @max-[13rem]:hidden">{detail}</span>
-                            )}
-                        </span>
-                        <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    </>
-                )}
-            </Menu.Trigger>
+            {strip === undefined ? (
+                <Menu.Trigger
+                    aria-label={words.account}
+                    className="@container mx-1.5 my-1 flex h-[calc(100%-0.5rem)] w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-md pr-1.5 pl-2.5 text-sm outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid data-popup-open:bg-hover"
+                >
+                    {avatar('size-6')}
+                    {!collapsed && (
+                        <>
+                            <span className="flex min-w-0 flex-1 items-baseline gap-1.5 text-left">
+                                <span className="max-w-full shrink-0 truncate font-medium">{name}</span>
+                                {detail !== undefined && (
+                                    <span className="min-w-0 truncate text-xs text-muted-foreground @max-[13rem]:hidden">{detail}</span>
+                                )}
+                            </span>
+                            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        </>
+                    )}
+                </Menu.Trigger>
+            ) : (
+                <Tooltip>
+                    <TooltipTrigger
+                        render={
+                            <Menu.Trigger
+                                aria-label={words.account}
+                                className={cn(
+                                    'flex shrink-0 items-center justify-center rounded-md outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid data-popup-open:bg-hover',
+                                    strip === 'labels' ? 'size-(--density-control-lg)' : 'size-(--density-control)',
+                                )}
+                            />
+                        }
+                    >
+                        {avatar(strip === 'labels' ? 'size-8' : 'size-6')}
+                    </TooltipTrigger>
+                    <TooltipContent side="right" sideOffset={8}>
+                        {name}
+                    </TooltipContent>
+                </Tooltip>
+            )}
             <Menu.Portal>
-                <Menu.Positioner className="isolate z-popover outline-none" side="top" align="start" sideOffset={4} alignOffset={4}>
+                <Menu.Positioner
+                    className="isolate z-popover outline-none"
+                    // Beside a strip, level with its foot; over the foot cell elsewhere.
+                    side={strip === undefined ? 'top' : 'right'}
+                    align={strip === undefined ? 'start' : 'end'}
+                    sideOffset={strip === undefined ? 4 : 8}
+                    alignOffset={strip === undefined ? 4 : 0}
+                >
                     <Menu.Popup data-slot="dropdown-menu-content" className={cn(POPUP, 'w-64 p-1')}>
                         <div className="flex items-center gap-2.5 px-2 py-2">
                             {avatar('size-8')}

@@ -48,6 +48,13 @@ export const ShellRailAsk = createContext<((id: string, mode: RailMode) => () =>
  */
 export const RailCollapsed = createContext<boolean | undefined>(undefined)
 
+/**
+ * A strip's foot, for the account drawn there: `labels` in a strip with its labels, `icons` in one
+ * without, so the account draws its compact face, the avatar alone on a tile the strip's size;
+ * undefined outside a strip's foot.
+ */
+export const RailStripFoot = createContext<'labels' | 'icons' | undefined>(undefined)
+
 /** The shell's tab strip, for the side panel inside; undefined where the shell draws none. */
 export const ShellPanelStrip = createContext<PanelStrip | undefined>(undefined)
 
