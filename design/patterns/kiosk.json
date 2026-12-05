@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
         "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "b99664f", "note": "Not in sokkel-tui's reports as of b99664f."}
+        "sokkel-tui": {
+            "state": "missing",
+            "as_of": "f137bfe",
+            "note": "Not drawn. sokkel-tui's shell has a full screen (no rail and no top bar, the page over the status line, ShellState::kiosk) and the status wall part, but not this frame: the head with its clock, the counters, the stage and its aside, and the bottom strip."
+        }
     },
     "summary": "The frame of a wall or kiosk view, for a screen on a wall with nobody at a keyboard: no rail and no top bar, only a head (the mark, the title, quiet actions and a large clock), a row of counters, the stage with an aside beside it, and a strip along the bottom. It fills the height it is given on the app's background and the stage takes all the room the rest leaves. In a narrow room everything stacks and the frame scrolls down, never sideways.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Kiosk.tsx"]},
