@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {"state": "built", "as_of": "52bb81b"},
         "sokkel-tui": {
-            "state": "built",
-            "as_of": "edd2ec6",
-            "note": "Attach: files held as a row each, and Send with files alone. Not drawn, as the cells note says: the over state, and no mark or picture for a held file."
+            "state": "partial",
+            "as_of": "f137bfe",
+            "note": "The toolbar fitting its groups with More, the code block's languages, Write and Preview, also send, Send with its schedule, and an emoji picker at the caret; attach, files held as a row each, and Send with files alone. Not yet, as sokkel-tui's plan says: the mention list and the markdown preview. Not drawn, as the cells note says: the over state, and no mark or picture for a held file."
         }
     },
     "summary": "Where a message to people is written, as at the foot of a team chat's channel: a box on the field's ground, rounded by radius-composer, with the formatting toolbar on top (its groups as its width has room for, the rest behind More, and Write and Preview at its end), the text that grows with what is typed, and a row under it with add, the text style toggle, emoji and mention at the start, then the app's actions, and a round Send at the end with an optional schedule menu. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. A toolbar button wraps the selection in markdown; the code block button puts it in a fence named for the language chosen. Preview draws the message as a sent one is.",

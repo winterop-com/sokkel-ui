@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f). Not yet: trailEnds ancestor and the back chevron; the palette's edge turns ring on any focus."
+            "as_of": "7313257",
+            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). Not yet: trailEnds ancestor and the back chevron."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
@@ -284,21 +284,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "palette focus",
-            "spec": "On keyboard focus only: a 2px ring outline 2 off, as every control of the frame.",
-            "today": "As of ebf2a56 the palette's button (search_button, palette_keys_button) turns its edge ring and adds a 1px ring outside it on any focus (response.has_focus), a press included, not on keyboard focus only."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "trailEnds ancestor: a chevron after the last crumb, and below 768 the back chevron before it.",
-            "today": "As of ebf2a56 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "search field below 768",
-            "spec": "Below 768 the search field gives way to the palette's button.",
-            "today": "As of ebf2a56 TopBar draws the start it is given (the search field) at every width; below 768 only the palette's button turns into the icon, so an app leaves the field out itself."
+            "today": "As of 7313257 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
         }
     ]
 }
