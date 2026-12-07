@@ -239,12 +239,5 @@
             "The menu is parts/dropdown-menu (Base UI's), loaded when first opened."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c11 reads it, with the remove and the selected chip; absent's dashed edge drawn whole in border-strong. Not drawn by the part: the menu (the app opens a DropdownMenu under the chip)."
-        }
-    ]
+    "drift": []
 }

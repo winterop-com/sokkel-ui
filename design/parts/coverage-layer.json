@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d22cf9d",
+            "note": "CoverageLayer after sokkel-ui's, a MapLayer given to MapView::show_with (which draws layers over the areas and under the routes and markers, their labels over the markers): each SensorCone { id, lat, lon, range, bearing, width, tone } cut into bands (6) from the sensor out, each a ring of triangles (a fan for the nearest) along destination's great circle, in its MapTone's token (track-friend and the rest, muted-foreground for plain) at 0.28 x its nearness to the power 1.6, inside an edge 1 wide at 0.55; RangeRings { id, lat, lon, distances, tone, label_bearing } dashed 2 on 2, 1 wide at 0.7, each distance written where its label bearing meets it in text.2xs muted-foreground in tabular figures on card/80, padded 4 across, rounded by radius-mini, centered, only in view (ring_distance: 20 km, 2.5 NM, whole meters under a kilometer). bands, unit (DistanceUnit km, mi, nmi), labels, colors (ToneColors), opacity and visible as the web's. With sweep (CoverageSweep { period 4000, trail 90 }) a fan in steps of 2 degrees and 6 rings behind the beam, each vertex lit 0.6 x glow + 0.7 x edge (edge 1.2 degrees) and 0.45 dimmer toward the range, white mixed in by half the edge in the dark scheme; a disc turns from north, a sector across its width and on over its trail, each cone from its id's FNV phase; held at 0.3 of the turn while motion is off, and asking for frames only while the map is in sight. It answers no pointer."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "f137bfe",
@@ -101,16 +105,16 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        },
-        {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of f137bfe, as proposal c17 reads it, over the app's cells: cones and range rings stepped through cells, the sweep's beam, a plain cone's fill in 24-bit and 256 colors. Not drawn: a toned cone's fill (no resolved color), the fade by distance and the sweep's glow."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the sweep's glow interpolated across 2 degree steps",
+            "spec": "The sweep's glow fades per pixel by how far it trails the beam, as a shader computes it.",
+            "today": "As of d22cf9d, egui draws the sweep as a mesh whose colors are worked per vertex, every 2 degrees and 6 rings, and blended linearly between them; the leading edge keeps its own vertices, so it stays sharp."
         }
     ],
     "cells": {

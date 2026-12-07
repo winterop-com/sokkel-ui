@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "f137bfe",
-            "note": "The time series panel's lines and areas, stacked and stepped series, the legend hiding series, marks and targets, the tooltip said in the status line, on the chart paints (c14). Not drawn: the other kinds, for which its cells note has no reading yet."
+            "as_of": "83a2c31",
+            "note": "The time series panel's lines and areas, stacked and stepped series, the legend hiding series, marks and targets, the tooltip said in the status line, on the chart paints (c14). The other kinds as the cells note reads them (C36), in ChartPanel: bars up and along, grouped and stacked, in spark-levels and bar-levels eighths (ASCII whole cells, # from half), a bar starting inside a cell in the ground's block over its color and in sixteen colors reverse video with the bar's index as ink; without color each series a shade by its order from the darkest, the first keeping its eighths at a free end; a waterfall at most 5 columns, rises good, falls critical, the total chart-2, its steps joined by dashed-across; a gauge on the stat tile's meter; a heatmap in shades' four glyphs on one token, the first token's two shades then whole blocks on several, showScale, missing cells; a donut and a pie as a bar of their slices (the donut's total over it); a funnel in chart-2; BarGauge a row a reading. A hidden legend entry in chart.base.hidden.legendItem's faded.hidden ink with swatch-hollow, its name struck. Not drawn: the kinds the cells note leaves for a later round or does not read in cells."
         }
     },
     "summary": "The look every chart kind shares, drawn from rows: a chart takes rows, a kind that says how to draw them and the fields to read, and draws in the theme it sits in. Quiet axes in border with their labels in muted-foreground, grid lines across the value axis a step lighter than the border, series in the theme's categorical order (or the colors a spec names, or each run state's status color with statuses), a line one and a half wide, bars at most 28 wide, a tooltip on the popover's look with a swatch, a label and a figure per series, dashed lines across at a scale's steps and down at marked categories, and a legend beside the chart whose entries hide or emphasize their series. A figure that is not there is the dash, and is left out of a tooltip. A candlestick draws open, high, low and close per category, rises in good and falls in critical, with an optional volume panel, moving averages and zoom. This spec is the look and the shared behavior; the kinds (bar, line, area, donut and the rest) are not specified one by one yet, and the frame around a chart (title, menu, export, expand, data view, loading, empty and failed) is parts/dashboard-panel's.",
@@ -487,9 +487,9 @@
         },
         {
             "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, the time series panel's lines and areas, stacked and stepped series, the legend hiding series, marks and targets, the tooltip said in the status line, on the chart paints (c14). Not drawn: the other kinds, for which its cells note has no reading yet."
+            "what": "the kinds left for a later round",
+            "spec": "Scatter, histogram, boxplot, bullet, range, fan, stream, dual, linked and the candlestick, which chart's cells.note leaves for a later round, each adding pieces of its own.",
+            "today": "As of 83a2c31: Not drawn: ChartKind has bar, gauge, heatmap, donut, pie, funnel and waterfall."
         }
     ]
 }

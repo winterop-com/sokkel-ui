@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d9bd396",
+            "note": "MapRuler after sokkel-ui-maps', kept by the app between frames and drawn after MapView::show in the map's layer and the scheme the map wears. Its button is an IconButton on_card with Lucide's ruler, in its corner (MapCorner, the top right by default) 12 in from the map's edge and 8 under the map's own buttons (MapView::corner_place), its tooltip opening away from the corner; pressed while on: the accent ground and accent-foreground ink in a primary edge. While on it takes the map's presses (they choose no marker or area, and Escape leaves full screen no more) and the pointer over the map is a crosshair: a press sets the first point, the line follows the pointer to where a second press sets the other, a third starts again. The line is the great circle in 48 steps (geodesy::great_circle), 1.75 wide in foreground dashed 5.25 on 3.5 (3 on 2 times its width) over a 4 wide casing in card at 80%; each end a dot 3.5 in radius in foreground ringed 1.5 in card. The chip stands 8 over the line's middle: words.measured with format_distance (three significant figures below 100, whole above, whole meters under a kilometer) and format_bearing (047°), text.xs at 450 in tabular figures in foreground on card, padded 6 across and 2 down, radius-control, a 1 ring of foreground at 10% and elevation-surface; said as a label. Escape, while no widget has the keyboard, clears the measurement, and with nothing measured turns it off. active is a field the app may hold; default_active, default_points, unit (km, mi, nmi), corner and button(false) as the web's; MapRulerResponse says toggled (onActiveChange) and measured, Some(Some(Measurement)) when one finishes and Some(None) when it is cleared (onMeasure). MapRulerWords holds measure and measured, a closure of the distance and the bearing."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -108,12 +112,5 @@
             "The ruler takes the map's presses through its context's takeClicks while it is on."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        }
-    ]
+    "drift": []
 }

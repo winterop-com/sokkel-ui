@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "bf83556",
+            "note": "ZoneLayer (sokkel-egui-maps), a MapLayer holding its zones, handed to MapView::show_with before the layers drawn over it: each Zone (an outline, polygons or a GeoJSON polygon or multipolygon, holes included, a ring it cannot read leaving its polygon out) in its MapTone (track-<affiliation> or muted-foreground for plain; colors override). Solid: the tone at 0.18, 0.24 under the pointer, 0.3 selected, filled even-odd so holes stay open; hatched: lines 1 wide every 6 rising to the right at 0.7, 0.95, 1; none: nothing, the inside still answering. The edge round the zone and its holes 1.5 in the tone, 2 under the pointer, 2.5 selected in map-selection over a 5 wide halo in card, dashed 3 on 2 line widths when dashed. With glow, a soft line in the tone just outside the edge (offset 5, into the holes). The label at the middle of the largest part's area in text.2xs at medium weight on card/80, padded 4, radius-mini, left out where it would cover another zone's, the selected one's first on card ringed 1 in map-selection. opacity fades the whole layer; a press (or within 2 of an edge) selects the zone as the map's selected. Drawn under the map's routes and markers, labels over them, each zone placed at its label so a MapPopup finds it by point_of."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "f137bfe",
@@ -116,16 +120,16 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        },
-        {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of f137bfe, as proposal c17 reads it and its cells note says: the edge stepped through cells, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines. Not drawn: a toned zone's solid fill (no resolved color) and the glow."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "glow drawn as stacked lines",
+            "spec": "glow: a soft blurred line round the zone just outside it, in the tone.",
+            "today": "As of bf83556, nine lines from 18 to 2 wide, each the tone at 0.55 of 12 percent, along the edge moved 5 outward, in place of maplibre's 10 wide line blurred over 8: strongest along its middle, its steps faintly visible."
         }
     ],
     "cells": {

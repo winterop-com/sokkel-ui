@@ -5,11 +5,15 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "269779b",
+            "note": "Kiosk after sokkel-ui's (crates/core/src/widgets/kiosk.rs; stories Patterns/Kiosk, Patterns/Kiosk/Wall and Patterns/Kiosk/Narrow in examples/storybook/src/stories/wall.rs). Kiosk::new(id, title) with label, clock, mark(|ui|), actions(|ui|), figures(Vec<Stat>), aside(|ui|), aside_width(AsideWidth::Sm|Md|Lg: 256, 320, 384, Md the default), foot(|ui|) and framed; show(ui, rect, |ui| stage) fills rect, show_window(ui, ..) the window. The frame is the rect on background in foreground, measured on its own width: from KIOSK_WIDE (768) padded 16 with its pieces 16 apart, below it 12 and 12 (kiosk_gap). Inside one vertical ScrollArea that never scrolls sideways, the column grows to the frame's height: the head (one row, centered, 12 apart: the mark at its own size, the title in text.page-title cut to one line with an ellipsis and said as a heading, the actions left to right 4 apart in muted-foreground, the clock in tabular figures, text.statistic from 768 and text.page at 500 below it, said as a label; the ends that do not fit beside a title given no room go onto a second line 4 below, from its start), the counters (each Stat drawn as a tile by StatTiles: as many equal columns as fit at KIOSK_FIGURE_MIN 144, 12 apart, each row's tiles as tall as its tallest; the pressed one comes back as KioskResponse.figure), the stage taking all the room the rest leaves and never under KIOSK_STAGE_MIN (288), its closure given a Ui exactly the stage's rect and clipped to it so what it draws fills it edge to edge, the aside from 768 at the stage's end at its width, as tall as the stage and in a ScrollArea of its own, below 768 under the stage at its own height, and the foot along the bottom at its own height. The mark's, the actions', a stacked aside's and the foot's sizes are measured as drawn and the pass is laid out again (request_discard) when they change. The frame is a region named by label (the title without one). PageUp, PageDown, Home and End scroll it, as the pattern's keyboard says (open questions, C39), since egui's ScrollArea has no paging keys: after the pieces are drawn the kiosk takes each key still unconsumed (a widget that takes one consumes it; a focused text field keeps Home and End), while nothing is focused or the focus is in the frame, and scrolls a page (the scroller's height) up or down or to its top or end, never past either and never sideways, at the next pass: the aside while the focus is in it beside the stage, otherwise the frame, and the aside beside the stage while the frame fits its room; a key nothing can scroll by is left unconsumed. Tab goes through the actions, then whatever the stage, the aside and the foot hold; focus rings are the parts' own, under keyboard focus only."
+        },
         "sokkel-tui": {
-            "state": "missing",
-            "as_of": "f137bfe",
-            "note": "Not drawn. sokkel-tui's shell has a full screen (no rail and no top bar, the page over the status line, ShellState::kiosk) and the status wall part, but not this frame: the head with its clock, the counters, the stage and its aside, and the bottom strip."
+            "state": "built",
+            "as_of": "a8f6518",
+            "note": "Drawn as the pattern's cells note says (Kiosk): the head with the app's mark, the title, quiet actions and the clock (one row, the statistic role from md and the page role below it; where the ends do not fit, the clock wraps to a second row first, then the actions); Stat tiles as counters in equal columns of at least 17, each row filled and even; the stage taking the rows left, at least 8; the aside beside it from md's 90 columns of the frame's own room at 30, 38 or 46 columns, scrolling by itself, or under it stacked; the foot. Below 90 columns it stacks and scrolls down, never sideways. The wheel scrolls what is under it; PageUp, PageDown, Home and End, where the focused stop does not take them, scroll the aside while the focus is in it beside the stage (the app names the piece the focus is in), otherwise the frame, and the aside beside the stage while the frame fits. It stands in the shell's full screen with the page flush (ShellApp::page_flush)."
         }
     },
     "summary": "The frame of a wall or kiosk view, for a screen on a wall with nobody at a keyboard: no rail and no top bar, only a head (the mark, the title, quiet actions and a large clock), a row of counters, the stage with an aside beside it, and a strip along the bottom. It fills the height it is given on the app's background and the stage takes all the room the rest leaves. In a narrow room everything stacks and the frame scrolls down, never sideways.",
@@ -159,15 +163,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such pattern."
+            "what": "figures are stats",
+            "spec": "options.figures: a node, a row of counters each a stat.",
+            "today": "figures takes Stat values and draws each as a tile (Stat::tile through StatTiles); anything other than a Stat goes on the stage, the aside or the foot."
         },
         {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of b99664f its reports name no such pattern."
+            "renderer": "sokkel-egui",
+            "what": "region named by the title",
+            "spec": "options.label: names the region for a screen reader.",
+            "today": "Without a label the region is named by the title rather than left unnamed, so a screen reader always has a name for it."
         }
     ]
 }

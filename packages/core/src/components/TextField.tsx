@@ -45,11 +45,16 @@ export interface TextFieldProps {
     autoFocus?: boolean
     autoComplete?: string
     readOnly?: boolean
+    /**
+     * The app is working on the value, such as adding or saving it: the text is held read only, with a
+     * spinner at the control's end, and the focus stays in it.
+     */
+    busy?: boolean
     disabled?: boolean
     onChange?: (value: string) => void
-    /** Enter pressed in a one-line input. */
+    /** Enter pressed in a one-line input, unless it is busy. */
     onEnter?: () => void
-    /** Escape pressed in a one-line input, such as to drop an edit. */
+    /** Escape pressed in a one-line input, such as to drop an edit, unless it is busy. */
     onEscape?: () => void
     onBlur?: () => void
     /** Classes for the field, such as its span in a grid. */
@@ -62,7 +67,8 @@ export interface TextFieldProps {
  * input, the help line describes it, and an issue marks it invalid and draws its edge, so a form
  * states each of these once. `multiline` makes it a text area that grows with its text, up to
  * `maxRows` lines and then scrolling; `mono` sets the value in the code face for keys and
- * addresses, `monoLabel` the label too, and `numeric` sets it in figures that line up.
+ * addresses, `monoLabel` the label too, and `numeric` sets it in figures that line up. `busy` holds
+ * the value read only with a spinner at the control's end while the app adds or saves it.
  */
 export function TextField({
     id,
@@ -92,6 +98,7 @@ export function TextField({
     autoFocus,
     autoComplete,
     readOnly,
+    busy = false,
     disabled,
     onChange,
     onEnter,
@@ -109,9 +116,10 @@ export function TextField({
         defaultValue,
         placeholder,
         autoFocus,
-        readOnly,
+        readOnly: readOnly === true || busy || undefined,
         disabled,
         onBlur,
+        'aria-busy': busy || undefined,
         spellCheck: mono ? false : undefined,
         'aria-invalid': invalid,
         'aria-required': required === true || undefined,
@@ -131,6 +139,7 @@ export function TextField({
             issues={all}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
+            busy={busy}
             className={className}
             words={words}
             mono={monoLabel}
@@ -152,6 +161,7 @@ export function TextField({
                     className={face}
                     onChange={(event) => onChange?.(event.target.value)}
                     onKeyDown={(event) => {
+                        if (busy) return
                         if (event.key === 'Enter' && onEnter !== undefined) onEnter()
                         if (event.key === 'Escape' && onEscape !== undefined) onEscape()
                     }}

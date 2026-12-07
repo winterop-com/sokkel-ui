@@ -189,12 +189,6 @@
             "what": "gaps",
             "spec": "This spec.",
             "today": "As of ebf2a56, Problem draws the box, the head, the detail, the technical details and the actions as specified. Not yet: the mark in the tone itself (critical, warning) where the spec says critical-ink and warning-ink; a detail's backticked parts in the code face with no muted chip (radius-sm, padded 4); and the announcement (no alert for an error, no status for a warning)."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as its cells note says. Not drawn: the technical row's hover, which has no paint over the problem's box (c11)."
         }
     ]
 }

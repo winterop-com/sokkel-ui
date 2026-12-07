@@ -5,9 +5,9 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {
-            "state": "partial",
-            "as_of": "97f92d8",
-            "note": "Counts in words are formatted for en-US, not the app's locale (drift)."
+            "state": "built",
+            "as_of": "ce337be",
+            "note": "Drawn from the spec. The counts in its English words follow the app's locale (LocaleProvider) where the catalog does not say the word, as the catalog's words do."
         },
         "sokkel-egui": {
             "state": "built",
@@ -15,9 +15,9 @@
             "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "b410be2",
-            "note": "Rows reorder on , and . and by a grip's press and drag (onReorder), F2 and any character but , and . opening a cell where the rows reorder (C29); the grip leads the first cell after the select column and before a detail's chevron, and a card's title line before its box, muted-foreground at rest and foreground on the hover ground under the pointer or while held (C30); the Columns button is columns-3 alone, three columns, its name in the status line on focus, a Tab stop of its own before the table's, Escape from its menu returning to it; the menu shows, hides and moves columns, a column that does not hide a ticked check row in muted-foreground, the move chevrons at the row's end, , and . moving the highlighted column; no Columns button over stacked cards; a select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. Not yet: the date editor and the grid view, with the bar over stacked cards and its sort menu."
+            "state": "built",
+            "as_of": "83a2c31",
+            "note": "Rows reorder on , and . and by a grip's press and drag (onReorder), F2 and any character but , and . opening a cell where the rows reorder (C29); the grip leads the first cell after the select column and before a detail's chevron, and a card's title line before its box, muted-foreground at rest and foreground on the hover ground under the pointer or while held (C30); the Columns button is columns-3 alone, three columns, its name in the status line on focus, a Tab stop of its own before the table's, Escape from its menu returning to it; the menu shows, hides and moves columns, a column that does not hide a ticked check row in muted-foreground, the move chevrons at the row's end, , and . moving the highlighted column; no Columns button over stacked cards; a select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. The grid view and the bar over cards (C32): cards stacked or in the grid in the frame under the bar, a blank row under it at regular and a column in; grid cards as many a line as are at least 23 columns, 2 columns and a blank row apart, one height, names at most half a card; the active card's focus-mark in ring at its title line's start; where groups are given a group head across the grid before its cards; placeholder cards filling the view while loading; the view switch as table and layout-grid alone, three columns a column apart, tableView and gridView in the status line on focus, the view shown on secondary (reverse video in sixteen colors and without color), the other in muted-foreground and in foreground on the hover ground under the pointer; the sort button (the order's arrow and the sorted column's header or Sort) and its menu over cards and in a table drawn without heads (columnHeads false); the bar's controls Tab stops in their order before the table's, Down opening the sort menu. The date editor: the date field's input bare in the cell with its pick, critical while it does not read, Enter, F2, a press, Backspace or Delete opening it, Down its calendar as the date field's popup under the cell lined up with its start, past the frame where it must and above the cell where the window has no room below."
         }
     },
     "summary": "The one table: every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows at the density's row height, drawing only those in view; heads that sort and resize; selection with a bar; one row picked for a detail beside it; rows stacked as cards when its own box is narrow.",
@@ -683,7 +683,7 @@
             "In the head row the focus is on the chosen head's sort button, which is no tab stop of its own (tabindex -1), so its own focus look marks it and assistive technology reads its name and order; Down, Tab back or a press on the table gives the focus back to the table.",
             "Content columns are measured in the DOM and again once fonts load.",
             "Base UI's checkbox and the menus load after first paint; the boxes are drawn the same until then. The pager's page size select, the rows' right-click menus and the own search's field and finding load the first time a table that pages, has row actions or has a searchBy is drawn: until then the pager shows the page size as text, a right click on a row is the browser's, and the bar keeps the field's place.",
-            "Numbers in words are formatted for en-US until a locale arrives (roadmap).",
+            "Its English words write their counts in the LocaleProvider's locale (1.234 rows in de-DE) where the catalog does not say the word; without a provider, in en-US.",
             "Stacked cards are windowed: only those in view and a half view either side are drawn. Cards that grow with their values (a primary value over more lines, a free title) are placed by their measured heights, each at the least it takes until it is measured, and the view stays put as cards above it are measured.",
             "An entry grid (counts entered by row and column, as a form's tally) is this table, not a part of its own: groupBy with each group's aggregate in its head, columns under band heads, editable number columns (editing, each cell saved on its own), and labeled cards with a field per column below stackBelow."
         ],
@@ -695,18 +695,5 @@
             "One focus stop: the table keeps the active row, and the head chosen in the head row, in its own state and paints their marks itself."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-ui",
-            "what": "words formatted for one locale",
-            "spec": "Counts in words are formatted by the app's locale.",
-            "today": "toLocaleString('en-US') in WORDS."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "the date editor and the grid view",
-            "spec": "A date column's editor, and the grid view (stacked cards with the bar over them: the search, the count and the grid's sort menu).",
-            "today": "As of b410be2, the table follows the cells note's grip, Columns button and columns menu (open questions C30). Not yet: the date editor and the grid view, with the bar over stacked cards and its sort menu."
-        }
-    ]
+    "drift": []
 }
