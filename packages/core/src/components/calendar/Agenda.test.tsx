@@ -45,7 +45,7 @@ const heads = (at: HTMLElement) => [...at.querySelectorAll('h3')].map((head) => 
 describe('Agenda', () => {
     it('lists the days with something on them under their heads, saying today and tomorrow', () => {
         const drawn = mount(<Agenda days={DAYS} events={EVENTS} now={at(17, 12)} />)
-        expect(heads(drawn)).toEqual(['Monday 16 November', 'Wednesday 18 NovemberTomorrow'])
+        expect(heads(drawn)).toEqual(['Monday, November 16', 'Wednesday, November 18Tomorrow'])
         expect(drawn.textContent).toContain('send-digest')
     })
 

@@ -11,7 +11,8 @@ import { writeCount } from '../lib/numbers'
 export type { FileKind } from './FileList'
 
 export interface FilePreviewWords {
-    rows: (shown: number, total: number) => string
+    /** Said under a table: all its rows, or the first `shown` of them; `all` says which. */
+    rows: (shown: number, total: number, all: boolean) => string
     /** Said under a table cut off at `maxRows` before the end was counted. */
     firstRows: (shown: number) => string
     unreadable: string
@@ -21,7 +22,8 @@ export interface FilePreviewWords {
 }
 
 export const FILE_PREVIEW_WORDS: FilePreviewWords = {
-    rows: (shown, total) => (shown === total ? `${total} rows` : `First ${shown} of ${total} rows`),
+    rows: (shown, total, all) =>
+        all ? `${writeCount(total)} ${total === 1 ? 'row' : 'rows'}` : `First ${writeCount(shown)} of ${writeCount(total)} rows`,
     firstRows: (shown) => `First ${writeCount(shown)} rows`,
     unreadable: 'This JSON does not parse; its text is shown.',
     none: 'No preview for this kind of file.',
@@ -29,11 +31,15 @@ export const FILE_PREVIEW_WORDS: FilePreviewWords = {
 }
 
 /** Where a catalog holds a file preview's words, and the arguments its phrases name. */
-export const FILE_PREVIEW_PART: WordsPart<FilePreviewWords> = { id: 'filePreview', words: FILE_PREVIEW_WORDS, args: { firstRows: 'shown' } }
+export const FILE_PREVIEW_PART: WordsPart<FilePreviewWords> = {
+    id: 'filePreview',
+    words: FILE_PREVIEW_WORDS,
+    args: { rows: 'shown total all', firstRows: 'shown' },
+}
 
 /** A file preview's phrases as ICU messages in English, for the catalog. */
 export const FILE_PREVIEW_MESSAGES: WordMessages<FilePreviewWords> = {
-    rows: null,
+    rows: '{all, select, true {{total, plural, one {# row} other {# rows}}} other {First {shown} of {total} rows}}',
     firstRows: 'First {shown} rows',
 }
 
@@ -105,7 +111,11 @@ function CsvTable({ text, cut, maxRows, words }: { text: string; cut: boolean; m
             rowKey={(line) => String(line.at)}
             variant="list"
             stackBelow={false}
-            foot={<span className="font-mono text-xs">{more ? words.firstRows(shown.length) : words.rows(shown.length, body.length)}</span>}
+            foot={
+                <span className="font-mono text-xs">
+                    {more ? words.firstRows(shown.length) : words.rows(shown.length, body.length, shown.length === body.length)}
+                </span>
+            }
         />
     )
 }

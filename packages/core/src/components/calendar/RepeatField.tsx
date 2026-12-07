@@ -1,23 +1,15 @@
-import { addMonths, format, startOfDay } from 'date-fns'
+import { addMonths, startOfDay } from 'date-fns'
 import { useState } from 'react'
 
 import { cn } from '../../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { isoDate, writeDay } from '../../lib/dates'
+import { writeCount } from '../../lib/numbers'
+import { useLocale, useWords, type WordMessages, type WordsPart } from '../../lib/words'
 import { DateField } from '../DateField'
 import { Columns, Stack } from '../Layout'
 import { NumberField } from '../NumberField'
 import { SelectField } from '../SelectField'
-import {
-    intervalOf,
-    lastDayOf,
-    isWeekdays,
-    ordinal,
-    weekdaysOf,
-    WEEKDAYS,
-    repeatLine,
-    type RepeatFrequency,
-    type RepeatRule,
-} from './repeat'
+import { intervalOf, lastDayOf, isWeekdays, ordinal, weekdaysOf, WEEKDAYS, type RepeatFrequency, type RepeatRule } from './repeat'
 
 export type { RepeatFrequency, RepeatRule } from './repeat'
 
@@ -51,8 +43,12 @@ export interface RepeatFieldWords {
     endsAfter: string
     until: string
     count: string
-    /** The rule in a line under the field, without its end. */
-    describe: (rule: RepeatRule, first: Date) => string
+    /**
+     * The rule in a line under the field, without its end: how often (`weekdays` for Monday to
+     * Friday every week), every how many, its weekdays already listed (`weekdayName`s joined in the
+     * locale), and its first day, as a date and as its number in the month.
+     */
+    describe: (frequency: RepeatFrequency | 'weekdays', every: number, days: string, date: Date, day: number) => string
     /** An end after a number of times, by how many: once, 10 times. */
     endsCount: (count: number) => string
     /** An end on a last day, by the day as `lastDay` writes it: until 3 March 2027. */
@@ -63,17 +59,30 @@ export interface RepeatFieldWords {
     withEnd: (line: string, end: string) => string
 }
 
-/** A weekday's date in the week of 4 January 2026, a Sunday, for its name. */
-const weekdayDate = (day: number) => new Date(2026, 0, 4 + day)
+const SHORT_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const DAY_IN_YEAR: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric' }
+
+/** Every how many, in English: `Every week`, `Every 2 weeks`. */
+const everyUnit = (every: number, unit: string) => (every === 1 ? `Every ${unit}` : `Every ${writeCount(every)} ${unit}s`)
+
+/** The rule's line in English, as `describe` says it. */
+function describe(frequency: RepeatFrequency | 'weekdays', every: number, days: string, date: Date, day: number): string {
+    if (frequency === 'weekdays') return 'Every weekday'
+    if (frequency === 'weekly') return `${everyUnit(every, 'week')} on ${days}`
+    if (frequency === 'monthly') return `${everyUnit(every, 'month')} on the ${ordinal(day)}`
+    if (frequency === 'yearly') return `${everyUnit(every, 'year')} on ${writeDay(date, DAY_IN_YEAR)}`
+    return everyUnit(every, 'day')
+}
 
 export const REPEAT_FIELD_WORDS: RepeatFieldWords = {
     label: 'Repeats',
     never: 'Does not repeat',
     daily: 'Every day',
     weekdays: 'Every weekday',
-    weekly: (date) => `Every week on ${format(date, 'EEEE')}`,
+    weekly: (date) => `Every week on ${writeDay(date, { weekday: 'long' })}`,
     monthly: (day) => `Every month on the ${ordinal(day)}`,
-    yearly: (date) => `Every year on ${format(date, 'd MMMM')}`,
+    yearly: (date) => `Every year on ${writeDay(date, DAY_IN_YEAR)}`,
     custom: 'Custom',
     every: 'Every',
     period: 'Period',
@@ -82,18 +91,18 @@ export const REPEAT_FIELD_WORDS: RepeatFieldWords = {
     months: (count) => (count === 1 ? 'month' : 'months'),
     years: (count) => (count === 1 ? 'year' : 'years'),
     on: 'On',
-    weekday: (day) => format(weekdayDate(day), 'EEEEEE'),
-    weekdayName: (day) => format(weekdayDate(day), 'EEEE'),
+    weekday: (day) => SHORT_DAYS[Number(day)] ?? '',
+    weekdayName: (day) => DAY_NAMES[Number(day)] ?? '',
     ends: 'Ends',
     endsNever: 'Never',
     endsOn: 'On a day',
     endsAfter: 'After a number of times',
     until: 'Last day',
     count: 'Times',
-    describe: (rule, first) => repeatLine(rule, first),
+    describe,
     endsCount: (count) => (count === 1 ? 'once' : `${count.toLocaleString('en-US')} times`),
     endsUntil: (day) => `until ${day}`,
-    lastDay: (date) => format(date, 'd MMMM yyyy'),
+    lastDay: (date) => writeDay(date, { month: 'long', day: 'numeric', year: 'numeric' }),
     withEnd: (line, end) => `${line}, ${end}`,
 }
 
@@ -104,6 +113,11 @@ export const REPEAT_FIELD_PART: WordsPart<RepeatFieldWords> = {
     args: {
         weekly: 'date',
         monthly: 'day',
+        yearly: 'date',
+        weekday: 'day',
+        weekdayName: 'day',
+        describe: 'frequency every days date day',
+        lastDay: 'date',
         days: 'count',
         weeks: 'count',
         months: 'count',
@@ -118,23 +132,31 @@ export const REPEAT_FIELD_PART: WordsPart<RepeatFieldWords> = {
 export const REPEAT_FIELD_MESSAGES: WordMessages<RepeatFieldWords> = {
     weekly: 'Every week on {date, date, ::EEEE}',
     monthly: 'Every month on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}',
-    yearly: null,
+    yearly: 'Every year on {date, date, ::MMMMd}',
     days: '{count, plural, one {day} other {days}}',
     weeks: '{count, plural, one {week} other {weeks}}',
     months: '{count, plural, one {month} other {months}}',
     years: '{count, plural, one {year} other {years}}',
-    weekday: null,
-    weekdayName: null,
-    describe: null,
+    weekday: '{day, select, 0 {Su} 1 {Mo} 2 {Tu} 3 {We} 4 {Th} 5 {Fr} 6 {Sa} other {}}',
+    weekdayName: '{day, select, 0 {Sunday} 1 {Monday} 2 {Tuesday} 3 {Wednesday} 4 {Thursday} 5 {Friday} 6 {Saturday} other {}}',
+    describe:
+        '{frequency, select, weekdays {Every weekday} weekly {{every, plural, one {Every week} other {Every # weeks}} on {days}} monthly {{every, plural, one {Every month} other {Every # months}} on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}} yearly {{every, plural, one {Every year} other {Every # years}} on {date, date, ::MMMMd}} other {{every, plural, one {Every day} other {Every # days}}}}',
     endsCount: '{count, plural, one {once} other {# times}}',
     endsUntil: 'until {day}',
-    lastDay: null,
+    lastDay: '{date, date, ::MMMMdyyyy}',
     withEnd: '{line}, {end}',
 }
 
-/** The rule's line with its end, in the field's words. */
-function sayRule(words: RepeatFieldWords, rule: RepeatRule, first: Date): string {
-    const line = words.describe(rule, first)
+/**
+ * A rule in a repeat field's words, with its end, as the field says it under itself: `Every week on
+ * Monday and Thursday, until March 3, 2027`. Its weekdays are listed in `locale`.
+ */
+export function sayRepeat(words: RepeatFieldWords, rule: RepeatRule, first: Date, locale = 'en-US', weekStartsOn: 0 | 1 = 1): string {
+    const frequency = isWeekdays(rule, first) ? 'weekdays' : rule.frequency
+    const days = new Intl.ListFormat(locale, { type: 'conjunction' }).format(
+        weekdaysOf(rule, first, weekStartsOn).map((day) => words.weekdayName(day)),
+    )
+    const line = words.describe(frequency, intervalOf(rule), days, first, first.getDate())
     const last = lastDayOf(rule)
     if (last !== undefined) return words.withEnd(line, words.endsUntil(words.lastDay(last)))
     if (rule.count !== undefined) return words.withEnd(line, words.endsCount(rule.count))
@@ -163,7 +185,7 @@ function choiceOf(rule: RepeatRule | null, first: Date): Choice {
     return days.length === 1 && days[0] === first.getDay() ? 'weekly' : 'custom'
 }
 
-const dayKey = (date: Date) => format(date, 'yyyy-MM-dd')
+const dayKey = isoDate
 
 const UNITS: readonly RepeatFrequency[] = ['daily', 'weekly', 'monthly', 'yearly']
 
@@ -202,6 +224,7 @@ export function RepeatField({
     words: given,
 }: RepeatFieldProps) {
     const words = useWords(REPEAT_FIELD_PART, given)
+    const locale = useLocale()
     const [customOpen, setCustomOpen] = useState(false)
     const ready = choiceOf(value, first)
     const choice: Choice = value !== null && customOpen ? 'custom' : ready
@@ -360,7 +383,7 @@ export function RepeatField({
             )}
             {value !== null && (
                 <p className="text-sm text-muted-foreground" aria-live="polite">
-                    {sayRule(words, value, first)}
+                    {sayRepeat(words, value, first, locale, weekStartsOn)}
                 </p>
             )}
         </Stack>

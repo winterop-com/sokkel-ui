@@ -492,7 +492,7 @@ export function WeekGrid<E extends CalendarEvent>({
                                 className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
                                 style={{ top: hour * hourHeight }}
                             >
-                                {words.hour(hour)}
+                                {words.hour(new Date(2000, 0, 1, hour))}
                             </span>
                         ))}
                         {now !== undefined && nowMinutes !== null && days.some((day) => isSameDay(day, now)) && (

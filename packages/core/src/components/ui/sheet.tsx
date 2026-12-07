@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import { cn } from '../../lib/cn'
 
+import { useWords, type WordsPart } from '../../lib/words'
 import { Button } from './button'
 import { XIcon } from 'lucide-react'
 
@@ -47,7 +48,19 @@ export type SheetContentProps = SheetPrimitive.Popup.Props & {
     /** The parts sit against each other with no gap, for a header and a body that draw their own rule and padding. */
     flush?: boolean
     showCloseButton?: boolean
+    /** The corner close's name; the sheet's `close` word without it. */
+    closeLabel?: string
 }
+
+/** The words a sheet's corner close says. */
+export interface SheetWords {
+    close: string
+}
+
+export const SHEET_WORDS: SheetWords = { close: 'Close' }
+
+/** Where a catalog holds a sheet's words. */
+export const SHEET_PART: WordsPart<SheetWords> = { id: 'sheet', words: SHEET_WORDS }
 
 function SheetContent({
     className,
@@ -56,8 +69,10 @@ function SheetContent({
     size = 'sm',
     flush = false,
     showCloseButton = true,
+    closeLabel,
     ...props
 }: SheetContentProps) {
+    const words = useWords(SHEET_PART)
     return (
         <SheetPortal>
             <SheetOverlay />
@@ -84,7 +99,7 @@ function SheetContent({
                         render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}
                     >
                         <XIcon />
-                        <span className="sr-only">Close</span>
+                        <span className="sr-only">{closeLabel ?? words.close}</span>
                     </SheetPrimitive.Close>
                 )}
             </SheetPrimitive.Popup>

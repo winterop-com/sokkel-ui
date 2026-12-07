@@ -8,6 +8,8 @@ import type { LegendStat } from '../ChartLegend'
 import type { ChartKind, ChartSpec } from '../kinds'
 import { written } from '../kinds/spec'
 import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { PANEL_CHART_PART } from './series'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 export type ChartPanelProps = ChartSpec & {
     kind: ChartKind
@@ -77,6 +79,7 @@ export function ChartPanel({
     className,
     ...rest
 }: ChartPanelProps) {
+    const chartNames = useWords(PANEL_CHART_PART)
     const spec = useSpec(rest)
     const items = useMemo(() => (legend === 'none' ? undefined : chartLegend(kind, spec)), [legend, kind, spec])
     const write = useMemo(() => (figure: number) => written(spec, figure), [spec])
@@ -109,7 +112,7 @@ export function ChartPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind={kind} label={label ?? (typeof title === 'string' ? title : 'Chart')} {...spec} {...state} />}
+            {(state) => <Chart kind={kind} label={label ?? (typeof title === 'string' ? title : chartNames.chart)} {...spec} {...state} />}
         </ChartFrame>
     )
 }

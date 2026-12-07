@@ -34,5 +34,13 @@
     "chartLegend.series": "Series",
     "panel.category": "Category",
     "panel.series": "Series",
-    "panel.value": "Value"
+    "panel.value": "Value",
+    "panelChart.bar": "Bar chart",
+    "panelChart.chart": "Chart",
+    "panelChart.combo": "Bars and lines",
+    "panelChart.gauge": "Gauge",
+    "panelChart.heatmap": "Heatmap",
+    "panelChart.radar": "Radar chart",
+    "panelChart.timeSeries": "Time series",
+    "pivot.count": "Count"
 }

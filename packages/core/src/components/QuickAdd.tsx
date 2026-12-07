@@ -18,9 +18,11 @@ export interface QuickAddWords extends IssueWords {
     adding: string
     /** What a refused add says when the app's error carries no message. */
     failed: string
+    /** What the empty field shows, unless `placeholder` gives it. */
+    placeholder: string
 }
 
-export const QUICK_ADD_WORDS: QuickAddWords = { add: 'Add', adding: 'Adding', failed: 'Could not add', ...ISSUE_WORDS }
+export const QUICK_ADD_WORDS: QuickAddWords = { add: 'Add', adding: 'Adding', failed: 'Could not add', placeholder: 'Add', ...ISSUE_WORDS }
 
 /** Where a catalog holds a quick add's words. */
 export const QUICK_ADD_PART: WordsPart<QuickAddWords> = { id: 'quickAdd', words: QUICK_ADD_WORDS, from: [ISSUE_PART] }
@@ -64,7 +66,7 @@ export interface QuickAddProps {
 export function QuickAdd({
     onAdd,
     validate,
-    placeholder = 'Add',
+    placeholder: givenPlaceholder,
     icon,
     disabled = false,
     value,
@@ -76,6 +78,7 @@ export function QuickAdd({
     className,
 }: QuickAddProps) {
     const words = useWords(QUICK_ADD_PART, given)
+    const placeholder = givenPlaceholder ?? words.placeholder
     const [own, setOwn] = useState(defaultValue)
     const text = value ?? own
     const [adding, setAdding] = useState(defaultState?.adding === true)

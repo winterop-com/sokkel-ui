@@ -49,7 +49,7 @@ describe('a rule in words', () => {
         expect(describeRepeat({ frequency: 'weekly', weekdays: [4, 1] }, FIRST)).toBe('Every week on Monday and Thursday')
         expect(describeRepeat({ frequency: 'weekly', weekdays: [1, 2, 3, 4, 5] }, FIRST)).toBe('Every weekday')
         expect(describeRepeat({ frequency: 'monthly', interval: 2, count: 10 }, FIRST)).toBe('Every 2 months on the 3rd, 10 times')
-        expect(describeRepeat({ frequency: 'yearly', until: '2030-12-03' }, FIRST)).toBe('Every year on 3 December, until 3 December 2030')
+        expect(describeRepeat({ frequency: 'yearly', until: '2030-12-03' }, FIRST)).toBe('Every year on December 3, until December 3, 2030')
         expect(describeRepeat({ frequency: 'daily', interval: 2 }, FIRST)).toBe('Every 2 days')
     })
 })

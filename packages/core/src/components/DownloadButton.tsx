@@ -2,7 +2,7 @@ import { Check, Download, Pause, Play, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { cn } from '../lib/cn'
-import { formatPercent } from '../lib/percent'
+import { percentShare, type PercentEdge } from '../lib/percent'
 import { IconButton } from './IconButton'
 import { Button, buttonVariants } from './ui/button'
 import { ProgressRing } from './ui/progress-ring'
@@ -16,8 +16,11 @@ export interface DownloadButtonWords {
     download: string
     /** What a running download says, given how many of how many parts are in. */
     progress: (count: number, total: number) => string
-    /** What a running download with a share and no count says, given the share from 0 to 1: by `formatPercent`, as `Progress` says it. */
-    share: (value: number) => string
+    /**
+     * What a running download with a share and no count says, given the share from 0 to 1 and its
+     * edge (`percentShare`), so it reads as `formatPercent` writes it: `<1%` and `>99%` at the edges.
+     */
+    share: (value: number, edge: PercentEdge) => string
     /** What a running download with no count and no share says. */
     running: string
     /** What a paused download says. */
@@ -36,7 +39,8 @@ export interface DownloadButtonWords {
 export const DOWNLOAD_BUTTON_WORDS: DownloadButtonWords = {
     download: 'Download',
     progress: (count, total) => `${writeCount(count)} of ${writeCount(total)}`,
-    share: formatPercent,
+    share: (value, edge) =>
+        edge === 'low' ? '<1%' : edge === 'high' ? '>99%' : value.toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 0 }),
     running: 'Downloading',
     paused: 'Paused',
     pause: 'Pause the download',
@@ -52,13 +56,13 @@ export const DOWNLOAD_BUTTON_WORDS: DownloadButtonWords = {
 export const DOWNLOAD_BUTTON_PART: WordsPart<DownloadButtonWords> = {
     id: 'downloadButton',
     words: DOWNLOAD_BUTTON_WORDS,
-    args: { progress: 'count total' },
+    args: { progress: 'count total', share: 'value edge' },
 }
 
 /** A download button's phrases as ICU messages in English, for the catalog. */
 export const DOWNLOAD_BUTTON_MESSAGES: WordMessages<DownloadButtonWords> = {
     progress: '{count} of {total}',
-    share: null,
+    share: '{edge, select, low {<1%} high {>99%} other {{value, number, ::percent}}}',
 }
 
 /** How long a first press to remove stays armed, in milliseconds. */
@@ -154,7 +158,7 @@ export function DownloadButton({
                 : count !== undefined && total !== undefined
                   ? words.progress(count, total)
                   : value !== undefined
-                    ? words.share(value)
+                    ? words.share(...percentShare(value))
                     : words.running
         const icon = size === 'sm' ? 'icon-sm' : size === 'lg' ? 'icon-lg' : 'icon'
         return (

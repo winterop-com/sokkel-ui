@@ -50,6 +50,9 @@ import {
     type DeferredValue,
     type Path,
     type SchemaIssue,
+    SCHEMA_ISSUE_PART,
+    SCHEMA_ISSUE_WORDS,
+    type SchemaIssueWords,
 } from './issues'
 
 /** What a server said about a value it refused, at the path it concerns. */
@@ -70,10 +73,15 @@ export interface SealedSecret {
 
 /** The words a schema form says; `issueCritical` and `issueWarning` reach every issue mark it draws. */
 export interface SchemaFormWords extends IssueWords {
-    /** An issue in words: the message, and what to do when the message alone does not say it. */
+    /**
+     * An issue in words: the message, and what to do when the message alone does not say it. By
+     * default the form says it in `issues`, its issue words, which a catalog translates.
+     */
     say: (issue: SchemaIssue, schema: JsonSchema) => { text: string; detail?: string }
-    /** The action that puts in the value a fix offers. */
-    use: (fix: unknown) => string
+    /** The words each issue is said in, unless `say` is given. */
+    issues?: Partial<SchemaIssueWords>
+    /** The action that puts in the value a fix offers, given the value as the schema writes it, or undefined for a list without its extras. */
+    use: (fix: string | undefined) => string
     add: string
     remove: string
     choose: string
@@ -91,8 +99,8 @@ export interface SchemaFormWords extends IssueWords {
     last: string
     /** Drawn after a required field's label when the form marks them with `requiredMark="word"`. */
     required: string
-    /** What applies when a field with a schema `default` is left empty, for a form drawn with `fallbacks`. */
-    fallback: (value: unknown) => string
+    /** What applies when a field with a schema `default` is left empty, for a form drawn with `fallbacks`, given the default as a string or as the schema writes it. */
+    fallback: (value: string) => string
     /** Marks the value an unset field shows as its schema `default`, which applies until one is chosen. */
     default: string
     /** A map's column heads. */
@@ -101,8 +109,10 @@ export interface SchemaFormWords extends IssueWords {
     /** A map row's key box and value box, named by the map's label and the row's place from 1. */
     mapKey: (field: string, row: number) => string
     mapValue: (field: string, row: number) => string
-    /** A map row's Remove, named by the map's label and the row's key, or its place from 1 while it has none. */
-    removeEntry: (field: string, row: string | number) => string
+    /** A map row's Remove, named by the map's label and the row's key. */
+    removeEntry: (field: string, key: string) => string
+    /** A map row's Remove while it has no key, named by the map's label and the row's place from 1. */
+    removeRow: (field: string, row: number) => string
     /** The choice that clears a select back to its schema default, given the default as shown. */
     useDefault: (value: string) => string
     /** Said at a map that has a key twice; the second is not taken. */
@@ -119,20 +129,23 @@ export interface SchemaFormWords extends IssueWords {
 }
 
 /**
- * An issue in plain English, from `./issue-words` once the checker has loaded with it; until then
- * only the issues known without it are said: text that does not read as a number, and a checker
- * that cannot be fetched.
+ * An issue in issue words, by `./issue-words` once the checker has loaded with it; until then only
+ * the issues known without it are said: text that does not read as a number, and a checker that
+ * cannot be fetched.
  */
-function say(issue: SchemaIssue, schema: JsonSchema): { text: string; detail?: string } {
+function sayIn(words: SchemaIssueWords, issue: SchemaIssue, schema: JsonSchema): { text: string; detail?: string } {
     const later = loadedSay()
-    if (later !== undefined) return later(issue, schema)
-    if (issue.kind === 'unchecked') return { text: 'The values cannot be checked, so the form cannot be sent', detail: issue.reason }
-    return { text: issue.kind === 'type' && issue.expected === 'integer' ? 'Enter a whole number' : 'Enter a number' }
+    if (later !== undefined) return later(issue, schema, words)
+    if (issue.kind === 'unchecked') return { text: words.unchecked, detail: issue.reason }
+    return { text: issue.kind === 'type' && issue.expected === 'integer' ? words.wholeNumber : words.number }
 }
+
+/** An issue in English. */
+const say = (issue: SchemaIssue, schema: JsonSchema) => sayIn(SCHEMA_ISSUE_WORDS, issue, schema)
 
 export const SCHEMA_FORM_WORDS: SchemaFormWords = {
     say,
-    use: (fix) => (Array.isArray(fix) ? 'Use the list without the extras' : `Use ${typeof fix === 'string' ? fix : literal(fix)}`),
+    use: (fix) => (fix === undefined ? 'Use the list without the extras' : `Use ${fix}`),
     add: 'Add',
     remove: 'Remove',
     choose: 'Choose',
@@ -145,13 +158,14 @@ export const SCHEMA_FORM_WORDS: SchemaFormWords = {
     first: 'Already first',
     last: 'Already last',
     required: 'required',
-    fallback: (value) => `Default is ${typeof value === 'string' ? value : literal(value)}`,
+    fallback: (value) => `Default is ${value}`,
     default: 'default',
     key: 'Key',
     value: 'Value',
     mapKey: (field, row) => `${field} key ${String(row)}`,
     mapValue: (field, row) => `${field} value ${String(row)}`,
-    removeEntry: (field, row) => (typeof row === 'number' ? `Remove ${field} row ${String(row)}` : `Remove ${field} ${row}`),
+    removeEntry: (field, key) => `Remove ${field} ${key}`,
+    removeRow: (field, row) => `Remove ${field} row ${writeCount(row)}`,
     useDefault: (value) => `Default (${value})`,
     repeatedKey: 'Each key only once',
     more: (count) => `${count.toLocaleString('en-US')} more ${count === 1 ? 'field' : 'fields'}`,
@@ -164,20 +178,32 @@ export const SCHEMA_FORM_WORDS: SchemaFormWords = {
 export const SCHEMA_FORM_PART: WordsPart<SchemaFormWords> = {
     id: 'schemaForm',
     words: SCHEMA_FORM_WORDS,
-    args: { item: 'place', itemAction: 'action item', mapKey: 'field row', mapValue: 'field row', useDefault: 'value', more: 'count' },
+    args: {
+        use: 'fix',
+        item: 'place',
+        itemAction: 'action item',
+        fallback: 'value',
+        mapKey: 'field row',
+        mapValue: 'field row',
+        removeEntry: 'field key',
+        removeRow: 'field row',
+        useDefault: 'value',
+        more: 'count',
+    },
     from: [ISSUE_PART],
 }
 
 /** A schema form's phrases as ICU messages in English, for the catalog. */
 export const SCHEMA_FORM_MESSAGES: WordMessages<SchemaFormWords> = {
     say: null,
-    use: null,
+    use: '{fix, select, undefined {Use the list without the extras} other {Use {fix}}}',
     item: 'Item {place, number}',
     itemAction: '{action}: {item}',
-    fallback: null,
+    fallback: 'Default is {value}',
     mapKey: '{field} key {row}',
     mapValue: '{field} value {row}',
-    removeEntry: null,
+    removeEntry: 'Remove {field} {key}',
+    removeRow: 'Remove {field} row {row}',
     useDefault: 'Default ({value})',
     more: '{count, plural, one {# more field} other {# more fields}}',
 }
@@ -411,7 +437,10 @@ export function useSchemaForm(
         words?: Partial<SchemaFormWords>
     } = {},
 ): SchemaFormState {
-    const words = useWords(SCHEMA_FORM_PART, given_)
+    const formWords = useWords(SCHEMA_FORM_PART, given_)
+    const issueWords = useWords(SCHEMA_ISSUE_PART, given_?.issues)
+    const words: SchemaFormWords =
+        given_?.say === undefined ? { ...formWords, say: (issue, at) => sayIn(issueWords, issue, at) } : formWords
     const base = useId()
     const [own, setOwn] = useState<unknown>(() => initial ?? initialValue(schema))
     const value = outside === undefined ? own : outside
@@ -515,7 +544,7 @@ export function useSchemaForm(
         const actions: IssueAction[] = []
         if (issue.fix !== undefined)
             actions.push({
-                label: words.use(issue.fix),
+                label: words.use(Array.isArray(issue.fix) ? undefined : typeof issue.fix === 'string' ? issue.fix : literal(issue.fix)),
                 onClick: () => {
                     set(issue.path, issue.fix)
                     focus(pointer(issue.path))
@@ -1156,7 +1185,10 @@ function Property({
     const value = valueAt(form.value, path)
     const locked = at.readOnly === true
     const look = useContext(FieldLookContext)
-    const fallback = look.fallbacks && at.default !== undefined && at.default !== null ? form.words.fallback(at.default) : undefined
+    const fallback =
+        look.fallbacks && at.default !== undefined && at.default !== null
+            ? form.words.fallback(typeof at.default === 'string' ? at.default : literal(at.default))
+            : undefined
 
     // The app's own control for any field, a whole object, list or choice among them, in the form's frame.
     const custom = useContext(FieldRendererContext)?.({

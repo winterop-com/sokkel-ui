@@ -41,7 +41,7 @@ describe("a schema's type in words", () => {
 
 describe('the rules on a value', () => {
     test('read as short phrases', () => {
-        expect(constraints({ minimum: 1, maximum: 3600 })).toEqual(['1 to 3600'])
+        expect(constraints({ minimum: 1, maximum: 3600 })).toEqual(['1 to 3,600'])
         expect(constraints({ maxLength: 64, pattern: '^[a-z]' })).toEqual(['up to 64 characters', 'matches ^[a-z]'])
         expect(constraints({ additionalProperties: false })).toEqual(['no other fields'])
         expect(constraints({ minLength: 2, maxLength: 2 })).toEqual(['exactly 2 characters'])

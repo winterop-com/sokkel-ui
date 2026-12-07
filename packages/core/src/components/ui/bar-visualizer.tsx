@@ -3,6 +3,7 @@
 import type { HTMLAttributes } from 'react'
 
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 import { SoundVisualizer, type SoundSource } from '../media/SoundVisualizer'
 import { VOICE_RANGE } from '../media/sound'
 
@@ -30,6 +31,16 @@ const VOICE_BAR = 12
 
 const RESTING: readonly (AgentState | undefined)[] = ['connecting', 'initializing', 'thinking']
 
+/** The words a voice level says; `label` gives its own. */
+export interface BarVisualizerWords {
+    label: string
+}
+
+export const BAR_VISUALIZER_WORDS: BarVisualizerWords = { label: 'Voice level' }
+
+/** Where a catalog holds the words a voice level says. */
+export const BAR_VISUALIZER_PART: WordsPart<BarVisualizerWords> = { id: 'barVisualizer', words: BAR_VISUALIZER_WORDS }
+
 /**
  * The level bars a voice input draws while it listens, in a muted well by default. Drawn by
  * `SoundVisualizer` as a spectrum over a voice's frequencies, so a microphone and a playing element
@@ -42,10 +53,12 @@ export function BarVisualizer({
     minHeight = 20,
     maxHeight = 100,
     centerAlign = false,
-    label = 'Voice level',
+    label: givenLabel,
     className,
     ...props
 }: BarVisualizerProps) {
+    const words = useWords(BAR_VISUALIZER_PART)
+    const label = givenLabel ?? words.label
     const resting = RESTING.includes(state)
     return (
         <div {...props} data-state={state} className={cn('h-32 w-full overflow-hidden rounded-lg bg-muted p-4', className)}>

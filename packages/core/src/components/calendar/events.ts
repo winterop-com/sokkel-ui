@@ -1,7 +1,8 @@
-import { addDays, differenceInCalendarDays, endOfDay, format, isBefore, max, min, startOfDay } from 'date-fns'
+import { addDays, differenceInCalendarDays, endOfDay, isBefore, max, min, startOfDay } from 'date-fns'
 
 import type { KindColor } from '../../lib/kind'
 import { type WordMessages, type WordsPart } from '../../lib/words'
+import { writeDay } from '../../lib/dates'
 import { writeCount } from '../../lib/numbers'
 
 /**
@@ -200,8 +201,8 @@ export interface CalendarWords {
     allDay: string
     /** A time of day, as `09:30`. */
     time: (date: Date) => string
-    /** An hour on the grid's gutter, as `09:00`. */
-    hour: (hour: number) => string
+    /** An hour on the grid's gutter, given as a time on that hour, as `09:00`. */
+    hour: (date: Date) => string
     /** A weekday's short name. */
     weekday: (date: Date) => string
     /** A day's number in its month. */
@@ -216,19 +217,24 @@ export interface CalendarWords {
     changeKeys: string
 }
 
+/** A time on the 24-hour clock, as `{date, time, ::HHmm}` writes it: `09:30`. */
+const CLOCK: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+/** A day in short, as `{date, date, ::EEEMMMd}` writes it: `Tue, Nov 17`. */
+const SHORT_DAY: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }
+
 export const CALENDAR_WORDS: CalendarWords = {
     allDay: 'All day',
-    time: (date) => format(date, 'HH:mm'),
-    hour: (hour) => `${String(hour).padStart(2, '0')}:00`,
-    weekday: (date) => format(date, 'EEE'),
-    dayNumber: (date) => format(date, 'd'),
+    time: (date) => writeDay(date, CLOCK),
+    hour: (date) => writeDay(date, CLOCK),
+    weekday: (date) => writeDay(date, { weekday: 'short' }),
+    dayNumber: (date) => writeDay(date, { day: 'numeric' }),
     more: (count) => `+${writeCount(count)} more`,
     now: 'Now',
     empty: 'Nothing scheduled',
     changed: (title, start, end, allDay) =>
         allDay
-            ? `${title}: ${format(start, 'EEE d MMM')} to ${format(end, 'EEE d MMM')}`
-            : `${title}: ${format(start, 'EEE d MMM, HH:mm')} to ${format(end, 'HH:mm')}`,
+            ? `${title}: ${writeDay(start, SHORT_DAY)} to ${writeDay(end, SHORT_DAY)}`
+            : `${title}: ${writeDay(start, SHORT_DAY)}, ${writeDay(start, CLOCK)} to ${writeDay(end, CLOCK)}`,
     changeKeys: 'Alt and the arrow keys move it; with Shift they move its end.',
 }
 
@@ -236,15 +242,16 @@ export const CALENDAR_WORDS: CalendarWords = {
 export const CALENDAR_PART: WordsPart<CalendarWords> = {
     id: 'calendar',
     words: CALENDAR_WORDS,
-    args: { time: 'date', weekday: 'date', dayNumber: 'date', more: 'count' },
+    args: { time: 'date', hour: 'date', weekday: 'date', dayNumber: 'date', more: 'count', changed: 'title start end allDay' },
 }
 
 /** A calendar's phrases as ICU messages in English, for the catalog. */
 export const CALENDAR_MESSAGES: WordMessages<CalendarWords> = {
     time: '{date, time, ::HHmm}',
-    hour: null,
+    hour: '{date, time, ::HHmm}',
     weekday: '{date, date, ::EEE}',
     dayNumber: '{date, date, ::d}',
     more: '+{count} more',
-    changed: null,
+    changed:
+        '{allDay, select, true {{title}: {start, date, ::EEEMMMd} to {end, date, ::EEEMMMd}} other {{title}: {start, date, ::EEEMMMd}, {start, time, ::HHmm} to {end, time, ::HHmm}}}',
 }

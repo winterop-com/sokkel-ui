@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn'
 
 import { useIsMobile } from '../../hooks/use-mobile'
 import { useShortcuts } from '../../hooks/use-shortcuts'
+import { useWords, type WordsPart } from '../../lib/words'
 import { Button } from './button'
 import { Input } from './input'
 import { Separator } from './separator'
@@ -40,13 +41,25 @@ function useSidebar() {
     return context
 }
 
+/** The words a sidebar says: its toggle's name (and the shortcut's, in the shortcuts dialog), and what its sheet is on a phone. */
+export interface SidebarWords {
+    toggle: string
+    title: string
+    description: string
+}
+
+export const SIDEBAR_WORDS: SidebarWords = { toggle: 'Toggle sidebar', title: 'Sidebar', description: 'Displays the mobile sidebar.' }
+
+/** Where a catalog holds a sidebar's words. */
+export const SIDEBAR_PART: WordsPart<SidebarWords> = { id: 'sidebar', words: SIDEBAR_WORDS }
+
 export type SidebarProviderProps = React.ComponentProps<'div'> & {
     defaultOpen?: boolean
     open?: boolean
     onOpenChange?: (open: boolean) => void
     /** Whether Mod+B folds and unfolds the sidebar, through the shortcut registry; on by default. */
     shortcut?: boolean
-    /** What the shortcuts dialog lists Mod+B as. */
+    /** What the shortcuts dialog lists Mod+B as; the sidebar's `toggle` word without it. */
     shortcutLabel?: string
 }
 
@@ -55,12 +68,14 @@ function SidebarProvider({
     open: openProp,
     onOpenChange: setOpenProp,
     shortcut = true,
-    shortcutLabel = 'Toggle sidebar',
+    shortcutLabel: givenShortcutLabel,
     className,
     style,
     children,
     ...props
 }: SidebarProviderProps) {
+    const sidebarWords = useWords(SIDEBAR_PART)
+    const shortcutLabel = givenShortcutLabel ?? sidebarWords.toggle
     const isMobile = useIsMobile()
     const [openMobile, setOpenMobile] = React.useState(false)
 
@@ -137,6 +152,7 @@ export type SidebarProps = React.ComponentProps<'div'> & {
 
 function Sidebar({ side = 'left', variant = 'sidebar', collapsible = 'offcanvas', className, children, dir, ...props }: SidebarProps) {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const words = useWords(SIDEBAR_PART)
 
     if (collapsible === 'none') {
         return (
@@ -167,8 +183,8 @@ function Sidebar({ side = 'left', variant = 'sidebar', collapsible = 'offcanvas'
                     side={side}
                 >
                     <SheetHeader className="sr-only">
-                        <SheetTitle>Sidebar</SheetTitle>
-                        <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+                        <SheetTitle>{words.title}</SheetTitle>
+                        <SheetDescription>{words.description}</SheetDescription>
                     </SheetHeader>
                     <div className="flex h-full w-full flex-col">{children}</div>
                 </SheetContent>
@@ -226,6 +242,7 @@ export type SidebarTriggerProps = React.ComponentProps<typeof Button>
 
 function SidebarTrigger({ className, onClick, ...props }: SidebarTriggerProps) {
     const { toggleSidebar } = useSidebar()
+    const words = useWords(SIDEBAR_PART)
 
     return (
         <Button
@@ -241,7 +258,7 @@ function SidebarTrigger({ className, onClick, ...props }: SidebarTriggerProps) {
             {...props}
         >
             <PanelLeftIcon />
-            <span className="sr-only">Toggle Sidebar</span>
+            <span className="sr-only">{words.toggle}</span>
         </Button>
     )
 }
@@ -250,15 +267,16 @@ export type SidebarRailProps = React.ComponentProps<'button'>
 
 function SidebarRail({ className, ...props }: SidebarRailProps) {
     const { toggleSidebar } = useSidebar()
+    const words = useWords(SIDEBAR_PART)
 
     return (
         <button
             data-sidebar="rail"
             data-slot="sidebar-rail"
-            aria-label="Toggle Sidebar"
+            aria-label={words.toggle}
             tabIndex={-1}
             onClick={toggleSidebar}
-            title="Toggle Sidebar"
+            title={words.toggle}
             className={cn(
                 'absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 hover:after:bg-sidebar-border sm:flex',
                 'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',

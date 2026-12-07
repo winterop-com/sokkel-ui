@@ -1,4 +1,4 @@
-import { format, isSameDay } from 'date-fns'
+import { isSameDay } from 'date-fns'
 import { Check, Clock, MapPin, Users, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -8,6 +8,7 @@ import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
 import { PersonAvatar } from '../PersonAvatar'
 import { Segmented } from '../Segmented'
 import type { CalendarEvent } from './events'
+import { writeDay } from '../../lib/dates'
 import { writeCount } from '../../lib/numbers'
 
 /** How an invitee has answered: coming, not coming, maybe, or not yet. */
@@ -30,8 +31,11 @@ export interface EventFact {
 }
 
 export interface EventDetailsWords {
-    /** The date and time line, from the event. */
-    when: (event: CalendarEvent) => string
+    /**
+     * The date and time line: an event's start and end, and its span, `day` for a whole day, `days`
+     * for an all-day event over several, `time` for a timed one.
+     */
+    when: (start: Date, end: Date, span: EventSpan) => string
     /** The badge after the pictures shown, for the people left out. */
     more: (count: number) => string
     people: string
@@ -54,14 +58,23 @@ export interface EventDetailsWords {
     no: string
 }
 
-/** `Thursday 5 November, 13:00 - 14:00`, a whole day, or the days an all-day event covers. */
-function when(event: CalendarEvent): string {
-    if (event.allDay === true) {
-        return isSameDay(event.start, event.end)
-            ? format(event.start, 'EEEE d MMMM')
-            : `${format(event.start, 'EEEE d')} to ${format(event.end, 'EEEE d MMMM')}`
-    }
-    return `${format(event.start, 'EEEE d MMMM')}, ${format(event.start, 'HH:mm')} - ${format(event.end, 'HH:mm')}`
+/** How much of the calendar an event's date line covers: a whole day, several, or a time of day. */
+export type EventSpan = 'day' | 'days' | 'time'
+
+/** An event's span, for `words.when`. */
+export function eventSpan(event: CalendarEvent): EventSpan {
+    if (event.allDay !== true) return 'time'
+    return isSameDay(event.start, event.end) ? 'day' : 'days'
+}
+
+const DAY: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' }
+const CLOCK: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+
+/** `Thursday, November 5, 13:00 - 14:00`, a whole day, or the days an all-day event covers. */
+function when(start: Date, end: Date, span: EventSpan): string {
+    if (span === 'day') return writeDay(start, DAY)
+    if (span === 'days') return `${writeDay(start, DAY)} to ${writeDay(end, DAY)}`
+    return `${writeDay(start, DAY)}, ${writeDay(start, CLOCK)} - ${writeDay(end, CLOCK)}`
 }
 
 export const EVENT_DETAILS_WORDS: EventDetailsWords = {
@@ -88,12 +101,19 @@ export const EVENT_DETAILS_WORDS: EventDetailsWords = {
 export const EVENT_DETAILS_PART: WordsPart<EventDetailsWords> = {
     id: 'eventDetails',
     words: EVENT_DETAILS_WORDS,
-    args: { more: 'count', acceptedCount: 'count', declinedCount: 'count', tentativeCount: 'count', noneCount: 'count' },
+    args: {
+        when: 'start end span',
+        more: 'count',
+        acceptedCount: 'count',
+        declinedCount: 'count',
+        tentativeCount: 'count',
+        noneCount: 'count',
+    },
 }
 
 /** An event's details's phrases as ICU messages in English, for the catalog. */
 export const EVENT_DETAILS_MESSAGES: WordMessages<EventDetailsWords> = {
-    when: null,
+    when: '{span, select, day {{start, date, ::EEEEMMMMd}} days {{start, date, ::EEEEMMMMd} to {end, date, ::EEEEMMMMd}} other {{start, date, ::EEEEMMMMd}, {start, time, ::HHmm} - {end, time, ::HHmm}}}',
     more: '+{count}',
     acceptedCount: '{count} going',
     declinedCount: '{count} not going',
@@ -202,7 +222,7 @@ export function EventDetails({
                     <h3 className={cn('text-title font-semibold wrap-break-word', code && 'font-mono')}>{event.title}</h3>
                     <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Clock className="size-3.5 shrink-0" aria-hidden />
-                        {words.when(event)}
+                        {words.when(event.start, event.end, eventSpan(event))}
                     </span>
                 </div>
             </div>

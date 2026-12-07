@@ -2,13 +2,26 @@ import * as React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 import { Link } from '../Link'
 import { ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
+
+/** The words a breadcrumb says: its landmark's name and the folded crumbs' name. */
+export interface BreadcrumbWords {
+    label: string
+    more: string
+}
+
+export const BREADCRUMB_WORDS: BreadcrumbWords = { label: 'Breadcrumb', more: 'More' }
+
+/** Where a catalog holds a breadcrumb's words. */
+export const BREADCRUMB_PART: WordsPart<BreadcrumbWords> = { id: 'breadcrumb', words: BREADCRUMB_WORDS }
 
 export type BreadcrumbProps = React.ComponentProps<'nav'>
 
 function Breadcrumb({ className, ...props }: BreadcrumbProps) {
-    return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
+    const words = useWords(BREADCRUMB_PART)
+    return <nav aria-label={words.label} data-slot="breadcrumb" className={cn(className)} {...props} />
 }
 
 export type BreadcrumbListProps = React.ComponentProps<'ol'>
@@ -81,6 +94,7 @@ function BreadcrumbSeparator({ children, className, ...props }: BreadcrumbSepara
 export type BreadcrumbEllipsisProps = React.ComponentProps<'span'>
 
 function BreadcrumbEllipsis({ className, ...props }: BreadcrumbEllipsisProps) {
+    const words = useWords(BREADCRUMB_PART)
     return (
         <span
             data-slot="breadcrumb-ellipsis"
@@ -90,7 +104,7 @@ function BreadcrumbEllipsis({ className, ...props }: BreadcrumbEllipsisProps) {
             {...props}
         >
             <MoreHorizontalIcon />
-            <span className="sr-only">More</span>
+            <span className="sr-only">{words.more}</span>
         </span>
     )
 }

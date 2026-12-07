@@ -1,4 +1,3 @@
-import { format } from 'date-fns'
 import { CalendarDays, ListChecks, MessageSquare, MoreHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -11,6 +10,7 @@ import { DueText } from '../DueText'
 import { PersonAvatar } from '../PersonAvatar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { BoardGrip, BoardItem } from './Board'
+import { writeDay } from '../../lib/dates'
 import { writeCount } from '../../lib/numbers'
 
 /** A label on a card: its name, and the color it wears, which follows from the name by default. */
@@ -51,8 +51,9 @@ export interface BoardCardWords {
 
 export const BOARD_CARD_WORDS: BoardCardWords = {
     menu: 'More actions',
-    due: (date) => format(date, 'MMM d'),
-    dueTitle: (date, overdue) => `${overdue ? 'Overdue, was due' : 'Due'} ${format(date, 'EEEE d MMMM')}`,
+    due: (date) => writeDay(date, { month: 'short', day: 'numeric' }),
+    dueTitle: (date, overdue) =>
+        `${overdue ? 'Overdue, was due' : 'Due'} ${writeDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}`,
     comments: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'comment' : 'comments'}`,
     checklist: (done, total) => `${writeCount(done)} of ${writeCount(total)} checklist items done`,
     assignee: (name) => `Assigned to ${name}`,
@@ -63,13 +64,13 @@ export const BOARD_CARD_WORDS: BoardCardWords = {
 export const BOARD_CARD_PART: WordsPart<BoardCardWords> = {
     id: 'boardCard',
     words: BOARD_CARD_WORDS,
-    args: { due: 'date', comments: 'count', checklist: 'done total', assignee: 'name', move: 'card' },
+    args: { due: 'date', dueTitle: 'date overdue', comments: 'count', checklist: 'done total', assignee: 'name', move: 'card' },
 }
 
 /** A board card's phrases as ICU messages in English, for the catalog. */
 export const BOARD_CARD_MESSAGES: WordMessages<BoardCardWords> = {
     due: '{date, date, ::MMMd}',
-    dueTitle: null,
+    dueTitle: '{overdue, select, true {Overdue, was due {date, date, ::EEEEMMMMd}} other {Due {date, date, ::EEEEMMMMd}}}',
     comments: '{count, plural, one {# comment} other {# comments}}',
     checklist: '{done} of {total} checklist items done',
     assignee: 'Assigned to {name}',

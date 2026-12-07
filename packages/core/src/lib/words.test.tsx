@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -103,6 +104,29 @@ describe('useWords', () => {
             console.error = error
         }
         expect(errors).toHaveLength(1)
+    })
+})
+
+describe('a phrase given a node', () => {
+    interface PromptWords {
+        prompt: (code: ReactNode) => ReactNode
+    }
+    const PROMPT: WordsPart<PromptWords> = {
+        id: 'prompt',
+        words: { prompt: (code) => <>Type {code} to confirm.</> },
+        args: { prompt: 'code' },
+    }
+
+    it('puts the node in its place in the translated message', () => {
+        const words = translateWords(PROMPT, { 'prompt.prompt': 'Skriv {code} for å stadfeste.' }, 'nn-NO')
+        expect(renderToStaticMarkup(<p>{words.prompt(<code>nightly-export</code>)}</p>)).toBe(
+            '<p>Skriv <code>nightly-export</code> for å stadfeste.</p>',
+        )
+    })
+
+    it('says text alone where no value is a node', () => {
+        const words = translateWords(PROMPT, { 'prompt.prompt': 'Skriv {code} for å stadfeste.' }, 'nn-NO')
+        expect(words.prompt('harbor')).toBe('Skriv harbor for å stadfeste.')
     })
 })
 

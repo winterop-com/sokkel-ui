@@ -142,7 +142,7 @@ export function MapField({ form, path, at, label, readOnly, head, control }: Map
                                     <span />
                                 ) : (
                                     <IconButton
-                                        label={form.words.removeEntry(label, settled ? row.key : place)}
+                                        label={settled ? form.words.removeEntry(label, row.key) : form.words.removeRow(label, place)}
                                         type="button"
                                         size="icon"
                                         onClick={() => update(rows.filter((one) => one.id !== row.id))}

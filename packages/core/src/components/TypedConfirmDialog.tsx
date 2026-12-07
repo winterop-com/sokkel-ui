@@ -20,10 +20,14 @@ export const TYPED_CONFIRM_WORDS: TypedConfirmWords = {
 }
 
 /** Where a catalog holds a typed confirm dialog's words. */
-export const TYPED_CONFIRM_PART: WordsPart<TypedConfirmWords> = { id: 'typedConfirm', words: TYPED_CONFIRM_WORDS }
+export const TYPED_CONFIRM_PART: WordsPart<TypedConfirmWords> = {
+    id: 'typedConfirm',
+    words: TYPED_CONFIRM_WORDS,
+    args: { prompt: 'code' },
+}
 
 /** A typed confirm dialog's phrases as ICU messages in English, for the catalog. */
-export const TYPED_CONFIRM_MESSAGES: WordMessages<TypedConfirmWords> = { prompt: null }
+export const TYPED_CONFIRM_MESSAGES: WordMessages<TypedConfirmWords> = { prompt: 'Type {code} to confirm.' }
 
 export interface TypedConfirmDialogProps {
     open: boolean

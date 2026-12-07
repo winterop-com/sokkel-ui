@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 
 import { cn } from '../../lib/utils'
+import { useWords, type WordsPart } from '../../lib/words'
 import { Button } from './button'
 import { XIcon } from 'lucide-react'
 
@@ -46,13 +47,25 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
     )
 }
 
+/** The words a dialog's own close buttons say. */
+export interface DialogWords {
+    /** The corner close's name, and the footer's Close. */
+    close: string
+}
+
+export const DIALOG_WORDS: DialogWords = { close: 'Close' }
+
+/** Where a catalog holds a dialog's words. */
+export const DIALOG_PART: WordsPart<DialogWords> = { id: 'dialog', words: DIALOG_WORDS }
+
 export type DialogContentProps = DialogPrimitive.Popup.Props & {
     showCloseButton?: boolean
-    /** The corner close's name. */
+    /** The corner close's name; the dialog's `close` word without it. */
     closeLabel?: string
 }
 
-function DialogContent({ className, children, showCloseButton = true, closeLabel = 'Close', ...props }: DialogContentProps) {
+function DialogContent({ className, children, showCloseButton = true, closeLabel, ...props }: DialogContentProps) {
+    const words = useWords(DIALOG_PART)
     return (
         <DialogPortal>
             <DialogOverlay />
@@ -71,7 +84,7 @@ function DialogContent({ className, children, showCloseButton = true, closeLabel
                         render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
                     >
                         <XIcon />
-                        <span className="sr-only">{closeLabel}</span>
+                        <span className="sr-only">{closeLabel ?? words.close}</span>
                     </DialogPrimitive.Close>
                 )}
             </DialogPrimitive.Popup>
@@ -90,6 +103,7 @@ export type DialogFooterProps = React.ComponentProps<'div'> & {
 }
 
 function DialogFooter({ className, showCloseButton = false, children, ...props }: DialogFooterProps) {
+    const words = useWords(DIALOG_PART)
     return (
         <div
             data-slot="dialog-footer"
@@ -100,7 +114,7 @@ function DialogFooter({ className, showCloseButton = false, children, ...props }
             {...props}
         >
             {children}
-            {showCloseButton && <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>}
+            {showCloseButton && <DialogPrimitive.Close render={<Button variant="outline" />}>{words.close}</DialogPrimitive.Close>}
         </div>
     )
 }

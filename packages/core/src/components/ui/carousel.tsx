@@ -2,6 +2,7 @@ import * as React from 'react'
 import { cn } from '../../lib/cn'
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react'
 
+import { useWords, type WordsPart } from '../../lib/words'
 import { Button } from './button'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
@@ -40,7 +41,21 @@ function useCarousel() {
 
 export type CarouselProps = React.ComponentProps<'div'> & CarouselSettings
 
+/** The words a carousel says to a screen reader: what it and each slide are, and its two steps. */
+export interface CarouselWords {
+    carousel: string
+    slide: string
+    previous: string
+    next: string
+}
+
+export const CAROUSEL_WORDS: CarouselWords = { carousel: 'carousel', slide: 'slide', previous: 'Previous slide', next: 'Next slide' }
+
+/** Where a catalog holds a carousel's words. */
+export const CAROUSEL_PART: WordsPart<CarouselWords> = { id: 'carousel', words: CAROUSEL_WORDS }
+
 function Carousel({ orientation = 'horizontal', opts, setApi, plugins, className, children, ...props }: CarouselProps) {
+    const words = useWords(CAROUSEL_PART)
     const [carouselRef, api] = useEmblaCarousel(
         {
             ...opts,
@@ -111,7 +126,7 @@ function Carousel({ orientation = 'horizontal', opts, setApi, plugins, className
                 onKeyDownCapture={handleKeyDown}
                 className={cn('relative', className)}
                 role="region"
-                aria-roledescription="carousel"
+                aria-roledescription={words.carousel}
                 data-slot="carousel"
                 {...props}
             >
@@ -137,11 +152,12 @@ export type CarouselItemProps = React.ComponentProps<'div'>
 
 function CarouselItem({ className, ...props }: CarouselItemProps) {
     const { orientation } = useCarousel()
+    const words = useWords(CAROUSEL_PART)
 
     return (
         <div
             role="group"
-            aria-roledescription="slide"
+            aria-roledescription={words.slide}
             data-slot="carousel-item"
             className={cn('min-w-0 shrink-0 grow-0 basis-full', orientation === 'horizontal' ? 'pl-4' : 'pt-4', className)}
             {...props}
@@ -153,6 +169,7 @@ export type CarouselPreviousProps = React.ComponentProps<typeof Button>
 
 function CarouselPrevious({ className, variant = 'outline', size = 'icon-sm', ...props }: CarouselPreviousProps) {
     const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+    const words = useWords(CAROUSEL_PART)
 
     return (
         <Button
@@ -169,7 +186,7 @@ function CarouselPrevious({ className, variant = 'outline', size = 'icon-sm', ..
             {...props}
         >
             <ChevronLeftIcon />
-            <span className="sr-only">Previous slide</span>
+            <span className="sr-only">{words.previous}</span>
         </Button>
     )
 }
@@ -178,6 +195,7 @@ export type CarouselNextProps = React.ComponentProps<typeof Button>
 
 function CarouselNext({ className, variant = 'outline', size = 'icon-sm', ...props }: CarouselNextProps) {
     const { orientation, scrollNext, canScrollNext } = useCarousel()
+    const words = useWords(CAROUSEL_PART)
 
     return (
         <Button
@@ -194,7 +212,7 @@ function CarouselNext({ className, variant = 'outline', size = 'icon-sm', ...pro
             {...props}
         >
             <ChevronRightIcon />
-            <span className="sr-only">Next slide</span>
+            <span className="sr-only">{words.next}</span>
         </Button>
     )
 }

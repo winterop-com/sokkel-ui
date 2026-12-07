@@ -6,8 +6,9 @@ import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
 import type { ChartAxis, ChartSpec } from '../kinds'
 import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { legendItems, seriesSpec, type PanelSeries, usePanelFields, type PanelWords } from './series'
+import { legendItems, seriesSpec, type PanelSeries, usePanelFields, type PanelWords, PANEL_CHART_PART } from './series'
 import { formatValue } from '@winterop-com/sokkel-ui/dashboard/thresholds'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 /** One series of a combined chart: bars or a line, measured on the left axis or the right one. */
 export interface ComboSeries extends PanelSeries {
@@ -98,6 +99,7 @@ export function ComboPanel({
     onViewChange,
     className,
 }: ComboPanelProps) {
+    const chartNames = useWords(PANEL_CHART_PART)
     const fieldNames = usePanelFields(words)
     const spec = useMemo<ChartSpec>(
         () => ({
@@ -135,7 +137,7 @@ export function ComboPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind="dual" label={typeof title === 'string' ? title : 'Bars and lines'} {...spec} {...state} />}
+            {(state) => <Chart kind="dual" label={typeof title === 'string' ? title : chartNames.combo} {...spec} {...state} />}
         </ChartFrame>
     )
 }

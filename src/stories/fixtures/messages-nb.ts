@@ -77,4 +77,21 @@ export const NB_MESSAGES: Record<string, string> = {
     'dateField.use': 'Bruk {bound}',
     'dateField.pick': 'Velg en dato',
     'dateField.clear': 'Tøm',
+
+    'repeatField.label': 'Gjentas',
+    'repeatField.weekdayName': '{day, select, 0 {søndag} 1 {mandag} 2 {tirsdag} 3 {onsdag} 4 {torsdag} 5 {fredag} 6 {lørdag} other {}}',
+    'repeatField.describe':
+        '{frequency, select, weekdays {Hver ukedag} weekly {{every, plural, one {Hver uke} other {Hver {every, selectordinal, other {#.}} uke}} på {days}} monthly {{every, plural, one {Hver måned} other {Hver {every, selectordinal, other {#.}} måned}} den {day}.} yearly {Hvert år {date, date, ::dMMMM}} other {{every, plural, one {Hver dag} other {Hver {every, selectordinal, other {#.}} dag}}}}',
+    'repeatField.endsCount': '{count, plural, one {én gang} other {# ganger}}',
+    'repeatField.endsUntil': 'til og med {day}',
+    'repeatField.withEnd': '{line}, {end}',
+
+    'tagChips.rest': '{count} til: {tags}',
+
+    'pagination.label': 'Sider',
+    'pagination.previous': 'Forrige',
+    'pagination.previousLabel': 'Gå til forrige side',
+    'pagination.next': 'Neste',
+    'pagination.nextLabel': 'Gå til neste side',
+    'pagination.more': 'Flere sider',
 }

@@ -5,7 +5,8 @@ import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../C
 import { Chart } from '../Chart'
 import type { ChartSpec } from '../kinds'
 import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { CATEGORY, FIGURE, heatmapRows, panelFormat, SERIES, usePanelFields, type PanelWords } from './series'
+import { CATEGORY, FIGURE, heatmapRows, panelFormat, SERIES, usePanelFields, type PanelWords, PANEL_CHART_PART } from './series'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 /** One heatmap cell: the x index, the y index and its value. */
 export type HeatCell = readonly [x: number, y: number, value: number]
@@ -76,6 +77,7 @@ export function HeatmapPanel({
     onViewChange,
     className,
 }: HeatmapPanelProps) {
+    const chartNames = useWords(PANEL_CHART_PART)
     const fieldNames = usePanelFields(words)
     const spec = useMemo<ChartSpec>(
         () => ({
@@ -116,7 +118,7 @@ export function HeatmapPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind="heatmap" label={typeof title === 'string' ? title : 'Heatmap'} {...spec} {...state} />}
+            {(state) => <Chart kind="heatmap" label={typeof title === 'string' ? title : chartNames.heatmap} {...spec} {...state} />}
         </ChartFrame>
     )
 }

@@ -1,10 +1,11 @@
 import { CheckboxField } from '@winterop-com/sokkel-ui/CheckboxField'
 import { EventDetails, type EventFact, type EventReply } from '@winterop-com/sokkel-ui/calendar/EventDetails'
-import { describeRepeat } from '@winterop-com/sokkel-ui/calendar/repeat'
+import { REPEAT_FIELD_PART, sayRepeat } from '@winterop-com/sokkel-ui/calendar/RepeatField'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { SortableList } from '@winterop-com/sokkel-ui/Sortable'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
+import { useLocale, useWords } from '@winterop-com/sokkel-ui/LocaleProvider'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { CalendarDays, Repeat as RepeatIcon } from 'lucide-react'
@@ -20,9 +21,12 @@ const FROM_EVENT_REPLY: Record<Exclude<EventReply, 'none'>, Reply> = { accepted:
 /** An event's popover: what it is, who comes and how they answered; its organizer edits or deletes it, a guest answers. */
 export function Detail({ event, onEdit, onDelete }: { event: Shown; onEdit: (event: Shown) => void; onDelete: (event: Shown) => void }) {
     const { row } = event
+    const repeatWords = useWords(REPEAT_FIELD_PART)
+    const locale = useLocale()
     const calendar = calendarOf(row.calendar)
     const facts: EventFact[] = [{ id: 'calendar', icon: <CalendarDays />, content: calendar.name }]
-    if (row.repeat !== null) facts.push({ id: 'repeat', icon: <RepeatIcon />, content: describeRepeat(row.repeat, event.start) })
+    if (row.repeat !== null)
+        facts.push({ id: 'repeat', icon: <RepeatIcon />, content: sayRepeat(repeatWords, row.repeat, event.start, locale) })
     const mine = row.guests.find((guest) => guest.name === ME)
     return (
         <EventDetails

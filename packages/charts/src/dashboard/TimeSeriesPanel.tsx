@@ -6,8 +6,18 @@ import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
 import type { ChartSpec, ChartTarget } from '../kinds'
 import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { legendItems, panelFormat, seriesSpec, valueWriter, type PanelSeries, usePanelFields, type PanelWords } from './series'
+import {
+    legendItems,
+    panelFormat,
+    seriesSpec,
+    valueWriter,
+    type PanelSeries,
+    usePanelFields,
+    type PanelWords,
+    PANEL_CHART_PART,
+} from './series'
 import type { Threshold } from '@winterop-com/sokkel-ui/dashboard/thresholds'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 /** How a time series is drawn: lines alone, lines over a fading area, or lines over a solid area. */
 export type SeriesFill = 'none' | 'gradient' | 'solid'
@@ -95,6 +105,7 @@ export function TimeSeriesPanel({
     onViewChange,
     className,
 }: TimeSeriesPanelProps) {
+    const chartNames = useWords(PANEL_CHART_PART)
     const fieldNames = usePanelFields(words)
     const spec = useMemo<ChartSpec>(
         () => ({
@@ -140,7 +151,7 @@ export function TimeSeriesPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind={kind} label={typeof title === 'string' ? title : 'Time series'} {...spec} {...state} />}
+            {(state) => <Chart kind={kind} label={typeof title === 'string' ? title : chartNames.timeSeries} {...spec} {...state} />}
         </ChartFrame>
     )
 }
