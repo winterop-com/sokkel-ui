@@ -17,11 +17,21 @@ release and empties it.
   takes this from the strip (`RailStripFoot`, which the strip sets around its `foot`), so the app
   writes the same `<AccountMenu>` it puts in a rail's foot cell, whatever `collapsed` says.
 
+- `TextField`: `busy` holds the value read only while the app adds or saves it, with a spinner at the
+  control's end (before the issue mark when one shows), `aria-busy` on the control and the focus kept
+  in it; Enter and Escape call nothing until it is done. `Field` takes `busy` for the spinner alone,
+  for a control of the app's own.
+
 - `Kiosk`: PageUp, PageDown, Home and End scroll the frame where the focused stop does not take the
   key, as nobody points at a wall: the aside while focus is in it beside the stage, else the frame,
   else the aside while the frame fits its room.
 
 ## Changed
+
+- `DataTable`: the counts in its English words ("1,234 rows", "1–50 of 1,234", "3 selected", a
+  group's count) are written in the `LocaleProvider`'s locale where its catalog does not say the
+  word, so a table under `locale="de-DE"` says "1.234 rows"; before, they were always written in
+  en-US figures. Without a provider they stay en-US.
 
 - `Composer`, `MessageComposer`: while the mention list is open, Home and End choose its first and
   last person, as every list of choices does, and the caret stays where it is; with the list closed

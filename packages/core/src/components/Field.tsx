@@ -6,6 +6,7 @@ import { useWords, type WordsPart } from '../lib/words'
 import { FieldRows, FieldTone } from './field-rows'
 import { ISSUE_PART, ISSUE_WORDS, IssueMark, worst, type Issue, type IssueWords } from './IssueMark'
 import { Label } from './ui/label'
+import { Spinner } from './ui/spinner'
 
 /** The words a field says: the required word, and what its issue mark says before each message. */
 export interface FieldWords extends IssueWords {
@@ -49,6 +50,8 @@ export interface FieldProps {
     /** Whether the mark's message is open, for a form's count to open it. */
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
+    /** The app is working on the value, such as saving it: a spinner at the control's end, before the issue mark. */
+    busy?: boolean
     /** A part beside the label, after the hint: a badge, a link to the docs. */
     note?: ReactNode
     /** The label names a key, so it is drawn in the code face. */
@@ -75,7 +78,8 @@ function focusUnlabelable(id: string) {
  * required field is marked by a star after its label, and says "required" to a screen reader;
  * `requiredMark="word"` draws the word after the label instead, outside it, so the control is named
  * by the label alone. Either way the control says it is required itself, with `aria-required`.
- * `fallback` says under the control what applies when the field is left empty.
+ * `fallback` says under the control what applies when the field is left empty. `busy` draws a
+ * spinner at the control's end while the app works on the value, before the issue mark if one shows.
  * `description` is a sentence between the label and the control saying what the question asks, as a
  * long form explains its questions; `help` under the control says what a right answer looks like.
  *
@@ -106,6 +110,7 @@ export function Field({
     issues: issuesGiven = [],
     issueOpen,
     onIssueOpenChange,
+    busy = false,
     note,
     mono = false,
     keyHint = false,
@@ -121,8 +126,27 @@ export function Field({
     // The control keeps one place in the tree whether or not it has issues, so an issue coming or
     // going never mounts it afresh and loses what it holds.
     const control = (
-        <div className={cn('relative min-w-0', tone !== null && ['[&>:first-child:not([data-field-edge=own])]:pr-9', FIELD_EDGE[tone]])}>
+        <div
+            className={cn(
+                'relative min-w-0',
+                (tone !== null || busy) && '[&>:first-child:not([data-field-edge=own])]:pr-9',
+                tone !== null && busy && '[&>:first-child:not([data-field-edge=own])]:pr-16',
+                tone !== null && FIELD_EDGE[tone],
+            )}
+        >
             <FieldTone.Provider value={tone}>{children}</FieldTone.Provider>
+            {busy && (
+                <span
+                    data-slot="field-busy"
+                    className={cn(
+                        'pointer-events-none absolute inset-y-0 my-auto flex size-(--density-control-sm) items-center justify-center text-muted-foreground',
+                        tone === null ? 'right-1' : 'right-[calc(var(--density-control-sm)+--spacing(1))]',
+                    )}
+                    aria-hidden
+                >
+                    <Spinner className="size-3.5" role="presentation" aria-label={undefined} />
+                </span>
+            )}
             {tone !== null && <IssueMark issues={issues} open={issueOpen} onOpenChange={onIssueOpenChange} words={words} />}
         </div>
     )

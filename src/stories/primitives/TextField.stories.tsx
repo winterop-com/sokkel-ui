@@ -156,6 +156,28 @@ export const WithError: StoryObj = {
     ),
 }
 
+/**
+ * The app working on a value (`busy`): the text held read only with a spinner at the input's end, the
+ * focus kept in it, and the spinner before the issue mark when the value also has an issue.
+ */
+export const Busy: StoryObj = {
+    render: () => (
+        <Stack gap="lg" className="max-w-md">
+            <TextField id="busy-name" label="Name" defaultValue="nightly-export" busy mono />
+            <TextField
+                id="busy-retries"
+                label="Retries"
+                hint="per step"
+                issues={[{ tone: 'warning', text: 'More than 5 retries can hold a failed run for an hour.' }]}
+                inputMode="numeric"
+                defaultValue="8"
+                numeric
+                busy
+            />
+        </Stack>
+    ),
+}
+
 /** A text area for a few lines of prose, with its help line. */
 export const Multiline: StoryObj = {
     render: () => (
