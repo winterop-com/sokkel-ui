@@ -166,7 +166,7 @@ export function ChatSettingsPanel({ conversation }: { conversation: Conversation
                                         id="temperature"
                                         label="Temperature"
                                         value={settings.temperature}
-                                        onChange={(temperature) => setSettings(conversation.id, { temperature })}
+                                        onValueChange={(temperature) => setSettings(conversation.id, { temperature })}
                                         max={2}
                                         step={0.05}
                                         format={(value) => value.toFixed(2)}
@@ -176,7 +176,7 @@ export function ChatSettingsPanel({ conversation }: { conversation: Conversation
                                         id="top-p"
                                         label="Top p"
                                         value={settings.topP}
-                                        onChange={(topP) => setSettings(conversation.id, { topP })}
+                                        onValueChange={(topP) => setSettings(conversation.id, { topP })}
                                         max={1}
                                         step={0.05}
                                         format={(value) => value.toFixed(2)}

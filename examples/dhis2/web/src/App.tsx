@@ -223,7 +223,7 @@ export function App() {
                     settings: [
                         ...useThemeSettings({
                             value: settings,
-                            onChange: setSettings,
+                            onValueChange: setSettings,
                             themes: frame.themes,
                             system: true,
                             themeList: true,

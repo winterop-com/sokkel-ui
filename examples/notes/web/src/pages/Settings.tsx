@@ -37,7 +37,7 @@ function TemplateEditor() {
             label="Daily note template"
             language="markdown"
             value={text}
-            onChange={(next) => {
+            onValueChange={(next) => {
                 setText(next)
                 window.clearTimeout(timer.current)
                 timer.current = window.setTimeout(() => {
@@ -195,7 +195,7 @@ export function SettingsPage({ frame, open, onClose }: { frame: Frame; open: boo
                     settings: [
                         ...useThemeSettings({
                             value: look,
-                            onChange: setLook,
+                            onValueChange: setLook,
                             themes: frame.themes,
                             system: true,
                         }),

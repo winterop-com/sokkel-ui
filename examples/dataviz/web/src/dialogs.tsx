@@ -151,8 +151,22 @@ export function BoardDialog({
             }}
         >
             <Stack gap="md">
-                <TextField id="board-name" label="Name" value={name} onChange={setName} onEnter={() => trimmed !== '' && save()} required />
-                <TextField id="board-description" label="Description" value={description} onChange={setDescription} multiline rows={2} />
+                <TextField
+                    id="board-name"
+                    label="Name"
+                    value={name}
+                    onValueChange={setName}
+                    onEnter={() => trimmed !== '' && save()}
+                    required
+                />
+                <TextField
+                    id="board-description"
+                    label="Description"
+                    value={description}
+                    onValueChange={setDescription}
+                    multiline
+                    rows={2}
+                />
             </Stack>
         </DialogShell>
     )

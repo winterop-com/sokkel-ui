@@ -47,7 +47,7 @@ export type AssistantReplyState = 'done' | 'streaming' | 'stopped' | 'failed'
 export interface AssistantReplyVersions {
     at: number
     of: number
-    onChange: (at: number) => void
+    onAtChange: (at: number) => void
 }
 
 /** What went wrong with an answer that failed. */
@@ -409,7 +409,7 @@ export const AssistantReply = memo(function AssistantReply({
                             label={words.previous}
                             size="md"
                             disabled={versions.at <= 1}
-                            onClick={() => versions.onChange(versions.at - 1)}
+                            onClick={() => versions.onAtChange(versions.at - 1)}
                         >
                             <ChevronLeft aria-hidden />
                         </IconButton>
@@ -418,7 +418,7 @@ export const AssistantReply = memo(function AssistantReply({
                             label={words.next}
                             size="md"
                             disabled={versions.at >= versions.of}
-                            onClick={() => versions.onChange(versions.at + 1)}
+                            onClick={() => versions.onAtChange(versions.at + 1)}
                         >
                             <ChevronRight aria-hidden />
                         </IconButton>

@@ -158,7 +158,7 @@ export function FhirPathPage({ subjectKey }: { subjectKey?: string }) {
                     </>
                 }
             />
-            <SelectField id="fhirpath-subject" label="Evaluate against" options={options} value={subjectId} onChange={choose} />
+            <SelectField id="fhirpath-subject" label="Evaluate against" options={options} value={subjectId} onValueChange={choose} />
             <SplitPane
                 id="fhirpath-split"
                 className="min-h-0 flex-1"
@@ -180,7 +180,7 @@ export function FhirPathPage({ subjectKey }: { subjectKey?: string }) {
                                     language="fhirpath"
                                     variant="pane"
                                     value={expression}
-                                    onChange={setExpression}
+                                    onValueChange={setExpression}
                                     completions={words}
                                     hover={describeWord}
                                     marks={errorMark(result)}

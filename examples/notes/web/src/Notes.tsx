@@ -324,7 +324,7 @@ export function Notes({ frame }: { frame: Frame }) {
                             title: 'Vault',
                             search: (
                                 <Row gap="2xs">
-                                    <SearchField value={filter} onChange={setFilter} placeholder="Filter" className="min-w-0 flex-1" />
+                                    <SearchField value={filter} onValueChange={setFilter} placeholder="Filter" className="min-w-0 flex-1" />
                                     <IconButton label="New note" onClick={() => newNote(note?.folder ?? null)}>
                                         <FilePlus />
                                     </IconButton>

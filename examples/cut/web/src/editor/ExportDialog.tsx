@@ -98,7 +98,7 @@ export function ExportDialog({ name, edit, size, onClose }: { name: string; edit
             busyRelease={0}
         >
             <Stack gap="lg">
-                <TextField id="export-name" label="File name" value={file} onChange={setFile} disabled={progress !== null} mono />
+                <TextField id="export-name" label="File name" value={file} onValueChange={setFile} disabled={progress !== null} mono />
                 <Segmented<ExportSize>
                     label="Resolution"
                     value={chosen}

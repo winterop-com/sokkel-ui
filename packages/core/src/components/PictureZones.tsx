@@ -50,12 +50,12 @@ export const PICTURE_ZONES_MESSAGES: WordMessages<PictureZonesWords> = {
 
 export interface PictureZonesProps {
     zones: readonly PictureZone[]
-    /** The zone drawn as chosen; with `onChange` its corners have handles to move. */
+    /** The zone drawn as chosen; with `onZonesChange` its corners have handles to move. */
     selected?: string
     /** Makes each zone pressable: a press picks it. */
     onSelect?: (id: string | undefined) => void
     /** Makes the selected zone's corners movable, by dragging or with the arrow keys; called with every zone, the moved one changed. */
-    onChange?: (zones: PictureZone[]) => void
+    onZonesChange?: (zones: PictureZone[]) => void
     /** Draws a new zone of this kind: each press adds a point, Enter or a double press finishes and Escape gives up. */
     draw?: 'region' | 'line'
     /** Called with the points of a zone drawn, once it has enough (three for a region, two for a line). */
@@ -75,7 +75,7 @@ const NUDGE = 0.01
 /**
  * The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as
  * lines, each in its tone with its name at its first point. Inside a `VideoPlayer`'s `picture` they
- * move with the view. With `onSelect` a press picks a zone; with `onChange` the selected zone's
+ * move with the view. With `onSelect` a press picks a zone; with `onZonesChange` the selected zone's
  * corners are handles a viewer drags, or moves with the arrow keys; with `draw` each press adds a
  * point of a new zone, and Enter or a double press hands its points to `onDrawn`.
  */
@@ -83,7 +83,7 @@ export function PictureZones({
     zones,
     selected,
     onSelect,
-    onChange,
+    onZonesChange,
     draw,
     onDrawn,
     onDrawCancel,
@@ -113,10 +113,10 @@ export function PictureZones({
         const step = event.shiftKey ? NUDGE * 5 : NUDGE
         const by: Record<string, PicturePoint> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
         const move = by[event.key] as PicturePoint | undefined
-        if (move === undefined || onChange === undefined) return
+        if (move === undefined || onZonesChange === undefined) return
         event.preventDefault()
         const [x, y] = zone.points[index]
-        onChange(moved(zone.id, index, [clamp(x + move[0]), clamp(y + move[1])]))
+        onZonesChange(moved(zone.id, index, [clamp(x + move[0]), clamp(y + move[1])]))
     }
 
     return (
@@ -181,7 +181,7 @@ export function PictureZones({
                 )
             })}
 
-            {onChange !== undefined &&
+            {onZonesChange !== undefined &&
                 draw === undefined &&
                 zones
                     .filter((zone) => zone.id === selected)
@@ -201,7 +201,7 @@ export function PictureZones({
                                 onPointerMove={(event: PointerEvent<HTMLButtonElement>) => {
                                     const held = dragging.current
                                     if (held !== null && held.zone === zone.id && held.index === index)
-                                        onChange(moved(zone.id, index, pointAt(event)))
+                                        onZonesChange(moved(zone.id, index, pointAt(event)))
                                 }}
                                 onPointerUp={(event) => {
                                     event.stopPropagation()

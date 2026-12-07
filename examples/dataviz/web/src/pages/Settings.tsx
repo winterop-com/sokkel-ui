@@ -148,7 +148,7 @@ export function SettingsPage({
                     settings: [
                         ...useThemeSettings({
                             value: settings,
-                            onChange: setSettings,
+                            onValueChange: setSettings,
                             themes: frame.themes,
                             corners: CORNERS,
                             typefaces: TYPEFACES,

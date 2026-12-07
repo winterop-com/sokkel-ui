@@ -178,7 +178,7 @@ function Composer({ report: start, list }: { report: Report | undefined; list: R
                     }
                 >
                     <Stack gap="lg">
-                        <TextField id="report-name" label="Name" value={name} onChange={setName} placeholder="Monthly board report" />
+                        <TextField id="report-name" label="Name" value={name} onValueChange={setName} placeholder="Monthly board report" />
                         <Field
                             id="report-panels"
                             label="Panels"

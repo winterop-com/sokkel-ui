@@ -26,7 +26,7 @@ const COLUMNS: DataColumn<TableRun>[] = [
 export const Short: StoryObj = {
     render: () => (
         <ListingBar
-            search={<SearchField value="" onChange={() => undefined} placeholder="Search" />}
+            search={<SearchField value="" onValueChange={() => undefined} placeholder="Search" />}
             toolbar={<FilterChip facet="State" options={STATUS_OPTIONS} multiple />}
             count="24 runs"
         />
@@ -43,7 +43,7 @@ function TwoListings() {
     return (
         <Stack gap="lg">
             <ListingBar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={<FilterChip facet="State" options={STATUS_OPTIONS} multiple selected={states} onSelectedChange={setStates} />}
                 count={`${String(harbor.length + juniper.length)} runs`}
             />

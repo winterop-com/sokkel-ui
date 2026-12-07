@@ -150,7 +150,7 @@ export function DatasetsPage({
                 rows={shown}
                 rowKey={(one) => one.id}
                 loading={loading}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 defaultSort={{ column: 'name', direction: 'asc' }}
                 onOpen={(one) => go(`/datasets/${one.id}`)}
                 chevron

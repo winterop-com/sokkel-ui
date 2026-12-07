@@ -391,7 +391,7 @@ function ScheduleDialog() {
     const [job, setJob] = useState<Job | null>(null)
     return (
         <DialogShell open={open} onOpenChange={setOpen} title="New schedule" confirm={{ label: 'Create', onConfirm: () => setOpen(false) }}>
-            <TextField id="schedule-name" label="Name" value={name} onChange={setName} />
+            <TextField id="schedule-name" label="Name" value={name} onValueChange={setName} />
             <Field label="Job" id="schedule-job">
                 <AsyncSelect
                     id="schedule-job"

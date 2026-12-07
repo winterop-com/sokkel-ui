@@ -110,7 +110,7 @@ export function NewIncidentDialog({
                     id="incident-title"
                     label="What is wrong"
                     value={title}
-                    onChange={setTitle}
+                    onValueChange={setTitle}
                     placeholder="Slow exports from storage"
                     autoFocus
                 />
@@ -160,7 +160,7 @@ export function NewIncidentDialog({
                         <PersonSelect id="incident-assignee" value={assignee} onValueChange={setAssignee} className="w-full" />
                     </Field>
                 </Columns>
-                <TextField id="incident-message" label="First update" multiline rows={3} value={message} onChange={setMessage} />
+                <TextField id="incident-message" label="First update" multiline rows={3} value={message} onValueChange={setMessage} />
                 <SwitchField id="incident-public" label="Show on the status page" checked={shown} onCheckedChange={setShown} />
             </Stack>
         </DialogShell>

@@ -245,7 +245,7 @@ function SubscribeForm() {
                     type="email"
                     autoComplete="email"
                     value={email}
-                    onChange={(value) => {
+                    onValueChange={(value) => {
                         setEmail(value)
                         setError(null)
                     }}

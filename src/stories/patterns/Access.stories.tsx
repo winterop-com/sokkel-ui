@@ -58,7 +58,7 @@ function Matrix() {
                 groups={GROUPS}
                 value={grants}
                 saved={SAVED}
-                onChange={(role, permission, granted) =>
+                onGrantChange={(role, permission, granted) =>
                     setGrants({
                         ...grants,
                         [role]: granted ? [...grants[role], permission] : grants[role].filter((id) => id !== permission),

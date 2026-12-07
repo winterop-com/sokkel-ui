@@ -473,7 +473,7 @@ function App({ globals }: { globals: Record<string, unknown> }) {
                                     <div className="p-4">
                                         <ThemePicker
                                             value={settings}
-                                            onChange={setSettings}
+                                            onValueChange={setSettings}
                                             themes={THEMES}
                                             corners={CORNERS}
                                             typefaces={TYPEFACES}

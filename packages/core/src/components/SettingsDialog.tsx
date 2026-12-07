@@ -134,7 +134,7 @@ export function SettingsDialog({
                     >
                         <SearchField
                             value={search}
-                            onChange={onSearchChange}
+                            onValueChange={onSearchChange}
                             placeholder={say.search}
                             label={say.searchLabel}
                             shortcut={false}

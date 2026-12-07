@@ -235,7 +235,7 @@ function CasePage() {
                         columns={ITEM_COLUMNS}
                         rows={listed}
                         rowKey={(item) => item.id}
-                        search={<SearchField value={search} onChange={setSearch} placeholder="Search" />}
+                        search={<SearchField value={search} onValueChange={setSearch} placeholder="Search" />}
                     />
                     <Card size="sm" className="self-start">
                         <CardContent className="h-96 p-0">

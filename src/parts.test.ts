@@ -2321,7 +2321,7 @@ const TOP_BAR_ADAPTER: Adapter = {
                 : `drawn in another order: ${order.join(', ')}`
         },
         '/ (a search field that binds it, focus outside a field)': () =>
-            live(createElement(SearchField, { value: '', onChange: noop }), (box) => {
+            live(createElement(SearchField, { value: '', onValueChange: noop }), (box) => {
                 press(document.body, '/')
                 return document.activeElement === box.querySelector('input')
             })
@@ -2802,7 +2802,7 @@ const themePicker = (theme: string) =>
             corners: 'theme',
             typeface: 'theme',
         },
-        onChange: () => undefined,
+        onValueChange: () => undefined,
         themes: [
             { value: 'tidevann', label: 'Tidevann', swatch: true },
             { value: 'plain', label: 'Plain' },
@@ -6924,7 +6924,7 @@ function editorHears<T>(
     const all = {
         label: 'Definition',
         value: EDITED,
-        onChange: (value: string) => said.push(`change:${value}`),
+        onValueChange: (value: string) => said.push(`change:${value}`),
         ...props,
     }
     return live(createElement(CodeEditor, all), (box) => {
@@ -6943,7 +6943,7 @@ function completes(keys: [string, KeyboardEventInit?][]): Promise<string> {
     const props = {
         label: 'Definition',
         value: '',
-        onChange: (value: string) => said.push(`change:${value}`),
+        onValueChange: (value: string) => said.push(`change:${value}`),
         completions: [{ label: 'nightly-export' }, { label: 'sync-inventory' }, { label: 'send-digest' }],
     }
     return liveWaiting(createElement(CodeEditor, props), async (box) => {
@@ -7883,7 +7883,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
             // What Escape in the input does: the values the field hears, then `sealed` once Replace is back with the focus.
             const escape = (props: Partial<SecretFieldProps>) => {
                 const said: string[] = []
-                const all = { id: 'token', label: 'API token', onChange: (value?: string) => said.push(String(value)), ...props }
+                const all = { id: 'token', label: 'API token', onValueChange: (value?: string) => said.push(String(value)), ...props }
                 return live(createElement(SecretField, all), (box) => {
                     press(box.querySelector('input'), 'Escape')
                     const replace = box.querySelector(`button[aria-label="${SECRET_REPLACE}"]`)
@@ -7913,7 +7913,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
 /** A secret field drawn in the page with the props, handed to `look` with the values it has heard. */
 const liveSecret = <T>(props: Partial<SecretFieldProps>, look: (box: HTMLElement, said: string[]) => T) => {
     const said: string[] = []
-    const all = { id: 'token', label: 'API token', onChange: (value?: string) => said.push(String(value)), ...props }
+    const all = { id: 'token', label: 'API token', onValueChange: (value?: string) => said.push(String(value)), ...props }
     return live(createElement(SecretField, all), (box) => look(box, said))
 }
 
@@ -12215,13 +12215,13 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
     },
     options: { draw: ['region', 'line'] },
     size: (size) => {
-        const drawn = pictureZones({ selected: 'quay', onChange: noop })
+        const drawn = pictureZones({ selected: 'quay', onZonesChange: noop })
         if (size === 'handle') return pieceWhere(zoneHandles(drawn)[0])
         if (size === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
         return undefined
     },
     paint: (group, name, state) => {
-        const drawn = pictureZones({ selected: 'quay', onChange: noop })
+        const drawn = pictureZones({ selected: 'quay', onZonesChange: noop })
         const on = state === 'focus' ? ['focus-visible'] : []
         if (group === 'variants' || name === 'region') return skip('a zone is painted with SVG attributes, which more checks')
         if (name === 'handle') return pieceWhere(zoneHandles(drawn)[0], on)
@@ -12231,7 +12231,7 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
     effect: () => skip('picture zones state no effects'),
     keys: {
         Tab: () => {
-            const handles = zoneHandles(pictureZones({ selected: 'quay', onChange: noop }))
+            const handles = zoneHandles(pictureZones({ selected: 'quay', onZonesChange: noop }))
             if (handles.length !== 3 || !handles.every((handle) => handle.tag === 'button' && focusable(handle)))
                 return "the picked zone's corners are not buttons in the tab order"
             return zoneHandles(pictureZones({ selected: 'quay' })).length === 0 ? true : 'handles show with no onChange'
@@ -12239,7 +12239,7 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a handle has focus)': () => {
             let changed: PictureZone[] = []
             return live(
-                createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onChange: (zones) => (changed = zones) }),
+                createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onZonesChange: (zones) => (changed = zones) }),
                 (box) => {
                     const handle = box.querySelector<HTMLElement>('[data-slot="zone-handle"]')
                     if (handle === null) return 'there is no handle'

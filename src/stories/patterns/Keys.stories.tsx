@@ -157,7 +157,7 @@ function RunScreen() {
                 columns={COLUMNS}
                 rows={steps}
                 rowKey={(row) => row.step}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search the steps" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search the steps" />}
             />
             {log && <LogView lines={LOG} />}
         </Page>

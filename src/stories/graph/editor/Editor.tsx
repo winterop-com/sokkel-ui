@@ -162,7 +162,7 @@ function CodeField({ editor, code }: { editor: PipelineEditorState; code: string
             error={problem}
             mono
             value={draft}
-            onChange={setDraft}
+            onValueChange={setDraft}
             onBlur={() => editor.rename(code, draft)}
             onEnter={() => editor.rename(code, draft)}
             onEscape={() => setDraft(code)}
@@ -208,7 +208,7 @@ export function StepPanel({ editor }: { editor: PipelineEditorState }) {
                 help="A title for people; the code stays the key."
                 value={step.name ?? ''}
                 placeholder={code}
-                onChange={(value) => editor.setName(code, value)}
+                onValueChange={(value) => editor.setName(code, value)}
             />
             <Stack className="border-t border-border pt-4">
                 <GroupLabel as="h3">Settings</GroupLabel>

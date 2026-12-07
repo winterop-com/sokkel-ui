@@ -13,7 +13,15 @@ export const Plain: StoryObj = {
     render: function Render() {
         const [workers, setWorkers] = useState(4)
         return (
-            <SliderField id="plain-workers" label="Workers" value={workers} onChange={setWorkers} min={1} max={16} className="max-w-sm" />
+            <SliderField
+                id="plain-workers"
+                label="Workers"
+                value={workers}
+                onValueChange={setWorkers}
+                min={1}
+                max={16}
+                className="max-w-sm"
+            />
         )
     },
 }
@@ -30,7 +38,7 @@ export const Help: StoryObj = {
                     id="help-delay"
                     label="Retry delay"
                     value={delay}
-                    onChange={setDelay}
+                    onValueChange={setDelay}
                     max={2000}
                     step={50}
                     unit="ms"
@@ -40,7 +48,7 @@ export const Help: StoryObj = {
                     id="help-ratio"
                     label="Pass ratio"
                     value={ratio}
-                    onChange={setRatio}
+                    onValueChange={setRatio}
                     max={1}
                     step={0.05}
                     format={(value) => value.toFixed(2)}
@@ -66,7 +74,7 @@ export const Inline: StoryObj = {
                         label="Live update delay"
                         inline
                         value={delay}
-                        onChange={setDelay}
+                        onValueChange={setDelay}
                         max={2000}
                         step={100}
                         unit="ms"

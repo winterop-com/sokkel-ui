@@ -151,7 +151,7 @@ export function Log() {
                 columns={COLUMNS}
                 rows={listed}
                 rowKey={(line) => line.id}
-                search={<SearchField value={search} onChange={setSearch} placeholder="Search" />}
+                search={<SearchField value={search} onValueChange={setSearch} placeholder="Search" />}
                 onOpen={(line) => {
                     if (line.track === undefined) return
                     picked.set(line.track)

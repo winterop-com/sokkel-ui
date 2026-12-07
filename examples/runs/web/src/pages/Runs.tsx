@@ -142,7 +142,7 @@ export function Runs() {
                 rows={shown}
                 rowKey={(run) => run.id}
                 loading={loading}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={<FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />}
                 sort={sort}
                 onSortChange={setSort}

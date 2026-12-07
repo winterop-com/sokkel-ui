@@ -1387,7 +1387,7 @@ export interface DataTableProps<T> {
      */
     searchBy?: (row: T) => string
     /** The own search's field, with `searchBy`: its placeholder ("Search" by default), its label, its words and its `/` key. */
-    searchField?: Omit<SearchFieldProps, 'value' | 'onChange'>
+    searchField?: Omit<SearchFieldProps, 'value' | 'onValueChange'>
     /**
      * What the bar holds when nothing is selected, such as filters. With a `search` they take a line
      * of their own under it and wrap from the left edge; without one they sit before the count, and
@@ -1778,7 +1778,7 @@ export function DataTable<T>({
         [finder, givenRows, searchBy, query],
     )
     const search =
-        givenSearch ?? (finder === undefined ? undefined : <finder.SearchField {...searchField} value={query} onChange={setQuery} />)
+        givenSearch ?? (finder === undefined ? undefined : <finder.SearchField {...searchField} value={query} onValueChange={setQuery} />)
     // The bar keeps its place for the own search while its field is on its way.
     const searched = search !== undefined || searchBy !== undefined
     // A failed read stands in place of the rows, unless they are being read again.

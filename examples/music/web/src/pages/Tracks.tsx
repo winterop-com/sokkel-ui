@@ -42,7 +42,7 @@ export function Tracks() {
         <>
             <PageHeader title="Tracks" count={`${String(SONGS.length)} songs, ${minutes(lengthOfSongs(SONGS))}`} />
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Filter" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Filter" />}
                 end={
                     <>
                         <Segmented

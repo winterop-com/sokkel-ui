@@ -17,7 +17,7 @@ export const Compose: StoryObj = {
         const [subject, setSubject] = useState('nightly-export failed at validate')
         return (
             <Stack gap="none" className="max-w-lg">
-                <AddressInput label="To" bare value={to} onChange={setTo} className="border-b border-border" />
+                <AddressInput label="To" bare value={to} onValueChange={setTo} className="border-b border-border" />
                 <InlineField id="compose-subject" label="Subject" className="border-b border-border">
                     <Input bare id="compose-subject" value={subject} onChange={(event) => setSubject(event.target.value)} />
                 </InlineField>

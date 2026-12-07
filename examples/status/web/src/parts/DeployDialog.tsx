@@ -56,12 +56,12 @@ export function DeployDialog({
             confirm={{ label: 'Deploy', onConfirm: submit, why, busy, busyLabel: 'Starting' }}
         >
             <Stack gap="lg">
-                <TextField id="deploy-version" label="Version" mono value={version} onChange={setVersion} autoFocus />
+                <TextField id="deploy-version" label="Version" mono value={version} onValueChange={setVersion} autoFocus />
                 <TextField
                     id="deploy-note"
                     label="What it changes"
                     value={note}
-                    onChange={setNote}
+                    onValueChange={setNote}
                     placeholder="A fix for a slow validate step"
                 />
             </Stack>

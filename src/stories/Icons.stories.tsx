@@ -92,7 +92,7 @@ function Gallery({ start = 'library', query: initial = '' }: { start?: 'library'
             </div>
             <Toolbar
                 className="mb-4"
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 end={<span className="text-sm text-muted-foreground tabular-nums">{shown.length.toLocaleString('en-US')} shown</span>}
             >
                 <Segmented

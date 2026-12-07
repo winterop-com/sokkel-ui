@@ -222,7 +222,7 @@ export function EditorPage({
                             id="panel-title"
                             label="Title"
                             value={draft.title}
-                            onChange={(value) => set({ title: value })}
+                            onValueChange={(value) => set({ title: value })}
                             error={title === '' ? 'A panel needs a title.' : null}
                         />
                         <Field id="panel-kind" label="Visualization">

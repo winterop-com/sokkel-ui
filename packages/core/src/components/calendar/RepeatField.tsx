@@ -249,7 +249,7 @@ export function RepeatField({
                 id={id}
                 label={words.label}
                 value={choice}
-                onChange={(next) => choose(next as Choice)}
+                onValueChange={(next) => choose(next as Choice)}
                 disabled={disabled}
                 options={[
                     { value: 'never', label: words.never },
@@ -279,7 +279,7 @@ export function RepeatField({
                         id={`${id}-period`}
                         label={words.period}
                         value={value.frequency}
-                        onChange={(next) => change({ frequency: next as RepeatFrequency })}
+                        onValueChange={(next) => change({ frequency: next as RepeatFrequency })}
                         disabled={disabled}
                         options={UNITS.map((unit) => ({ value: unit, label: unitWord(unit, every) }))}
                     />
@@ -321,7 +321,7 @@ export function RepeatField({
                         id={`${id}-ends`}
                         label={words.ends}
                         value={ends}
-                        onChange={(next) => end(next as Ends)}
+                        onValueChange={(next) => end(next as Ends)}
                         disabled={disabled}
                         options={[
                             { value: 'never', label: words.endsNever },

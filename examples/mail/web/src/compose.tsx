@@ -223,11 +223,11 @@ function ComposeDialog({ start }: { start: Draft }) {
                     label="To"
                     bare
                     value={draft.to}
-                    onChange={(to) => change({ to })}
+                    onValueChange={(to) => change({ to })}
                     contacts={CONTACTS}
                     autoFocus={draft.to.length === 0}
                 />
-                <AddressInput label="Cc" bare value={draft.cc} onChange={(cc) => change({ cc })} contacts={CONTACTS} />
+                <AddressInput label="Cc" bare value={draft.cc} onValueChange={(cc) => change({ cc })} contacts={CONTACTS} />
                 <InlineField id="compose-subject" label="Subject">
                     <Input bare id="compose-subject" value={draft.subject} onChange={(event) => change({ subject: event.target.value })} />
                 </InlineField>
@@ -253,7 +253,7 @@ function ComposeDialog({ start }: { start: Draft }) {
                         image: file.kind === 'image' ? file.src : undefined,
                     }))}
                     onRemoveStored={(id) => change({ files: draft.files.filter((file) => file.id !== id) })}
-                    onChange={(files) => {
+                    onValueChange={(files) => {
                         setPicked([])
                         setDirty(true)
                         void Promise.all(files.map(readFile)).then((read) =>

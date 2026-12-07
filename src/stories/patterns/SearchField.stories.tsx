@@ -13,9 +13,9 @@ import { Toolbar } from '@winterop-com/sokkel-ui/Toolbar'
 const meta: Meta = { title: 'Patterns/Search field', parameters: { frame: 'column' } }
 export default meta
 
-function Field({ initial = '', ...props }: { initial?: string } & Omit<Parameters<typeof SearchField>[0], 'value' | 'onChange'>) {
+function Field({ initial = '', ...props }: { initial?: string } & Omit<Parameters<typeof SearchField>[0], 'value' | 'onValueChange'>) {
     const [query, setQuery] = useState(initial)
-    return <Toolbar search={<SearchField value={query} onChange={setQuery} {...props} />} />
+    return <Toolbar search={<SearchField value={query} onValueChange={setQuery} {...props} />} />
 }
 
 /** Empty: the placeholder and the `/` that focuses it. */

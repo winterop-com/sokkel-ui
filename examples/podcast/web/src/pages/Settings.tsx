@@ -146,7 +146,7 @@ export function SettingsPage({ frame, open, onClose }: { frame: Frame; open: boo
                     settings: [
                         ...useThemeSettings({
                             value: look,
-                            onChange: setLook,
+                            onValueChange: setLook,
                             themes: frame.themes,
                             system: true,
                         }),

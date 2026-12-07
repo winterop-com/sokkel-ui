@@ -181,7 +181,7 @@ export function PromptDialog({
                         help={help}
                         placeholder={placeholder}
                         value={value === '' ? undefined : value}
-                        onChange={(next) => setValue(next ?? '')}
+                        onValueChange={(next) => setValue(next ?? '')}
                         error={issue}
                         readOnly={busy}
                     />
@@ -193,7 +193,7 @@ export function PromptDialog({
                         help={help}
                         placeholder={placeholder}
                         value={value}
-                        onChange={setValue}
+                        onValueChange={setValue}
                         error={issue}
                         mono={mono}
                         readOnly={busy}

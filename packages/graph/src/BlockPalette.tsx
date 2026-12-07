@@ -115,7 +115,13 @@ export function BlockPalette({ blocks, groups, onPick, query: held, onQueryChang
             className={cn('flex min-h-0 flex-col overflow-hidden rounded-surface border border-border bg-card', className)}
         >
             <div className="shrink-0 border-b border-border p-2">
-                <SearchField value={query} onChange={setQuery} placeholder={words.search} shortcut={false} words={{ clear: words.clear }} />
+                <SearchField
+                    value={query}
+                    onValueChange={setQuery}
+                    placeholder={words.search}
+                    shortcut={false}
+                    words={{ clear: words.clear }}
+                />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
                 {listed.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted-foreground">{words.none}</p>}

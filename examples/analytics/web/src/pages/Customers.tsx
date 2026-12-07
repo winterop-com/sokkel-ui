@@ -190,7 +190,7 @@ export function Customers() {
             <ViewBar />
             <DataTable
                 className="min-h-0 flex-1"
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={<FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />}
                 columns={columns}
                 rows={rows}

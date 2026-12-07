@@ -51,7 +51,7 @@ function IdField({ pipeline, id, onRename }: { pipeline: Pipeline; id: string; o
             error={problem}
             mono
             value={draft}
-            onChange={setDraft}
+            onValueChange={setDraft}
             onBlur={take}
             onEnter={take}
             onEscape={() => setDraft(id)}
@@ -65,7 +65,7 @@ function Settings({ doc, text, id, kind }: { doc: SharedDocument; text: string; 
     const value = useMemo(() => stepFields(text, id) ?? {}, [text, id])
     const form = useSchemaForm(schema, {
         value,
-        onChange: (next) => doc.replace(setStepFields(doc.text, id, (next ?? {}) as Record<string, unknown>), { join: true }),
+        onValueChange: (next) => doc.replace(setStepFields(doc.text, id, (next ?? {}) as Record<string, unknown>), { join: true }),
         deferred: holdsReference,
         defaultSubmitted: true,
     })

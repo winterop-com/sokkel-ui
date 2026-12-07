@@ -120,7 +120,7 @@ export function Settings({
                                     label="Volume"
                                     inline
                                     value={Math.round(options.volume * 100)}
-                                    onChange={(value) => setSettings({ volume: value / 100, muted: false })}
+                                    onValueChange={(value) => setSettings({ volume: value / 100, muted: false })}
                                     max={100}
                                     unit="%"
                                     className="w-60"
@@ -261,7 +261,7 @@ export function Settings({
                                     label="Delay"
                                     inline
                                     value={options.delay}
-                                    onChange={(delay) => setSettings({ delay })}
+                                    onValueChange={(delay) => setSettings({ delay })}
                                     max={500}
                                     step={10}
                                     unit="ms"
@@ -365,7 +365,7 @@ export function Settings({
                     settings: [
                         ...useThemeSettings({
                             value: appearance.settings,
-                            onChange: appearance.setSettings,
+                            onValueChange: appearance.setSettings,
                             themes: APP_THEMES,
                             corners: CORNERS,
                             system: true,

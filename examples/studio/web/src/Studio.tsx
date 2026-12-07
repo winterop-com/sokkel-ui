@@ -297,7 +297,7 @@ export function Studio({ frame }: { frame: Frame }) {
                         places: 'above',
                         search: (
                             <Row gap="2xs">
-                                <SearchField value={filter} onChange={setFilter} placeholder="Filter" className="min-w-0 flex-1" />
+                                <SearchField value={filter} onValueChange={setFilter} placeholder="Filter" className="min-w-0 flex-1" />
                                 <IconButton
                                     label="New file"
                                     onClick={() => ask({ kind: 'new', project, fileKind: file?.kind ?? 'pipeline' })}

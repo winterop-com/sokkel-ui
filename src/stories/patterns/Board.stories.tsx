@@ -149,8 +149,8 @@ function PeopleDemo() {
         <div className="p-6">
             <PeopleFilter
                 people={['ada', 'grace', 'linus', 'margaret'].map((name) => ({ name, image: pictureOf(name) }))}
-                chosen={chosen}
-                onChange={setChosen}
+                value={chosen}
+                onValueChange={setChosen}
                 words={{ label: 'Assignees' }}
             />
         </div>

@@ -96,7 +96,7 @@ export function Settings({ frame, open, onClose }: { frame: Frame; open: boolean
                     settings: [
                         ...useThemeSettings({
                             value: look,
-                            onChange: setLook,
+                            onValueChange: setLook,
                             themes: THEMES.filter((theme) => CARRIED.includes(theme.value)),
                             system: true,
                         }),

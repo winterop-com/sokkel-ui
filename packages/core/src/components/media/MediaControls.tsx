@@ -171,7 +171,7 @@ export function Position({
                     buffered={buffered}
                     step={SEEK_STEP}
                     largeStep={SEEK_LARGE_STEP}
-                    onChange={onSeek}
+                    onValueChange={onSeek}
                     onScrub={onScrub}
                     className="min-w-0 flex-1"
                 />
@@ -355,7 +355,7 @@ export function VolumeControl({
                     max={100}
                     label={words.volume}
                     valueText={(value) => `${String(Math.round(value))}%`}
-                    onChange={(value) => {
+                    onValueChange={(value) => {
                         onVolumeChange(value / 100)
                         if (muted && value > 0) onMutedChange?.(false)
                     }}

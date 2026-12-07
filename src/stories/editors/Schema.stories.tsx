@@ -90,7 +90,7 @@ function SchemaEditor() {
                                 variant="pane"
                                 size="sm"
                                 value={schemaText}
-                                onChange={setSchemaText}
+                                onValueChange={setSchemaText}
                                 schema={JSON_SCHEMA_2020_12}
                                 onDocument={setDraft}
                                 onProblems={setSchemaProblems}
@@ -115,7 +115,7 @@ function SchemaEditor() {
                                 variant="pane"
                                 size="sm"
                                 value={valueText}
-                                onChange={setValueText}
+                                onValueChange={setValueText}
                                 schema={checked}
                                 onProblems={setValueProblems}
                                 bracketColors

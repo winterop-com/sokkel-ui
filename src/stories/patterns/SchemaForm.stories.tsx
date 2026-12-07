@@ -458,7 +458,7 @@ const codeFields: SchemaFieldRenderer = (field) => {
                 onBlur={field.touch}
                 language={languageForMediaType(type)}
                 value={typeof field.value === 'string' ? field.value : ''}
-                onChange={field.set}
+                onValueChange={field.set}
                 readOnly={field.readOnly}
                 invalid={field.invalid}
                 className="h-32"
@@ -521,14 +521,14 @@ function ScheduleDocument() {
     if (parsed !== undefined && JSON.stringify(parsed) !== JSON.stringify(value)) setValue(parsed)
     const form = useSchemaForm(SCHEDULE, {
         value,
-        onChange: (next) => {
+        onValueChange: (next) => {
             setValue(next)
             setText(`${JSON.stringify(next, null, 2)}\n`)
         },
     })
     return (
         <Columns>
-            <CodeEditor label="Schedule document" language="json" value={text} onChange={setText} className="h-64" />
+            <CodeEditor label="Schedule document" language="json" value={text} onValueChange={setText} className="h-64" />
             <SchemaForm form={form} />
         </Columns>
     )

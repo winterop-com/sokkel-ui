@@ -782,7 +782,7 @@ function Edited() {
                     },
                 }}
             >
-                <TextField id="panel-title" label="Title" value={title} onChange={setTitle} />
+                <TextField id="panel-title" label="Title" value={title} onValueChange={setTitle} />
             </DialogShell>
         </TooltipProvider>
     )

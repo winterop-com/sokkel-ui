@@ -473,7 +473,7 @@ function LibraryPage() {
         <Page>
             <PageHeader title="Albums" count={`${String(ALBUMS.length)} albums`} />
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 end={
                     <>
                         <Segmented
@@ -1063,7 +1063,7 @@ function LibraryApp({ collapsed: start = false, drawer = false }: { collapsed?: 
                                     library
                                         ? {
                                               title: 'Artists',
-                                              search: <SearchField value={query} onChange={setQuery} />,
+                                              search: <SearchField value={query} onValueChange={setQuery} />,
                                               content: (
                                                   <Tree
                                                       label="Artists"

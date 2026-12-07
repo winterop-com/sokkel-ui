@@ -352,7 +352,7 @@ function Sheets({ cut }: { cut: 'end' | 'middle' }) {
             groups={[{ id: 'work', entries: [{ id: 'sheets', label: 'Sheets', icon: FileText, href: '#sheets', active: true }] }]}
             body={{
                 title: cut === 'middle' ? 'Cut in the middle' : 'Cut at the end',
-                search: <SearchField value={query} onChange={setQuery} />,
+                search: <SearchField value={query} onValueChange={setQuery} />,
                 content: (
                     <Tree
                         label="Sheets"

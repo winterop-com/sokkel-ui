@@ -354,7 +354,7 @@ export function DatasetPage({
                         rows={shown}
                         rowKey={(line) => line.row.id}
                         editing={tableEditing}
-                        search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                        search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                         toolbar={
                             <Row gap="sm" wrap>
                                 <FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />

@@ -172,7 +172,11 @@ export function Places({ selected: given }: { selected?: string }) {
 
     return (
         <Row gap="none" align="stretch" className="h-full min-h-0">
-            <SubNav label="Hierarchy" search={<SearchField value={query} onChange={setQuery} placeholder="Search" />} defaultSize={272}>
+            <SubNav
+                label="Hierarchy"
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
+                defaultSize={272}
+            >
                 <Tree
                     label="Hierarchy"
                     nodes={PLACE_TREE}

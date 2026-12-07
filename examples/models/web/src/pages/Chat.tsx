@@ -103,7 +103,7 @@ function Reply({ talk, message, models }: { talk: Talk; message: AssistantMessag
                     ? {
                           at: message.at + 1,
                           of: message.versions.length,
-                          onChange: (at) => showVersion(talk.id, message.id, at - 1),
+                          onAtChange: (at) => showVersion(talk.id, message.id, at - 1),
                       }
                     : undefined
             }

@@ -66,7 +66,7 @@ function Queries({ folded = false, side }: { folded?: boolean; side?: 'start' | 
                     </Button>
                 }
             >
-                <CodeEditor label="Query" value={source} onChange={setSource} language={language} variant="pane" className="h-full" />
+                <CodeEditor label="Query" value={source} onValueChange={setSource} language={language} variant="pane" className="h-full" />
             </Section>
         </FoldingRail>
     )

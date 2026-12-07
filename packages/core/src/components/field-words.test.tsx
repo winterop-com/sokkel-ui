@@ -30,7 +30,7 @@ const FIELDS: [string, ReactElement][] = [
     ['TimeField', <TimeField id="f" label="At" required words={{ required: WORD }} />],
     ['DateTimeField', <DateTimeField id="f" label="Next run" today="2026-11-09" required words={{ required: WORD }} />],
     ['SecretField', <SecretField id="f" label="Token" required words={{ required: WORD }} />],
-    ['FileField', <FileField id="f" label="Orders" value={[]} onChange={noop} required words={{ required: WORD }} />],
+    ['FileField', <FileField id="f" label="Orders" value={[]} onValueChange={noop} required words={{ required: WORD }} />],
     ['YesNoField', <YesNoField id="f" label="Notify" value={null} onValueChange={noop} required words={{ required: WORD }} />],
 ]
 
@@ -58,11 +58,11 @@ const MARKED: [string, ReactElement][] = [
     ['TimeField', <TimeField id="f" label="At" error="Too long" words={ISSUE} />],
     ['DateTimeField', <DateTimeField id="f" label="Next run" today="2026-11-09" error="Too long" words={ISSUE} />],
     ['SecretField', <SecretField id="f" label="Token" error="Too long" words={ISSUE} />],
-    ['FileField', <FileField id="f" label="Orders" value={[]} onChange={noop} error="Too long" words={ISSUE} />],
+    ['FileField', <FileField id="f" label="Orders" value={[]} onValueChange={noop} error="Too long" words={ISSUE} />],
     ['YesNoField', <YesNoField id="f" label="Notify" value={null} onValueChange={noop} error="Too long" words={ISSUE} />],
     [
         'CronField',
-        <CronField value="0 5 31 2 *" onChange={noop} from={new Date('2026-11-09T00:00:00Z')} invalid="Too long" words={ISSUE} />,
+        <CronField value="0 5 31 2 *" onValueChange={noop} from={new Date('2026-11-09T00:00:00Z')} invalid="Too long" words={ISSUE} />,
     ],
     [
         'RepeatedGroup',
@@ -70,7 +70,7 @@ const MARKED: [string, ReactElement][] = [
             {() => null}
         </RepeatedGroup>,
     ],
-    ['AddressInput', <AddressInput value={[]} onChange={noop} issues={[{ tone: 'critical', text: 'Too long' }]} words={ISSUE} />],
+    ['AddressInput', <AddressInput value={[]} onValueChange={noop} issues={[{ tone: 'critical', text: 'Too long' }]} words={ISSUE} />],
     ['QuickAdd', <QuickAdd defaultValue="x" defaultState={{ error: 'Too long' }} onAdd={refuse} words={ISSUE} />],
     ['InlineEdit', <InlineEdit label="Name" value="x" defaultEditing={{ draft: 'y', error: 'Too long' }} onSave={refuse} words={ISSUE} />],
 ]

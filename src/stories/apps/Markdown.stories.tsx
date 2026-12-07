@@ -451,7 +451,7 @@ function MarkdownApp({
                                     label={`${sample.title} as markdown`}
                                     language="markdown"
                                     value={text}
-                                    onChange={(next) => setTexts((all) => ({ ...all, [sample.id]: next }))}
+                                    onValueChange={(next) => setTexts((all) => ({ ...all, [sample.id]: next }))}
                                     wrap
                                 />
                             }

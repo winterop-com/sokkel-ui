@@ -177,7 +177,7 @@ export function RunsPage() {
                     />
                     <Row gap="inspector" align="start" className="min-h-0 flex-1">
                         <DataTable
-                            search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                            search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                             toolbar={
                                 <>
                                     <FilterChip facet="Status" options={STATUS_OPTIONS} selected={status} onSelectedChange={setStatus} />

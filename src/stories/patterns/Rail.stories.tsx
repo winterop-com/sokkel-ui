@@ -246,7 +246,7 @@ function BodyRail({ above = false }: { above?: boolean }) {
                             ? {
                                   title: 'Jobs',
                                   places: above ? 'above' : 'behind',
-                                  search: <SearchField value={query} onChange={setQuery} />,
+                                  search: <SearchField value={query} onValueChange={setQuery} />,
                                   content: (
                                       <Tree
                                           label="Jobs"

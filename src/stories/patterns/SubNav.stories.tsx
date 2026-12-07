@@ -82,7 +82,7 @@ export const Searching: StoryObj = {
                 <Row gap="none" align="stretch" className="h-svh bg-background text-foreground">
                     <SubNav
                         label="Pages"
-                        search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                        search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                         actions={
                             <IconButton label="New page">
                                 <Plus aria-hidden />

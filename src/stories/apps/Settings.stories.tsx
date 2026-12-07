@@ -157,7 +157,7 @@ function usePreferences(): { groups: SettingsGroup[]; reset: (section?: string) 
                                     max={2000}
                                     step={100}
                                     unit="ms"
-                                    onChange={(delay) => set({ delay })}
+                                    onValueChange={(delay) => set({ delay })}
                                 />
                             ),
                         },
@@ -253,7 +253,7 @@ function usePreferences(): { groups: SettingsGroup[]; reset: (section?: string) 
                                     max={16}
                                     step={1}
                                     unit="px"
-                                    onChange={(codeSize) => set({ codeSize })}
+                                    onValueChange={(codeSize) => set({ codeSize })}
                                 />
                             ),
                         },

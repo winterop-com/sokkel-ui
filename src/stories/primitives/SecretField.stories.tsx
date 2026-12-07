@@ -35,7 +35,7 @@ function Token({ sealed = false, replacing = false, mark }: { sealed?: boolean; 
                             : 'Saving replaces the token.'
                     }
                     value={token}
-                    onChange={setToken}
+                    onValueChange={setToken}
                     sealed={sealed}
                     setAt={sealed ? SET_AT : undefined}
                     now={NOW}

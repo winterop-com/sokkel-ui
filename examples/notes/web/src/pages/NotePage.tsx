@@ -206,7 +206,7 @@ export function NotePage({ note }: { note: Note }) {
                         language="markdown"
                         variant="pane"
                         value={drafts[note.id] ?? note.body}
-                        onChange={(text) => edit(note.id, text)}
+                        onValueChange={(text) => edit(note.id, text)}
                         links={completions}
                         onFollowLink={(link) => follow(link.target, note, link.heading)}
                         wrap={prefs.wrap}

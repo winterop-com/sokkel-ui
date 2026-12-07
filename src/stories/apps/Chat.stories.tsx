@@ -415,7 +415,7 @@ function VersionsThread() {
                 {...SPEAKER}
                 time="09:44"
                 content={VERSIONS[at - 1]}
-                versions={{ at, of: VERSIONS.length, onChange: setAt }}
+                versions={{ at, of: VERSIONS.length, onAtChange: setAt }}
                 onFeedback={() => undefined}
             />
         </Thread>

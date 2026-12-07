@@ -378,17 +378,17 @@ export function useSchemaForm(
         now,
         words: given_,
         value: outside,
-        onChange,
+        onValueChange,
     }: {
         initial?: unknown
         /**
          * Holds the value from outside, as a document edited elsewhere too: the form draws it and
-         * says each change through `onChange` rather than keeping its own. Leave it undefined for a
+         * says each change through `onValueChange` rather than keeping its own. Leave it undefined for a
          * form that holds its own value from `initial`.
          */
         value?: unknown
         /** Hears each change to the value, held from outside or not. */
-        onChange?: (value: unknown) => void
+        onValueChange?: (value: unknown) => void
         issues?: readonly ServerIssue[]
         /** Starts as if submitted once, every issue shown. */
         defaultSubmitted?: boolean
@@ -421,7 +421,7 @@ export function useSchemaForm(
     const setValue = (next: unknown) => {
         latest.current = typeof next === 'function' ? (next as (current: unknown) => unknown)(latest.current) : next
         if (outside === undefined) setOwn(latest.current)
-        onChange?.(latest.current)
+        onValueChange?.(latest.current)
     }
     // Each draft with the value it was typed over, so a value changed from elsewhere since shows in its place.
     const [drafts, setDrafts] = useState<Record<string, { text: string; over: string | undefined }>>({})
@@ -1045,7 +1045,7 @@ function Control({
                             label={label ?? name ?? ''}
                             issues={form.shown(path)}
                             value={typeof value === 'string' && value !== '' ? value : undefined}
-                            onChange={set}
+                            onValueChange={set}
                             sealed={secret !== undefined}
                             setAt={secret?.setAt}
                             now={form.now}

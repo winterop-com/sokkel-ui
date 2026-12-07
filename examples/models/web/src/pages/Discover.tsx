@@ -177,7 +177,7 @@ export function DiscoverPage() {
                 rows={results ?? []}
                 rowKey={(entry) => entry.id}
                 loading={results === undefined}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={
                     <>
                         <Segmented

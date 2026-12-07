@@ -62,7 +62,7 @@ function Program({ title, mediaType, language, initial }: { title: string; media
         <Stack gap="none" className="h-full min-h-0">
             <PaneHeader title={title} meta={mediaType} />
             <Fill>
-                <CodeEditor label={title} language={language} variant="pane" size="sm" value={value} onChange={setValue} />
+                <CodeEditor label={title} language={language} variant="pane" size="sm" value={value} onValueChange={setValue} />
             </Fill>
         </Stack>
     )

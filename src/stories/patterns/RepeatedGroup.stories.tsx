@@ -49,7 +49,7 @@ function Steps({ readOnly = false }: { readOnly?: boolean }) {
                                     label="Code"
                                     mono
                                     value={step.code}
-                                    onChange={(code) => steps.set(key, { ...step, code })}
+                                    onValueChange={(code) => steps.set(key, { ...step, code })}
                                     readOnly={readOnly}
                                 />
                                 <NumberField
@@ -92,7 +92,7 @@ function Recipients() {
                             label="Address"
                             mono
                             value={recipients.rows[index].value}
-                            onChange={(address) => recipients.set(key, address)}
+                            onValueChange={(address) => recipients.set(key, address)}
                         />
                     )}
                 </RepeatedGroup>
@@ -124,7 +124,7 @@ function Services() {
                             mono
                             required
                             value={services.rows[index].value}
-                            onChange={(name) => services.set(key, name)}
+                            onValueChange={(name) => services.set(key, name)}
                         />
                     )}
                 </RepeatedGroup>

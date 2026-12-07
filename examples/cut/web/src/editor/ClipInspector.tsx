@@ -81,7 +81,7 @@ function ClipFields({
                     value={clip.name ?? ''}
                     placeholder={source?.name ?? 'Title'}
                     disabled={locked}
-                    onChange={(name) => onPatch({ name }, 'name')}
+                    onValueChange={(name) => onPatch({ name }, 'name')}
                 />
                 {clip.text !== undefined && (
                     <TextField
@@ -93,7 +93,7 @@ function ClipFields({
                         value={clip.text}
                         disabled={locked}
                         help="Written over the picture for the title's time."
-                        onChange={(text) => onPatch({ text }, 'text')}
+                        onValueChange={(text) => onPatch({ text }, 'text')}
                     />
                 )}
             </InspectorSection>
@@ -146,7 +146,7 @@ function ClipFields({
                         value={Math.round((clip.volume ?? 1) * 100)}
                         max={100}
                         unit="%"
-                        onChange={(volume) => !locked && onPatch({ volume: volume / 100 }, 'volume')}
+                        onValueChange={(volume) => !locked && onPatch({ volume: volume / 100 }, 'volume')}
                     />
                 </InspectorSection>
             )}

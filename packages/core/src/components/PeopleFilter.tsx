@@ -31,8 +31,8 @@ export const PEOPLE_FILTER_MESSAGES: WordMessages<PeopleFilterWords> = {
 export interface PeopleFilterProps {
     /** Each person, with their picture when they have one. */
     people: readonly { name: string; color?: KindColor; image?: string }[]
-    chosen: readonly string[]
-    onChange: (chosen: string[]) => void
+    value: readonly string[]
+    onValueChange: (value: string[]) => void
     className?: string
     words?: Partial<PeopleFilterWords>
 }
@@ -41,12 +41,12 @@ export interface PeopleFilterProps {
  * People as overlapping avatars that filter a board or a list: pressing one shows only that
  * person's items, more than one can be on, and once any is on the others fade until hovered.
  */
-export function PeopleFilter({ people, chosen, onChange, className, words: given }: PeopleFilterProps) {
+export function PeopleFilter({ people, value, onValueChange, className, words: given }: PeopleFilterProps) {
     const words = useWords(PEOPLE_FILTER_PART, given)
     return (
         <div role="group" aria-label={words.label} className={cn('flex items-center -space-x-1', className)}>
             {people.map((person) => {
-                const on = chosen.includes(person.name)
+                const on = value.includes(person.name)
                 return (
                     <button
                         key={person.name}
@@ -56,9 +56,9 @@ export function PeopleFilter({ people, chosen, onChange, className, words: given
                         className={cn(
                             'relative rounded-full ring-2 ring-background transition-[opacity,box-shadow] outline-none hover:z-10 focus-visible:z-10 focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
                             on && 'z-10 ring-primary',
-                            chosen.length > 0 && !on && 'opacity-50 hover:opacity-100',
+                            value.length > 0 && !on && 'opacity-50 hover:opacity-100',
                         )}
-                        onClick={() => onChange(on ? chosen.filter((other) => other !== person.name) : [...chosen, person.name])}
+                        onClick={() => onValueChange(on ? value.filter((other) => other !== person.name) : [...value, person.name])}
                     >
                         <PersonAvatar name={person.name} color={person.color} image={person.image} size="md" />
                     </button>

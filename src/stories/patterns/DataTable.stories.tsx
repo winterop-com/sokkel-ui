@@ -184,7 +184,7 @@ function Runs({
                 rowActions={runActions}
                 onOpen={(run) => setOpened(run.id)}
                 opened={(run) => run.id === opened}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
             />
         </Stack>
     )
@@ -1409,7 +1409,7 @@ export const Loading: StoryObj = {
                 columns={COLUMNS}
                 rows={[]}
                 rowKey={(run) => run.id}
-                search={<SearchField value="" onChange={() => undefined} placeholder="Search" />}
+                search={<SearchField value="" onValueChange={() => undefined} placeholder="Search" />}
                 selectable
                 loading
             />
@@ -1442,7 +1442,7 @@ function FailedRuns() {
                 columns={COLUMNS}
                 rows={[]}
                 rowKey={(run) => run.id}
-                search={<SearchField value="" onChange={() => undefined} placeholder="Search" />}
+                search={<SearchField value="" onValueChange={() => undefined} placeholder="Search" />}
                 selectable
                 loading={loading}
                 status={503}
@@ -1996,7 +1996,7 @@ function FindInTree({ initial }: { initial: string }) {
                 search={
                     <SearchField
                         value={query}
-                        onChange={(text) => {
+                        onValueChange={(text) => {
                             setQuery(text)
                             setExpanded(findFolders(text).open)
                         }}
@@ -2153,7 +2153,7 @@ function Albums({ count }: { count: number }) {
                         Add to queue
                     </Button>
                 )}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 minWidth="40rem"
             />
         </Stack>

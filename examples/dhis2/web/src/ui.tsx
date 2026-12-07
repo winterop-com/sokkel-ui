@@ -209,7 +209,7 @@ export function ExpressionField({
                 label={label}
                 language={language === 'expression' ? 'dhis2-expression' : 'dhis2-rule'}
                 value={value}
-                onChange={onChange}
+                onValueChange={onChange}
                 marks={marks}
                 completions={completions}
                 hover={hoverWord}

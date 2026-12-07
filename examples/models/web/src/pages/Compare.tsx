@@ -192,7 +192,7 @@ export function ComparePage({ id }: { id: string | undefined }) {
                             id="compare-temperature"
                             label="Temperature"
                             value={draft.temperature}
-                            onChange={(temperature) => change({ temperature })}
+                            onValueChange={(temperature) => change({ temperature })}
                             max={2}
                             step={0.05}
                             format={(value) => value.toFixed(2)}

@@ -144,7 +144,13 @@ export function RuleDialog({
             }}
         >
             <Stack gap="md">
-                <TextField id="rule-name" label="Name" value={draft.name} onChange={(value) => set({ name: value })} onEnter={submit} />
+                <TextField
+                    id="rule-name"
+                    label="Name"
+                    value={draft.name}
+                    onValueChange={(value) => set({ name: value })}
+                    onEnter={submit}
+                />
                 <Row gap="sm" wrap>
                     <Field id="rule-metric" label="Metric" className="min-w-48 flex-1">
                         <SelectInput

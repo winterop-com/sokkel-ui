@@ -104,7 +104,7 @@ export function Alerts() {
                 columns={columns}
                 rows={listed}
                 rowKey={(alert) => alert.id}
-                search={<SearchField value={search} onChange={setSearch} placeholder="Search" />}
+                search={<SearchField value={search} onValueChange={setSearch} placeholder="Search" />}
                 onOpen={(alert) => {
                     void acknowledge(alert)
                     reviewCamera(alert.camera, alert.at - 3)

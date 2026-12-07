@@ -560,7 +560,7 @@ function BoardApp({
                             search={
                                 <SearchField
                                     value={filters.query}
-                                    onChange={(query) => setFilters({ ...filters, query })}
+                                    onValueChange={(query) => setFilters({ ...filters, query })}
                                     placeholder="Search"
                                 />
                             }
@@ -581,8 +581,8 @@ function BoardApp({
                         >
                             <PeopleFilter
                                 people={PEOPLE.map((name) => ({ name, image: pictureOf(name) }))}
-                                chosen={filters.people}
-                                onChange={(people) => setFilters({ ...filters, people: people as Person[] })}
+                                value={filters.people}
+                                onValueChange={(people) => setFilters({ ...filters, people: people as Person[] })}
                                 words={{ label: 'Assignees' }}
                             />
                             <FilterChip

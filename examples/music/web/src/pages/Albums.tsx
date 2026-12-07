@@ -36,7 +36,7 @@ export function Albums() {
         <>
             <PageHeader title="Albums" count={`${String(ALBUMS.length)} albums`} />
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Filter" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Filter" />}
                 end={
                     <>
                         <Segmented

@@ -303,7 +303,7 @@ function SitesApp({ initial = COUNTRY, offerBasemaps = true }: { initial?: strin
                 <Row gap="none" align="stretch" className="h-full min-h-0">
                     <SubNav
                         label="Hierarchy"
-                        search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                        search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                         defaultSize={272}
                     >
                         <Stack gap="md">

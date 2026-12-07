@@ -251,7 +251,7 @@ export function Music({ frame }: { frame: Frame }) {
     const body: RailBody | undefined = browsing
         ? {
               title: 'Library',
-              search: <SearchField value={treeQuery} onChange={setTreeQuery} placeholder="Filter" shortcut={false} />,
+              search: <SearchField value={treeQuery} onValueChange={setTreeQuery} placeholder="Filter" shortcut={false} />,
               content: (
                   <Tree
                       label="Artists and albums"

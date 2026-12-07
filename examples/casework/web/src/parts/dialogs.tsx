@@ -95,13 +95,13 @@ export function NewCaseDialog({
             confirm={{ label: 'Open case', onConfirm: submit, busy, busyLabel: 'Opening' }}
         >
             <Stack gap="lg">
-                <TextField id="case-name" label="Name" value={name} onChange={setName} error={tried ? nameError : null} autoFocus />
-                <TextField id="case-summary" label="Question" multiline rows={3} value={summary} onChange={setSummary} />
+                <TextField id="case-name" label="Name" value={name} onValueChange={setName} error={tried ? nameError : null} autoFocus />
+                <TextField id="case-summary" label="Question" multiline rows={3} value={summary} onValueChange={setSummary} />
                 <SelectField
                     id="case-lead"
                     label="Lead"
                     value={lead}
-                    onChange={(value) => setLead(value as Person)}
+                    onValueChange={(value) => setLead(value as Person)}
                     options={PEOPLE.map((person) => ({ value: person, label: person }))}
                 />
                 <TagsField id="case-tags" label="Tags" value={chosen} onValueChange={setChosen} suggestions={tags} />
@@ -171,16 +171,16 @@ export function NewEntityDialog({
                     id="entity-kind"
                     label="Kind"
                     value={kind}
-                    onChange={(value) => setKind(value as EntityKind)}
+                    onValueChange={(value) => setKind(value as EntityKind)}
                     options={ENTITY_KINDS.map((one) => ({ value: one, label: ENTITY_WORDS[one] }))}
                 />
-                <TextField id="entity-name" label="Name" value={name} onChange={setName} error={tried ? nameError : null} autoFocus />
-                <TextField id="entity-summary" label="What is known" multiline rows={3} value={summary} onChange={setSummary} />
+                <TextField id="entity-name" label="Name" value={name} onValueChange={setName} error={tried ? nameError : null} autoFocus />
+                <TextField id="entity-summary" label="What is known" multiline rows={3} value={summary} onValueChange={setSummary} />
                 <SelectField
                     id="entity-confidence"
                     label="Confidence"
                     value={confidence}
-                    onChange={setConfidence}
+                    onValueChange={setConfidence}
                     options={CONFIDENCE_OPTIONS}
                 />
                 {kind === 'site' && (
@@ -257,7 +257,7 @@ export function LinkDialog({
                     id="link-relation"
                     label="Relation"
                     value={relation}
-                    onChange={setRelation}
+                    onValueChange={setRelation}
                     placeholder="operates"
                     error={tried ? relationError : null}
                     autoFocus
@@ -266,7 +266,7 @@ export function LinkDialog({
                     id="link-to"
                     label="To"
                     value={to}
-                    onChange={setTo}
+                    onValueChange={setTo}
                     error={tried ? toError : null}
                     options={others.map((one) => ({ value: one.id, label: `${one.name} (${ENTITY_WORDS[one.kind].toLowerCase()})` }))}
                 />
@@ -274,7 +274,7 @@ export function LinkDialog({
                     id="link-confidence"
                     label="Confidence"
                     value={confidence}
-                    onChange={setConfidence}
+                    onValueChange={setConfidence}
                     options={CONFIDENCE_OPTIONS}
                 />
             </Stack>
@@ -342,7 +342,7 @@ export function NewFindingDialog({
                     multiline
                     rows={3}
                     value={statement}
-                    onChange={setStatement}
+                    onValueChange={setStatement}
                     error={tried ? error : null}
                     autoFocus
                 />
@@ -350,7 +350,7 @@ export function NewFindingDialog({
                     id="finding-confidence"
                     label="Confidence"
                     value={confidence}
-                    onChange={setConfidence}
+                    onValueChange={setConfidence}
                     options={CONFIDENCE_OPTIONS}
                 />
             </Stack>
@@ -450,7 +450,7 @@ export function AddFilesDialog({ open, onOpenChange, caseId }: { open: boolean; 
                 id="evidence-files"
                 label="Files"
                 value={files}
-                onChange={(next) => {
+                onValueChange={(next) => {
                     setFiles(next)
                     setError(null)
                 }}

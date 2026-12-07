@@ -57,13 +57,13 @@ export function DashboardDialog({
                     id="dashboard-name"
                     label="Name"
                     value={name}
-                    onChange={setName}
+                    onValueChange={setName}
                     onEnter={submit}
                     autoFocus
                     error={clash ? 'Another dashboard has this name.' : null}
                 />
                 {renaming === undefined && (
-                    <SelectField id="dashboard-from" label="Starts as" options={STARTS} value={from} onChange={setFrom} />
+                    <SelectField id="dashboard-from" label="Starts as" options={STARTS} value={from} onValueChange={setFrom} />
                 )}
             </Stack>
         </DialogShell>

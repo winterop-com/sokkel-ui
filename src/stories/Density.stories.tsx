@@ -55,7 +55,7 @@ function Level({ level }: { level: 'regular' | 'compact' }) {
         <Stack gap="xl" data-density-scope={level}>
             <span className="text-sm font-medium">{level === 'regular' ? 'Regular' : 'Compact'}</span>
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 end={
                     <Segmented
                         label="View"

@@ -87,7 +87,7 @@ function LivePicture({ spec }: { spec: CameraSpec }) {
                     zones={shown}
                     selected={chosen}
                     onSelect={(id) => chosenZone.set(id)}
-                    onChange={moved}
+                    onZonesChange={moved}
                     draw={draw?.camera === spec.id ? draw.kind : undefined}
                     onDrawn={(points) => void drawn(points)}
                     onDrawCancel={() => drawing.set(null)}
@@ -277,7 +277,7 @@ function LabelChips({ zone }: { zone: ZoneRow }) {
 function ZoneEditor({ zone }: { zone: ZoneRow }) {
     return (
         <Stack gap="md">
-            <TextField id="zone-name" label="Name" value={zone.name} onChange={(name) => void zones.update(zone.id, { name })} />
+            <TextField id="zone-name" label="Name" value={zone.name} onValueChange={(name) => void zones.update(zone.id, { name })} />
             <Segmented
                 label="Tone"
                 value={zone.tone}

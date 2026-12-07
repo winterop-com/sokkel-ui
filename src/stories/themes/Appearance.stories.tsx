@@ -80,7 +80,7 @@ function SettingsDemo({ globals }: { globals: Record<string, unknown> }) {
                         <Section title="Appearance">
                             <ThemePicker
                                 value={settings}
-                                onChange={setSettings}
+                                onValueChange={setSettings}
                                 themes={THEMES}
                                 corners={CORNERS}
                                 typefaces={TYPEFACES}

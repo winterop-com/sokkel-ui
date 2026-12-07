@@ -78,7 +78,7 @@ export function HandOverDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                     multiline
                     rows={3}
                     value={note}
-                    onChange={setNote}
+                    onValueChange={setNote}
                 />
                 <SwitchField
                     id="handover-move"

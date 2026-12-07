@@ -146,14 +146,14 @@ export function DashboardDialog({
             }}
         >
             <Stack gap="md">
-                <TextField id="dashboard-title" label="Title" value={title} onChange={setTitle} onEnter={submit} autoFocus />
+                <TextField id="dashboard-title" label="Title" value={title} onValueChange={setTitle} onEnter={submit} autoFocus />
                 <TextField
                     id="dashboard-description"
                     label="Description"
                     multiline
                     rows={2}
                     value={description}
-                    onChange={setDescription}
+                    onValueChange={setDescription}
                 />
                 {editing === undefined && (
                     <Field id="dashboard-from" label="Start from" description="An empty dashboard, or a copy of one's panels.">

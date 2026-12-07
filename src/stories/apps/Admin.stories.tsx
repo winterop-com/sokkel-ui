@@ -357,7 +357,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                 <AddressInput
                     id="email-addresses"
                     value={emails}
-                    onChange={setEmails}
+                    onValueChange={setEmails}
                     autoFocus
                     issueOpen={issueOpen}
                     onIssueOpenChange={setIssueOpen}
@@ -394,7 +394,7 @@ function MembersPage({ inviting = false }: { inviting?: boolean }) {
                 }
             />
             <DataTable
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={
                     <>
                         <Select items={roleItems} value={role} onValueChange={(next) => setRole(String(next))}>
@@ -588,7 +588,7 @@ function RolesPage() {
                         </Button>
                     }
                 />
-                <PermissionMatrix roles={rolesOf(people)} groups={PERMISSIONS} value={grants} saved={saved} onChange={toggle} />
+                <PermissionMatrix roles={rolesOf(people)} groups={PERMISSIONS} value={grants} saved={saved} onGrantChange={toggle} />
                 <Section
                     title="Who holds each role"
                     variant="flat"
@@ -862,7 +862,7 @@ function TokenDialog({
                 onIssueOpenChange={holdOpen('name')}
                 mono
                 value={name}
-                onChange={(value) => setName(value)}
+                onValueChange={(value) => setName(value)}
             />
             <Field
                 id="token-scopes"
@@ -1174,7 +1174,7 @@ function AuditPage({ chosen, onChoose }: { chosen: AuditEvent; onChoose: (event:
                 }
             />
             <DataTable
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={
                     <>
                         <FilterChip facet="Period" options={PERIOD_OPTIONS} defaultSelected={['7d']} />

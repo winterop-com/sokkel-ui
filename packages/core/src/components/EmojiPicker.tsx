@@ -410,7 +410,7 @@ export function EmojiPicker({
                     <>
                         <SearchField
                             value={query}
-                            onChange={setQuery}
+                            onValueChange={setQuery}
                             placeholder={words.search}
                             label={words.searchLabel}
                             shortcut={false}

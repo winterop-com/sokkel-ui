@@ -374,7 +374,7 @@ function Frame({
                             results ? (
                                 <SiteSearch search={searchJobs} onOpen={() => setPlace('jobs')} defaultQuery="export" defaultOpen />
                             ) : search ? (
-                                <SearchField value={query} onChange={setQuery} placeholder="Search" />
+                                <SearchField value={query} onValueChange={setQuery} placeholder="Search" />
                             ) : undefined
                         }
                         trail={[{ label: 'harbor', href: '#' }, { label: labelOf(place) }]}

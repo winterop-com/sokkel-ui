@@ -179,7 +179,7 @@ function useTimeControls() {
         <>
             <TimeRangePicker
                 value={range}
-                onChange={setRange}
+                onValueChange={setRange}
                 presets={RANGES}
                 defaultMonth={new Date(2026, 9, 1)}
                 today={new Date(2026, 10, 4)}
@@ -540,9 +540,9 @@ function JobRuns({ loading = false, empty: none = false }: { loading?: boolean; 
     const empty = none || past
     const reading = (value: number) => (empty ? null : value)
     const variables: Variable[] = [
-        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onChange: setProject },
-        { kind: 'select', id: 'job', label: 'job', value: job, options: choices(JOBS), onChange: setJob },
-        { kind: 'select', id: 'worker', label: 'worker', value: worker, options: choices(WORKERS), onChange: setWorker },
+        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onValueChange: setProject },
+        { kind: 'select', id: 'job', label: 'job', value: job, options: choices(JOBS), onValueChange: setJob },
+        { kind: 'select', id: 'worker', label: 'worker', value: worker, options: choices(WORKERS), onValueChange: setWorker },
     ]
     const edit = useBoardEdit(JOB_RUNS_ROWS)
     const panels: Record<string, ReactNode> = {
@@ -902,8 +902,8 @@ function Operations() {
     const data = useMemo(() => operations(span, project, worker), [span, project, worker])
     const reading = (value: number) => (empty ? null : value)
     const variables: Variable[] = [
-        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onChange: setProject },
-        { kind: 'select', id: 'worker', label: 'worker', value: worker, options: choices(WORKERS), onChange: setWorker },
+        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onValueChange: setProject },
+        { kind: 'select', id: 'worker', label: 'worker', value: worker, options: choices(WORKERS), onValueChange: setWorker },
     ]
     const edit = useBoardEdit(OPERATIONS_ROWS)
     const panels: Record<string, ReactNode> = {
@@ -1189,8 +1189,8 @@ function Capacity() {
     const reading = (value: number) => (empty ? null : value)
     const when = peak ? 'peak in range' : 'now'
     const variables: Variable[] = [
-        { kind: 'select', id: 'worker', label: 'worker', value: worker, options: choices(WORKERS), onChange: setWorker },
-        { kind: 'toggle', id: 'peak', label: 'peak', checked: peak, onChange: setPeak },
+        { kind: 'select', id: 'worker', label: 'worker', value: worker, options: choices(WORKERS), onValueChange: setWorker },
+        { kind: 'toggle', id: 'peak', label: 'peak', checked: peak, onCheckedChange: setPeak },
     ]
     const edit = useBoardEdit(CAPACITY_ROWS)
     const panels: Record<string, ReactNode> = {
@@ -1419,9 +1419,16 @@ function Regions() {
     const site = data.sites.find((one) => one.id === selected)
     const feature = data.points.features.find((one) => one.id === selected)
     const variables: Variable[] = [
-        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onChange: setProject },
-        { kind: 'select', id: 'continent', label: 'continent', value: continent, options: choices(CONTINENTS), onChange: setContinent },
-        { kind: 'select', id: 'percentile', label: 'latency', value: percentile, options: PERCENTILES, onChange: setPercentile },
+        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onValueChange: setProject },
+        {
+            kind: 'select',
+            id: 'continent',
+            label: 'continent',
+            value: continent,
+            options: choices(CONTINENTS),
+            onValueChange: setContinent,
+        },
+        { kind: 'select', id: 'percentile', label: 'latency', value: percentile, options: PERCENTILES, onValueChange: setPercentile },
     ]
     const edit = useBoardEdit(REGIONS_ROWS)
     const panels: Record<string, ReactNode> = {
@@ -1614,8 +1621,8 @@ function Forecast() {
     const data = useMemo(() => forecast(project, Number(horizon), run), [project, horizon, run])
     const columns = useMemo(() => SLOT_COLUMNS(data.days), [data.days])
     const variables: Variable[] = [
-        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onChange: setProject },
-        { kind: 'select', id: 'horizon', label: 'horizon', value: horizon, options: HORIZONS, onChange: setHorizon },
+        { kind: 'select', id: 'project', label: 'project', value: project, options: choices(PROJECTS), onValueChange: setProject },
+        { kind: 'select', id: 'horizon', label: 'horizon', value: horizon, options: HORIZONS, onValueChange: setHorizon },
     ]
     const edit = useBoardEdit(FORECAST_ROWS)
     const refreshControl = (

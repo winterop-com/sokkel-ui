@@ -675,7 +675,7 @@ function FilesApp({
                                                 selected.length > 0 ? undefined : (
                                                     <SearchField
                                                         value={query}
-                                                        onChange={(text) => {
+                                                        onValueChange={(text) => {
                                                             setQuery(text)
                                                             if (view === 'tree')
                                                                 setTreeOpen(

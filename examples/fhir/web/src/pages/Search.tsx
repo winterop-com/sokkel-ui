@@ -117,7 +117,14 @@ function SaveDialog({
                 why: label.trim() === '' ? 'Name the search first.' : undefined,
             }}
         >
-            <TextField id="saved-name" label="Name" value={label} onChange={setLabel} onEnter={save} placeholder="Women born before 1970" />
+            <TextField
+                id="saved-name"
+                label="Name"
+                value={label}
+                onValueChange={setLabel}
+                onEnter={save}
+                placeholder="Women born before 1970"
+            />
         </DialogShell>
     )
 }
@@ -240,7 +247,7 @@ export function SearchPage() {
                     label="Query"
                     variant="line"
                     value={query}
-                    onChange={setQuery}
+                    onValueChange={setQuery}
                     completions={words}
                     onRun={run}
                     placeholder="Patient?name=ada"

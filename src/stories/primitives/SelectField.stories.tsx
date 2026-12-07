@@ -35,13 +35,13 @@ export const Plain: StoryObj = {
         const [project, setProject] = useState('')
         return (
             <Stack gap="lg" className="max-w-md">
-                <SelectField id="plain-service" label="Service" options={SERVICES} value={service} onChange={setService} />
+                <SelectField id="plain-service" label="Service" options={SERVICES} value={service} onValueChange={setService} />
                 <SelectField
                     id="plain-project"
                     label="Project"
                     options={PROJECTS}
                     value={project}
-                    onChange={setProject}
+                    onValueChange={setProject}
                     placeholder="Choose a project"
                 />
                 <SelectField id="plain-step" label="First step" options={STEPS} mono readOnly defaultValue="fetch" />
@@ -157,7 +157,7 @@ export const TwoLines: StoryObj = {
                     label="Role in harbor"
                     options={ROLES}
                     value={role}
-                    onChange={setRole}
+                    onValueChange={setRole}
                     detailPlacement="below"
                     chosenDetail
                 />

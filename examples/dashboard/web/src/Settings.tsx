@@ -100,7 +100,7 @@ export function Settings({ prefs, frame, onClose }: { prefs: Prefs; frame: Frame
                     icon: Palette,
                     settings: useThemeSettings({
                         value: settings,
-                        onChange: setSettings,
+                        onValueChange: setSettings,
                         themes: THEMES.filter((theme) => CARRIED.includes(theme.value)),
                         corners: CORNERS,
                         typefaces: TYPEFACES,
