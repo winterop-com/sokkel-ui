@@ -719,7 +719,7 @@ was typed is held with `hold`, which stops the submit as an issue does.
 `fold` shows the required fields and those set when the form is first drawn and puts the rest
 behind one disclosure ("3 more fields", `words.more`), which opens by itself while one of them has
 an issue to show. `useSchemaForm` holds its own value from `initial`, or follows one held from
-outside (`value`, `onChange`), as a document edited in an editor beside it; `blocking` says whether
+outside (`value`, `onValueChange`), as a document edited in an editor beside it; `blocking` says whether
 the value would be refused, shown yet or not, so a verb can be shut quietly. The `field` hook
 answers a control or its parts: the `control` the issue mark sits on, a row `below` it, and a `note`
 beside the label (`Field`'s `note`). `words.secret` reaches each `SecretField`. The words for each
@@ -753,7 +753,7 @@ apart reads the same as a kind badge wherever it is. `mono` and `icon` set its f
 it a button, `href` a link through the `LinkProvider` (`external` opens a new tab with a mark, as
 `TextLink` does), `menu` a menu's trigger whose menu lines up at `menuAlign`, and `onRemove` ends it
 in a named remove button. A chosen toggle (`selected`) is edged in its ink over a stronger wash.
-`size="control"` makes a chip that stands alone as a control as tall as one, a finger tall on a
+`size="md"` makes a chip that stands alone as a control as tall as one, a finger tall on a
 phone.
 `StatusProvider` and `useStatus` are a module of their own, so a part that draws a state's color
 carries no chip; `lib/status` holds the map's types, the run states and each color as a CSS color.
@@ -1002,7 +1002,7 @@ beside the content in the window only, such as a reference beside an editor, res
 the content in a narrow window; `button="sticky"` holds the expand button at the top of a long
 pane as it scrolls, and `frame="inset"` sets the pane inset on the page with `Surface`'s inset
 tone. `button="none"` leaves the button to the content, which sets `WindowedPaneButton` in a toolbar
-of its own; its `size` takes `IconButton`'s, `icon-sm` to match a `Section` head's tools. `MermaidDiagram`, an expandable `DashboardPanel` and `ChartFrame` open through it, so
+of its own; its `size` takes `IconButton`'s, `sm` to match a `Section` head's tools. `MermaidDiagram`, an expandable `DashboardPanel` and `ChartFrame` open through it, so
 there is one way to open a pane near full screen. `fullscreen` on the pane, the frame
 and the dashboard panels also puts the page in full screen while the window is open. A map's own
 full screen control puts the map itself in full screen instead, keeping the same canvas and camera.
@@ -1039,7 +1039,7 @@ dismissals, so the field says each refused file with why as if it were dropped o
 const LIMITS = { accept: '.csv,.yaml', maxSize: 10_000_000, maxFiles: 5 }
 
 <DropZone {...LIMITS} held={files.length} onFiles={(taken, out) => { setFiles([...files, ...taken]); setRefused(out) }}>
-    <FileField id="orders" label="Orders" {...LIMITS} value={files} onChange={setFiles} refused={refused} onRefusedChange={setRefused} />
+    <FileField id="orders" label="Orders" {...LIMITS} value={files} onValueChange={setFiles} refused={refused} onRefusedChange={setRefused} />
 </DropZone>
 ```
 

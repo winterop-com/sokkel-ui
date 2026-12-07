@@ -183,7 +183,7 @@ export function App() {
 /** The settings page: the same kept look, in the picker. */
 function Appearance() {
     const { settings, setSettings } = useAppearance()
-    return <ThemePicker value={settings} onChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
+    return <ThemePicker value={settings} onValueChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
 }
 ```
 

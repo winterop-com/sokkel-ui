@@ -382,7 +382,7 @@ export function App() {
 /** The settings page: the same kept look, in the picker. */
 function Appearance() {
     const { settings, setSettings } = useAppearance()
-    return <ThemePicker value={settings} onChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
+    return <ThemePicker value={settings} onValueChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
 }
 ```
 
@@ -468,8 +468,8 @@ import { fhir } from '@winterop-com/sokkel-ui-fhir/plugin'
 
 registerPlugins([fhir])
 
-<CodeEditor label="Expression" language="fhirpath" value={expression} onChange={setExpression} />
-<CodeEditor label="Library" language={languageForMediaType('text/cql')} value={library} onChange={setLibrary} />
+<CodeEditor label="Expression" language="fhirpath" value={expression} onValueChange={setExpression} />
+<CodeEditor label="Library" language={languageForMediaType('text/cql')} value={library} onValueChange={setLibrary} />
 ```
 
 The DHIS2 one gives it two: `dhis2-expression` (`text/x-dhis2-expression`), the language of
@@ -487,8 +487,8 @@ registerPlugins([dhis2])
 // or, for a server without some of the latest names:
 registerPlugins([dhis2Plugin({ functions: DHIS2_FUNCTIONS.filter((name) => name !== 'd2:inUserGroup'), variables: DHIS2_VARIABLES })])
 
-<CodeEditor label="Numerator" language="dhis2-expression" value={numerator} onChange={setNumerator} />
-<CodeEditor label="Condition" language={languageForMediaType('text/x-dhis2-rule')} value={condition} onChange={setCondition} />
+<CodeEditor label="Numerator" language="dhis2-expression" value={numerator} onValueChange={setNumerator} />
+<CodeEditor label="Condition" language={languageForMediaType('text/x-dhis2-rule')} value={condition} onValueChange={setCondition} />
 ```
 
 It also gives the health checks of a DHIS2 server as data (`@winterop-com/sokkel-ui-dhis2/checks`),

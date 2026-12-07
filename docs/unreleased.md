@@ -5,6 +5,49 @@ release and empties it.
 
 ## Breaking
 
+- One naming across the parts (`AGENTS.md` says it; `src/rules.test.ts` holds it): a held state is
+  `x`, `defaultX` and `onXChange`; a value `value` and `onValueChange`; a pick `onSelect(item)`; a
+  selection a part keeps `selected`, `defaultSelected` and `onSelectedChange`; a close `onOpenChange`;
+  and one size scale (`2xs` to `2xl`, `md` the ordinary size). Every rename, old to new:
+- One size scale. `size="default"` is now `size="md"` on `Button`, `SplitButton`, `DownloadButton`,
+  `AttachmentList`, `SelectionBar`, `DescriptionList` (and `DescriptionListGroup`), `Code`,
+  `DiffView`, `InlineField`, `DashboardEditActions`, and the primitives `Switch`, `SelectTrigger`,
+  `NativeSelect`, `Avatar`, `Toggle`, `ToggleGroup` (and its items), `SidebarMenuButton`, `Item`,
+  `Attachment`, `Card`, `CodeBlock`, `AlertDialogContent`, `AlertDialogAction`, `AlertDialogCancel`
+  and the `Questionnaire` buttons; a `data-size` they set reads `md` where it read `default`.
+- `Button`: the icon sizes become a size and `square`: `size="icon-xs"` is `size="xs" square`,
+  `icon-sm` is `size="sm" square`, `icon` is `square`, `icon-lg` is `size="lg" square`.
+  `buttonVariants` takes `{ variant, size, square, destructiveHover }` the same way, and `ButtonSize`
+  (`'xs' | 'sm' | 'md' | 'lg'`) names the scale; a square button carries `data-square`, where
+  `data-button-size` read `icon-*`. `InputGroupButton` takes `square` the same way (`icon-xs` is
+  `size="xs" square`, `icon-sm` is `size="sm" square`), and `PaginationLink`, `CarouselPrevious`,
+  `CarouselNext`, `AttachmentAction`, `CodeBlockCopyButton` and `MessageScrollerButton` draw square
+  at `md`, `sm`, `sm`, `xs`, `xs` and `sm` by default.
+- `IconButton`, `CopyButton`, `WindowedPaneButton`, `StarButton`: `size` is `xs`, `sm`, `md` or `lg`
+  in place of `icon-xs`, `icon-sm`, `icon` or `icon-lg` (always square).
+- `Chip`: `size="default"` is `size="sm"` and `size="control"` is `size="md"` (`ChipSize`).
+- Value: `onChange` is now `onValueChange` on `TextField`, `SelectField`, `SecretField`,
+  `SearchField`, `SliderField`, `CronField`, `CodeField`, `CodeEditor`, `FileField`,
+  `AddressInput`, `TimeRangePicker`, `ThemePicker` (and `useThemeSettings`'s options),
+  `MediaSlider` and `useSchemaForm`'s options; `DataTable`'s `searchField` and
+  `useAttachmentField`'s props follow. `PeopleFilter`'s `chosen` and `onChange` are `value` and
+  `onValueChange`. `PictureZones`' `onChange` is `onZonesChange`, `PermissionMatrix`'s
+  `onChange(role, permission, granted)` is `onGrantChange`, `AssistantReplyVersions`' `onChange` is
+  `onAtChange`, and a `VariablesBar` variable's `onChange` is `onValueChange` on a select and
+  `onCheckedChange` on a toggle.
+- Selection: `DataTable`'s `selection`, `defaultSelection` and `onSelectionChange` are `selected`,
+  `defaultSelected` and `onSelectedChange`. `Tree`'s `onSelect(ids)` is `onSelectedChange(ids)`
+  and its mode `selection` is `selectionMode`. `GraphCanvas`'s `onSelectionChange` is
+  `onSelectedChange`; `PipelineGraph`'s `selection` and `onSelectionChange` are `selected` (a list
+  there) and `onSelectedChange`, `onSelect` still hearing the step pressed.
+- A pick is `onSelect`: `onPick` on `EmojiPicker`, `EmojiPickerPopover`, `BlockPicker` and
+  `BlockPalette`, and `onChoose` on `CapabilityPicker`, `SeriesScopeDialog` and `ExampleList`
+  (`ReactionPickerOptions` and `MessageComposerEmojiPicker` leave out `onSelect` now).
+- Dismissal: `onClose` is now `onOpenChange`, called with `false`, on `EmojiPicker`, `PointMenu`,
+  `Inspector`, `MapPopup`, `VideoStatsOverlay`, `BlockPicker`, `GraphOverlay` and `GraphNotice`.
+  `Banner`'s `onDismiss` is `onOpenChange`, and `open={false}` draws nothing. `UploadTray`'s
+  `onClose`, which clears the finished tray, is `onClear` (its `open` stays the rows unfolded), and
+  `DocumentTabs`' `onClose(id)` is `onRemove(id)`.
 - The sonner toast is removed: `primitives/sonner` and the `Toaster` it exported are gone, and
   `sonner` is no longer a peer dependency. The library has one toast, `primitives/toast` (Base UI's
   Toast): `Toaster` around the root once, and `toast.add({ title, description, type })` where
