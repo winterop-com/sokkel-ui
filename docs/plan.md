@@ -599,6 +599,13 @@ popover, progress, progress-ring, questionnaire, radio-group, resizable, scroll-
 sidebar, skeleton, slider, spinner, switch, table, tabs, textarea, toast, toggle,
 toggle-group, tooltip, trace, and two of the library's own for sound: bar-visualizer and waveform.
 
+Every part, primitive or pattern, names its props one way, Base UI's: a state an app may hold is
+`x`, `defaultX` and `onXChange`, so a value is `value` and `onValueChange`, a close `open` and
+`onOpenChange`, and a selection a part keeps `selected` and `onSelectedChange`, while a press that
+picks one item is `onSelect(item)`. Sizes run on one scale, `2xs` to `2xl` with `md` the ordinary
+size, and a button drawn square for an icon alone says `square` rather than taking a size of its
+own. `AGENTS.md` says it in full and `src/rules.test.ts` fails a part that strays.
+
 ## Patterns
 
 Shell, Rail, AppBar, SubNav, Page, PageHeader, PaneHeader, Toolbar, Section, Surface, the layout
