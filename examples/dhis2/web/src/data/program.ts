@@ -208,13 +208,11 @@ export function runRules(
             continue
         }
         const value = evaluate(condition.node, scope).value
-        if (
-            !(
-                value === true ||
-                (typeof value === 'number' && value !== 0) ||
-                (typeof value === 'string' && value !== '' && value !== 'false')
-            )
-        )
+        if (!(
+            value === true ||
+            (typeof value === 'number' && value !== 0) ||
+            (typeof value === 'string' && value !== '' && value !== 'false')
+        ))
             continue
         for (const one of rule.actions) {
             let data: Value = null
