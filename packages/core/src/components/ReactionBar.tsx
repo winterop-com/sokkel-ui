@@ -80,7 +80,7 @@ export const REACTION_BAR_WORDS: ReactionBarWords = {
 export const REACTION_BAR_PART: WordsPart<ReactionBarWords> = { id: 'reactionBar', words: REACTION_BAR_WORDS }
 
 /** The options the bar hands its full emoji list. */
-export type ReactionPickerOptions = Omit<EmojiPickerProps, 'onSelect' | 'onClose' | 'className' | 'autoFocus' | 'words'>
+export type ReactionPickerOptions = Omit<EmojiPickerProps, 'onSelect' | 'onOpenChange' | 'className' | 'autoFocus' | 'words'>
 
 const QUICK_NAMES = new Map(QUICK_REACTIONS.map((reaction) => [reaction.emoji, reaction.name]))
 

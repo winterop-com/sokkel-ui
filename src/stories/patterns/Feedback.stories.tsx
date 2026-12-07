@@ -28,7 +28,7 @@ function Banners() {
             {shown && (
                 <Banner
                     tone="critical"
-                    onDismiss={() => setShown(false)}
+                    onOpenChange={() => setShown(false)}
                     actions={
                         <Button size="sm" variant="outline">
                             Retry

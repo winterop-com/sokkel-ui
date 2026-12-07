@@ -965,7 +965,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
                                 {(nodeMenu !== undefined || paneMenu !== undefined) && (
                                     <PointMenu
                                         at={menu === null ? null : { x: menu.x, y: menu.y }}
-                                        onClose={() => setMenu(null)}
+                                        onOpenChange={() => setMenu(null)}
                                         head={(menu?.menu ?? lastMenu)?.head}
                                         items={(menu?.menu ?? lastMenu)?.items ?? []}
                                     />

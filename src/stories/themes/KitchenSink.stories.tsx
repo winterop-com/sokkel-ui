@@ -395,7 +395,11 @@ function Banners() {
         >
             <Stack gap="none">
                 {BANNERS.filter((banner) => shown.includes(banner.tone)).map((banner) => (
-                    <Banner key={banner.tone} tone={banner.tone} onDismiss={() => setShown(shown.filter((tone) => tone !== banner.tone))}>
+                    <Banner
+                        key={banner.tone}
+                        tone={banner.tone}
+                        onOpenChange={() => setShown(shown.filter((tone) => tone !== banner.tone))}
+                    >
                         {banner.text}
                     </Banner>
                 ))}

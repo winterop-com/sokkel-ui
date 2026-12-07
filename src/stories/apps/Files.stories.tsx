@@ -798,7 +798,7 @@ function FilesApp({
                                               )
                                     }
                                     onCancel={(id) => (live ? sending.onCancel(id) : setUploads(uploads.filter((each) => each.id !== id)))}
-                                    onClose={() => (live ? sending.onClose() : setUploads([]))}
+                                    onClear={() => (live ? sending.onClose() : setUploads([]))}
                                     className="absolute right-4 bottom-4 z-10 max-sm:right-2 max-sm:bottom-2 max-sm:left-2 max-sm:w-auto"
                                 />
                             )}

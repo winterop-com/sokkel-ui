@@ -150,18 +150,18 @@ export function TextAndGraph() {
                         }
                     >
                         {adding !== null && (
-                            <GraphOverlay at={adding} onClose={() => setAdding(null)}>
+                            <GraphOverlay at={adding} onOpenChange={() => setAdding(null)}>
                                 <BlockPicker
                                     blocks={BLOCKS}
                                     groups={GROUPS}
                                     title={selected === null ? 'First step' : `After ${selected}`}
                                     onSelect={(block) => pick(block.kind)}
-                                    onClose={() => setAdding(null)}
+                                    onOpenChange={() => setAdding(null)}
                                 />
                             </GraphOverlay>
                         )}
                         {notice !== null && (
-                            <GraphNotice tone="critical" onClose={() => setNotice(null)}>
+                            <GraphNotice tone="critical" onOpenChange={() => setNotice(null)}>
                                 {notice}
                             </GraphNotice>
                         )}

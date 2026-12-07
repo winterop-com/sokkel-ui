@@ -51,7 +51,8 @@ export interface MapPopupProps {
     description?: string
     rows?: MapPopupRow[]
     action?: { label: string; onClick: () => void }
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     words?: Partial<MapPopupWords>
     children?: ReactNode
     className?: string
@@ -69,7 +70,7 @@ export function MapPopup({
     description,
     rows = [],
     action,
-    onClose,
+    onOpenChange,
     words: given,
     children,
     className,
@@ -117,13 +118,13 @@ export function MapPopup({
     }, [map, overlay, lng, lat])
 
     useEffect(() => {
-        if (onClose === undefined) return
+        if (onOpenChange === undefined) return
         const close = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') onClose()
+            if (event.key === 'Escape') onOpenChange(false)
         }
         document.addEventListener('keydown', close)
         return () => document.removeEventListener('keydown', close)
-    }, [onClose])
+    }, [onOpenChange])
 
     if (anchor === null) return null
     return createPortal(
@@ -144,8 +145,8 @@ export function MapPopup({
                     <p className="leading-snug font-medium">{title}</p>
                     {description !== undefined && <p className="text-xs leading-snug text-muted-foreground">{description}</p>}
                 </div>
-                {onClose !== undefined && (
-                    <IconButton label={words.close} size="xs" onClick={onClose}>
+                {onOpenChange !== undefined && (
+                    <IconButton label={words.close} size="xs" onClick={() => onOpenChange(false)}>
                         <X />
                     </IconButton>
                 )}

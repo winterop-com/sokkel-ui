@@ -5048,7 +5048,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
             }).then((clears) => (clears ? true : 'a tab is not a native button that clears the search')),
         'Escape (focus is in the picker and the tone choice is not open)': () => {
             let closed = 0
-            return livePicker({ defaultQuery: 'cat', onClose: () => closed++ }, (box) => {
+            return livePicker({ defaultQuery: 'cat', onOpenChange: () => closed++ }, (box) => {
                 const input = box.querySelector('input')
                 const first = escapesPast(input)
                 const cleared = closed === 0 && input?.value === ''
@@ -5058,7 +5058,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
         },
         'Escape (the tone choice is open)': () => {
             let closed = 0
-            return livePicker({ onClose: () => closed++ }, async (box) => {
+            return livePicker({ onOpenChange: () => closed++ }, async (box) => {
                 const toneButton = () => box.querySelector(`button[aria-label="${EMOJI_PICKER_WORDS.skinTone}"][aria-expanded]`)
                 act(() => (toneButton() as HTMLButtonElement | null)?.click())
                 const opened = box.querySelector('[role="radiogroup"]') !== null
@@ -5879,7 +5879,7 @@ const banner = (tone: BannerTone = 'critical') =>
     draw(Banner, {
         tone,
         actions: createElement('button', { type: 'button' }, 'Retry'),
-        onDismiss: () => undefined,
+        onOpenChange: () => undefined,
         children: 'api.example.org is not answering.',
     })
 /** Each piece of a banner, by its name in the spec. */
@@ -5906,7 +5906,8 @@ const BANNER_ADAPTER: Adapter = {
         group === 'variants' ? pieceWhere(bannerPieces(banner(name as BannerTone)).container) : pieceWhere(bannerPieces(banner())[name]),
     effect: () => skip('the banner states no effects'),
     keys: {
-        'Tab (with actions or onDismiss)': () => (focusable(bannerPieces(banner()).dismiss) ? true : 'the dismiss is out of the tab order'),
+        'Tab (with actions or onOpenChange)': () =>
+            focusable(bannerPieces(banner()).dismiss) ? true : 'the dismiss is out of the tab order',
         'Enter, Space (the dismiss has focus)': () =>
             bannerPieces(banner()).dismiss?.attrs.type === 'button' ? true : 'the dismiss is not a native button',
     },

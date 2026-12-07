@@ -1465,7 +1465,7 @@ function Regions() {
                                 },
                                 { label: 'Runs', value: `${(data.served.get(site.id) ?? 0).toFixed(1)}/s` },
                             ]}
-                            onClose={() => setSelected(null)}
+                            onOpenChange={() => setSelected(null)}
                         />
                     )}
                 </MapView>

@@ -450,7 +450,7 @@ export const WithBanner: StoryObj = {
                     shown && (
                         <Banner
                             tone="critical"
-                            onDismiss={() => setShown(false)}
+                            onOpenChange={() => setShown(false)}
                             actions={
                                 <Button size="sm" variant="outline" onClick={() => setTries(tries + 1)}>
                                     Retry

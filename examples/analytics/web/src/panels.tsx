@@ -372,7 +372,7 @@ export function CountriesPanel({ span: width = 'two-thirds' }: { span?: 'half' |
                                 : []),
                             { label: 'Share of all', value: `${(total === 0 ? 0 : (chosen.revenue / total) * 100).toFixed(1)}%` },
                         ]}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

@@ -95,7 +95,7 @@ export function SitesMap({
                         ...(covering === undefined ? [] : [{ label: 'Incident', value: covering.code }]),
                     ]}
                     action={covering === undefined ? undefined : { label: `Open ${covering.code}`, onClick: () => onIncident(covering) }}
-                    onClose={() => onSelectedChange(null)}
+                    onOpenChange={() => onSelectedChange(null)}
                 />
             )}
         </MapView>

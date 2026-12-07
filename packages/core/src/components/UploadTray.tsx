@@ -140,7 +140,7 @@ export interface UploadTrayProps {
     onRetry?: (id: string) => void
     onCancel?: (id: string) => void
     /** Clears the tray; offered once every upload has finished. */
-    onClose?: () => void
+    onClear?: () => void
     /** Whether the rows show; held inside the tray when not given. */
     open?: boolean
     defaultOpen?: boolean
@@ -159,7 +159,7 @@ export function UploadTray({
     uploads,
     onRetry,
     onCancel,
-    onClose,
+    onClear,
     open,
     defaultOpen = true,
     onOpenChange,
@@ -209,13 +209,13 @@ export function UploadTray({
                 >
                     <ChevronDown aria-hidden className={cn('size-4 transition-transform', !unfolded && 'rotate-180')} />
                 </button>
-                {going.length === 0 && onClose !== undefined && (
+                {going.length === 0 && onClear !== undefined && (
                     <button
                         type="button"
                         aria-label={words.close}
                         title={words.close}
                         className="flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring"
-                        onClick={onClose}
+                        onClick={onClear}
                     >
                         <X aria-hidden className="size-4" />
                     </button>

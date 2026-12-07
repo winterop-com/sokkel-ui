@@ -25,6 +25,6 @@ describe('pointAnchor', () => {
 
 describe('PointMenu', () => {
     it('draws nothing while shut', () => {
-        expect(renderToStaticMarkup(<PointMenu at={null} onClose={() => undefined} items={[]} />)).toBe('')
+        expect(renderToStaticMarkup(<PointMenu at={null} onOpenChange={() => undefined} items={[]} />)).toBe('')
     })
 })

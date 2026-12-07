@@ -57,7 +57,7 @@ function Tabs({ start, active: first }: { start: readonly DocumentTab[]; active:
                     tabs={tabs}
                     active={active}
                     onActiveChange={setActive}
-                    onClose={close}
+                    onRemove={close}
                     end={
                         <IconButton label="New note" size="xs" onClick={add}>
                             <Plus />

@@ -108,7 +108,7 @@ export function WorkArea({ tab }: { tab: string }) {
                 tabs={tabs}
                 active={exists ? tab : null}
                 onActiveChange={open}
-                onClose={(id) => close([id])}
+                onRemove={(id) => close([id])}
                 words={{ label: 'Open files' }}
                 end={
                     <>

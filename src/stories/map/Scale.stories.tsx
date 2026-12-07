@@ -38,7 +38,7 @@ function Cells({ open }: { open: string | null }) {
                                 color: colorOf(reach, cell.properties.reached) ?? undefined,
                             },
                         ]}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

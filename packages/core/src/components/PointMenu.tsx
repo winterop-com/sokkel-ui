@@ -36,7 +36,8 @@ export interface PointMenuProps {
     /** Where the menu opens, its top-left corner at the point unless the edge of the screen turns it; null keeps it shut. */
     at: MenuPoint | null
     /** Called when the menu closes: a row was chosen, Escape, or a press outside. */
-    onClose: () => void
+    /** Called with false when the menu closes, on Escape, a press outside or a choice. */
+    onOpenChange: (open: boolean) => void
     items: readonly PointMenuItem[]
     /** A line over the rows in the code face, naming what the menu acts on, such as a step's code. */
     head?: ReactNode
@@ -81,9 +82,9 @@ export function menuPoint(event: { clientX: number; clientY: number; currentTarg
  * row or a drawing. It takes its rows as data (a label, an icon, a shortcut, destructive, disabled,
  * and separators between groups) and an optional `head` in the code face naming what it acts on.
  * It is as wide as its longest row, keeps to the screen, and closes when a row is chosen, on
- * Escape or on a press outside, calling `onClose`; it holds its place while it fades.
+ * Escape or on a press outside, calling `onOpenChange(false)`; it holds its place while it fades.
  */
-export function PointMenu({ at, onClose, items, head, label, className }: PointMenuProps) {
+export function PointMenu({ at, onOpenChange, items, head, label, className }: PointMenuProps) {
     // The point the menu last opened at, kept while it closes so it fades where it stood.
     const [kept, setKept] = useState<MenuPoint | null>(at)
     if (at !== null && at !== kept) setKept(at)
@@ -108,7 +109,7 @@ export function PointMenu({ at, onClose, items, head, label, className }: PointM
         <DropdownMenu
             open={at !== null}
             onOpenChange={(open) => {
-                if (!open) onClose()
+                if (!open) onOpenChange(false)
             }}
         >
             <DropdownMenuContent

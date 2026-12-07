@@ -129,7 +129,7 @@ describe('EmojiPicker', () => {
 
     it('calls onClose on Escape once the search is empty', async () => {
         const onClose = vi.fn()
-        await draw(<EmojiPicker recent={[]} onSelect={() => undefined} onClose={onClose} />)
+        await draw(<EmojiPicker recent={[]} onSelect={() => undefined} onOpenChange={onClose} />)
         await type('cat')
         await key(search(), 'Escape')
         expect(onClose).not.toHaveBeenCalled()

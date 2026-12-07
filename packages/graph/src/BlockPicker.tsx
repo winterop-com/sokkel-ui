@@ -41,7 +41,8 @@ export interface BlockPickerProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
     onSelect: (block: PipelineBlock) => void
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     /** Where the step would go, said over the search: "After validate". */
     title?: string
     /** The blocks are still being read: it says so, and Enter picks nothing. */
@@ -67,7 +68,7 @@ export function BlockPicker({
     blocks,
     groups,
     onSelect,
-    onClose,
+    onOpenChange,
     title,
     loading = false,
     showDescription = false,
@@ -106,7 +107,7 @@ export function BlockPicker({
             if (query !== '') {
                 setQuery('')
                 setActive(0)
-            } else onClose?.()
+            } else onOpenChange?.(false)
         }
     }
 

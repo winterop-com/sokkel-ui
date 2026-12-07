@@ -120,7 +120,7 @@ export function NotePage({ note }: { note: Note }) {
                 tabs={tabs}
                 active={note.id}
                 onActiveChange={(id) => open(id)}
-                onClose={closeTab}
+                onRemove={closeTab}
                 words={{ label: 'Open notes' }}
                 end={
                     <>

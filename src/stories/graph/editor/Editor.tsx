@@ -62,7 +62,7 @@ export function EditorCanvas({
                                     editor.addFromPalette(block as BlockSpec)
                                     setAdding(false)
                                 }}
-                                onClose={() => setAdding(false)}
+                                onOpenChange={() => setAdding(false)}
                             />
                         </PopoverContent>
                     </Popover>
@@ -96,7 +96,7 @@ export function EditorCanvas({
                 <GraphOverlay
                     at={editor.anchor}
                     link={editor.picker.mode === 'drop' ? editor.picker.source : undefined}
-                    onClose={() => editor.setPicker(null)}
+                    onOpenChange={() => editor.setPicker(null)}
                 >
                     <BlockPicker
                         blocks={editor.offered}
@@ -105,12 +105,12 @@ export function EditorCanvas({
                         width="lg"
                         words={{ placeholder: 'Search by name, kind or keyword' }}
                         onSelect={(block) => editor.pick(block as BlockSpec)}
-                        onClose={() => editor.setPicker(null)}
+                        onOpenChange={() => editor.setPicker(null)}
                     />
                 </GraphOverlay>
             )}
             {editor.notice !== null && (
-                <GraphNotice tone={editor.notice.tone} onClose={() => editor.setNotice(null)}>
+                <GraphNotice tone={editor.notice.tone} onOpenChange={() => editor.setNotice(null)}>
                     {editor.notice.text}
                 </GraphNotice>
             )}

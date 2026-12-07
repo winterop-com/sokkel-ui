@@ -202,13 +202,13 @@ function Adding({ initial, opened }: { initial: PipelineStep[]; opened: 'button'
                 }
             >
                 {anchor !== null && (
-                    <GraphOverlay at={anchor} onClose={() => setAt(null)}>
+                    <GraphOverlay at={anchor} onOpenChange={() => setAt(null)}>
                         <BlockPicker
                             blocks={BLOCKS}
                             groups={GROUPS}
                             title={selected === null ? 'First step' : `After ${selected}`}
                             onSelect={pick}
-                            onClose={() => setAt(null)}
+                            onOpenChange={() => setAt(null)}
                         />
                     </GraphOverlay>
                 )}

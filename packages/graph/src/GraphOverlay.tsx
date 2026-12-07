@@ -167,7 +167,8 @@ export interface GraphOverlayProps {
     at: GraphAnchor
     /** The node a pending connection is drawn from. */
     link?: string
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     /**
      * An element a press on does not close the overlay, such as the button that toggles it; an
      * `element` anchor is never pressed outside of either.
@@ -188,7 +189,7 @@ export interface GraphOverlayProps {
  * anchor or on `ignore` does not, so the button that opened it can close it. Render it as a child of
  * the canvas.
  */
-export function GraphOverlay({ at, link, onClose, ignore, children, className }: GraphOverlayProps) {
+export function GraphOverlay({ at, link, onOpenChange, ignore, children, className }: GraphOverlayProps) {
     const direction = useGraphDirection()
     const bend = useGraphBend()
     const view = useViewport()
@@ -206,11 +207,11 @@ export function GraphOverlay({ at, link, onClose, ignore, children, className }:
     const [drawn, setDrawn] = useState<HTMLDivElement | null>(null)
     const [size, setSize] = useState({ width: 0, height: 0 })
     const [screen, setScreen] = useState<GraphOverlayTarget | null>(null)
-    const close = useRef(onClose)
+    const close = useRef(onOpenChange)
     const opener = useRef<Element | null>(null)
     const ignored = useRef(ignore)
     useEffect(() => {
-        close.current = onClose
+        close.current = onOpenChange
         opener.current = typeof at === 'object' && 'element' in at ? at.element : null
         ignored.current = ignore
     })
@@ -258,13 +259,13 @@ export function GraphOverlay({ at, link, onClose, ignore, children, className }:
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !event.defaultPrevented) close.current?.()
+            if (event.key === 'Escape' && !event.defaultPrevented) close.current?.(false)
         }
         const onDown = (event: PointerEvent) => {
             const target = event.target
             if (box.current === null || !(target instanceof globalThis.Node) || box.current.contains(target)) return
             if (opener.current?.contains(target) === true || ignored.current?.current?.contains(target) === true) return
-            close.current?.()
+            close.current?.(false)
         }
         document.addEventListener('keydown', onKey)
         document.addEventListener('pointerdown', onDown, true)
@@ -346,7 +347,8 @@ export const GRAPH_NOTICE_PART: WordsPart<GraphNoticeWords> = { id: 'graphNotice
 
 export interface GraphNoticeProps {
     tone?: 'critical' | 'info'
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     children: ReactNode
     words?: Partial<GraphNoticeWords>
 }
@@ -355,7 +357,7 @@ export interface GraphNoticeProps {
  * A short message across the foot of a canvas: why a connection was refused, or what a gesture
  * did. `critical` says a refusal; `info` says anything else. Render it as a child of the canvas.
  */
-export function GraphNotice({ tone = 'info', onClose, children, words: given }: GraphNoticeProps) {
+export function GraphNotice({ tone = 'info', onOpenChange, children, words: given }: GraphNoticeProps) {
     const words = useWords(GRAPH_NOTICE_PART, given)
     const Icon = tone === 'critical' ? CircleAlert : Info
     return (
@@ -374,12 +376,12 @@ export function GraphNotice({ tone = 'info', onClose, children, words: given }: 
                     aria-hidden
                 />
                 <span className="min-w-0 py-px">{children}</span>
-                {onClose !== undefined && (
+                {onOpenChange !== undefined && (
                     <button
                         type="button"
                         aria-label={words.close}
                         title={words.close}
-                        onClick={onClose}
+                        onClick={() => onOpenChange(false)}
                         className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-ring focus-visible:outline-solid"
                     >
                         <X className="size-3.5" aria-hidden />
