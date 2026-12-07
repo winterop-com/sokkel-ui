@@ -98,7 +98,7 @@
         "remark-rehype": "^11.1.2",
         "shiki": "^4.6.0",
         "sonner": "^2.0.8",
-        "storybook": "^10.6.8",
+        "storybook": "^11.0.2",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",
         "unified": "^11.0.5",
