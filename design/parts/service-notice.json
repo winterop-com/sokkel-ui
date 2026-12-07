@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5642edf"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "fbe73ef",
+            "note": "Built on Unfoldable, with the kind's name said before the stretch and the times as its summary. What happens is plain text, and a link's tooltip gives its address."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "c927669",
@@ -94,14 +98,6 @@
         "to": "When it ends.",
         "updated": "When it was changed."
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        }
-    ],
     "cells": {
         "gap": 1,
         "glyphs": ["status-dot", "arrow-up-right"],

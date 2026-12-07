@@ -20,7 +20,7 @@
         "mark": "With mark: the app's mark before the title, at its own size.",
         "title": "What the wall shows: the page's heading, text.page-title, cut to one line.",
         "actions": "With actions: quiet buttons before the clock, 4 apart, in muted-foreground.",
-        "clock": "With clock: the time in tabular figures, never wrapping: text.page at 500 below 768 of the room, text.statistic from it.",
+        "clock": "With clock: the time in tabular figures, never wrapping: text.page at 500 (sokkel-ui's font-semibold) below 768 of the room, text.statistic from it, at its own 500.",
         "figures": "With figures: a row of counters (parts/stat), 12 apart: as many equal columns as fit with none narrower than 144, each row filled to its ends, one column where the room is narrower.",
         "stage": "All the room the rest leaves, never under 288 tall; what is put on it, such as a map, fills it edge to edge.",
         "aside": "With aside: from 768 of the room, a column beside the stage at its end, 256, 320 or 384 wide and as tall as the stage, scrolling by itself; below it, under the stage at its own height.",
@@ -47,7 +47,10 @@
         "frame": {"padX": 12, "padY": 12, "gap": 12, "note": "16, 16 and 16 from a room 768 wide."},
         "head": {"gap": 12, "text": "text.page-title"},
         "actions": {"gap": 4},
-        "clock": {"text": "text.statistic", "note": "text.page at 500 below 768 of the room."},
+        "clock": {
+            "text": "text.statistic",
+            "note": "text.page at 500 (sokkel-ui's font-semibold) below 768 of the room."
+        },
         "figures": {"gap": 12}
     },
     "layout": {
@@ -75,6 +78,48 @@
         "actions": {"rest": {"ink": "muted-foreground"}},
         "clock": {"rest": {"text": "text.statistic"}, "stacked": {"text": "text.page", "weight": 500}}
     },
+    "cells": {
+        "width": "The frame's own width, not the window's: from md (90 columns, index.json's cells.breakpoints) the aside stands beside the stage and the frame is padded 2 columns (16) across; below md everything stacks and the padding is 1 column (12).",
+        "density": "The blank row of padding at the frame's top and bottom, and the blank row between its pieces and between rows of counters, are there at regular and gone at compact, wide or not: 12 and 16 are both one row. The side padding is 2 columns from md and 1 below it at either density.",
+        "pieces": {
+            "frame": {
+                "padX": 2,
+                "padY": {"regular": 1, "compact": 0},
+                "gap": {"regular": 1, "compact": 0},
+                "note": "From md (90 columns of the frame's own width), 16 across is 2 columns; below md the side padding is 1 column (12). Down, the padding and the room between pieces are a blank row at regular and none at compact, wide or not. Taller than its room the frame scrolls down as a scroll view does: scroll-track and scroll-thumb in the room's last column, the content a column narrower; never sideways. The wheel scrolls what is under the pointer, the aside beside the stage or else the frame; the keys are in the pattern's keyboard."
+            },
+            "head": {
+                "rows": 1,
+                "gap": 1,
+                "note": "One row: the mark at the columns the app gives it (the app draws it, as it draws a picture), a column, the title in the page-title role (bold) cut with the ellipsis and taking the room left, then the actions and the clock, each a column after what stands before it. Where the mark, the actions and the clock do not fit side by side with the title given no room, the clock goes onto a second row, then the actions with it, from the row's start a column apart, with no blank row before it (4 is under 12), as the web's flex row wraps its last items first."
+            },
+            "actions": {
+                "gap": 1,
+                "note": "The app's buttons, icon buttons as a rule, in muted-foreground until hovered; 4 rounds up to a column, the gap a focus ring stands in (focus-ring-start and focus-ring-end, T4). A focused action's name is said in the status line."
+            },
+            "clock": {
+                "rows": 1,
+                "note": "One row, as wide as its text, never cut, in the cell's tabular figures. Text is one size in a cell (cells.rules), so from md it is the statistic role (bold) and below md text.page at 500 is the page role (plain): the clock's largeness is its weight and its place at the head's end. No block figures over several rows: the reader's terminal sets the text's size, a wall's terminal takes a larger font for its distance, and the stage cannot spare the rows (open questions, C39)."
+            },
+            "figures": {
+                "gap": 1,
+                "note": "The stats in as many equal columns as fit at 17 columns (144) each with a column (12) between, at most as many as there are, one column where the room is narrower than 17; each row filled to its ends (a short last row's tiles wider) and its tiles as tall as the row's tallest, as the web's grid stretches them; rows a blank row apart at regular and none at compact. Four in a row in an 80-column window, six from 111 columns, ten at 200."
+            },
+            "stage": {
+                "rows": 8,
+                "note": "All the rows the rest leaves, never under 8 (a third of a 24-row terminal; 288 would be 17 rows, more than an 80 by 24 window has beside a head, counters and a strip); under them the frame scrolls down. What is put on it fills its cells; a map or a picture is the app's, handed the area in cells (cells.rules)."
+            },
+            "aside": {
+                "gap": 2,
+                "note": "From md, beside the stage at its end, 30, 38 or 46 columns (sm, md, lg: 256, 320, 384), 2 columns (16) after the stage across (its gap) and as tall as it; taller than the stage it scrolls by itself as a scroll view does, scroll-track and scroll-thumb in its last column, its content a column narrower. Below md it stands under the stage at the rows it asks for at the room's width."
+            },
+            "foot": {
+                "note": "The rows the app's strip asks for (an alert ticker is one), never shrinking, a blank row after the stage at regular."
+            }
+        },
+        "glyphs": ["ellipsis", "scroll-thumb", "scroll-track", "focus-ring-start", "focus-ring-end"],
+        "note": "The frame on background in foreground, the shell's full screen being where it stands on a wall: the page flush to the content's edges there, since the frame pads itself. The label names the region; a terminal has no reader to say it to. parts/stat and parts/alert-ticker hold their own cells. From sokkel-tui's proposal, section c39 (open questions, C39)."
+    },
     "breakpoints": {
         "stacked": {
             "width": "below 768",
@@ -89,7 +134,18 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves through the actions, then whatever the stage, the aside and the foot hold."}
+        {
+            "keys": ["Tab"],
+            "does": "Moves through the actions, then whatever the stage, the aside and the foot hold, in the order the app names its stops."
+        },
+        {
+            "keys": ["PageUp", "PageDown"],
+            "does": "Where the focused stop does not take the key, scrolls a page up or down: the aside while the focus is in it beside the stage, otherwise the frame, and the aside beside the stage while the frame fits its room. Nobody points at a wall, so the frame scrolls without a wheel."
+        },
+        {
+            "keys": ["Home", "End"],
+            "does": "Where the focused stop does not take the key, scrolls the same to its top or its end."
+        }
     ],
     "words": {},
     "appText": {"title": "The wall's title.", "clock": "The time, as the app writes it.", "label": "The region's name."},

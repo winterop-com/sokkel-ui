@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "e5bcd38",
+            "note": "The slide eases up 8 and fades in over motion-base with motion-ease; the critical dot pulses as animate-live; both are still with motion off. The app holds the index through .index(&mut usize), and the response's moved and selected stand for onIndexChange and onSelect (.selectable(true))."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -120,9 +124,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
+            "what": "reduced motion",
+            "spec": "held: motion reduced",
+            "today": "As of e5bcd38, egui cannot read the system's reduced-motion setting: the ticker holds and stills its pulse only when the app's Motion is Off (with Motion::System it runs)."
         }
     ],
     "samples": {

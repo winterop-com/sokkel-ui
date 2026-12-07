@@ -15,6 +15,8 @@ import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { ITEM_CARD_WORDS, ItemCard } from '@winterop-com/sokkel-ui/ItemCard'
 import { Badge, type BadgeProps } from '@winterop-com/sokkel-ui/primitives/badge'
 import { CHIP_WORDS, Chip, type ChipProps } from '@winterop-com/sokkel-ui/Chip'
+import { FILTER_BAR_WORDS, FilterBar, type Filter, type FilterField } from '@winterop-com/sokkel-ui/FilterBar'
+import { FILTER_CHIP_WORDS, FilterChip, type FilterChipProps } from '@winterop-com/sokkel-ui/FilterChip'
 import { SERVER_MENU_WORDS, ServerMenu } from '@winterop-com/sokkel-ui/ServerMenu'
 import { SORTABLE_WORDS, SortableGrid, sortableStep } from '@winterop-com/sokkel-ui/Sortable'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
@@ -56,6 +58,7 @@ import {
 } from '@winterop-com/sokkel-ui/ClipTimeline'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
 import { DASHBOARD_PANEL_WORDS, DashboardPanel, SPAN, type DashboardPanelProps } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { DASHBOARD_ARRANGE_WORDS, DashboardArrange } from '@winterop-com/sokkel-ui/dashboard/DashboardArrange'
 import { STAT_PANEL_WORDS, StatPanel, type StatPanelProps } from '@winterop-com/sokkel-ui/dashboard/StatPanel'
 import { THRESHOLD_LEGEND_WORDS, ThresholdLegend } from '@winterop-com/sokkel-ui/dashboard/ThresholdLegend'
 import { CODE_EDITOR_WORDS, CodeEditor, SCHEMA_WORDS, sayIssue, type CodeEditorProps } from '@winterop-com/sokkel-ui/CodeEditor'
@@ -124,6 +127,7 @@ import { TRACK_CARD_WORDS, TrackCard, type TrackCardProps } from '@winterop-com/
 import { DETECTION_OVERLAY_WORDS, DetectionOverlay, type DetectionOverlayProps } from '@winterop-com/sokkel-ui/DetectionOverlay'
 import { VIDEO_FOLLOW_WORDS, VideoFollow, type VideoFollowProps } from '@winterop-com/sokkel-ui/VideoFollow'
 import { CAMERA_WALL_WORDS, CameraWall, type CameraWallProps } from '@winterop-com/sokkel-ui/CameraWall'
+import { VIDEO_PLAYER_WORDS } from '@winterop-com/sokkel-ui/media/VideoPlayer'
 import { DETECTION_TIMELINE_WORDS, DetectionTimeline, type DetectionTimelineProps } from '@winterop-com/sokkel-ui/DetectionTimeline'
 import { DETECTION_GALLERY_WORDS, DetectionGallery, type DetectionGalleryProps } from '@winterop-com/sokkel-ui/DetectionGallery'
 import { PICTURE_ZONES_WORDS, PictureZones, type PictureZone, type PictureZonesProps } from '@winterop-com/sokkel-ui/PictureZones'
@@ -182,6 +186,8 @@ import { MAP_GO_TO_WORDS, MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
 import { MAP_RULER_WORDS, MapRuler } from '@winterop-com/sokkel-ui-maps/MapRuler'
 import { TRACK_WORDS, TrackLayer, type Track, type TrackLayerProps } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { MapContext, type MapContextValue } from '../packages/maps/src/context'
+import { defaultKeymap } from '@codemirror/commands'
+import { EditorView } from '@codemirror/view'
 import { labelRegistry } from '../packages/maps/src/layer'
 
 // A part's checks are made once, live probes and all, inside its first test; on a busy machine that
@@ -4748,7 +4754,9 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
                 return pieceWhere(clipLabel(drawn))
             case 'waveform': {
                 const clip = clipOf(drawn, 'voice')
-                return pieceWhere(drawn.find((element) => clip !== undefined && element.tag === 'svg' && within(element, clip)))
+                const where = pieceWhere(drawn.find((element) => clip !== undefined && element.tag === 'svg' && within(element, clip)))
+                // The waveform fills in the clip's ink (`inherit`): only its own classes are read.
+                return where === undefined ? undefined : { ...where, around: [] }
             }
             case 'landing':
                 if (state === 'arriving') return { layers: [LANDING, ARRIVES?.[1] ?? ''], on: [] }
@@ -4764,7 +4772,7 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
                 return undefined
         }
     },
-    effect: () => skip('the clip timeline states no effects'),
+    effect: (state) => (state === 'faded' ? pieceWhere(clipOf(CLIP_TIMELINES(), 'crane')) : undefined),
     keys: {
         Tab: () => {
             const drawn = CLIP_TIMELINES()
@@ -5319,12 +5327,14 @@ const COMPOSER_ON: Record<string, string[]> = {
 }
 
 const COMPOSER_ADAPTER: Adapter = {
-    wordObjects: { COMPOSER_OWN, COMPOSER_DICTATION_WORDS, MENTION_WORDS },
+    wordObjects: { COMPOSER_OWN, COMPOSER_DICTATION_WORDS, MENTION_WORDS, VIDEO_PLAYER_WORDS },
     complete: ['COMPOSER_OWN', 'COMPOSER_DICTATION_WORDS', 'MENTION_WORDS'],
     words: {
         ...Object.fromEntries(Object.keys(COMPOSER_OWN).map((key) => [key, `COMPOSER_OWN.${key}`])),
         ...Object.fromEntries(Object.keys(COMPOSER_DICTATION_WORDS).map((key) => [`dictation.${key}`, `COMPOSER_DICTATION_WORDS.${key}`])),
         ...MENTION_WORD_SOURCES,
+        // A video's play button says the video player's own word, unless the app gives the composer one.
+        'player.play': 'VIDEO_PLAYER_WORDS.play',
     },
     options: {
         kind: [...(/\n\s+kind: ([^\n]+)/.exec(COMPOSER)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
@@ -6318,6 +6328,7 @@ const CHART_ADAPTER: Adapter = {
         }
     },
     effect: (state) => {
+        if (state === 'hidden') return pieceWhere(legendButton(LEGENDS().hidden, 'Failed'))
         if (state !== 'blurred') return undefined
         const opacity = /blur: \{.*itemStyle: \{ opacity: (0\.\d+) \} \}/.exec(CHART_THEME)?.[1]
         return drawnAs(opacity === undefined ? '' : `opacity-${String(Math.round(Number(opacity) * 100))}`)
@@ -6388,6 +6399,38 @@ const panelPieces = (panel: El[]): Record<string, El | undefined> => {
     }
 }
 
+const DASHBOARD_ARRANGE = source('components/dashboard/DashboardArrange.tsx')
+
+/**
+ * What an arranged grid of two panels, Runs then Failures, says when each key is pressed on the
+ * first one's grip: the order of the layout it hears after each, `kept` where it hears none, and
+ * whether the grip still holds focus.
+ */
+function arrangedGripHears(keys: string[]): string {
+    const heard: string[] = []
+    const layout = [{ id: 'runs' }, { id: 'failures' }]
+    const titles: Record<string, string> = { runs: 'Runs', failures: 'Failures' }
+    return live(
+        createElement(DashboardArrange<{ id: string }>, {
+            layout,
+            onLayoutChange: (next) => heard.push(next.map((item) => item.id).join(',')),
+            label: (item) => titles[item.id],
+            renderPanel: (item) => createElement(DashboardPanel, { title: titles[item.id] }, 'harbor'),
+        }),
+        (box) => {
+            const grip = box.querySelector<HTMLElement>(`[aria-label="${DASHBOARD_ARRANGE_WORDS.move('Runs')}"]`)
+            if (grip === null) return 'no grip'
+            act(() => grip.focus())
+            const said = keys.map((key) => {
+                const before = heard.length
+                press(grip, key)
+                return heard.length === before ? 'kept' : heard.at(-1)
+            })
+            return `${said.join(' ')}${document.activeElement === grip ? '' : ' (focus left the grip)'}`
+        },
+    )
+}
+
 const DASHBOARD_PANEL_ADAPTER: Adapter = {
     wordObjects: { DASHBOARD_PANEL_WORDS },
     complete: ['DASHBOARD_PANEL_WORDS'],
@@ -6414,6 +6457,16 @@ const DASHBOARD_PANEL_ADAPTER: Adapter = {
             'Menu and Dialog',
             'close on Escape and put focus back on their trigger',
         ),
+        "ArrowLeft, ArrowUp, ArrowRight, ArrowDown (an arranged grid's grip has focus)": () => {
+            // The first panel moves later on Right and Down; Left and Up from the first place keep it.
+            const heard = arrangedGripHears(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'])
+            return heard === 'failures,runs failures,runs kept kept' ? true : `the arrows on the grip did ${heard}`
+        },
+        "Enter, Space (an arranged grid's grip has focus)": () =>
+            /useSensor\(KeyboardSensor/.test(DRAG_DROP) && /<DragGrip\b/.test(DASHBOARD_ARRANGE)
+                ? true
+                : 'no keyboard sensor picks a panel up by its grip',
+        "Enter, Space, ArrowDown (an arranged grid's size tool has focus)": BASE_UI('Menu', 'opens from its trigger on these keys'),
     },
     more: () =>
         layoutChecks('dashboard-panel', {
@@ -6709,7 +6762,8 @@ function themeClasses(selector: string, text = CODE_EDITOR): string {
             const shown = edge === null ? undefined : cssColor(edge[1])
             if (shown !== undefined)
                 classes.push(`border-${key === 'borderTop' ? 't' : 'b'}`, `border-${key === 'borderTop' ? 't' : 'b'}-${shown}`)
-        } else if (key === 'borderLeftColor' && shade !== undefined) classes.push(`border-l-${shade}`)
+        } else if (key === 'borderColor' && shade !== undefined) classes.push(`border-${shade}`)
+        else if (key === 'borderLeftColor' && shade !== undefined) classes.push(`border-l-${shade}`)
         else if (key === 'borderRadius' && value === 'var(--control-radius)') classes.push('rounded-control')
         else if (key === 'fontSize') {
             const size = /^var\(--text-([a-z0-9-]+)\)$/.exec(value)?.[1]
@@ -6787,7 +6841,24 @@ function editorPiece(name: string, state: string): Where | Skip | undefined {
         case 'activeLine':
             return state === 'rest' ? themed('.cm-activeLine') : themed('.cm-activeLine', FOCUSED_LINE)
         case 'selection':
-            return state === 'rest' ? themed(SELECTION) : themed(SELECTION, '&.cm-focused .cm-matchingBracket')
+            return themed(SELECTION)
+        case 'matchingBracket':
+            return state === 'focus' ? themed('&.cm-focused .cm-matchingBracket') : undefined
+        case 'searchField': {
+            // The placeholder's ink is its own rule's, read as the placeholder variant.
+            const placeholder = themeClasses('.cm-textfield::placeholder')
+                .split(' ')
+                .filter((one) => one.startsWith('text-'))
+                .map((one) => `placeholder:${one}`)
+                .join(' ')
+            const field = themed('.cm-textfield')
+            const layers = [...field.layers, placeholder]
+            return state === 'rest' ? { ...field, layers } : { ...field, layers: [...layers, themeClasses('.cm-textfield:focus')] }
+        }
+        case 'searchButton':
+            return state === 'rest' ? themed('.cm-button') : themed('.cm-button', '.cm-button:hover')
+        case 'searchMatch':
+            return state === 'rest' ? themed('.cm-searchMatch') : themed('.cm-searchMatch', '.cm-searchMatch.cm-searchMatch-selected')
         case 'lineMark':
             return themed(lineOf(state))
         case 'rangeMark': {
@@ -6881,6 +6952,47 @@ function completes(keys: [string, KeyboardEventInit?][]): Promise<string> {
             const now = chosen()
             seen.push(now === undefined ? 'shut' : now)
         }
+        return [...seen, ...said].join(' ')
+    })
+}
+
+/** The selection of the editor drawn in a box, as `anchor-head`. */
+const selectionIn = (box: HTMLElement) => {
+    const editor = box.querySelector<HTMLElement>('.cm-editor')
+    const main = editor === null ? undefined : EditorView.findFromDOM(editor)?.state.selection.main
+    return main === undefined ? 'none' : `${String(main.anchor)}-${String(main.head)}`
+}
+
+/** Whether CodeMirror's standard keymap, which the editor installs whole, extends the selection on Shift with each key. */
+const shiftSelects = (keys: string[]) =>
+    /\.\.\.defaultKeymap\b/.test(CODE_EDITOR) &&
+    keys.every((key) => defaultKeymap.some((binding) => binding.key === key && binding.shift !== undefined))
+
+/**
+ * What the editor's find bar does, opened on Mod+F over `job: nightly-export, sync-inventory` with
+ * the query `-` typed in: the selection after each key pressed in the field it names (the query's,
+ * `search`, or `replace`), and what the editor said.
+ */
+function findBarHears(keys: ['search' | 'replace', string, KeyboardEventInit?][], replace = ''): string {
+    return editorHears({ search: true, value: 'job: nightly-export, sync-inventory' }, [['f', { ctrlKey: true }]], (said, box) => {
+        const query = box.querySelector<HTMLInputElement>('.cm-search input[name="search"]')
+        const replacement = box.querySelector<HTMLInputElement>('.cm-search input[name="replace"]')
+        if (query === null || replacement === null) return 'no find bar'
+        // The bar reads its fields on change.
+        for (const [input, text] of [
+            [query, '-'],
+            [replacement, replace],
+        ] as const) {
+            type(input, text)
+            act(() => {
+                input.dispatchEvent(new Event('change', { bubbles: true }))
+            })
+        }
+        const seen = keys.map(([field, key, init]) => {
+            // The bar reads Enter by its key code.
+            press(field === 'search' ? query : replacement, key, key === 'Enter' ? { keyCode: 13, ...init } : init)
+            return selectionIn(box)
+        })
         return [...seen, ...said].join(' ')
     })
 }
@@ -7108,6 +7220,73 @@ const CODE_EDITOR_ADAPTER: Adapter = {
             /import \{[^}]*\bsnippet\b[^}]*\} from '@codemirror\/autocomplete'/.test(source('components/code/schema.ts'))
                 ? true
                 : 'no snippet put in by the schema completion',
+        'Shift+ArrowLeft, Shift+ArrowRight, Shift+ArrowUp, Shift+ArrowDown, Shift+Home, Shift+End, Shift+PageUp, Shift+PageDown, Mod+Shift+Home, Mod+Shift+End (the editor has focus)':
+            () => {
+                const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Mod-Home', 'Mod-End']
+                // Two characters taken on Shift and the right arrow, then to the end on Mod+Shift+End and one back.
+                const steps = editorHears(
+                    {},
+                    [
+                        ['ArrowRight', { shiftKey: true }],
+                        ['ArrowRight', { shiftKey: true }],
+                    ],
+                    (_, box) => {
+                        const two = selectionIn(box)
+                        press(box.querySelector('.cm-content'), 'End', { ctrlKey: true, shiftKey: true })
+                        const end = selectionIn(box)
+                        press(box.querySelector('.cm-content'), 'ArrowLeft', { shiftKey: true })
+                        return `${two} ${end} ${selectionIn(box)}`
+                    },
+                )
+                return shiftSelects(keys) && steps === '0-2 0-19 0-18' ? true : `Shift with the keys selected ${steps}`
+            },
+        'Mod+A (the editor has focus)': () => {
+            const selected = editorHears({}, [['a', { ctrlKey: true }]], (_, box) => selectionIn(box))
+            return selected === '0-19' ? true : `Mod+A selected ${selected}`
+        },
+        'Alt+L (the editor has focus)': () => {
+            const selected = editorHears({ value: 'job: nightly-export\nstep: fetch' }, [['l', { altKey: true }]], (_, box) =>
+                selectionIn(box),
+            )
+            // selectLine takes the line and its break; CodeMirror binds Ctrl+L in its place on a Mac.
+            return selected === '0-20' && defaultKeymap.some((binding) => binding.key === 'Alt-l' && binding.mac === 'Ctrl-l')
+                ? true
+                : `Alt+L selected ${selected}`
+        },
+        'Mod+C, Mod+X, Mod+V (the editor has focus (cut and paste: not read only))': () =>
+            // The browser's own copy, cut and paste events, which CodeMirror's view takes; a read-only document takes no cut or paste.
+            /EditorState\.readOnly\.of\(readOnly\)/.test(CODE_EDITOR) ? true : 'a read-only editor still takes cut and paste',
+        "Enter, Shift+Enter (the find bar's query field has focus)": () => {
+            const steps = findBarHears([
+                ['search', 'Enter'],
+                ['search', 'Enter'],
+                ['search', 'Enter', { shiftKey: true }],
+            ])
+            return steps === '12-13 25-26 12-13' ? true : `Enter and Shift+Enter in the query went to ${steps}`
+        },
+        "Enter (the find bar's replace field has focus)": () => {
+            // The first match found from the query, then replaced from the replace field, which goes on to the next.
+            const steps = findBarHears(
+                [
+                    ['search', 'Enter'],
+                    ['replace', 'Enter'],
+                ],
+                '_',
+            )
+            return steps === '12-13 25-26 change:job: nightly_export, sync-inventory' ? true : `Enter in the replace field did ${steps}`
+        },
+        'Tab, Shift+Tab (the find bar has focus)': () =>
+            editorHears({ search: true }, [['f', { ctrlKey: true }]], (_, box) => {
+                const bar = box.querySelector('.cm-search')
+                const scroller = box.querySelector('.cm-scroller')
+                const controls = [...(bar?.querySelectorAll<HTMLElement>('input, button') ?? [])]
+                // The bar's controls are the browser's own stops in their order, and the bar stands before the text.
+                const before =
+                    bar !== null && scroller !== null && (bar.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+                return controls.length > 0 && controls.every((control) => control.tabIndex >= 0) && before
+                    ? true
+                    : 'the find bar is out of the tab order, or follows the text'
+            }),
         'Mod+F (search)': installs('searchKeymap', /searchPanel\(/),
         'F3, Mod+G, Shift+F3, Mod+Shift+G (search)': installs('searchKeymap', /searchPanel\(/),
         'Escape (the find bar has focus)': installs('searchKeymap', /searchPanel\(/),
@@ -9039,6 +9218,292 @@ const CHIP_ADAPTER: Adapter = {
                 : "the face is not parts/dropdown-menu's trigger"
         },
     },
+}
+
+// Filter chip
+
+const FILTER_CHIP = source('components/FilterChip.tsx')
+const HARBOR_OPTIONS = [
+    { value: 'harbor', label: 'Harbor' },
+    { value: 'juniper', label: 'Juniper' },
+]
+const drawFilterChip = (props: Partial<FilterChipProps> = {}) => draw(FilterChip, { facet: 'Project', ...props })
+/** A set chip: Project is Harbor, with a remove. */
+const SET_CHIP: Partial<FilterChipProps> = { operator: 'is', value: 'Harbor', onClear: noop }
+/** Each piece of a drawn filter chip, by its name in the spec. */
+const filterChipPieces = (elements: El[]) => {
+    const container = elements.find((element) => element.attrs['data-slot'] === 'filter-chip')
+    const face = elements.find((element) => element.parent === container)
+    const remove = elements.find((element) => element.parent === container && element !== face)
+    const inFace = elements.filter((element) => element.parent === face)
+    const spans = inFace.filter((element) => element.tag === 'span')
+    return {
+        container,
+        face,
+        remove,
+        facet: spans[0],
+        operator: spans.length > 2 ? spans[1] : undefined,
+        value: spans.length > 1 ? spans.at(-1) : undefined,
+        chevron: inFace.find((element) => element.tag === 'svg'),
+        x: elements.find((element) => remove !== undefined && element.tag === 'svg' && element.parent === remove),
+    }
+}
+/** A filter chip drawn in the page, handed to `look` with its face and its remove. */
+const liveFilterChip = <T>(props: Partial<FilterChipProps>, look: (face: HTMLElement | null, remove: HTMLElement | null) => T) =>
+    live(createElement(FilterChip, { facet: 'Project', ...props }), (box) => {
+        const chip = box.querySelector('[data-slot="filter-chip"]')
+        return look(
+            chip?.querySelector<HTMLElement>(':scope > :first-child') ?? null,
+            chip?.querySelector<HTMLElement>(':scope > button + button') ?? null,
+        )
+    })
+
+const FILTER_CHIP_ADAPTER: Adapter = {
+    wordObjects: { FILTER_CHIP_WORDS },
+    complete: ['FILTER_CHIP_WORDS'],
+    words: {
+        clear: ['FILTER_CHIP_WORDS.clear', (said: (facet: string) => string, fill) => said(String(fill.facet))],
+        any: 'FILTER_CHIP_WORDS.any',
+        more: ['FILTER_CHIP_WORDS.more', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        search: 'FILTER_CHIP_WORDS.search',
+        empty: 'FILTER_CHIP_WORDS.empty',
+    },
+    options: { order: propValues(FILTER_CHIP, 'FilterChipProps', 'order') },
+    size: (size, key) => {
+        const pieces = filterChipPieces(drawFilterChip(SET_CHIP))
+        if (size === 'remove') return pieceWhere(key === 'icon' ? pieces.x : pieces.remove)
+        // The face pads the chip and spaces its pieces; the chevron is the icon's size.
+        if (key === 'padX' || key === 'gap') return pieceWhere(pieces.face)
+        if (key === 'icon') return pieceWhere(filterChipPieces(drawFilterChip()).chevron)
+        return pieceWhere(pieces.container)
+    },
+    paint: (group, name, state) => {
+        const on = state === 'hover' ? ['hover'] : state === 'open' ? ['data-popup-open'] : state === 'focus' ? ['focus-visible'] : []
+        if (group === 'variants') return pieceWhere(filterChipPieces(drawFilterChip(name === 'set' ? SET_CHIP : {})).container, on)
+        const pieces = filterChipPieces(drawFilterChip(name === 'chevron' ? { options: HARBOR_OPTIONS } : SET_CHIP))
+        const where = pieceWhere(pieces[name as keyof typeof pieces], on)
+        if (where === undefined) return undefined
+        // The face takes the chip's ink (`inherit`): only its own classes are read.
+        if (name === 'face') return { ...where, around: [] }
+        return where
+    },
+    effect: (state) =>
+        // Focus on the face rings the whole chip, which draws it so its overflow cannot clip it.
+        state === 'focus'
+            ? pieceWhere(filterChipPieces(drawFilterChip(SET_CHIP)).container, ['has-[>:first-child:focus-visible]'])
+            : undefined,
+    keys: {
+        Tab: () => {
+            const { face, remove } = filterChipPieces(drawFilterChip(SET_CHIP))
+            return face?.tag === 'button' && focusable(face) && remove?.tag === 'button' && focusable(remove)
+                ? true
+                : 'the face and the remove are not buttons in the tab order'
+        },
+        'Enter, Space (the face has focus)': () => {
+            let opened = 0
+            return liveFilterChip({ onOpen: () => (opened += 1) }, (face) => {
+                // A native button: a browser presses it on Enter and Space, and the press is a click.
+                if (face?.tagName !== 'BUTTON') return 'the face is not a native button, which Enter and Space press'
+                act(() => face.click())
+                return opened === 1 ? true : 'a press of the face does not call onOpen'
+            })
+        },
+        'ArrowDown (the face opens a menu (options with no search))': () => {
+            const { face } = filterChipPieces(drawFilterChip({ options: HARBOR_OPTIONS }))
+            return face?.attrs['aria-haspopup'] === 'menu' && standInOpens('ArrowDown', true)
+                ? true
+                : "the face is not parts/dropdown-menu's trigger"
+        },
+        'Enter, Space (the remove button has focus)': () => {
+            let cleared = 0
+            return liveFilterChip({ ...SET_CHIP, onClear: () => (cleared += 1) }, (_, remove) => {
+                if (remove?.tagName !== 'BUTTON') return 'the remove button is not a native button'
+                act(() => remove.click())
+                return cleared === 1 ? true : 'a press of the remove does not clear the chip'
+            })
+        },
+        'ArrowUp, ArrowDown, Enter (the popover with a search is open)': skip(
+            "the library's OptionList is Base UI's Combobox, which moves its highlight and picks on these keys in a browser",
+        ),
+        'Escape (open)': BASE_UI('Menu and Popover', 'close on Escape and put focus back on their trigger'),
+    },
+    more: () =>
+        layoutChecks('filter-chip', {
+            valueMaxWidth: () => numberIn(FILTER_CHIP, /"max-w-(\d+) min-w-0 truncate text-label"/, 'step'),
+            menuMaxWidth: () => numberIn(FILTER_CHIP, /className="w-max max-w-(\d+) min-w-\(--anchor-width\)"/, 'step'),
+            searchWidth: () => numberIn(FILTER_CHIP, /facet,\s*'w-(\d+)',/, 'step'),
+            editorWidth: () => numberIn(FILTER_CHIP, /editorLabel \?\? facet, 'w-(\d+)'\)/, 'step'),
+            searchPast: () => /const SEARCH_PAST = (\d+)\b/.exec(FILTER_CHIP)?.[1],
+        }),
+}
+
+// Filter bar
+
+const FILTER_BAR = source('components/FilterBar.tsx')
+const FILTER_FIELDS: FilterField[] = [
+    { id: 'project', label: 'Project', type: 'set', options: HARBOR_OPTIONS },
+    { id: 'job', label: 'Job', type: 'text' },
+]
+const drawFilterBar = (filters: Filter[] = []) => draw(FilterBar, { fields: FILTER_FIELDS, filters })
+/** A bar with Project set to Harbor. */
+const SET_BAR: Filter[] = [{ field: 'project', operator: 'oneOf', values: ['harbor'] }]
+/** Add and Clear all, the bar's own buttons, with no filter or with one. */
+const filterBarButtons = (filters: Filter[] = []) => {
+    const drawn = drawFilterBar(filters)
+    const buttons = drawn.filter((element) => element.tag === 'button' && element.parent?.attrs['data-slot'] !== 'filter-chip')
+    return { drawn, add: buttons[0], clear: byText(drawn, 'button', FILTER_BAR_WORDS.clear) }
+}
+/** The plain example a word written in the locale is checked by: the spec's word with no values given. */
+const unfilled = (fill: Record<string, string | number>) => fill === FILL
+
+const FILTER_BAR_ADAPTER: Adapter = {
+    wordObjects: { FILTER_BAR_WORDS },
+    complete: ['FILTER_BAR_WORDS'],
+    words: {
+        ...Object.fromEntries(
+            [
+                'add',
+                'addMore',
+                'fields',
+                'noField',
+                'clear',
+                'label',
+                'operator',
+                'value',
+                'from',
+                'to',
+                'since',
+                'until',
+                'search',
+                'empty',
+            ].map((key) => [key, `FILTER_BAR_WORDS.${key}`]),
+        ),
+        ...Object.fromEntries(
+            Object.keys(FILTER_BAR_WORDS.operators).map((operator) => [
+                `operators.${operator}`,
+                ['FILTER_BAR_WORDS.operators', (said: Record<string, string>) => said[operator]] as WordSource,
+            ]),
+        ),
+        remove: ['FILTER_BAR_WORDS.remove', (said: (field: string) => string, fill) => said(String(fill.field))],
+        more: ['FILTER_BAR_WORDS.more', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        // The spec's plain word is its example, 1200 in seconds.
+        number: [
+            'FILTER_BAR_WORDS.number',
+            (said: (value: string, unit?: string) => string, fill) =>
+                unfilled(fill) ? said('1200', 's') : said(String(fill.value), fill.unit === undefined ? undefined : String(fill.unit)),
+        ],
+        date: [
+            'FILTER_BAR_WORDS.date',
+            (said: (value: string) => string, fill) => said(unfilled(fill) ? '2026-11-02' : String(fill.value)),
+        ],
+        range: ['FILTER_BAR_WORDS.range', (said: (from: string, to: string) => string, fill) => said(String(fill.from), String(fill.to))],
+    },
+    options: {},
+    size: (size) => {
+        const { add, clear } = filterBarButtons(size === 'clear' ? SET_BAR : [])
+        return pieceWhere(size === 'clear' ? clear : add)
+    },
+    paint: (_, name, state) => {
+        const { add, clear } = filterBarButtons(SET_BAR)
+        const on = state === 'hover' ? ['hover'] : state === 'open' ? ['aria-expanded'] : []
+        if (name === 'add') return pieceWhere(add, on)
+        if (name === 'clear') return pieceWhere(clear, on)
+        return undefined
+    },
+    effect: (state, piece) => (state === 'focus' && piece === 'add' ? pieceWhere(filterBarButtons().add, ['focus-visible']) : undefined),
+    keys: {
+        Tab: () => {
+            const { drawn, add, clear } = filterBarButtons(SET_BAR)
+            const chip = filterChipPieces(drawn)
+            const order = [chip.face, chip.remove, add, clear]
+            const places = order.map((element) => (element === undefined ? -1 : drawn.indexOf(element)))
+            return order.every((element) => element?.tag === 'button' && focusable(element)) &&
+                places.every((place, index) => place >= 0 && (index === 0 || place > places[index - 1]))
+                ? true
+                : `drawn in another order, or out of the tab order: ${places.join(', ')}`
+        },
+        'Enter, Space (Add has focus)': () =>
+            filterBarButtons().add?.tag === 'button' && /<PopoverTrigger\b/.test(FILTER_BAR)
+                ? true
+                : 'Add is not a native button opening the fields menu',
+        'ArrowUp, ArrowDown (the fields menu is open)': skip(
+            "the fields menu is the library's OptionList, Base UI's Combobox, which moves its highlight on these keys in a browser",
+        ),
+        // Base UI's Combobox picks the highlighted field on Enter in a browser; the bar adds its filter and opens its editor.
+        'Enter (the fields menu is open)': () =>
+            /onValueChange=\{\(\[id\]\) => \{\s*if \(id !== undefined\) pick\(id\)/.test(FILTER_BAR)
+                ? true
+                : 'a pick in the fields menu adds no filter',
+        "Enter, Space (a chip's face has focus)": () =>
+            filterChipPieces(drawFilterBar(SET_BAR)).face?.tag === 'button' ? true : "a chip's face is not a native button",
+        "ArrowLeft, ArrowRight (the editor's Compare has focus)": () =>
+            /<Segmented\b/.test(FILTER_BAR) ? true : "the editor's Compare is not parts/segmented",
+        "ArrowUp, ArrowDown, Enter (a set's editor is open)": skip(
+            "a set's values are the library's OptionList, Base UI's Combobox, which moves its highlight and ticks on these keys in a browser",
+        ),
+        "Enter (a value's field has focus)": () => {
+            const heard: string[] = []
+            const filters: Filter[] = [{ field: 'job', operator: 'contains', values: [''] }]
+            return live(
+                createElement(FilterBar, {
+                    fields: FILTER_FIELDS,
+                    filters,
+                    defaultEditing: 'job',
+                    onFiltersChange: (next) => heard.push(next.map((one) => one.field).join(',') || 'none'),
+                }),
+                () => {
+                    const field = document.querySelector<HTMLElement>(`input[aria-label="${FILTER_BAR_WORDS.value}"]`)
+                    if (field === null) return "the editor's value field is not drawn"
+                    press(field, 'Enter')
+                    return heard.join(' ') === 'none' ? true : `Enter in an empty value's field heard ${heard.join(', ') || 'nothing'}`
+                },
+            )
+        },
+        'Escape (open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+        "Enter, Space (a chip's remove has focus)": () => {
+            const heard: string[] = []
+            return live(
+                createElement(FilterBar, {
+                    fields: FILTER_FIELDS,
+                    filters: SET_BAR,
+                    onFiltersChange: (next) => heard.push(String(next.length)),
+                }),
+                (box) => {
+                    const remove = box.querySelector<HTMLElement>(`[aria-label="${FILTER_BAR_WORDS.remove('Project')}"]`)
+                    if (remove?.tagName !== 'BUTTON') return "a chip's remove is not a native button"
+                    act(() => remove.click())
+                    return heard.join(' ') === '0' ? true : 'a press of the remove does not take its filter away'
+                },
+            )
+        },
+        'Enter, Space (Clear all has focus)': () => {
+            const heard: string[] = []
+            return live(
+                createElement(FilterBar, {
+                    fields: FILTER_FIELDS,
+                    filters: SET_BAR,
+                    onFiltersChange: (next) => heard.push(String(next.length)),
+                }),
+                (box) => {
+                    const clear = [...box.querySelectorAll<HTMLElement>('button')].find(
+                        (button) => button.textContent === FILTER_BAR_WORDS.clear,
+                    )
+                    if (clear === undefined) return 'Clear all is not a native button'
+                    act(() => clear.click())
+                    return heard.join(' ') === '0' ? true : 'a press of Clear all does not take every filter away'
+                },
+            )
+        },
+    },
+    more: () =>
+        layoutChecks('filter-bar', {
+            gap: () => numberIn(FILTER_BAR, /'flex min-w-0 flex-wrap items-center gap-(\d+)'/, 'step'),
+            fieldsMenuWidth: () => numberIn(FILTER_BAR, /className="w-(\d+) max-w-\(--available-width\) gap-0/, 'step'),
+            fieldsMenuMaxHeight: () => numberIn(FILTER_BAR, /className="max-h-\[min\((\d+)rem,var\(--available-height\)\)\]"/, 'rem'),
+            editorWidth: () => numberIn(FILTER_CHIP, /editorLabel \?\? facet, 'w-(\d+)'\)/, 'step'),
+            editorPadding: () => numberIn(FILTER_BAR, /<div className="border-b border-border p-(\d+)">/, 'step'),
+            searchHeight: () => numberIn(source('components/option-list.tsx'), /className="h-(\d+) min-w-0 flex-1 bg-transparent/, 'step'),
+        }),
 }
 
 // Stat
@@ -11491,6 +11956,17 @@ const CAMERA_WALL_ADAPTER: Adapter = {
                 },
             )
         },
+        "Enter (an asleep tile's wake has focus)": () => {
+            const woken: string[] = []
+            const cameras = [...CAMERA_WALL_PROPS.cameras, { id: 'yard', name: 'Larkspur yard', state: 'asleep' as const }]
+            return live(createElement(CameraWall, { ...CAMERA_WALL_PROPS, cameras, onWake: (id) => woken.push(id) }), (box) => {
+                const wake = box.querySelector<HTMLElement>('[data-slot="camera-tile-wake"]')
+                // A native button: a browser presses it on Enter, and the press is a click.
+                if (wake?.tagName !== 'BUTTON') return "an asleep tile's wake is not a native button, which Enter presses"
+                act(() => wake.click())
+                return woken.join(' ') === 'yard' ? true : `pressing the wake woke ${woken.join(', ') || 'nothing'}`
+            })
+        },
     },
     more: () => {
         const tiles = cameraWall({ focused: 'quay' }).filter((element) => element.attrs['data-slot'] === 'camera-tile')
@@ -11734,10 +12210,10 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         if (size === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
         return undefined
     },
-    paint: (_, name, state) => {
+    paint: (group, name, state) => {
         const drawn = pictureZones({ selected: 'quay', onChange: noop })
         const on = state === 'focus' ? ['focus-visible'] : []
-        if (name === 'region') return skip('a region is painted with SVG attributes, which more checks')
+        if (group === 'variants' || name === 'region') return skip('a zone is painted with SVG attributes, which more checks')
         if (name === 'handle') return pieceWhere(zoneHandles(drawn)[0], on)
         if (name === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
         return undefined
@@ -11800,15 +12276,24 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         const names = pictureZones()
             .filter((element) => element.attrs['data-slot'] === 'zone-name')
             .map((element) => element.text)
-        const region = pictureZones().find((element) => element.attrs['data-zone'] === 'quay')
-        return [
-            check('anatomy.name (each zone named)', 'Quay Gate line', names.join(' ')),
-            check(
-                'pieces.region.rest (filled in its tone at 12%, edged in it)',
-                'var(--primary) 0.12 var(--primary)',
-                `${region?.attrs.fill} ${region?.attrs['fill-opacity']} ${region?.attrs.stroke ?? region?.attrs.style}`,
-            ),
-        ]
+        // Each tone's region, at rest and picked: its fill and fill opacity are the ground, its stroke the edge.
+        const tones = (['primary', 'warning', 'critical'] as const).flatMap((tone) =>
+            (['rest', 'selected'] as const).flatMap((state) => {
+                const zone: PictureZone = { id: 'yard', name: 'Yard', kind: 'region', tone, points: PICTURE_ZONES_PROPS.zones[0].points }
+                const region = pictureZones({ zones: [zone], selected: state === 'selected' ? 'yard' : undefined }).find(
+                    (element) => element.attrs['data-zone'] === 'yard',
+                )
+                const paint = SPECS.get('picture-zones')?.variants?.[tone]?.[state] as Record<string, unknown> | undefined
+                const found: Record<string, string | undefined> = {
+                    ground: region === undefined ? undefined : mapColor(region.attrs.fill, region.attrs['fill-opacity']),
+                    edge: region === undefined ? undefined : mapColor(region.attrs.stroke),
+                }
+                return Object.entries(found).flatMap(([key, value]) =>
+                    paint?.[key] === undefined ? [] : [check(`variants.${tone}.${state}.${key}`, String(paint[key]), value)],
+                )
+            }),
+        )
+        return [check('anatomy.name (each zone named)', 'Quay Gate line', names.join(' ')), ...tones]
     },
 }
 
@@ -13108,6 +13593,41 @@ const KIOSK_PROPS: KioskProps = {
     label: 'Harbor wall',
 }
 const kiosk = (props: Partial<KioskProps> = {}) => draw(Kiosk, { ...KIOSK_PROPS, ...props })
+
+/**
+ * What a kiosk drawn in the page scrolls when a key is pressed on a stop: `frame <top>`, `aside
+ * <top>` or `nothing`. The frame is 800 tall holding 2000 (or 800 with `fits`), the aside 400 holding
+ * 1000, both scrolled to `from`; the stops are Leave (an action), Sources (a button in the aside)
+ * and a search field in it.
+ */
+function kioskScrolls(key: string, on: 'Leave' | 'Sources' | 'search', fits = false, from = 0): string {
+    const aside = createElement(
+        Fragment,
+        {},
+        createElement(Button, {}, 'Sources'),
+        createElement('input', { type: 'search', 'aria-label': 'search' }),
+    )
+    return live(createElement(Kiosk, { ...KIOSK_PROPS, aside }), (box) => {
+        const frame = box.querySelector<HTMLElement>('[data-slot="kiosk"]')
+        const side = box.querySelector<HTMLElement>('[data-slot="kiosk-aside"]')
+        if (frame === null || side === null) return 'no frame or aside'
+        const room = (element: HTMLElement, held: number, tall: number) => {
+            Object.defineProperty(element, 'scrollHeight', { configurable: true, value: held })
+            Object.defineProperty(element, 'clientHeight', { configurable: true, value: tall })
+            element.scrollTop = from
+        }
+        room(frame, fits ? 800 : 2000, 800)
+        room(side, 1000, 400)
+        const stop =
+            on === 'search'
+                ? box.querySelector<HTMLElement>('input')
+                : [...box.querySelectorAll<HTMLElement>('button')].find((button) => button.textContent === on)
+        press(stop, key)
+        if (frame.scrollTop !== from) return `frame ${String(frame.scrollTop)}`
+        if (side.scrollTop !== from) return `aside ${String(side.scrollTop)}`
+        return 'nothing'
+    })
+}
 const KIOSKS = once(() => ({
     full: kiosk(),
     bare: draw(Kiosk, { title: 'Harbor', children: 'Map' }),
@@ -13178,6 +13698,26 @@ const KIOSK_ADAPTER: Adapter = {
                         : `Tab stops at ${places.join(', ') || 'nothing'}`
                 },
             ),
+        'PageUp, PageDown': () => {
+            // A page is the room less an eighth; the frame on an action, the aside in it, the aside when the frame fits, never in a field.
+            const found = [
+                kioskScrolls('PageDown', 'Leave'),
+                kioskScrolls('PageDown', 'Sources'),
+                kioskScrolls('PageDown', 'Leave', true),
+                kioskScrolls('PageDown', 'search'),
+                kioskScrolls('PageUp', 'Leave', false, 900),
+            ].join(', ')
+            return found === 'frame 700, aside 350, aside 350, nothing, frame 200' ? true : `PageDown and PageUp scrolled ${found}`
+        },
+        'Home, End': () => {
+            const found = [
+                kioskScrolls('End', 'Leave'),
+                kioskScrolls('End', 'Sources'),
+                kioskScrolls('End', 'search'),
+                kioskScrolls('Home', 'Leave', false, 900),
+            ].join(', ')
+            return found === 'frame 2000, aside 1000, nothing, frame 0' ? true : `Home and End scrolled ${found}`
+        },
     },
     more: () => {
         const { full, bare } = KIOSKS()
@@ -13563,6 +14103,8 @@ const ADAPTERS: Record<string, Adapter> = {
     'choice-list': CHOICE_LIST_ADAPTER,
     badge: BADGE_ADAPTER,
     chip: CHIP_ADAPTER,
+    'filter-chip': FILTER_CHIP_ADAPTER,
+    'filter-bar': FILTER_BAR_ADAPTER,
     stat: STAT_ADAPTER,
     'description-list': DESCRIPTION_LIST_ADAPTER,
     'api-link': API_LINK_ADAPTER,
@@ -13687,6 +14229,7 @@ const SIZE_ON: Record<string, string[]> = {
 const SIZE_READERS: Record<string, Reader> = {
     height: READ.height,
     width: READ.width,
+    minWidth: READ.minWidth,
     padX: READ.padX,
     padY: READ.padY,
     gap: READ.gap,

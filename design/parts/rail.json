@@ -11,9 +11,9 @@
             "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. No markHref, so the head has no link home. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds; the unfolded set is kept inside the widget, so there is no expanded held from outside nor onExpandedChange. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel. Built since (to ebf2a56): unread dots, a collapsed parent's flyout, resizing by the end edge, the strip, reordering by drag and Alt+arrows, and a pressed entry wearing the accent on its icon alone in the expanded and collapsed rail, the strip and the flyout. Not yet: the strip without labels (labels false), and the account's compact face in a strip's foot (stripAccount)."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "e960423",
-            "note": "The pressed state (RailEntry::press) expanded, collapsed and in the strip: the expanded icon from entryIcon.pressed, the collapsed and strip icons in sidebar-primary, the label in foreground at 450, no wash or bar; folds never follow a pressed entry. The strip's active label takes the label role. Not yet: the strip without labels (labels false), and the account's compact face in a strip's foot (stripAccount)."
+            "state": "built",
+            "as_of": "5341188",
+            "note": "The pressed state (RailEntry::press) expanded, collapsed and in the strip: the expanded icon from entryIcon.pressed, the collapsed and strip icons in sidebar-primary, the label in foreground at 450, no wash or bar; folds never follow a pressed entry. The strip's active label takes the label role. The strip without labels (Rail::labels(false)) at the collapsed rail's 7 columns and the labeled strip at 9, two rows an entry, the last column the edge taking no focus, the tile three columns; the account's compact face in either strip's foot; the link home (Rail::home, markHref), the rail's first stop: all as the cells note holds them (open questions, C29). Built with the pin at 2d7584f: reordering (RailGroup::reorder, onReorder), , and . moving the focused entry a place up and down in its group, a parent with its children, focus staying on it, the app applying the RailMove and the status line saying sortable-grid's moved until the next key; and the foot's items besides the account (Rail::foot_items), one row each stacked up from the foot row under the foot cell's rule, an icon alone centered collapsed and in a strip, named in the status line, focused as an icon entry, each a stop before the account."
         }
     },
     "summary": "The app's places down the window's start: a head with the mark and the name, groups of entries, and a foot cell for the account. Expanded, collapsed to its icons, or a strip of labeled icons; its end edge resizes it, and pulled outward expands a collapsed rail.",
@@ -298,18 +298,44 @@
     },
     "cells": {
         "padX": 1,
-        "width": "240 px by the rule (29 columns), held between 200 and 360 (24 and 43); collapsed 57 px (7 columns): each entry its icon alone, centered. Below md (90 columns) it is a drawer over the content from the start, drawn expanded.",
-        "density": "Entries are one row at both levels. The blank row above a group's title is there at regular and gone at compact.",
+        "width": "240 px by the rule (29 columns), held between 200 and 360 (24 and 43); collapsed 57 px (7 columns): each entry its icon alone, centered. A strip neither collapses nor resizes: with its labels its 72 px are 9 columns, each entry its icon over its short label; without them (labels false) it is the collapsed width, 7 columns, drawn as the collapsed rail is. The last column of each is the edge. Below md (90 columns) it is a drawer over the content from the start, drawn expanded.",
+        "density": "Entries are one row at both levels. The blank row above a group's title, or above the rule in its place, and the foot cell's rule are there at regular and gone at compact.",
         "pieces": {
-            "head": {"rows": 1, "note": "The mark and the name; the collapse control at its end."},
+            "head": {
+                "rows": 1,
+                "note": "The mark and the name; the collapse control at its end. The mark's tile is three columns, its letter centered on the mark's ground, whether 32 or 36 px; collapsed, and as a strip's tile with or without its labels, it stands alone, centered in the columns before the edge with an odd column after it."
+            },
+            "home": {
+                "rows": 1,
+                "note": "With markHref, the link home: the expanded head's mark and name (the name alone with collapseWith mark), and a strip's tile with or without its labels; a collapsed rail's mark stays the control that expands it. It is the rail's first Tab stop, and while it has keyboard focus focus-mark in ring stands at the head row's start. Enter, Space or a press goes home. In a strip, where the name is not written, the status line says it while the tile has focus (principle 23) (open questions, C29)."
+            },
             "entry": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
                 "note": "The active entry's bar is the focus-mark glyph in primary at its first column, then the icon, a gap, the label, and a count or a dot at the end."
             },
+            "stripEntry": {
+                "rows": 2,
+                "padX": 1,
+                "note": "In a labeled strip: the icon centered on its first row, the short label centered under it in the help role, cut with an ellipsis to the columns between the padding; the active bar and keyboard focus at the start of each row, as an entry's. No blank row between entries."
+            },
+            "iconEntry": {
+                "rows": 1,
+                "note": "Collapsed, and in a strip without labels: the icon centered, a count or a dot at the row's end, its label (then its count, dot or status word) in the status line while it has focus (principle 23), a parent's entries in the flyout beside the rail. The rule glyph in border-strong stands in a titled group's place and, in a strip without labels, before each group after the first, a blank row before it at regular."
+            },
             "groupTitle": {"rows": 1, "note": "In faint, after a blank row at regular."},
-            "edge": {"note": "A column of the track glyph in sidebar-border at the rail's end."}
+            "edge": {
+                "note": "A column of the track glyph in sidebar-border at the rail's end. A strip's edge is drawn the same and takes no focus: there is nothing to drag."
+            },
+            "footCell": {
+                "rows": 1,
+                "note": "Level with the status line, under the rule glyph in border-strong at regular. In a strip the foot's items stand one row each, stacked up from the foot row in the order given, the last on the foot row, with no blank row between (4 px is none) and the rule over the topmost; an item drawn as an icon alone is centered on its row, named in the status line while it has focus, and focus-mark in ring stands at its row's start, as on an icon entry (open questions, C29)."
+            },
+            "stripAccount": {
+                "rows": 1,
+                "note": "The account's compact face in either strip (36 px with labels, 32 without: one tile in cells): its tile alone, three columns, its letter centered on its color, centered on the foot row as the mark is; never its name. While it has keyboard focus the status line says the name (its tooltip, principle 23) and focus-mark in ring stands at the row's start, as on an entry. Enter, Space or a press opens the account menu beside the strip, from the column after its edge as a flyout opens (the 8 px sideOffset is no column), its last row level with the foot row (align end) (open questions, C29)."
+            }
         },
         "glyphs": [
             "focus-mark",
@@ -318,8 +344,11 @@
             "chevron-down",
             "panel-left-close",
             "panel-left-open",
-            "scroll-track"
-        ]
+            "scroll-track",
+            "rule",
+            "ellipsis"
+        ],
+        "note": "Keys in cells (principle 17: no Alt chord): , and . move the focused entry a place up and down in its group in place of Alt with ArrowUp and ArrowDown, focus staying on it, where its group has onReorder (index.json's cell rules). The home link is the first Tab stop, as the keyboard's list has it (open questions, C29)."
     },
     "states": {
         "rest": {"means": "An entry that is not the place shown, nothing over it."},
@@ -601,12 +630,6 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of 5a45415, Rail matches the spec's entry inset, corners, collapsed groups, keyboard focus and collapsed tooltip, and has parents that fold with their chevron (unfolding as the active entry reaches them), the color dot, the body and finger-tall rows below 768. Not yet: a collapsed parent's flyout, the unread dot, resizing by the edge, the strip, and reordering. Built since (to ebf2a56), all but the strip without labels (labels false) and the account's compact face in a strip's foot."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 64f4b19, drawn from the spec in cells, with parents and their flyouts, descriptions, status dots, the strip and resizing by the edge. Not yet: the body and reordering, and the strip without labels (labels false) and the account's compact face in a strip's foot."
         }
     ]
 }

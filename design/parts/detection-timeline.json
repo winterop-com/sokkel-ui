@@ -8,7 +8,7 @@
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {
             "state": "built",
-            "as_of": "ec843a9",
+            "as_of": "d7948e8",
             "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis; Tab and Enter seek, a press on a lane seeks. Every span at full strength, its hover form, as C10 decides for cells."
         }
     },

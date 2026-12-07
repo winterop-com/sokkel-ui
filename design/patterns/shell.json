@@ -11,9 +11,9 @@
             "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Not yet: the panel's sheet and strip, ? and G sequences."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "ab44f08",
-            "note": "The frame on its runtime (app::run_shell): the rail with its drawer below md under the scrim, the top bar, the status line, the banner's slot, the side panel as a column and a sheet below lg, full screen, the palette on Ctrl+K, settings over the page with its back stack, the account menu as principle 9 has it (Appearance opens Settings there, no scheme of its own; 9d2862c), the shortcuts dialog (?), the search (/), one focus through the frame and the page, a route change moving the focus to the page's first stop, a page taller than its view scrolling; below md the menu button a stop that opens the drawer, Tab kept inside the open drawer with the account a stop in it, Escape back to the menu button (7d37124, ab44f08); words by message id and the status vocabulary. Not yet: the panel toggle (none is drawn; parts/side-panel)."
+            "state": "built",
+            "as_of": "9c46e67",
+            "note": "The frame on its runtime (app::run_shell): the rail with its drawer below md under the scrim, the top bar, the status line, the banner's slot, the side panel as a column level with the top bar from lg and a sheet below it, the panel toggle in the window's top-right corner (over the top bar's end while the panel is closed or a sheet, in the panel head's corner while it is an open column; a stop after the top bar's, Enter or Space; its name by message id in ShellWords; its glyph glyphs.json's panel-right, proposal c25), below md with panelStrip the panel's tabs in a strip at the window's foot under the status line in the toggle's place (each its icon over its label, the open tab on secondary; a tab raising the panel as a sheet across the window from the strip, switching it, or lowering it; one stop, the arrows along the tabs; cells.pieces.panelStrip, side-panel's panel and tab paints, proposal c26), the rail narrowed to its collapsed icons from lg up to xl (150 columns) while the panel is open as a column, its mark widening it again until the narrowing ends (proposal c26), full screen, the palette on Ctrl+K, settings over the page with its back stack, the account menu as principle 9 has it (Appearance opens Settings there, no scheme of its own; 9d2862c), the shortcuts dialog (?), the search (/), one focus through the frame and the page, a route change moving the focus to the page's first stop, a page taller than its view scrolling; below md the menu button a stop that opens the drawer, Tab kept inside the open drawer with the account a stop in it, Escape back to the menu button (7d37124, ab44f08); words by message id and the status vocabulary."
         }
     },
     "summary": "The frame every sokkel app has, on every target: the rail of places on the left, a thin top bar with the trail, search and palette, the page with its header as the one thing that scrolls, the settings dialog on its own route over the page, the status foot, and the states a page's read lands in.",
@@ -42,6 +42,7 @@
         "pageState": "What the page's read landed in, in the content's place: loading, failed, empty, or the content (parts/page-state).",
         "panel": "An optional side panel (parts/side-panel): a column at the content's end from 1024, a sheet below it, or tabs in a strip at the foot. From 1024 up to 1280 the rail narrows to its icons while the panel is open, so the page keeps its room.",
         "panelToggle": "A side panel's toggle in the window's top-right corner: over the top bar's end while the panel is closed or a sheet, in the panel header's corner while it is a column and open.",
+        "panelStrip": "Below 768, with panelStrip, the side panel's tabs in a strip at the window's foot under the status line, in the panel toggle's place: a tab raises the panel as a sheet over the window, switches it, or lowers it. It wears side-panel's paints.",
         "foot": "The status line (parts/status-line), one row of fixed height, level with the rail's foot cell so the account and the status read as one bar. It draws the strip itself; the shell gives it the room and draws no strip of its own.",
         "palette": "The command palette over the page on Mod+K (parts/command-palette): places, the screen's commands and the app's search.",
         "settings": "The settings dialog over the page it was opened from, on its own route (parts/settings-dialog).",
@@ -118,7 +119,7 @@
         "sequenceWait": {"value": 1000, "note": "ms for the second key of a sequence."}
     },
     "cells": {
-        "width": "The window. Below md (90 columns) the rail is a drawer and dialogs fill the screen; from lg (120 columns) the side panel is a column.",
+        "width": "The window. Below md (90 columns) the rail is a drawer and dialogs fill the screen; from lg (120 columns) the side panel is a column; from lg up to xl (150 columns) the rail is drawn collapsed, its icons alone, while the panel is open as a column.",
         "density": "The blank row at the page's top, and between its sections, are there at regular and gone at compact; the status line's rule row likewise.",
         "pieces": {
             "page": {
@@ -128,10 +129,20 @@
             },
             "drawer": {
                 "note": "The rail's expanded width, at most the window less 4 columns, over the content; what the content under it shows is open (open-questions.md, T2)."
+            },
+            "panelToggle": {
+                "rows": 1,
+                "width": "3 columns, density.control square: the glyph a column in from each end.",
+                "note": "The panel-right glyph in the ink of shell.base.<state>.panelToggle, on the hover's flat ground; at rest it has no ground of its own and keeps the top bar's, the panel head's or the scrim's. On the top bar's row a column (8 px) from the window's end: over the bar's end while the panel is closed or a sheet, in the panel head's corner while it is an open column. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column before it and the window's last column, so the toggle and its ring fill five of the six columns the bar or the head keeps for it. Not drawn while the panel's strip stands. From sokkel-tui's proposal, section c25."
+            },
+            "panelStrip": {
+                "padX": 1,
+                "gap": 1,
+                "note": "Below md, with panelStrip and the panel's tabs, the strip stands at the window's foot under the status line, across the window, in the panel toggle's place: a rule row of the box glyphs' across, then the tabs sharing the row less a column at each end, a column apart. A tab with an icon is two rows, its icon over its label in the help role; with none, one row of labels in the label role. Its paints are side-panel's, which sokkel-ui's strip wears: the strip's ground and its rule side-panel.base.rest.panel (sidebar, its edge border-strong drawn as the rule), and each tab side-panel.base.<state>.tab, at rest in muted-foreground, hover on its flat ground in foreground, the open tab selected on secondary in foreground whether hovered or not; with the sheet down none is selected. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column beside each end, on each of its rows. The sheet it raises spans the window from under the top bar (and the banner) to the strip's rule, over the status line, with no start edge and no rounded top; the strip is drawn over the scrim and stays in reach. From sokkel-tui's proposal, section c26."
             }
         },
-        "glyphs": ["box", "rule", "scroll-thumb", "scroll-track"],
-        "note": "Top bar one row, then the rail and the page side by side, then the status line: parts/top-bar, parts/rail and parts/status-line hold their own cells."
+        "glyphs": ["box", "rule", "scroll-thumb", "scroll-track", "panel-right", "focus-ring-start", "focus-ring-end"],
+        "note": "Top bar one row, then the rail and the page side by side, then the status line, and below md the panel's strip under it: parts/top-bar, parts/rail and parts/status-line hold their own cells."
     },
     "breakpoints": {
         "phone": {
@@ -290,9 +301,9 @@
         },
         {
             "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ab44f08, drawn on its runtime with the side panel, the banner's slot, the drawer under its scrim (T2) and kept by the keyboard, the account menu as principle 9 has it, words by message id and the status vocabulary. Not yet: the panel toggle (none is drawn)."
+            "what": "the sheet",
+            "spec": "Below 1024 a sheet from the window's end, full height, the toggle over it.",
+            "today": "As of 2236436, the sheet the toggle raises below lg stands under the top bar, the toggle over the bar's end above the scrim; the sheet the panel strip raises below md runs across the window from under the top bar to the strip."
         }
     ]
 }

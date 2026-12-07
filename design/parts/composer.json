@@ -154,9 +154,48 @@
                 "padX": 1,
                 "width": "30 columns (256 px), or the composer's width less two columns where that is narrower.",
                 "note": "A popup in the dropdown menu's paints (its box, the item rows, the chosen row on accent in accent-foreground, as every list of choices), 256 px wide (30 columns) or the composer's width less two columns, and at most 256 px tall (15 rows, its box included), scrolling to keep the chosen row in view. It stands over the caret's line, its last row touching the line (the 4 px offset is no row), or under the line where the window has no room above; its words start under the @, the box kept inside the composer's width. A person is a row: the name, their detail beside it in muted-foreground (the web's second line in one row), and @handle at the row's end in the help role (the web's small monospace); the avatar is left out, its picture being the app's. With no one to show, one row of mentions.empty, or the spinner and mentions.searching while the app's search answers. The status line says mentions.label and the person chosen, which the web gives a screen reader. From sokkel-tui's proposal, section c16, item 9."
+            },
+            "attach": {
+                "width": "3 columns, as every button of the composer.",
+                "note": "With onAttach, while it has focus, the status line says its name and then words.drop, two columns apart (Attach files  Drop files to attach them): with no drag over there is no overlay to say it in, and this is where a reader learns that a drop works. While a dictation hears it gives way to words.dictation.cancel, the ghost x, whether attach is offered or not (open questions, C37)."
+            },
+            "dictate": {
+                "width": "3 columns, a column before Send.",
+                "note": "With dictation: attach's ghost with the mic icon, named words.dictation.dictate; while it hears, parts/button's secondary with check, named words.dictation.finish; while it transcribes, the ghost in its faded paint and shut, named words.dictation.transcribing, still a Tab stop so its name is said (principle 13). Tab reaches it after the tools and before Send. With the mention list open, Escape closes the list first, and the next cancels a dictation that hears or transcribes, or clears its failure; Send waits while a dictation runs (open questions, C37)."
+            },
+            "dictationStrip": {
+                "rows": 1,
+                "note": "One row (its 32 px) in the tools' place while a dictation hears, from after the cancel to two columns before the microphone: status-dot in critical (the 8 px mark is a cell), a column, then the voice's level in spark-levels, a cell a sample as the app gives them, the latest at the strip's end, in primary (the web's bars while listening); or, where the app gives the words heard, those words in muted-foreground, pinned to the end and cut at their start with the ellipsis so the latest stay in view; or words.dictation.recording while there is neither. The time (m:ss) ends the strip a column after them, in muted-foreground; the code face is the terminal's one face. Transcribing: the spinner, a column, words.dictation.transcribing in muted-foreground. The mark does not pulse: an opacity has no cell form, and a terminal is not asked to blink (open questions, C37)."
+            },
+            "failure": {
+                "note": "Rows of its own between the text and the controls: circle-alert (its 14 px is a cell), a column (the 6 px gap), then the words wrapped at the box's inner width less those two columns, all in critical-ink at the help role, until the next press or Escape. Hearing or a failure opens an inline pill into the box, as on the web. The words are the catalog's: words.dictation.refused names a site, which sokkel-ui is asked to word for any renderer (open questions, findings); until it does, an app outside a browser passes its own dictation.refused, as every word is the app's (principle 16), and a renderer adds no phrase of its own (principle 24) (open questions, C37)."
+            },
+            "fileChip": {
+                "rows": 1,
+                "note": "A file is a row and one Tab stop, its x no stop of its own: Delete and Backspace remove it (onRemove), or cancel its upload (onCancel) while it uploads, and a press on its x does the same (open questions, C37)."
+            },
+            "videoChip": {
+                "rows": 1,
+                "note": "A file's row with play in the spinner's place before its name, its detail beside it; one still uploading is a file to wait for, with the spinner, as on the web. The web's chip and its corner remove are two buttons; here it is one stop as every file is: Enter and Space play it, Delete and Backspace remove it, a press on the row plays it and one on its x removes it. On focus the status line says words.player.play and the file's name, then its detail. Played, it opens parts/dialog at lg (80 columns; a sheet below md, as dialog's cells say) titled by the file's name, its corner close named words.close, Escape closing it and Tab reaching the close, focus going back to the chip. The dialog's body is 16:9 in cells (round(w * 9 / 32) rows for w columns, C10) on terminal's ground, handed back for the app to draw the video in with its player's controls, which are the app's with its picture (principle 21) (open questions, C37)."
+            },
+            "audioChip": {
+                "rows": 1,
+                "note": "A file's row: its name, then its detail, or its duration as m:ss in muted-foreground where it has none; no player and no waveform. The web's waveform is the player's scrubber, filled to where the sound has reached and pressed to seek it; the sound is the app's, as a video's picture is, so a renderer in cells has nothing to fill or seek, and a waveform drawn there would be a control that does nothing. One stop as every file (open questions, C37)."
             }
         },
-        "glyphs": ["box", "spinner", "ellipsis"]
+        "glyphs": [
+            "box",
+            "spinner",
+            "ellipsis",
+            "status-dot",
+            "spark-levels",
+            "circle-alert",
+            "check",
+            "x",
+            "mic",
+            "play"
+        ],
+        "note": "Files dragged onto a terminal arrive as a bracketed paste of their paths (shell-escaped, quoted, file:// or ~/), as message-composer's cells say: with onAttach, a paste of nothing but paths to files that exist is the drop, wherever focus is in the composer, and is never typed; a paste holding any word that is not such a path stays text. A terminal hands over a path and no type, so accept is read by the name: an extension (.csv) by the name's end, a type (image/*, text/csv) by the type the name's end gives among the common types. The files accept takes go to onAttach and the rest to onRefuse, from the same paste; the app makes the taken ones chips. A terminal reports no drag over it, only the paste once the files are let go, so the over state (the primary edge and its ring) and dropOverlay are not drawn; words.drop is said in attach's tip instead. Dictation is the app's: a renderer in cells has no microphone and no recognizer, so the app records, turns speech into text and gives the dictation's state (idle; recording, with its seconds and either the voice's level as it samples it or the words heard so far; transcribing; or failed, with its problem), and the composer draws it, takes its keys and puts what was heard in at the caret, a space kept from the words on either side, as sokkel-ui's insertTranscript does. A video's picture is the app's (principle 21), and a recording's sound with it. From sokkel-tui's proposal, section c37 (open questions, C37)."
     },
     "states": {
         "rest": {"means": "Stacked and empty: the text with its placeholder, attach, and Send shut."},
@@ -287,13 +326,14 @@
         "uploading": "Uploading",
         "waiting": "Waiting for files to upload",
         "close": "Close",
+        "player.play": "Play",
         "dictation.dictate": "Dictate",
         "dictation.finish": "Finish dictating",
         "dictation.cancel": "Cancel dictation",
         "dictation.recording": "Listening",
         "dictation.transcribing": "Transcribing",
         "dictation.level": "Voice level",
-        "dictation.refused": "The microphone is not allowed. Allow it for this site to dictate.",
+        "dictation.refused": "The microphone is not allowed. Allow it to dictate.",
         "dictation.missing": "No microphone was found.",
         "dictation.failed": "What was said could not be turned into text. Try again.",
         "mentions.label": "People to mention",
@@ -311,6 +351,7 @@
         "uploading": {"id": "composer.uploading", "en": "Uploading"},
         "waiting": {"id": "composer.waiting", "en": "Waiting for files to upload"},
         "close": {"id": "composer.close", "en": "Close"},
+        "player.play": {"id": "videoPlayer.play", "en": "Play"},
         "dictation.dictate": {"id": "composerDictation.dictate", "en": "Dictate"},
         "dictation.finish": {"id": "composerDictation.finish", "en": "Finish dictating"},
         "dictation.cancel": {"id": "composerDictation.cancel", "en": "Cancel dictation"},
@@ -319,7 +360,7 @@
         "dictation.level": {"id": "composerDictation.level", "en": "Voice level"},
         "dictation.refused": {
             "id": "composerDictation.refused",
-            "en": "The microphone is not allowed. Allow it for this site to dictate."
+            "en": "The microphone is not allowed. Allow it to dictate."
         },
         "dictation.missing": {"id": "composerDictation.missing", "en": "No microphone was found."},
         "dictation.failed": {
@@ -334,7 +375,7 @@
         "tools": "The app's tools and their names.",
         "files": "Each file's name and detail; a remove or cancel button says words.remove or words.cancel with the file's name, an uploading file words.uploading with its share (Uploading · 40%).",
         "people": "The people a mention suggests: their picture, name, role and handle.",
-        "player": "A recording's and a video's players say the media players' words, passed through words.player."
+        "player": "A recording's and a video's players say the media players' words, passed through words.player; words.player.play (the video player's own message) also names a video's chip, with the file's name."
     },
     "rendererSpecific": {
         "sokkel-ui": [

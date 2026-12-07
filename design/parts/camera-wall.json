@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "ec843a9",
-            "note": "Drawn as its cells note says: 16:9 tiles at min, the focused two by two from 80 columns, the state and detections chips (the count alone where the phrase has no room), enlarge, the name row, the alert and focus rings, offline's video-off; each picture handed to the app. Not yet: the asleep wake and the facts (not read for cells), and the hover wash (base.hover.tile, whose flat form now stands on terminal)."
+            "as_of": "d7948e8",
+            "note": "Drawn as its cells note says: 16:9 tiles at min, the focused two by two from 80 columns, the state and detections chips (the count alone where the phrase has no room), enlarge, the name row, the alert and focus rings, offline's video-off, and the hover wash (base.hover.tile's flat form over terminal) under the pointer on the tile's cells where no picture is drawn, reverse video in sixteen colors; each picture handed to the app. Not yet: the asleep wake and the facts (not read for cells)."
         }
     },
     "summary": "Cameras side by side, as a watch room shows them: each feed in a tile of the video's shape with its name, its state, how many things the finder sees in it and a critical ring on one that calls for a look; the focused camera first and two tiles across, so one feed is watched closely with the rest in view.",
@@ -105,12 +105,16 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each tile's button in turn when the wall has onFocusChange."},
+        {
+            "keys": ["Tab"],
+            "does": "Reaches each tile's button in turn when the wall has onFocusChange, and an asleep tile's wake when it has onWake, the tile's enlarge button following the wake where the tile draws the app's picture."
+        },
         {
             "keys": ["Enter"],
             "does": "Takes the tile large, or puts the large one back.",
             "when": "a tile's button has focus"
-        }
+        },
+        {"keys": ["Enter"], "does": "Wakes the camera.", "when": "an asleep tile's wake has focus"}
     ],
     "words": {
         "live": "Live",
@@ -167,16 +171,42 @@
             },
             "enlarge": {
                 "width": "3 columns",
-                "note": "An icon button after the detections at the top row's end: maximize-2, or minimize-2 on the focused tile."
+                "note": "An icon button after the detections at the top row's end: maximize-2, or minimize-2 on the focused tile. On an asleep tile with a wake (a tile drawing the app's picture, in a wall with onFocusChange) it is a Tab stop of its own after the wake, as the web's is, since the wake's stop cannot also take the tile large: its keyboard focus is focus-ring-start and focus-ring-end beside its three columns in the button's flat ring (T4), reverse video without color, enlarge's words in the status line (C38)."
             },
             "name": {
                 "rows": 1,
                 "padX": 1,
                 "note": "The tile's foot row, a column in, cut with an ellipsis, on terminal as one solid row: the fade from 85 percent to nothing has no cell form, so the foot row is the fade's start (terminal/85 over the tile's terminal)."
             },
-            "picture": {"note": "Offline: no picture, video-off in the middle in terminal-faint."}
+            "picture": {
+                "note": "Offline: no picture, video-off in the middle in terminal-faint. Asleep: the camera's last picture (its poster) is the app's like any other and handed back with the rest, its dimming to 60 percent the app's too, since a renderer in cells lays no opacity over cells another draws and mixes nothing (principle 20); the state chip's dot is terminal-faint, as offline's (C38)."
+            },
+            "wake": {
+                "rows": 1,
+                "padX": 1,
+                "gap": 1,
+                "note": "With onWake on an asleep tile: one row in the middle of the picture cells (row top + height / 2, never the chips' top row or the name's foot row), centered across: a pad column (12 px), moon, a column (8 px), wake's words cut with an ellipsis, a pad column, at most nine tenths of the tile across (the web's 90 percent); 6 px down is no row. On wake's flat ground in its ink at the body role (text.sm); radius-control has no form in one row and there is no edge. Over the app's picture the row is a band of terminal across it, which is what marks it a button; with no picture drawn the web's own button sinks into the tile (terminal/75 over terminal) and the cells read the same. Under the pointer: the tile's hover flat ground (camera-wall.base.hover.tile's flat form, terminal-foreground at 5 percent over terminal), since wake's own hover (terminal/90) flattens to its rest ground and the tile has no ground darker than terminal, so the lift toward the ink is the one a cell can show, the one the tile's own button takes; in sixteen colors and without color reverse video, as the tile's hover by faintWash. It is the tile's Tab stop whether or not the wall has onFocusChange (the web's wake is a button of its own), in place of the tile's own, which the web leaves out under a wake; Enter or a press wakes it and the status line says its words. Its keyboard focus is focus-ring-start and focus-ring-end beside its ends in wake's flat ring (T4), reverse video without color, the tile unringed. Elsewhere on an asleep tile with a wake only enlarge takes a press, and the tile takes no hover wash. Without onWake: moon alone in the middle in terminal-faint, as offline's video-off: terminal-foreground at 60 percent has no resolved form, and terminal-faint is the asleep dot's own ink (C38)."
+            },
+            "fact": {
+                "rows": 1,
+                "padX": 1,
+                "gap": 1,
+                "note": "On the foot row after the name, a column after it (6 px): each a chip of a pad column (6 px), the app's icon and a column (4 px) where it gives one, the value, a pad column, the chips a column apart (4 px), on fact's flat ground in the tile's ink at the help role (text.2xs; a cell's figures are tabular already). fact flattens to terminal, the name row's own ground, so the chips are told apart by their spacing. The name keeps its whole width (the web's shrink-0) and is cut only where it is wider than the row; the facts take the room it leaves, right-aligned at the row's end a column in (justify-end), whole chips only, the last going first, as the web wraps them onto a line out of sight. The icon is the app's, as the web's is a node: a glyph in the reader's character set, measured, one cell wide, left out where the app gives none. The contract names no fact icons: the facts are the app's own and open-ended, so an app wanting the contract's forms names any glyphs.json icon (clock among them) for its renderer to draw in the reader's set. The label is said in the status line while the pointer is over the chip, as the web's title shows it on hover (C38)."
+            }
         },
-        "glyphs": ["status-dot", "spinner", "scan-eye", "maximize-2", "minimize-2", "video-off", "ellipsis", "box"],
-        "note": "Its picture is the app's (index.json's cell rules): a renderer that cannot draw it leaves the tile's picture cells to the app and draws the chips, the name row and the ring over and around them; with no picture the tile is terminal's ground. Keyboard focus on a tile is the inset ring's box in ring round it, and the name row in reverse video without color. The asleep state, its wake and the facts are not yet read for cells."
+        "glyphs": [
+            "status-dot",
+            "spinner",
+            "scan-eye",
+            "maximize-2",
+            "minimize-2",
+            "video-off",
+            "ellipsis",
+            "box",
+            "moon",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "Its picture is the app's (index.json's cell rules): a renderer that cannot draw it leaves the tile's picture cells to the app and draws the chips, the name row and the ring over and around them; with no picture the tile is terminal's ground. Keyboard focus on a tile is the inset ring's box in ring round it, and the name row in reverse video without color. Tab reaches each tile that is a button, an asleep tile's wake in its place, and after a wake the tile's enlarge where it draws one; the asleep state, its wake and the facts are read in their pieces (C38)."
     }
 }

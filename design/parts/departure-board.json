@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5642edf"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "f03adfa",
+            "note": "DepartureBoard after sokkel-ui's layout: one grid for the head and rows, 7 columns from 672 of its own width and 4 below it, sides 12 widening to 16 from 768. The board is a region, its rows a list, and each row one list item that says the whole departure: time, line, destination, Track and its number, stops or note, operator, then the status."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "c927669",
@@ -109,9 +113,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
+            "what": "tabular figures",
+            "spec": "The clock in tabular figures.",
+            "today": "As of f03adfa, egui cannot pick a face's tabular figures, so the clock, times and tracks are drawn with each digit in a slot as wide as the widest digit (tabular_job), which principle 3 allows."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "what a row says",
+            "spec": "Each row read in order: time, badge, destination, track, stops or note, operator, then the status said only to a screen reader.",
+            "today": "As of f03adfa, each row is one list item with a single name joined by commas, the track said after the track word (\"Track 3\"), and a late row's new time said only once, in the status (\"New time 12:16\")."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "line badge in a row",
+            "spec": "The line's badge (parts/line-badge).",
+            "today": "As of f03adfa, the row paints the badge without a node or tooltip of its own; its code and name are part of the row's name."
         }
     ],
     "cells": {

@@ -239,20 +239,47 @@
         "width": "Fills the box it is given.",
         "pieces": {
             "plot": {
-                "note": "Dots in braille, two by four a cell (parts/time-series-panel's cells); the kinds other than lines and areas have no cells reading yet."
+                "note": "Lines, areas and steps: dots in braille, two by four a cell (parts/time-series-panel's cells, c4 and c14). The other kinds read in cells (open questions, C36): bar, up: a category a band of the plot's columns, a fifth of it left between categories, its bars centered in it, each at most 3 columns (barMaxWidth, 28 px), grouped series side by side a column apart where the band has the room; a bar stands in spark-levels' blocks, eighths of a cell, up from the zero line (from the axis' foot where the scale starts above zero) and down from it below zero; stacked series share the bar, positives up and negatives down. Bar, along (the categories down the start): the categories at the start in muted-foreground, right-aligned, cut at a third of the width; the axis line down after them (box down, in the axis line's rule); a row a bar, grouped series a row each and a blank row between categories where the body has the room, stacked ones sharing a row; the bars in bar-levels' left blocks, eighths of a cell; the value figures under the plot at its start, middle and end, grid-dot down at the middle and the end, targets dashed down. Waterfall: bars up from where the last ended to its running total, the total last under the total word, 5 columns at most (the web's 40 px); rises in good, falls in critical, the total in chart-2 (colors names others for the rise, fall and total words); each step's end joined to the next bar by dashed-across in muted-foreground on the row that holds it; the legend Rise, Fall and Total. Gauge, every dial shape: no dial, whose arc is a few dots wide at a panel's size with no room for its figure; its figure in the statistic role in its step's color, the unit a column after, the series' name under it in muted-foreground, a blank row, then the stat tile's meter (parts/stat-panel's cells): a track of rule-heavy filled to the figure in its tone and in the meter's track paint past it, the steps' colors as a row of rule under it (the web's thin band), the scale's ends under that; where the body is short the blank row goes first, then the name, the band and the ends. With no figure, the missing glyph over an empty track. Heatmap: a row a series, its name before it; a band of columns a category, a column apart where the band is 3 or wider (the web's 1 px edge in card); the category axis under it. A one-token scale draws its levels in shades' four glyphs in that token, lightest lowest, the glyph's coverage standing for the web's mix into the card; a scale of several tokens draws the first token's two mixes as its first two shades and each token after as a whole block in its color. showScale: a row under the axis, the low figure, each level, the high figure. A missing cell is the missing glyph. Donut: a bar of its slices across the body, two rows where it has the room, each slice its share of the width in bar-levels' left blocks in its color; the total over it in the statistic role with the total word after it; the legend under it with each slice's figure, wrapping. A hidden slice leaves the bar, the others sharing its width, as the web's ring does. Pie: the donut's bar without the total, as the web leaves the total to the ring. Funnel: a row a stage, its name at the start, a bar of whole blocks centered in the room as wide as its share of the widest (8 percent at least, the web's minSize), its figure and its share of the first at the end (4,118 · 98%); every stage in chart-2, or its own from colors, since the web's fade into the card per stage has no resolved paint. The other kinds have no cells reading yet."
             },
-            "axisLine": {"note": "A row of rule under the plot."},
+            "series": {
+                "note": "In its color, opaque. A bar that ends inside a cell ends in the block's ink over the next cell's ground: at its free end the part-block in the bar's color over the panel's ground; where it starts inside a cell (below zero, a waterfall's step, a stacked segment) the lower part-block in the ground below it (the panel's or the lower segment's color) as the ink over the bar's color as the cell's ground, as stacked time series draw (c4). In sixteen colors the panel's ground is the terminal's own, which has no index as an ink: that cell draws in reverse video, the bar's index as the ink, so its block shows in the terminal's own ground and the eighths stay. In ASCII, and without color where a cell would hold two shades, ends round to whole cells, a stack rounding each boundary from the bar's start so its whole stays true. Without color (index.json, colorDepth.none) every series takes a shade by its order from the darkest, shades' glyphs from the last (█, then ▓, ▒, ░, the fifth taking █ again), its legend swatch drawn in it, so the legend stays the key; the first series keeps its eighths at a free end, the others end on whole cells; grouped bars keep their column apart. Hidden series are not drawn."
+            },
+            "axisLine": {"note": "A row of rule under the plot; bars along, a column of box down after the categories."},
             "axisLabel": {"note": "In muted-foreground, as many as fit without touching, the first and the last kept."},
-            "gridLine": {"note": "grid-dot across at each value step."},
+            "gridLine": {
+                "note": "grid-dot across at each value step; bars along, grid-dot down at the middle and the end."
+            },
+            "stepLine": {"note": "dashed-across in its color at its value; bars along, dashed-down."},
+            "markLine": {
+                "note": "dashed-down in its color at its category, its label at its top; bars along, dashed-across."
+            },
             "tooltip": {
-                "note": "No floating box in cells: the hovered or focused category's figures are said in the status line (principle 23), each series' swatch, name and figure."
+                "note": "No floating box in cells: the hovered or focused category's figures are said in the status line (principle 23), each series' swatch, name and figure. A waterfall's step says its category, Change with its sign and Total (10  Change -18, Total 18); a heatmap's cell its category and series and figure (08, Mon  12); a donut's slice its name, figure and share (failed  96 (7.1%)); a funnel's stage its name, figure and share of the first (matched  2,210, 53% of first)."
             },
             "legend": {
-                "note": "A row of entries: the swatch glyph in the series' color, then its name; a hidden entry in its faded paint."
+                "note": "A row of entries: the swatch glyph in the series' color, then its name; a donut's and a funnel's with each figure after its name, wrapping."
             },
+            "legendItem": {
+                "note": "Hidden: its swatch and name in chart.base.hidden.legendItem's faded form (faded.hidden), the swatch swatch-hollow, the name struck through where the terminal draws struck text; the hollow swatch carries the state at every depth and in ASCII."
+            },
+            "legendFigure": {"note": "In foreground after the name, a column apart."},
             "missing": {"note": "The missing glyph where a figure is not there (principle 10)."}
         },
-        "glyphs": ["rule", "grid-dot", "swatch", "missing"]
+        "glyphs": [
+            "rule",
+            "rule-heavy",
+            "grid-dot",
+            "swatch",
+            "swatch-hollow",
+            "spark-levels",
+            "bar-levels",
+            "shades",
+            "dashed-across",
+            "dashed-down",
+            "box",
+            "missing"
+        ],
+        "note": "Each kind takes the rows its pieces need where the frame leaves the height to it: bars along a row a bar (and the blank rows between categories), a gauge its six, a heatmap a row a series and the axis (and the scale's row), a donut its total, its bar and its legend, a funnel a row a stage; lines, areas, bars up and a waterfall a plot of eight rows over the axis. Left for a later round, each adding pieces of its own that want their own reading (the spec's stages, open questions): scatter, histogram, boxplot, bullet, range, fan, stream, dual, linked and the candlestick. Not read in cells at a panel's size: radar, rose, rings and sunburst (polar: spokes and rings blur at two by four dots a cell, and their labels have no room), treemap and sankey (text inside shapes and curved flows), parallel (an axis and its labels per field); calendar follows the heatmap once a month's layout in cells is read. sokkel-ui's BarGauge (a dashboard panel, stage 2 of the chart family, no spec of its own yet) reads in cells as a row a reading: its name in muted-foreground cut at 11 columns (6rem), a column, the track in the meter's track paint (its rule in sixteen colors, without color and in ASCII, as the stat tile's meter), the bar in bar-levels' left blocks in the reading's step color, then its figure at the end in that color, 5 columns at least; no blank rows between readings. gradient and basic both draw flat, since a cell does not mix (principle 20). With no figure, the missing glyph over an empty track."
     },
     "states": {
         "rest": {"means": "The series drawn in their colors, the axes, grid and lines quiet."},
@@ -271,8 +298,9 @@
             "reached": "Tab"
         },
         "hidden": {
-            "means": "A series switched off by its legend entry: not drawn, its entry at 60 percent with its label struck through and its swatch hollow; in ECharts' own legend, faint.",
-            "reached": "a press, Enter or Space on its entry; hidden"
+            "means": "A series switched off by its legend entry: not drawn, its entry at disabled-opacity with its label struck through and its swatch hollow; in ECharts' own legend, faint.",
+            "reached": "a press, Enter or Space on its entry; hidden",
+            "effect": {"piece": "legendItem", "opacity": "disabled-opacity"}
         }
     },
     "pieces": {

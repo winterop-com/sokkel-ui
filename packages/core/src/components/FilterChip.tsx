@@ -212,7 +212,7 @@ export function FilterChip({
             <span className={cn('shrink-0', set && 'text-muted-foreground')}>{facet}</span>
             {set && operator !== undefined && <span className="shrink-0 text-muted-foreground">{operator}</span>}
             {set && (
-                <span className="max-w-48 min-w-0 truncate font-medium" title={typeof shown === 'string' ? shown : undefined}>
+                <span className="max-w-48 min-w-0 truncate text-label" title={typeof shown === 'string' ? shown : undefined}>
                     {shown}
                 </span>
             )}

@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "7f715f8",
+            "note": "Agenda after sokkel-ui's, as wide as its container, the app's ScrollArea scrolling it: each day listed under a head 37 tall (px 12, py 8, then a 1 rule in border): words.day (Day::long, Thursday 3 December) in the action role in foreground, today's in primary-ink, with words.today or words.tomorrow 8 after it on its baseline in the help role in muted-foreground, on background; the head sticks at the top of the scroll's view while its day's events pass under it, the next day's head pushing it up, and a stuck head takes the presses over the rows under it. Said as a heading: the day, then Today or Tomorrow after a comma. Each day's events are DayAgenda's (also built, its own widget): events_on's order, all-day ones first, then timed ones by start; each row a button at least spacing-finger (44) tall, px 12, py 8: the times in a 48 column in the help role (the start in foreground over the end in muted-foreground, 24-hour, or calendar_words.all_day in muted-foreground), 12 on a 4 bar in kind-<color> with round ends from 2 under the row's padding to its foot, 12 on the title in the action role in foreground (wrapping) over the detail in the help role in muted-foreground, cut short with an ellipsis. Hover on the hover ground, the open event on secondary, a muted event at 60% with its title struck through; the focus ring (focus-ring-width in ring, inset by focus-ring-offset, since the rows touch the container's edges) from the keyboard only, as a press gives no focus. On today the line at now before the first timed event starting after now, or after the last: a row 26 tall, the time in the help role at medium weight in critical-ink, then from 8 after the times' column to 12 from the end a 2 line in critical with an 8 dot at its start; said as calendar_words.now. A day listed with nothing on it (EmptyDays::Show) says calendar_words.empty in the body role in muted-foreground, centered, 12 over and under; with EmptyDays::Hide (the default) and nothing on any day, words.empty alone, 32 over and under. Tab reaches each event in turn and scrolls it clear of the stuck head; Enter, Space or a press reports it (AgendaResponse::pressed, as onSelectEvent) and, with detail given (the app's closure, as renderDetail), opens its details in a popover under the row: the popup's look (popover ground, border-strong edge, radius-surface, elevation-pop), 320 wide or the window less overlay-inset each side on a phone, 14 padded, its children 12 apart, 6 under the event and kept overlay-inset from the window's edges; pressed again, on Escape (the focus back on the event) or a press away it shuts. open_event holds the open event's id from outside, as openEvent with onOpenEventChange. Every word is a field of AgendaWords (day a closure of the Day) and CalendarViewWords (all_day, time a closure of the minutes, now, empty). CalendarEvent gains all_day, which the week grid's layout leaves out."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "edd2ec6",
@@ -70,14 +74,7 @@
         "empty": {"id": "agenda.empty", "en": "Nothing scheduled"}
     },
     "samples": {"day": [{"with": {"date": "2026-12-03"}, "says": "Thursday 3 December"}]},
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        }
-    ],
+    "drift": [],
     "cells": {
         "note": "A head is a row, its rule the row under it, days a blank row apart at regular. An event is a row: the focus mark's column, the times (24-hour, or All day), rule-start in the calendar's color as the bar, the title, two columns, the detail. The line at now is a row: the time in critical-ink, then rule in critical. The heads stay at the top as two rows drawn over the list; the container's scroll keys move it."
     }

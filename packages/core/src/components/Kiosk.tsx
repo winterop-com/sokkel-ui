@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { pressPlace } from '../lib/shortcuts'
 
 /** The aside's width beside the stage: 16rem, 20rem or 24rem. */
 export type KioskAsideWidth = 'sm' | 'md' | 'lg'
@@ -36,19 +37,47 @@ export interface KioskProps {
     className?: string
 }
 
+/** The keys that scroll the frame, or the aside, where the focused stop does not take them. */
+const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End'])
+
+/** A page's step: the room's height less an eighth, so a line of the last page stays in sight, as a browser pages. */
+const PAGE = 7 / 8
+
+const overflows = (element: HTMLElement | null): element is HTMLElement => element !== null && element.scrollHeight > element.clientHeight
+
+/**
+ * Scrolls on PageUp, PageDown, Home and End where the focused stop does not take the key: the aside
+ * while focus is in it beside the stage, else the frame, else the aside while the frame fits its room.
+ */
+function scrollOnKeys(event: KeyboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || !SCROLL_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (pressPlace(event.target, event.key).field) return
+    const frame = event.currentTarget
+    const aside = frame.querySelector<HTMLElement>('[data-slot="kiosk-aside"]')
+    const inAside = aside !== null && aside.contains(event.target as Node)
+    const scroller = [inAside ? aside : null, frame, aside].find(overflows)
+    if (scroller === undefined) return
+    event.preventDefault()
+    if (event.key === 'Home') scroller.scrollTop = 0
+    else if (event.key === 'End') scroller.scrollTop = scroller.scrollHeight
+    else scroller.scrollTop += (event.key === 'PageDown' ? 1 : -1) * Math.round(scroller.clientHeight * PAGE)
+}
+
 /**
  * The frame of a wall or kiosk view, for a screen on a wall with nobody at a keyboard: no rail and
  * no top bar, only a head (the mark, the title, quiet actions and a large clock), a row of counters,
  * the stage with an aside beside it, and a strip along the bottom. It fills the height it is given
  * on the app's background and the stage takes all the room the rest leaves. In a room narrower than
  * 48rem everything stacks, the stage keeps 18rem of height and the frame scrolls down, never
- * sideways.
+ * sideways. Nobody points at a wall, so PageUp, PageDown, Home and End scroll it, or the aside
+ * while focus is in it, where the focused stop does not take the key.
  */
 export function Kiosk({ mark, title, clock, actions, figures, children, aside, asideWidth = 'md', foot, label, className }: KioskProps) {
     return (
         <section
             aria-label={label}
             data-slot="kiosk"
+            onKeyDown={scrollOnKeys}
             className={cn(
                 '@container flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground',
                 className,

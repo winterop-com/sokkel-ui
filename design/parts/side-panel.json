@@ -11,9 +11,9 @@
             "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or tabs 28 tall that stand as icons when they do not fit; the content scrolling; PanelSection and GroupLabel; the shell's column, start edge, drag and double press. Not yet: soleTab, tab keys, the edge's line and keys, the sheet."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "The head with its tabs or title, the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14). Not as its cells note says: the head keeps 1 column at its end, not 6 for the panel toggle (sokkel-tui's shell draws none), and stands under the top bar rather than level with it."
+            "state": "built",
+            "as_of": "e8bdfc9",
+            "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25)."
         }
     },
     "summary": "The panel beside a page at the window's end, as the shell's panel region holds it: a head as tall as the top bar with the panel's tabs (or its title when it has one tab), the shown tab's content scrolling under it, and a start edge that drags to resize it. PanelSection is the titled section inside it: a quiet uppercase heading with optional actions at its line's end, over its content, a rule under each section but the last.",
@@ -276,12 +276,6 @@
             "what": "panel section",
             "spec": "A rule under each section but the last.",
             "today": "As of 89cbb0d, panel_section draws a rule under every section, the last too (it cannot know it is last); DetailPane leaves the last one off. The heading row is 28 tall with actions."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "the head",
-            "spec": "Its cells note: the head's end keeps 6 columns for the shell's panel toggle, and the head is as tall as the top bar and level with it.",
-            "today": "As of f137bfe the head keeps 1 column at its end, since sokkel-tui's shell draws no panel toggle, and stands in the content under the top bar (proposal c14, 3)."
         }
     ]
 }
