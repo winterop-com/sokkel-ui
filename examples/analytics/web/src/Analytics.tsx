@@ -266,7 +266,7 @@ export function Analytics({ frame }: { frame: Frame }) {
                             <IconButton
                                 label={paused ? 'Resume the live stream' : 'Pause the live stream'}
                                 variant="ghost"
-                                size="icon-sm"
+                                size="sm"
                                 onClick={toggleStream}
                             >
                                 {paused ? <Play aria-hidden /> : <Pause aria-hidden />}

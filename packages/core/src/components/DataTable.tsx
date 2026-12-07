@@ -2784,7 +2784,7 @@ export function DataTable<T>({
         actions === undefined || actionButton === 'none' ? null : (
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    render={<Button variant={variant} size="icon-xs" tabIndex={-1} aria-label={words.actions} />}
+                    render={<Button variant={variant} size="xs" square tabIndex={-1} aria-label={words.actions} />}
                     onClick={keep}
                 >
                     {actionIcon}
@@ -3413,7 +3413,7 @@ export function DataTable<T>({
                                             <IconButton
                                                 label={one === 'table' ? words.tableView : words.gridView}
                                                 key={one}
-                                                size="icon-xs"
+                                                size="xs"
                                                 pressed={shownView === one}
                                                 onClick={() => setShownView(one)}
                                                 className={cn(
@@ -3428,7 +3428,7 @@ export function DataTable<T>({
                                 )}
                                 {columnMenu && (
                                     <Popover>
-                                        <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={words.columns} />}>
+                                        <PopoverTrigger render={<Button variant="ghost" size="sm" square aria-label={words.columns} />}>
                                             <Columns3Icon />
                                         </PopoverTrigger>
                                         <PopoverContent
@@ -4040,7 +4040,7 @@ export function DataTable<T>({
                                                                         <IconButton
                                                                             label={action.label}
                                                                             key={action.id}
-                                                                            size="icon-xs"
+                                                                            size="xs"
                                                                             tabIndex={-1}
                                                                             disabled={action.disabled}
                                                                             onClick={(event) => {
@@ -4064,7 +4064,8 @@ export function DataTable<T>({
                                                                     render={
                                                                         <Button
                                                                             variant="ghost"
-                                                                            size="icon-xs"
+                                                                            size="xs"
+                                                                            square
                                                                             tabIndex={-1}
                                                                             aria-label={words.actions}
                                                                             className={cn(

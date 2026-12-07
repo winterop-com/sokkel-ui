@@ -191,7 +191,7 @@ function Builder({ funnel: start }: { funnel: Funnel | undefined }) {
                 actions={
                     <>
                         {start !== undefined && (
-                            <IconButton label="Delete funnel" variant="ghost" size="icon-sm" onClick={() => setDeleting(true)}>
+                            <IconButton label="Delete funnel" variant="ghost" size="sm" onClick={() => setDeleting(true)}>
                                 <Trash2 aria-hidden />
                             </IconButton>
                         )}

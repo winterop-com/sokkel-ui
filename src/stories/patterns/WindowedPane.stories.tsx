@@ -188,7 +188,7 @@ function SectionHeadPane() {
                         <Button size="sm" disabled={value === saved} onClick={() => setSaved(value)}>
                             Save
                         </Button>
-                        <WindowedPaneButton size="icon-sm" />
+                        <WindowedPaneButton size="sm" />
                     </>
                 }
             >
@@ -199,7 +199,7 @@ function SectionHeadPane() {
 }
 
 /**
- * The expand button set in a `Section` head (`button="none"`), at `size="icon-sm"` so it stands as
+ * The expand button set in a `Section` head (`button="none"`), at `size="sm"` so it stands as
  * tall as the head's other tools. The editor's document follows a value the page holds
  * (`useControlledDocument`): Revert puts the saved text back in it, and each edit reports the text once.
  */

@@ -742,7 +742,7 @@ export function Share() {
                         />
                         <Row align="stretch">
                             <NativeSelect
-                                size="default"
+                                size="md"
                                 aria-label="Role for the invited"
                                 value={inviteRole}
                                 onChange={(event) => setInviteRole(event.target.value)}

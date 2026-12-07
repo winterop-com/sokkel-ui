@@ -27,7 +27,7 @@ function StateSelect({
     triggerProps,
     ...props
 }: {
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
     placeholder?: string
     triggerProps?: React.ComponentProps<typeof SelectTrigger>
 } & Omit<React.ComponentProps<typeof Select<string>>, 'items' | 'children'>) {
@@ -104,7 +104,7 @@ const ORDERS = [
 export const Quiet: StoryObj = {
     render: () => (
         <Row gap="xl" align="end" wrap>
-            {(['default', 'sm'] as const).map((size) => (
+            {(['md', 'sm'] as const).map((size) => (
                 <Specimen key={size} label={size}>
                     <Select items={ORDERS} defaultValue="newest">
                         <SelectTrigger variant="quiet" size={size} aria-label="Order">

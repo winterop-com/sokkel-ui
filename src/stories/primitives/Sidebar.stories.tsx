@@ -273,10 +273,10 @@ export const Variants: StoryObj = {
                             <SidebarMenu>
                                 {(
                                     [
-                                        ['default', 'default'],
+                                        ['default', 'md'],
                                         ['default', 'sm'],
                                         ['default', 'lg'],
-                                        ['outline', 'default'],
+                                        ['outline', 'md'],
                                     ] as const
                                 ).map(([variant, size]) => (
                                     <SidebarMenuItem key={`${variant}-${size}`}>

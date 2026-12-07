@@ -59,7 +59,7 @@ export function OrderList<T extends string>({ items, onChange, name, figure, ref
             cell: (row) => (
                 <IconButton
                     label={`Take ${name(row.item)} out`}
-                    size="icon-xs"
+                    size="xs"
                     variant="ghost"
                     onClick={() => onChange(items.filter((_, index) => index !== row.index))}
                 >

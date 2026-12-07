@@ -47,7 +47,8 @@ function VisibleToggle({
     return (
         <Button
             variant="ghost"
-            size="icon-xs"
+            size="xs"
+            square
             aria-label={`${visible ? said.hide : said.show}: ${name}`}
             aria-pressed={visible}
             title={visible ? said.hide : said.show}

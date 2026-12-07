@@ -20,7 +20,7 @@ export const COPY_BUTTON_PART: WordsPart<CopyButtonWords> = { id: 'copyButton', 
 
 export interface CopyButtonProps {
     value: string
-    size?: 'icon-xs' | 'icon-sm' | 'icon'
+    size?: 'xs' | 'sm' | 'md'
     className?: string
     words?: Partial<CopyButtonWords>
     showLabel?: boolean
@@ -35,15 +35,7 @@ export interface CopyButtonProps {
  * and drops the tooltip, for a footer where the action wants saying; `icon` replaces the copy glyph,
  * such as a link for copying an address.
  */
-export function CopyButton({
-    value,
-    size = 'icon-sm',
-    className,
-    words: given,
-    showLabel = false,
-    icon,
-    variant = 'ghost',
-}: CopyButtonProps) {
+export function CopyButton({ value, size = 'sm', className, words: given, showLabel = false, icon, variant = 'ghost' }: CopyButtonProps) {
     const words = useWords(COPY_BUTTON_PART, given)
     const { copied, copy: write } = useCopy()
     const word = copied ? words.copied : words.copy
@@ -62,6 +54,7 @@ export function CopyButton({
                     <Button
                         variant={variant}
                         size={size}
+                        square
                         aria-label={word}
                         className={cn(variant === 'ghost' && 'text-muted-foreground', className)}
                         onClick={copy}

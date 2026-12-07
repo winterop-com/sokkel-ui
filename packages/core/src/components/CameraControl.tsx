@@ -173,7 +173,7 @@ export function CameraControl({
                             <Button
                                 key={way}
                                 variant="ghost"
-                                size="icon"
+                                square
                                 aria-label={words.home}
                                 disabled={disabled || onHome === undefined}
                                 onClick={onHome}
@@ -184,7 +184,7 @@ export function CameraControl({
                             <Button
                                 key={way}
                                 variant="secondary"
-                                size="icon"
+                                square
                                 tabIndex={-1}
                                 aria-label={words[way]}
                                 disabled={disabled}
@@ -205,7 +205,7 @@ export function CameraControl({
                     <div className="flex flex-col gap-1">
                         <Button
                             variant="secondary"
-                            size="icon"
+                            square
                             aria-label={words.zoomIn}
                             disabled={disabled}
                             className="touch-none"
@@ -219,7 +219,7 @@ export function CameraControl({
                         </Button>
                         <Button
                             variant="secondary"
-                            size="icon"
+                            square
                             aria-label={words.zoomOut}
                             disabled={disabled}
                             className="touch-none"

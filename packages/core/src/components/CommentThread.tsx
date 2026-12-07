@@ -260,12 +260,7 @@ export function CommentItem({
                         <ThumbsUp className={cn(comment.liked === true && 'fill-current')} aria-hidden />
                         {comment.likes}
                     </Button>
-                    <IconButton
-                        label={words.dislike}
-                        size="icon-xs"
-                        pressed={comment.disliked === true}
-                        onClick={() => onDislike?.(comment)}
-                    >
+                    <IconButton label={words.dislike} size="xs" pressed={comment.disliked === true} onClick={() => onDislike?.(comment)}>
                         <ThumbsDown aria-hidden />
                     </IconButton>
                     {onReaction !== undefined && (
@@ -276,7 +271,7 @@ export function CommentItem({
                             side="top"
                             align="start"
                             trigger={
-                                <IconButton label={words.react} size="icon-xs">
+                                <IconButton label={words.react} size="xs">
                                     <SmilePlus aria-hidden />
                                 </IconButton>
                             }
@@ -344,7 +339,7 @@ export function CommentItem({
             {items !== undefined && items !== null && (
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        render={<Button variant="ghost" size="icon-sm" aria-label={words.actions} className="text-muted-foreground" />}
+                        render={<Button variant="ghost" size="sm" square aria-label={words.actions} className="text-muted-foreground" />}
                     >
                         <MoreHorizontal aria-hidden />
                     </DropdownMenuTrigger>

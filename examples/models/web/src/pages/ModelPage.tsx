@@ -240,7 +240,7 @@ export function ModelPage({ id }: { id: string }) {
                                         value: (
                                             <Row gap="2xs" inline className="min-w-0">
                                                 <span className="min-w-0 truncate font-mono">{path}</span>
-                                                <CopyButton value={path} size="icon-xs" words={{ copy: 'Copy the path' }} />
+                                                <CopyButton value={path} size="xs" words={{ copy: 'Copy the path' }} />
                                             </Row>
                                         ),
                                     },

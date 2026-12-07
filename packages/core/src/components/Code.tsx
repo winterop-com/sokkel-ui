@@ -22,7 +22,7 @@ export interface CodeProps {
     /** Line numbers, counted from `startLine`, drawn on a wash. */
     highlight?: readonly number[]
     wrap?: boolean
-    size?: 'default' | 'sm'
+    size?: 'md' | 'sm'
     variant?: 'default' | 'destructive'
     className?: string
     /** Buttons of the app's own beside the copy button, such as a `WindowedPaneButton` (with `button="none"` on its pane). */
@@ -51,7 +51,7 @@ export function Code({
     startLine = 1,
     highlight = [],
     wrap = false,
-    size = 'default',
+    size = 'md',
     variant = 'default',
     className,
     actions,

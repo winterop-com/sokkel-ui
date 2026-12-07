@@ -421,7 +421,7 @@ export type BoardGripProps = Omit<DragGripProps, 'handle' | 'label'> & {
 export function BoardGrip({ label, move = (card) => `Move ${card}`, ...props }: BoardGripProps) {
     const item = useContext(ItemContext)
     if (item === null) return null
-    return <DragGrip size="icon-xs" {...props} handle={item.handle} label={label ?? move(item.label)} />
+    return <DragGrip size="xs" {...props} handle={item.handle} label={label ?? move(item.label)} />
 }
 
 /** The words a board lane says. */

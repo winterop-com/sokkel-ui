@@ -85,7 +85,7 @@ function strip(waiting: boolean, nested = false): RailGroup[] {
 /** The foot of a strip: a button that makes something new, and the account, its avatar alone on a tile with its menu. */
 const STRIP_FOOT = (
     <>
-        <IconButton label="Create" variant="secondary" size="icon-lg">
+        <IconButton label="Create" variant="secondary" size="lg">
             <Plus aria-hidden />
         </IconButton>
         <AccountMenu

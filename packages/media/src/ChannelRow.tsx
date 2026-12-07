@@ -91,7 +91,7 @@ export function ChannelRow({
                     action={
                         onFollowingChange === undefined ? undefined : (
                             <Button
-                                size={size === 'lg' ? 'default' : 'sm'}
+                                size={size === 'lg' ? 'md' : 'sm'}
                                 variant={following ? 'secondary' : 'default'}
                                 aria-pressed={following}
                                 onClick={() => onFollowingChange(!following)}

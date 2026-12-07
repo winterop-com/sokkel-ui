@@ -471,7 +471,7 @@ export function Composer({
     // An inline composer on one line: a pill with the text between the controls.
     const pill = inline && !held && !long
     const boxed = inline && !pill
-    const button = inline ? 'icon' : 'icon-sm'
+    const button = inline ? 'md' : 'sm'
     const attach = hearing ? (
         <span data-composer-control className="flex">
             <IconButton label={said.cancel} size={button} className="rounded-full" onClick={dictation.cancel}>

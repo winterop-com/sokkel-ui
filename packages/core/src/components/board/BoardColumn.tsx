@@ -176,7 +176,7 @@ export function BoardColumn({
                     className="px-3 pt-1.5"
                     grip={
                         movable ? (
-                            <DragGrip size="icon-xs" handle={handle} label={words.move(name)} className={cn('-mr-1.5', GRIP_ON_HOVER)} />
+                            <DragGrip size="xs" handle={handle} label={words.move(name)} className={cn('-mr-1.5', GRIP_ON_HOVER)} />
                         ) : undefined
                     }
                 />

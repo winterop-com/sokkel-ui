@@ -285,9 +285,9 @@ function CopyLines() {
                 ))}
             </Surface>
             <Row gap="md">
-                <CopyButton value="xs" size="icon-xs" />
-                <CopyButton value="sm" size="icon-sm" />
-                <CopyButton value="md" size="icon" />
+                <CopyButton value="xs" size="xs" />
+                <CopyButton value="sm" size="sm" />
+                <CopyButton value="md" size="md" />
                 <CopyButton
                     value="https://tidevann.example.org/harbor"
                     showLabel

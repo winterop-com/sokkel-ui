@@ -111,7 +111,7 @@ export function VideoFollow({ detection, onRelease, room = 3, time, offset = 0, 
             <span className="min-w-0 truncate font-medium">{box === undefined ? words.lost(name) : words.following(name)}</span>
             <IconButton
                 label={words.release}
-                size="icon-xs"
+                size="xs"
                 side="bottom"
                 onClick={onRelease}
                 className="text-terminal-foreground hover:bg-terminal-foreground/15 hover:text-terminal-foreground"

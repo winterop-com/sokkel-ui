@@ -43,7 +43,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
     return (
         <ComboboxPrimitive.Clear
             data-slot="combobox-clear"
-            render={<InputGroupButton variant="ghost" size="icon-xs" />}
+            render={<InputGroupButton variant="ghost" size="xs" square />}
             className={cn(className)}
             {...props}
         >
@@ -64,7 +64,8 @@ function ComboboxInput({ className, children, disabled = false, showTrigger = tr
             <InputGroupAddon align="inline-end">
                 {showTrigger && (
                     <InputGroupButton
-                        size="icon-xs"
+                        size="xs"
+                        square
                         variant="ghost"
                         render={<ComboboxTrigger />}
                         data-slot="input-group-button"
@@ -231,7 +232,7 @@ function ComboboxChip({ className, children, showRemove = true, ...props }: Comb
             {children}
             {showRemove && (
                 <ComboboxPrimitive.ChipRemove
-                    render={<Button variant="ghost" size="icon-xs" />}
+                    render={<Button variant="ghost" size="xs" square />}
                     className="-ml-1 opacity-50 hover:opacity-100"
                     data-slot="combobox-chip-remove"
                 >

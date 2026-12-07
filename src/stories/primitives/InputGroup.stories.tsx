@@ -48,7 +48,7 @@ export const Variants: StoryObj = {
                 <InputGroup>
                     <InputGroupInput aria-label="Token" type="password" defaultValue="tok_abcdefghijklm" />
                     <InputGroupAddon align="inline-end">
-                        <InputGroupButton size="icon-xs" aria-label="Show token">
+                        <InputGroupButton size="xs" square aria-label="Show token">
                             <Eye />
                         </InputGroupButton>
                     </InputGroupAddon>
@@ -123,10 +123,10 @@ export const WebhookUrl: StoryObj = {
                 </InputGroupAddon>
                 <InputGroupInput aria-label="Webhook URL" readOnly defaultValue="https://api.example.org/hooks/import-orders" />
                 <InputGroupAddon align="inline-end">
-                    <InputGroupButton size="icon-xs" aria-label="Copy URL">
+                    <InputGroupButton size="xs" square aria-label="Copy URL">
                         <Copy />
                     </InputGroupButton>
-                    <InputGroupButton size="icon-xs" aria-label="Rotate URL">
+                    <InputGroupButton size="xs" square aria-label="Rotate URL">
                         <RefreshCw />
                     </InputGroupButton>
                 </InputGroupAddon>

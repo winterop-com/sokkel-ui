@@ -252,7 +252,7 @@ function CameraTile({ camera, large, playing, words, onPress, onWake }: CameraTi
                         <IconButton
                             label={words.enlarge(camera.name)}
                             aria-pressed={large}
-                            size="icon-xs"
+                            size="xs"
                             onClick={onPress}
                             className="pointer-events-auto bg-terminal/70 text-terminal-foreground hover:bg-terminal/85 hover:text-terminal-foreground"
                         >

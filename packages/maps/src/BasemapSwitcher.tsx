@@ -107,7 +107,8 @@ export function BasemapSwitcher({ basemaps, value, onValueChange, words: given, 
                 render={
                     <Button
                         variant="outline"
-                        size="icon-sm"
+                        size="sm"
+                        square
                         aria-label={label}
                         title={label}
                         className={cn('bg-card text-foreground shadow-surface hover:bg-hover dark:bg-card', className)}

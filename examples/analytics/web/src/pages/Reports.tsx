@@ -157,7 +157,7 @@ function Composer({ report: start, list }: { report: Report | undefined; list: R
                     actions={
                         <>
                             {start !== undefined && (
-                                <IconButton label="Delete report" variant="ghost" size="icon-sm" onClick={() => setDeleting(true)}>
+                                <IconButton label="Delete report" variant="ghost" size="sm" onClick={() => setDeleting(true)}>
                                     <Trash2 aria-hidden />
                                 </IconButton>
                             )}

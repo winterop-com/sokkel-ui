@@ -100,7 +100,7 @@ export const Variants: StoryObj = {
             {(['ghost', 'outline', 'secondary', 'default', 'destructive'] as const).map((variant) => (
                 <Specimen key={variant} label={variant}>
                     <Row gap="sm">
-                        {(['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const).map((size) => (
+                        {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
                             <IconButton key={size} label={`Delete (${size})`} variant={variant} size={size}>
                                 <Trash2 aria-hidden />
                             </IconButton>

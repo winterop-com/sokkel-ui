@@ -140,7 +140,8 @@ export function VideoStatsOverlay({
                 {onClose !== undefined && (
                     <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
+                        square
                         aria-label={words.close}
                         onClick={onClose}
                         className="text-terminal-muted hover:bg-terminal-foreground/15 hover:text-terminal-foreground dark:hover:bg-terminal-foreground/15"

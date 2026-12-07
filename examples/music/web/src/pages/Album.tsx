@@ -86,7 +86,7 @@ export function Album({ id }: { id: string }) {
                             </DropdownMenuContent>
                         </DropdownMenu>
                         <DropdownMenu>
-                            <DropdownMenuTrigger render={<Button size="icon-sm" variant="outline" aria-label="More" title="More" />}>
+                            <DropdownMenuTrigger render={<Button size="sm" square variant="outline" aria-label="More" title="More" />}>
                                 <MoreHorizontal aria-hidden />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52">

@@ -15,7 +15,7 @@ export const Variants: StoryObj = {
         <>
             <Row gap="lg" align="end" wrap>
                 {(['default', 'outline'] as const).map((variant) =>
-                    (['sm', 'default', 'lg'] as const).map((size) => (
+                    (['sm', 'md', 'lg'] as const).map((size) => (
                         <Specimen key={`${variant}-${size}`} label={`${variant} ${size}`}>
                             <Toggle variant={variant} size={size} aria-label="Bold">
                                 <Bold />

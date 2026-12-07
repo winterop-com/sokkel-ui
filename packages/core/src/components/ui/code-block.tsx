@@ -38,9 +38,9 @@ const codeBlockVariants = cva(
     },
 )
 
-export type CodeBlockProps = React.ComponentProps<'div'> & VariantProps<typeof codeBlockVariants> & { size?: 'default' | 'sm' }
+export type CodeBlockProps = React.ComponentProps<'div'> & VariantProps<typeof codeBlockVariants> & { size?: 'md' | 'sm' }
 
-function CodeBlock({ className, variant = 'default', size = 'default', ...props }: CodeBlockProps) {
+function CodeBlock({ className, variant = 'default', size = 'md', ...props }: CodeBlockProps) {
     return (
         <div
             data-slot="code-block"
@@ -102,7 +102,7 @@ export type CodeBlockCopyButtonProps = React.ComponentProps<typeof Button> & { v
 function CodeBlockCopyButton({
     value,
     variant = 'ghost',
-    size = 'icon-xs',
+    size = 'xs',
     className,
     onClick,
     words: given,
@@ -121,6 +121,7 @@ function CodeBlockCopyButton({
                             data-copied={copied || undefined}
                             variant={variant}
                             size={size}
+                            square
                             aria-label={copied ? words.copied : words.copy}
                             className={cn('text-muted-foreground max-md:min-h-finger max-md:min-w-finger', className)}
                             onClick={(event) => {

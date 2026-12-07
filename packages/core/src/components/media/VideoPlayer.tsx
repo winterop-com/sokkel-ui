@@ -1326,7 +1326,8 @@ export function VideoPlayer({
 
                 {trouble === null && !covered && !state.started && !state.playing && !shown && (
                     <Button
-                        size="icon-lg"
+                        size="lg"
+                        square
                         aria-label={words.play}
                         onClick={toggle}
                         className="absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-1/2 rounded-surface bg-terminal/70 text-terminal-foreground shadow-pop backdrop-blur-sm hover:bg-terminal/85 [&_svg:not([class*='size-'])]:size-6"
@@ -1473,7 +1474,7 @@ export function VideoPlayer({
                                         render={
                                             <Button
                                                 variant="ghost"
-                                                size="icon"
+                                                square
                                                 aria-label={`${words.quality}: ${chosenQuality.label}`}
                                                 className={cn(
                                                     'w-auto min-w-8 px-1.5 font-mono text-xs tabular-nums',
@@ -1508,7 +1509,7 @@ export function VideoPlayer({
                                         render={
                                             <Button
                                                 variant="ghost"
-                                                size="icon"
+                                                square
                                                 aria-label={words.more}
                                                 className={cn(ON_PICTURE, 'inline-flex @md:hidden')}
                                             />
@@ -1562,7 +1563,7 @@ export function VideoPlayer({
                             {pipSupported && (
                                 <Button
                                     variant="ghost"
-                                    size="icon"
+                                    square
                                     aria-label={pictureInPicture ? words.exitPictureInPicture : words.pictureInPicture}
                                     aria-pressed={pictureInPicture}
                                     onClick={togglePictureInPicture}
@@ -1573,7 +1574,7 @@ export function VideoPlayer({
                             )}
                             <Button
                                 variant="ghost"
-                                size="icon"
+                                square
                                 aria-label={fullscreen ? words.exitFullscreen : words.fullscreen}
                                 onClick={toggleFullscreen}
                                 className={ON_PICTURE}

@@ -49,12 +49,12 @@ const HUE_SELECTED = 'data-selected:bg-current/20'
  * How tall a chip is: `default` sits in a line of text or a table cell; `control` stands alone as
  * a control does, as tall as a field or a button and a finger tall below md.
  */
-export type ChipSize = 'default' | 'control'
+export type ChipSize = 'sm' | 'md'
 
 // An icon given its own size class keeps it, so a 16px mark is not drawn at 14px.
 const SIZE: Record<ChipSize, string> = {
-    default: "h-5 text-badge [&_svg:not([class*='size-'])]:size-3",
-    control: "h-(--density-control) text-xs max-md:h-finger [&_svg:not([class*='size-'])]:size-3.5",
+    sm: "h-5 text-badge [&_svg:not([class*='size-'])]:size-3",
+    md: "h-(--density-control) text-xs max-md:h-finger [&_svg:not([class*='size-'])]:size-3.5",
 }
 
 /** Where a chip's menu lines up with the chip. */
@@ -168,7 +168,7 @@ export interface ChipProps extends Omit<ComponentProps<'span'>, 'children' | 'ti
  * Its tone is neutral, a semantic color's wash with its own ink, `outline`, a hairline edge, or
  * `absent`, dashed; `hue` gives it a category's color instead, edged faintly, from the chart
  * palette or a kind color. `mono` sets the words in the code face and `icon` goes before them.
- * `size="control"` makes a chip that stands alone as a control as tall as one, a finger tall on a
+ * `size="md"` makes a chip that stands alone as a control as tall as one, a finger tall on a
  * phone. With `onSelect` the chip is a button, named by `selectLabel` where a press does more than
  * its words say; with `href` it is a link, through the app's `LinkProvider`, and `external` opens
  * it in a new tab with a trailing mark; with `onRemove` it ends in a remove button, its own stop in
@@ -183,7 +183,7 @@ export function Chip({
     tone = 'neutral',
     hue,
     mono = false,
-    size = 'default',
+    size = 'sm',
     icon,
     title,
     onSelect,
@@ -203,7 +203,7 @@ export function Chip({
 }: ChipProps) {
     const words = useWords(CHIP_PART, given)
     const remove = typeof words.remove === 'function' ? words.remove(textOf(children)) : words.remove
-    const control = size === 'control'
+    const control = size === 'md'
     const start = control ? 'pl-2.5' : 'pl-1.5'
     const end = onRemove === undefined && (control ? 'pr-2.5' : 'pr-1.5')
     // Over the chip's 1px edge too, so a control chip's link or button is as tall as the chip.

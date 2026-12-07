@@ -1052,10 +1052,11 @@ const BUTTON_ADAPTER: Adapter = {
     words: {},
     options: {
         variant: variantKeys(BUTTON, 'variant'),
-        size: variantKeys(BUTTON, 'size'),
+        size: variantKeys(BUTTON, 'size').filter((key) => !key.startsWith('square-')),
     },
     size: (size) => {
-        const element = firstButton(button({ size: size as never }))
+        const square = size.startsWith('square-')
+        const element = firstButton(button({ size: (square ? size.slice('square-'.length) : size) as never, square }))
         return pieceWhere(element)
     },
     paint: (group, name, state) => {
@@ -2846,7 +2847,7 @@ const SELECT_ADAPTER: Adapter = {
         detailPlacement: propValues(SELECT_FIELD, 'SelectFieldProps', 'detailPlacement'),
     },
     size: (size) => {
-        if (size === 'default' || size === 'sm') {
+        if (size === 'md' || size === 'sm') {
             const trigger = selectTrigger(select(size === 'sm' ? { size: 'sm' } : {}))
             return trigger === undefined
                 ? undefined
@@ -2959,7 +2960,7 @@ const SELECT_ADAPTER: Adapter = {
                     : undefined,
             ),
             check('options.variant.default', 'field', defaultIn(SELECT, 'function SelectTrigger(', 'variant')),
-            check('options.size.default', 'default', defaultIn(SELECT, 'function SelectTrigger(', 'size')),
+            check('options.size.default', 'md', defaultIn(SELECT, 'function SelectTrigger(', 'size')),
             check('options.alignItemWithTrigger.default', 'true', defaultIn(SELECT, 'function SelectContent(', 'alignItemWithTrigger')),
             check('options.detailPlacement.default', 'end', defaultIn(SELECT_FIELD, 'export function SelectField(', 'detailPlacement')),
             ...layoutChecks('select', {
@@ -3222,9 +3223,9 @@ const DIALOG_WIDTHS = Object.fromEntries(
 )
 /** The footer band as the primitive draws it, outside any dialog. */
 const footerBand = () => classesOf(draw(DialogFooter, {}, 'Done')[0])
-/** The corner close: a ghost button at icon-sm, placed in the box's corner. */
+/** The corner close: a ghost square button at sm, placed in the box's corner. */
 const cornerClose = () => {
-    const drawn = button({ variant: 'ghost', size: 'icon-sm' })
+    const drawn = button({ variant: 'ghost', size: 'sm', square: true })
     return {
         layers: [classesOf(firstButton(drawn)), DIALOG_PARTS.close],
         on: [] as string[],
@@ -3565,7 +3566,7 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
             box: { layers: SETTINGS_BOX, on: [] },
             head: { layers: [SETTINGS_LOOK.head], on: [] },
             title: { layers: [DIALOG_PARTS.title], on: [] },
-            close: /<DialogClose render=\{<Button variant="ghost" size="icon-sm"/.test(SETTINGS) ? cornerClose() : undefined,
+            close: /<DialogClose render=\{<Button variant="ghost" size="sm" square/.test(SETTINGS) ? cornerClose() : undefined,
             column: { layers: [SETTINGS_LOOK.column], on: ['md'] },
             groupTitle: { layers: [SETTINGS_LOOK.groupTitle], on: [] },
             entry: entryWhere('rest'),
@@ -8530,7 +8531,7 @@ const PERIOD_PICKER_ADAPTER: Adapter = {
             case 'picker':
                 return pieceWhere(plain[0])
             case 'trigger':
-                return triggerOn(plain, ['data-[size=default]'])
+                return triggerOn(plain, ['data-[size=md]'])
             case 'row':
                 return pieceWhere(periodIdOf(plain)?.parent)
             case 'periodId':

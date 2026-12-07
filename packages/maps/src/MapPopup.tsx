@@ -145,7 +145,7 @@ export function MapPopup({
                     {description !== undefined && <p className="text-xs leading-snug text-muted-foreground">{description}</p>}
                 </div>
                 {onClose !== undefined && (
-                    <IconButton label={words.close} size="icon-xs" onClick={onClose}>
+                    <IconButton label={words.close} size="xs" onClick={onClose}>
                         <X />
                     </IconButton>
                 )}

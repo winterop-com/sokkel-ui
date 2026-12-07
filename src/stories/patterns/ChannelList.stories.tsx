@@ -105,7 +105,7 @@ const PLACES: ChannelPlace[] = [
 ]
 
 const NEW_MESSAGE = (
-    <IconButton label="New message" size="icon">
+    <IconButton label="New message" size="md">
         <PenSquare aria-hidden />
     </IconButton>
 )
@@ -246,10 +246,10 @@ export const WithStrip: StoryObj = {
                 ]}
                 foot={
                     <>
-                        <IconButton label="Create" variant="secondary" size="icon-lg">
+                        <IconButton label="Create" variant="secondary" size="lg">
                             <Plus aria-hidden />
                         </IconButton>
-                        <IconButton label="Account" size="icon-lg">
+                        <IconButton label="Account" size="lg">
                             <PersonAvatar name="ada" color="blue" image={pictureOf('ada')} size="lg" shape="square" presence="active" />
                         </IconButton>
                     </>

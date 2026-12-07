@@ -185,7 +185,7 @@ export function InlineEditor({
                     aria-invalid={error !== null || undefined}
                     className={cn(
                         'w-full',
-                        look === 'cell' ? cn(SHAPE.cell, 'pr-2 data-[size=default]:h-full') : look === 'title' && SHAPE.title,
+                        look === 'cell' ? cn(SHAPE.cell, 'pr-2 data-[size=md]:h-full') : look === 'title' && SHAPE.title,
                         end && 'pr-9',
                         edge,
                     )}

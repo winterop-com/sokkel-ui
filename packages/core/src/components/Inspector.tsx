@@ -121,7 +121,7 @@ export function Inspector({
                             {code !== undefined && (
                                 <div className="flex items-center gap-1">
                                     <span className="truncate font-mono text-xs text-muted-foreground">{code}</span>
-                                    <CopyButton value={code} size="icon-xs" words={{ copy: words.copy, copied: words.copied }} />
+                                    <CopyButton value={code} size="xs" words={{ copy: words.copy, copied: words.copied }} />
                                 </div>
                             )}
                         </div>

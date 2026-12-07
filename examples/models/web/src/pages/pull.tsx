@@ -31,7 +31,7 @@ export function PullButton({
 }: {
     entry: CatalogEntry
     variant: Variant
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
     compact?: boolean | 'narrow'
 }) {
     const { models, downloads } = useApp()

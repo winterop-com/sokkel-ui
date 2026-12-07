@@ -90,7 +90,7 @@ export function MapFollow({ position, name, onRelease, zoom, duration = 600, cor
             <span className="min-w-0 truncate font-medium">{said.following(name)}</span>
             <IconButton
                 label={said.release}
-                size="icon-xs"
+                size="xs"
                 side={corner.endsWith('left') ? 'right' : 'left'}
                 onClick={() => releaseNow.current()}
             >

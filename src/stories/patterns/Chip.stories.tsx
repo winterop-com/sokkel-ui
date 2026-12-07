@@ -99,16 +99,16 @@ export const ControlSize: StoryObj = {
         return (
             <Stack gap="md">
                 <Row gap="xs" wrap>
-                    <Chip size="control" mono icon={<Server aria-hidden />} href="#/services/api">
+                    <Chip size="md" mono icon={<Server aria-hidden />} href="#/services/api">
                         api.example.org
                     </Chip>
-                    <Chip size="control" tone="good" icon={<Radio aria-hidden />}>
+                    <Chip size="md" tone="good" icon={<Radio aria-hidden />}>
                         connected
                     </Chip>
                 </Row>
                 <Row gap="xs" wrap>
                     {['nightly', 'hourly', 'on demand'].map((name) => (
-                        <Chip key={name} size="control" selected={name === channel} onSelect={() => setChannel(name)}>
+                        <Chip key={name} size="md" selected={name === channel} onSelect={() => setChannel(name)}>
                             {name}
                         </Chip>
                     ))}
@@ -296,7 +296,7 @@ export const TooltipTarget: StoryObj = {
             <Tooltip defaultOpen>
                 <TooltipTrigger
                     render={
-                        <Chip size="control" mono icon={<TidevannMark className="size-4" />} data-service="api">
+                        <Chip size="md" mono icon={<TidevannMark className="size-4" />} data-service="api">
                             api.example.org
                         </Chip>
                     }

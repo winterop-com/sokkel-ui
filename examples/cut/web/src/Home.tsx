@@ -162,7 +162,7 @@ export function Home({ frame }: { frame: Frame }) {
                 <TopBar
                     trail={trail}
                     actions={
-                        <IconButton label="New project" variant="ghost" size="icon-sm" onClick={() => setAsking({ kind: 'new' })}>
+                        <IconButton label="New project" variant="ghost" size="sm" onClick={() => setAsking({ kind: 'new' })}>
                             <Plus aria-hidden />
                         </IconButton>
                     }

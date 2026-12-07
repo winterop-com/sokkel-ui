@@ -105,7 +105,7 @@ export function NotificationInbox({
     return (
         <Popover open={opened} onOpenChange={change}>
             <PopoverTrigger
-                render={<Button variant="ghost" size="icon" aria-label={words.bell(unread)} className={cn('relative', className)} />}
+                render={<Button variant="ghost" square aria-label={words.bell(unread)} className={cn('relative', className)} />}
                 data-slot="notification-bell"
             >
                 <Bell aria-hidden />

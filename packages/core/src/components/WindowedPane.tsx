@@ -42,8 +42,8 @@ export function useWindowedPane(): Windowed | null {
 }
 
 export interface WindowedPaneButtonProps {
-    /** `IconButton`'s size: `icon-sm` matches a `Section` head's tools, which take `IconButton`'s default. */
-    size?: 'icon-xs' | 'icon-sm' | 'icon'
+    /** `IconButton`'s size: `sm` matches a `Section` head's tools, which take `IconButton`'s default. */
+    size?: 'xs' | 'sm' | 'md'
     className?: string
 }
 
@@ -51,7 +51,7 @@ export interface WindowedPaneButtonProps {
  * The expand button of the `WindowedPane` around it, for a pane that sets it in a toolbar of its
  * own (with `button="none"` on the pane). Draws nothing outside a pane or inside the window.
  */
-export function WindowedPaneButton({ size = 'icon-xs', className }: WindowedPaneButtonProps) {
+export function WindowedPaneButton({ size = 'xs', className }: WindowedPaneButtonProps) {
     const pane = useWindowedPane()
     if (pane === null || pane.windowed) return null
     return (
@@ -200,7 +200,7 @@ export function WindowedPane({
                 >
                     <div className="flex min-h-(--density-panel-head) shrink-0 items-center gap-2 border-b border-border px-(--density-panel-pad)">
                         <DialogTitle className="min-w-0 flex-1 truncate text-section-title">{title}</DialogTitle>
-                        <IconButton label={words.close} size="icon-sm" onClick={() => setOpen(false)}>
+                        <IconButton label={words.close} size="sm" onClick={() => setOpen(false)}>
                             <X />
                         </IconButton>
                     </div>

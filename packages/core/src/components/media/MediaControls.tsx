@@ -54,7 +54,8 @@ export interface PlayButtonProps {
 export function PlayButton({ playing, onToggle, tone = 'surface', size = 'sm', words }: PlayButtonProps) {
     return (
         <Button
-            size={size === 'sm' ? 'icon' : 'icon-lg'}
+            size={size === 'sm' ? 'md' : 'lg'}
+            square
             aria-label={playing ? words.pause : words.play}
             onClick={onToggle}
             className={cn(
@@ -93,7 +94,8 @@ export function TransportButton({
     return (
         <Button
             variant="ghost"
-            size={size === 'sm' ? 'icon-sm' : size === 'md' ? 'icon' : 'icon-lg'}
+            size={size}
+            square
             aria-label={label}
             aria-pressed={pressed}
             onClick={onClick}
@@ -241,7 +243,8 @@ export function RateMenu({
                 render={
                     <Button
                         variant="ghost"
-                        size={size === 'sm' ? 'icon-sm' : 'icon'}
+                        size={size === 'sm' ? 'sm' : 'md'}
+                        square
                         aria-label={`${label}: ${format(rate)}`}
                         className={cn(
                             'w-auto min-w-8 px-1.5 font-mono text-xs tabular-nums',
@@ -335,7 +338,8 @@ export function VolumeControl({
         <div className="flex items-center gap-1">
             <Button
                 variant="ghost"
-                size="icon-sm"
+                size="sm"
+                square
                 aria-label={muted ? words.unmute : words.mute}
                 aria-pressed={muted}
                 disabled={onMutedChange === undefined}

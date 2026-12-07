@@ -73,7 +73,7 @@ export function DashboardPage({
         <DropdownMenu>
             <DropdownMenuTrigger
                 render={
-                    <IconButton label="More" variant="outline" size="icon-sm">
+                    <IconButton label="More" variant="outline" size="sm">
                         <MoreHorizontal aria-hidden />
                     </IconButton>
                 }

@@ -173,7 +173,7 @@ function QuestionnaireActions({ className, ...props }: QuestionnaireActionsProps
 export type QuestionnairePreviousProps = React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnairePrevious({ children, className, size = 'default', variant = 'outline', ...props }: QuestionnairePreviousProps) {
+function QuestionnairePrevious({ children, className, size = 'md', variant = 'outline', ...props }: QuestionnairePreviousProps) {
     return (
         <QuestionnairePrimitive.Previous
             data-slot="questionnaire-previous"
@@ -190,7 +190,7 @@ function QuestionnairePrevious({ children, className, size = 'default', variant 
 export type QuestionnaireSkipProps = React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnaireSkip({ children, className, size = 'default', variant = 'outline', ...props }: QuestionnaireSkipProps) {
+function QuestionnaireSkip({ children, className, size = 'md', variant = 'outline', ...props }: QuestionnaireSkipProps) {
     return (
         <QuestionnairePrimitive.Skip
             data-slot="questionnaire-skip"
@@ -207,7 +207,7 @@ function QuestionnaireSkip({ children, className, size = 'default', variant = 'o
 export type QuestionnaireNextProps = React.ComponentProps<typeof QuestionnairePrimitive.Next> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnaireNext({ children, className, size = 'default', variant = 'default', ...props }: QuestionnaireNextProps) {
+function QuestionnaireNext({ children, className, size = 'md', variant = 'default', ...props }: QuestionnaireNextProps) {
     return (
         <QuestionnairePrimitive.Next
             data-slot="questionnaire-next"
@@ -224,7 +224,7 @@ function QuestionnaireNext({ children, className, size = 'default', variant = 'd
 export type QuestionnaireSubmitProps = React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnaireSubmit({ children, className, size = 'default', variant = 'default', ...props }: QuestionnaireSubmitProps) {
+function QuestionnaireSubmit({ children, className, size = 'md', variant = 'default', ...props }: QuestionnaireSubmitProps) {
     return (
         <QuestionnairePrimitive.Submit
             data-slot="questionnaire-submit"

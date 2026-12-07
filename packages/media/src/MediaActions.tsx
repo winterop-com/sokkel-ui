@@ -116,7 +116,7 @@ function Entry({ action }: { action: MediaAction }) {
 
 /** The More button, drawn by the menu's trigger and by the ruler alike. */
 function moreButton(label: string) {
-    return <Button variant="outline" size="icon-sm" aria-label={label} title={label} />
+    return <Button variant="outline" size="sm" square aria-label={label} title={label} />
 }
 
 /**
@@ -202,7 +202,8 @@ export function MediaActions({
                     </Button>
                     <Button
                         variant="outline"
-                        size="icon-sm"
+                        size="sm"
+                        square
                         aria-pressed={disliked}
                         aria-label={words.dislike}
                         title={words.dislike}

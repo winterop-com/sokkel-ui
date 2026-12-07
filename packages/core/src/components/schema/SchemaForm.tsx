@@ -1329,7 +1329,7 @@ function Property({
                     <IconButton
                         label={form.words.itemAction(form.words.moveUp, form.words.item(index + 1))}
                         type="button"
-                        size="icon"
+                        size="md"
                         reason={index === 0 ? form.words.first : undefined}
                         onClick={() => form.moveItem(path, index, index - 1)}
                     >
@@ -1338,7 +1338,7 @@ function Property({
                     <IconButton
                         label={form.words.itemAction(form.words.moveDown, form.words.item(index + 1))}
                         type="button"
-                        size="icon"
+                        size="md"
                         reason={index === items.length - 1 ? form.words.last : undefined}
                         onClick={() => form.moveItem(path, index, index + 1)}
                     >
@@ -1365,7 +1365,7 @@ function Property({
                             <IconButton
                                 label={form.words.itemAction(form.words.remove, form.words.item(index + 1))}
                                 type="button"
-                                size="icon"
+                                size="md"
                                 onClick={() => removeAt(index)}
                             >
                                 <X aria-hidden />

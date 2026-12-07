@@ -1296,7 +1296,8 @@ export function Tree({
                             render={
                                 <Button
                                     variant="ghost"
-                                    size="icon-xs"
+                                    size="xs"
+                                    square
                                     tabIndex={-1}
                                     data-no-drag
                                     aria-label={words.actions}

@@ -106,7 +106,7 @@ export function EpisodeMenu({ id, label = 'More', all = false }: { id: string; l
         <DropdownMenu>
             <DropdownMenuTrigger
                 render={
-                    <Button variant="ghost" size="icon-sm" aria-label={`${label}: ${episode.title}`} className="text-muted-foreground" />
+                    <Button variant="ghost" size="sm" square aria-label={`${label}: ${episode.title}`} className="text-muted-foreground" />
                 }
             >
                 <MoreHorizontal aria-hidden />

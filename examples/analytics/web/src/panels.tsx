@@ -487,7 +487,8 @@ export function FeedPanel({ count = 7 }: { count?: number }) {
                     </Button>
                     <Button
                         variant="ghost"
-                        size="icon-xs"
+                        size="xs"
+                        square
                         aria-label={prefs.pace === 'off' ? 'Resume the live stream' : 'Pause the live stream'}
                         title={prefs.pace === 'off' ? 'Resume the live stream' : 'Pause the live stream'}
                         onClick={toggleStream}

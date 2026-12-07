@@ -66,7 +66,7 @@ export const InSection: StoryObj = {
                     title="Watchers"
                     count={3}
                     actions={
-                        <IconButton label="Add a watcher" size="icon-xs">
+                        <IconButton label="Add a watcher" size="xs">
                             <Plus aria-hidden />
                         </IconButton>
                     }
@@ -83,7 +83,7 @@ export const InSection: StoryObj = {
                     title="Schedules"
                     count={1}
                     actions={
-                        <IconButton label="Add a schedule" size="icon-xs">
+                        <IconButton label="Add a schedule" size="xs">
                             <Plus aria-hidden />
                         </IconButton>
                     }

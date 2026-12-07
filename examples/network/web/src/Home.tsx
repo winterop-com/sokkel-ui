@@ -259,7 +259,7 @@ export function Home({ frame }: { frame: Frame }) {
                         <IconButton
                             label={prefs.live ? 'Pause the watch' : 'Follow live'}
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             onClick={() => setLive(!prefs.live)}
                         >
                             {prefs.live ? <Pause aria-hidden /> : <Play aria-hidden />}

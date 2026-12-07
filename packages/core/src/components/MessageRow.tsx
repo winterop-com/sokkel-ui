@@ -173,7 +173,7 @@ export function MessageRow({
                         <div className="flex shrink-0 items-center">
                             <DragSourceGrip
                                 source={source}
-                                size="icon-xs"
+                                size="xs"
                                 label={words.drag(subject)}
                                 className={cn('-mr-1.5', GRIP_ON_HOVER)}
                             />

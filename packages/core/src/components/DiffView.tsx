@@ -108,7 +108,7 @@ export interface DiffViewProps {
     before: string
     after: string
     title?: string
-    size?: 'default' | 'sm'
+    size?: 'md' | 'sm'
     /** How many unchanged lines stay drawn on each side of a change; the rest fold. `Infinity` draws every line. */
     context?: number
     /** Drawn at the header's end, after the counts: a copy or an open button. */
@@ -126,7 +126,7 @@ export interface DiffViewProps {
  * Unchanged lines further than `context` from a change fold into a row that opens them on a press,
  * so a long text opens on its changes.
  */
-export function DiffView({ before, after, title, size = 'default', context = 3, actions, className, words: given }: DiffViewProps) {
+export function DiffView({ before, after, title, size = 'md', context = 3, actions, className, words: given }: DiffViewProps) {
     const words = useWords(DIFF_VIEW_PART, given)
     const lines = useMemo(() => diffLines(before, after), [before, after])
     const [open, setOpen] = useState<{ of: readonly DiffLine[]; starts: ReadonlySet<number> }>({ of: lines, starts: new Set() })

@@ -270,7 +270,8 @@ export function SearchPage() {
                         actions={
                             <>
                                 <Button
-                                    size="icon-sm"
+                                    size="sm"
+                                    square
                                     variant="ghost"
                                     aria-label="Previous page"
                                     onClick={() => page(Math.max(0, (result?.offset ?? 0) - (result?.count ?? 0)))}
@@ -279,7 +280,8 @@ export function SearchPage() {
                                     <ChevronLeft aria-hidden />
                                 </Button>
                                 <Button
-                                    size="icon-sm"
+                                    size="sm"
+                                    square
                                     variant="ghost"
                                     aria-label="Next page"
                                     onClick={() => page((result?.offset ?? 0) + (result?.count ?? 0))}

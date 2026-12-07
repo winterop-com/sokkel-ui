@@ -97,10 +97,10 @@ const STRIP: RailGroup[] = [
 
 const STRIP_FOOT = (
     <>
-        <IconButton label="Create" variant="secondary" size="icon-lg">
+        <IconButton label="Create" variant="secondary" size="lg">
             <Plus aria-hidden />
         </IconButton>
-        <IconButton label="Account" size="icon-lg">
+        <IconButton label="Account" size="lg">
             <PersonAvatar name="ada" image={ADA.image} size="lg" shape="square" presence="active" />
         </IconButton>
     </>
@@ -195,7 +195,7 @@ function Sidebar({ active, onSelect, order }: { active: string; onSelect: (id: s
                     </DropdownMenu>
                 }
                 actions={
-                    <IconButton label="New message" size="icon">
+                    <IconButton label="New message" size="md">
                         <PenSquare aria-hidden />
                     </IconButton>
                 }

@@ -126,7 +126,7 @@ export function NotePage({ note }: { note: Note }) {
                     <>
                         <DropdownMenu>
                             <DropdownMenuTrigger
-                                render={<Button variant="ghost" size="icon-xs" aria-label="Recent notes" title="Recent notes" />}
+                                render={<Button variant="ghost" size="xs" square aria-label="Recent notes" title="Recent notes" />}
                             >
                                 <History />
                             </DropdownMenuTrigger>
@@ -149,7 +149,7 @@ export function NotePage({ note }: { note: Note }) {
                                 </DropdownMenuGroup>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <IconButton label="New note" size="icon-xs" onClick={() => newNote(note.folder)}>
+                        <IconButton label="New note" size="xs" onClick={() => newNote(note.folder)}>
                             <FilePlus />
                         </IconButton>
                     </>
@@ -168,7 +168,7 @@ export function NotePage({ note }: { note: Note }) {
                     <>
                         <Segmented size="sm" label="Show" value={view} options={VIEWS} onValueChange={(next) => setView(note.id, next)} />
                         <DropdownMenu>
-                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="More" title="More" />}>
+                            <DropdownMenuTrigger render={<Button variant="ghost" size="sm" square aria-label="More" title="More" />}>
                                 <Ellipsis />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-48">

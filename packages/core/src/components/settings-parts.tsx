@@ -234,7 +234,7 @@ export interface SettingsResetProps {
     all: boolean
     section: SettingsSection | undefined
     say: SettingsWords
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
     className?: string
 }
 

@@ -325,7 +325,7 @@ export function Goals() {
                                         <>
                                             <IconButton
                                                 label={`Change ${goal.name}`}
-                                                size="icon-xs"
+                                                size="xs"
                                                 variant="ghost"
                                                 onClick={() => setEditing(goal)}
                                             >
@@ -333,7 +333,7 @@ export function Goals() {
                                             </IconButton>
                                             <IconButton
                                                 label={`Delete ${goal.name}`}
-                                                size="icon-xs"
+                                                size="xs"
                                                 variant="ghost"
                                                 onClick={() => setDeleting(goal)}
                                             >

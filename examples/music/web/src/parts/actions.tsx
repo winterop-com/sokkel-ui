@@ -142,7 +142,7 @@ export function RowMenu({ label, children }: { label: string; children: ReactNod
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon-sm" aria-label={label} title="More" className="text-muted-foreground" />}
+                render={<Button variant="ghost" size="sm" square aria-label={label} title="More" className="text-muted-foreground" />}
             >
                 <MoreHorizontal aria-hidden />
             </DropdownMenuTrigger>

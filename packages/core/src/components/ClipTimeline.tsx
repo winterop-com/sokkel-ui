@@ -1024,7 +1024,7 @@ function TrackHeader({ track, words, onTrackChange }: TrackHeaderProps) {
                 <span className="-ms-1.5 flex items-center">
                     {track.kind === 'audio' ? (
                         <IconButton
-                            size="icon-xs"
+                            size="xs"
                             label={words.mute}
                             pressed={track.muted === true}
                             onClick={() => onTrackChange(track.id, { muted: track.muted !== true })}
@@ -1033,7 +1033,7 @@ function TrackHeader({ track, words, onTrackChange }: TrackHeaderProps) {
                         </IconButton>
                     ) : (
                         <IconButton
-                            size="icon-xs"
+                            size="xs"
                             label={words.hide}
                             pressed={track.hidden === true}
                             onClick={() => onTrackChange(track.id, { hidden: track.hidden !== true })}
@@ -1042,7 +1042,7 @@ function TrackHeader({ track, words, onTrackChange }: TrackHeaderProps) {
                         </IconButton>
                     )}
                     <IconButton
-                        size="icon-xs"
+                        size="xs"
                         label={words.lock}
                         pressed={track.locked === true}
                         onClick={() => onTrackChange(track.id, { locked: track.locked !== true })}
