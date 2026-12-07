@@ -19,7 +19,6 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import type { DragData } from '@winterop-com/sokkel-ui/DragDrop'
@@ -48,7 +47,7 @@ import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
 import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
-import { Toaster } from '@winterop-com/sokkel-ui/primitives/sonner'
+import { Toaster, toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Artwork, type ArtworkCover } from '@winterop-com/sokkel-ui-media/Artwork'
 import { routerLink } from '../fixtures/router'
@@ -299,7 +298,7 @@ function usePlaylists() {
         const track = drag.value as Track
         const name = PLAYLISTS.find((each) => each.id === list)?.label ?? list
         if (lists[list].some((each) => each.title === track.title)) {
-            toast(`${String(track.title)} is already in ${name}`)
+            toast.add({ title: `${String(track.title)} is already in ${name}` })
             return
         }
         // An album's rows carry no cover; their id says which album they are from.
@@ -309,7 +308,7 @@ function usePlaylists() {
                 ? { ...track, id: `${list}:${track.id}` }
                 : songOf(album, `${list}:${track.id}`, String(track.title), track.duration ?? 0)
         setLists({ ...lists, [list]: [...lists[list], entry] })
-        toast(`Added ${String(track.title)} to ${name}`)
+        toast.add({ title: `Added ${String(track.title)} to ${name}` })
     }
     const move = (list: string, from: number, to: number) => setLists({ ...lists, [list]: moveItem(lists[list], from, to) })
     return { lists, add, move }
@@ -752,7 +751,7 @@ function Player({ queueOpen, size, fullscreen = false }: { queueOpen: boolean; s
             if (!pressed(event, 'v')) return
             shown.current = !shown.current
             setVisualizer(shown.current)
-            toast(shown.current ? 'Visualizer shown' : 'Visualizer hidden')
+            toast.add({ title: shown.current ? 'Visualizer shown' : 'Visualizer hidden' })
         }
         window.addEventListener('keydown', toggle)
         return () => window.removeEventListener('keydown', toggle)

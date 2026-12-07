@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { ImageLightbox } from '@winterop-com/sokkel-ui/ImageLightbox'
 import { ShortcutsDialog } from '@winterop-com/sokkel-ui/ShortcutsDialog'
-import { ThemeToggle } from '@winterop-com/sokkel-ui/ThemeToggle'
+import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { CHART as PHOTO_CHART, FIELD, HARBOR_DUSK, LIGHTHOUSE, PINES } from '../fixtures/photos'
@@ -33,7 +33,7 @@ function Toggle() {
                 <span className="text-sm font-medium">Tidevann</span>
                 <span className="font-mono text-xs text-muted-foreground">1.4.0</span>
                 <div className="flex-1" />
-                <ThemeToggle dark={dark} onToggle={() => setDark(!dark)} />
+                <SchemeToggle scheme={dark ? 'dark' : 'light'} onSchemeChange={(next) => setDark(next === 'dark')} />
             </Row>
         </Ground>
     )
@@ -134,7 +134,7 @@ const meta: Meta = { title: 'Patterns/App controls', parameters: { frame: 'padde
 export default meta
 
 /** The light and dark toggle at the end of a top bar. */
-export const Theme: StoryObj = { name: 'Theme toggle', render: () => <Toggle /> }
+export const Scheme: StoryObj = { name: 'Scheme toggle', render: () => <Toggle /> }
 /** The shortcuts dialog open, its keys grouped by where they work, a two-key sequence among them. */
 export const Keys: StoryObj = { name: 'Shortcuts dialog', render: () => <Shortcuts /> }
 /** A chart as a thumbnail in the text, closed; pressing it opens it large. */

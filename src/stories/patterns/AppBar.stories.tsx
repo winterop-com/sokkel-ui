@@ -5,7 +5,7 @@ import { AppBar } from '@winterop-com/sokkel-ui/AppBar'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Page } from '@winterop-com/sokkel-ui/Shell'
-import { ThemeToggle } from '@winterop-com/sokkel-ui/ThemeToggle'
+import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
@@ -36,7 +36,7 @@ export const Bar: StoryObj = {
                                 <Button size="sm" variant="outline">
                                     Run now
                                 </Button>
-                                <ThemeToggle dark={dark} onToggle={() => setDark(!dark)} />
+                                <SchemeToggle scheme={dark ? 'dark' : 'light'} onSchemeChange={(next) => setDark(next === 'dark')} />
                             </>
                         }
                     />

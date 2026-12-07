@@ -5,7 +5,8 @@ import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import { cn } from '../../lib/cn'
 
 import { Button } from './button'
-import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react'
+import { Spinner } from './spinner'
+import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon } from 'lucide-react'
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -139,7 +140,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
     }
 
     if (type === 'loading') {
-        icon = <Loader2Icon className="animate-spin" aria-hidden="true" />
+        icon = <Spinner aria-hidden role={undefined} aria-label={undefined} />
     }
 
     if (!icon) {
@@ -173,6 +174,11 @@ function ToastList() {
 
 export type ToasterProps = ToastPrimitive.Provider.Props
 
+/**
+ * The library's one toast: put `Toaster` around an app's root once and call `toast.add` from anywhere.
+ * A toast says what an action just did and passes; a state that holds is a `Banner`, and a failure a
+ * person must act on a `Problem`.
+ */
 function Toaster({ children, toastManager = toast, ...props }: ToasterProps) {
     return (
         <ToastProvider toastManager={toastManager} {...props}>

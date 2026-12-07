@@ -42,6 +42,8 @@ export interface BannerProps {
  * A strip across the top of a screen or the app for a state that holds until it changes: the
  * server is not answering, a read-only instance, a pending upgrade. One line where it fits; on a
  * phone the words wrap rather than lose what is needed to act, and the actions move under them.
+ * A failed read of the page's own data is a `PageState`, one thing gone wrong beside what it is
+ * about a `Problem`, a note about the content a `Callout`, and what an action just did a toast.
  */
 export function Banner({ tone = 'info', icon, actions, onDismiss, className, words: given, children }: BannerProps) {
     const words = useWords(BANNER_PART, given)

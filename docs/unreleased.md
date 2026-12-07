@@ -3,6 +3,21 @@
 What changed since 0.38.12, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Breaking
+
+- The sonner toast is removed: `primitives/sonner` and the `Toaster` it exported are gone, and
+  `sonner` is no longer a peer dependency. The library has one toast, `primitives/toast` (Base UI's
+  Toast): `Toaster` around the root once, and `toast.add({ title, description, type })` where
+  sonner's `toast(title, { description })` and `toast.success(...)` stood.
+- The `Loaders` module is removed: `LoadingBar`, `PageProgress`, `LoadingOverlay` and `useLongWait`
+  now come from `Loading`, beside `ListSkeleton` and `Pending`, the one loading module.
+- `ThemeToggle` is removed into `SchemeToggle`, named for the scheme it toggles: its `dark` and
+  `onToggle` become `scheme` (`'light' | 'dark'`) and `onSchemeChange(scheme)`; left without
+  `scheme`, `SchemeToggle` follows `useScheme` as before. `ThemeToggleWords`, `THEME_TOGGLE_WORDS`
+  and `THEME_TOGGLE_PART` become `SchemeToggleWords`, `SCHEME_TOGGLE_WORDS` and
+  `SCHEME_TOGGLE_PART`, and its message ids move: `themeToggle.toLight` to `schemeToggle.toLight`,
+  `themeToggle.toDark` to `schemeToggle.toDark`. `SchemeToggle`'s `words` takes them too.
+
 ## Added
 
 - `Rail`: `labels={false}` on `variant="strip"` draws the strip at the collapsed rail's size, for an
@@ -22,6 +37,12 @@ release and empties it.
   else the aside while the frame fits its room.
 
 ## Changed
+
+- `Pending`, `PageState`'s loading line and a loading toast draw the `Spinner` primitive, and
+  `ListSkeleton`'s bars the `Skeleton` primitive, so every spinner and skeleton is the same part; their
+  looks are unchanged.
+- The roles of `Banner`, `PageState`, `Problem`, `Callout`, the `alert` primitive and the toast are
+  written down, in each part's doc comment and in the plan: which says what, and how long it holds.
 
 - `Composer`, `MessageComposer`: while the mention list is open, Home and End choose its first and
   last person, as every list of choices does, and the caret stays where it is; with the list closed
