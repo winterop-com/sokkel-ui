@@ -18,7 +18,6 @@ import {
     Users,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { toast } from 'sonner'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import { Banner, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
@@ -34,7 +33,7 @@ import { SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { StatusChip, type Status } from '@winterop-com/sokkel-ui/StatusChip'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { ThemePicker, type ThemeSettings } from '@winterop-com/sokkel-ui/ThemePicker'
-import { ThemeToggle } from '@winterop-com/sokkel-ui/ThemeToggle'
+import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Badge } from '@winterop-com/sokkel-ui/primitives/badge'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
@@ -50,7 +49,7 @@ import {
     PopoverTrigger,
 } from '@winterop-com/sokkel-ui/primitives/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@winterop-com/sokkel-ui/primitives/select'
-import { Toaster } from '@winterop-com/sokkel-ui/primitives/sonner'
+import { Toaster, toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
 import { Tabs, TabsList, TabsTrigger } from '@winterop-com/sokkel-ui/primitives/tabs'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
@@ -216,7 +215,9 @@ function NewRun() {
                     label: 'Start run',
                     onConfirm: () => {
                         setOpen(false)
-                        toast.success(`${job} queued`, {
+                        toast.add({
+                            type: 'success',
+                            title: `${job} queued`,
                             description: notify ? 'ada hears when it finishes.' : 'Nobody is told when it finishes.',
                         })
                     },
@@ -259,7 +260,10 @@ function Share() {
                 </PopoverHeader>
                 <Row align="stretch">
                     <Input readOnly value="https://tidevann.example.org/harbor" aria-label="Link" className="font-mono text-xs" />
-                    <Button size="sm" onClick={() => toast('Link copied', { description: 'https://tidevann.example.org/harbor' })}>
+                    <Button
+                        size="sm"
+                        onClick={() => toast.add({ title: 'Link copied', description: 'https://tidevann.example.org/harbor' })}
+                    >
                         Copy
                     </Button>
                 </Row>
@@ -273,22 +277,22 @@ function Controls() {
         <Section title="Controls" description="Every button variant, badges and the run states.">
             <Stack gap="lg">
                 <Row wrap>
-                    <Button size="sm" onClick={() => toast('Default pressed')}>
+                    <Button size="sm" onClick={() => toast.add({ title: 'Default pressed' })}>
                         Default
                     </Button>
-                    <Button size="sm" variant="secondary" onClick={() => toast('Secondary pressed')}>
+                    <Button size="sm" variant="secondary" onClick={() => toast.add({ title: 'Secondary pressed' })}>
                         Secondary
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => toast('Outline pressed')}>
+                    <Button size="sm" variant="outline" onClick={() => toast.add({ title: 'Outline pressed' })}>
                         Outline
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => toast('Ghost pressed')}>
+                    <Button size="sm" variant="ghost" onClick={() => toast.add({ title: 'Ghost pressed' })}>
                         Ghost
                     </Button>
-                    <Button size="sm" variant="destructive" onClick={() => toast.error('Destructive pressed')}>
+                    <Button size="sm" variant="destructive" onClick={() => toast.add({ type: 'error', title: 'Destructive pressed' })}>
                         Destructive
                     </Button>
-                    <Button size="sm" variant="link" onClick={() => toast('Link pressed')}>
+                    <Button size="sm" variant="link" onClick={() => toast.add({ title: 'Link pressed' })}>
                         Link
                     </Button>
                     <Button size="sm" disabled>
@@ -357,7 +361,9 @@ function Schedule() {
                     <Button
                         size="sm"
                         onClick={() =>
-                            toast.success('Schedule saved', {
+                            toast.add({
+                                type: 'success',
+                                title: 'Schedule saved',
                                 description: `nightly-export runs ${every} in ${project}${paused ? ', paused' : ''}.`,
                             })
                         }
@@ -431,7 +437,7 @@ function App({ globals }: { globals: Record<string, unknown> }) {
                                 name="ada"
                                 where="tidevann.example.org"
                                 collapsed={collapsed}
-                                onSignOut={() => toast('Signed out')}
+                                onSignOut={() => toast.add({ title: 'Signed out' })}
                             />
                         }
                     />
@@ -439,11 +445,11 @@ function App({ globals }: { globals: Record<string, unknown> }) {
                 top={
                     <TopBar
                         trail={[{ label: 'Tidevann', href: '#' }, { label: 'harbor', href: '#', code: true }, { label: 'Overview' }]}
-                        onSearch={() => toast('Search opens the command palette')}
+                        onSearch={() => toast.add({ title: 'Search opens the command palette' })}
                         actions={
-                            <ThemeToggle
-                                dark={settings.scheme === 'dark'}
-                                onToggle={() => setSettings({ ...settings, scheme: settings.scheme === 'dark' ? 'light' : 'dark' })}
+                            <SchemeToggle
+                                scheme={settings.scheme === 'dark' ? 'dark' : 'light'}
+                                onSchemeChange={(scheme) => setSettings({ ...settings, scheme })}
                             />
                         }
                     />
@@ -498,7 +504,7 @@ function App({ globals }: { globals: Record<string, unknown> }) {
                                 <IconButton
                                     variant="outline"
                                     label="Refresh"
-                                    onClick={() => toast('Refreshed', { description: 'Runs are up to date.' })}
+                                    onClick={() => toast.add({ title: 'Refreshed', description: 'Runs are up to date.' })}
                                 >
                                     <RefreshCw aria-hidden />
                                 </IconButton>
@@ -522,7 +528,9 @@ function App({ globals }: { globals: Record<string, unknown> }) {
                             <IconButton
                                 variant="outline"
                                 label="Run the chosen job now"
-                                onClick={() => toast.success(`${RUNS.find((run) => run.id === chosen)?.job ?? 'Job'} queued`)}
+                                onClick={() =>
+                                    toast.add({ type: 'success', title: `${RUNS.find((run) => run.id === chosen)?.job ?? 'Job'} queued` })
+                                }
                             >
                                 <Play aria-hidden />
                             </IconButton>

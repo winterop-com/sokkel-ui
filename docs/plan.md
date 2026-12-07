@@ -45,7 +45,7 @@ the Plex fonts; the palette's list is the library's own, taken from cmdk without
 drag; the English emoji list `EmojiPicker` loads the first time a picker opens is data the core
 carries itself, written from `emojibase-data` by `bun run emoji-data`; every library only some parts need is an optional peer
 dependency: the engines left in the core (Mermaid, KaTeX, CodeMirror), Shiki, react-markdown and its
-plugins, ajv, react-day-picker, date-fns, embla, sonner, input-otp, react-resizable-panels,
+plugins, ajv, react-day-picker, date-fns, embla, input-otp, react-resizable-panels,
 `@shadcn/react` and the Geist fonts. The README lists which part needs which. Mermaid draws every
 diagram written as text and KaTeX every formula, through remark-math and rehype-katex in `Markdown`,
 which loads it the first time a message holds math, its stylesheet with it.
@@ -596,7 +596,7 @@ carousel, checkbox, code-block, collapsible, combobox, command, context-menu, di
 direction, drawer, dropdown-menu, empty, field, hover-card, input, input-group, input-otp, item,
 kbd, label, marker, menubar, message, message-scroller, native-select, navigation-menu, pagination,
 popover, progress, progress-ring, questionnaire, radio-group, resizable, scroll-area, select, separator, sheet,
-sidebar, skeleton, slider, sonner, spinner, switch, table, tabs, textarea, toast, toggle,
+sidebar, skeleton, slider, spinner, switch, table, tabs, textarea, toast, toggle,
 toggle-group, tooltip, trace, and two of the library's own for sound: bar-visualizer and waveform.
 
 ## Patterns
@@ -611,6 +611,24 @@ ConfirmDialog, TreeSelect, AsyncSelect, CapabilityPicker, SignIn, RelativeTime, 
 DetailSheet, UptimeBar.
 Every example arranges and builds its screens from these, never by hand, so a fix in one reaches
 them all.
+
+Each message has one part, chosen by what it says and how long it holds:
+
+- `Banner`: a state of the whole screen or app that holds until it changes (the server is not
+  answering, a read-only instance, a pending upgrade), a strip across the screen's edge.
+- `PageState`: how a read of the page's or a section's own data landed (loading, failed, empty), in
+  that data's place, with Retry.
+- `Problem`: one thing that went wrong, said for a person, beside what it is about (a refused save,
+  an import that failed), the raw message folded away.
+- `Callout`: what a reader should know about the content around it, not a failure.
+- The `alert` primitive: the bare box under none of them, for a short message in a form's flow, such
+  as a refused sign-in in `SignIn`; reach for one of the four first.
+- A toast (`primitives/toast`, `toast.add`): what an action just did, passing on its own; never a
+  state that holds, which is a `Banner`, nor a failure a person must act on, which is a `Problem`.
+
+The library has one toast, `primitives/toast`, on Base UI's Toast as every other overlay is, so it
+stands in the same layers (`z-toast`) with the same tokens, focus ring and buttons; an app puts
+`Toaster` around its root once and calls `toast.add` from anywhere.
 
 `Banner` is the strip at a screen's edge for a state that holds; `Callout` is a boxed note in the
 content beside what it is about, in five tones (neutral among them) with a hairline edge all the

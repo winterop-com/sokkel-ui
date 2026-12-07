@@ -6169,7 +6169,7 @@ const BOARD_ITEM_PANEL_ADAPTER: Adapter = {
 const DASHBOARD_GRID = source('components/dashboard/DashboardGrid.tsx')
 const STAT_PANEL = source('components/dashboard/StatPanel.tsx')
 const THRESHOLD_LEGEND = source('components/dashboard/ThresholdLegend.tsx')
-const LOADERS = source('components/Loaders.tsx')
+const LOADERS = source('components/Loading.tsx')
 const CHARTS = join(ROOT, 'packages', 'charts', 'src')
 const chartSource = (path: string) => readFileSync(join(CHARTS, path), 'utf8')
 const CHART_LOOK = chartSource('look.ts')
