@@ -33,6 +33,11 @@ release and empties it.
   takes this from the strip (`RailStripFoot`, which the strip sets around its `foot`), so the app
   writes the same `<AccountMenu>` it puts in a rail's foot cell, whatever `collapsed` says.
 
+- `TextField`: `busy` holds the value read only while the app adds or saves it, with a spinner at the
+  control's end (before the issue mark when one shows), `aria-busy` on the control and the focus kept
+  in it; Enter and Escape call nothing until it is done. `Field` takes `busy` for the spinner alone,
+  for a control of the app's own.
+
 - `Kiosk`: PageUp, PageDown, Home and End scroll the frame where the focused stop does not take the
   key, as nobody points at a wall: the aside while focus is in it beside the stage, else the frame,
   else the aside while the frame fits its room.
@@ -66,6 +71,14 @@ release and empties it.
 
 ## Changed
 
+- `DataTable`: the counts in its English words ("1,234 rows", "1–50 of 1,234", "3 selected", a
+  group's count) are written in the `LocaleProvider`'s locale where its catalog does not say the
+  word, so a table under `locale="de-DE"` says "1.234 rows"; before, they were always written in
+  en-US figures. Without a provider they stay en-US.
+- `DataTable`: with `paging="server"` and no `total`, the pager counts the rows on the pages before
+  the one held, so it shows that page ("11–15 of 15", "Page 3 of 3") and First and Previous go back;
+  before, it said page 1 of 1 and could not go back.
+
 - `Composer`, `MessageComposer`: while the mention list is open, Home and End choose its first and
   last person, as every list of choices does, and the caret stays where it is; with the list closed
   they move the caret as before. `mentionKey` answers `first` and `last` for them.
@@ -93,7 +106,13 @@ release and empties it.
 - Pagination's landmark is "Pagination" and its steps "Go to the previous page" and "Go to the
   next page"; the breadcrumb's landmark is "Breadcrumb"; the sidebar's toggle and rail are "Toggle
   sidebar", as its shortcut was.
+- `SchemaForm`: the counts in its English words ("3 more fields", "Item 2", a map's row) are
+  written in the `LocaleProvider`'s locale where its catalog does not say the word, as the data
+  table's are. Without a provider they stay en-US.
 - `DOWNLOAD_BUTTON_WORDS.share` is also given the share's edge (`percentShare`), and
   `FILE_PREVIEW_WORDS.rows` whether every row is shown.
 - The forms size budget's start rises from 198.3 to 199.4 kB: the schema form's issue words now
   load with the form, so a catalog can translate them before the checker arrives.
+- The design pin moves to sokkel-design 287e8ca (text-field's busy as it landed, with its spinner
+  piece; table and text field built in sokkel-ui); `parts.test` checks the spinner, and the table's
+  locale drift is gone.

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useId, useMemo, useRef, useState,
 
 import { cn } from '../../lib/cn'
 import { writeCount } from '../../lib/numbers'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { useLocale, useWords, type WordMessages, type WordsPart } from '../../lib/words'
 import { Banner } from '../Banner'
 import { Field, type RequiredMark } from '../Field'
 import { IssueMarks } from '../IssueMarks'
@@ -206,6 +206,28 @@ export const SCHEMA_FORM_MESSAGES: WordMessages<SchemaFormWords> = {
     removeRow: 'Remove {field} row {row}',
     useDefault: 'Default ({value})',
     more: '{count, plural, one {# more field} other {# more fields}}',
+}
+
+/** The form's words in each locale an app has drawn it in: its English counts in that locale's figures, under the same ids. */
+const LOCALE_PARTS = new Map<string, WordsPart<SchemaFormWords>>()
+
+/** Where a catalog holds a schema form's words in `locale`, the English counts it leaves untranslated written in its figures ("1 234 more fields"). */
+function schemaFormPart(locale: string): WordsPart<SchemaFormWords> {
+    if (locale === 'en-US') return SCHEMA_FORM_PART
+    let part = LOCALE_PARTS.get(locale)
+    if (part === undefined) {
+        const figures = new Intl.NumberFormat(locale)
+        const n = (value: number) => figures.format(value)
+        const words: SchemaFormWords = {
+            ...SCHEMA_FORM_WORDS,
+            item: (place) => `Item ${n(place)}`,
+            removeRow: (field, row) => `Remove ${field} row ${n(row)}`,
+            more: (count) => `${n(count)} more ${count === 1 ? 'field' : 'fields'}`,
+        }
+        part = { ...SCHEMA_FORM_PART, words }
+        LOCALE_PARTS.set(locale, part)
+    }
+    return part
 }
 
 /**
@@ -437,7 +459,7 @@ export function useSchemaForm(
         words?: Partial<SchemaFormWords>
     } = {},
 ): SchemaFormState {
-    const formWords = useWords(SCHEMA_FORM_PART, given_)
+    const formWords = useWords(schemaFormPart(useLocale()), given_)
     const issueWords = useWords(SCHEMA_ISSUE_PART, given_?.issues)
     const words: SchemaFormWords =
         given_?.say === undefined ? { ...formWords, say: (issue, at) => sayIn(issueWords, issue, at) } : formWords
