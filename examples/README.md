@@ -212,6 +212,11 @@ Nothing needs Node: every script runs its tools under bun (`bun --bun tsc`, `vit
   the workspace; the add-on's `styles.css` is imported after the core's in `app.css`. `styles.css` is Tailwind
   source, so the app runs Tailwind v4 through `@tailwindcss/vite`, and its `app.css` adds
   `examples/shared` as a source.
+- **In CI:** `examples.yaml` and `examples-web.yaml` build each `web/` against the packed tarballs
+  instead (`scripts/examples-packed.ts`): it packs every package as a release does and points each
+  app's `file:` references and `overrides` at the tarballs, so an app is built from only what a
+  package ships, as it would be from the registry. Its rewritten `package.json` files are not to be
+  committed; `git checkout examples` puts them back.
 - **What they share:** `examples/shared/` is the local package `tidevann-shared`, installed the same
   way: `tidevann-shared/backend` (typed collections kept in localStorage under the example's own
   prefix, which `configureDemo({ app })` in its `main.tsx` names before the example's own modules

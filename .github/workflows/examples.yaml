@@ -5,10 +5,10 @@ name: examples
 # electron/ and tauri/ is one example; the size apps in size/ are built by ci.yaml instead.
 on:
     pull_request:
-        paths: ['examples/**', '.bun-version', '.github/workflows/examples.yaml']
+        paths: ['examples/**', 'scripts/examples-packed.ts', '.bun-version', '.github/workflows/examples.yaml']
     push:
         branches: [main]
-        paths: ['examples/**', '.bun-version', '.github/workflows/examples.yaml']
+        paths: ['examples/**', 'scripts/examples-packed.ts', '.bun-version', '.github/workflows/examples.yaml']
     schedule:
         - cron: '0 3 * * *'
     workflow_dispatch:
@@ -30,10 +30,12 @@ jobs:
             - run: npm install -g "bun@$(cat .bun-version)"
             - run: bun install --frozen-lockfile
             - run: bun run build
+            # Each web app installs the packed tarballs, as an app installs the packages, not the folders.
+            - run: bun scripts/examples-packed.ts
             - name: Web apps
               run: |
                   for app in examples/*/web; do
-                      (cd "$app" && bun install --frozen-lockfile && bun run build) || exit 1
+                      (cd "$app" && bun install && bun run build) || exit 1
                   done
             - name: Electron shells
               run: |

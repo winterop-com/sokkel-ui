@@ -301,49 +301,56 @@ export interface DataTableWords
     rowMoved: (row: string, place: number, count: number) => string
 }
 
-/** A data table's own words in English; a table with words of its own starts from these. */
-export const DATA_TABLE_WORDS: DataTableWords = {
-    columns: 'Columns',
-    actions: 'Actions',
-    tableView: 'Table',
-    gridView: 'Grid',
-    sort: 'Sort',
-    unsorted: 'As given',
-    ascending: 'Ascending',
-    descending: 'Descending',
-    rows: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'row' : 'rows'}`,
-    loaded: (count) => `${count.toLocaleString('en-US')} loaded`,
-    range: (from, to, total) => `${from.toLocaleString('en-US')}–${to.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`,
-    page: (page, pages) => `Page ${page.toLocaleString('en-US')} of ${pages.toLocaleString('en-US')}`,
-    perPage: 'Rows per page',
-    firstPage: 'First page',
-    previousPage: 'Previous page',
-    nextPage: 'Next page',
-    lastPage: 'Last page',
-    selected: (count) => `${count.toLocaleString('en-US')} selected`,
-    clear: 'Clear',
-    selection: 'Selection',
-    selectAll: 'Select all rows',
-    selectEvery: (count) => `Select all ${count.toLocaleString('en-US')}`,
-    allSelected: (count) => `All ${count.toLocaleString('en-US')} selected`,
-    selectRow: 'Select row',
-    expand: 'Expand',
-    collapse: 'Collapse',
-    loadMore: (count) => (count === undefined ? 'Load more' : `Load ${count.toLocaleString('en-US')} more`),
-    loadingChildren: 'Loading',
-    resize: (column) => `Resize ${column}`,
-    moveUp: (column) => `Move ${column} up`,
-    moveDown: (column) => `Move ${column} down`,
-    empty: 'Nothing here.',
-    selectGroup: 'Select group',
-    foldGroup: (folded) => (folded ? 'Show group' : 'Hide group'),
-    groupCount: (count) => count.toLocaleString('en-US'),
-    saving: 'Saving',
-    saveFailed: 'Could not save',
-    notNumber: 'Enter a number',
-    moveRow: (row) => `Move ${row}`,
-    rowMoved: (row, place, count) => `${row} moved to ${place.toLocaleString('en-US')} of ${count.toLocaleString('en-US')}`,
+/** A data table's English words, their counts written in `locale`'s figures ("1 234 rows" in `nb-NO`). */
+function dataTableWords(locale: string): DataTableWords {
+    const figures = new Intl.NumberFormat(locale)
+    const n = (value: number) => figures.format(value)
+    return {
+        columns: 'Columns',
+        actions: 'Actions',
+        tableView: 'Table',
+        gridView: 'Grid',
+        sort: 'Sort',
+        unsorted: 'As given',
+        ascending: 'Ascending',
+        descending: 'Descending',
+        rows: (count) => `${n(count)} ${count === 1 ? 'row' : 'rows'}`,
+        loaded: (count) => `${n(count)} loaded`,
+        range: (from, to, total) => `${n(from)}–${n(to)} of ${n(total)}`,
+        page: (page, pages) => `Page ${n(page)} of ${n(pages)}`,
+        perPage: 'Rows per page',
+        firstPage: 'First page',
+        previousPage: 'Previous page',
+        nextPage: 'Next page',
+        lastPage: 'Last page',
+        selected: (count) => `${n(count)} selected`,
+        clear: 'Clear',
+        selection: 'Selection',
+        selectAll: 'Select all rows',
+        selectEvery: (count) => `Select all ${n(count)}`,
+        allSelected: (count) => `All ${n(count)} selected`,
+        selectRow: 'Select row',
+        expand: 'Expand',
+        collapse: 'Collapse',
+        loadMore: (count) => (count === undefined ? 'Load more' : `Load ${n(count)} more`),
+        loadingChildren: 'Loading',
+        resize: (column) => `Resize ${column}`,
+        moveUp: (column) => `Move ${column} up`,
+        moveDown: (column) => `Move ${column} down`,
+        empty: 'Nothing here.',
+        selectGroup: 'Select group',
+        foldGroup: (folded) => (folded ? 'Show group' : 'Hide group'),
+        groupCount: (count) => n(count),
+        saving: 'Saving',
+        saveFailed: 'Could not save',
+        notNumber: 'Enter a number',
+        moveRow: (row) => `Move ${row}`,
+        rowMoved: (row, place, count) => `${row} moved to ${n(place)} of ${n(count)}`,
+    }
 }
+
+/** A data table's own words in English; a table with words of its own starts from these. */
+export const DATA_TABLE_WORDS: DataTableWords = dataTableWords('en-US')
 
 /** Where a catalog holds a data table's words, and the arguments its phrases name. */
 export const DATA_TABLE_PART: WordsPart<DataTableWords> = {
@@ -366,6 +373,20 @@ export const DATA_TABLE_PART: WordsPart<DataTableWords> = {
         moveRow: 'row',
         rowMoved: 'row place count',
     },
+}
+
+/** The table's words in each locale an app has drawn it in: its English words in that locale's figures, under the same ids. */
+const LOCALE_PARTS = new Map<string, WordsPart<DataTableWords>>()
+
+/** Where a catalog holds a data table's words in `locale`, the English left untranslated written in its figures. */
+function dataTablePart(locale: string): WordsPart<DataTableWords> {
+    if (locale === 'en-US') return DATA_TABLE_PART
+    let part = LOCALE_PARTS.get(locale)
+    if (part === undefined) {
+        part = { ...DATA_TABLE_PART, words: dataTableWords(locale) }
+        LOCALE_PARTS.set(locale, part)
+    }
+    return part
 }
 
 /** A data table's phrases as ICU messages in English, for the catalog. */
@@ -1765,10 +1786,10 @@ export function DataTable<T>({
     words: ownWords,
     className,
 }: DataTableProps<T>) {
-    const words = useWords(DATA_TABLE_PART, ownWords)
+    const locale = useLocale()
+    const words = useWords(dataTablePart(locale), ownWords)
     const pageState = useWords(PAGE_STATE_PART)
     const editWords = useWords(EDIT_PART)
-    const locale = useLocale()
     // The table's own search, fetched once it has a `searchBy`: its field, and the rows cut to those whose text holds every word typed.
     const [query, setQuery] = useState('')
     const ownSearch = searchBy !== undefined && givenSearch === undefined
@@ -1928,8 +1949,10 @@ export function DataTable<T>({
     const [page, setPage] = useHeld(pageValue, defaultPage, onPageChange)
     const [pageSize, setPageSize] = useHeld(pageSizeValue, defaultPageSize, onPageSizeChange)
     const units = useMemo(() => clientPages(all, tree), [all, tree])
-    const pageCount = paging === 'server' ? (total ?? all.length) : units.count
-    const pages = paging === undefined ? 1 : Math.max(1, Math.ceil(pageCount / pageSize))
+    // Without a total a server's page counts the rows before it and its own, and the page held stays reachable.
+    const untold = paging === 'server' && total === undefined
+    const pageCount = paging === 'server' ? (total ?? page * pageSize + all.length) : units.count
+    const pages = paging === undefined ? 1 : Math.max(1, Math.ceil(pageCount / pageSize), untold ? page + 1 : 1)
     const current = Math.min(page, pages - 1)
     // A page held past the last, once a filter or a smaller total leaves it there, moves to the last, and its owner hears so.
     const inRange = pageInRange({ page, pages, paging, total, loading })

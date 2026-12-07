@@ -1193,6 +1193,7 @@ const TEXT_FIELD_ADAPTER: Adapter = {
         if (name === 'control') return controlWhere(state)
         if (name === 'issueMark') return markWhere(state)
         if (state !== 'rest') return skip(`no state of its own on ${name}`)
+        if (name === 'spinner') return pieceWhere(field({ busy: true }).find((element) => element.attrs['data-slot'] === 'field-busy'))
         if (name === 'label') return pieceWhere(field().find((element) => element.attrs['data-slot'] === 'label'))
         if (name === 'requiredStar') return pieceWhere(byText(field({ required: true }), 'span', '*'))
         if (name === 'requiredWord')
@@ -9945,11 +9946,7 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
  * and must, or the entry is stale. A function instead says whether the difference is still there,
  * for a drift no class or word shows.
  */
-const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {
-    table: {
-        'words formatted for one locale': () => /toLocaleString\('en-US'\)/.test(DATA_TABLE),
-    },
-}
+const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
 const PENDING: Record<string, Record<string, string>> = {}

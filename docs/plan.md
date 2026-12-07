@@ -117,7 +117,15 @@ packages from `packages/` and imports only their public entry points, and `elect
 are thin desktop shells that load that app's build under the example's own name. What the examples
 share (the fake backend, the window frame, the hash route and the mark) is `examples/shared/`, which
 each app installs as a local package. The examples workflow builds every app and checks every
-shell, so a break in a package fails a check rather than an app.
+shell, so a break in a package fails a check rather than an app. In CI each app installs the packed
+tarballs, as a release packs them (`scripts/examples-packed.ts`), not the folders, so a module a
+package's `files` or `exports` leaves out fails there too.
+
+The parts heavy in logic have tests of what they do, drawn in happy-dom and driven by presses and
+keys: `DataTable`'s paging (client and server), selection and keys, `MediaBar`, `SchemaForm`,
+`Search` with `useSearch`, the board's drag (dnd-kit's keyboard drag), and the core hooks (`useStore`
+and `useStored`, `useSubmit`, `usePanelSize`, `useRepeated`, `useClock`, `useShortcuts` and
+`useCommands`, `useOverlay`, `useScheme` and `useAppearance`, `useAttachmentField`).
 
 `size/` holds the size budget: a forms page, a dashboard, a map page and a music page, each
 built against the packages in CI and measured gzipped (the JavaScript at start, what loads later,
