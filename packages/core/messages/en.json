@@ -295,7 +295,7 @@
     "composerDictation.level": "Voice level",
     "composerDictation.missing": "No microphone was found.",
     "composerDictation.recording": "Listening",
-    "composerDictation.refused": "The microphone is not allowed. Allow it for this site to dictate.",
+    "composerDictation.refused": "The microphone is not allowed. Allow it to dictate.",
     "composerDictation.transcribing": "Transcribing",
     "computedField.computed": "worked out",
     "computedField.pending": "Worked out once the answers it reads are given",

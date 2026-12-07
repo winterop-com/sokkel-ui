@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "e5f7b5b",
+            "note": "RepeatField after sokkel-ui's, its parts 12 apart: the choice, a Select in a Field under Repeats, its options the ready rules named from the first day (Does not repeat, Every day, Every weekday, Every week on Thursday, Every month on the 3rd, Every year on 3 December) and Custom. With Custom, two Columns from 160 (min sm) as a fields grid: Every, a NumberField of 1 to 99 with its stepper (Minus and Plus, control-xs, 4 apart and 4 from the end, off at a bound, never taking the focus), beside a Select of the period said in the count chosen; for weeks, On (label role) 8 over a round toggle 32 across for each weekday from week_start, 6 apart, its short name in the head role, painted from repeat-field.base.rest.weekdays and .pressed.weekdays (hover on the hover ground), focus ring around it, Enter and Space pressing it, said as a button with its full name and its pressed state; the last weekday pressed stays pressed. Once it repeats: Ends, a Select of Never, On a day and After a number of times, beside a DateField of the last day (min the first day, the calendar fading and shutting the days before it, weeks from week_start) or a NumberField of 1 to 999 times with its stepper; a ready rule keeps the end it had, On a day starts a month after the first day and After at 10. Under them the rule in one line in the body role, ink from repeat-field.base.rest.summary, words.describe then words.withEnd with endsCount or endsUntil over lastDay, a Status node with a polite live region. disabled fades the whole at disabled-opacity and takes no input. Every word is a field of RepeatFieldWords (the phrases as closures), with the number and date fields' own words inside. The repeat module comes with it: RepeatRule, repeat_line, describe_repeat, repeat_days and ordinal."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "edd2ec6",
@@ -156,9 +160,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
+            "what": "value holds days, not times",
+            "spec": "value: the rule (its frequency, interval, weekdays, last day or count), which the calendar's repeat module turns into the times it falls on.",
+            "today": "As of e5f7b5b, RepeatRule holds until as a Day and interval as a whole number (1 for every one) rather than a YYYY-MM-DD string and an optional interval, and first is a Day; repeat_days gives the days a rule falls on, not times at the first one's time of day, so an app puts the time on itself."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "weekdays not a named group",
+            "spec": "weekdays: On, then a toggle for each weekday (the web's role=group labelled by On).",
+            "today": "As of e5f7b5b, On is drawn as a label over the toggles, but the toggles are not grouped under it for a screen reader; each says its full name and its pressed state on its own."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "disabled fields keep their ground",
+            "spec": "disabled: Turned off (each field on input/50 at the disabled opacity).",
+            "today": "As of e5f7b5b, disabled fades the whole part at disabled-opacity and takes no input, but the number and date fields keep the field ground rather than input/50."
         }
     ],
     "cells": {

@@ -36,7 +36,8 @@
         "text": "The document in the mono face (typeface-mono, not adjusted to the sans), in foreground, 8 over and under, each line padded 12 at its sides; the caret in foreground.",
         "gutter": "With lineNumbers (on, off in the line variant): the line numbers in editor-gutter-ink on the editor-gutter wash over the editor's ground and the box's, opaque so text scrolled sideways never shows through; each number padded 12 before and 8 after, at least 40 wide. The caret's line number in foreground while the caret line is shown.",
         "activeLine": "activeLine (on by default): the caret's line washed foreground at 5 percent while the editor has focus, and always with activeLine always; never in the line variant.",
-        "selection": "The selection, primary at 28 percent; the bracket matching the one at the caret washed primary at 22 percent with a 1px primary/50 outline while focused.",
+        "selection": "The selection, primary at 28 percent, focused or not (drawSelection); one range, as the editor allows no more.",
+        "matchingBracket": "While the text has focus, the bracket beside the caret (the one before it first) and its partner, washed primary at 22 percent with a 1px primary/50 outline (bracketMatching). A bracket in a string or a comment is none, and one with no partner is not marked.",
         "lineMark": "A mark with only a line: the whole line washed in its tone, critical at 14, warning at 14 or info at 12 percent.",
         "rangeMark": "A mark with a range or a path, and every problem the checks find: a wavy underline in the tone (critical, warning, info), skipping no ink, 0.2em under the text. With a message, a dot in its tone in the lint gutter and the message on hover.",
         "lintDot": "The lint gutter, 16 wide, shown while any mark carries a message or a schema checks the document: a 8 round dot in the tone on each line with a problem.",
@@ -44,7 +45,10 @@
         "completion": "The words offered while typing, in the mono face, at most 256 tall, each row 8 across and 2 down with its kind's icon in muted-foreground, the matched letters at 500, its detail 12 after in muted-foreground; the chosen row on accent in accent-foreground. A deprecated one struck through in muted-foreground, saying words.deprecated. Its docs in a box beside the list.",
         "foldGutter": "With folding: a gutter of fold marks beside the numbers, each padded 4, foreground under the pointer; a folded block's placeholder on muted in muted-foreground, radius-control, 6 across.",
         "foldPlaceholder": "A folded block's placeholder in the text: muted ground, muted-foreground ink, radius-control, 6 across.",
-        "searchPanel": "With search: the find and replace bar over the text, on muted in foreground, the sans at text.xs, a 1px border rule under it; its fields on field with a 1px input edge and radius-control (ring edge on focus) and its buttons on background with a border edge (accent under the pointer). Matches washed warning at 24 percent, the current one at 48, corners half of radius.",
+        "searchPanel": "With search: the find and replace bar over the text, across the gutters, on muted in foreground, the sans at text.xs, a 1px border rule under it, its pieces 8 apart and wrapping, padded 8 at its start and 32 at its end for the close (the muted-foreground x at its top end). In order: the query field, next, previous, all, match case, regexp, by word, and where the text is editable the replace field, replace and replace all; then the close.",
+        "searchField": "The find bar's query and replace fields (.cm-textfield): field ground, a 1px input edge, radius-control, padded 8 by 2, foreground, the phrase Find or Replace as the placeholder in muted-foreground; the edge ring with focus.",
+        "searchButton": "The find bar's buttons (.cm-button): background ground, a 1px border edge, radius-control, padded 8 by 2, foreground; accent under the pointer. Not parts/button's outline, whose dark ground and hover differ.",
+        "searchMatch": "While the find bar holds a query, each match washed warning at 24 percent and the current one (the selection CodeMirror's find makes) at 48, corners half of radius.",
         "bracket": "With bracketColors: brackets by depth in code-bracket-1, code-bracket-2 and code-bracket-3, round again.",
         "indentGuide": "With indentGuides: a 1px rule in border at each indent step.",
         "wikiLink": "In markdown with onFollowLink: each [[link]] underlined 0.2em under and the pointer a hand while Mod is held over the editor; a click with Mod held follows it.",
@@ -74,7 +78,9 @@
         "box": "background",
         "tooltip": "popover",
         "completion": "popover",
-        "searchPanel": "muted"
+        "searchPanel": "muted",
+        "searchField": "muted",
+        "searchButton": "muted"
     },
     "options": {
         "language": {
@@ -275,7 +281,7 @@
     "states": {
         "rest": {"means": "The document at rest: its colors, its gutter, no caret line."},
         "focus": {
-            "means": "The editor has focus: the box's edge in ring at 80 percent outside a pane, the caret's line shaded and its number in foreground (with activeLine), the matching bracket washed. A browser shows a text input's focus however it came, so this is any focus.",
+            "means": "The editor has focus: the box's edge in ring at 80 percent outside a pane, the caret's line shaded and its number in foreground (with activeLine), the matching bracket marked while the text has it, a find bar field's edge in ring while it has it. A browser shows a text input's focus however it came, so this is any focus.",
             "reached": "Tab or a press",
             "on": "any",
             "sokkel-ui": "focus-within:border-ring/80; &.cm-focused .cm-activeLine"
@@ -300,7 +306,7 @@
             "sokkel-ui": "cm-follow-held on the editor"
         },
         "hover": {
-            "means": "The pointer over a fold mark, a completion row or a search button.",
+            "means": "The pointer over a fold mark, a completion row or a find bar button.",
             "reached": "the pointer"
         },
         "selected": {
@@ -352,10 +358,17 @@
             "always": {"ground": "foreground/5"}
         },
         "selection": {
-            "rest": {"ground": "primary/28", "note": ".cm-selectionBackground and ::selection."},
+            "rest": {
+                "ground": "primary/28",
+                "note": "&.cm-focused .cm-selectionBackground, .cm-selectionBackground and ::selection, the same with focus or without."
+            }
+        },
+        "matchingBracket": {
+            "rest": {"note": "Drawn only while the text has focus."},
             "focus": {
+                "ground": "primary/22",
                 "ring": {"color": "primary/50", "width": 1},
-                "note": "The matching bracket: ground primary/22 and a 1px primary/50 outline (&.cm-focused .cm-matchingBracket)."
+                "note": "&.cm-focused .cm-matchingBracket: the wash and a 1px outline, drawn outside the bracket."
             }
         },
         "lineMark": {
@@ -410,10 +423,38 @@
                 "ink": "foreground",
                 "rule": "border",
                 "text": "text.xs",
-                "note": ".cm-panels and .cm-panels-top: a 1px border rule under it. Its fields (.cm-textfield) on field with a 1px input edge and radius-control, the edge ring on focus; its buttons (.cm-button) on background with a 1px border edge, accent under the pointer."
+                "note": ".cm-panels and .cm-panels-top: a 1px border rule under it; the close ([name=close]) in muted-foreground. Its fields are searchField, its buttons searchButton, the matches searchMatch."
+            }
+        },
+        "searchField": {
+            "rest": {
+                "ground": "field",
+                "edge": "input",
+                "ink": "foreground",
+                "placeholder": "muted-foreground",
+                "radius": "radius-control",
+                "note": ".cm-textfield."
+            },
+            "focus": {"edge": "ring", "note": ".cm-textfield:focus."}
+        },
+        "searchButton": {
+            "rest": {
+                "ground": "background",
+                "edge": "border",
+                "ink": "foreground",
+                "radius": "radius-control",
+                "note": ".cm-button, in both schemes."
+            },
+            "hover": {"ground": "accent", "note": ".cm-button:hover."}
+        },
+        "searchMatch": {
+            "rest": {
+                "ground": "warning/24",
+                "note": ".cm-searchMatch: every match of the query, corners half of radius."
             },
             "selected": {
-                "note": "Matches: .cm-searchMatch warning/24, the current .cm-searchMatch-selected warning/48."
+                "ground": "warning/48",
+                "note": ".cm-searchMatch.cm-searchMatch-selected: the current match, laid over the selection that is it."
             }
         },
         "bracket": {
@@ -475,6 +516,33 @@
             "does": "Undoes and redoes; one history across the editors of a shared document.",
             "when": "the editor has focus"
         },
+        {
+            "keys": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowRight",
+                "Shift+ArrowUp",
+                "Shift+ArrowDown",
+                "Shift+Home",
+                "Shift+End",
+                "Shift+PageUp",
+                "Shift+PageDown",
+                "Mod+Shift+Home",
+                "Mod+Shift+End"
+            ],
+            "does": "Extends the selection by a character or a line, to the line's start or end, by a page, or to the document's start or end (CodeMirror's standard keymap). In cells only where the terminal reports Shift with the key; Mod+A and Alt+L (Ctrl+L in cells) reach a selection where it does not.",
+            "when": "the editor has focus"
+        },
+        {"keys": ["Mod+A"], "does": "Selects the whole document.", "when": "the editor has focus"},
+        {
+            "keys": ["Alt+L"],
+            "does": "Selects the caret's line, and again the next line (selectLine). Ctrl+L on a Mac, and in cells, where no binding is an Alt chord (principle 17).",
+            "when": "the editor has focus"
+        },
+        {
+            "keys": ["Mod+C", "Mod+X", "Mod+V"],
+            "does": "Copies, cuts or pastes the selection. In cells Ctrl+C copies rather than quits while a selection is held, and the terminal's own paste arrives as bracketed paste, put in as typed.",
+            "when": "the editor has focus (cut and paste: not read only)"
+        },
         {"keys": ["Ctrl+Space"], "does": "Opens the words offered here.", "when": "the editor has focus"},
         {
             "keys": ["ArrowDown", "ArrowUp", "PageDown", "PageUp"],
@@ -498,7 +566,26 @@
             "does": "Goes to the next or the previous match.",
             "when": "search"
         },
-        {"keys": ["Escape"], "does": "Closes the find bar, focus back in the text.", "when": "the find bar has focus"},
+        {
+            "keys": ["Escape"],
+            "does": "Closes the find bar, focus back in the text; its query and switches are kept for the next Mod+F.",
+            "when": "the find bar has focus"
+        },
+        {
+            "keys": ["Enter", "Shift+Enter"],
+            "does": "Goes to the next or the previous match.",
+            "when": "the find bar's query field has focus"
+        },
+        {
+            "keys": ["Enter"],
+            "does": "Replaces the current match and goes to the next.",
+            "when": "the find bar's replace field has focus"
+        },
+        {
+            "keys": ["Tab", "Shift+Tab"],
+            "does": "Moves between the find bar's controls in their order; Tab from the close goes into the text, which follows the bar, and Shift+Tab from the query field leaves the editor backward.",
+            "when": "the find bar has focus"
+        },
         {
             "keys": ["Mod+D", "Mod+Shift+L", "Mod+Alt+G"],
             "does": "Selects the next occurrence of the selection, selects every occurrence, or goes to a line (CodeMirror's search keymap).",
@@ -638,7 +725,7 @@
     "appText": {
         "label": "What the editor holds, for a screen reader.",
         "placeholder": "Shown while the document is empty.",
-        "phrases": "CodeMirror's own words (the find bar's labels and buttons, the fold marks), in CodeMirror's English unless the app passes phrases.",
+        "phrases": "CodeMirror's own words, in CodeMirror's English unless the app passes phrases, keyed by that English. The find bar: Find and Replace (the fields' placeholders and names), next, previous, all, match case, regexp, by word, replace, replace all, close; said to a screen reader: current match, on line, replaced $ matches, replaced match on line $; go to a line: Go to line, go. The fold marks: folded code, unfold, to. sokkel-ui's catalog has no message for them, so they are not this spec's words; a renderer that carries them as words keys them by these phrases, with these defaults.",
         "completions": "Each word, its detail and its docs; jq's built-ins and their docs are the language's own.",
         "hover": "What a word is.",
         "marks": "A mark's message."
@@ -664,5 +751,48 @@
             "spec": "This spec.",
             "today": "As of 1a87987 there is no code editor."
         }
-    ]
+    ],
+    "cells": {
+        "padX": 1,
+        "width": "Fills its container, as the variant says; the line variant one row. The line-number gutter at least 5 columns (40 px), its number with a column after it.",
+        "pieces": {
+            "selection": {
+                "note": "Each selected cell on code-editor.base.rest.selection's flat ground, its character keeping its syntax ink. A selected line break is the one cell after its line's last character, as a terminal editor shows it, where the web washes to the line's end. In sixteen colors and without color, reverse video (colorDepth.ansi16.faintWash); on a line already in reverse video (the focused active line, a line mark) the selected cell is drawn plain, the reversal turned back, so the selection still shows."
+            },
+            "matchingBracket": {
+                "note": "While the text has focus, both brackets, the one beside the caret (the one before it first, as CodeMirror looks) and its partner, on code-editor.base.focus.matchingBracket's flat ground, underlined in its ring's flat color, the outline's reading in a cell. In sixteen colors reverse video and underlined, so a bracket pair is told from a one-character selection. A bracket in a string or a comment is none; one with no partner is not marked."
+            },
+            "searchPanel": {
+                "padX": 1,
+                "gap": 1,
+                "width": "Across the box, gutters included (the web's top panel spans the editor), in its top rows inside the edge; its pieces a column in and a column apart, flowing onto more rows as the web's flex wraps (the panel's line break hidden), the close kept at the first row's end.",
+                "note": "On code-editor.base.rest.searchPanel's flat ground in its ink; under its last row a row of rule in its rule's color, which also parts the bar from the text in sixteen colors, where muted and field both take the terminal's ground. Its stops in Tab order: the query field, next, previous, match case, regexp, by word, then where the text is editable the replace field, replace and replace all, and the close. all is not drawn by a renderer that holds one selection range, as sokkel-ui's editor does: selecting every match makes one range there, so all and Mod+Shift+L have nothing to make. A renderer without a pattern engine leaves regexp out and says so in its drift. A switch is checkbox-off or checkbox-on, a column, and its phrase. The close is the x icon in muted-foreground at the first row's end, inside the web's 32 px end padding, its phrase (close) in the status line on focus. With focus in the bar the box keeps its focus edge (focus-within), while the active line, its number in foreground and the matching bracket wait for the text's focus, as CodeMirror's cm-focused does. The line variant has no bar."
+            },
+            "searchField": {
+                "rows": 1,
+                "padX": 1,
+                "width": "24 columns (the browser's 20 characters and the padding), down to a third of the bar, at least 12.",
+                "note": "A one-row control in code-editor.base.<state>.searchField: its ground, its edge as edge-start and edge-end (ring with focus), what is typed in its ink, its phrase (Find, Replace) as the placeholder in muted-foreground while empty."
+            },
+            "searchButton": {
+                "rows": 1,
+                "padX": 1,
+                "note": "A one-row control in code-editor.base.<state>.searchButton, its phrase as its label; accent under the pointer."
+            },
+            "searchMatch": {
+                "note": "While the bar holds a query, each match on code-editor.base.rest.searchMatch's flat ground and the current match on code-editor.base.selected.searchMatch's, over the selection that it is, as the web lays the mark over it; the characters keep their syntax ink. In sixteen colors a match keeps the plain ground and is underlined in warning's index, and the current match is reverse video and underlined, as the selection it is (colorDepth.ansi16.faintWash)."
+            }
+        },
+        "glyphs": [
+            "checkbox-off",
+            "checkbox-on",
+            "x",
+            "edge-start",
+            "edge-end",
+            "focus-ring-start",
+            "focus-ring-end",
+            "rule"
+        ],
+        "note": "From sokkel-tui's proposal, section c33 (open questions, C33): the selection, the matching bracket and the find and replace bar; the rest of the editor as its pieces say. Keyboard focus on a find bar control is focus-ring-start and focus-ring-end in ring beside it (T4). Mod is Ctrl: Ctrl+F opens the bar, Ctrl+G and Ctrl+Shift+G, F3 and Shift+F3 move between matches, Ctrl+D selects the next occurrence; Escape closes the bar into the text. The keys that extend the selection need Shift reported with the key; Ctrl+A and Ctrl+L reach a selection where it is not. The find bar's words are CodeMirror's phrases (appText.phrases), replaced $ matches said in the status line after replace all."
+    }
 }

@@ -11,9 +11,9 @@
             "note": "The title with a star, the description, Add, and each row's box with its name and Remove, which goes at min. Move, the grip, max, readOnly, the group's issue mark and the word mark not drawn yet."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As its cells note says. Not yet: the drag grip (RepeatedDrag)."
+            "state": "built",
+            "as_of": "10fea67",
+            "note": "As its cells note says. Inside a RepeatedDrag (RepeatedGroup::drags) each moving row has its grip, grip-vertical a column before a gap of one before its box, level with its head, a stop before Move up: Up and Down move the row with focus following, Space or Enter picks it up and puts it down, Escape puts it back; a press on the grip picks it up and a drag over another row's box moves it there. As proposal c13 reads the sortable grid: no 40 percent lift, the held row moving through the group with its box edged in ring; the grip's name and each move (Item 2 moved to 1 of 3) said in the status line."
         }
     },
     "summary": "A group of fields asked again for each of several things in a hand-composed form, such as a run's steps: a head with the group's name, its required mark, the issue mark for the group as a whole and Add at its end; a description under it; then each row in a box of its own, headed by its name (its place, counted from 1) with Move up, Move down and Remove at the end, over the row's fields. Add goes at max rows and Remove at min; Move needs more than one row, and Move up is shut on the first row and Move down on the last. readOnly takes away every button. Inside a drag scope (RepeatedDrag) each row of a group that moves gets a grip before its box that drags it and moves it with the arrow keys. What is wrong with the group as a whole is the issue mark beside its name (parts/text-field's), while each row's fields say their own.",

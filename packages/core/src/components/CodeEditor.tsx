@@ -456,6 +456,7 @@ const THEME = EditorView.theme({
         fontSize: 'var(--text-xs)',
         outline: 'none',
     },
+    '.cm-textfield::placeholder': { color: 'var(--muted-foreground)' },
     '.cm-textfield:focus': { borderColor: 'var(--ring)' },
     '.cm-button': {
         backgroundImage: 'none',

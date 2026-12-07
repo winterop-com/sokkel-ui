@@ -11,9 +11,9 @@
             "note": "Built from this spec, but for the handle's arrow keys and its 300 ms touch hold."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c15 reads it and its cells note says: the legend and ruler ruled under, runs on the name's row, the handle and its drag by whole columns. Not yet: the legend's wrap (entries that do not fit are dropped, the hint first) and timeZone by name (a fixed offset from UTC); Shift with the arrows cannot reach a terminal part."
+            "state": "built",
+            "as_of": "1b687af",
+            "note": "As proposal c15 reads it and its cells note says: the legend and ruler ruled under, the legend's entries wrapping onto further rows (4 px between lines is no row) with the hint at the end of their last row or on a row of its own, the ruler and lanes under however many rows it takes; runs on the name's row, the handle and its drag by whole columns; Left and Right shift a snap, and a tick's step on Shift with an arrow where the terminal reports it and on PageDown and PageUp (the cell rule). timeZone by its IANA name from the system's zone database (jiff), the system's own when left out; a step of a day lands on the zone's midnight across a change of its clock."
         }
     },
     "summary": "Jobs and their runs along one time axis, in a box on the card: a legend of the states the runs show, a ruler of ticks that fit the width on the time zone's clock, and a lane per job, its name and a detail line at the start and its runs where they fell, each a mark in its state's color (a bar as long as it took when it has an end), runs still to come hollow, a line at the current time across every lane. A lane is chosen by a press on its name or anywhere in its track, drawn raised; with onShift the chosen lane's upcoming runs drag sideways as one, snapped, a card at the pointer saying how far, and the arrow keys move them from the keyboard. The runs stay where they are until the app moves them. A total lane, such as how many run at once, closes the list.",
@@ -299,12 +299,6 @@
             "what": "the handle's keys and touch",
             "spec": "Left and Right shift a pending run's handle by a step, and a touch holds 300 ms before it drags.",
             "today": "As of ebf2a56, the handle moves by the pointer only (Sense::drag): no arrow-key shift and no touch hold."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c15 reads it and its cells note says: the legend and ruler ruled under, runs on the name's row, the handle and its drag by whole columns. Not yet: the legend's wrap (entries that do not fit are dropped, the hint first) and timeZone by name (a fixed offset from UTC); Shift with the arrows cannot reach a terminal part."
         }
     ],
     "cells": {

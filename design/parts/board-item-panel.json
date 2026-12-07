@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "e774c88",
+            "note": "BoardItemPanel after sokkel-ui's, standing on the side panel's sidebar with no ground of its own: a head (PaneHeader at PaneHeaderSize::Lg) padded 16 across and 12 down, at least density.panel-head tall, a 1 rule in border under it, holding in a column 8 apart the code in the code face at text.xs in muted-foreground, cut short; the title in the detail-title role in section-head-ink, wrapping; and, with state or labels, a line 6 apart that wraps: the column's chip (Badge secondary: 20 tall, 6 across, its 12 icon 4 before the label, radius-chip, text.badge, secondary ground and secondary-foreground ink), then the app's labels (a closure, as the web's labels node). Then description, fields, checklist and activity, each a panel section (16 by 12, its pieces 8 apart, the heading in text.xs at font-weight-medium (450), uppercase, tracked 0.025em, in board-item-panel's heading ink (faint), a 1 rule in border under each but the last), drawn only when given and not empty: the description in text.sm on lines 24 tall in foreground; the fields a DescriptionList with its term column as wide as the longest term; the activity a Timeline, oldest first as given. BoardChecklist (also its own widget): heading words.title (Checklist 2/4, thousands grouped), a Progress 4 tall in muted, fully round, filled in primary as far as the share done, named words.progress and said as a progress indicator with its percent; then the steps reaching 4 past the section's padding on each side, each a Checkbox field (the whole row its label, 8 across, 6 down, 10 between box and words, radius-control, label in the body role on lines 20 tall, the 16 box radius-sm 2 under the row's top with an input edge, input/30 in dark, checked primary with a 14 check in primary-foreground); a done step's words in muted-foreground and struck through (Checkbox::quiet_checked). Hover washes the row in hover. With on_step_change (on the panel on_checklist_change) a press anywhere on the row, or Space or Enter on a box reached by Tab, ticks or unticks it and the change is returned (ChecklistChange { index, done } in BoardItemPanelResponse::checklist_change) for the app to keep, as onChecklistChange; the focus ring (ring, 2 wide, 2 off) from the keyboard only, as a press gives no focus. Without it every step is read only: row, box and words once at disabled-opacity, out of Tab's reach, the cursor not-allowed. Every word is a field of BoardItemPanelWords (description, fields, activity, checklist) and BoardChecklistWords (title a closure of done and total, progress)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -191,9 +195,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, there is no board item panel or checklist."
+            "what": "description wraps greedily",
+            "spec": "The Description section's prose, wrapping evenly (text-pretty).",
+            "today": "As of e774c88, egui wraps the description line by line as far as each line goes, so a last line may stand alone; there is no balanced or pretty wrapping."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "bar's percent in a tooltip",
+            "spec": "The bar's value said as a percent, for assistive technology.",
+            "today": "As of e774c88, the bar is also said as a progress indicator with its percent, and Progress shows the percent in a tooltip at the pointer while hovered, which the web does not."
         }
     ]
 }

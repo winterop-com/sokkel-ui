@@ -5,11 +5,15 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "27a4934",
+            "note": "TrackRoster after sokkel-ui's: a DataTable in its list look with no column heads, its rows unframed TrackCards as tall as their cards (6 over and under each, inside the row's 8), under the affiliations' heads friend, hostile, neutral, unknown, pending, each head a dot 8 across in track-<affiliation>, its name and its count, a press folding the group. The bar holds the search over names and ids (placeholder Search, reached by /), the count and the sort menu (Name, Affiliation, Kind, Last heard: the freshest first, from three hidden columns only the sort reads), and under them the FilterBar on the affiliation (each option with its dot), the kinds there are (each with its glyph) and the states (track_filter_fields). selected() is drawn as the table's chosen row and said as selected; a press or Enter reports another; one changed from outside unfolds its group and scrolls into view, the focus staying where it was. affiliation_menu() makes each card's affiliation a menu. TrackRosterState holds the search, filters, sort and folded groups. Once a row is pressed or reached by Tab, ArrowUp and ArrowDown move the active row past the heads and folded rows, the keyboard focus following it."
+        },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c17 reads it: its own list in the table's look (a card is two rows), the bar with search, count and sort, the group heads folding. Not yet: the filter bar (the filters are held in the roster's state)."
+            "state": "built",
+            "as_of": "08d710e",
+            "note": "As proposals c17 and c31 read it: its own list in the table's look (a card is two rows), the bar with search, count and sort, and under them the filter bar (FilterBar, after sokkel-ui's FilterBar and FilterChip) on the affiliation (each value with its dot), the kinds there are (each with its shape) and, when a track has one, the states: a chip a filter (the field's control while nothing is ticked; set, the facet and operator in muted-foreground and the value on accent, its edge primary, with a remove), Filter or plus (Add filter) and Clear all, wrapping onto more rows; the fields menu and each filter's editor (is any of, is none of, then the values ticked) are dropdown menus over the list. Tab goes the search, the sort, the bar's stops, the list. The group heads fold. RosterState holds the search, the filters, the sort and the folded groups."
         }
     },
     "summary": "The tracks a console watches as one list: a table's list (parts/table) of track-card rows gathered under their affiliations' heads, friend first, each head with its count and folding its group; its bar holds a search, filters on the affiliation, the kind and the states, and a sort menu, the list having no column heads. The track picked is drawn as chosen and shared with a map; one picked from outside unfolds its group and comes into view without taking the focus.",
@@ -23,7 +27,7 @@
     },
     "anatomy": {
         "container": "A table in its list look (parts/table), rows as tall as their cards, never stacking.",
-        "bar": "The search (placeholder Search), the count, the sort menu (Name, Affiliation, Kind, Last heard: the freshest first) and, under them, the filter bar.",
+        "bar": "The search (placeholder Search), the count, the sort menu (Name, Affiliation, Kind, Last heard: the freshest first) and, under them, the filter bar (parts/filter-bar) on the affiliation (each value with its dot), the kinds there are (each with its shape) and, when a track has one, the states, labeled words.affiliation, words.kind and words.state.",
         "groupHead": "A dot in the affiliation's color and its name, the count after it; a press folds the group. Order: friend, hostile, neutral, unknown, pending.",
         "row": "A track card unframed (parts/track-card), padded 6 across the row's own inset; the picked track's row drawn as the table's chosen row."
     },
@@ -78,15 +82,27 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
+            "what": "sort menu is a plain list",
+            "spec": "bar: the sort menu (Name, Affiliation, Kind, Last heard: the freshest first).",
+            "today": "As of 27a4934, DataTable's bar menu: one item per column; choosing the sorted column flips its direction and another starts ascending, with no checked choice or direction items as the web's SortChoices has."
         },
         {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c17 reads it: its own list in the table's look (a card is two rows), the bar with search, count and sort, the group heads folding. Not yet: the filter bar (the filters are held in the roster's state)."
+            "renderer": "sokkel-egui",
+            "what": "name sort keeps case",
+            "spec": "rest: sorted by name.",
+            "today": "As of 27a4934, the name sorts by the name as written, case-sensitive, where the web lowercases it."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "count with filters and search",
+            "spec": "bar: the count.",
+            "today": "As of 27a4934, the count is the rows left after both the filters and the search; the web counts the filtered tracks, before its own search, when a filter is set."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "rows measured a frame late",
+            "spec": "container: rows as tall as their cards.",
+            "today": "As of 27a4934, each row's height is its card's as drawn the frame before, so a new row settles on the next frame; a reveal waits for the heights to settle."
         }
     ]
 }

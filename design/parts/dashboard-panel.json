@@ -37,6 +37,8 @@
         "actions": "The app's own controls in the head, after the stale mark.",
         "tools": "At the head's end, 8 apart: expand, the menu's button and an arranged grid's tools (the grip, the size and remove that PanelToolsProvider hands down).",
         "tool": "A square button density.control-sm on a side, radius-md, its icon in muted-foreground: expand a 14 maximize icon named words.expand, the menu a 16 ellipsis named words.menu; both titled with their name.",
+        "grip": "An arranged grid's grip, a tool (grip-vertical, dashboardArrange.move): a press and a drag carry the panel; with focus the arrows move it a place, and Enter or Space pick it up.",
+        "sizeMenu": "An arranged grid's size tool (stretch-horizontal, dashboardArrange.size) opens a dropdown menu of the spans offered as radio items, the panel's own chosen, lined up at the tool's end.",
         "menu": "The panel's dropdown menu (parts/dropdown-menu) of the app's items, opened from its tool, lined up at the tool's end, 176 wide.",
         "body": "The content: 16 in on every side unless flush or empty, filling the room under the head; with expandable, held in a WindowedPane that opens the same content in a full-screen dialog.",
         "loadingBar": "While loading, after a 300 ms wait: a thin bar across the top of the body, the content at half strength under it, taking no presses.",
@@ -122,11 +124,17 @@
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row whatever its px height: the title, the subtitle one column after it, the stale mark, the app's actions, then the tools at its end; a rule row of tees in border under it."
+                "note": "One row whatever its px height: the title, the subtitle one column after it, the stale mark, the app's actions, then the tools at its end; a rule row of tees in border under it. With an arranged grid's tools it wraps as the web's does: where the head's room less its padding is under 15 columns (the title group's 128 px) and a column, the stale mark, the actions and the tools, the title and the subtitle keep the first row and the rest take a second, the stale mark at its start and the tools at its end, the rule under both. A panel too narrow for every tool even then leaves tools out from the start, the panel's own (expand, then the menu's button) before the arranged grid's, so moving, sizing and removing stay reachable (open questions, C35)."
             },
             "tool": {
                 "width": "3 columns each: the icon with a column either side; one column between tools.",
-                "note": "Expand is the maximize icon, the menu's button the ellipsis; with keyboard focus the bars beside its ends (principle 21)."
+                "note": "Expand is the maximize icon, the menu's button the ellipsis; with keyboard focus the bars beside its ends (principle 21). An arranged grid's tools follow them in sokkel-ui's order, each a tool: the grip (grip-vertical, dashboardArrange.move), with onConfigure the configure tool (settings, dashboardArrange.configure), the size tool (stretch-horizontal, dashboardArrange.size) and remove (x, dashboardArrange.remove), each named in the status line on focus. All at rest in muted-foreground; remove takes button's destructive-hover paint under the pointer (critical-ink on the critical wash's flat form) and the tool's own at rest. None is drawn in the expanded dialog (open questions, C35)."
+            },
+            "grip": {
+                "note": "An arranged grid's grip, a tool and a Tab stop. With it focused the arrows move the panel a place as on the web (Left and Up earlier, Right and Down later), and , and . do the same (index.json's cell rules), focus staying on the grip; Enter and Space do nothing, since with no drag preview every keyboard move is already a place, and there is no larger step, as on the web. The status line says dashboardArrange.moved (Hosts moved to 2 of 7) until the next key. A press holds it on the tool's hover paint (foreground on the hover ground) and a drag carries the panel live: passing over another panel it takes that panel's place, the others moving aside, so no drop line is drawn, as the table's held row. A cell has no 40 percent copy and no dashed outline outside a box a column from its neighbours, so neither is drawn (open questions, C35)."
+            },
+            "sizeMenu": {
+                "note": "Read as a dropdown menu's popup (dropdown-menu's cells), under the size tool and lined up with its end (align end): the widths the grid offers (dashboardArrange.spans.*) as radio rows, the panel's own chosen. Enter, Space or Down on the tool opens it; its keys then dropdown-menu's, Escape closing it onto the tool (open questions, C35)."
             },
             "stale": {
                 "note": "The stale glyph and since when, after the subtitle; its whole words in the status line on focus."
@@ -155,6 +163,9 @@
             "maximize",
             "ellipsis",
             "grip-vertical",
+            "settings",
+            "stretch-horizontal",
+            "x",
             "focus-ring-start",
             "focus-ring-end"
         ]
@@ -212,6 +223,21 @@
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the panel menu, its keys then parts/dropdown-menu's.",
             "when": "the menu's button has focus"
+        },
+        {
+            "keys": ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"],
+            "does": "Moves the panel a place in the arranged grid, Left and Up earlier, Right and Down later; the move is said (dashboardArrange.moved) and focus stays on the grip.",
+            "when": "an arranged grid's grip has focus"
+        },
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Picks the panel up to carry it by the arrows, and puts it down.",
+            "when": "an arranged grid's grip has focus"
+        },
+        {
+            "keys": ["Enter", "Space", "ArrowDown"],
+            "does": "Opens the size menu, its keys then parts/dropdown-menu's.",
+            "when": "an arranged grid's size tool has focus"
         },
         {
             "keys": ["Escape"],

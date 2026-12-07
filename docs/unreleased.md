@@ -17,6 +17,10 @@ release and empties it.
   takes this from the strip (`RailStripFoot`, which the strip sets around its `foot`), so the app
   writes the same `<AccountMenu>` it puts in a rail's foot cell, whatever `collapsed` says.
 
+- `Kiosk`: PageUp, PageDown, Home and End scroll the frame where the focused stop does not take the
+  key, as nobody points at a wall: the aside while focus is in it beside the stage, else the frame,
+  else the aside while the frame fits its room.
+
 ## Changed
 
 - `Composer`, `MessageComposer`: while the mention list is open, Home and End choose its first and
@@ -25,3 +29,14 @@ release and empties it.
 - `TooltipContent`: the box stands 6 from its trigger by default, up from 4 (`sideOffset`), so its
   arrow clears the trigger. Every tooltip that takes the default moves with it, an `IconButton`'s
   name, a `Button`'s reason and `SwitchField`'s reason among them; the collapsed rail keeps its own 8.
+- `FilterChip`: keyboard focus shows the focus ring, under `:focus-visible` only. On the face it
+  rings the whole chip outside its edge, as a button's ring, where before the chip's
+  `overflow-hidden` clipped the browser's outline; on the remove button it is drawn inside the
+  button. `FilterBar`'s chips take it with them.
+- `Composer`: `composerDictation.refused` reads "The microphone is not allowed. Allow it to
+  dictate.", without "for this site", since every renderer reads the catalog. The id is unchanged.
+- `FilterChip`: a set chip's value is drawn in the label text role (`text-label`), as its spec says,
+  in place of `text-sm` at the medium weight.
+- `CodeEditor`: the find bar's fields show their placeholder in `muted-foreground`.
+- The design pin moves to sokkel-design a2f7425 (filter-chip and filter-bar specified, the cells
+  notes of c27, c28 and c31 to c39); `parts.test` checks both filter parts.

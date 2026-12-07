@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "67997fe"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "9ef4ec4",
+            "note": "TrackCard after sokkel-ui's layout, from track-card.base.* paints: a row 10 apart of the optional 40 square thumbnail and two lines 4 apart, the head the TrackGlyph (md, named), the name and the id 8 apart (the id left out where it is the name) with Freshness at the line's end, under it the affiliation Chip with its dot, the state chips and the detail, 6 apart and wrapping. onSelect is selectable() and onAffiliationChange is affiliation_menu(), a DropdownMenu of the five with their dots (MenuItem::dot), reporting the new affiliation in its response. The card is an article named by its track; Tab reaches the card, then the affiliation chip."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -103,9 +107,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
+            "what": "thumbnail is painted",
+            "spec": "thumbnail: a picture at the start (a node), 40 square, rounded by radius-control, its picture covering it.",
+            "today": "As of 9ef4ec4, a closure painting into the 40 square; the corners are rounded by painting over them in the ground beneath (card, or background when unframed), because egui clips only to rectangles."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "detail is text",
+            "spec": "detail: a node, one quiet line.",
+            "today": "As of 9ef4ec4, a string, drawn at text.help in muted-foreground with tabular figures."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "hover wash only over the card itself",
+            "spec": "hover: the pointer over a card that is a control: washed.",
+            "today": "As of 9ef4ec4, the wash shows while the pointer is over the card's cover, not while it is over the affiliation chip, which stands over the cover as its own control."
         }
     ],
     "samples": {"changeAffiliation": [{"with": {"affiliation": "Hostile"}, "says": "Affiliation: Hostile. Change"}]}

@@ -5,11 +5,15 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "137b0f5",
+            "note": "TaskCard after sokkel-ui's layout, from task-card.base.* paints: the head (title, id, a status Chip with its dot, the elapsed clock at the end), the line, the facts as a DescriptionList in its row layout at sm, small Buttons in a wrapping row, and a ConfirmDialog whose Cancel says Keep. The executing dot breathes with the shared live pulse, held still when motion is off; without now the clock ticks each second on the system clock. TaskCardResponse::chosen says the action run. The card is an article named by its title, the title a heading; the line is said as one label (Patrol 7 to Contact 14) and the elapsed time with its word (Elapsed 18:00). Each end's glyph is a TrackGlyph (TaskEnd::track) or a Lucide icon."
+        },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c13 reads it, with the actions and the confirm (Keep). Not yet: the state as a status chip; it is drawn as its dot and word."
+            "state": "built",
+            "as_of": "876c158",
+            "note": "As proposal c13 reads it, with the actions and the confirm (Keep). The state is a status chip: the chip in the state's tone on card's flatOn ground with the state's status dot before its word (Chip::dot), executing's dot drawn still (principle 21); executing wears info's chip (status-running is info in every theme), pending the neutral chip (no resolved status-pending wash; asked)."
         }
     },
     "summary": "One task on a board: what it is and its state as a chip in its tone, its elapsed time at the head's end, a line from who does it to what it is done to with their glyphs, optional facts, and a row of actions; a destructive action asks first.",
@@ -111,16 +115,28 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        },
-        {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of f137bfe, as proposal c13 reads it, with the actions and the confirm (Keep). Not yet: the state as a status chip; it is drawn as its dot and word."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "times",
+            "spec": "startedAt, endedAt and now as times (a date, ms or ISO 8601 text).",
+            "today": "As of 7b1be9c, started_at, ended_at, now and elapsed are milliseconds (i64), as Freshness takes them; the title, from and to are plain text rather than any node."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "facts said",
+            "spec": "The facts as a description list (parts/description-list).",
+            "today": "As of 7b1be9c, the facts are drawn by DescriptionList's row layout, which paints its terms and values without a node of their own, so a screen reader does not reach them yet."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "pending's chip",
+            "spec": "pending: the chip in status-pending.",
+            "today": "As of 876c158, pending wears the neutral chip (faint/15 ground, muted-foreground words) with its dot in status-pending: the contract resolves no chip paint for a status-pending wash and a terminal mixes none, so the dark schemes' ground and ink differ slightly from status-pending/15 and status-pending-ink (asked in proposal c13)."
         }
     ]
 }

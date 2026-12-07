@@ -1,0 +1,263 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "filter-chip",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "2035b63"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "e774c88",
+            "note": "FilterChip with options and multiple only: a control-tall chip naming the facet, a menu of check rows, set on accent with an edge and a clear button; the bar's chips are drawn by FilterBar itself. Its colors come from color_at, not the resolved paints, and its words are fixed English."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "08d710e",
+            "note": "Drawn only as the filter bar's chips (FilterBar, proposal c31), set or unset, with the remove; no chip of its own with options, Any or a menu. The set edge is primary rather than the resolved primary/40."
+        }
+    },
+    "summary": "One filter in a toolbar: the facet it filters on, how it compares, and what it is set to. Unset it reads as an offer, the facet and a chevron on the field's ground with the field's edge, so it is plainly a control. Set it says the operator in the quiet ink and the value in the full ink on the accent's wash, edged in primary at 40 percent, and ends in a remove button. Given options it owns its menu (one value to pick, headed by Any, or several to tick, with a search past eight values); given an editor it opens that under the chip, as the filter bar opens a filter's operator and value; with neither a press calls onOpen. It keeps to one line and never shrinks in a row of filters; a long value ends in an ellipsis.",
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/FilterChip.tsx", "packages/core/src/components/option-list.tsx"],
+        "sokkel-egui": ["crates/core/src/widgets/filters.rs (FilterChip)"],
+        "sokkel-tui": ["crates/core/src/filter_bar.rs (draw_chip)"]
+    },
+    "anatomy": {
+        "container": "The chip: one line, as tall as a control, rounded by radius-control, a 1px edge all round, clipping what it holds. It never shrinks in a row of filters and is at most as wide as its room.",
+        "face": "The press: the chip but its remove button, padded 10 across, its pieces 6 apart; a menu's or a popover's trigger, or a button calling onOpen. Washed in hover under the pointer and while its menu or editor is open.",
+        "icon": "The app's icon before the facet, 14 square.",
+        "facet": "What it filters on: in the chip's ink unset, in muted-foreground set.",
+        "operator": "How it compares (is, at least), in muted-foreground between the facet and the value; drawn only when set and given.",
+        "value": "What it is set to: the chosen labels (one or two, or the first and more) or the value the app gives, at the medium weight in foreground, at most 192 wide, ending in an ellipsis; its whole said on hover (title).",
+        "chevron": "chevron-down after the facet while unset, 14 square, in muted-foreground.",
+        "remove": "A button at the chip's end while set (and removable): an X 14 square, padded 6 across, ruled from the face by a 1px line in primary at 30 percent, in muted-foreground until hovered; named words.clear with the facet. Its own stop in the tab order.",
+        "menu": "With options and no search: parts/dropdown-menu's popup under the chip, lined up with its start, at least as wide as the chip and at most 320: check rows with multiple, else Any, a separator and radio rows; a pick of one closes it.",
+        "popover": "With a search (search, or more than eight options) or an editor: a popover under the chip lined up with its start, its search a box 36 tall over the values (288 wide), or the app's editor (320 wide); the field it marks data-autofocus takes focus as it opens."
+    },
+    "standsOn": {"default": "background", "remove": "accent"},
+    "alsoStandsOn": {"unset": ["card", "popover", "sidebar"], "set": ["card", "popover", "sidebar"]},
+    "options": {
+        "facet": {"type": "text", "does": "What it filters on, said first."},
+        "operator": {
+            "type": "node",
+            "does": "How it compares, said in the quiet ink between the facet and the value: is, at least."
+        },
+        "value": {
+            "type": "node",
+            "does": "What the chip says it is set to, in place of the chosen labels; unset when absent and nothing is chosen."
+        },
+        "options": {
+            "type": "rows",
+            "does": "The facet's values (value, label, icon, row), which give the chip its own menu."
+        },
+        "multiple": {
+            "type": "boolean",
+            "default": false,
+            "does": "Several values can be chosen at once: check rows, the menu staying open."
+        },
+        "search": {
+            "type": "boolean",
+            "does": "A search box over the menu's values, matching their labels; on past eight values when left out."
+        },
+        "selected": {
+            "type": "rows",
+            "does": "The chosen values, held by the app (at most one without multiple); left out, the chip holds them (defaultSelected, onSelectedChange)."
+        },
+        "order": {
+            "values": ["options", "picked"],
+            "default": "options",
+            "does": "The order of the chosen values, in onSelectedChange and on the chip: the options' order, or the order they were ticked in."
+        },
+        "editor": {
+            "type": "node",
+            "does": "What a press opens in a popover under the chip in place of a menu of options: the app's own editor of the filter (the filter bar's). A field in it marked data-autofocus takes focus as it opens."
+        },
+        "editorLabel": {"type": "text", "does": "The editor's accessible name; the facet by default."},
+        "open": {
+            "type": "boolean",
+            "does": "The menu or the editor open, held by the app; left out, the chip holds it (defaultOpen, onOpenChange)."
+        },
+        "onOpen": {
+            "type": "callback",
+            "does": "Called on a press when the chip has neither options nor an editor; the app opens what it likes."
+        },
+        "onClear": {
+            "type": "callback",
+            "does": "Ends a set chip in the remove button; with options, the chip clears its choice too."
+        },
+        "icon": {"type": "node", "does": "Drawn before the facet."}
+    },
+    "sizes": {
+        "default": {
+            "height": "density.control",
+            "padX": 10,
+            "gap": 6,
+            "icon": 14,
+            "text": "text.sm",
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger",
+            "note": "padX and gap are the face's (px-2.5, gap-1.5); the value at the medium weight."
+        },
+        "remove": {"padX": 6, "icon": 14, "note": "px-1.5 either side of the X; it keeps its width."}
+    },
+    "layout": {
+        "valueMaxWidth": {"value": 192, "note": "max-w-48: a longer value ends in an ellipsis."},
+        "menuMaxWidth": {
+            "value": 320,
+            "note": "The dropdown menu: w-max, at least the chip's width, at most 320 (max-w-80)."
+        },
+        "searchWidth": {"value": 288, "note": "The popover with a search (w-72)."},
+        "editorWidth": {"value": 320, "note": "The popover with an editor (w-80)."},
+        "searchPast": {
+            "value": 8,
+            "note": "More options than this hold a search when search is left out (SEARCH_PAST)."
+        }
+    },
+    "states": {
+        "rest": {"means": "The chip drawn: unset or set, as its variant says."},
+        "hover": {
+            "means": "The pointer is over the face (washed in hover) or the remove button (washed, its X in foreground).",
+            "reached": "pointer over"
+        },
+        "open": {
+            "means": "Its menu or editor is open: the face washed as on hover.",
+            "reached": "a press, Enter or Space on the face",
+            "sokkel-ui": "data-popup-open:bg-hover"
+        },
+        "focus": {
+            "means": "Keyboard focus on the face or the remove button.",
+            "reached": "Tab",
+            "on": "keyboard",
+            "effect": {
+                "piece": "container",
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}
+            },
+            "sokkel-ui": "Under :focus-visible only. Focus on the face rings the whole chip outside its edge, as a button's ring, drawn by the chip (has-[>:first-child:focus-visible]:outline-focus outline-offset-focus outline-ring) so its overflow-hidden cannot clip it; focus on the remove button rings the button inside itself (focus-visible:outline-focus outline-offset-focus-inset outline-ring), its remove focus paint (open questions, C31)."
+        }
+    },
+    "variants": {
+        "unset": {
+            "rest": {
+                "ground": "field",
+                "edge": "input",
+                "ink": "foreground",
+                "note": "Nothing chosen and no value: the field's ground and edge (bg-field, border-input), the facet in foreground."
+            }
+        },
+        "set": {
+            "rest": {
+                "ground": "accent",
+                "edge": "primary/40",
+                "ink": "foreground",
+                "note": "A value said: the accent's wash edged in primary at 40 percent (bg-accent, border-primary/40)."
+            }
+        }
+    },
+    "pieces": {
+        "face": {
+            "rest": {"ink": "inherit"},
+            "hover": {"ground": "hover", "ink": "inherit"},
+            "open": {"ground": "hover", "ink": "inherit"}
+        },
+        "facet": {"rest": {"ink": "muted-foreground", "note": "Set only; unset the facet is in the chip's ink."}},
+        "operator": {"rest": {"ink": "muted-foreground"}},
+        "value": {"rest": {"ink": "foreground", "text": "text.label"}},
+        "chevron": {"rest": {"ink": "muted-foreground"}},
+        "remove": {
+            "rest": {"rule": "primary/30", "ink": "muted-foreground", "note": "The rule is its start edge (border-l)."},
+            "hover": {"ground": "hover", "ink": "foreground"},
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
+        }
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches the face, then the remove button of a set chip."},
+        {"keys": ["Enter", "Space"], "does": "Opens its menu or editor, or calls onOpen.", "when": "the face has focus"},
+        {
+            "keys": ["ArrowDown"],
+            "does": "Opens the menu, as parts/dropdown-menu's trigger does.",
+            "when": "the face opens a menu (options with no search)"
+        },
+        {"keys": ["Enter", "Space"], "does": "Clears the chip.", "when": "the remove button has focus"},
+        {
+            "keys": ["ArrowUp", "ArrowDown", "Enter"],
+            "does": "Move the highlight through the values and pick or tick the highlighted one; what is typed goes into the search and narrows them.",
+            "when": "the popover with a search is open"
+        },
+        {"keys": ["Escape"], "does": "Closes the menu or the popover, focus back on the face.", "when": "open"}
+    ],
+    "words": {
+        "clear": "Clear {facet}",
+        "any": "Any",
+        "more": "+{count}",
+        "search": "Search",
+        "empty": "Nothing matches."
+    },
+    "messages": {
+        "clear": {"id": "filterChip.clear", "en": "Clear {facet}"},
+        "any": {"id": "filterChip.any", "en": "Any"},
+        "more": {"id": "filterChip.more", "en": "+{count}"},
+        "search": {"id": "filterChip.search", "en": "Search"},
+        "empty": {"id": "filterChip.empty", "en": "Nothing matches."}
+    },
+    "samples": {
+        "clear": [{"with": {"facet": "Harbor"}, "says": "Clear Harbor"}],
+        "more": [{"with": {"count": 1}, "says": "+1"}, {"with": {"count": 1200}, "says": "+1,200"}]
+    },
+    "appText": {
+        "facet": "What the chip filters on.",
+        "operator": "How it compares, where the app says it.",
+        "value": "What it is set to, where the app says it."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "words.clear is a function of the facet; the filter bar gives its own (filterBar.remove, Remove {field}).",
+            "The popover's search is the library's OptionList (Base UI's Combobox, inline), the menu parts/dropdown-menu's."
+        ]
+    },
+    "cells": {
+        "rows": 1,
+        "padX": 1,
+        "gap": 1,
+        "width": "Its words' width in cells, measured: padX, [the icon and a column,] the facet, then set the operator a column after it and the value a column after that, cut at 192 px (23 columns) with the ellipsis, then a column and the remove's X; unset, chevron-down a column after the facet; then padX. A set chip is 2 + facet + 1 + operator + 1 + value + 2 columns.",
+        "density": "Nothing changes: one row at both levels.",
+        "pieces": {
+            "face": {
+                "note": "The chip but its remove: a press or Enter opens its menu or editor. Hover and open take filter-chip.<unset|set>.<hover|open>.face, its ground laid flat over the variant's."
+            },
+            "remove": {
+                "width": "The X and the column before it: the face's end pad and the remove's start pad are one column, and its rule (primary/30) has no cell.",
+                "note": "x in filter-chip.base.rest.remove's ink (muted-foreground), on hover its flat ground and foreground. Keyboard focus on it is focus-ring-start in the column before the X and focus-ring-end in the chip's end column, over edge-end, inside the chip."
+            }
+        },
+        "glyphs": ["edge-start", "edge-end", "chevron-down", "x", "ellipsis", "focus-ring-start", "focus-ring-end"],
+        "note": "A one-row control (T3): edge-start and edge-end in the chip's end columns in the variant's flat edge, unset filter-chip.unset.rest.container (field, input, foreground: the text field's rest control), set filter-chip.set.rest.container, accent with primary/40 laid over it as its flat edge, so no renderer mixes it (open questions, C31). The facet set, the operator and the chevron in muted-foreground, the value in foreground in the label role. Keyboard focus on the face is focus-ring-start and focus-ring-end in ring in the column beside the chip's ends, outside it, in the gap the filter bar keeps (T4); without color, the face or the X in reverse video. On card, the sidebar or a popover read flatOn for that surface. Its menu is parts/dropdown-menu's cells; its search, a search row leading the menu (parts/filter-bar's cells say how it is read)."
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "options and multiple only",
+            "spec": "options: options, multiple, search, editor, onOpen, icon; anatomy.menu, anatomy.popover.",
+            "today": "As of e774c88, FilterChip takes options with several to tick: no single choice headed by Any, no search, no editor or onOpen, no operator, value or icon; the filter bar draws its own chips rather than a FilterChip."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "colors not from the paints",
+            "spec": "variants and pieces: filter-chip.<unset|set>.<state>.<piece>.",
+            "today": "As of e774c88, the chip's colors are tokens and color_at(primary, 0.4) and (primary, 0.3) at the call, and its words (Clear {facet}, +{count}) are fixed English rather than filterChip.* in the app's catalog."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "only the filter bar's chips",
+            "spec": "options: options, multiple, search, onOpen; anatomy.menu, anatomy.popover.",
+            "today": "As of 08d710e, a chip is drawn only by FilterBar, as a filter's chip; there is no chip of its own with options, Any, its own menu or onOpen."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "set edge and face ground",
+            "spec": "cells.note: the set edge is filter-chip.set.rest.container's flat edge; hover and open take the face's flat ground.",
+            "today": "As of 08d710e, a set chip's edge is primary itself and its ground the accent token, the unset chip reads text-field.base.rest.control, and the face is not washed while its editor is open."
+        }
+    ]
+}

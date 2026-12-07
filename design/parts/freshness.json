@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "e5bcd38",
+            "note": "One line in text.help with tabular figures (egui's tabular_job); the live dot pulses as animate-live and is still with motion off; the tooltip's time is on the UTC clock in en-US medium form; without now it reads the system clock and asks egui to repaint as often as the age needs."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -86,9 +90,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
+            "what": "the shared clock",
+            "spec": "Every mark reads one shared clock.",
+            "today": "As of e5bcd38, each mark reads the system clock and asks egui to repaint after its own tick; egui draws every mark in one pass, so marks share frames but there is no clock object."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the tooltip's time",
+            "spec": "Updated and the time of the reading, in the locale and zone.",
+            "today": "As of e5bcd38, always the UTC clock in en-US medium form ('2:29:59 PM', 'Nov 20, 2026, 2:29:59 PM'); there is no locale or timeZone option."
         }
     ],
     "samples": {

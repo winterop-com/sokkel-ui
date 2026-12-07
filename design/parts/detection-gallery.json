@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "c5e377c"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "ec843a9",
-            "note": "Drawn as its cells note says: square crops handed to the app, the confidence, the name and place rows, selected with focus-mark in primary, alert rules. Keyboard focus is focus-ring-start and focus-ring-end beside the name and place rows (sokkel-tui's reading; the note names none). Not yet: the hover wash."
+            "state": "built",
+            "as_of": "d7948e8",
+            "note": "Drawn as its cells note says: square crops handed to the app, the confidence, the name and place rows, selected on its flat ground with focus-mark, alert's critical rules, keyboard focus as focus-ring-start and focus-ring-end beside the name and place rows (sokkel-tui's reading; the note names none), and the hover wash under the rows beneath the crop, selected keeping its own, reverse video in sixteen colors. The crop and its playing preview are the app's."
         }
     },
     "summary": "Each time something was seen, as a tile: a square crop of its frame around what was found, how sure the finder was, and what it is, where and when; a short preview while the pointer rests on it, and a press that takes the player there.",

@@ -78,7 +78,7 @@ export const COMPOSER_DICTATION_WORDS: ComposerDictationWords = {
     recording: 'Listening',
     transcribing: 'Transcribing',
     level: 'Voice level',
-    refused: 'The microphone is not allowed. Allow it for this site to dictate.',
+    refused: 'The microphone is not allowed. Allow it to dictate.',
     missing: 'No microphone was found.',
     failed: 'What was said could not be turned into text. Try again.',
 }

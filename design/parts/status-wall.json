@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "fbe73ef",
+            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is off. A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -167,13 +171,5 @@
             "The status color reaches the edge, the rule, the glow and the series as the tile's --wall-tone.",
             "The pulse is the animate-live utility, stilled where motion is reduced or turned off."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        }
-    ]
+    }
 }

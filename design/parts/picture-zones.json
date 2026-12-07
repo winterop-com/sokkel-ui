@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5539aa9"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
-        "sokkel-tui": {"state": "missing", "as_of": "f137bfe", "note": "Not in sokkel-tui's plan or proposals."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "8de9263",
+            "note": "As its cells note says (c28): regions and lines over the app's picture stepped through cells in the box's across and down and glyphs.json's line-rising and line-falling, in the tone's edge (picture-zones.<tone>.rest.container), picked in the heavy box's across and down, a line dashed two cells of three; a region's fill its tone's flat ground, rest.container at rest and selected.container picked, only where no picture is drawn and not in sixteen colors; each name a one-row chip above its first point that no line crosses; the picked zone's handles (one cell, status-dot on terminal), Tab, an arrow to the next cell's middle or a hundredth, the larger step (five hundredths or the fifth cell's middle) on Shift with an arrow where the terminal reports it and on PageUp, PageDown, Home and End, a press and a drag; drawing point by point with the hint and the ring round the layer, a press on the last point's cell or Enter finishing; presses picking a zone. The crosshair pointer is not asked for (no OSC 22). On the video sheet."
+        }
     },
     "summary": "The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as lines, each in its tone and named; a viewer picks one, reshapes it by its corners, or draws a new one point by point.",
     "sources": {"sokkel-ui": ["packages/core/src/components/PictureZones.tsx"]},
@@ -51,9 +55,21 @@
             "on": "keyboard"
         }
     },
+    "variants": {
+        "primary": {
+            "rest": {
+                "ground": "primary/12",
+                "edge": "primary",
+                "note": "A zone's tone: its region's fill and edge, its line's stroke. Picked, the fill at 25 percent."
+            },
+            "selected": {"ground": "primary/25"}
+        },
+        "warning": {"rest": {"ground": "warning/12", "edge": "warning"}, "selected": {"ground": "warning/25"}},
+        "critical": {"rest": {"ground": "critical/12", "edge": "critical"}, "selected": {"ground": "critical/25"}}
+    },
     "pieces": {
         "region": {
-            "rest": {"ground": "primary/12", "edge": "primary", "note": "In its tone: primary, warning or critical."}
+            "rest": {"note": "The fill and edge are the zone's tone's (variants): primary, warning or critical."}
         },
         "name": {
             "rest": {
@@ -91,12 +107,31 @@
     },
     "samples": {"point": [{"with": {"zone": "Quay", "place": 2}, "says": "Point 2 of Quay"}]},
     "appText": {"name": "The zone's name."},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe its plan and proposals name no such part."
-        }
-    ]
+    "drift": [],
+    "cells": {
+        "width": "The picture's cells: the zones draw over the cells the app's picture takes and keep their grounds (index.json's cell rules). A point in shares of the picture is the cell it falls in, columns across and rows down; inside a followed view the points move with the view, as detection-overlay's marks do. With no picture the area is terminal's ground.",
+        "density": "Nothing changes.",
+        "pieces": {
+            "region": {
+                "note": "Its outline stepped through cells from point to point and back to the first, a row counted twice as tall as a column (pxPerRow): a run mostly across in the box's across, mostly down in its down, rising in line-rising and falling in line-falling, in its tone's edge (picture-zones.<tone>.rest.container). Picked (3 px), the heavy box's across and down; the diagonals have no heavier form and stay as at rest. The fill is its tone's flat ground, picture-zones.<tone>.rest.container at rest and picture-zones.<tone>.selected.container picked (the tone at 12 and 25 percent over terminal), on the inside cells where no picture is drawn: over the picture's cells a fill would be a blend with the app's picture, so there the edge carries the region, as detection-overlay's selected wash is laid. In sixteen colors no fill, the edge carrying it (colorDepth.ansi16.mapWash's reading) (open questions, C28)."
+            },
+            "line": {
+                "note": "Stepped as a region's outline, in its tone's edge, dashed two cells of three (6 on and 4 off); picked, solid in the heavy box's across and down."
+            },
+            "name": {
+                "rows": 1,
+                "padX": 1,
+                "note": "One row on the row above its first point's cell (4 px above is the row above), from the point's column, padded a column each side (4 px), on name's flat ground in its ink and the help role (450 is not bold in a cell), cut with an ellipsis and kept inside the picture; at the picture's top row it goes under the point. Words over lines: names are placed before the lines, and no line, drawing path or the drawing layer's ring takes a cell that holds a name's words, the cells beside them or the gaps between (the map's rule), so no line crosses a name. A name keeps off the handles (with the ring's column each side), the drawn points and the other names, the picked zone's placed first, then the later given; one with no room above or under its point is left out."
+            },
+            "handle": {
+                "width": "1 column",
+                "note": "One cell: status-dot in the handle's ground, on the handle's edge as the cell's ground (the 2 px ring). Keyboard focus is focus-ring-start and focus-ring-end in the focus ring's flat color (picture-zones.base.focus.handle) in the cells beside it."
+            },
+            "draw": {
+                "note": "Each point added is status-dot in primary (8 px is one cell); the path so far is stepped as a line in primary, dashed two cells of three (4 on and 3 off reads as the line's 6 and 4). The hint is the name's chip on the row above the picture's foot, a column in (8 px), or on the row under the top where points stand on that row. Keyboard focus on the layer is an inset ring: a square box in the focus ring's flat color round the picture's outermost cells. The crosshair pointer has no cell form a renderer must draw: where the terminal takes a pointer shape (OSC 22) it may ask for one, else the hint says the layer draws. A press adds a point at its cell's middle, and points in one cell are one; a press on the last point's cell finishes the zone, as the web's double press at one point does, and so does Enter (open questions, C28)."
+            }
+        },
+        "glyphs": ["box", "line-rising", "line-falling", "status-dot", "ellipsis", "focus-ring-start", "focus-ring-end"],
+        "note": "Keys in cells: Tab reaches each handle of the picked zone, or the drawing layer. An arrow moves a corner to the middle of the next cell that way, or a hundredth of the picture where that is farther: below 100 columns, or in a picture a few rows tall, a hundredth would often move nothing a reader sees. The larger step, Shift's five hundredths, is five hundredths or the middle of the fifth cell that way where that is farther, reached by Shift with an arrow where the terminal reports it, and by PageUp and PageDown up and down and Home and End left and right, which reach every terminal unmodified (index.json's cell rules). Enter finishes a drawing and Escape gives it up. The status line says a focused handle's point words and the layer's drawing words. The pointer: with onSelect a press picks a zone, or lets the picked one go, a line by the cells it passes and a region by its inside or its edge, the later given on top; while drawing, presses add points. A press on a handle holds it, a drag moves its corner to the middle of the cell under the pointer, and the release lets it go (open questions, C28)."
+    }
 }
