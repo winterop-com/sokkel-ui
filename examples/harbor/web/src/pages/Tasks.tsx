@@ -60,7 +60,7 @@ export function Tasks() {
                         { value: 'all', label: 'All', count: all.length },
                     ]}
                 />
-                <SearchField value={search} onChange={setSearch} placeholder="Search" />
+                <SearchField value={search} onValueChange={setSearch} placeholder="Search" />
             </Toolbar>
             {watch.tasks === undefined ? (
                 <PageState loading={watch.error === undefined} error={watch.error}>

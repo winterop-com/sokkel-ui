@@ -408,7 +408,7 @@ function Tuning({
             id={id}
             label={label}
             value={current}
-            onChange={setCurrent}
+            onValueChange={setCurrent}
             max={max}
             step={step}
             format={(number) => number.toFixed(1)}
@@ -488,11 +488,11 @@ function PromptPage() {
                 }
             />
             <Section title="Prompt" meta="184 tokens">
-                <CodeEditor label="Prompt" value={prompt} onChange={setPrompt} wrap lineNumbers={false} className="h-48" />
+                <CodeEditor label="Prompt" value={prompt} onValueChange={setPrompt} wrap lineNumbers={false} className="h-48" />
             </Section>
             <Section title="Variables" meta="1">
                 <Field id="log" label="log" mono hint="pasted, 4 lines">
-                    <CodeEditor label="log" value={log} onChange={setLog} className="h-28" />
+                    <CodeEditor label="log" value={log} onValueChange={setLog} className="h-28" />
                 </Field>
             </Section>
             <Section title="Parameters" flush className="lg:hidden">
@@ -613,7 +613,7 @@ function HistoryPage() {
             <PageHeader title="History" count="1,284 runs" />
             <Row gap="inspector" align="start" className="min-h-0 flex-1">
                 <DataTable
-                    search={<SearchField value={query} onChange={setQuery} placeholder="Search prompts" />}
+                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Search prompts" />}
                     toolbar={
                         <>
                             <FilterChip facet="Model" options={MODEL_OPTIONS} multiple selected={models} onSelectedChange={setModels} />
@@ -745,7 +745,7 @@ function PromptsPage() {
                 <Tree
                     label="Prompts"
                     nodes={nodes}
-                    selection="none"
+                    selectionMode="none"
                     defaultExpanded={['exports', 'digests', 'orders']}
                     onMove={(id, into, index) => setNodes(counted(moveTreeNode(nodes, id, { into, index })))}
                     className="p-1"

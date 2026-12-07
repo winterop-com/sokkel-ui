@@ -13,7 +13,7 @@ export const Plain: StoryObj = {
         const [name, setName] = useState('Nightly export')
         return (
             <Stack gap="lg" className="max-w-md">
-                <TextField id="plain-name" label="Name" value={name} onChange={setName} />
+                <TextField id="plain-name" label="Name" value={name} onValueChange={setName} />
                 <TextField id="plain-owner" label="Owner" placeholder="ada" />
                 <TextField id="plain-id" label="Job id" mono readOnly defaultValue="nightly-export" />
             </Stack>
@@ -217,7 +217,7 @@ export const Growing: StoryObj = {
                 rows={2}
                 maxRows={6}
                 value={notes}
-                onChange={setNotes}
+                onValueChange={setNotes}
                 className="max-w-lg"
             />
         )

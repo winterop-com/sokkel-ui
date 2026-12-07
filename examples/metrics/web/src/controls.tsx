@@ -10,7 +10,7 @@ export function TimeControls({ view }: { view: View }) {
     const updated = view.refresh > 0 && view.paused ? 'paused' : `updated ${clockOf(view.at, view.zone)}`
     return (
         <>
-            <TimeRangePicker value={view.range} onChange={view.setRange} presets={PRESETS} times />
+            <TimeRangePicker value={view.range} onValueChange={view.setRange} presets={PRESETS} times />
             <RefreshControl
                 onRefresh={view.refreshNow}
                 refreshing={view.refreshing}
@@ -38,7 +38,7 @@ export function variables(view: View): Variable[] {
             label: 'service',
             value: vars.service,
             options: choices(SERVICES),
-            onChange: (service) => {
+            onValueChange: (service) => {
                 const keepsHost =
                     vars.host === ALL || HOSTS.some((host) => host.id === vars.host && (service === ALL || host.service === service))
                 view.setVariables({ ...vars, service, host: keepsHost ? vars.host : ALL })
@@ -50,7 +50,7 @@ export function variables(view: View): Variable[] {
             label: 'host',
             value: vars.host,
             options: choices(hosts),
-            onChange: (host) => view.setVariables({ ...vars, host }),
+            onValueChange: (host) => view.setVariables({ ...vars, host }),
         },
         {
             kind: 'select',
@@ -58,7 +58,7 @@ export function variables(view: View): Variable[] {
             label: 'project',
             value: vars.project,
             options: choices(PROJECTS),
-            onChange: (project) => view.setVariables({ ...vars, project }),
+            onValueChange: (project) => view.setVariables({ ...vars, project }),
         },
     ]
 }

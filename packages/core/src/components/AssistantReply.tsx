@@ -48,7 +48,7 @@ export type AssistantReplyState = 'done' | 'streaming' | 'stopped' | 'failed'
 export interface AssistantReplyVersions {
     at: number
     of: number
-    onChange: (at: number) => void
+    onAtChange: (at: number) => void
 }
 
 /** What went wrong with an answer that failed. */
@@ -421,18 +421,18 @@ export const AssistantReply = memo(function AssistantReply({
                     <span className="flex items-center gap-1">
                         <IconButton
                             label={words.previous}
-                            size="icon"
+                            size="md"
                             disabled={versions.at <= 1}
-                            onClick={() => versions.onChange(versions.at - 1)}
+                            onClick={() => versions.onAtChange(versions.at - 1)}
                         >
                             <ChevronLeft aria-hidden />
                         </IconButton>
                         <span className="text-sm font-normal tabular-nums">{words.version(versions.at, versions.of)}</span>
                         <IconButton
                             label={words.next}
-                            size="icon"
+                            size="md"
                             disabled={versions.at >= versions.of}
-                            onClick={() => versions.onChange(versions.at + 1)}
+                            onClick={() => versions.onAtChange(versions.at + 1)}
                         >
                             <ChevronRight aria-hidden />
                         </IconButton>
@@ -454,7 +454,7 @@ export const AssistantReply = memo(function AssistantReply({
                         <IconButton
                             label={words.good}
 
-                            size="icon"
+                            size="md"
                             pressed={feedback === 'good'}
                             onClick={() => onFeedback(feedback === 'good' ? undefined : 'good')}
                         >
@@ -463,7 +463,7 @@ export const AssistantReply = memo(function AssistantReply({
                         <IconButton
                             label={words.bad}
 
-                            size="icon"
+                            size="md"
                             pressed={feedback === 'bad'}
                             onClick={() => onFeedback(feedback === 'bad' ? undefined : 'bad')}
                         >

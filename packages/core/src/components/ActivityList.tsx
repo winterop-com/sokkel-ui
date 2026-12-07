@@ -153,7 +153,8 @@ export function ActivityButton({ unread, className, words: given, ...props }: Ac
     return (
         <Button
             variant="ghost"
-            size="icon-sm"
+            size="sm"
+            square
             aria-label={words.bell(unread)}
             title={words.bell(unread)}
             className={cn('relative', className)}

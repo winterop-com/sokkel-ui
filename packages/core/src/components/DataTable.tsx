@@ -1365,9 +1365,9 @@ export interface DataTableProps<T> {
     manualSort?: boolean
     /** Each row gets a box to select it, and the head a box for all of them. */
     selectable?: boolean
-    selection?: ReadonlySet<string>
-    defaultSelection?: ReadonlySet<string>
-    onSelectionChange?: (selection: ReadonlySet<string>) => void
+    selected?: ReadonlySet<string>
+    defaultSelected?: ReadonlySet<string>
+    onSelectedChange?: (selection: ReadonlySet<string>) => void
     /** What the bar offers to do with the selected rows; `clear` empties the selection. */
     bulkActions?: (selection: ReadonlySet<string>, clear: () => void) => ReactNode
     hiddenColumns?: ReadonlySet<string>
@@ -1408,7 +1408,7 @@ export interface DataTableProps<T> {
      */
     searchBy?: (row: T) => string
     /** The own search's field, with `searchBy`: its placeholder ("Search" by default), its label, its words and its `/` key. */
-    searchField?: Omit<SearchFieldProps, 'value' | 'onChange'>
+    searchField?: Omit<SearchFieldProps, 'value' | 'onValueChange'>
     /**
      * What the bar holds when nothing is selected, such as filters. With a `search` they take a line
      * of their own under it and wrap from the left edge; without one they sit before the count, and
@@ -1708,9 +1708,9 @@ export function DataTable<T>({
     onSortChange,
     manualSort = false,
     selectable = false,
-    selection: selectionValue,
-    defaultSelection = EMPTY,
-    onSelectionChange,
+    selected: selectionValue,
+    defaultSelected = EMPTY,
+    onSelectedChange,
     bulkActions,
     hiddenColumns: hiddenValue,
     defaultHiddenColumns = EMPTY,
@@ -1799,13 +1799,13 @@ export function DataTable<T>({
         [finder, givenRows, searchBy, query],
     )
     const search =
-        givenSearch ?? (finder === undefined ? undefined : <finder.SearchField {...searchField} value={query} onChange={setQuery} />)
+        givenSearch ?? (finder === undefined ? undefined : <finder.SearchField {...searchField} value={query} onValueChange={setQuery} />)
     // The bar keeps its place for the own search while its field is on its way.
     const searched = search !== undefined || searchBy !== undefined
     // A failed read stands in place of the rows, unless they are being read again.
     const failed = error !== undefined && error !== null && error !== false && !loading
     const [sort, setSort] = useHeld(sortValue, defaultSort, onSortChange)
-    const [selection, setSelection] = useHeld(selectionValue, defaultSelection, onSelectionChange)
+    const [selection, setSelection] = useHeld(selectionValue, defaultSelected, onSelectedChange)
     const [expanded, setExpanded] = useHeld(expandedValue, defaultExpanded, onExpandedChange)
     const [hidden, setHidden] = useHeld(hiddenValue, defaultHiddenColumns, onHiddenColumnsChange)
     const [widths, setWidths] = useHeld(widthsValue, defaultColumnWidths, onColumnWidthsChange)
@@ -2807,7 +2807,7 @@ export function DataTable<T>({
         actions === undefined || actionButton === 'none' ? null : (
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    render={<Button variant={variant} size="icon-xs" tabIndex={-1} aria-label={words.actions} />}
+                    render={<Button variant={variant} size="xs" square tabIndex={-1} aria-label={words.actions} />}
                     onClick={keep}
                 >
                     {actionIcon}
@@ -3436,7 +3436,7 @@ export function DataTable<T>({
                                             <IconButton
                                                 label={one === 'table' ? words.tableView : words.gridView}
                                                 key={one}
-                                                size="icon-xs"
+                                                size="xs"
                                                 pressed={shownView === one}
                                                 onClick={() => setShownView(one)}
                                                 className={cn(
@@ -3451,7 +3451,7 @@ export function DataTable<T>({
                                 )}
                                 {columnMenu && (
                                     <Popover>
-                                        <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={words.columns} />}>
+                                        <PopoverTrigger render={<Button variant="ghost" size="sm" square aria-label={words.columns} />}>
                                             <Columns3Icon />
                                         </PopoverTrigger>
                                         <PopoverContent
@@ -4063,7 +4063,7 @@ export function DataTable<T>({
                                                                         <IconButton
                                                                             label={action.label}
                                                                             key={action.id}
-                                                                            size="icon-xs"
+                                                                            size="xs"
                                                                             tabIndex={-1}
                                                                             disabled={action.disabled}
                                                                             onClick={(event) => {
@@ -4087,7 +4087,8 @@ export function DataTable<T>({
                                                                     render={
                                                                         <Button
                                                                             variant="ghost"
-                                                                            size="icon-xs"
+                                                                            size="xs"
+                                                                            square
                                                                             tabIndex={-1}
                                                                             aria-label={words.actions}
                                                                             className={cn(

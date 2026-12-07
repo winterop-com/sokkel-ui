@@ -52,7 +52,7 @@ export function Traffic() {
                         { value: 'planned', label: 'Planned', count: of('planned').length },
                     ]}
                 />
-                <SearchField value={search} onChange={setSearch} placeholder="Station or line" />
+                <SearchField value={search} onValueChange={setSearch} placeholder="Station or line" />
             </Toolbar>
             {listed.length === 0 ? (
                 <Empty>

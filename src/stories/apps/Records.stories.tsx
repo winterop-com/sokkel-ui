@@ -388,7 +388,7 @@ function Records() {
             />
             <Row gap="inspector" align="start" className="min-h-0 flex-1">
                 <DataTable
-                    search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                     toolbar={
                         <>
                             <FilterChip facet="Period" options={PERIOD_OPTIONS} defaultSelected={['2026-11']} />

@@ -223,13 +223,13 @@ export function Home({ frame }: { frame: Frame }) {
                         trail={trail}
                         actions={
                             <>
-                                <IconButton label="New dashboard" variant="ghost" size="icon-sm" onClick={() => setAsking({ kind: 'new' })}>
+                                <IconButton label="New dashboard" variant="ghost" size="sm" onClick={() => setAsking({ kind: 'new' })}>
                                     <Plus aria-hidden />
                                 </IconButton>
                                 <IconButton
                                     label={prefs.live ? 'Pause live data' : 'Follow live data'}
                                     variant="ghost"
-                                    size="icon-sm"
+                                    size="sm"
                                     onClick={() => setLive(!prefs.live)}
                                 >
                                     {prefs.live ? <Pause aria-hidden /> : <Play aria-hidden />}

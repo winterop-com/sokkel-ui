@@ -352,7 +352,7 @@ export function CqlEditor({ id }: { id: string }) {
                                 language="cql"
                                 variant="pane"
                                 value={text}
-                                onChange={edit}
+                                onValueChange={edit}
                                 marks={liveMarks}
                                 keys={{ 'Mod-s': () => save() }}
                                 lineNumbers={prefs.lineNumbers}

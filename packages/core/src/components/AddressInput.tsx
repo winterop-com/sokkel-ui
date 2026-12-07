@@ -128,7 +128,7 @@ export function suggestContacts(contacts: readonly Contact[], text: string, take
 
 export interface AddressInputProps {
     value: readonly Address[]
-    onChange: (value: Address[]) => void
+    onValueChange: (value: Address[]) => void
     /** The typing input's id, for a `Field`'s label to name it. */
     id?: string
     /** A short label inside the field before the chips: `To`, `Cc`. */
@@ -170,7 +170,7 @@ export interface AddressInputProps {
  */
 export function AddressInput({
     value,
-    onChange,
+    onValueChange,
     id,
     label,
     bare = false,
@@ -200,7 +200,9 @@ export function AddressInput({
                       tone: 'critical' as const,
                       text: words.issue(wrong.length),
                       detail: wrong.map((entry) => entry.address).join(', '),
-                      actions: [{ label: words.removeInvalid, onClick: () => onChange(value.filter((entry) => valid(entry.address))) }],
+                      actions: [
+                          { label: words.removeInvalid, onClick: () => onValueChange(value.filter((entry) => valid(entry.address))) },
+                      ],
                   },
               ]),
         ...extra,
@@ -214,11 +216,11 @@ export function AddressInput({
     const commit = (text: string) => {
         const added = parseAddresses(text)
         type('')
-        if (added.length > 0) onChange([...value, ...added])
+        if (added.length > 0) onValueChange([...value, ...added])
     }
     const pick = (contact: Contact) => {
         type('')
-        onChange([...value, { address: contact.address, name: contact.name }])
+        onValueChange([...value, { address: contact.address, name: contact.name }])
     }
     const choice = marked >= 0 && marked < offered.length ? offered[marked] : undefined
     return (
@@ -257,7 +259,7 @@ export function AddressInput({
                                 className="flex size-5 shrink-0 items-center justify-center rounded-mini text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
                                 onClick={(event) => {
                                     event.stopPropagation()
-                                    onChange(value.filter((_, at) => at !== index))
+                                    onValueChange(value.filter((_, at) => at !== index))
                                     input.current?.focus()
                                 }}
                             >
@@ -307,7 +309,7 @@ export function AddressInput({
                         } else if (event.key === 'Backspace' && draft === '' && value.length > 0) {
                             event.preventDefault()
                             const last = value[value.length - 1]
-                            onChange(value.slice(0, -1))
+                            onValueChange(value.slice(0, -1))
                             type(last.address)
                         }
                     }}

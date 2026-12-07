@@ -436,7 +436,7 @@ export function BoardGrip({ label, move, ...props }: BoardGripProps) {
     const words = useWords(BOARD_GRIP_PART)
     const item = useContext(ItemContext)
     if (item === null) return null
-    return <DragGrip size="icon-xs" {...props} handle={item.handle} label={label ?? (move ?? words.move)(item.label)} />
+    return <DragGrip size="xs" {...props} handle={item.handle} label={label ?? (move ?? words.move)(item.label)} />
 }
 
 /** The words a board lane says. */

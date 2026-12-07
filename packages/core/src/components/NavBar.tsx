@@ -33,7 +33,7 @@ export interface NavBarProps {
     mark: ReactNode
     name: string
     links: readonly NavLink[]
-    /** What stands at the right end: a search, the theme toggle, the account. */
+    /** What stands at the right end: a search, the scheme toggle, the account. */
     end?: ReactNode
     className?: string
     words?: Partial<NavBarWords>

@@ -303,7 +303,7 @@ export function DatasetPage({
                 actions={
                     <>
                         <DropdownMenu>
-                            <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm" aria-label="More" title="More" />}>
+                            <DropdownMenuTrigger render={<Button variant="outline" size="sm" square aria-label="More" title="More" />}>
                                 <MoreHorizontal aria-hidden />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52">
@@ -354,7 +354,7 @@ export function DatasetPage({
                         rows={shown}
                         rowKey={(line) => line.row.id}
                         editing={tableEditing}
-                        search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                        search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                         toolbar={
                             <Row gap="sm" wrap>
                                 <FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />
@@ -368,8 +368,8 @@ export function DatasetPage({
                         sort={sort}
                         onSortChange={setSort}
                         selectable
-                        selection={selection}
-                        onSelectionChange={setSelection}
+                        selected={selection}
+                        onSelectedChange={setSelection}
                         bulkActions={(ids, clear) => (
                             <Button
                                 size="sm"

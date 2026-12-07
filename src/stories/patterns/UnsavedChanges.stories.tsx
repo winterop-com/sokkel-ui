@@ -59,7 +59,7 @@ function GuardedPage({ asking = false }: { asking?: boolean }) {
                                         id="guard-name"
                                         label="Name"
                                         value={draft.name}
-                                        onChange={(name) => setDraft({ ...draft, name })}
+                                        onValueChange={(name) => setDraft({ ...draft, name })}
                                     />
                                     <TextField
                                         id="guard-schedule"
@@ -67,7 +67,7 @@ function GuardedPage({ asking = false }: { asking?: boolean }) {
                                         hint="cron"
                                         mono
                                         value={draft.schedule}
-                                        onChange={(schedule) => setDraft({ ...draft, schedule })}
+                                        onValueChange={(schedule) => setDraft({ ...draft, schedule })}
                                     />
                                     <TextField
                                         id="guard-timeout"
@@ -75,7 +75,7 @@ function GuardedPage({ asking = false }: { asking?: boolean }) {
                                         hint="seconds"
                                         mono
                                         value={draft.timeout}
-                                        onChange={(timeout) => setDraft({ ...draft, timeout })}
+                                        onValueChange={(timeout) => setDraft({ ...draft, timeout })}
                                     />
                                 </Stack>
                             ) : (

@@ -76,7 +76,8 @@ export interface VideoStatsOverlayProps {
      */
     rows?: readonly VideoStatsRow[]
     /** Adds a close button, as when the app toggles the overlay from a key or a menu. */
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     words?: Partial<VideoStatsOverlayWords>
     className?: string
 }
@@ -95,7 +96,7 @@ export function VideoStatsOverlay({
     headline,
     tone = 'neutral',
     rows: extra = [],
-    onClose,
+    onOpenChange,
     words: given,
     className,
 }: VideoStatsOverlayProps) {
@@ -137,12 +138,13 @@ export function VideoStatsOverlay({
                 ) : (
                     <h2 className="min-w-0 flex-1 self-center truncate font-medium">{words.title}</h2>
                 )}
-                {onClose !== undefined && (
+                {onOpenChange !== undefined && (
                     <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
+                        square
                         aria-label={words.close}
-                        onClick={onClose}
+                        onClick={() => onOpenChange(false)}
                         className="text-terminal-muted hover:bg-terminal-foreground/15 hover:text-terminal-foreground dark:hover:bg-terminal-foreground/15"
                     >
                         <X aria-hidden />

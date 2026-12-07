@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cn } from '../../lib/cn'
 
-export type CardProps = React.ComponentProps<'div'> & { size?: 'default' | 'sm' }
+export type CardProps = React.ComponentProps<'div'> & { size?: 'md' | 'sm' }
 
 /**
  * A card: a bordered surface on the card's ground, with a header, content and a footer as its slots.
@@ -9,7 +9,7 @@ export type CardProps = React.ComponentProps<'div'> & { size?: 'default' | 'sm' 
  * with `bar` is drawn as a boxed `Section`'s head, a strip on the section heads' ground over their
  * rule at the card's top edge.
  */
-function Card({ className, size = 'default', ...props }: CardProps) {
+function Card({ className, size = 'md', ...props }: CardProps) {
     return (
         <div
             data-slot="card"

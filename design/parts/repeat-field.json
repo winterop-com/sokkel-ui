@@ -77,7 +77,7 @@
         "weekdays": "Every weekday",
         "weekly": "Every week on Thursday",
         "monthly": "Every month on the 3rd",
-        "yearly": "Every year on 3 December",
+        "yearly": "Every year on December 3",
         "custom": "Custom",
         "every": "Every",
         "period": "Period",
@@ -96,8 +96,8 @@
         "count": "Times",
         "describe": "Every 2 weeks on Monday and Thursday",
         "endsCount": {"one": "once", "other": "3 times"},
-        "endsUntil": "until 3 March 2027",
-        "lastDay": "3 March 2027",
+        "endsUntil": "until March 3, 2027",
+        "lastDay": "March 3, 2027",
         "withEnd": "Every 2 weeks on Monday and Thursday, 10 times"
     },
     "messages": {
@@ -105,12 +105,12 @@
         "never": {"id": "repeatField.never", "en": "Does not repeat"},
         "daily": {"id": "repeatField.daily", "en": "Every day"},
         "weekdays": {"id": "repeatField.weekdays", "en": "Every weekday"},
-        "weekly": null,
+        "weekly": {"id": "repeatField.weekly", "en": "Every week on {date, date, ::EEEE}"},
         "monthly": {
             "id": "repeatField.monthly",
             "en": "Every month on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
         },
-        "yearly": null,
+        "yearly": {"id": "repeatField.yearly", "en": "Every year on {date, date, ::MMMMd}"},
         "custom": {"id": "repeatField.custom", "en": "Custom"},
         "every": {"id": "repeatField.every", "en": "Every"},
         "period": {"id": "repeatField.period", "en": "Period"},
@@ -119,18 +119,27 @@
         "months": {"id": "repeatField.months", "en": "{count, plural, one {month} other {months}}"},
         "years": {"id": "repeatField.years", "en": "{count, plural, one {year} other {years}}"},
         "on": {"id": "repeatField.on", "en": "On"},
-        "weekday": null,
-        "weekdayName": null,
+        "weekday": {
+            "id": "repeatField.weekday",
+            "en": "{day, select, 0 {Su} 1 {Mo} 2 {Tu} 3 {We} 4 {Th} 5 {Fr} 6 {Sa} other {}}"
+        },
+        "weekdayName": {
+            "id": "repeatField.weekdayName",
+            "en": "{day, select, 0 {Sunday} 1 {Monday} 2 {Tuesday} 3 {Wednesday} 4 {Thursday} 5 {Friday} 6 {Saturday} other {}}"
+        },
         "ends": {"id": "repeatField.ends", "en": "Ends"},
         "endsNever": {"id": "repeatField.endsNever", "en": "Never"},
         "endsOn": {"id": "repeatField.endsOn", "en": "On a day"},
         "endsAfter": {"id": "repeatField.endsAfter", "en": "After a number of times"},
         "until": {"id": "repeatField.until", "en": "Last day"},
         "count": {"id": "repeatField.count", "en": "Times"},
-        "describe": null,
+        "describe": {
+            "id": "repeatField.describe",
+            "en": "{frequency, select, weekdays {Every weekday} weekly {{every, plural, one {Every week} other {Every # weeks}} on {days}} monthly {{every, plural, one {Every month} other {Every # months}} on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}} yearly {{every, plural, one {Every year} other {Every # years}} on {date, date, ::MMMMd}} other {{every, plural, one {Every day} other {Every # days}}}}"
+        },
         "endsCount": {"id": "repeatField.endsCount", "en": "{count, plural, one {once} other {# times}}"},
         "endsUntil": {"id": "repeatField.endsUntil", "en": "until {day}"},
-        "lastDay": null,
+        "lastDay": {"id": "repeatField.lastDay", "en": "{date, date, ::MMMMdyyyy}"},
         "withEnd": {"id": "repeatField.withEnd", "en": "{line}, {end}"}
     },
     "samples": {
@@ -139,22 +148,54 @@
             {"with": {"day": 3}, "says": "Every month on the 3rd"},
             {"with": {"day": 21}, "says": "Every month on the 21st"}
         ],
-        "yearly": [{"with": {"date": "2026-12-03"}, "says": "Every year on 3 December"}],
+        "yearly": [{"with": {"date": "2026-12-03"}, "says": "Every year on December 3"}],
         "days": [{"with": {"count": 1}, "says": "day"}, {"with": {"count": 2}, "says": "days"}],
         "weeks": [{"with": {"count": 1}, "says": "week"}, {"with": {"count": 2}, "says": "weeks"}],
         "months": [{"with": {"count": 1}, "says": "month"}, {"with": {"count": 2}, "says": "months"}],
         "years": [{"with": {"count": 1}, "says": "year"}, {"with": {"count": 2}, "says": "years"}],
-        "weekday": [{"with": {"day": 1}, "says": "Mo"}],
-        "weekdayName": [{"with": {"day": 1}, "says": "Monday"}],
+        "weekday": [{"with": {"day": 1}, "says": "Mo"}, {"with": {"day": 0}, "says": "Su"}],
+        "weekdayName": [{"with": {"day": 1}, "says": "Monday"}, {"with": {"day": 4}, "says": "Thursday"}],
         "describe": [
             {
-                "with": {"rule": "every 2 weeks on Monday and Thursday, 10 times", "first": "2026-12-03"},
+                "with": {
+                    "frequency": "weekly",
+                    "every": 2,
+                    "days": "Monday and Thursday",
+                    "date": "2026-12-03",
+                    "day": 3
+                },
                 "says": "Every 2 weeks on Monday and Thursday"
+            },
+            {
+                "with": {
+                    "frequency": "weekly",
+                    "every": 1,
+                    "days": "Monday, Wednesday, and Friday",
+                    "date": "2026-12-03",
+                    "day": 3
+                },
+                "says": "Every week on Monday, Wednesday, and Friday"
+            },
+            {
+                "with": {"frequency": "monthly", "every": 3, "days": "", "date": "2026-12-03", "day": 3},
+                "says": "Every 3 months on the 3rd"
+            },
+            {
+                "with": {"frequency": "yearly", "every": 1, "days": "", "date": "2026-12-03", "day": 3},
+                "says": "Every year on December 3"
+            },
+            {
+                "with": {"frequency": "daily", "every": 2, "days": "", "date": "2026-12-03", "day": 3},
+                "says": "Every 2 days"
+            },
+            {
+                "with": {"frequency": "weekdays", "every": 1, "days": "", "date": "2026-12-03", "day": 3},
+                "says": "Every weekday"
             }
         ],
         "endsCount": [{"with": {"count": 1}, "says": "once"}, {"with": {"count": 10}, "says": "10 times"}],
-        "endsUntil": [{"with": {"day": "3 March 2027"}, "says": "until 3 March 2027"}],
-        "lastDay": [{"with": {"date": "2027-03-03"}, "says": "3 March 2027"}],
+        "endsUntil": [{"with": {"day": "March 3, 2027"}, "says": "until March 3, 2027"}],
+        "lastDay": [{"with": {"date": "2027-03-03"}, "says": "March 3, 2027"}],
         "withEnd": [{"with": {"line": "Every day", "end": "10 times"}, "says": "Every day, 10 times"}]
     },
     "drift": [
@@ -175,6 +216,18 @@
             "what": "disabled fields keep their ground",
             "spec": "disabled: Turned off (each field on input/50 at the disabled opacity).",
             "today": "As of e5f7b5b, disabled fades the whole part at disabled-opacity and takes no input, but the number and date fields keep the field ground rather than input/50."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "phrases that format, not the catalog",
+            "spec": "words.weekly, yearly, weekday, weekdayName, describe and lastDay read repeatField.* in the locale; describe takes the rule worked out (frequency, every, the weekdays listed in the locale, the first day, its day of the month); dates in en-US order (\"Every year on December 3\", \"March 3, 2027\").",
+            "today": "As of e5f7b5b, built to the spec before the locale round: these words write their values themselves (\"Every year on 3 December\", \"3 March 2027\"), describe takes the rule and its first day, and none reads a catalog message."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "phrases that format, not the catalog",
+            "spec": "words.weekly, yearly, weekday, weekdayName, describe and lastDay read repeatField.* in the locale; describe takes the rule worked out (frequency, every, the weekdays listed in the locale, the first day, its day of the month); dates in en-US order (\"Every year on December 3\", \"March 3, 2027\").",
+            "today": "As of edd2ec6, built to the spec before the locale round: these words write their values themselves (\"Every year on 3 December\", \"3 March 2027\"), describe takes the rule and its first day, and none reads a catalog message."
         }
     ],
     "cells": {

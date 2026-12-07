@@ -6,7 +6,7 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a59a263"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "abba973",
             "note": "Drawn from the resolved chip paints: tones, hues, both sizes, the faces, the remove button and the keys. Its dash is 3 on 3, and words.remove a string (a function of the words is sokkel-ui's)."
         },
@@ -39,9 +39,9 @@
             "does": "A category's color, worn in place of the tone, for chips that tell kinds apart: one of the chart palette's five, set by a theme with the charts', or a kind color, the same paints as a badge's kind. Its wash at 12 percent, its edge at 30, its ink."
         },
         "size": {
-            "values": ["default", "control"],
-            "default": "default",
-            "does": "default sits in a line of text or a table cell; control stands alone as a control does, as tall as a field or a button, and a finger tall below md."
+            "values": ["sm", "md"],
+            "default": "sm",
+            "does": "sm sits in a line of text or a table cell; md stands alone as a control does, as tall as a field or a button, and a finger tall below md."
         },
         "mono": {"type": "boolean", "default": false, "does": "The words in the code face, for an id, a tag or a key."},
         "icon": {"type": "node", "does": "Drawn before the words."},
@@ -87,7 +87,7 @@
         "children": {"type": "node", "does": "The words."}
     },
     "sizes": {
-        "default": {
+        "sm": {
             "height": 20,
             "padX": 6,
             "gap": 4,
@@ -96,7 +96,7 @@
             "radius": "radius-chip",
             "note": "padX is the face's; with a remove button the face keeps only its start pad."
         },
-        "control": {
+        "md": {
             "height": "density.control",
             "padX": 10,
             "gap": 4,
@@ -239,5 +239,18 @@
             "The menu is parts/dropdown-menu (Base UI's), loaded when first opened."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "size names",
+            "spec": "size sm (the default) and md, on the one size scale, where it said default and control.",
+            "today": "As of c1d312d, ChipSize::Default and ChipSize::Control."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "size names",
+            "spec": "size sm (the default) and md, on the one size scale, where it said default and control.",
+            "today": "As of 0288491, ChipSize::Default and ChipSize::Control."
+        }
+    ]
 }

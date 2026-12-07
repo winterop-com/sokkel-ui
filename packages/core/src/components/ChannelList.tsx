@@ -268,7 +268,7 @@ export function ChannelList({
                     <div className="shrink-0 px-2 pt-2">
                         <SearchField
                             value={query}
-                            onChange={setQuery}
+                            onValueChange={setQuery}
                             placeholder={words.find}
                             shortcut={false}
                             words={{ clear: words.clear }}

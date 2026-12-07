@@ -232,7 +232,7 @@ function QueryConsole() {
                                         variant="pane"
                                         size="sm"
                                         value={query}
-                                        onChange={setQuery}
+                                        onValueChange={setQuery}
                                         completions={WORDS}
                                         onRun={execute}
                                         marks={result.error === undefined ? [] : [result.error.mark]}

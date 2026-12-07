@@ -6,11 +6,11 @@ export interface RangeTimesProps {
     end: string
     clock: 12 | 24
     words: { start: string; end: string }
-    onChange: (times: [string, string]) => void
+    onValueChange: (times: [string, string]) => void
 }
 
 /** The start and end times of a custom range, under the range picker's calendar; loaded with the calendar by a picker that takes times. */
-export function RangeTimes({ id, start, end, clock, words, onChange }: RangeTimesProps) {
+export function RangeTimes({ id, start, end, clock, words, onValueChange }: RangeTimesProps) {
     return (
         <div className="grid grid-cols-2 gap-3 border-t border-border px-3 py-2.5">
             <TimeField
@@ -19,7 +19,7 @@ export function RangeTimes({ id, start, end, clock, words, onChange }: RangeTime
                 clock={clock}
                 required
                 value={start}
-                onValueChange={(next) => onChange([next ?? start, end])}
+                onValueChange={(next) => onValueChange([next ?? start, end])}
             />
             <TimeField
                 id={`${id}-end`}
@@ -27,7 +27,7 @@ export function RangeTimes({ id, start, end, clock, words, onChange }: RangeTime
                 clock={clock}
                 required
                 value={end}
-                onValueChange={(next) => onChange([start, next ?? end])}
+                onValueChange={(next) => onValueChange([start, next ?? end])}
             />
         </div>
     )

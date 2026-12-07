@@ -209,7 +209,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                         maxFiles={1}
                         maxSize={5_000_000}
                         value={files}
-                        onChange={pick}
+                        onValueChange={pick}
                         error={error}
                     />
                 ) : (
@@ -222,7 +222,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                         mono
                         placeholder={SAMPLE}
                         value={text}
-                        onChange={(next) => {
+                        onValueChange={(next) => {
                             setText(next)
                             read(next, 'Pasted data')
                         }}
@@ -231,7 +231,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 )}
                 {table !== null && (
                     <>
-                        <TextField id="import-name" label="Name" value={name} onChange={setName} required />
+                        <TextField id="import-name" label="Name" value={name} onValueChange={setName} required />
                         <Field
                             id="import-columns"
                             label="Columns"

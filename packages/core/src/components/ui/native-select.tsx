@@ -4,10 +4,10 @@ import { INVALID_EDGE } from '../../lib/issue-edge'
 import { ChevronDownIcon } from 'lucide-react'
 
 export type NativeSelectProps = Omit<React.ComponentProps<'select'>, 'size'> & {
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
 }
 
-function NativeSelect({ className, size = 'default', ...props }: NativeSelectProps) {
+function NativeSelect({ className, size = 'md', ...props }: NativeSelectProps) {
     return (
         <div
             className={cn('group/native-select relative w-fit has-[select:disabled]:opacity-disabled', className)}

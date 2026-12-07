@@ -384,7 +384,7 @@ export function Mailbox({
         <Stack gap="none" className="h-full min-h-0">
             <Toolbar
                 variant="pane"
-                search={<SearchField value={query} onChange={setQuery} label="Search mail" shortcut />}
+                search={<SearchField value={query} onValueChange={setQuery} label="Search mail" shortcut />}
                 end={
                     selected.length === 0 && (
                         <Row gap="xs">

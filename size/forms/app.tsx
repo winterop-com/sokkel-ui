@@ -86,9 +86,9 @@ function App() {
                     <Stack gap="lg">
                         <Section title="Job">
                             <Stack gap="lg">
-                                <TextField id="name" label="Name" value={name} onChange={setName} />
+                                <TextField id="name" label="Name" value={name} onValueChange={setName} />
                                 <TextField id="description" label="Description" multiline rows={3} />
-                                <SliderField id="retries" label="Retries" value={retries} onChange={setRetries} max={10} />
+                                <SliderField id="retries" label="Retries" value={retries} onValueChange={setRetries} max={10} />
                                 <Segmented
                                     label="Run history"
                                     value={history}

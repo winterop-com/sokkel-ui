@@ -61,7 +61,7 @@ describe('WindowedPane', () => {
         expect(corner).toContain('aria-label="Expand"')
     })
 
-    it('draws its own expand button at the size it is given, icon-xs by default', () => {
+    it('draws its own expand button at the size it is given, xs by default', () => {
         const at = (button: ReactNode) =>
             renderToStaticMarkup(
                 <WindowedPane title="nightly-export.yaml" button="none">
@@ -69,7 +69,7 @@ describe('WindowedPane', () => {
                 </WindowedPane>,
             )
         expect(at(<WindowedPaneButton />)).toContain('size-(--density-control-xs)')
-        const small = at(<WindowedPaneButton size="icon-sm" />)
+        const small = at(<WindowedPaneButton size="sm" />)
         expect(small).toContain('size-(--density-control-sm)')
         expect(small).not.toContain('size-(--density-control-xs)')
         expect(renderToStaticMarkup(<WindowedPaneButton />)).toBe('')

@@ -12,7 +12,7 @@ export const prefetchCalendar = () => void loadCalendar()
 export interface DayPickProps {
     /** The chosen day, as `YYYY-MM-DD`. */
     value: string | null
-    onPick: (day: string) => void
+    onSelect: (day: string) => void
     min?: string
     max?: string
     /** The day marked as today, as `YYYY-MM-DD`; the clock's day when omitted. */
@@ -25,7 +25,7 @@ export interface DayPickProps {
  * the bounds) with the chosen day focused. Days outside `min` and `max` cannot be picked, and the
  * months beyond them are not offered. The calendar loads on first use, a spinner in its place.
  */
-export function DayPick({ value, onPick, min, max, today, weekStartsOn = 1 }: DayPickProps) {
+export function DayPick({ value, onSelect, min, max, today, weekStartsOn = 1 }: DayPickProps) {
     const marked = today ?? isoDate(new Date())
     const shown = value ?? (min !== undefined && marked < min ? min : max !== undefined && marked > max ? max : marked)
     return (
@@ -41,7 +41,7 @@ export function DayPick({ value, onPick, min, max, today, weekStartsOn = 1 }: Da
                 required
                 autoFocus
                 selected={value === null ? undefined : dateOf(value)}
-                onSelect={(day: Date) => onPick(isoDate(day))}
+                onSelect={(day: Date) => onSelect(isoDate(day))}
                 defaultMonth={dateOf(shown)}
                 today={dateOf(marked)}
                 weekStartsOn={weekStartsOn}

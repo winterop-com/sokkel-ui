@@ -58,7 +58,7 @@ export const Folders: StoryObj = {
                         label="Folders"
                         nodes={FOLDERS}
                         selected={[folder]}
-                        onSelect={(ids) => setFolder(ids[0])}
+                        onSelectedChange={(ids) => setFolder(ids[0])}
                         defaultExpanded={['harbor', 'harbor/shared']}
                     />
                 </SubNav>
@@ -82,7 +82,7 @@ export const Searching: StoryObj = {
                 <Row gap="none" align="stretch" className="h-svh bg-background text-foreground">
                     <SubNav
                         label="Pages"
-                        search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                        search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                         actions={
                             <IconButton label="New page">
                                 <Plus aria-hidden />
@@ -94,7 +94,7 @@ export const Searching: StoryObj = {
                             nodes={PAGES}
                             query={query}
                             selected={[page]}
-                            onSelect={(ids) => setPage(ids[0])}
+                            onSelectedChange={(ids) => setPage(ids[0])}
                             defaultExpanded={['runbooks']}
                         />
                     </SubNav>

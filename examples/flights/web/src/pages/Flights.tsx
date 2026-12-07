@@ -210,7 +210,7 @@ export function Flights({
                 columns={columns}
                 rows={shown}
                 rowKey={(flight) => flight.id}
-                search={<SearchField value={query} onChange={setQuery} label="Search by callsign or address" />}
+                search={<SearchField value={query} onValueChange={setQuery} label="Search by callsign or address" />}
                 toolbar={<FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />}
                 sort={sort}
                 onSortChange={setSort}

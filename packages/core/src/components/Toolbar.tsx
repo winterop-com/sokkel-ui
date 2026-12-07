@@ -265,7 +265,8 @@ function moreButton(label: string, variant: ToolbarItemVariant) {
     return (
         <Button
             variant={variant}
-            size="icon-sm"
+            size="sm"
+            square
             aria-label={label}
             title={label}
             className={cn(variant === 'ghost' && 'text-muted-foreground')}

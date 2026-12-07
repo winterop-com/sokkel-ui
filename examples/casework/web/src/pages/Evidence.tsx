@@ -257,7 +257,7 @@ export function CapturePanel({ view, id }: { view: CaseView; id: string }) {
                                 value: (
                                     <Row gap="xs" align="start">
                                         <span className="min-w-0 break-all">{capture.hash}</span>
-                                        <CopyButton value={capture.hash} size="icon-xs" />
+                                        <CopyButton value={capture.hash} size="xs" />
                                     </Row>
                                 ),
                             },

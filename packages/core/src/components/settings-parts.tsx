@@ -148,7 +148,7 @@ export interface SettingsNavListProps {
     groups: readonly SettingsGroup[]
     /** The id of the section shown. */
     shown: string | undefined
-    onChoose: (id: string) => void
+    onSelect: (id: string) => void
     ground: 'dialog' | 'sidebar'
 }
 
@@ -157,7 +157,7 @@ export interface SettingsNavListProps {
  * dialog's own, where a phone draws them as a list to go into, each a finger tall with a chevron;
  * or the rail's, beside a page, where the shown one wears the rail's accent.
  */
-export function SettingsNavList({ groups, shown, onChoose, ground }: SettingsNavListProps) {
+export function SettingsNavList({ groups, shown, onSelect, ground }: SettingsNavListProps) {
     const dialog = ground === 'dialog'
     return groups.map((group) => (
         <div key={group.id} className="flex flex-col gap-0.5">
@@ -186,7 +186,7 @@ export function SettingsNavList({ groups, shown, onChoose, ground }: SettingsNav
                                           : 'text-muted-foreground hover:bg-hover hover:text-foreground',
                                   ],
                         )}
-                        onClick={() => onChoose(section.id)}
+                        onClick={() => onSelect(section.id)}
                     >
                         {Icon !== undefined && <Icon className="size-4 shrink-0" aria-hidden />}
                         <span className="min-w-0 flex-1 truncate">{section.label}</span>
@@ -234,7 +234,7 @@ export interface SettingsResetProps {
     all: boolean
     section: SettingsSection | undefined
     say: SettingsWords
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
     className?: string
 }
 

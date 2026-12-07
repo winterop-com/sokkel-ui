@@ -128,7 +128,7 @@ export function Editor() {
                             help="Backspace here edits the name and never removes the step."
                             value={chosen.name ?? ''}
                             placeholder={chosen.code}
-                            onChange={(value) => {
+                            onValueChange={(value) => {
                                 const name = value
                                 setSteps((held) =>
                                     held.map((step) =>

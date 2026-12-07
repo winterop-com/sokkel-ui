@@ -73,7 +73,7 @@ function ByCountry({ open }: { open: string | null }) {
                                 color: colorOf(runs, count) ?? undefined,
                             },
                         ]}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

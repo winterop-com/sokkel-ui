@@ -670,13 +670,8 @@ Should:
   reference), key caps (Esc, Ctrl), emoji names (the emoji data's), diagnostics an app logs (a
   video's stall, a source's failure), and the phrases that only write a value in the locale, with
   no word to translate (`filterBar.number` and `date`, `fileField.either`, `cron.sentence`, and
-  `schemaForm.say`, which says through `schemaIssue.*`). Still to do: the loading parts' and the
-  toast's labels once the overlaps below land, and right-to-left (logical sides, below).
-- **Overlaps merged.** One toast (sonner or ours), one loading part, `ThemeToggle` renamed for the
-  scheme it toggles, `Composer` and `MessageComposer` sharing attachments, sending and mentions,
-  and the roles of `Banner`, `Problem`, `PageState` and the alert written down.
-- **One naming.** One value callback, one selection callback, one dismissal (`onOpenChange`), one
-  size scale, finished in the 1.0 window.
+  `schemaForm.say`, which says through `schemaIssue.*`). Still to do: right-to-left (logical sides,
+  below).
 - **`'use client'`** on the components that use hooks. The directive covers a whole module, and
   223 such modules also export plain values (866 of them: 397 `*_WORDS` and `*_PART`, 4
   `*Variants`, the rest constants and helpers), which server code then cannot read; those move

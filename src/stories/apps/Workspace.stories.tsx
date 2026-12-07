@@ -381,7 +381,7 @@ function Workspace({
                                 />
                                 <DataTable
                                     stackLayout="compact"
-                                    search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                                     toolbar={
                                         <>
                                             <FilterChip

@@ -304,7 +304,8 @@ export function FilterBar<T = unknown>({
                         render={
                             <Button
                                 variant="ghost"
-                                size={held.length === 0 ? 'default' : 'icon'}
+                                size="md"
+                                square={held.length > 0}
                                 aria-label={held.length === 0 ? undefined : words.addMore}
                                 title={held.length === 0 ? undefined : words.addMore}
                                 className="size-auto h-(--density-control) min-w-(--density-control) text-muted-foreground"

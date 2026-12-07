@@ -200,7 +200,7 @@ export function SettingsPage({ frame, open, onClose }: { frame: Frame; open: boo
                                     id="memory"
                                     label="Memory for models"
                                     value={prefs.memory}
-                                    onChange={(memory) => save({ memory })}
+                                    onValueChange={(memory) => save({ memory })}
                                     min={4}
                                     max={32}
                                     step={1}
@@ -267,7 +267,7 @@ export function SettingsPage({ frame, open, onClose }: { frame: Frame; open: boo
                     settings: [
                         ...useThemeSettings({
                             value: look,
-                            onChange: setLook,
+                            onValueChange: setLook,
                             themes: frame.themes,
                             system: true,
                         }),

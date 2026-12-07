@@ -108,19 +108,19 @@ export function WorkArea({ tab }: { tab: string }) {
                 tabs={tabs}
                 active={exists ? tab : null}
                 onActiveChange={open}
-                onClose={(id) => close([id])}
+                onRemove={(id) => close([id])}
                 words={{ label: 'Open files' }}
                 end={
                     <>
                         <IconButton
                             label="New file"
-                            size="icon-xs"
+                            size="xs"
                             onClick={() => ask({ kind: 'new', project: file?.project ?? 'harbor', fileKind: file?.kind ?? 'pipeline' })}
                         >
                             <FilePlus />
                         </IconButton>
                         <DropdownMenu>
-                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label="Tabs" title="Tabs" />}>
+                            <DropdownMenuTrigger render={<Button variant="ghost" size="xs" square aria-label="Tabs" title="Tabs" />}>
                                 <Ellipsis />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">

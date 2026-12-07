@@ -34,7 +34,7 @@ describe('SeriesScopeDialog', () => {
         root = createRoot(host)
         act(() =>
             root?.render(
-                <SeriesScopeDialog open onOpenChange={() => {}} action="change" event="Standup" defaultScope="all" onChoose={onChoose} />,
+                <SeriesScopeDialog open onOpenChange={() => {}} action="change" event="Standup" defaultScope="all" onSelect={onChoose} />,
             ),
         )
         await settle()
@@ -53,7 +53,7 @@ describe('SeriesScopeDialog', () => {
         root = createRoot(host)
         act(() =>
             root?.render(
-                <SeriesScopeDialog open onOpenChange={() => {}} action="delete" event="Standup" defaultScope="all" onChoose={onChoose} />,
+                <SeriesScopeDialog open onOpenChange={() => {}} action="delete" event="Standup" defaultScope="all" onSelect={onChoose} />,
             ),
         )
         await settle()

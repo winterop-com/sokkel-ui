@@ -133,7 +133,7 @@ export function Settings({ prefs, frame, onClose }: { prefs: Prefs; frame: Frame
                     icon: Palette,
                     settings: useThemeSettings({
                         value: settings,
-                        onChange: setSettings,
+                        onValueChange: setSettings,
                         themes: frame.themes,
                         corners: CORNERS,
                         typefaces: TYPEFACES,

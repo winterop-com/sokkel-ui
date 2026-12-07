@@ -100,7 +100,7 @@ describe('a schema form’s value', () => {
 
     it('takes what is typed into each field, a number field giving a number', () => {
         const onChange = vi.fn()
-        mount({ onChange })
+        mount({ onValueChange: onChange })
         type(control(['name']), 'nightly-export')
         type(control(['timeout']), '45')
         expect(form().value).toEqual({ name: 'nightly-export', retries: 3, timeout: 45, steps: [] })

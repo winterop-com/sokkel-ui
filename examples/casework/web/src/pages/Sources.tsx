@@ -68,10 +68,10 @@ function NewSourceDialog({ open, onOpenChange, view }: { open: boolean; onOpenCh
                     id="source-kind"
                     label="Kind"
                     value={kind}
-                    onChange={(value) => setKind(value as SourceKind)}
+                    onValueChange={(value) => setKind(value as SourceKind)}
                     options={ADDABLE.map((one) => ({ value: one, label: SOURCE_WORDS[one] }))}
                 />
-                <TextField id="source-name" label="Name" value={name} onChange={setName} error={tried ? nameError : null} autoFocus />
+                <TextField id="source-name" label="Name" value={name} onValueChange={setName} error={tried ? nameError : null} autoFocus />
                 <Field
                     id="source-targets"
                     label="Reads about"

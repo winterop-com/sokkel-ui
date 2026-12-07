@@ -148,7 +148,7 @@ export function RepeatedGroup({
                             <IconButton
                                 label={words.itemAction(words.moveUp, name(index))}
                                 type="button"
-                                size="icon"
+                                size="md"
                                 reason={index === 0 ? words.first : undefined}
                                 onClick={() => onMove(index, index - 1)}
                             >
@@ -157,7 +157,7 @@ export function RepeatedGroup({
                             <IconButton
                                 label={words.itemAction(words.moveDown, name(index))}
                                 type="button"
-                                size="icon"
+                                size="md"
                                 reason={index === rows.length - 1 ? words.last : undefined}
                                 onClick={() => onMove(index, index + 1)}
                             >

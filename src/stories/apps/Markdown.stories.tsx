@@ -122,7 +122,7 @@ Fences are highlighted in the theme's code colors, each language loaded the firs
 
 \`\`\`typescript
 export async function retry(run: Run): Promise<Run> {
-    return api.post(\`/runs/\${run.id}/retry\`, { from: run.failedStep })
+    return api.post(\`/runs/\u0024{run.id}/retry\`, { from: run.failedStep })
 }
 \`\`\`
 
@@ -414,7 +414,7 @@ function MarkdownApp({
             >
                 <Row gap="none" align="stretch" className="h-full min-h-0">
                     <SubNav label="Pages">
-                        <Tree label="Pages" nodes={PAGES} selected={[sample.id]} onSelect={(ids) => setChosen(ids[0] ?? chosen)} />
+                        <Tree label="Pages" nodes={PAGES} selected={[sample.id]} onSelectedChange={(ids) => setChosen(ids[0] ?? chosen)} />
                     </SubNav>
                     <Stack
                         gap="lg"
@@ -451,7 +451,7 @@ function MarkdownApp({
                                     label={`${sample.title} as markdown`}
                                     language="markdown"
                                     value={text}
-                                    onChange={(next) => setTexts((all) => ({ ...all, [sample.id]: next }))}
+                                    onValueChange={(next) => setTexts((all) => ({ ...all, [sample.id]: next }))}
                                     wrap
                                 />
                             }

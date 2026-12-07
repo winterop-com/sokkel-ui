@@ -221,13 +221,13 @@ export function EditorPage({
                 variant="panel"
                 actions={
                     <>
-                        <IconButton label="Split at the playhead" variant="ghost" size="icon-sm" disabled={!chosenUnder} onClick={split}>
+                        <IconButton label="Split at the playhead" variant="ghost" size="sm" disabled={!chosenUnder} onClick={split}>
                             <Scissors aria-hidden />
                         </IconButton>
                         <IconButton
                             label="Delete"
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             disabled={selected.length === 0}
                             onClick={() => remove(prefs.rippleByDefault)}
                         >
@@ -236,7 +236,7 @@ export function EditorPage({
                         <IconButton
                             label="Ripple delete"
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             disabled={selected.length === 0}
                             onClick={() => remove(true)}
                         >
@@ -245,7 +245,7 @@ export function EditorPage({
                         <IconButton
                             label={CLIP_TIMELINE_WORDS.zoomOut}
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             disabled={pixels <= CLIP_TIMELINE_ZOOM.min}
                             onClick={() => zoomBy(-1)}
                         >
@@ -254,7 +254,7 @@ export function EditorPage({
                         <IconButton
                             label={CLIP_TIMELINE_WORDS.zoomIn}
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             disabled={pixels >= CLIP_TIMELINE_ZOOM.max}
                             onClick={() => zoomBy(1)}
                         >
@@ -263,7 +263,7 @@ export function EditorPage({
                         <IconButton
                             label={CLIP_TIMELINE_WORDS.zoomFit}
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
                             disabled={zoom === undefined}
                             onClick={() => setZoom(undefined)}
                         >

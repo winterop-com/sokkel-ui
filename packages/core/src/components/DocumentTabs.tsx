@@ -45,7 +45,7 @@ export interface DocumentTabsProps {
     active: string | null
     onActiveChange: (id: string) => void
     /** Closes a tab, from its close button or a middle click; without it tabs have no close. */
-    onClose?: (id: string) => void
+    onRemove?: (id: string) => void
     /** Controls at the strip's end, outside its scrolling: a new document, a menu of recent ones. */
     end?: ReactNode
     className?: string
@@ -59,7 +59,7 @@ export interface DocumentTabsProps {
  * arrow keys, Home and End move along the strip and show the tab reached. Past the room it has,
  * the strip scrolls sideways, keeping the shown tab in view, while `end` stays at its end.
  */
-export function DocumentTabs({ tabs, active, onActiveChange, onClose, end, className, words: given }: DocumentTabsProps) {
+export function DocumentTabs({ tabs, active, onActiveChange, onRemove, end, className, words: given }: DocumentTabsProps) {
     const words = useWords(DOCUMENT_TABS_PART, given)
     const strip = useRef<HTMLDivElement>(null)
 
@@ -118,9 +118,9 @@ export function DocumentTabs({ tabs, active, onActiveChange, onClose, end, class
                                     : 'text-muted-foreground hover:bg-hover hover:text-foreground',
                             )}
                             onAuxClick={(event) => {
-                                if (event.button !== 1 || onClose === undefined) return
+                                if (event.button !== 1 || onRemove === undefined) return
                                 event.preventDefault()
-                                onClose(tab.id)
+                                onRemove(tab.id)
                             }}
                         >
                             <button
@@ -130,7 +130,7 @@ export function DocumentTabs({ tabs, active, onActiveChange, onClose, end, class
                                 tabIndex={shown || (active === null && index === 0) ? 0 : -1}
                                 className={cn(
                                     'flex h-full min-w-0 flex-1 items-center gap-1.5 ps-3 outline-none focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset',
-                                    onClose === undefined ? 'pe-3' : 'pe-1',
+                                    onRemove === undefined ? 'pe-3' : 'pe-1',
                                 )}
                                 onClick={() => onActiveChange(tab.id)}
                                 onKeyDown={(event) => move(event, index)}
@@ -138,7 +138,7 @@ export function DocumentTabs({ tabs, active, onActiveChange, onClose, end, class
                                 {Icon !== undefined && <Icon className="size-4 shrink-0" aria-hidden />}
                                 <span className={cn('truncate', shown && 'font-medium')}>{tab.label}</span>
                             </button>
-                            {onClose !== undefined && (
+                            {onRemove !== undefined && (
                                 <span className="relative me-1.5 flex size-5 shrink-0 items-center justify-center">
                                     {tab.dirty === true && (
                                         <span
@@ -158,7 +158,7 @@ export function DocumentTabs({ tabs, active, onActiveChange, onClose, end, class
                                                 ? 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100'
                                                 : undefined,
                                         )}
-                                        onClick={() => onClose(tab.id)}
+                                        onClick={() => onRemove(tab.id)}
                                     >
                                         <X className="size-3.5" aria-hidden />
                                     </button>

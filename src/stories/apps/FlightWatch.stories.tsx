@@ -432,7 +432,7 @@ function FlightsPage({ query: initial = '', filters: initialFilters = [] }: { qu
                     columns={cells}
                     rows={shown}
                     rowKey={(flight) => flight.id}
-                    search={<SearchField value={query} onChange={setQuery} label="Search by callsign or address" />}
+                    search={<SearchField value={query} onValueChange={setQuery} label="Search by callsign or address" />}
                     toolbar={<FilterBar fields={FIELDS} filters={filters} onFiltersChange={setFilters} />}
                     defaultSort={{ column: 'flight', direction: 'asc' }}
                     onOpen={() => undefined}

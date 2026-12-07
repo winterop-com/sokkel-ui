@@ -141,7 +141,7 @@ export function Zones() {
                         rowKey={(zone) => zone.id}
                         loading={watch.zones === undefined && watch.error === undefined}
                         error={watch.error}
-                        search={<SearchField value={search} onChange={setSearch} placeholder="Search" />}
+                        search={<SearchField value={search} onValueChange={setSearch} placeholder="Search" />}
                         onOpen={(zone) => picked.set(zone.id)}
                         opened={(zone) => zone.id === selected}
                         rowActions={(zone) => [

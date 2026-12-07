@@ -103,7 +103,7 @@ export function Channel({ id, tab }: { id: string; tab: 'videos' | 'about' }) {
                                 value: (
                                     <Row gap="xs">
                                         <span className="truncate">{channel.handle}</span>
-                                        <CopyButton value={link} size="icon-xs" />
+                                        <CopyButton value={link} size="xs" />
                                     </Row>
                                 ),
                             },

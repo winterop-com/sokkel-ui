@@ -3,9 +3,11 @@
 import * as React from 'react'
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 
 import { Button } from './button'
-import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react'
+import { Spinner } from './spinner'
+import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon } from 'lucide-react'
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -100,13 +102,25 @@ function ToastAction({ className, render = <Button variant="outline" size="sm" /
     return <ToastPrimitive.Action data-slot="toast-action" render={render} className={cn('shrink-0', className)} {...props} />
 }
 
+/** The words a toast says. */
+export interface ToastWords {
+    /** The close button's name, unless `aria-label` gives one. */
+    close: string
+}
+
+export const TOAST_WORDS: ToastWords = { close: 'Close toast' }
+
+/** Where a catalog holds a toast's words. */
+export const TOAST_PART: WordsPart<ToastWords> = { id: 'toast', words: TOAST_WORDS }
+
 export type ToastCloseProps = ToastPrimitive.Close.Props
 
-function ToastClose({ className, children, render = <Button variant="ghost" size="icon-sm" />, ...props }: ToastCloseProps) {
+function ToastClose({ className, children, render = <Button variant="ghost" size="sm" square />, ...props }: ToastCloseProps) {
+    const words = useWords(TOAST_PART)
     return (
         <ToastPrimitive.Close
             data-slot="toast-close"
-            aria-label="Close toast"
+            aria-label={words.close}
             render={render}
             className={cn(
                 "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
@@ -139,7 +153,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
     }
 
     if (type === 'loading') {
-        icon = <Loader2Icon className="animate-spin" aria-hidden="true" />
+        icon = <Spinner aria-hidden role={undefined} aria-label={undefined} />
     }
 
     if (!icon) {
@@ -173,6 +187,11 @@ function ToastList() {
 
 export type ToasterProps = ToastPrimitive.Provider.Props
 
+/**
+ * The library's one toast: put `Toaster` around an app's root once and call `toast.add` from anywhere.
+ * A toast says what an action just did and passes; a state that holds is a `Banner`, and a failure a
+ * person must act on a `Problem`.
+ */
 function Toaster({ children, toastManager = toast, ...props }: ToasterProps) {
     return (
         <ToastProvider toastManager={toastManager} {...props}>

@@ -187,7 +187,7 @@ export const QUESTIONNAIRE_PART: WordsPart<QuestionnaireWords> = { id: 'question
 export type QuestionnairePreviousProps = React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnairePrevious({ children, className, size = 'default', variant = 'outline', ...props }: QuestionnairePreviousProps) {
+function QuestionnairePrevious({ children, className, size = 'md', variant = 'outline', ...props }: QuestionnairePreviousProps) {
     const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Previous
@@ -205,7 +205,7 @@ function QuestionnairePrevious({ children, className, size = 'default', variant 
 export type QuestionnaireSkipProps = React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnaireSkip({ children, className, size = 'default', variant = 'outline', ...props }: QuestionnaireSkipProps) {
+function QuestionnaireSkip({ children, className, size = 'md', variant = 'outline', ...props }: QuestionnaireSkipProps) {
     const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Skip
@@ -223,7 +223,7 @@ function QuestionnaireSkip({ children, className, size = 'default', variant = 'o
 export type QuestionnaireNextProps = React.ComponentProps<typeof QuestionnairePrimitive.Next> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnaireNext({ children, className, size = 'default', variant = 'default', ...props }: QuestionnaireNextProps) {
+function QuestionnaireNext({ children, className, size = 'md', variant = 'default', ...props }: QuestionnaireNextProps) {
     const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Next
@@ -241,7 +241,7 @@ function QuestionnaireNext({ children, className, size = 'default', variant = 'd
 export type QuestionnaireSubmitProps = React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
-function QuestionnaireSubmit({ children, className, size = 'default', variant = 'default', ...props }: QuestionnaireSubmitProps) {
+function QuestionnaireSubmit({ children, className, size = 'md', variant = 'default', ...props }: QuestionnaireSubmitProps) {
     const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Submit

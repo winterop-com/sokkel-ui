@@ -57,7 +57,7 @@ function Form({ widget, onApply, onClose }: { widget: Widget; onApply: (widget: 
                     label="Title"
                     value={title}
                     placeholder={fallback}
-                    onChange={setTitle}
+                    onValueChange={setTitle}
                     onEnter={apply}
                     fallback={`Empty, it is called ${fallback}`}
                 />
@@ -67,7 +67,7 @@ function Form({ widget, onApply, onClose }: { widget: Widget; onApply: (widget: 
                         label={kind === 'trend' ? 'Figure' : 'Reads'}
                         options={METRIC_OPTIONS}
                         value={options.metric ?? 'runs'}
-                        onChange={(metric) => set({ metric: metric as Metric })}
+                        onValueChange={(metric) => set({ metric: metric as Metric })}
                     />
                 )}
                 {kind === 'trend' && (
@@ -77,7 +77,7 @@ function Form({ widget, onApply, onClose }: { widget: Widget; onApply: (widget: 
                             label="Beside it"
                             options={[{ value: 'none', label: 'Nothing' }, ...METRIC_OPTIONS.filter((one) => one.value !== options.metric)]}
                             value={options.compare ?? 'none'}
-                            onChange={(compare) => set({ compare: compare as Metric | 'none' })}
+                            onValueChange={(compare) => set({ compare: compare as Metric | 'none' })}
                         />
                         <Field id="widget-style" label="Drawn as">
                             <Segmented
@@ -147,7 +147,7 @@ function Form({ widget, onApply, onClose }: { widget: Widget; onApply: (widget: 
                         rows={8}
                         maxRows={16}
                         value={options.text ?? ''}
-                        onChange={(text) => set({ text })}
+                        onValueChange={(text) => set({ text })}
                     />
                 )}
                 {kind === 'todo' && (

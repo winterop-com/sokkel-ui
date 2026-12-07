@@ -372,7 +372,7 @@ export function CountriesPanel({ span: width = 'two-thirds' }: { span?: 'half' |
                                 : []),
                             { label: 'Share of all', value: `${(total === 0 ? 0 : (chosen.revenue / total) * 100).toFixed(1)}%` },
                         ]}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>
@@ -487,7 +487,8 @@ export function FeedPanel({ count = 7 }: { count?: number }) {
                     </Button>
                     <Button
                         variant="ghost"
-                        size="icon-xs"
+                        size="xs"
+                        square
                         aria-label={prefs.pace === 'off' ? 'Resume the live stream' : 'Pause the live stream'}
                         title={prefs.pace === 'off' ? 'Resume the live stream' : 'Pause the live stream'}
                         onClick={toggleStream}

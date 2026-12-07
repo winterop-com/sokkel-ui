@@ -34,7 +34,7 @@ export type SearchFieldInputProps = Pick<
 
 export interface SearchFieldProps {
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     /** The hint in the empty field; "Search" by default, the page around it naming what is searched. */
     placeholder?: string
     /**
@@ -77,7 +77,7 @@ export interface SearchFieldProps {
  */
 export function SearchField({
     value,
-    onChange,
+    onValueChange,
     placeholder: givenPlaceholder,
     label,
     disabled = false,
@@ -123,12 +123,12 @@ export function SearchField({
                 placeholder={placeholder}
                 disabled={disabled}
                 className="flex-1 placeholder:text-faint disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
-                onChange={(event) => onChange(event.target.value)}
+                onChange={(event) => onValueChange(event.target.value)}
                 onKeyDown={(event) => {
                     onKeyDown?.(event)
                     if (event.defaultPrevented || event.key !== 'Escape') return
                     if (value === '') event.currentTarget.blur()
-                    else onChange('')
+                    else onValueChange('')
                 }}
             />
             {value !== '' && !disabled ? (
@@ -138,7 +138,7 @@ export function SearchField({
                     title={words.clear}
                     className="flex size-5 items-center justify-center rounded-sm text-faint hover:text-foreground"
                     onClick={() => {
-                        onChange('')
+                        onValueChange('')
                         input.current?.focus()
                     }}
                 >

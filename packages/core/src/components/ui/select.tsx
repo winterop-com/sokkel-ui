@@ -24,7 +24,7 @@ function SelectValue({ className, ...props }: SelectValueProps) {
 }
 
 export type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
     variant?: 'field' | 'quiet'
     /**
      * The options' labels the select keeps room for: it is as wide as the widest of them, whichever
@@ -39,14 +39,14 @@ export type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
  * model in a composer or the order of a list. It is as wide as the chosen value, or with `widest`
  * as the widest of the labels it is given.
  */
-function SelectTrigger({ className, size = 'default', variant = 'field', widest, children, ...props }: SelectTriggerProps) {
+function SelectTrigger({ className, size = 'md', variant = 'field', widest, children, ...props }: SelectTriggerProps) {
     return (
         <SelectPrimitive.Trigger
             data-slot="select-trigger"
             data-size={size}
             data-variant={variant}
             className={cn(
-                "flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-field py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled data-placeholder:text-muted-foreground data-[size=default]:h-(--density-control) data-[size=sm]:h-(--density-control-sm) data-[size=sm]:rounded-[min(var(--control-radius),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 max-md:min-h-finger dark:hover:bg-input/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+                "flex w-fit items-center justify-between gap-1.5 rounded-control border border-input bg-field py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled data-placeholder:text-muted-foreground data-[size=md]:h-(--density-control) data-[size=sm]:h-(--density-control-sm) data-[size=sm]:rounded-[min(var(--control-radius),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 max-md:min-h-finger dark:hover:bg-input/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
                 INVALID_EDGE,
                 variant !== 'quiet' && 'text-foreground',
                 variant === 'quiet' &&

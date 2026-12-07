@@ -94,7 +94,7 @@ function EditingStory() {
                         zones={zones}
                         selected={selected}
                         onSelect={setSelected}
-                        onChange={setZones}
+                        onZonesChange={setZones}
                         draw={draw}
                         onDrawn={(points) => {
                             const id = `zone-${String(zones.length + 1)}`

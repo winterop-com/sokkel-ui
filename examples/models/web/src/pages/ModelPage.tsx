@@ -79,7 +79,7 @@ function Defaults({ model }: { model: Model }) {
                 id="default-temperature"
                 label="Temperature"
                 value={model.defaults.temperature}
-                onChange={(temperature) => save({ temperature })}
+                onValueChange={(temperature) => save({ temperature })}
                 max={2}
                 step={0.05}
                 format={(value) => value.toFixed(2)}
@@ -89,7 +89,7 @@ function Defaults({ model }: { model: Model }) {
                 id="default-top-p"
                 label="Top p"
                 value={model.defaults.topP}
-                onChange={(topP) => save({ topP })}
+                onValueChange={(topP) => save({ topP })}
                 max={1}
                 step={0.05}
                 format={(value) => value.toFixed(2)}
@@ -240,7 +240,7 @@ export function ModelPage({ id }: { id: string }) {
                                         value: (
                                             <Row gap="2xs" inline className="min-w-0">
                                                 <span className="min-w-0 truncate font-mono">{path}</span>
-                                                <CopyButton value={path} size="icon-xs" words={{ copy: 'Copy the path' }} />
+                                                <CopyButton value={path} size="xs" words={{ copy: 'Copy the path' }} />
                                             </Row>
                                         ),
                                     },

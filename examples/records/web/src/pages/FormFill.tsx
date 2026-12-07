@@ -601,7 +601,7 @@ function QuestionField({
             multiline={question.type === 'multiline'}
             rows={question.type === 'multiline' ? 4 : undefined}
             value={typeof value === 'string' ? value : ''}
-            onChange={(next) => onAnswer(next)}
+            onValueChange={(next) => onAnswer(next)}
         />
     )
 }
@@ -781,7 +781,7 @@ function CountGrid({
                 editing={tableEditing}
                 hover={false}
                 variant="list"
-                search={long ? <SearchField value={query} onChange={setQuery} placeholder="Search" /> : undefined}
+                search={long ? <SearchField value={query} onValueChange={setQuery} placeholder="Search" /> : undefined}
                 toolbar={
                     <>
                         {long && (

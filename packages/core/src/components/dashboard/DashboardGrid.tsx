@@ -2,7 +2,7 @@ import { Clock, Maximize2, MoreHorizontal, RotateCw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
-import { LoadingOverlay } from '../Loaders'
+import { LoadingOverlay } from '../Loading'
 import { Problem } from '../Problem'
 import { Stat } from '../Stat'
 import { WindowedPane } from '../WindowedPane'

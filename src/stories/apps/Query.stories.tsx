@@ -145,7 +145,7 @@ function Workbench({ broken }: { broken: boolean }) {
                             variant="pane"
                             size="sm"
                             value={input}
-                            onChange={setInput}
+                            onValueChange={setInput}
                             folding
                             bracketColors
                             indentGuides
@@ -178,7 +178,7 @@ function Workbench({ broken }: { broken: boolean }) {
                                 variant="pane"
                                 size="sm"
                                 value={program}
-                                onChange={setProgram}
+                                onValueChange={setProgram}
                                 completions={FIELDS}
                                 hover={describe}
                                 onRun={setRan}
@@ -266,7 +266,7 @@ function SettingsPane() {
                 language="yaml"
                 variant="pane"
                 value={settings}
-                onChange={setSettings}
+                onValueChange={setSettings}
                 schema={SETTINGS_SCHEMA}
                 folding
                 indentGuides

@@ -1,10 +1,11 @@
-import { CircleAlert, Loader2, RotateCw, TriangleAlert } from 'lucide-react'
+import { CircleAlert, RotateCw, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { useWords, type WordsPart } from '../lib/words'
 import { cn } from '../lib/cn'
 import { ProseText } from './ProseText'
 import { Button } from './ui/button'
+import { Spinner } from './ui/spinner'
 
 /** How a failed read is drawn: as the page's failure, or as a warning over data the page can do without. */
 export type PageStateTone = 'critical' | 'warning'
@@ -120,7 +121,8 @@ export type PageStateHeadingLevel = 'h1' | 'h2' | 'p'
  * `headingLevel="h1"` makes a failure's heading the page's own where the state stands in for the
  * whole page, so `Shell`'s `routeKey` has a heading to move the focus to. `problems` lists each
  * failure a refusal named under its diagnostic, and `frame={false}` drops the box for a state inside
- * a panel, such as a table's `empty`.
+ * a panel, such as a table's `empty`. It speaks for a read alone: a state of the whole screen that
+ * holds is a `Banner`, one thing gone wrong beside what it is about (a refused save) a `Problem`.
  */
 export function PageState({
     loading,
@@ -141,7 +143,7 @@ export function PageState({
     if (loading) {
         return (
             <Frame framed={frame} className="items-center text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden />
+                <Spinner aria-hidden role={undefined} aria-label={undefined} />
                 <span role="status">{words.loading}</span>
             </Frame>
         )

@@ -79,7 +79,7 @@ export const THEME_PICKER_PART: WordsPart<ThemePickerWords> = { id: 'themePicker
 
 export interface ThemePickerProps {
     value: ThemeSettings
-    onChange: (next: ThemeSettings) => void
+    onValueChange: (next: ThemeSettings) => void
     themes: readonly ThemeOption[]
     /** The density levels; regular and compact when not given, none when empty. */
     densities?: readonly ThemeOption[]
@@ -109,7 +109,7 @@ export interface ThemePickerProps {
 
 /**
  * The appearance controls an app's settings show: the named theme, dark or light, the density,
- * the text size, the corners, the typeface and the motion. It holds no state and applies nothing; `onChange` answers with the
+ * the text size, the corners, the typeface and the motion. It holds no state and applies nothing; `onValueChange` answers with the
  * whole settings, and the app sets them where it keeps its look, as `useAppearance` keeps and wears them.
  *
  * The theme and scheme are always offered, the system's scheme as a third when `system` is set. Density offers regular and compact, and text size small, normal, large and larger, unless given their
@@ -161,7 +161,7 @@ interface Part {
 function choices(
     {
         value,
-        onChange,
+        onValueChange,
         themes,
         densities,
         textSizes,
@@ -185,7 +185,7 @@ function choices(
         { value: 'large', label: words.large },
         { value: 'larger', label: words.larger },
     ]
-    const set = <K extends keyof ThemeSettings>(key: K, next: ThemeSettings[K]) => onChange({ ...value, [key]: next })
+    const set = <K extends keyof ThemeSettings>(key: K, next: ThemeSettings[K]) => onValueChange({ ...value, [key]: next })
     const fill = !beside
     const out: Part[] = [
         {

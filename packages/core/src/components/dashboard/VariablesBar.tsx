@@ -18,14 +18,14 @@ export type Variable =
           label: string
           value: string
           options: readonly VariableOption[]
-          onChange: (value: string) => void
+          onValueChange: (value: string) => void
       }
     | {
           kind: 'toggle'
           id: string
           label: string
           checked: boolean
-          onChange: (checked: boolean) => void
+          onCheckedChange: (checked: boolean) => void
       }
 
 // Below md the chip grows to a finger's height with the select inside it, rather than clipping it.
@@ -43,7 +43,7 @@ function SelectVariable({ variable }: { variable: Extract<Variable, { kind: 'sel
             <Select
                 items={variable.options}
                 value={variable.value}
-                onValueChange={(next) => next !== null && variable.onChange(String(next))}
+                onValueChange={(next) => next !== null && variable.onValueChange(String(next))}
             >
                 <SelectTrigger
                     id={id}
@@ -72,7 +72,7 @@ function ToggleVariable({ variable }: { variable: Extract<Variable, { kind: 'tog
                 {variable.label}
             </label>
             <span className="flex items-center px-2">
-                <Switch id={id} size="sm" checked={variable.checked} onCheckedChange={(checked) => variable.onChange(checked)} />
+                <Switch id={id} size="sm" checked={variable.checked} onCheckedChange={(checked) => variable.onCheckedChange(checked)} />
             </span>
         </div>
     )

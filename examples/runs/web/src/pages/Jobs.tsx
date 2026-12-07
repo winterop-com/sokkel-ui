@@ -158,7 +158,7 @@ export function Jobs() {
                 rowKey={(job) => job.id}
                 loading={loading}
                 rowHeight="auto"
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={
                     <FilterChip
                         facet="Project"

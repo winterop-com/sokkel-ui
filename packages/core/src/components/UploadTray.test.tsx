@@ -57,7 +57,7 @@ describe('FileField refused from outside', () => {
                 accept=".csv,.yaml"
                 maxSize={1_000}
                 value={[ORDERS]}
-                onChange={() => undefined}
+                onValueChange={() => undefined}
                 refused={refused}
                 defaultRefused={defaultRefused}
             />,

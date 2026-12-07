@@ -26,7 +26,7 @@ export interface DescriptionListProps {
      */
     termWidth?: string
     /** `sm` sets the values at the size of help text with tighter gaps, for a narrow inspector. */
-    size?: 'default' | 'sm'
+    size?: 'md' | 'sm'
     className?: string
 }
 
@@ -41,14 +41,7 @@ export interface DescriptionListProps {
  * fits a narrow inspector. A value edited in place with `InlineEdit` lines its text up with the
  * plain values, its box reaching into the gap.
  */
-export function DescriptionList({
-    items,
-    columns = 1,
-    layout = 'side',
-    termWidth = '6rem',
-    size = 'default',
-    className,
-}: DescriptionListProps) {
+export function DescriptionList({ items, columns = 1, layout = 'side', termWidth = '6rem', size = 'md', className }: DescriptionListProps) {
     const small = size === 'sm'
     const side = layout === 'side'
     const pairGap = small ? 'gap-x-2' : 'gap-x-3'
@@ -121,7 +114,7 @@ export interface DescriptionListGroupProps {
     /** How wide the shared term column is: a CSS length, or `auto` for as wide as the longest term in any of the lists (up to two fifths). */
     termWidth?: string
     /** `sm` sets the gap between terms and values as a list of `size="sm"` does. */
-    size?: 'default' | 'sm'
+    size?: 'md' | 'sm'
     className?: string
 }
 
@@ -131,7 +124,7 @@ export interface DescriptionListGroupProps {
  * `DescriptionList` inside takes the group's column, so `termWidth="auto"` sizes it to the longest
  * term of them all; anything else inside takes the group's full width.
  */
-export function DescriptionListGroup({ children, termWidth = '6rem', size = 'default', className }: DescriptionListGroupProps) {
+export function DescriptionListGroup({ children, termWidth = '6rem', size = 'md', className }: DescriptionListGroupProps) {
     return (
         <GroupContext value={true}>
             <div

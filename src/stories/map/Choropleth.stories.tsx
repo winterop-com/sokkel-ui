@@ -54,7 +54,7 @@ function Density({ open }: { open: string | null }) {
                             { label: 'Area', value: `${NUMBER.format(known.area)} km²` },
                         ]}
                         action={{ label: 'Open region', onClick: () => undefined }}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

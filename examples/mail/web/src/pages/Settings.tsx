@@ -136,7 +136,7 @@ export function Settings({
                     icon: Palette,
                     settings: useThemeSettings({
                         value: appearance.settings,
-                        onChange: appearance.setSettings,
+                        onValueChange: appearance.setSettings,
                         themes,
                         corners: CORNERS,
                         system: true,

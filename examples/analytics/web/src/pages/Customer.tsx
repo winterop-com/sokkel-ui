@@ -247,7 +247,7 @@ export function Customer({ id }: { id: string }) {
                     actions={
                         <TimeRangePicker
                             value={pickerValue(view.range)}
-                            onChange={(value) => setView({ range: fromPicker(value) })}
+                            onValueChange={(value) => setView({ range: fromPicker(value) })}
                             presets={PRESETS.filter((preset) => preset.id !== 'today')}
                             today={dateOfDay(dayOf(world.now))}
                         />

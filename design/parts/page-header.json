@@ -125,7 +125,7 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "IconButton at icon-sm, ghost (parts/button). 8 before the title block's lines; a finger square below 768."
+            "note": "IconButton at sm, ghost (parts/button). 8 before the title block's lines; a finger square below 768."
         },
         "aside": {"gap": 12, "note": "Between the aside (and the back button beside it) and the title block's lines."},
         "trail": {"gap": 4, "text": "text.help", "note": "Crumbs and chevrons 4 apart."},
@@ -240,7 +240,7 @@
             "hover": {"ground": "hover", "ink": "foreground"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
-        "more": {"rest": {"note": "An outline icon button at icon-sm (parts/button)."}}
+        "more": {"rest": {"note": "An outline icon button at sm (parts/button)."}}
     },
     "keyboard": [
         {
@@ -286,7 +286,7 @@
         {
             "renderer": "sokkel-egui",
             "what": "back size",
-            "spec": "IconButton at icon-sm: density.control-sm square, a finger square below 768.",
+            "spec": "IconButton at sm: density.control-sm square, a finger square below 768.",
             "today": "As of ebf2a56, 28 square at every density and on a phone."
         },
         {

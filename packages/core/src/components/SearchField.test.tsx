@@ -7,13 +7,13 @@ const noop = () => undefined
 
 describe('a search field', () => {
     it('is named by its placeholder when no label is given', () => {
-        const html = renderToStaticMarkup(<SearchField value="" onChange={noop} />)
+        const html = renderToStaticMarkup(<SearchField value="" onValueChange={noop} />)
         expect(html).toContain('aria-label="Search"')
         expect(html).toContain('placeholder="Search"')
     })
 
     it('is named by its label while the placeholder stays short', () => {
-        const html = renderToStaticMarkup(<SearchField value="" onChange={noop} label="Search jobs" />)
+        const html = renderToStaticMarkup(<SearchField value="" onValueChange={noop} label="Search jobs" />)
         expect(html).toContain('aria-label="Search jobs"')
         expect(html).toContain('placeholder="Search"')
     })
@@ -22,7 +22,7 @@ describe('a search field', () => {
         const html = renderToStaticMarkup(
             <SearchField
                 value=""
-                onChange={noop}
+                onValueChange={noop}
                 inputProps={{ 'aria-describedby': 'jobs-hint', 'data-page-search': '', 'data-testid': 'jobs-search' }}
             />,
         )
@@ -32,7 +32,7 @@ describe('a search field', () => {
     })
 
     it('refuses typing and drops clear and the key hint when disabled', () => {
-        const html = renderToStaticMarkup(<SearchField value="nightly" onChange={noop} disabled />)
+        const html = renderToStaticMarkup(<SearchField value="nightly" onValueChange={noop} disabled />)
         expect(html).toMatch(/<input[^>]*disabled=""/)
         expect(html).toContain('data-disabled="true"')
         expect(html).not.toContain('Clear the search')

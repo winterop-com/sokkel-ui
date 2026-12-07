@@ -108,7 +108,7 @@ export interface AttachmentListProps {
     onOpen?: (id: string) => void
     /** Saves a file by its id, from a download button on its tile; a file still uploading has none. */
     onDownload?: (id: string) => void
-    size?: 'default' | 'sm' | 'xs'
+    size?: 'md' | 'sm' | 'xs'
     /**
      * What a file carries when it is dragged to a target elsewhere on the page, such as onto another
      * conversation; a file with none, one still uploading and a video in its player do not drag.
@@ -228,7 +228,7 @@ export function AttachmentList({
                                         </AttachmentContent>
                                         <DragSourceGrip
                                             source={source}
-                                            size="icon-xs"
+                                            size="xs"
                                             label={words.drag(file.name)}
                                             className={cn('self-center', GRIP_ON_HOVER, above)}
                                         />

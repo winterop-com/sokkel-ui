@@ -390,7 +390,7 @@ function ArrangedPanel({
     const tools = arranging ? (
         <span data-panel-tools className="pointer-events-auto relative z-10 ml-auto flex shrink-0 items-center gap-0.5">
             <DragGrip
-                size="icon-xs"
+                size="xs"
                 label={words.move(label)}
                 handle={{
                     ...handle,
@@ -401,7 +401,7 @@ function ArrangedPanel({
                 }}
             />
             {onConfigure !== undefined && (
-                <IconButton size="icon-xs" label={words.configure(label)} onClick={onConfigure}>
+                <IconButton size="xs" label={words.configure(label)} onClick={onConfigure}>
                     <Settings2 aria-hidden />
                 </IconButton>
             )}
@@ -409,7 +409,7 @@ function ArrangedPanel({
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         render={
-                            <IconButton size="icon-xs" label={words.size(label)}>
+                            <IconButton size="xs" label={words.size(label)}>
                                 <StretchHorizontal aria-hidden />
                             </IconButton>
                         }
@@ -426,7 +426,7 @@ function ArrangedPanel({
                 </DropdownMenu>
             )}
             {removable && (
-                <IconButton size="icon-xs" destructive label={words.remove(label)} onClick={onRemove}>
+                <IconButton size="xs" destructive label={words.remove(label)} onClick={onRemove}>
                     <X aria-hidden />
                 </IconButton>
             )}

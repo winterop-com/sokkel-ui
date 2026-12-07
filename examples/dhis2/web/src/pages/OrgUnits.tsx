@@ -97,12 +97,16 @@ export function OrgUnits({ selected: given }: { selected?: string }) {
 
     return (
         <Row gap="none" align="stretch" className="h-full min-h-0">
-            <SubNav label="Hierarchy" search={<SearchField value={query} onChange={setQuery} placeholder="Search" />} defaultSize={264}>
+            <SubNav
+                label="Hierarchy"
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
+                defaultSize={264}
+            >
                 <Tree
                     label="Hierarchy"
                     nodes={ORG_UNIT_TREE}
                     selected={[unit.id]}
-                    onSelect={(ids) => go(ids[0] === undefined || ids[0] === ROOT ? '/org-units' : `/org-units/${ids[0]}`)}
+                    onSelectedChange={(ids) => go(ids[0] === undefined || ids[0] === ROOT ? '/org-units' : `/org-units/${ids[0]}`)}
                     defaultExpanded={path.map((one) => one.id).concat(ORG_UNIT_TREE[0].children?.map((one) => one.id) ?? [])}
                     query={query}
                 />

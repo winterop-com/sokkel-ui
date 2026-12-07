@@ -420,7 +420,7 @@ export interface GraphCanvasProps<N extends Node = Node, E extends Edge = Edge> 
     /** Called with the node chosen, or null when the ground was clicked. */
     onSelect?: (id: string | null) => void
     /** Called with every chosen node when the choice changes; given this, several can be chosen at once. */
-    onSelectionChange?: (ids: string[]) => void
+    onSelectedChange?: (ids: string[]) => void
     /** Makes the canvas an editor: ports to connect, boxes to drag, Delete to remove. Without it the canvas only selects. */
     editing?: GraphEditing
     /**
@@ -467,7 +467,7 @@ export interface GraphCanvasProps<N extends Node = Node, E extends Edge = Edge> 
  * view has fitted them (or the reader has moved it), the frame carries `data-graph-settled`, which a
  * test waits on before it reads where a node stands.
  *
- * Given `onSelectionChange`, several nodes are chosen at once: Shift and a drag on the ground draws
+ * Given `onSelectedChange`, several nodes are chosen at once: Shift and a drag on the ground draws
  * a box around them, and Shift, Cmd or Ctrl with a click adds one or takes it out.
  */
 export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
@@ -479,7 +479,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
     frame = 'stage',
     settled = true,
     onSelect,
-    onSelectionChange,
+    onSelectedChange,
     editing,
     onNodeDrag,
     nodeMenu,
@@ -567,7 +567,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
     const [chosenEdge, setChosenEdge] = useState<string | null>(null)
     const [connecting, setConnecting] = useState(false)
     const [dropping, setDropping] = useState(false)
-    const multiple = onSelectionChange !== undefined
+    const multiple = onSelectedChange !== undefined
     const [hoveredEdge, setHoveredEdge] = useState<string | null>(null)
     const leaving = useRef<number | undefined>(undefined)
     // The add button sits over the edge in another layer, so leaving the line for the button waits a moment before it hides.
@@ -670,7 +670,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
         }
         const chosen = changes.filter((change) => change.type === 'select')
         if (chosen.length === 0) return
-        if (onSelectionChange !== undefined) {
+        if (onSelectedChange !== undefined) {
             const now = new Set(nodes.filter((node) => node.selected === true).map((node) => node.id))
             const before = [...now].join('|')
             for (const change of chosen)
@@ -679,7 +679,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
                     else now.delete(change.id)
                 }
             const ids = nodes.map((node) => node.id).filter((id) => now.has(id))
-            if (ids.join('|') !== before) onSelectionChange(ids)
+            if (ids.join('|') !== before) onSelectedChange(ids)
         }
         const picked = pickedNode(chosen)
         if (picked !== undefined) onSelect?.(picked)
@@ -770,7 +770,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
                                         ? (event) => {
                                               if (!edgeClickAlone(event, multiple)) return
                                               onSelect?.(null)
-                                              onSelectionChange?.([])
+                                              onSelectedChange?.([])
                                           }
                                         : undefined
                                 }
@@ -900,7 +900,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
                                 onNodesChange={onNodesChange}
                                 onPaneClick={() => {
                                     onSelect?.(null)
-                                    onSelectionChange?.([])
+                                    onSelectedChange?.([])
                                 }}
                                 onMoveStart={(event, view) => {
                                     gesture.current = event === null ? null : view
@@ -965,7 +965,7 @@ export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
                                 {(nodeMenu !== undefined || paneMenu !== undefined) && (
                                     <PointMenu
                                         at={menu === null ? null : { x: menu.x, y: menu.y }}
-                                        onClose={() => setMenu(null)}
+                                        onOpenChange={() => setMenu(null)}
                                         head={(menu?.menu ?? lastMenu)?.head}
                                         items={(menu?.menu ?? lastMenu)?.items ?? []}
                                     />

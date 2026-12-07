@@ -79,7 +79,7 @@ export interface BlockPaletteProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
     /** A block was clicked. */
-    onPick?: (block: PipelineBlock) => void
+    onSelect?: (block: PipelineBlock) => void
     /** The search, when held from outside. */
     query?: string
     onQueryChange?: (query: string) => void
@@ -92,7 +92,7 @@ export interface BlockPaletteProps {
  * drags onto a canvas whose `editing` takes `onDropItem`, carrying its kind under
  * `GRAPH_DRAG_TYPE`; a click picks it. The palette fills its column and its list scrolls.
  */
-export function BlockPalette({ blocks, groups, onPick, query: held, onQueryChange, words: given, className }: BlockPaletteProps) {
+export function BlockPalette({ blocks, groups, onSelect, query: held, onQueryChange, words: given, className }: BlockPaletteProps) {
     const words = useWords(BLOCK_PALETTE_PART, given)
     const [own, setOwn] = useState('')
     const query = held ?? own
@@ -115,7 +115,13 @@ export function BlockPalette({ blocks, groups, onPick, query: held, onQueryChang
             className={cn('flex min-h-0 flex-col overflow-hidden rounded-surface border border-border bg-card', className)}
         >
             <div className="shrink-0 border-b border-border p-2">
-                <SearchField value={query} onChange={setQuery} placeholder={words.search} shortcut={false} words={{ clear: words.clear }} />
+                <SearchField
+                    value={query}
+                    onValueChange={setQuery}
+                    placeholder={words.search}
+                    shortcut={false}
+                    words={{ clear: words.clear }}
+                />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
                 {listed.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted-foreground">{words.none}</p>}
@@ -131,7 +137,7 @@ export function BlockPalette({ blocks, groups, onPick, query: held, onQueryChang
                                         type="button"
                                         draggable
                                         onDragStart={onDragStart(block)}
-                                        onClick={() => onPick?.(block)}
+                                        onClick={() => onSelect?.(block)}
                                         title={block.description}
                                         className="flex w-full cursor-grab items-center rounded-control px-1.5 py-1 text-left outline-none hover:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid active:cursor-grabbing"
                                     >

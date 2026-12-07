@@ -64,7 +64,7 @@ function QueryLine() {
                     label="Query"
                     variant="line"
                     value={query}
-                    onChange={setQuery}
+                    onValueChange={setQuery}
                     completions={QUERY_WORDS}
                     onRun={setRan}
                     placeholder="job=nightly-export"
@@ -79,7 +79,7 @@ function WrappedText() {
     return (
         <Ground>
             <Field id="note" label="Prompt" hint="Long lines fold at the edge.">
-                <CodeEditor label="Prompt" value={note} onChange={setNote} wrap lineNumbers={false} className="h-40" />
+                <CodeEditor label="Prompt" value={note} onValueChange={setNote} wrap lineNumbers={false} className="h-40" />
             </Field>
         </Ground>
     )
@@ -95,7 +95,7 @@ function Editors() {
                     label="Definition"
                     language="yaml"
                     value={job}
-                    onChange={setJob}
+                    onValueChange={setJob}
                     marks={[{ line: 9, tone: 'error' }]}
                     className="h-72"
                 />
@@ -108,7 +108,7 @@ function Editors() {
                     <CodeEditor
                         label="Filter"
                         value={query}
-                        onChange={setQuery}
+                        onValueChange={setQuery}
                         lineNumbers={false}
                         placeholder="state = failed and project = larkspur"
                         className="h-24"
@@ -169,7 +169,7 @@ function JqFilter() {
                     label="Filter"
                     language="jq"
                     value={filter}
-                    onChange={setFilter}
+                    onValueChange={setFilter}
                     completions={FIELDS}
                     hover={(word) => BUILTIN_DOCS.get(word)}
                     onRun={() => setRuns((count) => count + 1)}
@@ -245,7 +245,7 @@ function SchemaChecked() {
     return (
         <Ground>
             <Field id="job" label="Definition" hint="Checked against the job schema as you type.">
-                <CodeEditor label="Definition" language="yaml" value={job} onChange={setJob} schema={JOB_SCHEMA} className="h-80" />
+                <CodeEditor label="Definition" language="yaml" value={job} onValueChange={setJob} schema={JOB_SCHEMA} className="h-80" />
             </Field>
         </Ground>
     )
@@ -284,7 +284,7 @@ function NamedSchemas() {
                     label="Definition"
                     language="yaml"
                     value={job}
-                    onChange={setJob}
+                    onValueChange={setJob}
                     resolveSchema={(address) => (address === JOB_ADDRESS ? JOB_SCHEMA : undefined)}
                     className="h-64"
                 />
@@ -298,7 +298,7 @@ function NamedSchemas() {
                     label="Order schema"
                     language={languageForMediaType('application/schema+json')}
                     value={order}
-                    onChange={setOrder}
+                    onValueChange={setOrder}
                     className="h-56"
                 />
             </Field>
@@ -339,13 +339,13 @@ function Languages() {
     return (
         <Ground>
             <Field id="sql" label="Query">
-                <CodeEditor label="Query" language="sql" value={query} onChange={setQuery} className="h-52" />
+                <CodeEditor label="Query" language="sql" value={query} onValueChange={setQuery} className="h-52" />
             </Field>
             <Field id="shell" label="Script">
-                <CodeEditor label="Script" language="shell" value={script} onChange={setScript} className="h-52" />
+                <CodeEditor label="Script" language="shell" value={script} onValueChange={setScript} className="h-52" />
             </Field>
             <Field id="jinja" label="Template">
-                <CodeEditor label="Template" language="jinja" value={digest} onChange={setDigest} className="h-52" />
+                <CodeEditor label="Template" language="jinja" value={digest} onValueChange={setDigest} className="h-52" />
             </Field>
         </Ground>
     )
@@ -393,7 +393,7 @@ function PathMarks() {
     return (
         <Ground>
             <Field id="refused" label="Job" hint="Edit around a mark: it stays on its value.">
-                <CodeEditor label="Job" language="json" value={record} onChange={setRecord} marks={FINDINGS} className="h-72" />
+                <CodeEditor label="Job" language="json" value={record} onValueChange={setRecord} marks={FINDINGS} className="h-72" />
             </Field>
         </Ground>
     )
@@ -442,7 +442,16 @@ function MarkdownNote() {
     const [note, setNote] = useState(NOTE_TEXT)
     return (
         <Ground>
-            <CodeEditor label="Note" language="markdown" value={note} onChange={setNote} links={NOTES} wrap size="lg" className="h-96" />
+            <CodeEditor
+                label="Note"
+                language="markdown"
+                value={note}
+                onValueChange={setNote}
+                links={NOTES}
+                wrap
+                size="lg"
+                className="h-96"
+            />
         </Ground>
     )
 }
@@ -458,7 +467,7 @@ function FollowedNote() {
                     label="Note"
                     language="markdown"
                     value={note}
-                    onChange={setNote}
+                    onValueChange={setNote}
                     links={NOTES}
                     onFollowLink={(link) =>
                         setFollowed(link.heading === undefined ? `Note ${link.target}` : `Note ${link.target}, at ${link.heading}`)
@@ -502,7 +511,7 @@ function Folding() {
     const [record, setRecord] = useState(RUNS)
     return (
         <Ground>
-            <CodeEditor label="Runs" language="json" value={record} onChange={setRecord} folding search className="h-96" />
+            <CodeEditor label="Runs" language="json" value={record} onValueChange={setRecord} folding search className="h-96" />
         </Ground>
     )
 }

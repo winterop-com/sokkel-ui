@@ -36,7 +36,7 @@ export const Opening: StoryObj = {
         return (
             <Stack>
                 {said !== null && (
-                    <Banner tone="info" onDismiss={() => setSaid(null)}>
+                    <Banner tone="info" onOpenChange={() => setSaid(null)}>
                         {said}
                     </Banner>
                 )}
@@ -92,7 +92,7 @@ function UploadQueue() {
                 </Button>
             </Row>
             {uploads.refused.map((refused) => (
-                <Banner key={refused.id} tone="warning" onDismiss={uploads.clearRefused}>
+                <Banner key={refused.id} tone="warning" onOpenChange={uploads.clearRefused}>
                     {refused.message}
                 </Banner>
             ))}

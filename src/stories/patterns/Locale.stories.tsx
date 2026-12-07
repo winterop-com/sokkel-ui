@@ -101,7 +101,7 @@ function Page({ start }: { start: Language }) {
                             rowKey={(run) => run.id}
                             selectable
                             paging="client"
-                            defaultSelection={new Set(['run_8f3a00'])}
+                            defaultSelected={new Set(['run_8f3a00'])}
                         />
                         <Columns count={3} min="sm">
                             <Section title="Plurals">
@@ -154,7 +154,7 @@ function Page({ start }: { start: Language }) {
                             </Section>
                         </Columns>
                         <CallBar muted={muted} onMutedChange={setMuted} onLeave={() => undefined} placement="docked" />
-                        <EmojiPicker autoFocus={false} storeKey="locale-story" recent={[]} onPick={() => undefined} />
+                        <EmojiPicker autoFocus={false} storeKey="locale-story" recent={[]} onSelect={() => undefined} />
                     </Stack>
                 </LocaleProvider>
             </Stack>

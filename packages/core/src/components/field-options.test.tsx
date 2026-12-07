@@ -49,7 +49,7 @@ describe('SecretField', () => {
 
 describe('CronField', () => {
     it('says nothing of a required empty field before it is left', () => {
-        const html = renderToStaticMarkup(<CronField value="" onChange={() => undefined} from={new Date(0)} required />)
+        const html = renderToStaticMarkup(<CronField value="" onValueChange={() => undefined} from={new Date(0)} required />)
         expect(html).not.toContain('Enter a schedule')
         expect(html).not.toContain('aria-invalid="true"')
     })

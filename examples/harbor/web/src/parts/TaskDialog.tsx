@@ -128,7 +128,7 @@ export function TaskDialog({
                         description="One of the watch's own."
                         options={options(unitRows)}
                         value={from}
-                        onChange={setFrom}
+                        onValueChange={setFrom}
                         placeholder="Pick a unit"
                     />
                     <SelectField
@@ -137,7 +137,7 @@ export function TaskDialog({
                         description="Anything in the picture."
                         options={options(targetRows)}
                         value={to}
-                        onChange={setTo}
+                        onValueChange={setTo}
                         placeholder="Pick a target"
                     />
                 </Columns>
@@ -150,7 +150,7 @@ export function TaskDialog({
                         options={(['low', 'normal', 'high'] as const).map((value) => ({ value, label: PRIORITY_LABEL[value] }))}
                     />
                 </Field>
-                <TextField id="task-note" label="Note" multiline rows={3} value={note} onChange={setNote} />
+                <TextField id="task-note" label="Note" multiline rows={3} value={note} onValueChange={setNote} />
             </Stack>
         </DialogShell>
     )

@@ -67,7 +67,7 @@ export function History({ clearing = false }: { clearing?: boolean }) {
                 }
             />
             <Toolbar
-                search={<SearchField value={search} onChange={setSearch} placeholder="Search" />}
+                search={<SearchField value={search} onValueChange={setSearch} placeholder="Search" />}
                 end={
                     <SwitchField
                         id="keep-history"

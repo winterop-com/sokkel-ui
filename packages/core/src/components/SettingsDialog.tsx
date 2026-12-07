@@ -118,7 +118,7 @@ export function SettingsDialog({
                         </IconButton>
                     )}
                     <DialogTitle className={cn('flex-1', !inSection && 'max-md:pl-2')}>{say.title}</DialogTitle>
-                    <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label={say.close} title={say.close} />}>
+                    <DialogClose render={<Button variant="ghost" size="sm" square aria-label={say.close} title={say.close} />}>
                         <XIcon aria-hidden />
                     </DialogClose>
                 </div>
@@ -134,7 +134,7 @@ export function SettingsDialog({
                     >
                         <SearchField
                             value={search}
-                            onChange={onSearchChange}
+                            onValueChange={onSearchChange}
                             placeholder={say.search}
                             label={say.searchLabel}
                             shortcut={false}
@@ -144,7 +144,7 @@ export function SettingsDialog({
                             groups={visible}
                             shown={shown?.id}
                             ground="dialog"
-                            onChoose={(id) => {
+                            onSelect={(id) => {
                                 onActiveChange(id)
                                 setPhoneView('section')
                             }}

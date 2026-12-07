@@ -382,13 +382,13 @@ export function App() {
 /** The settings page: the same kept look, in the picker. */
 function Appearance() {
     const { settings, setSettings } = useAppearance()
-    return <ThemePicker value={settings} onChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
+    return <ThemePicker value={settings} onValueChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
 }
 ```
 
 An app with only a light and dark switch needs no more than `useScheme()`, which answers
 `{ scheme, resolved, setScheme }` (light, dark or system, kept and worn as `.dark`), or
-`SchemeToggle`, the theme toggle wired to it. `useAppearance(defaults)` takes the look an app starts
+`SchemeToggle`, the light and dark switch wired to it. `useAppearance(defaults)` takes the look an app starts
 in until the person chooses, such as `{ theme: 'paper' }`; give `SchemeToggle` the same scheme as its
 `fallback`.
 
@@ -468,8 +468,8 @@ import { fhir } from '@winterop-com/sokkel-ui-fhir/plugin'
 
 registerPlugins([fhir])
 
-<CodeEditor label="Expression" language="fhirpath" value={expression} onChange={setExpression} />
-<CodeEditor label="Library" language={languageForMediaType('text/cql')} value={library} onChange={setLibrary} />
+<CodeEditor label="Expression" language="fhirpath" value={expression} onValueChange={setExpression} />
+<CodeEditor label="Library" language={languageForMediaType('text/cql')} value={library} onValueChange={setLibrary} />
 ```
 
 The DHIS2 one gives it two: `dhis2-expression` (`text/x-dhis2-expression`), the language of
@@ -487,8 +487,8 @@ registerPlugins([dhis2])
 // or, for a server without some of the latest names:
 registerPlugins([dhis2Plugin({ functions: DHIS2_FUNCTIONS.filter((name) => name !== 'd2:inUserGroup'), variables: DHIS2_VARIABLES })])
 
-<CodeEditor label="Numerator" language="dhis2-expression" value={numerator} onChange={setNumerator} />
-<CodeEditor label="Condition" language={languageForMediaType('text/x-dhis2-rule')} value={condition} onChange={setCondition} />
+<CodeEditor label="Numerator" language="dhis2-expression" value={numerator} onValueChange={setNumerator} />
+<CodeEditor label="Condition" language={languageForMediaType('text/x-dhis2-rule')} value={condition} onValueChange={setCondition} />
 ```
 
 It also gives the health checks of a DHIS2 server as data (`@winterop-com/sokkel-ui-dhis2/checks`),
@@ -546,7 +546,6 @@ app's bundler still resolves the import when it builds, so the app installs it a
 | `DateField`, `DateTimeField`, `InlineEdit`, `table-editing`, `dashboard/TimeRange`, `primitives/calendar`, `calendar/RepeatField`                  | `react-day-picker`                                                                                                                                                                                                                                                                                               |
 | `calendar/*`, `board/BoardCard`, `DueText`                                                                                                         | `date-fns`                                                                                                                                                                                                                                                                                                       |
 | `primitives/carousel`                                                                                                                              | `embla-carousel-react`                                                                                                                                                                                                                                                                                           |
-| `primitives/sonner`                                                                                                                                | `sonner`                                                                                                                                                                                                                                                                                                         |
 | `primitives/input-otp`                                                                                                                             | `input-otp`                                                                                                                                                                                                                                                                                                      |
 | `primitives/resizable`                                                                                                                             | `react-resizable-panels`                                                                                                                                                                                                                                                                                         |
 | `primitives/questionnaire`, `primitives/message-scroller`                                                                                          | `@shadcn/react`                                                                                                                                                                                                                                                                                                  |

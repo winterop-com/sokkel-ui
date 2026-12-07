@@ -9,7 +9,7 @@ import { cn } from '../../lib/utils'
 import { Spinner } from './spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 
-const buttonVariants = cva(
+const drawn = cva(
     `group/button inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-disabled aria-disabled:cursor-not-allowed aria-disabled:opacity-disabled aria-disabled:active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 ${INVALID_EDGE}`,
     {
         variants: {
@@ -25,17 +25,16 @@ const buttonVariants = cva(
                 link: 'text-primary underline-offset-4 not-aria-disabled:hover:underline',
             },
             size: {
-                default:
-                    'h-(--density-control) gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger',
+                md: 'h-(--density-control) gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger',
                 xs: "h-(--density-control-xs) gap-1 rounded-[min(var(--control-radius),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-control has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
                 sm: "h-(--density-control-sm) gap-1 rounded-[min(var(--control-radius),12px)] px-2.5 text-xs in-data-[slot=button-group]:rounded-control has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 max-md:min-h-finger [&_svg:not([class*='size-'])]:size-3.5",
                 lg: 'h-(--density-control-lg) gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger',
-                icon: 'size-(--density-control) max-md:min-h-finger max-md:min-w-finger',
-                'icon-xs':
+                'square-md': 'size-(--density-control) max-md:min-h-finger max-md:min-w-finger',
+                'square-xs':
                     "size-(--density-control-xs) rounded-[min(var(--control-radius),10px)] in-data-[slot=button-group]:rounded-control [&_svg:not([class*='size-'])]:size-3",
-                'icon-sm':
+                'square-sm':
                     'size-(--density-control-sm) rounded-[min(var(--control-radius),12px)] in-data-[slot=button-group]:rounded-control max-md:min-h-finger max-md:min-w-finger',
-                'icon-lg': 'size-(--density-control-lg) max-md:min-h-finger max-md:min-w-finger',
+                'square-lg': 'size-(--density-control-lg) max-md:min-h-finger max-md:min-w-finger',
             },
             /** The critical tint under the pointer, on any variant, for a button that destroys. */
             destructiveHover: {
@@ -45,23 +44,41 @@ const buttonVariants = cva(
         },
         defaultVariants: {
             variant: 'default',
-            size: 'default',
+            size: 'md',
             destructiveHover: false,
         },
     },
 )
 
+/** A button's step on the size scale. */
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
+
+/** The options a button's classes are drawn from: its look, its size, whether it is square for an icon alone, its hover tint. */
+export interface ButtonVariants {
+    variant?: VariantProps<typeof drawn>['variant']
+    size?: ButtonSize | null
+    /** Drawn square at its size's height, for an icon alone. */
+    square?: boolean | null
+    destructiveHover?: boolean | null
+}
+
+/** A button's classes, for an element drawn as a button that is not one. */
+function buttonVariants({ variant, size, square, destructiveHover }: ButtonVariants = {}): string {
+    const step = size ?? 'md'
+    return drawn({ variant, size: square === true ? `square-${step}` : step, destructiveHover })
+}
+
 /** A busy button keeps its look while it ignores presses. */
 const BUSY = 'cursor-progress! opacity-100!'
 
 /** The sizes drawn smaller than a finger on a phone, which take a finger's hit area there instead of its height. */
-const SMALL = new Set(['xs', 'icon-xs'])
+const SMALL = new Set(['xs'])
 
 /** The spinner at the size of the icons a button of each size draws. */
-const SPINNER: Record<string, string | undefined> = { xs: 'size-3', 'icon-xs': 'size-3', sm: 'size-3.5' }
+const SPINNER: Record<string, string | undefined> = { xs: 'size-3', sm: 'size-3.5' }
 
 export type ButtonProps = ButtonPrimitive.Props &
-    VariantProps<typeof buttonVariants> & {
+    ButtonVariants & {
         /** Why the button cannot be pressed now; given, the button is disabled and shows it on hover, focus and a tap. */
         reason?: ReactNode
         /** Which side the reason opens on. */
@@ -84,7 +101,8 @@ export type ButtonProps = ButtonPrimitive.Props &
 function Button({
     className,
     variant = 'default',
-    size = 'default',
+    size = 'md',
+    square = false,
     reason,
     reasonSide = 'top',
     disabled,
@@ -99,13 +117,14 @@ function Button({
     const describedBy = held ? [props['aria-describedby'], reasonId].filter(Boolean).join(' ') : props['aria-describedby']
     const parts = busy ? Children.toArray(children) : []
     // The spinner stands in for a leading icon: an element before the label, or an icon-only button's icon.
-    const lead = isValidElement(parts[0]) && (parts.length > 1 || size?.startsWith('icon') === true)
-    const finger = SMALL.has(size ?? 'default') && takesFinger(props.render, className)
+    const lead = isValidElement(parts[0]) && (parts.length > 1 || square === true)
+    const finger = SMALL.has(size ?? 'md') && takesFinger(props.render, className)
     const button = (
         <ButtonPrimitive
             data-slot="button"
-            data-button-size={size ?? 'default'}
-            className={cn(buttonVariants({ variant, size, destructiveHover }), finger && FINGER_HIT, className, busy && BUSY)}
+            data-button-size={size ?? 'md'}
+            data-square={square || undefined}
+            className={cn(buttonVariants({ variant, size, square, destructiveHover }), finger && FINGER_HIT, className, busy && BUSY)}
             disabled={held || busy || disabled}
             focusableWhenDisabled={held || busy || focusableWhenDisabled}
             aria-busy={busy || undefined}
@@ -114,7 +133,7 @@ function Button({
         >
             {busy ? (
                 <>
-                    <Spinner aria-hidden role={undefined} aria-label={undefined} className={SPINNER[size ?? 'default']} />
+                    <Spinner aria-hidden role={undefined} aria-label={undefined} className={SPINNER[size ?? 'md']} />
                     {lead ? parts.slice(1) : parts}
                 </>
             ) : (

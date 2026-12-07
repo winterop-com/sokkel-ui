@@ -161,7 +161,7 @@ function RegionMap({
                     title={nameOf(feature)}
                     description="Region"
                     rows={[{ label: measure, value: figure === undefined || figure === null ? 'No figure' : format(figure) }]}
-                    onClose={() => setSelected(null)}
+                    onOpenChange={() => setSelected(null)}
                 />
             )}
         </MapView>

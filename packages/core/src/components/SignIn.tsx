@@ -250,7 +250,8 @@ function IconInput({
                 {secret && (
                     <InputGroupAddon align="inline-end" className="pr-2">
                         <InputGroupButton
-                            size="icon-xs"
+                            size="xs"
+                            square
                             aria-label={shown ? words.hide : words.show}
                             aria-pressed={shown}
                             onClick={() => setShown(!shown)}

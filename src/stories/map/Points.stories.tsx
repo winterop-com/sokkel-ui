@@ -64,7 +64,7 @@ function Status() {
                             { label: 'Capacity', value: site.capacity === null ? 'Not set' : `${NUMBER.format(site.capacity)} people` },
                         ]}
                         action={{ label: 'Open site', onClick: () => undefined }}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

@@ -12,22 +12,21 @@ const toggleVariants = cva(
                 outline: 'border border-input bg-transparent hover:bg-hover',
             },
             size: {
-                default:
-                    'h-(--density-control) min-w-(--density-control) px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger max-md:min-w-finger',
+                md: 'h-(--density-control) min-w-(--density-control) px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger max-md:min-w-finger',
                 sm: "h-(--density-control-sm) min-w-(--density-control-sm) rounded-[min(var(--control-radius),12px)] px-2.5 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 max-md:min-h-finger max-md:min-w-finger [&_svg:not([class*='size-'])]:size-3.5",
                 lg: 'h-(--density-control-lg) min-w-(--density-control-lg) px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger max-md:min-w-finger',
             },
         },
         defaultVariants: {
             variant: 'default',
-            size: 'default',
+            size: 'md',
         },
     },
 )
 
 export type ToggleProps = TogglePrimitive.Props & VariantProps<typeof toggleVariants>
 
-function Toggle({ className, variant = 'default', size = 'default', ...props }: ToggleProps) {
+function Toggle({ className, variant = 'default', size = 'md', ...props }: ToggleProps) {
     return <TogglePrimitive data-slot="toggle" className={cn(toggleVariants({ variant, size, className }))} {...props} />
 }
 

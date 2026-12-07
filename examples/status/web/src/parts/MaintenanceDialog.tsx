@@ -83,7 +83,7 @@ export function MaintenanceDialog({
                     id="maintenance-title"
                     label="What the work is"
                     value={title}
-                    onChange={setTitle}
+                    onValueChange={setTitle}
                     placeholder="Moving to larger disks"
                     autoFocus
                 />

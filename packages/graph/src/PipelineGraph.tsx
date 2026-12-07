@@ -39,11 +39,12 @@ export function stepLinks(steps: readonly PipelineStep[]): GraphLink[] {
     return steps.flatMap((step) => step.needs.map((need) => ({ source: need, target: step.code })))
 }
 
-export type PipelineGraphProps = GraphViewProps & {
+export type PipelineGraphProps = Omit<GraphViewProps, 'selected'> & {
     steps: PipelineStep[]
-    /** Every chosen step, by code. */
-    selection?: readonly string[]
-    onSelectionChange?: (codes: string[]) => void
+    /** The chosen step, or with `onSelectedChange` every chosen step, by code. */
+    selected?: string | readonly string[] | null
+    /** Called with every chosen step when the choice changes; given this, several can be chosen at once. */
+    onSelectedChange?: (codes: string[]) => void
     /** Makes the graph an editor; each gesture is reported and the steps change only when the app changes them. */
     editing?: GraphEditing
     /** Where steps were moved to, by code, over where the layout put them. */
@@ -62,15 +63,14 @@ export type PipelineGraphProps = GraphViewProps & {
 
 /**
  * A pipeline's steps as a graph, each step after the steps it needs. It selects only, unless given
- * `editing`. Given `selection` and `onSelectionChange` in place of `selected`, several steps are
- * chosen at once.
+ * `editing`. Given `onSelectedChange`, `selected` is a list and several steps are chosen at once;
+ * `onSelect` still hears the one pressed.
  */
 export function PipelineGraph({
     steps,
     selected = null,
     onSelect,
-    selection,
-    onSelectionChange,
+    onSelectedChange,
     direction: given,
     frame = 'stage',
     zoomOnDoubleClick,
@@ -110,7 +110,7 @@ export function PipelineGraph({
     const links = useMemo(() => stepLinks(steps), [steps])
     const graph = useNodeGraph(items, links, {
         direction,
-        selected: selection ?? selected,
+        selected,
         positions,
         routing,
         spacing,
@@ -136,7 +136,7 @@ export function PipelineGraph({
             fitMinZoom={fitMinZoom}
             layoutKey={`${String(routing)}|${String(spacing)}|${String(wrapWidth)}|${String(wrapToCanvas)}`}
             onSelect={onSelect}
-            onSelectionChange={onSelectionChange}
+            onSelectedChange={onSelectedChange}
             editing={editing}
             controls={controls}
             extraControls={extraControls}

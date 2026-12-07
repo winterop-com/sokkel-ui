@@ -163,7 +163,7 @@ export function DashboardPage({
                         }
                     >
                         <DropdownMenu>
-                            <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm" aria-label="More" title="More" />}>
+                            <DropdownMenuTrigger render={<Button variant="outline" size="sm" square aria-label="More" title="More" />}>
                                 <MoreHorizontal aria-hidden />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52">

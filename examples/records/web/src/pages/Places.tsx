@@ -172,12 +172,16 @@ export function Places({ selected: given }: { selected?: string }) {
 
     return (
         <Row gap="none" align="stretch" className="h-full min-h-0">
-            <SubNav label="Hierarchy" search={<SearchField value={query} onChange={setQuery} placeholder="Search" />} defaultSize={272}>
+            <SubNav
+                label="Hierarchy"
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
+                defaultSize={272}
+            >
                 <Tree
                     label="Hierarchy"
                     nodes={PLACE_TREE}
                     selected={[selected]}
-                    onSelect={(ids) => select(ids[0] ?? null)}
+                    onSelectedChange={(ids) => select(ids[0] ?? null)}
                     defaultExpanded={path
                         .slice(0, -1)
                         .map((one) => one.id)

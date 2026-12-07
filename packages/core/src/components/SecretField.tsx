@@ -74,7 +74,7 @@ export interface SecretFieldProps {
      * with nothing set, none is given. Never the secret already set, which is not read back.
      */
     value?: string
-    onChange?: (value: string | undefined) => void
+    onValueChange?: (value: string | undefined) => void
     /** A secret is already set where the app keeps it: the field shows it as set, sealed, until Replace. */
     sealed?: boolean
     /** When the secret was set, said relative to `now`. */
@@ -125,7 +125,7 @@ export function SecretField({
     issueOpen,
     onIssueOpenChange,
     value,
-    onChange,
+    onValueChange,
     sealed = false,
     setAt,
     now,
@@ -162,7 +162,7 @@ export function SecretField({
         moved.current = 'replace'
         setReplacing(false)
         setShown(false)
-        onChange?.(undefined)
+        onValueChange?.(undefined)
     }
 
     const frame = (
@@ -197,7 +197,7 @@ export function SecretField({
                         aria-label={bare && label !== '' ? label : undefined}
                         aria-invalid={tone === 'critical' || undefined}
                         aria-describedby={describedBy(id, { help, description })}
-                        onChange={(event) => onChange?.(event.target.value === '' ? undefined : event.target.value)}
+                        onChange={(event) => onValueChange?.(event.target.value === '' ? undefined : event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape' && sealed && editable) {
                                 event.preventDefault()

@@ -167,7 +167,7 @@ function CarouselItem({ className, ...props }: CarouselItemProps) {
 
 export type CarouselPreviousProps = React.ComponentProps<typeof Button>
 
-function CarouselPrevious({ className, variant = 'outline', size = 'icon-sm', ...props }: CarouselPreviousProps) {
+function CarouselPrevious({ className, variant = 'outline', size = 'sm', square = true, ...props }: CarouselPreviousProps) {
     const { orientation, scrollPrev, canScrollPrev } = useCarousel()
     const words = useWords(CAROUSEL_PART)
 
@@ -176,6 +176,7 @@ function CarouselPrevious({ className, variant = 'outline', size = 'icon-sm', ..
             data-slot="carousel-previous"
             variant={variant}
             size={size}
+            square={square}
             className={cn(
                 'absolute touch-manipulation rounded-full',
                 orientation === 'horizontal' ? 'inset-y-0 -left-12 my-auto' : '-top-12 left-1/2 -translate-x-1/2 rotate-90',
@@ -193,7 +194,7 @@ function CarouselPrevious({ className, variant = 'outline', size = 'icon-sm', ..
 
 export type CarouselNextProps = React.ComponentProps<typeof Button>
 
-function CarouselNext({ className, variant = 'outline', size = 'icon-sm', ...props }: CarouselNextProps) {
+function CarouselNext({ className, variant = 'outline', size = 'sm', square = true, ...props }: CarouselNextProps) {
     const { orientation, scrollNext, canScrollNext } = useCarousel()
     const words = useWords(CAROUSEL_PART)
 
@@ -202,6 +203,7 @@ function CarouselNext({ className, variant = 'outline', size = 'icon-sm', ...pro
             data-slot="carousel-next"
             variant={variant}
             size={size}
+            square={square}
             className={cn(
                 'absolute touch-manipulation rounded-full',
                 orientation === 'horizontal' ? 'inset-y-0 -right-12 my-auto' : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90',

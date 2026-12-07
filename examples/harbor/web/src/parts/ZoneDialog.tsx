@@ -87,9 +87,9 @@ export function ZoneDialog({
             }}
         >
             <Stack gap="lg">
-                <TextField id="zone-label" label="Name" value={label} onChange={setLabel} autoFocus />
-                <TextField id="zone-note" label="What it is for" multiline rows={2} value={note} onChange={setNote} />
-                <SelectField id="zone-tone" label="Tone" options={TONES} value={tone} onChange={(next) => setTone(next as MapTone)} />
+                <TextField id="zone-label" label="Name" value={label} onValueChange={setLabel} autoFocus />
+                <TextField id="zone-note" label="What it is for" multiline rows={2} value={note} onValueChange={setNote} />
+                <SelectField id="zone-tone" label="Tone" options={TONES} value={tone} onValueChange={(next) => setTone(next as MapTone)} />
                 <Columns count={2} min="xs" gap="lg">
                     <Field id="zone-fill" label="Inside">
                         <Segmented id="zone-fill" label="Inside" value={fill} onValueChange={setFill} options={FILLS} />

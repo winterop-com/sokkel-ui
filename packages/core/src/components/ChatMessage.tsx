@@ -211,7 +211,7 @@ const dragOf = (drag: DragData | undefined): DragData | undefined => (drag === u
 /** One of the hover bar's icon buttons, its name in a tooltip. */
 function BarButton({ label, onClick, children }: { label: string; onClick?: () => void; children: ReactNode }) {
     return (
-        <IconButton label={label} size="icon-xs" onClick={onClick}>
+        <IconButton label={label} size="xs" onClick={onClick}>
             {children}
         </IconButton>
     )
@@ -465,7 +465,7 @@ export const ChatMessage = memo(function ChatMessage({
                                                 )}
                                                 <DragSourceGrip
                                                     source={source}
-                                                    size="icon-xs"
+                                                    size="xs"
                                                     variant="secondary"
                                                     label={words.dragFile(file.name)}
                                                     className={cn('absolute top-1.5 right-1.5 shadow-surface', GRIP_ON_HOVER)}
@@ -492,7 +492,7 @@ export const ChatMessage = memo(function ChatMessage({
                                                 </span>
                                                 <DragSourceGrip
                                                     source={source}
-                                                    size="icon-xs"
+                                                    size="xs"
                                                     label={words.dragFile(file.name)}
                                                     className={cn('-mr-1.5', GRIP_ON_HOVER)}
                                                 />
@@ -564,7 +564,7 @@ export const ChatMessage = memo(function ChatMessage({
                             side="top"
                             align="end"
                             trigger={
-                                <IconButton label={words.react} size="icon-xs">
+                                <IconButton label={words.react} size="xs">
                                     <SmilePlus className="size-4" aria-hidden />
                                 </IconButton>
                             }
@@ -587,7 +587,7 @@ export const ChatMessage = memo(function ChatMessage({
                             <Tooltip>
                                 <TooltipTrigger
                                     render={
-                                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label={words.more} />} />
+                                        <DropdownMenuTrigger render={<Button variant="ghost" size="xs" square aria-label={words.more} />} />
                                     }
                                 >
                                     <Ellipsis className="size-4" aria-hidden />

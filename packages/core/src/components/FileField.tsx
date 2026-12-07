@@ -241,7 +241,7 @@ export interface FileFieldProps {
     onIssueOpenChange?: (open: boolean) => void
     /** The files chosen. */
     value: readonly File[]
-    onChange: (files: File[]) => void
+    onValueChange: (files: File[]) => void
     /**
      * What is taken, as a file input's `accept` says it: MIME types (`image/png`), families
      * (`image/*`) and extensions (`.csv`), as a list or comma-separated. Everything without it.
@@ -320,7 +320,7 @@ export function FileField({
     issueOpen,
     onIssueOpenChange,
     value,
-    onChange,
+    onValueChange,
     accept,
     types: givenTypes,
     maxSize,
@@ -366,12 +366,12 @@ export function FileField({
         }
         if (checked.taken.length === 0) return
         if (!many) for (const held of stored) onRemoveStored?.(held.id)
-        onChange(many ? [...value, ...checked.taken] : checked.taken)
+        onValueChange(many ? [...value, ...checked.taken] : checked.taken)
     }
     const STORED = 'stored:'
     const remove = (fileId: string) => {
         if (fileId.startsWith(STORED)) onRemoveStored?.(fileId.slice(STORED.length))
-        else onChange(value.filter((file) => idOf(file) !== fileId))
+        else onValueChange(value.filter((file) => idOf(file) !== fileId))
     }
     const cancel = (fileId: string) => {
         const file = value.find((one) => idOf(one) === fileId)

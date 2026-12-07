@@ -208,7 +208,7 @@ export function Settings({
                     settings: [
                         ...useThemeSettings({
                             value: look,
-                            onChange: setLook,
+                            onValueChange: setLook,
                             themes: frame.themes,
                             system: true,
                         }),

@@ -14,7 +14,7 @@ const PICTURE =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#5b7a99"/><circle cx="20" cy="16" r="7" fill="#dbe4ee"/><rect x="8" y="26" width="24" height="14" rx="7" fill="#dbe4ee"/></svg>',
     )
 
-const SIZES = ['sm', 'default', 'lg'] as const
+const SIZES = ['sm', 'md', 'lg'] as const
 
 /** Avatars at each size with initials, a picture and a badge. */
 export const Variants: StoryObj = {

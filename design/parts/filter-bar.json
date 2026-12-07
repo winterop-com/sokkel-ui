@@ -62,7 +62,7 @@
             "text": "text.action",
             "radius": "radius-control",
             "phoneMinHeight": "spacing-finger",
-            "note": "parts/button ghost at its default size; with filters its icon size, a control square (size-auto h-(--density-control) min-w-(--density-control))."
+            "note": "parts/button ghost at its default size; with filters square at md, a control square (size-auto h-(--density-control) min-w-(--density-control))."
         },
         "clear": {
             "height": "density.control",

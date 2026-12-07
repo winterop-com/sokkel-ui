@@ -24,12 +24,12 @@ import { useFileDrop } from '../hooks/use-file-drop'
 import { useWords, type WordsPart } from '../lib/words'
 import { cn } from '../lib/cn'
 import { returnFocusOnKeyboard } from '../lib/focus'
-import { composing, touchTyping } from '../lib/keys'
 import { AttachmentList, type AttachmentListWords } from './AttachmentList'
 import { EmojiPickerPopover, type EmojiPickerPopoverProps } from './EmojiPicker'
 import { formatSize } from './FileList'
 import { Markdown, type MarkdownWords } from './Markdown'
-import { MENTION_PART, MentionList, useMentions, type ComposerMentions, type MentionWords } from './Mentions'
+import { FileInput, useComposerText } from './composer-core'
+import { MENTION_PART, MentionList, type ComposerMentions, type MentionWords } from './Mentions'
 import { Segmented } from './Segmented'
 import { fitCount } from './TagChips'
 import { Checkbox } from './ui/checkbox'
@@ -274,11 +274,11 @@ function fileDetail(file: File): string {
 }
 
 /** The emoji picker's options in a composer: its recent emoji, skin tone and words, and whether it starts open. */
-export type MessageComposerEmojiPicker = Omit<EmojiPickerPopoverProps, 'onPick' | 'trigger' | 'anchor'>
+export type MessageComposerEmojiPicker = Omit<EmojiPickerPopoverProps, 'onSelect' | 'trigger' | 'anchor'>
 
 export interface MessageComposerProps {
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     /** Hears Enter or Send, with the files held to send (none without `attach`); sending lets the files go. */
     onSend: (files: File[]) => void
     /** Called by add, which the app answers itself; `attach` picks files and holds them instead. */
@@ -363,12 +363,12 @@ export interface MessageComposerProps {
  *
  * `mentions` suggests people at the caret as an `@` is typed or the mention button is pressed:
  * the arrow keys move through them, Enter or Tab puts the one chosen in as `@handle` (Enter then
- * does not send), and Escape closes them. `mentions.onChange` hears the ids the text mentions;
+ * does not send), and Escape closes them. `mentions.onMentionedChange` hears the ids the text mentions;
  * `mentionsIn` from `lib/mentions` reads them from a text the app holds.
  */
 export function MessageComposer({
     value,
-    onChange,
+    onValueChange,
     onSend,
     onAttach,
     attach,
@@ -407,13 +407,22 @@ export function MessageComposer({
     const previewing = mode === 'preview'
     const text = useRef<HTMLTextAreaElement>(null)
     const root = useRef<HTMLDivElement>(null)
-    const mention = useMentions({
-        options: mentions,
+    const { mention, textProps } = useComposerText({
         value,
-        onChange,
+        onValueChange,
         area: text,
         root,
-        words: mentionWords,
+        mentions,
+        mentionWords,
+        onEnter: () => {
+            if (!empty) send()
+        },
+        // Files pasted with no text of their own, such as a screenshot, are held to send.
+        onPasteFiles: (pasted, withText) => {
+            if (!picking || withText) return false
+            addFiles(pasted)
+            return true
+        },
     })
     const selection = useRef<[number, number] | null>(null)
     const wasPreviewing = useRef(previewing)
@@ -435,8 +444,6 @@ export function MessageComposer({
     const drop = useFileDrop(addFiles, picking && !disabled)
     const noText = value.trim() === ''
     const empty = noText && held.length === 0
-    // Read once: on a touch screen Enter breaks the line, as its keyboard has no Shift+Enter to reach for.
-    const [touch] = useState(touchTyping)
 
     const setMode = (next: MessageComposerMode) => {
         if (next === mode) return
@@ -491,7 +498,7 @@ export function MessageComposer({
         const area = text.current
         if (area === null) return
         const { selectionStart: start, selectionEnd: end } = area
-        onChange(`${value.slice(0, start)}${open}${value.slice(start, end)}${close}${value.slice(end)}`)
+        onValueChange(`${value.slice(0, start)}${open}${value.slice(start, end)}${close}${value.slice(end)}`)
         requestAnimationFrame(() => {
             area.focus()
             area.setSelectionRange(start + open.length, end + open.length)
@@ -505,7 +512,7 @@ export function MessageComposer({
     const insertEmoji = (emoji: string) => {
         const area = text.current
         const [start, end] = caret.current ?? [value.length, value.length]
-        onChange(`${value.slice(0, start)}${emoji}${value.slice(end)}`)
+        onValueChange(`${value.slice(0, start)}${emoji}${value.slice(end)}`)
         const at = start + emoji.length
         caret.current = [at, at]
         setTimeout(() => {
@@ -726,26 +733,7 @@ export function MessageComposer({
                     placeholder={words.placeholder}
                     aria-label={words.placeholder}
                     aria-hidden={previewing || undefined}
-                    {...mention.areaProps}
-                    onChange={(event) => {
-                        onChange(event.target.value)
-                        mention.onInput(event.target.value, event.target.selectionStart)
-                    }}
-                    onSelect={(event) => mention.onSelect(event.currentTarget.value, event.currentTarget.selectionStart)}
-                    onPaste={(event) => {
-                        // Files pasted with no text of their own, such as a screenshot, are held to send.
-                        const pasted = [...event.clipboardData.files]
-                        if (!picking || pasted.length === 0 || event.clipboardData.types.includes('text/plain')) return
-                        event.preventDefault()
-                        addFiles(pasted)
-                    }}
-                    onKeyDown={(event) => {
-                        if (mention.onKeyDown(event)) return
-                        if (event.key === 'Enter' && !event.shiftKey && !touch && !composing(event)) {
-                            event.preventDefault()
-                            if (!empty) send()
-                        }
-                    }}
+                    {...textProps}
                     className={cn('col-start-1 row-start-1 max-h-60 min-h-10 px-3 py-2 leading-6', previewing && 'invisible')}
                 />
                 {previewing && (
@@ -783,18 +771,7 @@ export function MessageComposer({
             )}
             <div className="flex items-center gap-0.5 px-2 pb-1.5">
                 {picking && (
-                    <input
-                        ref={picker}
-                        type="file"
-                        multiple
-                        hidden
-                        tabIndex={-1}
-                        accept={attach === true ? undefined : attach.accept}
-                        onChange={(event) => {
-                            addFiles([...(event.target.files ?? [])])
-                            event.target.value = ''
-                        }}
-                    />
+                    <FileInput ref={picker} tabIndex={-1} accept={attach === true ? undefined : attach.accept} onFiles={addFiles} />
                 )}
                 {(onAttach !== undefined || picking) && (
                     <button
@@ -827,7 +804,7 @@ export function MessageComposer({
                             if (open && area !== null) caret.current = [area.selectionStart, area.selectionEnd]
                             if (emojiPicker !== true) emojiPicker.onOpenChange?.(open)
                         }}
-                        onPick={insertEmoji}
+                        onSelect={insertEmoji}
                         trigger={
                             <button
                                 type="button"

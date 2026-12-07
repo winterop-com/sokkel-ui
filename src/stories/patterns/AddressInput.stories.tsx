@@ -39,7 +39,7 @@ function Live({
     return (
         <AddressInput
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
             label={label}
             bare={bare}
             contacts={contacts}

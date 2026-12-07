@@ -47,7 +47,7 @@ export interface CalloutProps {
  * tone. A hairline edge all the way round, tinted by the tone, with a title, a body and actions
  * under them. `Banner` is the strip across a screen's edge for a state that holds; `Problem` says
  * what went wrong with the raw message folded away; a callout sits in the content beside what it
- * is about.
+ * is about, and is no failure: a failed read is a `PageState`.
  */
 export function Callout({ tone = 'info', title, icon, actions, className, children }: CalloutProps) {
     const Icon = ICON[tone]

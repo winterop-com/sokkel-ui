@@ -193,7 +193,8 @@ export function MapLegend({
             {narrow && (
                 <Button
                     variant="ghost"
-                    size="icon-xs"
+                    size="xs"
+                    square
                     aria-expanded
                     aria-label={words.hide}
                     className="float-right -mt-1 -mr-1.5 ml-1 text-muted-foreground"

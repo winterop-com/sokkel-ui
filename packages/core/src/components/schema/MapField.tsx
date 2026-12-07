@@ -144,7 +144,7 @@ export function MapField({ form, path, at, label, readOnly, head, control }: Map
                                     <IconButton
                                         label={settled ? form.words.removeEntry(label, row.key) : form.words.removeRow(label, place)}
                                         type="button"
-                                        size="icon"
+                                        size="md"
                                         onClick={() => update(rows.filter((one) => one.id !== row.id))}
                                     >
                                         <X aria-hidden />

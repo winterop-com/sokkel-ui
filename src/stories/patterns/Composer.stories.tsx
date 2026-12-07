@@ -62,7 +62,7 @@ function Live({
     return (
         <Composer
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
             onSend={() => {
                 setValue('')
                 setAttachments([])
@@ -193,7 +193,7 @@ export const Mentions: StoryObj = {
         const [mentioned, setMentioned] = useState<string[]>([])
         return (
             <Ground>
-                <Live initial="Can @gr" mentions={{ people: PEOPLE, defaultOpen: true, onChange: setMentioned }} />
+                <Live initial="Can @gr" mentions={{ people: PEOPLE, defaultOpen: true, onMentionedChange: setMentioned }} />
                 <p className="text-xs text-muted-foreground">Mentioned: {mentioned.length === 0 ? 'no one' : mentioned.join(', ')}</p>
             </Ground>
         )

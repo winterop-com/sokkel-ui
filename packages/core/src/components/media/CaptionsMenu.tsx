@@ -66,9 +66,7 @@ export function CaptionsMenu({ tracks, track, onTrackChange, style, onStyleChang
     return (
         <DropdownMenu onOpenChange={onOpenChange}>
             <DropdownMenuTrigger
-                render={
-                    <Button variant="ghost" size="icon" aria-label={words.captions} aria-pressed={on} className={toneButton('overlay')} />
-                }
+                render={<Button variant="ghost" square aria-label={words.captions} aria-pressed={on} className={toneButton('overlay')} />}
             >
                 <Captions className={cn(on && 'text-primary')} aria-hidden />
             </DropdownMenuTrigger>

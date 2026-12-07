@@ -262,7 +262,7 @@ function RunsListPage() {
             <Page>
                 <PageHeader title="Runs" count={`${RUNS.length} loaded`} actions={<Button>Run a job</Button>} />
                 <DataTable
-                    search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                     toolbar={
                         <>
                             <FilterChip facet="Status" options={STATUS_OPTIONS} selected={status} onSelectedChange={setStatus} />
@@ -294,7 +294,7 @@ function ServiceForm() {
                 <PageHeader title="New service" />
                 <Section title="Service">
                     <Columns gap="lg" className="@container">
-                        <CodeField id="code" value={code} onChange={setCode} />
+                        <CodeField id="code" value={code} onValueChange={setCode} />
                         <TextField
                             id="base-url"
                             label="Base URL"

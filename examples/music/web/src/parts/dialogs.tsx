@@ -59,7 +59,7 @@ function NameDialog({
             description={description}
             confirm={{ label: verb, onConfirm: submit, why }}
         >
-            <TextField id="playlist-name" label="Name" value={name} onChange={setName} onEnter={submit} autoFocus />
+            <TextField id="playlist-name" label="Name" value={name} onValueChange={setName} onEnter={submit} autoFocus />
         </DialogShell>
     )
 }

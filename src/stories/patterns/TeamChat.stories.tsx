@@ -559,7 +559,7 @@ function Reply({ placeholder, thread = false }: { placeholder: string; thread?: 
     return (
         <MessageComposer
             value={draft}
-            onChange={setDraft}
+            onValueChange={setDraft}
             onSend={() => setDraft('')}
             attach
             emojiPicker

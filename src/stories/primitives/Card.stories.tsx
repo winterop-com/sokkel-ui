@@ -19,7 +19,7 @@ export const Variants: StoryObj = {
     render: () => (
         <>
             <Columns>
-                {(['default', 'sm'] as const).map((size) => (
+                {(['md', 'sm'] as const).map((size) => (
                     <Stack key={size} gap="sm">
                         <Caption>{size}</Caption>
                         <Card size={size}>
@@ -27,7 +27,7 @@ export const Variants: StoryObj = {
                                 <CardTitle>Nightly export</CardTitle>
                                 <CardDescription>Exports the day's orders every night at 02:00.</CardDescription>
                                 <CardAction>
-                                    <Button variant="ghost" size="icon-sm" aria-label="More">
+                                    <Button variant="ghost" size="sm" square aria-label="More">
                                         <MoreHorizontal />
                                     </Button>
                                 </CardAction>

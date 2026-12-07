@@ -200,12 +200,18 @@ function Editor({ saved }: { saved: ValidationRule }) {
                 >
                     <Stack gap="lg">
                         <Columns count={2} min="xs" gap="md">
-                            <TextField id="rule-name" label="Name" value={draft.name} onChange={(value) => set('name', value)} required />
+                            <TextField
+                                id="rule-name"
+                                label="Name"
+                                value={draft.name}
+                                onValueChange={(value) => set('name', value)}
+                                required
+                            />
                             <SelectField
                                 id="rule-importance"
                                 label="Importance"
                                 value={draft.importance}
-                                onChange={(value) => set('importance', value as Importance)}
+                                onValueChange={(value) => set('importance', value as Importance)}
                                 options={[
                                     { value: 'high', label: 'High' },
                                     { value: 'medium', label: 'Medium' },
@@ -219,7 +225,7 @@ function Editor({ saved }: { saved: ValidationRule }) {
                             multiline
                             rows={2}
                             value={draft.instruction}
-                            onChange={(value) => set('instruction', value)}
+                            onValueChange={(value) => set('instruction', value)}
                         />
                         <ExpressionField
                             id="rule-left"
@@ -233,7 +239,7 @@ function Editor({ saved }: { saved: ValidationRule }) {
                             id="rule-left-strategy"
                             label="When the left side has missing values"
                             value={draft.leftStrategy}
-                            onChange={(value) => set('leftStrategy', value as MissingValueStrategy)}
+                            onValueChange={(value) => set('leftStrategy', value as MissingValueStrategy)}
                             options={STRATEGY_OPTIONS}
                             help={STRATEGIES[draft.leftStrategy].description}
                         />
@@ -241,7 +247,7 @@ function Editor({ saved }: { saved: ValidationRule }) {
                             id="rule-operator"
                             label="Operator"
                             value={draft.operator}
-                            onChange={(value) => set('operator', value as Operator)}
+                            onValueChange={(value) => set('operator', value as Operator)}
                             options={(Object.keys(OPERATORS) as Operator[]).map((one) => ({
                                 value: one,
                                 label: `${OPERATORS[one].label} (${OPERATORS[one].sign})`,
@@ -259,7 +265,7 @@ function Editor({ saved }: { saved: ValidationRule }) {
                             id="rule-right-strategy"
                             label="When the right side has missing values"
                             value={draft.rightStrategy}
-                            onChange={(value) => set('rightStrategy', value as MissingValueStrategy)}
+                            onValueChange={(value) => set('rightStrategy', value as MissingValueStrategy)}
                             options={STRATEGY_OPTIONS}
                             help={STRATEGIES[draft.rightStrategy].description}
                         />
@@ -286,8 +292,8 @@ function Editor({ saved }: { saved: ValidationRule }) {
                             />
                         </Field>
                         <Columns count={2} min="xs" gap="md">
-                            <SelectField id="rule-from" label="From" value={from} onChange={setFrom} options={PERIOD_OPTIONS} />
-                            <SelectField id="rule-to" label="To" value={to} onChange={setTo} options={PERIOD_OPTIONS} />
+                            <SelectField id="rule-from" label="From" value={from} onValueChange={setFrom} options={PERIOD_OPTIONS} />
+                            <SelectField id="rule-to" label="To" value={to} onValueChange={setTo} options={PERIOD_OPTIONS} />
                         </Columns>
                         {run !== null && (
                             <>

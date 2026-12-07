@@ -476,10 +476,6 @@
             "types": "./dist/components/ListingBar.d.ts",
             "import": "./dist/components/ListingBar.js"
         },
-        "./Loaders": {
-            "types": "./dist/components/Loaders.d.ts",
-            "import": "./dist/components/Loaders.js"
-        },
         "./Loading": {
             "types": "./dist/components/Loading.d.ts",
             "import": "./dist/components/Loading.js"
@@ -771,10 +767,6 @@
         "./SchemeChoice": {
             "types": "./dist/components/SchemeChoice.d.ts",
             "import": "./dist/components/SchemeChoice.js"
-        },
-        "./ThemeToggle": {
-            "types": "./dist/components/ThemeToggle.d.ts",
-            "import": "./dist/components/ThemeToggle.js"
         },
         "./TimeField": {
             "types": "./dist/components/TimeField.d.ts",
@@ -1288,10 +1280,6 @@
             "types": "./dist/components/ui/slider.d.ts",
             "import": "./dist/components/ui/slider.js"
         },
-        "./primitives/sonner": {
-            "types": "./dist/components/ui/sonner.d.ts",
-            "import": "./dist/components/ui/sonner.js"
-        },
         "./primitives/spinner": {
             "types": "./dist/components/ui/spinner.d.ts",
             "import": "./dist/components/ui/spinner.js"
@@ -1624,7 +1612,6 @@
         "remark-math": "^6.0.0",
         "remark-parse": "^11.0.0",
         "shiki": "^4.6.0",
-        "sonner": "^2.0.8",
         "tailwindcss": "^4.3.5",
         "unified": "^11.0.5",
         "yaml": "^2.8.1"
@@ -1724,9 +1711,6 @@
             "optional": true
         },
         "shiki": {
-            "optional": true
-        },
-        "sonner": {
             "optional": true
         },
         "unified": {

@@ -120,13 +120,13 @@ export function UnsavedEdit() {
                     },
                 }}
             >
-                <TextField id="edit-name" label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+                <TextField id="edit-name" label="Name" value={draft.name} onValueChange={(name) => setDraft({ ...draft, name })} />
                 <TextField
                     id="edit-description"
                     label="Description"
                     multiline
                     value={draft.description}
-                    onChange={(value) => setDraft({ ...draft, description: value })}
+                    onValueChange={(value) => setDraft({ ...draft, description: value })}
                     rows={3}
                 />
                 <TextField
@@ -135,7 +135,7 @@ export function UnsavedEdit() {
                     hint="seconds"
                     mono
                     value={draft.timeout}
-                    onChange={(timeout) => setDraft({ ...draft, timeout })}
+                    onValueChange={(timeout) => setDraft({ ...draft, timeout })}
                     issues={timeoutIssues}
                     issueOpen={issueOpen}
                     onIssueOpenChange={setIssueOpen}
@@ -241,14 +241,19 @@ export function DetailsSheet() {
                     </SheetHeader>
                     <Stack gap="none" className="min-h-0 flex-1 overflow-y-auto">
                         <Stack gap="lg" className="flex-1 p-4">
-                            <TextField id="sheet-name" label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+                            <TextField
+                                id="sheet-name"
+                                label="Name"
+                                value={draft.name}
+                                onValueChange={(name) => setDraft({ ...draft, name })}
+                            />
                             <TextField
                                 id="sheet-description"
                                 label="Description"
                                 multiline
                                 rows={3}
                                 value={draft.description}
-                                onChange={(value) => setDraft({ ...draft, description: value })}
+                                onValueChange={(value) => setDraft({ ...draft, description: value })}
                             />
                             <Field id="sheet-owner" label="Owner">
                                 <NativeSelect
@@ -283,7 +288,7 @@ export function DetailsSheet() {
                                 hint="seconds"
                                 mono
                                 value={draft.timeout}
-                                onChange={(timeout) => setDraft({ ...draft, timeout })}
+                                onValueChange={(timeout) => setDraft({ ...draft, timeout })}
                             />
                         </Stack>
                         <SaveBar
@@ -361,7 +366,7 @@ export function Duplicate() {
                     required
                     mono
                     value={code}
-                    onChange={setCode}
+                    onValueChange={setCode}
                     issues={issues}
                     issueOpen={issueOpen}
                     onIssueOpenChange={setIssueOpen}

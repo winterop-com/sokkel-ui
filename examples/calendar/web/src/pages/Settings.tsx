@@ -105,14 +105,14 @@ export function Settings({
                                         id="day-start"
                                         label="From"
                                         value={String(options.dayStart)}
-                                        onChange={(value) => setSettings({ dayStart: Math.min(Number(value), options.dayEnd - 1) })}
+                                        onValueChange={(value) => setSettings({ dayStart: Math.min(Number(value), options.dayEnd - 1) })}
                                         options={HOURS.slice(0, 23)}
                                     />
                                     <SelectField
                                         id="day-end"
                                         label="To"
                                         value={String(options.dayEnd)}
-                                        onChange={(value) => setSettings({ dayEnd: Math.max(Number(value), options.dayStart + 1) })}
+                                        onValueChange={(value) => setSettings({ dayEnd: Math.max(Number(value), options.dayStart + 1) })}
                                         options={HOURS.slice(1)}
                                     />
                                 </Row>
@@ -129,7 +129,7 @@ export function Settings({
                                     id="zone"
                                     label="Zone"
                                     value={options.zone}
-                                    onChange={(zone) => setSettings({ zone })}
+                                    onValueChange={(zone) => setSettings({ zone })}
                                     options={ZONES.map((zone) => ({ value: zone.id, label: zone.label, detail: zone.id }))}
                                 />
                             ),
@@ -145,7 +145,7 @@ export function Settings({
                                     id="second-zone"
                                     label="Zone"
                                     value={options.secondZone}
-                                    onChange={(secondZone) => setSettings({ secondZone })}
+                                    onValueChange={(secondZone) => setSettings({ secondZone })}
                                     options={[
                                         { value: '', label: 'None' },
                                         ...ZONES.filter((zone) => zone.id !== options.zone).map((zone) => ({
@@ -171,7 +171,7 @@ export function Settings({
                     icon: Palette,
                     settings: useThemeSettings({
                         value: appearance.settings,
-                        onChange: appearance.setSettings,
+                        onValueChange: appearance.setSettings,
                         themes,
                         corners: CORNERS,
                         system: true,

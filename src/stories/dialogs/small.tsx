@@ -66,7 +66,7 @@ export function Rename() {
                 description="The name is what lists show. The code stays, so links and references keep working."
                 confirm={{ label: 'Rename', onConfirm: save, why: same ? 'The name is unchanged.' : undefined }}
             >
-                <TextField id="rename" label="Name" value={name} onChange={setName} onEnter={save} autoFocus />
+                <TextField id="rename" label="Name" value={name} onValueChange={setName} onEnter={save} autoFocus />
             </DialogShell>
         </Behind>
     )
@@ -169,7 +169,7 @@ export function Refused() {
                     hint="Shown on the run"
                     multiline
                     value={note}
-                    onChange={(value) => setNote(value)}
+                    onValueChange={(value) => setNote(value)}
                     rows={2}
                 />
             </DialogShell>
@@ -221,7 +221,7 @@ export function Created() {
                         required
                         mono
                         value={code}
-                        onChange={setCode}
+                        onValueChange={setCode}
                         onBlur={() => {
                             if (code !== '') setLeft(true)
                         }}
@@ -344,7 +344,7 @@ export function SessionExpired() {
                     label="Password"
                     type="password"
                     value={password}
-                    onChange={(value) => {
+                    onValueChange={(value) => {
                         setPassword(value)
                         setWrong(false)
                     }}
@@ -521,7 +521,7 @@ export function PickOne() {
                 footer={chosen === null ? 'Nothing chosen' : <span className="font-mono text-foreground">{chosen}</span>}
                 confirm={{ label: 'Add step', onConfirm: () => setOpen(false), why: chosen === null ? 'Choose a block.' : undefined }}
             >
-                <CapabilityPicker items={BLOCKS} capabilities={CAPABILITIES} onChoose={setChosen} className="h-96" />
+                <CapabilityPicker items={BLOCKS} capabilities={CAPABILITIES} onSelect={setChosen} className="h-96" />
             </DialogShell>
         </Behind>
     )
@@ -565,7 +565,7 @@ export function Schedule() {
                 <CronField
                     id="schedule-cron"
                     value={cron}
-                    onChange={setCron}
+                    onValueChange={setCron}
                     required
                     from={new Date('2026-11-05T10:17:00Z')}
                     placeholder="0 2 * * *"
@@ -670,7 +670,7 @@ function ZonedSchedule({
                 <CronField
                     id="schedule-zone-cron"
                     value={cron}
-                    onChange={change}
+                    onValueChange={change}
                     from={BEFORE_SPRING}
                     timeZone={OSLO}
                     runs={answer.runs}
@@ -736,7 +736,7 @@ export function ScheduleReadOnly() {
                 <CronField
                     id="schedule-read-cron"
                     value="30 2 * * 1-5"
-                    onChange={() => undefined}
+                    onValueChange={() => undefined}
                     from={BEFORE_SPRING}
                     timeZone={OSLO}
                     readOnly
@@ -760,7 +760,7 @@ export function SchedulePaused() {
                 <CronField
                     id="schedule-paused-cron"
                     value="0 7 * * 1"
-                    onChange={() => undefined}
+                    onValueChange={() => undefined}
                     from={BEFORE_SPRING}
                     timeZone={OSLO}
                     readOnly
@@ -959,7 +959,7 @@ export function RunNote() {
                     why: note.trim() === '' ? 'Write the note first.' : undefined,
                 }}
             >
-                <TextField id="run-note-text" label="Note" multiline rows={4} value={note} onChange={setNote} />
+                <TextField id="run-note-text" label="Note" multiline rows={4} value={note} onValueChange={setNote} />
             </DialogShell>
         </Behind>
     )
@@ -1009,7 +1009,7 @@ export function Workbench() {
             <DialogShell open={open} onOpenChange={setOpen} title="Test the order schema" width="full" finalFocus={false}>
                 <SplitPane
                     className="h-full"
-                    first={<CodeEditor label="Value" value={value} onChange={setValue} language="json" className="h-full" />}
+                    first={<CodeEditor label="Value" value={value} onValueChange={setValue} language="json" className="h-full" />}
                     second={<Code value={result} className="h-full" />}
                 />
             </DialogShell>

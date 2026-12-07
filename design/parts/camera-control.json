@@ -16,7 +16,7 @@
     "sources": {"sokkel-ui": ["packages/core/src/components/CameraControl.tsx"]},
     "anatomy": {
         "container": "A column 12 apart: the pad and the zoom in a row 12 apart, then the presets.",
-        "pad": "A grid of three by three icon buttons (parts' button, secondary, icon size) 4 apart on muted/60, padded 6, rounded by radius-surface: up and left, up, up and right; left, home (ghost), right; down and left, down, down and right, each an arrow pointing its way and named by its word.",
+        "pad": "A grid of three by three icon buttons (parts' button, secondary, square at md) 4 apart on muted/60, padded 6, rounded by radius-surface: up and left, up, up and right; left, home (ghost), right; down and left, down, down and right, each an arrow pointing its way and named by its word.",
         "zoom": "With onZoom: a column of two icon buttons (secondary) 4 apart, zoom in over zoom out.",
         "presets": "With presets: a row of small buttons (outline; the one the camera stands at secondary) 4 apart, wrapping, each the preset's name."
     },

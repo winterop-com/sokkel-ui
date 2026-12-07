@@ -55,7 +55,7 @@ export function Discover({ category, initial }: { category: string; initial: str
         <Stack gap="section">
             <PageHeader title="Discover" description="Shows about the sea, the land and the work in between." />
             <Stack gap="md">
-                <SearchField value={query} onChange={type} placeholder="Search shows and episodes" />
+                <SearchField value={query} onValueChange={type} placeholder="Search shows and episodes" />
                 <ChipBar
                     label="Categories"
                     chips={[{ value: ALL, label: 'All' }, ...CATEGORIES.map((one) => ({ value: one.id, label: one.label }))]}

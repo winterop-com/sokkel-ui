@@ -91,7 +91,7 @@
         },
         "value": {
             "type": "text",
-            "does": "The document, held from outside with onChange; a new value replaces it without calling onChange."
+            "does": "The document, held from outside with onValueChange; a new value replaces it without calling onValueChange."
         },
         "doc": {
             "type": "node",

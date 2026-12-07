@@ -325,7 +325,7 @@ function contentOf<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: 
                 align={column.align === 'end' ? 'end' : 'start'}
                 weekStartsOn={spec.editor === 'date' ? spec.weekStartsOn : undefined}
                 onMove={(move) => moveEdit(table, move)}
-                onChoose={(value) => {
+                onSelect={(value) => {
                     if (saveEdit(table, false, value)) closeEdit(table, true)
                 }}
                 onLeave={() => leaveEdit(table, { row: entry.key, column: column.id })}

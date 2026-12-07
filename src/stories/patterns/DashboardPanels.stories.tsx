@@ -542,15 +542,15 @@ function Variables() {
         <Ground title="Variables">
             <VariablesBar
                 variables={[
-                    { kind: 'select', id: 'project', label: 'project', value: project, options: PROJECTS, onChange: setProject },
-                    { kind: 'select', id: 'job', label: 'job', value: job, options: JOB_OPTIONS, onChange: setJob },
-                    { kind: 'toggle', id: 'live', label: 'live', checked: live, onChange: setLive },
+                    { kind: 'select', id: 'project', label: 'project', value: project, options: PROJECTS, onValueChange: setProject },
+                    { kind: 'select', id: 'job', label: 'job', value: job, options: JOB_OPTIONS, onValueChange: setJob },
+                    { kind: 'toggle', id: 'live', label: 'live', checked: live, onCheckedChange: setLive },
                 ]}
                 end={
                     <>
                         <TimeRangePicker
                             value={range}
-                            onChange={setRange}
+                            onValueChange={setRange}
                             defaultMonth={new Date(2026, 10, 1)}
                             today={new Date(2026, 10, 4)}
                         />
@@ -583,7 +583,7 @@ function OpenRange() {
         <Row gap="none" align="stretch" justify="end" className="min-h-svh bg-background p-6 text-foreground">
             <TimeRangePicker
                 value={range}
-                onChange={setRange}
+                onValueChange={setRange}
                 defaultMonth={new Date(2026, 9, 1)}
                 today={new Date(2026, 9, 20)}
                 defaultOpen
@@ -598,7 +598,7 @@ function OpenTimedRange() {
         <Row gap="none" align="stretch" justify="end" className="min-h-svh bg-background p-6 text-foreground">
             <TimeRangePicker
                 value={range}
-                onChange={setRange}
+                onValueChange={setRange}
                 times
                 defaultMonth={new Date(2026, 9, 1)}
                 today={new Date(2026, 9, 20)}

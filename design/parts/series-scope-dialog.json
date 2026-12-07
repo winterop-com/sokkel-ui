@@ -36,7 +36,7 @@
             "values": ["this", "following", "all"],
             "does": "The scope chosen when it opens; the first offered by default."
         },
-        "onChoose": {"type": "callback", "does": "Hears the scope chosen once the verb is pressed."}
+        "onSelect": {"type": "callback", "does": "Hears the scope chosen once the verb is pressed."}
     },
     "states": {
         "rest": {"means": "Open, the first scope chosen."},

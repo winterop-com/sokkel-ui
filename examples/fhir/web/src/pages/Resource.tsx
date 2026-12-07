@@ -212,7 +212,7 @@ export function ResourcePage({
                     label={making ? `New ${type}` : key}
                     language="json"
                     value={text}
-                    onChange={edit}
+                    onValueChange={edit}
                     schema={schema}
                     marks={issueMarks(
                         behind

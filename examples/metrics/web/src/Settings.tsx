@@ -147,7 +147,7 @@ export function SettingsPage({ prefs, frame, open, onClose }: { prefs: Preferenc
                     settings: [
                         ...useThemeSettings({
                             value: settings,
-                            onChange: setSettings,
+                            onValueChange: setSettings,
                             themes: frame.themes,
                             corners: CORNERS,
                             typefaces: TYPEFACES,

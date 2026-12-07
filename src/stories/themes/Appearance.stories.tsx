@@ -47,7 +47,7 @@ function SchemeDemo({ globals }: { globals: Record<string, unknown> }) {
     )
 }
 
-/** `useScheme` behind a three-way choice and `SchemeToggle`, the theme toggle wired to it: both follow the one kept scheme. */
+/** `useScheme` behind a three-way choice and `SchemeToggle`, the light and dark switch wired to it: both follow the one kept scheme. */
 export const Scheme: StoryObj = {
     parameters: { frame: 'padded' },
     render: (_, { globals }) => <SchemeDemo globals={globals} />,
@@ -80,7 +80,7 @@ function SettingsDemo({ globals }: { globals: Record<string, unknown> }) {
                         <Section title="Appearance">
                             <ThemePicker
                                 value={settings}
-                                onChange={setSettings}
+                                onValueChange={setSettings}
                                 themes={THEMES}
                                 corners={CORNERS}
                                 typefaces={TYPEFACES}

@@ -57,14 +57,15 @@ function PaginationItem({ ...props }: PaginationItemProps) {
 
 export type PaginationLinkProps = {
     isActive?: boolean
-} & Pick<React.ComponentProps<typeof Button>, 'size'> &
+} & Pick<React.ComponentProps<typeof Button>, 'size' | 'square'> &
     React.ComponentProps<'a'>
 
-function PaginationLink({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) {
+function PaginationLink({ className, isActive, size = 'md', square = true, ...props }: PaginationLinkProps) {
     return (
         <Button
             variant={isActive ? 'outline' : 'ghost'}
             size={size}
+            square={square}
             className={cn(className)}
             nativeButton={false}
             render={<Link aria-current={isActive ? 'page' : undefined} data-slot="pagination-link" data-active={isActive} {...props} />}
@@ -77,7 +78,7 @@ export type PaginationPreviousProps = React.ComponentProps<typeof PaginationLink
 function PaginationPrevious({ className, text, ...props }: PaginationPreviousProps) {
     const words = useWords(PAGINATION_PART)
     return (
-        <PaginationLink aria-label={words.previousLabel} size="default" className={cn('pl-1.5!', className)} {...props}>
+        <PaginationLink aria-label={words.previousLabel} size="md" className={cn('pl-1.5!', className)} {...props}>
             <ChevronLeftIcon data-icon="inline-start" />
             <span className="hidden sm:block">{text ?? words.previous}</span>
         </PaginationLink>
@@ -89,7 +90,7 @@ export type PaginationNextProps = React.ComponentProps<typeof PaginationLink> & 
 function PaginationNext({ className, text, ...props }: PaginationNextProps) {
     const words = useWords(PAGINATION_PART)
     return (
-        <PaginationLink aria-label={words.nextLabel} size="default" className={cn('pr-1.5!', className)} {...props}>
+        <PaginationLink aria-label={words.nextLabel} size="md" className={cn('pr-1.5!', className)} {...props}>
             <span className="hidden sm:block">{text ?? words.next}</span>
             <ChevronRightIcon data-icon="inline-end" />
         </PaginationLink>

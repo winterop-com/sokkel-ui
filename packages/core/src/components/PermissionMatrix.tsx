@@ -89,7 +89,7 @@ export interface PermissionMatrixProps {
     value: Grants
     /** The grants as last saved; cells that differ from it are marked. */
     saved?: Grants
-    onChange?: (role: string, permission: string, granted: boolean) => void
+    onGrantChange?: (role: string, permission: string, granted: boolean) => void
     className?: string
     words?: Partial<PermissionMatrixWords>
 }
@@ -110,7 +110,7 @@ interface MatrixLine {
  * When the box is too narrow for every role's column, it shows one role at a time with a picker
  * above to choose which, so a phone reads one column instead of scrolling through all of them.
  */
-export function PermissionMatrix({ roles, groups, value, saved, onChange, className, words: given }: PermissionMatrixProps) {
+export function PermissionMatrix({ roles, groups, value, saved, onGrantChange, className, words: given }: PermissionMatrixProps) {
     const words = useWords(PERMISSION_MATRIX_PART, given)
     // One role at a time once the permission column and every role's column no longer fit.
     const box = useRef<HTMLDivElement>(null)
@@ -199,7 +199,7 @@ export function PermissionMatrix({ roles, groups, value, saved, onChange, classN
                                 aria-label={words.toggle(permission.label, role.label)}
                                 className={cn(locked && 'cursor-default opacity-60')}
                                 onCheckedChange={(next) => {
-                                    if (!locked) onChange?.(role.id, permission.id, next)
+                                    if (!locked) onGrantChange?.(role.id, permission.id, next)
                                 }}
                             />
                             {isChanged && (

@@ -36,7 +36,9 @@ export interface ProblemProps {
  * Something that went wrong, said for a person: what happened in one sentence, then where and what
  * a right value looks like, with machine words marked by backticks drawn in the code face. The raw
  * message a program produced, such as a validator's or a stack trace, is folded away under the
- * technical details, for whoever needs it.
+ * technical details, for whoever needs it. It stands beside what went wrong (a refused save, a
+ * failed import); a failed read of the page's own data is a `PageState`, a state of the whole
+ * screen that holds a `Banner`, and a note that is no failure a `Callout`.
  */
 export function Problem({ title, detail, technical, actions, tone = 'error', className, words: given }: ProblemProps) {
     const words = useWords(PROBLEM_PART, given)

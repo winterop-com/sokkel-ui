@@ -36,7 +36,7 @@ function Editor({ pane }: { pane?: 'preview' }) {
         <Stack className="h-dvh p-6">
             <EditPreview
                 defaultPane={pane}
-                edit={<CodeEditor value={value} onChange={setValue} wrap label="The page as markdown" />}
+                edit={<CodeEditor value={value} onValueChange={setValue} wrap label="The page as markdown" />}
                 preview={<Markdown content={value} scale="document" />}
                 words={{ edit: 'Markdown' }}
                 className="flex-1"
@@ -65,7 +65,16 @@ function NotePane() {
                 variant="pane"
                 id="story-note"
                 view={view}
-                edit={<CodeEditor variant="pane" language="markdown" value={value} onChange={setValue} wrap label="The note as markdown" />}
+                edit={
+                    <CodeEditor
+                        variant="pane"
+                        language="markdown"
+                        value={value}
+                        onValueChange={setValue}
+                        wrap
+                        label="The note as markdown"
+                    />
+                }
                 preview={<Markdown content={value} scale="document" />}
                 className="flex-1"
             />

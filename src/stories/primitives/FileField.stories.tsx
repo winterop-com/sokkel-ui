@@ -31,12 +31,12 @@ const MEGABYTE = 1_000_000
 function Live({
     initial = [],
     ...props
-}: { initial?: readonly File[] } & Omit<React.ComponentProps<typeof FileField>, 'value' | 'onChange'>) {
+}: { initial?: readonly File[] } & Omit<React.ComponentProps<typeof FileField>, 'value' | 'onValueChange'>) {
     const [files, setFiles] = useState<File[]>([...initial])
     return (
         <TooltipProvider>
             <Stack gap="lg" className="max-w-xl">
-                <FileField {...props} value={files} onChange={setFiles} />
+                <FileField {...props} value={files} onValueChange={setFiles} />
             </Stack>
         </TooltipProvider>
     )
@@ -186,7 +186,7 @@ export const InForm: StoryObj = {
                         maxSize={10 * MEGABYTE}
                         error={files.length === 0 ? 'Add the orders to import.' : null}
                         value={files}
-                        onChange={setFiles}
+                        onValueChange={setFiles}
                     />
                 </Stack>
             </TooltipProvider>
@@ -231,7 +231,7 @@ export const PageDrop: StoryObj = {
                             label="Orders"
                             {...ORDER_LIMITS}
                             value={files}
-                            onChange={setFiles}
+                            onValueChange={setFiles}
                             refused={refused}
                             onRefusedChange={setRefused}
                         />

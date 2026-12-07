@@ -13,7 +13,7 @@ function Closed() {
     return (
         <TooltipProvider>
             <Tooltip>
-                <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Run" />}>
+                <TooltipTrigger render={<Button variant="outline" square aria-label="Run" />}>
                     <Play />
                 </TooltipTrigger>
                 <TooltipContent>Run import-orders now</TooltipContent>
@@ -27,7 +27,7 @@ function Open() {
         <div className="min-h-svh bg-background p-6 pt-16 text-foreground">
             <TooltipProvider>
                 <Tooltip defaultOpen>
-                    <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Run" />}>
+                    <TooltipTrigger render={<Button variant="outline" square aria-label="Run" />}>
                         <Play />
                     </TooltipTrigger>
                     <TooltipContent>Run import-orders now</TooltipContent>
@@ -43,13 +43,13 @@ function Toolbar() {
             <TooltipProvider>
                 <Row align="stretch" wrap>
                     <Tooltip>
-                        <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Run" />}>
+                        <TooltipTrigger render={<Button variant="outline" square aria-label="Run" />}>
                             <Play />
                         </TooltipTrigger>
                         <TooltipContent>Run</TooltipContent>
                     </Tooltip>
                     <Tooltip defaultOpen>
-                        <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Pause schedule" />}>
+                        <TooltipTrigger render={<Button variant="outline" square aria-label="Pause schedule" />}>
                             <Pause />
                         </TooltipTrigger>
                         <TooltipContent side="bottom">
@@ -58,7 +58,7 @@ function Toolbar() {
                         </TooltipContent>
                     </Tooltip>
                     <Tooltip>
-                        <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Retry" disabled />}>
+                        <TooltipTrigger render={<Button variant="outline" square aria-label="Retry" disabled />}>
                             <RotateCcw />
                         </TooltipTrigger>
                         <TooltipContent>Retry the failed run</TooltipContent>

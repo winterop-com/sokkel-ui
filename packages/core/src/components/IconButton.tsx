@@ -1,13 +1,13 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { Button } from './ui/button'
+import { Button, type ButtonSize } from './ui/button'
 import { Kbd } from './ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 export type IconButtonProps = Omit<
     ComponentProps<typeof Button>,
-    'children' | 'size' | 'aria-label' | 'aria-pressed' | 'reason' | 'reasonSide'
+    'children' | 'size' | 'square' | 'aria-label' | 'aria-pressed' | 'reason' | 'reasonSide'
 > & {
     /** What the button does, said by its tooltip and its accessible name. */
     label: string
@@ -19,7 +19,8 @@ export type IconButtonProps = Omit<
     destructive?: boolean
     /** The icon. */
     children: ReactNode
-    size?: 'icon-xs' | 'icon-sm' | 'icon' | 'icon-lg'
+    /** Its step on the size scale; the button is square at that step's height. */
+    size?: ButtonSize
     /** On or off, for a button that toggles; leave it out for one that acts. */
     pressed?: boolean
     /** Which side the tooltip opens on. */
@@ -46,7 +47,7 @@ export function IconButton({
     destructive = false,
     children,
     variant = 'ghost',
-    size = 'icon-sm',
+    size = 'sm',
     pressed,
     side = 'top',
     reason,
@@ -71,6 +72,7 @@ export function IconButton({
                         }
                         variant={variant}
                         size={size}
+                        square
                         aria-label={label}
                         aria-pressed={on}
                         disabled={held || disabled}

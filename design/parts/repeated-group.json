@@ -127,7 +127,7 @@
         "move": {
             "height": "density.control",
             "width": "density.control",
-            "note": "parts/button's icon size: density.control square, a finger square below 768."
+            "note": "parts/button square at md: density.control square, a finger square below 768."
         },
         "remove": {"note": "parts/button's sm size, as Add is."},
         "grip": {

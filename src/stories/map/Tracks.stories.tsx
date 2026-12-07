@@ -100,7 +100,7 @@ function TrackPopup({ track, onClose, onFollow }: { track: Track; onClose: () =>
                 { label: 'Position', value: formatCoordinates(track.position) },
             ]}
             action={onFollow === undefined ? undefined : { label: 'Follow', onClick: onFollow }}
-            onClose={onClose}
+            onOpenChange={onClose}
         />
     )
 }

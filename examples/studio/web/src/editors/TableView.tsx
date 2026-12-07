@@ -59,7 +59,7 @@ export function TableView({ table }: { table: Table }) {
                     columns={resultColumns(names, all)}
                     rows={rows}
                     rowKey={(row) => row.key}
-                    search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                     defaultPageSize={100}
                     minWidth="auto"
                     words={{ rows: (count) => counted(count, 'row') }}

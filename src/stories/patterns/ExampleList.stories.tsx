@@ -19,7 +19,7 @@ function List({ tabs }: { tabs: boolean }) {
             <ExampleList
                 {...(tabs ? { tabs: QUERY_TABS } : { groups: QUERY_TABS[0]?.groups })}
                 chosen={chosen}
-                onChoose={(example) => setChosen(example.id)}
+                onSelect={(example) => setChosen(example.id)}
             />
         </Section>
     )

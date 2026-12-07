@@ -129,7 +129,7 @@ function Rainfall() {
                                           },
                                       ]),
                             ]}
-                            onClose={() => setReading(null)}
+                            onOpenChange={() => setReading(null)}
                         />
                     )}
                 </MapView>

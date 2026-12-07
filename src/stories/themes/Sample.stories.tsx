@@ -75,7 +75,7 @@ function ThemeSample() {
                         Stop
                     </Button>
                 </Row>
-                <SearchField value={query} onChange={setQuery} placeholder="Search" shortcut={false} />
+                <SearchField value={query} onValueChange={setQuery} placeholder="Search" shortcut={false} />
                 <Row gap="2xs" align="stretch" wrap>
                     <StatusChip status="succeeded" />
                     <StatusChip status="failed" />

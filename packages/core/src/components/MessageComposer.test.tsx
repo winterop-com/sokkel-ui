@@ -26,7 +26,7 @@ afterEach(() => {
 /** A composer holding its own text, as an app does, with the given props over it. */
 function Held({ initial, ...props }: Partial<MessageComposerProps> & { initial: string }) {
     const [value, setValue] = useState(initial)
-    return <MessageComposer value={value} onChange={setValue} onSend={() => {}} {...props} />
+    return <MessageComposer value={value} onValueChange={setValue} onSend={() => {}} {...props} />
 }
 
 function mount(props: Partial<MessageComposerProps> & { initial?: string } = {}) {

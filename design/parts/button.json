@@ -8,10 +8,10 @@
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ebf2a56",
-            "note": "The six variants at xs, sm, default and lg, icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, and IconButton (xs, sm, md; label as name and tooltip). Not yet: icon-lg, destructiveHover, opensMenu, inGroup, invalid, keyboard-only focus ring."
+            "note": "The six variants at xs, sm, md and lg, icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, and IconButton (xs, sm, md; label as name and tooltip). Not yet: square at lg, destructiveHover, opensMenu, inGroup, invalid, keyboard-only focus ring."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "64f4b19",
             "note": "Every variant and state, icon buttons, inGroup; one row at every size with the edge glyphs and the focus ring beside its ends."
         }
@@ -37,9 +37,14 @@
             "does": "The look. One default (filled) button per group, the main action, placed last."
         },
         "size": {
-            "values": ["xs", "sm", "default", "lg", "icon-xs", "icon-sm", "icon", "icon-lg"],
-            "default": "default",
-            "does": "Height, padding, text and icon size. The icon sizes are square."
+            "values": ["xs", "sm", "md", "lg"],
+            "default": "md",
+            "does": "Height, padding, text and icon size, on the one size scale."
+        },
+        "square": {
+            "type": "boolean",
+            "default": false,
+            "does": "Drawn square at its size's height, for an icon alone; an icon button always is (sizes square-xs to square-lg)."
         },
         "iconPlace": {
             "values": ["none", "start", "end"],
@@ -121,7 +126,7 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger"
         },
-        "default": {
+        "md": {
             "height": "density.control",
             "padX": 10,
             "padXWithIcon": 8,
@@ -141,7 +146,7 @@
             "radius": "radius-control",
             "phoneMinHeight": "spacing-finger"
         },
-        "icon-xs": {
+        "square-xs": {
             "height": "density.control-xs",
             "width": "density.control-xs",
             "icon": 12,
@@ -152,7 +157,7 @@
             "phoneHitArea": "spacing-finger",
             "note": "Keeps its drawn size below md and takes a finger-square hit area, as xs does."
         },
-        "icon-sm": {
+        "square-sm": {
             "height": "density.control-sm",
             "width": "density.control-sm",
             "icon": 16,
@@ -160,9 +165,9 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "IconButton's default size. Square at density.control-sm."
+            "note": "IconButton's default size (sm). Square at density.control-sm."
         },
-        "icon": {
+        "square-md": {
             "height": "density.control",
             "width": "density.control",
             "icon": 16,
@@ -170,7 +175,7 @@
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger"
         },
-        "icon-lg": {
+        "square-lg": {
             "height": "density.control-lg",
             "width": "density.control-lg",
             "icon": 16,
@@ -184,7 +189,7 @@
             "value": "breakpoint-md",
             "note": "The md breakpoint: below it phoneMinHeight and phoneMinWidth apply."
         },
-        "spinner": {"value": 16, "note": "At the icon size of the button's size: 12 for xs and icon-xs, 14 for sm."},
+        "spinner": {"value": 16, "note": "At the icon size of the button's size: 12 for xs (square or not), 14 for sm."},
         "linkUnderlineOffset": 4,
         "controlHeights": {
             "value": "density.control",
@@ -197,7 +202,7 @@
         "gap": 1,
         "width": "Its label's width in cells, measured, plus padX at each end; with an icon, the icon and a gap before the label. An icon button is its icon with padX at each side: 3 columns.",
         "density": "Nothing changes: every control height is one row.",
-        "sizes": {"xs": {"padX": 1}, "sm": {"padX": 1}, "default": {"padX": 1}, "lg": {"padX": 1}},
+        "sizes": {"xs": {"padX": 1}, "sm": {"padX": 1}, "md": {"padX": 1}, "lg": {"padX": 1}},
         "pieces": {
             "spinner": {
                 "width": "1 column, in the icon's place, or before the label when there is no icon; the label stays."
@@ -369,8 +374,20 @@
         {
             "renderer": "sokkel-egui",
             "what": "missing options and states",
-            "spec": "icon-lg, IconButton's tooltip and shortcut, destructiveHover, opensMenu and open, inGroup, invalid, and the xs hit area.",
-            "today": "As of ebf2a56, not built: no icon-lg; IconButton's tooltip is its label alone, with no longer sentence and no shortcut; no destructiveHover, opensMenu or open, inGroup or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap."
+            "spec": "Square at lg, IconButton's tooltip and shortcut, destructiveHover, opensMenu and open, inGroup, invalid, and the xs hit area.",
+            "today": "As of ebf2a56, not built: no square lg; IconButton's tooltip is its label alone, with no longer sentence and no shortcut; no destructiveHover, opensMenu or open, inGroup or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "size names",
+            "spec": "The one size scale: size md (the default) where it said default, and square for an icon alone, square-xs to square-lg where it said icon-xs to icon-lg.",
+            "today": "As of c1d312d, ButtonSize::Default for md; the icon sizes are IconButton's own."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "size names",
+            "spec": "The one size scale: size md (the default) where it said default, and square for an icon alone, square-xs to square-lg where it said icon-xs to icon-lg.",
+            "today": "As of 0288491, ButtonSize::Default for md."
         }
     ]
 }

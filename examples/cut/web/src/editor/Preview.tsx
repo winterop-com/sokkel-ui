@@ -67,7 +67,7 @@ export function Preview({
                     valueText={(value) => `${timecode(value)} of ${timecode(length)}`}
                     step={1 / FPS}
                     largeStep={1}
-                    onChange={playback.seek}
+                    onValueChange={playback.seek}
                     onScrub={(value) => {
                         if (value !== null) playback.seek(value)
                     }}

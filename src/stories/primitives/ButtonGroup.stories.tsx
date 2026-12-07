@@ -33,7 +33,7 @@ export const Variants: StoryObj = {
                 <ButtonGroup>
                     <Button>Run now</Button>
                     <ButtonGroupSeparator />
-                    <Button size="icon" aria-label="More run options">
+                    <Button square aria-label="More run options">
                         <ChevronDown />
                     </Button>
                 </ButtonGroup>
@@ -41,10 +41,10 @@ export const Variants: StoryObj = {
             <Specimen label="with text">
                 <ButtonGroup>
                     <ButtonGroupText>Page</ButtonGroupText>
-                    <Button variant="outline" size="icon" aria-label="Previous page">
+                    <Button variant="outline" square aria-label="Previous page">
                         <ChevronLeft />
                     </Button>
-                    <Button variant="outline" size="icon" aria-label="Next page">
+                    <Button variant="outline" square aria-label="Next page">
                         <ChevronRight />
                     </Button>
                 </ButtonGroup>
@@ -52,7 +52,7 @@ export const Variants: StoryObj = {
             <Specimen label="with input">
                 <ButtonGroup>
                     <Input readOnly defaultValue="https://api.example.org" aria-label="Base URL" />
-                    <Button variant="outline" size="icon" aria-label="Copy base URL">
+                    <Button variant="outline" square aria-label="Copy base URL">
                         <Copy />
                     </Button>
                 </ButtonGroup>

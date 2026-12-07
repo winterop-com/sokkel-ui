@@ -99,7 +99,7 @@ export interface DownloadButtonProps {
     /** Starts armed to remove, waiting for the second press. */
     defaultArmed?: boolean
     variant?: 'default' | 'outline' | 'secondary' | 'ghost'
-    size?: 'sm' | 'default' | 'lg'
+    size?: 'sm' | 'md' | 'lg'
     className?: string
     words?: Partial<DownloadButtonWords>
 }
@@ -134,7 +134,7 @@ export function DownloadButton({
     compact = false,
     defaultArmed = false,
     variant = 'outline',
-    size = 'default',
+    size = 'md',
     className,
     words: given,
 }: DownloadButtonProps) {
@@ -160,7 +160,6 @@ export function DownloadButton({
                   : value !== undefined
                     ? words.share(...percentShare(value))
                     : words.running
-        const icon = size === 'sm' ? 'icon-sm' : size === 'lg' ? 'icon-lg' : 'icon'
         return (
             <span data-slot="download-button" data-state={state} className={cn('inline-flex items-center gap-0.5', className)}>
                 <span role="status" className={cn(buttonVariants({ variant, size }), 'pointer-events-none tabular-nums')}>
@@ -168,17 +167,17 @@ export function DownloadButton({
                     {said}
                 </span>
                 {state === 'running' && onPause !== undefined && (
-                    <IconButton label={words.pause} size={icon} onClick={onPause}>
+                    <IconButton label={words.pause} size={size} onClick={onPause}>
                         <Pause aria-hidden />
                     </IconButton>
                 )}
                 {state === 'paused' && onResume !== undefined && (
-                    <IconButton label={words.resume} size={icon} onClick={onResume}>
+                    <IconButton label={words.resume} size={size} onClick={onResume}>
                         <Play aria-hidden />
                     </IconButton>
                 )}
                 {onCancel !== undefined && (
-                    <IconButton label={words.cancel} size={icon} onClick={onCancel}>
+                    <IconButton label={words.cancel} size={size} onClick={onCancel}>
                         <X aria-hidden />
                     </IconButton>
                 )}

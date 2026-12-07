@@ -96,7 +96,7 @@ describe('ThemePicker made of them', () => {
     const value = { theme: 'paper', scheme: 'dark' as const, density: 'regular', corners: 'theme', typeface: 'theme' }
 
     it('keeps its dark, light and system order and its density row', () => {
-        const html = renderToStaticMarkup(<ThemePicker value={value} onChange={() => undefined} themes={THEMES} system />)
+        const html = renderToStaticMarkup(<ThemePicker value={value} onValueChange={() => undefined} themes={THEMES} system />)
         expect(html.indexOf('>Dark<')).toBeLessThan(html.indexOf('>Light<'))
         expect(html.indexOf('>Light<')).toBeLessThan(html.indexOf('>System<'))
         expect(html).toContain('aria-label="Density"')
@@ -104,21 +104,21 @@ describe('ThemePicker made of them', () => {
     })
 
     it('offers the four text sizes after the density, normal chosen when the look names none, and none when given none', () => {
-        const html = renderToStaticMarkup(<ThemePicker value={value} onChange={() => undefined} themes={THEMES} />)
+        const html = renderToStaticMarkup(<ThemePicker value={value} onValueChange={() => undefined} themes={THEMES} />)
         expect(html).toContain('aria-label="Text size"')
         expect(html.indexOf('aria-label="Density"')).toBeLessThan(html.indexOf('aria-label="Text size"'))
         const row = html.slice(html.indexOf('aria-label="Text size"'))
         for (const word of ['Small', 'Normal', 'Large', 'Larger']) expect(row).toContain(`>${word}<`)
         const large = renderToStaticMarkup(
-            <ThemePicker value={{ ...value, textSize: 'larger' }} onChange={() => undefined} themes={THEMES} />,
+            <ThemePicker value={{ ...value, textSize: 'larger' }} onValueChange={() => undefined} themes={THEMES} />,
         )
         expect(large).not.toBe(html)
-        const without = renderToStaticMarkup(<ThemePicker value={value} onChange={() => undefined} themes={THEMES} textSizes={[]} />)
+        const without = renderToStaticMarkup(<ThemePicker value={value} onValueChange={() => undefined} themes={THEMES} textSizes={[]} />)
         expect(without).not.toContain('aria-label="Text size"')
     })
 
     it('draws the themes as cards with themeCards', () => {
-        const html = renderToStaticMarkup(<ThemePicker value={value} onChange={() => undefined} themes={THEMES} themeCards />)
+        const html = renderToStaticMarkup(<ThemePicker value={value} onValueChange={() => undefined} themes={THEMES} themeCards />)
         expect(html).toContain('data-slot="theme-cards"')
         expect(html.match(/role="radio"/g)).toHaveLength(THEMES.length)
     })

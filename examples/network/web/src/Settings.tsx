@@ -245,7 +245,7 @@ export function Settings({ prefs, state, frame, onClose }: { prefs: Prefs; state
                     icon: Palette,
                     settings: useThemeSettings({
                         value: settings,
-                        onChange: setSettings,
+                        onValueChange: setSettings,
                         themes: frame.themes,
                         corners: CORNERS,
                         typefaces: TYPEFACES,

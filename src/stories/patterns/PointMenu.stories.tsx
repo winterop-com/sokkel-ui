@@ -27,7 +27,7 @@ function Ground({ items, head }: { items: (choose: (what: string) => void) => Po
             >
                 <Center className="h-56 text-sm text-muted-foreground">{said}</Center>
             </Surface>
-            <PointMenu at={at} onClose={() => setAt(null)} items={items(setSaid)} head={head} label="Step" />
+            <PointMenu at={at} onOpenChange={() => setAt(null)} items={items(setSaid)} head={head} label="Step" />
         </Stack>
     )
 }

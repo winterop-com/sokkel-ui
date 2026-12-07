@@ -322,7 +322,7 @@ function Reading({ content, parts }: { content: string; parts?: MarkdownParts })
 function Editing({ value, onChange }: { value: string; onChange: (value: string) => void }) {
     return (
         <EditPreview
-            edit={<CodeEditor value={value} onChange={onChange} wrap label="The page as markdown" />}
+            edit={<CodeEditor value={value} onValueChange={onChange} wrap label="The page as markdown" />}
             preview={<Markdown content={value} scale="document" />}
             words={{ edit: 'Markdown' }}
             className="flex-1"
@@ -455,7 +455,7 @@ function DocsApp({ mode: initialMode = 'read', guide = false }: { mode?: 'read' 
                 <Row gap="none" align="stretch" className="h-full min-h-0">
                     <SubNav
                         label="Pages"
-                        search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                        search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                         actions={
                             <IconButton label="New page">
                                 <Plus aria-hidden />
@@ -467,7 +467,7 @@ function DocsApp({ mode: initialMode = 'read', guide = false }: { mode?: 'read' 
                             nodes={counted(pages)}
                             query={query}
                             selected={[pageId]}
-                            onSelect={(ids) => setPageId(ids[0])}
+                            onSelectedChange={(ids) => setPageId(ids[0])}
                             defaultExpanded={guide ? ['start'] : ['runbooks', 'projects']}
                             onMove={(id, into, index) => setPages(moveTreeNode(pages, id, { into, index }))}
                         />

@@ -257,7 +257,7 @@ export function LibraryPage() {
                 rows={shown}
                 rowKey={(model) => model.id}
                 loading={loading}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 toolbar={<FilterBar fields={fields} filters={filters} onFiltersChange={setFilters} />}
                 sort={sort}
                 onSortChange={setSort}
@@ -268,8 +268,8 @@ export function LibraryPage() {
                 columnWidths={widths}
                 onColumnWidthsChange={setWidths}
                 selectable
-                selection={selection}
-                onSelectionChange={setSelection}
+                selected={selection}
+                onSelectedChange={setSelection}
                 bulkActions={(ids) => (
                     <Button size="sm" variant="outline" onClick={() => removing.ask(chosen(ids))}>
                         <Trash2 aria-hidden />

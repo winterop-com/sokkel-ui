@@ -25,7 +25,7 @@ export function Artists() {
         <>
             <PageHeader title="Artists" count={`${String(ARTISTS.length)} artists, ${String(ALBUMS.length)} albums`} />
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Filter" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Filter" />}
                 end={
                     <Segmented
                         label="Order"

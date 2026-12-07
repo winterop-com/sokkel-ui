@@ -57,6 +57,8 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
             'the searchable list `FilterChip`, `FilterBar` and their menus draw values in; `FilterOption` is exported by `FilterChip`',
         'components/emoji-data':
             'the emoji data set as `EmojiPicker` loads and searches it; `loadEmojiData`, `searchEmoji` and the types are exported by `EmojiPicker`',
+        'components/composer-core':
+            "the text both composers share (typing, Enter to send, the mention suggestions and a paste's files) and their unseen file picker",
         'components/Mentions':
             'the suggestions at the caret both composers share; `ComposerMentions` and the types it names are exported by `Composer` and `MessageComposer`',
         'components/media/CaptionsMenu':
@@ -297,7 +299,6 @@ const CORE_AREAS: Record<string, string> = {
     LocaleProvider: 'Frame and navigation',
     ThemeCards: 'Frame and navigation',
     SchemeChoice: 'Frame and navigation',
-    ThemeToggle: 'Frame and navigation',
     TopBar: 'Frame and navigation',
     Kiosk: 'Frame and navigation',
     ServerMenu: 'Frame and navigation',
@@ -438,7 +439,6 @@ const CORE_AREAS: Record<string, string> = {
     SplitButton: 'Actions, dialogs and feedback',
     DialogShell: 'Actions, dialogs and feedback',
     IconButton: 'Actions, dialogs and feedback',
-    Loaders: 'Actions, dialogs and feedback',
     Loading: 'Actions, dialogs and feedback',
     ErrorBoundary: 'Actions, dialogs and feedback',
     NotFound: 'Actions, dialogs and feedback',
