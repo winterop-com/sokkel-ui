@@ -11,6 +11,18 @@
 
 import * as React from 'react'
 
+import { useWords, type WordsPart } from '../../lib/words'
+
+/** The words a command list says to a screen reader: its list's name, unless `label` gives one. */
+export interface CommandListWords {
+    label: string
+}
+
+export const COMMAND_LIST_WORDS: CommandListWords = { label: 'Suggestions' }
+
+/** Where a catalog holds a command list's words. */
+export const COMMAND_LIST_PART: WordsPart<CommandListWords> = { id: 'commandList', words: COMMAND_LIST_WORDS }
+
 type DivProps = React.ComponentPropsWithoutRef<'div'>
 
 /** How well a row's value and keywords match the search, from 0 (hidden) to 1. */
@@ -580,7 +592,8 @@ function CommandInput({ ref, ...props }: CommandInputProps & { ref?: React.Ref<H
 
 /** The listbox holding the rows; `--cmdk-list-height` follows the height of what it holds. */
 function CommandList({ ref: forwardedRef, ...props }: CommandListProps & { ref?: React.Ref<HTMLDivElement> }) {
-    const { children, label = 'Suggestions', ...etc } = props
+    const words = useWords(COMMAND_LIST_PART)
+    const { children, label = words.label, ...etc } = props
     const ref = React.useRef<HTMLDivElement>(null)
     const height = React.useRef<HTMLDivElement>(null)
     const selectedItemId = useCmdk((state) => state.selectedItemId)

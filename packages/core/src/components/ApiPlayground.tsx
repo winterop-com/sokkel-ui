@@ -89,7 +89,8 @@ export interface ApiPlaygroundWords {
     /** Before the chips of the parameters the path answers to. */
     answers: string
     addParam: string
-    removeParam: (name: string) => string
+    /** A parameter row's Remove, by its name, or undefined while it has none. */
+    removeParam: (name: string | undefined) => string
     paramName: string
     paramValue: string
     body: string
@@ -123,7 +124,7 @@ export const API_PLAYGROUND_WORDS: ApiPlaygroundWords = {
     params: 'Query parameters',
     answers: 'This path answers',
     addParam: 'Add a parameter',
-    removeParam: (name) => `Remove ${name === '' ? 'the parameter' : name}`,
+    removeParam: (name) => (name === undefined ? 'Remove the parameter' : `Remove ${name}`),
     paramName: 'Name',
     paramValue: 'Value',
     body: 'Request body',
@@ -133,7 +134,7 @@ export const API_PLAYGROUND_WORDS: ApiPlaygroundWords = {
     nothingSent: 'Send a request to read what the server answers.',
     noAnswer: 'Nothing answered this request.',
     emptyBody: '(the server answered with no body)',
-    took: (ms) => `${String(Math.round(ms))} ms`,
+    took: (ms) => `${Math.round(ms).toLocaleString('en-US')} ms`,
     presets: 'Presets',
     fold: 'Fold',
     unfold: 'Unfold',
@@ -143,10 +144,17 @@ export const API_PLAYGROUND_WORDS: ApiPlaygroundWords = {
 }
 
 /** Where a catalog holds an API playground's words. */
-export const API_PLAYGROUND_PART: WordsPart<ApiPlaygroundWords> = { id: 'apiPlayground', words: API_PLAYGROUND_WORDS }
+export const API_PLAYGROUND_PART: WordsPart<ApiPlaygroundWords> = {
+    id: 'apiPlayground',
+    words: API_PLAYGROUND_WORDS,
+    args: { removeParam: 'name', took: 'ms' },
+}
 
 /** An API playground's phrases as ICU messages in English, for the catalog. */
-export const API_PLAYGROUND_MESSAGES: WordMessages<ApiPlaygroundWords> = { removeParam: null, took: null }
+export const API_PLAYGROUND_MESSAGES: WordMessages<ApiPlaygroundWords> = {
+    removeParam: '{name, select, undefined {Remove the parameter} other {Remove {name}}}',
+    took: '{ms, number, ::integer} ms',
+}
 
 /**
  * The path with its parameters as a query, each name and value encoded. It always starts with `/`,
@@ -400,7 +408,7 @@ export function ApiPlayground({
                                     onChange={(event) => setParam(index, { value: event.target.value })}
                                 />
                                 <IconButton
-                                    label={words.removeParam(param.name)}
+                                    label={words.removeParam(param.name === '' ? undefined : param.name)}
                                     onClick={() => set({ params: request.params.filter((_, at) => at !== index) })}
                                 >
                                     <X />

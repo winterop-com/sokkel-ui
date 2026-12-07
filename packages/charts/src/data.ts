@@ -1,3 +1,5 @@
+import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+
 /** One row of the data a chart draws: a record of named fields, as a table's rows are. */
 export type Row = Readonly<Record<string, unknown>>
 
@@ -105,9 +107,19 @@ export interface PivotSpec {
     order?: readonly string[]
     /** Series in this order first, then any others. */
     seriesOrder?: readonly string[]
-    /** What the one series is called where rows are counted; `Count` by default. */
+    /** What the one series is called where rows are counted; `PIVOT_WORDS.count` (`Count`) by default. */
     count?: string
 }
+
+/** The words a pivot names what it makes with: the one series where rows are counted, unless `count` is given. */
+export interface PivotWords {
+    count: string
+}
+
+export const PIVOT_WORDS: PivotWords = { count: 'Count' }
+
+/** Where a catalog holds a pivot's words. */
+export const PIVOT_PART: WordsPart<PivotWords> = { id: 'pivot', words: PIVOT_WORDS }
 
 /** How the `index`th `y` field is combined: its own way where `how` lists one per field, the sum where none is given. */
 export function aggregateAt(how: Aggregate | readonly Aggregate[] | undefined, index: number): Aggregate {
@@ -121,7 +133,7 @@ export function aggregateAt(how: Aggregate | readonly Aggregate[] | undefined, i
  * combined by `aggregate`: the sum where a `y` is given and the count where none is. Several `y`
  * fields make one series each, each combined its own way where `aggregate` lists one per field.
  */
-export function pivot({ rows, x, y, series, aggregate: how, order, seriesOrder, count = 'Count' }: PivotSpec): Pivot {
+export function pivot({ rows, x, y, series, aggregate: how, order, seriesOrder, count = PIVOT_WORDS.count }: PivotSpec): Pivot {
     const categories = distinct(rows, x, order)
     const fields = y === undefined ? [] : typeof y === 'string' ? [y] : [...y]
     // A category the order names more than once has a place for each: its nth row goes to its nth place, and any past the last join that one.

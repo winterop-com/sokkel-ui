@@ -15,7 +15,7 @@ import { useWords, type WordMessages, type WordsPart } from '../lib/words'
 export interface SecretFieldWords extends FieldWords {
     /** Said of a secret that is set, when the app does not say when. */
     set: string
-    /** Said of a secret set at a time, given that time said relative to now. */
+    /** Said of a secret set at a time, given that time said relative to now (a live node, put in the message's place). */
     setWhen: (when: ReactNode) => ReactNode
     replace: string
     /** Replace's name, given the field's label as it reads mid-sentence, so two sealed secrets are told apart: "Replace password". */
@@ -41,11 +41,11 @@ export const SECRET_FIELD_PART: WordsPart<SecretFieldWords> = {
     id: 'secretField',
     words: SECRET_FIELD_WORDS,
     from: [FIELD_PART],
-    args: { replaceLabel: 'label' },
+    args: { setWhen: 'when', replaceLabel: 'label' },
 }
 
 /** A secret field's phrases as ICU messages in English, for the catalog. */
-export const SECRET_FIELD_MESSAGES: WordMessages<SecretFieldWords> = { setWhen: null, replaceLabel: 'Replace {label}' }
+export const SECRET_FIELD_MESSAGES: WordMessages<SecretFieldWords> = { setWhen: 'Set {when}', replaceLabel: 'Replace {label}' }
 
 /** A label as it reads mid-sentence: one that opens on a capitalized word is lowercased there; "API token" stays as it is. */
 function midSentence(label: string): string {

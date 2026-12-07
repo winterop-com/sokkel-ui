@@ -1,4 +1,7 @@
-import { addDays, addMonths, addWeeks, format, startOfDay } from 'date-fns'
+import { addDays, addMonths, addWeeks, startOfDay } from 'date-fns'
+
+import { writeDay } from '../../lib/dates'
+import { writeCount } from '../../lib/numbers'
 
 /** How often a repeating event comes round. */
 export type RepeatFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly'
@@ -100,22 +103,26 @@ const ordinals = new Intl.PluralRules('en-US', { type: 'ordinal' })
 /** A day of the month in English: 1st, 2nd, 23rd. */
 export const ordinal = (day: number): string => `${day.toLocaleString('en-US')}${ORDINAL[ordinals.select(day)] ?? 'th'}`
 
-/** English names joined: `Monday`, `Monday and Thursday`, `Monday, Wednesday and Friday`. */
-const joined = (names: readonly string[]) =>
-    names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`
+/** English names joined: `Monday`, `Monday and Thursday`, `Monday, Wednesday, and Friday`. */
+const joined = (names: readonly string[]) => new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names)
 
-/** A rule in English without its end: `Every week on Monday and Thursday`, `Every 2 months on the 5th`. */
+/**
+ * A rule in English without its end: `Every week on Monday and Thursday`, `Every 2 months on the
+ * 5th`. `sayRepeat` (from `RepeatField`) says it in a repeat field's words and the locale.
+ */
 export function repeatLine(rule: RepeatRule, first: Date, weekStartsOn: 0 | 1 = 1): string {
     const every = intervalOf(rule)
     const unit = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[rule.frequency]
-    const head = every === 1 ? `Every ${unit}` : `Every ${String(every)} ${unit}s`
+    const head = every === 1 ? `Every ${unit}` : `Every ${writeCount(every)} ${unit}s`
     if (isWeekdays(rule, first)) return 'Every weekday'
     if (rule.frequency === 'weekly') {
-        const names = weekdaysOf(rule, first, weekStartsOn).map((day) => format(addDays(startOfDay(first), day - first.getDay()), 'EEEE'))
+        const names = weekdaysOf(rule, first, weekStartsOn).map((day) =>
+            writeDay(addDays(startOfDay(first), day - first.getDay()), { weekday: 'long' }),
+        )
         return `${head} on ${joined(names)}`
     }
     if (rule.frequency === 'monthly') return `${head} on the ${ordinal(first.getDate())}`
-    if (rule.frequency === 'yearly') return `${head} on ${format(first, 'd MMMM')}`
+    if (rule.frequency === 'yearly') return `${head} on ${writeDay(first, { month: 'long', day: 'numeric' })}`
     return head
 }
 
@@ -126,13 +133,14 @@ export function lastDayOf(rule: RepeatRule): Date | undefined {
 }
 
 /**
- * A rule in English, as a line under the event: `Every week on Monday and Thursday, until 14
- * January 2027`, `Every 2 months on the 5th, 10 times`.
+ * A rule in English, as a line under the event: `Every week on Monday and Thursday, until January
+ * 14, 2027`, `Every 2 months on the 5th, 10 times`. `sayRepeat` (from `RepeatField`) says it in a
+ * repeat field's words and the locale.
  */
 export function describeRepeat(rule: RepeatRule, first: Date, weekStartsOn: 0 | 1 = 1): string {
     const line = repeatLine(rule, first, weekStartsOn)
     const last = lastDayOf(rule)
-    if (last !== undefined) return `${line}, until ${format(last, 'd MMMM yyyy')}`
-    if (rule.count !== undefined) return `${line}, ${rule.count === 1 ? 'once' : `${String(rule.count)} times`}`
+    if (last !== undefined) return `${line}, until ${writeDay(last, { month: 'long', day: 'numeric', year: 'numeric' })}`
+    if (rule.count !== undefined) return `${line}, ${rule.count === 1 ? 'once' : `${writeCount(rule.count)} times`}`
     return line
 }

@@ -1,3 +1,6 @@
+import { writeCount } from '../../lib/numbers'
+import type { WordMessages, WordsPart } from '../../lib/words'
+
 /** The parts of a JSON Schema this library reads; anything else is carried through untouched. */
 export interface JsonSchema {
     $ref?: string
@@ -117,27 +120,98 @@ export function literal(value: unknown): string {
     return typeof value === 'string' ? JSON.stringify(value) : (JSON.stringify(value) ?? String(value))
 }
 
+/** What a length or a count is of: a string's characters or a list's items. */
+export type SchemaUnit = 'character' | 'item'
+
+/** The words a schema's rules are said in (`constraints`), each a few words beside its field. */
+export interface SchemaRuleWords {
+    /** A value from one number to another. */
+    range: (low: number, high: number) => string
+    atLeast: (limit: number) => string
+    atMost: (limit: number) => string
+    moreThan: (limit: number) => string
+    lessThan: (limit: number) => string
+    /** A length or a count held to one number. */
+    exactly: (count: number, unit: SchemaUnit) => string
+    /** A length or a count from one number to another. */
+    countRange: (low: number, high: number, unit: SchemaUnit) => string
+    countAtLeast: (count: number, unit: SchemaUnit) => string
+    countUpTo: (count: number, unit: SchemaUnit) => string
+    /** A string held to a pattern, given the pattern. */
+    matches: (pattern: string) => string
+    /** An object that takes no fields but its own. */
+    closed: string
+}
+
+const units = (count: number, unit: SchemaUnit) => `${writeCount(count)} ${unit === 'item' ? 'item' : 'character'}${count === 1 ? '' : 's'}`
+
+export const SCHEMA_RULE_WORDS: SchemaRuleWords = {
+    range: (low, high) => `${writeCount(low)} to ${writeCount(high)}`,
+    atLeast: (limit) => `at least ${writeCount(limit)}`,
+    atMost: (limit) => `at most ${writeCount(limit)}`,
+    moreThan: (limit) => `more than ${writeCount(limit)}`,
+    lessThan: (limit) => `less than ${writeCount(limit)}`,
+    exactly: (count, unit) => `exactly ${units(count, unit)}`,
+    countRange: (low, high, unit) => `${writeCount(low)} to ${units(high, unit)}`,
+    countAtLeast: (count, unit) => `at least ${units(count, unit)}`,
+    countUpTo: (count, unit) => `up to ${units(count, unit)}`,
+    matches: (pattern) => `matches ${pattern}`,
+    closed: 'no other fields',
+}
+
+/** Where a catalog holds a schema's rules' words, and the arguments its phrases name. */
+export const SCHEMA_RULE_PART: WordsPart<SchemaRuleWords> = {
+    id: 'schemaRule',
+    words: SCHEMA_RULE_WORDS,
+    args: {
+        range: 'low high',
+        atLeast: 'limit',
+        atMost: 'limit',
+        moreThan: 'limit',
+        lessThan: 'limit',
+        exactly: 'count unit',
+        countRange: 'low high unit',
+        countAtLeast: 'count unit',
+        countUpTo: 'count unit',
+        matches: 'pattern',
+    },
+}
+
+const COUNTED = (count: string) =>
+    `{unit, select, item {{${count}, plural, one {# item} other {# items}}} other {{${count}, plural, one {# character} other {# characters}}}}`
+
+/** A schema's rules' phrases as ICU messages in English, for the catalog. */
+export const SCHEMA_RULE_MESSAGES: WordMessages<SchemaRuleWords> = {
+    range: '{low, number} to {high, number}',
+    atLeast: 'at least {limit, number}',
+    atMost: 'at most {limit, number}',
+    moreThan: 'more than {limit, number}',
+    lessThan: 'less than {limit, number}',
+    exactly: `exactly ${COUNTED('count')}`,
+    countRange: `{low, number} to ${COUNTED('high')}`,
+    countAtLeast: `at least ${COUNTED('count')}`,
+    countUpTo: `up to ${COUNTED('count')}`,
+    matches: 'matches {pattern}',
+}
+
 /** The rules on a value, each said in a few words: `at least 1`, `up to 64 characters`, `matches ^[a-z]`. */
-export function constraints(schema: JsonSchema): string[] {
+export function constraints(schema: JsonSchema, words: SchemaRuleWords = SCHEMA_RULE_WORDS): string[] {
     const out: string[] = []
-    const range = (low?: number, high?: number, lowOpen?: number, highOpen?: number) => {
-        if (low !== undefined && high !== undefined) out.push(`${low} to ${high}`)
-        else if (low !== undefined) out.push(`at least ${low}`)
-        else if (high !== undefined) out.push(`at most ${high}`)
-        if (lowOpen !== undefined) out.push(`more than ${lowOpen}`)
-        if (highOpen !== undefined) out.push(`less than ${highOpen}`)
-    }
-    range(schema.minimum, schema.maximum, schema.exclusiveMinimum, schema.exclusiveMaximum)
-    const count = (low: number | undefined, high: number | undefined, unit: string) => {
-        const of = (n: number) => `${n} ${n === 1 ? unit : `${unit}s`}`
-        if (low !== undefined && high !== undefined) out.push(low === high ? `exactly ${of(low)}` : `${low} to ${of(high)}`)
-        else if (low !== undefined) out.push(`at least ${of(low)}`)
-        else if (high !== undefined) out.push(`up to ${of(high)}`)
+    const { minimum: low, maximum: high, exclusiveMinimum: lowOpen, exclusiveMaximum: highOpen } = schema
+    if (low !== undefined && high !== undefined) out.push(words.range(low, high))
+    else if (low !== undefined) out.push(words.atLeast(low))
+    else if (high !== undefined) out.push(words.atMost(high))
+    if (lowOpen !== undefined) out.push(words.moreThan(lowOpen))
+    if (highOpen !== undefined) out.push(words.lessThan(highOpen))
+    const count = (low: number | undefined, high: number | undefined, unit: SchemaUnit) => {
+        if (low !== undefined && high !== undefined) out.push(low === high ? words.exactly(low, unit) : words.countRange(low, high, unit))
+        else if (low !== undefined) out.push(words.countAtLeast(low, unit))
+        else if (high !== undefined) out.push(words.countUpTo(high, unit))
     }
     count(schema.minLength, schema.maxLength, 'character')
     count(schema.minItems, schema.maxItems, 'item')
-    if (schema.pattern !== undefined) out.push(`matches ${schema.pattern}`)
-    if (schema.additionalProperties === false) out.push('no other fields')
+    if (schema.pattern !== undefined) out.push(words.matches(schema.pattern))
+    if (schema.additionalProperties === false) out.push(words.closed)
     return out
 }
 

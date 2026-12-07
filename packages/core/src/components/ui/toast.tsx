@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 
 import { Button } from './button'
 import { Spinner } from './spinner'
@@ -101,13 +102,25 @@ function ToastAction({ className, render = <Button variant="outline" size="sm" /
     return <ToastPrimitive.Action data-slot="toast-action" render={render} className={cn('shrink-0', className)} {...props} />
 }
 
+/** The words a toast says. */
+export interface ToastWords {
+    /** The close button's name, unless `aria-label` gives one. */
+    close: string
+}
+
+export const TOAST_WORDS: ToastWords = { close: 'Close toast' }
+
+/** Where a catalog holds a toast's words. */
+export const TOAST_PART: WordsPart<ToastWords> = { id: 'toast', words: TOAST_WORDS }
+
 export type ToastCloseProps = ToastPrimitive.Close.Props
 
 function ToastClose({ className, children, render = <Button variant="ghost" size="sm" square />, ...props }: ToastCloseProps) {
+    const words = useWords(TOAST_PART)
     return (
         <ToastPrimitive.Close
             data-slot="toast-close"
-            aria-label="Close toast"
+            aria-label={words.close}
             render={render}
             className={cn(
                 "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",

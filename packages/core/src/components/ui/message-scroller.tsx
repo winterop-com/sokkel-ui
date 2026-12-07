@@ -6,6 +6,7 @@ import {
     useMessageScrollerVisibility,
 } from '@shadcn/react/message-scroller'
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 
 import { Button } from './button'
 import { ArrowDownIcon } from 'lucide-react'
@@ -68,6 +69,17 @@ function MessageScrollerItem({ className, scrollAnchor = false, ...props }: Mess
     )
 }
 
+/** The words a message scroller's jump button says to a screen reader, by the end it goes to. */
+export interface MessageScrollerWords {
+    toEnd: string
+    toStart: string
+}
+
+export const MESSAGE_SCROLLER_WORDS: MessageScrollerWords = { toEnd: 'Scroll to end', toStart: 'Scroll to start' }
+
+/** Where a catalog holds a message scroller's words. */
+export const MESSAGE_SCROLLER_PART: WordsPart<MessageScrollerWords> = { id: 'messageScroller', words: MESSAGE_SCROLLER_WORDS }
+
 export type MessageScrollerButtonProps = React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
     Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>
 
@@ -80,6 +92,7 @@ function MessageScrollerButton({
     size = 'sm',
     ...props
 }: MessageScrollerButtonProps) {
+    const words = useWords(MESSAGE_SCROLLER_PART)
     return (
         <MessageScrollerPrimitive.Button
             data-slot="message-scroller-button"
@@ -97,7 +110,7 @@ function MessageScrollerButton({
             {children ?? (
                 <>
                     <ArrowDownIcon />
-                    <span className="sr-only">{direction === 'end' ? 'Scroll to end' : 'Scroll to start'}</span>
+                    <span className="sr-only">{direction === 'end' ? words.toEnd : words.toStart}</span>
                 </>
             )}
         </MessageScrollerPrimitive.Button>

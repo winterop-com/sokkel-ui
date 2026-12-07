@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 import {
     MUSIC_RANGE,
     areaPoints,
@@ -108,6 +109,16 @@ export interface SoundVisualizerProps {
     className?: string
 }
 
+/** The words a sound visualizer says; `label` gives its own. */
+export interface SoundVisualizerWords {
+    label: string
+}
+
+export const SOUND_VISUALIZER_WORDS: SoundVisualizerWords = { label: 'Sound' }
+
+/** Where a catalog holds the words a sound visualizer says. */
+export const SOUND_VISUALIZER_PART: WordsPart<SoundVisualizerWords> = { id: 'soundVisualizer', words: SOUND_VISUALIZER_WORDS }
+
 /**
  * A live picture of what is playing, read from a media element or a stream through Web Audio and
  * drawn on a canvas: a spectrum of bars, an area, a wave or a ring. It fills the box it is given,
@@ -143,11 +154,13 @@ export function SoundVisualizer({
     backdrop = false,
     delay = 0,
     delayOffset = 0,
-    label = 'Sound',
+    label: givenLabel,
     children,
     middle,
     className,
 }: SoundVisualizerProps) {
+    const words = useWords(SOUND_VISUALIZER_PART)
+    const label = givenLabel ?? words.label
     const box = useRef<HTMLDivElement>(null)
     const canvas = useRef<HTMLCanvasElement>(null)
     const engine = useRef<Engine | null>(null)

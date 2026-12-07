@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { useWords, type WordsPart } from '../../lib/words'
 import { cn } from '../../lib/cn'
-import { childSchema, constraints, literal, resolve, typeLabel, type JsonSchema } from './read'
+import { childSchema, constraints, literal, resolve, SCHEMA_RULE_PART, typeLabel, type JsonSchema, type SchemaRuleWords } from './read'
 
 export interface SchemaViewWords {
     required: string
@@ -14,7 +14,12 @@ export interface SchemaViewWords {
     readOnly: string
     deprecated: string
     empty: string
+    /** The words each field's rules are said in: `at least 1`, `up to 64 characters`. */
+    rules?: Partial<SchemaRuleWords>
 }
+
+/** A schema view's words with its rules' words in full, as its fields take them. */
+type ViewWords = SchemaViewWords & { rules: SchemaRuleWords }
 
 export const SCHEMA_VIEW_WORDS: SchemaViewWords = {
     required: 'required',
@@ -45,12 +50,12 @@ function Field({
     required: boolean
     depth: number
     open: number
-    words: SchemaViewWords
+    words: ViewWords
 }) {
     const resolved = resolve(schema, root)
     const child = childSchema(schema, root)
     const [expanded, setExpanded] = useState(depth < open)
-    const rules = constraints(resolved)
+    const rules = constraints(resolved, words.rules)
     const choices = resolved.enum ?? (resolved.const !== undefined ? [resolved.const] : undefined)
     return (
         <li className="flex flex-col">
@@ -138,7 +143,7 @@ function Fields({
     root: JsonSchema
     depth: number
     open: number
-    words: SchemaViewWords
+    words: ViewWords
     className?: string
 }) {
     const resolved = resolve(schema, root)
@@ -177,7 +182,7 @@ export interface SchemaViewProps {
  * of objects fold open, to `open` levels at first; local `$ref`s and `allOf` are followed.
  */
 export function SchemaView({ schema, open = 1, words: given, className }: SchemaViewProps) {
-    const words = useWords(SCHEMA_VIEW_PART, given)
+    const words: ViewWords = { ...useWords(SCHEMA_VIEW_PART, given), rules: useWords(SCHEMA_RULE_PART, given?.rules) }
     return (
         <div className={cn('text-sm', className)}>
             <Fields schema={schema} root={schema} depth={0} open={open} words={words} />

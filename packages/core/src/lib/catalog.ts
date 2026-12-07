@@ -3,7 +3,9 @@
  * translated from a catalog of ICU messages in a locale. `LocaleProvider` translates with it and
  * `bun run messages` lists the ids with it.
  */
-import { compileMessage, type CompiledMessage } from './message-format'
+import { createElement, Fragment, isValidElement, type ReactNode } from 'react'
+
+import { compileMessage, type CompiledMessage, type MessageValues } from './message-format'
 import type { WordsPart } from './words'
 
 /** The part a word of `part` is held under in a catalog: the part it was taken from, unchanged, or `part` itself. */
@@ -22,6 +24,29 @@ function compiled(id: string, message: string): CompiledMessage | null {
         console.error(`The message ${id} cannot be read: ${(error as Error).message}`)
         return null
     }
+}
+
+/** Marks a node's place in a formatted message: private-use characters no catalog writes. */
+const NODE_MARK = /\uE000(\d+)\uE001/
+
+/**
+ * A message formatted with its values, where a value may be a node (a live time, a code in its face):
+ * each node is formatted as a mark and put back in its place, so the result is the nodes in the
+ * message's order; text alone where no value is a node.
+ */
+function formatWithNodes(read: CompiledMessage, values: MessageValues, locale: string): ReactNode {
+    const nodes: ReactNode[] = []
+    const marked = Object.fromEntries(
+        Object.entries(values).map(([name, value]) => {
+            if (!isValidElement(value)) return [name, value]
+            nodes.push(value)
+            return [name, `\uE000${String(nodes.length - 1)}\uE001`]
+        }),
+    )
+    const text = read.format(marked, locale)
+    if (nodes.length === 0) return text
+    const pieces = text.split(NODE_MARK).map((piece, index) => (index % 2 === 0 ? piece : nodes[Number(piece)]))
+    return createElement(Fragment, null, ...pieces.filter((piece) => piece !== ''))
 }
 
 /** A message id and its English value as a catalog lists them, for each word of a part, `from` parts left out. */
@@ -53,7 +78,8 @@ export function translateWords<W extends object>(part: WordsPart<W>, messages: R
             const names = args.split(' ').filter(Boolean)
             const read = compiled(id, message)
             if (read === null) return value
-            return (...given: unknown[]) => read.format(Object.fromEntries(names.map((name, index) => [name, given[index]])), locale)
+            return (...given: unknown[]) =>
+                formatWithNodes(read, Object.fromEntries(names.map((name, index) => [name, given[index]])), locale)
         }
         const read = compiled(id, message)
         return read === null ? value : read.format({}, locale)

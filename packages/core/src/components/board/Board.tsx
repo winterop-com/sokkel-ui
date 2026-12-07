@@ -13,7 +13,7 @@ import {
 } from 'react'
 
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
 import {
     DragDrop,
     DragGrip,
@@ -417,11 +417,26 @@ export type BoardGripProps = Omit<DragGripProps, 'handle' | 'label'> & {
     move?: (card: string) => string
 }
 
+/** The words a board's grip says. */
+export interface BoardGripWords {
+    /** The grip's name, from the card's label. */
+    move: (card: string) => string
+}
+
+export const BOARD_GRIP_WORDS: BoardGripWords = { move: (card) => `Move ${card}` }
+
+/** Where a catalog holds a board grip's words, and the arguments its phrases name. */
+export const BOARD_GRIP_PART: WordsPart<BoardGripWords> = { id: 'boardGrip', words: BOARD_GRIP_WORDS, args: { move: 'card' } }
+
+/** A board grip's phrases as ICU messages in English, for the catalog. */
+export const BOARD_GRIP_MESSAGES: WordMessages<BoardGripWords> = { move: 'Move {card}' }
+
 /** The grip of the `BoardItem` it is drawn in: what a keyboard picks the card up by. */
-export function BoardGrip({ label, move = (card) => `Move ${card}`, ...props }: BoardGripProps) {
+export function BoardGrip({ label, move, ...props }: BoardGripProps) {
+    const words = useWords(BOARD_GRIP_PART)
     const item = useContext(ItemContext)
     if (item === null) return null
-    return <DragGrip size="xs" {...props} handle={item.handle} label={label ?? move(item.label)} />
+    return <DragGrip size="xs" {...props} handle={item.handle} label={label ?? (move ?? words.move)(item.label)} />
 }
 
 /** The words a board lane says. */

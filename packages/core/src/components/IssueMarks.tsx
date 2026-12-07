@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 import { cn } from '../lib/cn'
+import { useWords, type WordsPart } from '../lib/words'
 import type { IssueEntry } from './IssueMark'
 
 /** Where each issue's field sits down its scroll area, from 0 at the top to 1 at the bottom. */
@@ -72,6 +73,16 @@ export interface IssueMarksProps {
     className?: string
 }
 
+/** The words a form's issue marks says; `label` gives its own. */
+export interface IssueMarksWords {
+    label: string
+}
+
+export const ISSUE_MARKS_WORDS: IssueMarksWords = { label: 'Issues in this form' }
+
+/** Where a catalog holds the words a form's issue marks says. */
+export const ISSUE_MARKS_PART: WordsPart<IssueMarksWords> = { id: 'issueMarks', words: ISSUE_MARKS_WORDS }
+
 /**
  * A strip along the right edge of a long form's scroll area with a mark for each issue at its
  * field's place down the whole form, so a glance shows where the issues are and pressing one goes
@@ -80,7 +91,9 @@ export interface IssueMarksProps {
  * `SchemaForm` draws it on its own; a hand-built form gives each entry the `target` id of its
  * field's control.
  */
-export function IssueMarks({ list, scroller: given, label = 'Issues in this form', className }: IssueMarksProps) {
+export function IssueMarks({ list, scroller: given, label: givenLabel, className }: IssueMarksProps) {
+    const words = useWords(ISSUE_MARKS_PART)
+    const label = givenLabel ?? words.label
     const anchor = useRef<HTMLDivElement>(null)
     const [layout, setLayout] = useState<Layout | null>(null)
     // The list by what it says, so a list made anew each render with the same issues is measured once.

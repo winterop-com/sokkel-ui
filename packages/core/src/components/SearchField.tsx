@@ -9,9 +9,12 @@ import { Input } from './ui/input'
 /** The words a search field says. */
 export interface SearchFieldWords {
     clear: string
+    /** What the empty field shows, unless `placeholder` gives it. */
+    placeholder: string
 }
 
 export const SEARCH_FIELD_WORDS: SearchFieldWords = {
+    placeholder: 'Search',
     clear: 'Clear the search',
 }
 
@@ -75,7 +78,7 @@ export interface SearchFieldProps {
 export function SearchField({
     value,
     onValueChange,
-    placeholder = 'Search',
+    placeholder: givenPlaceholder,
     label,
     disabled = false,
     shortcut = true,
@@ -85,6 +88,7 @@ export function SearchField({
     inputProps,
 }: SearchFieldProps) {
     const words = useWords(SEARCH_FIELD_PART, given)
+    const placeholder = givenPlaceholder ?? words.placeholder
     const name = label ?? placeholder
     const input = useRef<HTMLInputElement | null>(null)
     const { onKeyDown, ...rest } = inputProps ?? {}

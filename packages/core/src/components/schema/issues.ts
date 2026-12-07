@@ -5,6 +5,7 @@
  */
 import { resolve, type JsonSchema } from './read'
 import { NUMBER_PATTERN } from '../../lib/numbers'
+import type { WordMessages, WordsPart } from '../../lib/words'
 
 /** Where a value sits in a document: the keys and indexes from the root down. */
 export type Path = readonly (string | number)[]
@@ -179,4 +180,137 @@ export function withoutDeferred<I extends { path: Path }>(
             if (deferred(valueAt(document, issue.path.slice(0, depth)))) return false
         return true
     })
+}
+
+/** The words a schema form says each issue in (`sayIssue`); a `detail` word says what to do where the issue alone does not. */
+export interface SchemaIssueWords {
+    /** A required value left out: one chosen from a list, or one typed. */
+    choose: string
+    enter: string
+    wholeNumber: string
+    number: string
+    /** A value of another JSON type, given the type it must be. */
+    type: (type: string) => string
+    /** A value not among the schema's values, which `oneOfDetail` lists. */
+    oneOf: string
+    /** A value that must be one value, given it as the schema writes it. */
+    must: (value: string) => string
+    atLeast: (limit: number) => string
+    moreThan: (limit: number) => string
+    atMost: (limit: number) => string
+    lessThan: (limit: number) => string
+    minLength: (count: number) => string
+    maxLength: (count: number) => string
+    minItems: (count: number) => string
+    maxItems: (count: number) => string
+    /** A string not in its pattern's form, and the pattern, where the schema gives no description. */
+    pattern: string
+    patternDetail: (pattern: string) => string
+    /** A value not in a format the form has no words of its own for, given the format's name. */
+    format: (format: string) => string
+    email: string
+    emailDetail: string
+    address: string
+    addressDetail: string
+    date: string
+    dateDetail: string
+    dateTime: string
+    dateTimeDetail: string
+    time: string
+    timeDetail: string
+    uuid: string
+    uuidDetail: string
+    hostname: string
+    hostnameDetail: string
+    ipv4: string
+    ipv4Detail: string
+    unique: string
+    deprecated: string
+    deprecatedDetail: string
+    /** A field the schema does not allow, given its name. */
+    additional: (property: string) => string
+    /** The schema cannot be compiled; the reason follows as its detail. */
+    unchecked: string
+}
+
+const counted = (count: number, unit: string) => `${count.toLocaleString('en-US')} ${unit}${count === 1 ? '' : 's'}`
+
+export const SCHEMA_ISSUE_WORDS: SchemaIssueWords = {
+    choose: 'Choose a value',
+    enter: 'Enter a value',
+    wholeNumber: 'Enter a whole number',
+    number: 'Enter a number',
+    type: (type) => `Enter a value of type ${type}`,
+    oneOf: 'Choose one of the values',
+    must: (value) => `Must be ${value}`,
+    atLeast: (limit) => `Must be at least ${limit.toLocaleString('en-US')}`,
+    moreThan: (limit) => `Must be more than ${limit.toLocaleString('en-US')}`,
+    atMost: (limit) => `Must be at most ${limit.toLocaleString('en-US')}`,
+    lessThan: (limit) => `Must be less than ${limit.toLocaleString('en-US')}`,
+    minLength: (count) => `Use at least ${counted(count, 'character')}`,
+    maxLength: (count) => `Use at most ${counted(count, 'character')}`,
+    minItems: (count) => `Add at least ${counted(count, 'item')}`,
+    maxItems: (count) => `Keep at most ${counted(count, 'item')}`,
+    pattern: 'Not in the expected form',
+    patternDetail: (pattern) => `It must match ${pattern}.`,
+    format: (format) => `Enter a value in the ${format} format`,
+    email: 'Enter an email address',
+    emailDetail: 'As in ada@example.org.',
+    address: 'Enter a full address',
+    addressDetail: 'Starting with https://.',
+    date: 'Enter a date',
+    dateDetail: 'As in 2026-11-05.',
+    dateTime: 'Enter a date and time',
+    dateTimeDetail: 'As in 2026-11-05T09:30:00Z.',
+    time: 'Enter a time',
+    timeDetail: 'As in 09:30:00.',
+    uuid: 'Enter a UUID',
+    uuidDetail: 'As in 0b6f4c1e-2f6a-4c9e-9d3b-6f1d2e8a7c55.',
+    hostname: 'Enter a host name',
+    hostnameDetail: 'As in hooks.example.org.',
+    ipv4: 'Enter an IPv4 address',
+    ipv4Detail: 'As in 192.0.2.10.',
+    unique: 'Each value only once',
+    deprecated: 'Deprecated',
+    deprecatedDetail: 'Still accepted, and may be removed in a later version.',
+    additional: (property) => `No field ${property} is allowed here`,
+    unchecked: 'The values cannot be checked, so the form cannot be sent',
+}
+
+/** Where a catalog holds a schema form's issue words, and the arguments its phrases name. */
+export const SCHEMA_ISSUE_PART: WordsPart<SchemaIssueWords> = {
+    id: 'schemaIssue',
+    words: SCHEMA_ISSUE_WORDS,
+    args: {
+        type: 'type',
+        must: 'value',
+        atLeast: 'limit',
+        moreThan: 'limit',
+        atMost: 'limit',
+        lessThan: 'limit',
+        minLength: 'count',
+        maxLength: 'count',
+        minItems: 'count',
+        maxItems: 'count',
+        patternDetail: 'pattern',
+        format: 'format',
+        additional: 'property',
+    },
+}
+
+/** A schema form's issue phrases as ICU messages in English, for the catalog. */
+export const SCHEMA_ISSUE_MESSAGES: WordMessages<SchemaIssueWords> = {
+    type: 'Enter a value of type {type}',
+    must: 'Must be {value}',
+    atLeast: 'Must be at least {limit, number}',
+    moreThan: 'Must be more than {limit, number}',
+    atMost: 'Must be at most {limit, number}',
+    lessThan: 'Must be less than {limit, number}',
+    minLength: 'Use at least {count, plural, one {# character} other {# characters}}',
+    maxLength: 'Use at most {count, plural, one {# character} other {# characters}}',
+    minItems: 'Add at least {count, plural, one {# item} other {# items}}',
+    maxItems: 'Keep at most {count, plural, one {# item} other {# items}}',
+    patternDetail: 'It must match {pattern}.',
+    format: 'Enter a value in the {format} format',
+    additional: 'No field {property} is allowed here',
 }

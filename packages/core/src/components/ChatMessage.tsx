@@ -648,12 +648,24 @@ export function ChatDay({ label, children, className }: ChatDayProps) {
     )
 }
 
+/** The words the rule where unread messages begin says; `label` gives its own. */
+export interface ChatNewDividerWords {
+    label: string
+}
+
+export const CHAT_NEW_DIVIDER_WORDS: ChatNewDividerWords = { label: 'New' }
+
+/** Where a catalog holds the words the rule where unread messages begin says. */
+export const CHAT_NEW_DIVIDER_PART: WordsPart<ChatNewDividerWords> = { id: 'chatNewDivider', words: CHAT_NEW_DIVIDER_WORDS }
+
 export interface ChatNewDividerProps {
     label?: string
 }
 
 /** Where the messages not read yet begin: a rule in the critical color, with the word at its end. */
-export function ChatNewDivider({ label = 'New' }: ChatNewDividerProps) {
+export function ChatNewDivider({ label: givenLabel }: ChatNewDividerProps) {
+    const words = useWords(CHAT_NEW_DIVIDER_PART)
+    const label = givenLabel ?? words.label
     return (
         <div role="separator" aria-label={label} className="relative flex h-4 items-center justify-end px-(--density-chat-inset)">
             <span className="absolute inset-x-(--density-chat-inset) top-1/2 h-px bg-critical/70" aria-hidden />

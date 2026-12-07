@@ -26,7 +26,14 @@ import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/B
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
 import { CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
 import { Agenda, AGENDA_WORDS } from '@winterop-com/sokkel-ui/calendar/Agenda'
-import { RepeatField, REPEAT_FIELD_WORDS, type RepeatRule } from '@winterop-com/sokkel-ui/calendar/RepeatField'
+import {
+    RepeatField,
+    REPEAT_FIELD_WORDS,
+    sayRepeat,
+    type RepeatFieldWords,
+    type RepeatFrequency,
+    type RepeatRule,
+} from '@winterop-com/sokkel-ui/calendar/RepeatField'
 import { SERIES_SCOPE_DIALOG_WORDS, type SeriesAction } from '@winterop-com/sokkel-ui/calendar/SeriesScopeDialog'
 import { CALL_TILE_WORDS, CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { CHART_LEGEND_WORDS, ChartLegend } from '@winterop-com/sokkel-ui-charts/ChartLegend'
@@ -13986,7 +13993,7 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
         months: ['REPEAT_FIELD_WORDS.months', (said: (count: number) => string, fill) => said(Number(fill.count))],
         years: ['REPEAT_FIELD_WORDS.years', (said: (count: number) => string, fill) => said(Number(fill.count))],
         endsCount: ['REPEAT_FIELD_WORDS.endsCount', (said: (count: number) => string, fill) => said(Number(fill.count ?? 2))],
-        endsUntil: ['REPEAT_FIELD_WORDS.endsUntil', (said: (day: string) => string, fill) => said(String(fill.day ?? '3 March 2027'))],
+        endsUntil: ['REPEAT_FIELD_WORDS.endsUntil', (said: (day: string) => string, fill) => said(String(fill.day ?? 'March 3, 2027'))],
         lastDay: [
             'REPEAT_FIELD_WORDS.lastDay',
             (said: (date: Date) => string, fill) => said(sampleDay({ date: String(fill.date ?? '2027-03-03') })),
@@ -14000,8 +14007,20 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
         ],
         describe: [
             'REPEAT_FIELD_WORDS.describe',
-            (said: (rule: RepeatRule, first: Date) => string, fill) =>
-                said(CUSTOM_RULE, sampleDay({ date: String(fill.first ?? '2026-12-03') })),
+            (said: RepeatFieldWords['describe'], fill) =>
+                fill.frequency === undefined
+                    ? sayRepeat(
+                          { ...REPEAT_FIELD_WORDS, describe: said, withEnd: (line) => line },
+                          CUSTOM_RULE,
+                          sampleDay({ date: '2026-12-03' }),
+                      )
+                    : said(
+                          String(fill.frequency) as RepeatFrequency | 'weekdays',
+                          Number(fill.every),
+                          String(fill.days ?? ''),
+                          sampleDay({ date: String(fill.date ?? '2026-12-03') }),
+                          Number(fill.day ?? 3),
+                      ),
         ],
     },
     options: { weekStartsOn: ['0', '1'] },

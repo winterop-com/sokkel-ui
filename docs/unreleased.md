@@ -63,6 +63,19 @@ release and empties it.
 - `Composer`, `MessageComposer`: `onChange` is now `onValueChange`, under the one naming.
 - `ComposerMentions` (the `mentions` of both composers): `onChange`, which hears the ids the text
   mentions, is now `onMentionedChange`.
+- Phrases that wrote a value themselves take it worked out, so each has a catalog message (no
+  message id is lost: none of these had one). An app that gives its own takes the new arguments:
+  `TAG_CHIPS_WORDS.rest(count, tags)`, the tags listed in the locale; `USAGE_LINE_WORDS.time(value,
+  unit)`, from `usageTime(ms)`, and `speed(rate)` given the rate rounded (`usageSpeed`);
+  `API_PLAYGROUND_WORDS.removeParam(name)`, undefined for a parameter with no name;
+  `ASSISTANT_REPLY_WORDS.summary(state, count, total)`, from `toolSummary(calls)`;
+  `BOARD_COLUMN_WORDS.over(past, limit)`, given how many it is past the limit, not the count;
+  `REFRESH_WORDS.seconds(value, unit)`, from `refreshInterval(seconds)`; `CALENDAR_WORDS.hour(date)`,
+  given a time on that hour; `EVENT_DETAILS_WORDS.when(start, end, span)`, from `eventSpan(event)`;
+  `REPEAT_FIELD_WORDS.describe(frequency, every, days, date, day)`, its weekdays already listed, with
+  `sayRepeat(words, rule, first, locale)` saying a whole rule in a repeat field's words;
+  `SCHEMA_FORM_WORDS.use(fix)` and `fallback(value)`, given the value as text, and
+  `removeEntry(field, key)`, with the new `removeRow(field, row)` for a row that has no key yet.
 
 ## Added
 
@@ -86,6 +99,34 @@ release and empties it.
 - `Kiosk`: PageUp, PageDown, Home and End scroll the frame where the focused stop does not take the
   key, as nobody points at a wall: the aside while focus is in it beside the stage, else the frame,
   else the aside while the frame fits its room.
+
+- The words the primitives and parts said outside their `words` have message ids, each still
+  overridden by the prop it had: `dialog.close` (`DialogContent`'s corner close and the footer's
+  Close), `sheet.close`, `spinner.label`, `pagination.*` (the landmark, Previous and Next with their
+  names, More pages), `carousel.*`, `breadcrumb.*`, `sidebar.*` (its toggle, also the Mod+B
+  shortcut's name, and the phone sheet's title), `messageScroller.*`, `questionnaire.*`,
+  `progressRing.label`, `audioScrubber.label`, `barVisualizer.label`, `soundVisualizer.label`,
+  `commandList.label`, `loading.label` and `loading.page` (the loading parts' names, each part's
+  `label` still first), `toast.close`, `issueMarks.label`, `chatNewDivider.label`, `boardGrip.move`, `code.label`,
+  `searchField.placeholder`, `quickAdd.placeholder`, `placeCommand.title` (`placeCommands`'s
+  group), `facet.kind` (`countFacets`), and in the charts package `panelChart.*` (a panel's chart
+  name where its title is not text) and `pivot.count`.
+- `SchemaForm` says each issue in `SCHEMA_ISSUE_WORDS` (`schema/issues`, ids `schemaIssue.*`), which
+  `words.issues` overrides word by word, and `SchemaView` each field's rules in `SCHEMA_RULE_WORDS`
+  (`schema/read`, ids `schemaRule.*`, `words.rules`); `constraints(schema, words)` takes them.
+- Phrases that formatted rather than said have catalog messages, their dates and numbers written
+  in the locale: `dueText.title`, `boardCard.dueTitle`, `agenda.day`, `dayStrip.day`,
+  `miniMonth.day`, `eventDetails.when`, `calendar.hour`, `calendar.changed`, `repeatField.yearly`,
+  `weekday`, `weekdayName`, `describe` and `lastDay`, `filePreview.rows`, `tagChips.rest`,
+  `usageLine.time` and `speed`, `apiPlayground.removeParam` and `took`, `assistantReply.summary`,
+  `downloadButton.share`, `boardColumn.over`, `refresh.seconds`, `schemaForm.use`, `fallback`,
+  `removeEntry` and `removeRow`, `typedConfirm.prompt` and `secretField.setWhen`.
+  `TimeRangePicker` names its default presets with `timeRange.lastHours` and `lastDays`, and joins a
+  range's ends with `timeRange.between`.
+- A phrase given a node (`typedConfirm.prompt`'s code, `secretField.setWhen`'s live time) puts the
+  node in its place in the translated message.
+- `writeDay` (`lib/dates`) writes a date in American English with the options a catalog's date
+  skeleton names, for a word's English default.
 
 ## Changed
 
@@ -120,9 +161,28 @@ release and empties it.
 - `CodeEditor`: the find bar's fields show their placeholder in `muted-foreground`.
 - The design pin moves to sokkel-design a2f7425 (filter-chip and filter-bar specified, the cells
   notes of c27, c28 and c31 to c39); `parts.test` checks both filter parts.
+- Dates in the calendar parts' and the due dates' English words are written as `Intl` writes
+  them in `en-US`, the order their catalog messages write, so a word reads the same with and
+  without a catalog: "Thursday, December 3" (was "Thursday 3 December"), "March 3, 2027", and
+  `describeRepeat` the same way. A rule's weekdays are listed as the locale lists them ("Monday,
+  Wednesday, and Friday"). `DownloadButton`'s share, `FilePreview`'s row count, a schema's rules
+  ("1 to 3,600") and `ApiPlayground`'s time group their thousands, and `UsageLine` writes a time
+  in seconds without a trailing zero ("1.2 s").
+- Pagination's landmark is "Pagination" and its steps "Go to the previous page" and "Go to the
+  next page"; the breadcrumb's landmark is "Breadcrumb"; the sidebar's toggle and rail are "Toggle
+  sidebar", as its shortcut was.
+- `SchemaForm`: the counts in its English words ("3 more fields", "Item 2", a map's row) are
+  written in the `LocaleProvider`'s locale where its catalog does not say the word, as the data
+  table's are. Without a provider they stay en-US.
+- `DOWNLOAD_BUTTON_WORDS.share` is also given the share's edge (`percentShare`), and
+  `FILE_PREVIEW_WORDS.rows` whether every row is shown.
+- The forms size budget's start rises from 198.3 to 199.4 kB: the schema form's issue words now
+  load with the form, so a catalog can translate them before the checker arrives.
 - The design pin moves to sokkel-design 287e8ca (text-field's busy as it landed, with its spinner
   piece; table and text field built in sokkel-ui); `parts.test` checks the spinner, and the table's
   locale drift is gone.
 - The design pin moves to sokkel-design e03a3da, whose specs take the one naming (the button's,
   chip's, select's and description list's sizes, the banner's `open` and `onOpenChange`, and the
   renamed callbacks); `parts.test` checks the new names.
+- The design pin moves to sokkel-design 0ee7942 (the agenda's day, the repeat field's phrases and
+  the set time given their messages, with the one naming); `parts.test` checks them.

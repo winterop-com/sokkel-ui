@@ -66,15 +66,28 @@
         "empty": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [{"keys": ["Tab"], "does": "Reaches each event in turn; Enter or Space opens its details."}],
-    "words": {"day": "Thursday 3 December", "today": "Today", "tomorrow": "Tomorrow", "empty": "Nothing scheduled"},
+    "words": {"day": "Thursday, December 3", "today": "Today", "tomorrow": "Tomorrow", "empty": "Nothing scheduled"},
     "messages": {
-        "day": null,
+        "day": {"id": "agenda.day", "en": "{date, date, ::EEEEMMMMd}"},
         "today": {"id": "agenda.today", "en": "Today"},
         "tomorrow": {"id": "agenda.tomorrow", "en": "Tomorrow"},
         "empty": {"id": "agenda.empty", "en": "Nothing scheduled"}
     },
-    "samples": {"day": [{"with": {"date": "2026-12-03"}, "says": "Thursday 3 December"}]},
-    "drift": [],
+    "samples": {"day": [{"with": {"date": "2026-12-03"}, "says": "Thursday, December 3"}]},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the day in the old English, no catalog message",
+            "spec": "words.day: \"Thursday, December 3\", the catalog's agenda.day ({date, date, ::EEEEMMMMd}) in the locale.",
+            "today": "As of 7f715f8, built to the spec before the locale round: words.day writes the day itself (\"Thursday 3 December\") and reads no catalog message."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "the day in the old English, no catalog message",
+            "spec": "words.day: \"Thursday, December 3\", the catalog's agenda.day ({date, date, ::EEEEMMMMd}) in the locale.",
+            "today": "As of edd2ec6, built to the spec before the locale round: words.day writes the day itself (\"Thursday 3 December\") and reads no catalog message."
+        }
+    ],
     "cells": {
         "note": "A head is a row, its rule the row under it, days a blank row apart at regular. An event is a row: the focus mark's column, the times (24-hour, or All day), rule-start in the calendar's color as the bar, the title, two columns, the detail. The line at now is a row: the time in critical-ink, then rule in critical. The heads stay at the top as two rows drawn over the list; the container's scroll keys move it."
     }

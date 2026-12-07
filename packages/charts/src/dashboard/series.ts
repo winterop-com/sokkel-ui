@@ -67,6 +67,30 @@ export const PANEL_WORDS: PanelWords = { category: 'Category', series: 'Series',
 /** Where a catalog holds the words a panel's data view heads its columns with. */
 export const PANEL_PART: WordsPart<PanelWords> = { id: 'panel', words: PANEL_WORDS }
 
+/** What a panel's chart is called to a screen reader where its title is not plain text, by the kind of panel. */
+export interface PanelChartWords {
+    chart: string
+    bar: string
+    combo: string
+    gauge: string
+    heatmap: string
+    radar: string
+    timeSeries: string
+}
+
+export const PANEL_CHART_WORDS: PanelChartWords = {
+    chart: 'Chart',
+    bar: 'Bar chart',
+    combo: 'Bars and lines',
+    gauge: 'Gauge',
+    heatmap: 'Heatmap',
+    radar: 'Radar chart',
+    timeSeries: 'Time series',
+}
+
+/** Where a catalog holds the names a panel's chart takes where its title is not plain text. */
+export const PANEL_CHART_PART: WordsPart<PanelChartWords> = { id: 'panelChart', words: PANEL_CHART_WORDS }
+
 /** The names a panel's spec gives its fields, from its words over the catalog's over the English defaults. */
 export function usePanelFields(given?: Partial<PanelWords>): Record<string, string> {
     const { category, series, value } = useWords(PANEL_PART, given)

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { isValidElement, type ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 
 import { compileMessage, formatMessage, messageArguments } from '../packages/core/src/lib/message-format'
@@ -39,6 +40,13 @@ function wordsSource(text: string, name: string): string | undefined {
     if (/[}\]]\s*$/.test(firstLine) || !/[{[(]\s*$/.test(firstLine)) return firstLine
     const end = rest.search(/^[})\]]/m)
     return rest.slice(0, end + 1)
+}
+
+/** The text a phrase says, where it says a node (a fragment around a value) rather than a string. */
+function textOf(node: unknown): string {
+    if (Array.isArray(node)) return node.map(textOf).join('')
+    if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children)
+    return node === null || node === undefined || typeof node === 'boolean' ? '' : String(node as string | number)
 }
 
 /** Sample values for an argument, by how the English message uses it. */
@@ -145,7 +153,7 @@ describe('the parts', () => {
                 const rounds = Math.max(1, ...options.map((values) => values.length))
                 for (let round = 0; round < rounds; round++) {
                     const values = options.map((values) => values[round % values.length])
-                    const said = String(phrase(...values))
+                    const said = textOf(phrase(...values))
                     const formatted = formatMessage(message, Object.fromEntries(names.map((arg, index) => [arg, values[index]])), 'en-US')
                     if (said !== formatted)
                         problems.push(

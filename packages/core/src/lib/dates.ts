@@ -166,3 +166,20 @@ export function timesOfDay(step = 30): string[] {
         times.push(`${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`)
     return times
 }
+
+const englishFormats = new Map<string, Intl.DateTimeFormat>()
+
+/**
+ * A date written in American English with `Intl`, for a word's English default: the same options a
+ * date skeleton in its catalog message names (`{date, date, ::EEEEMMMMd}` is `weekday`, `month`
+ * long and `day`), so the word reads the same with and without a catalog.
+ */
+export function writeDay(date: Date, options: Intl.DateTimeFormatOptions): string {
+    const key = JSON.stringify(options)
+    let format = englishFormats.get(key)
+    if (format === undefined) {
+        format = new Intl.DateTimeFormat('en-US', options)
+        englishFormats.set(key, format)
+    }
+    return format.format(date)
+}

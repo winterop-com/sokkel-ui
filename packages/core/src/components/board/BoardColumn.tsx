@@ -10,15 +10,15 @@ import { writeCount } from '../../lib/numbers'
 export interface BoardColumnWords {
     /** What the count says when a limit is set, as a tooltip. */
     limit: (count: number, limit: number) => string
-    /** What the count says past its limit, as a tooltip. */
-    over: (count: number, limit: number) => string
+    /** What the count says past its limit, as a tooltip, given how many it is past the limit by. */
+    over: (past: number, limit: number) => string
     /** The grip's name, on a board that moves its columns. */
     move: (column: string) => string
 }
 
 export const BOARD_COLUMN_WORDS: BoardColumnWords = {
     limit: (count, limit) => `${writeCount(count)} of a limit of ${writeCount(limit)}`,
-    over: (count, limit) => `${count - limit} over the limit of ${limit}`,
+    over: (past, limit) => `${writeCount(past)} over the limit of ${writeCount(limit)}`,
     move: (column) => `Move ${column}`,
 }
 
@@ -26,13 +26,13 @@ export const BOARD_COLUMN_WORDS: BoardColumnWords = {
 export const BOARD_COLUMN_PART: WordsPart<BoardColumnWords> = {
     id: 'boardColumn',
     words: BOARD_COLUMN_WORDS,
-    args: { limit: 'count limit', move: 'column' },
+    args: { limit: 'count limit', over: 'past limit', move: 'column' },
 }
 
 /** A board column's phrases as ICU messages in English, for the catalog. */
 export const BOARD_COLUMN_MESSAGES: WordMessages<BoardColumnWords> = {
     limit: '{count} of a limit of {limit}',
-    over: null,
+    over: '{past} over the limit of {limit}',
     move: 'Move {column}',
 }
 
@@ -63,7 +63,7 @@ export function BoardColumnHead({ title, count, limit, icon, actions, grip, clas
             <h3 className="truncate text-sm font-medium">{title}</h3>
             <span
                 data-over={over || undefined}
-                title={limit === undefined ? undefined : over ? words.over(count, limit) : words.limit(count, limit)}
+                title={limit === undefined ? undefined : over ? words.over(count - limit, limit) : words.limit(count, limit)}
                 className={cn(
                     'rounded-chip px-1.5 py-0.5 text-xs tabular-nums',
                     over ? 'bg-warning/15 font-medium text-warning-ink' : 'bg-secondary text-muted-foreground',

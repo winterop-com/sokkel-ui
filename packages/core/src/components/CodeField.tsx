@@ -4,12 +4,15 @@ import { useWords, type WordsPart } from '../lib/words'
 
 /** The words a code field says when a value cannot be made into a code. */
 export interface CodeWords {
+    /** The field's label, unless `label` gives one. */
+    label: string
     startWithLetter: string
     onlyAllowed: string
     required: string
 }
 
 export const CODE_WORDS: CodeWords = {
+    label: 'Code',
     startWithLetter: 'Start with a letter.',
     onlyAllowed: 'Use only letters, digits and hyphens.',
     required: 'required',
@@ -48,8 +51,9 @@ export interface CodeFieldProps {
  * nothing while the value is fine, and names the single thing to change when it is not. The code
  * face shows the value as it will be written in documents and addresses.
  */
-export function CodeField({ id, label = 'Code', value, onValueChange, required = true, words: given }: CodeFieldProps) {
+export function CodeField({ id, label: givenLabel, value, onValueChange, required = true, words: given }: CodeFieldProps) {
     const words = useWords(CODE_PART, given)
+    const label = givenLabel ?? words.label
     const problem = codeProblem(value, words)
     return (
         <Field id={id} label={label} required={required} error={problem} words={{ required: words.required }}>

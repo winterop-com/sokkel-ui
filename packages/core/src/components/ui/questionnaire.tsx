@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Questionnaire as QuestionnairePrimitive } from '@shadcn/react/questionnaire'
 import { cn } from '../../lib/cn'
 import { INVALID_EDGE } from '../../lib/issue-edge'
+import { useWords, type WordsPart } from '../../lib/words'
 
 import { buttonVariants, type Button } from './button'
 import { CheckIcon } from 'lucide-react'
@@ -170,10 +171,24 @@ function QuestionnaireActions({ className, ...props }: QuestionnaireActionsProps
     )
 }
 
+/** The words a questionnaire's steps say. */
+export interface QuestionnaireWords {
+    previous: string
+    skip: string
+    next: string
+    submit: string
+}
+
+export const QUESTIONNAIRE_WORDS: QuestionnaireWords = { previous: 'Previous', skip: 'Skip', next: 'Next', submit: 'Submit' }
+
+/** Where a catalog holds a questionnaire's words. */
+export const QUESTIONNAIRE_PART: WordsPart<QuestionnaireWords> = { id: 'questionnaire', words: QUESTIONNAIRE_WORDS }
+
 export type QuestionnairePreviousProps = React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
 function QuestionnairePrevious({ children, className, size = 'md', variant = 'outline', ...props }: QuestionnairePreviousProps) {
+    const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Previous
             data-slot="questionnaire-previous"
@@ -182,7 +197,7 @@ function QuestionnairePrevious({ children, className, size = 'md', variant = 'ou
             className={cn(buttonVariants({ size, variant }), 'col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0', className)}
             {...props}
         >
-            {children ?? 'Previous'}
+            {children ?? words.previous}
         </QuestionnairePrimitive.Previous>
     )
 }
@@ -191,6 +206,7 @@ export type QuestionnaireSkipProps = React.ComponentProps<typeof QuestionnairePr
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
 function QuestionnaireSkip({ children, className, size = 'md', variant = 'outline', ...props }: QuestionnaireSkipProps) {
+    const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Skip
             data-slot="questionnaire-skip"
@@ -199,7 +215,7 @@ function QuestionnaireSkip({ children, className, size = 'md', variant = 'outlin
             className={cn(buttonVariants({ size, variant }), 'col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0', className)}
             {...props}
         >
-            {children ?? 'Skip'}
+            {children ?? words.skip}
         </QuestionnairePrimitive.Skip>
     )
 }
@@ -208,6 +224,7 @@ export type QuestionnaireNextProps = React.ComponentProps<typeof QuestionnairePr
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
 function QuestionnaireNext({ children, className, size = 'md', variant = 'default', ...props }: QuestionnaireNextProps) {
+    const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Next
             data-slot="questionnaire-next"
@@ -216,7 +233,7 @@ function QuestionnaireNext({ children, className, size = 'md', variant = 'defaul
             className={cn(buttonVariants({ size, variant }), 'col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0', className)}
             {...props}
         >
-            {children ?? 'Next'}
+            {children ?? words.next}
         </QuestionnairePrimitive.Next>
     )
 }
@@ -225,6 +242,7 @@ export type QuestionnaireSubmitProps = React.ComponentProps<typeof Questionnaire
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>
 
 function QuestionnaireSubmit({ children, className, size = 'md', variant = 'default', ...props }: QuestionnaireSubmitProps) {
+    const words = useWords(QUESTIONNAIRE_PART)
     return (
         <QuestionnairePrimitive.Submit
             data-slot="questionnaire-submit"
@@ -233,7 +251,7 @@ function QuestionnaireSubmit({ children, className, size = 'md', variant = 'defa
             className={cn(buttonVariants({ size, variant }), 'col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0', className)}
             {...props}
         >
-            {children ?? 'Submit'}
+            {children ?? words.submit}
         </QuestionnairePrimitive.Submit>
     )
 }

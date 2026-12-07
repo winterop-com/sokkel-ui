@@ -4,6 +4,7 @@ import { useState } from 'react'
 import en from '@winterop-com/sokkel-ui/messages/en.json'
 import { CallBar } from '@winterop-com/sokkel-ui/CallBar'
 import { MiniMonth } from '@winterop-com/sokkel-ui/calendar/MiniMonth'
+import { RepeatField, type RepeatRule } from '@winterop-com/sokkel-ui/calendar/RepeatField'
 import { DataTable, DATA_TABLE_PART, type DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { DateField } from '@winterop-com/sokkel-ui/DateField'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
@@ -13,6 +14,16 @@ import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { LocaleProvider, useLocale, useWords } from '@winterop-com/sokkel-ui/LocaleProvider'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
+import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
+import {
+    Pagination,
+    PaginationContent,
+    PaginationEllipsis,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from '@winterop-com/sokkel-ui/primitives/pagination'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { NB_MESSAGES } from '../fixtures/messages-nb'
 import { makeRuns, type TableRun } from '../fixtures/tableRuns'
@@ -69,6 +80,7 @@ function Page({ start }: { start: Language }) {
     const [language, setLanguage] = useState<Language>(start)
     const [date, setDate] = useState<string | null>('2026-10-28')
     const [muted, setMuted] = useState(false)
+    const [repeat, setRepeat] = useState<RepeatRule | null>({ frequency: 'weekly', interval: 2, weekdays: [1, 3, 5], until: '2027-03-03' })
     return (
         <TooltipProvider>
             <Stack gap="lg">
@@ -111,6 +123,34 @@ function Page({ start }: { start: Language }) {
                             </Section>
                             <Section title="Calendar">
                                 <MiniMonth month={TODAY} value={TODAY} now={TODAY} weekStartsOn={1} />
+                            </Section>
+                        </Columns>
+                        <Columns count={3} min="sm">
+                            <Section title="Repeats">
+                                <RepeatField id="locale-repeat" value={repeat} onValueChange={setRepeat} first={TODAY} />
+                            </Section>
+                            <Section title="Tags">
+                                <TagChips tags={['harbor', 'juniper', 'larkspur', 'nightly-export', 'sync-inventory']} max={2} />
+                            </Section>
+                            <Section title="Pages">
+                                <Pagination>
+                                    <PaginationContent>
+                                        <PaginationItem>
+                                            <PaginationPrevious href="#" />
+                                        </PaginationItem>
+                                        <PaginationItem>
+                                            <PaginationLink href="#" isActive>
+                                                1
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                        <PaginationItem>
+                                            <PaginationEllipsis />
+                                        </PaginationItem>
+                                        <PaginationItem>
+                                            <PaginationNext href="#" />
+                                        </PaginationItem>
+                                    </PaginationContent>
+                                </Pagination>
                             </Section>
                         </Columns>
                         <CallBar muted={muted} onMutedChange={setMuted} onLeave={() => undefined} placement="docked" />

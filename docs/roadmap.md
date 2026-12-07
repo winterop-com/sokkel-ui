@@ -661,11 +661,17 @@ Settle before 1.0:
 
 Should:
 
-- **Locale, what is left.** `LocaleProvider`, message ids and the catalogs are in; still to come are
-  words for the primitives' fixed strings (Close, the spinner, pagination, the carousel) and the
-  other English a part writes outside its `words` (the schema checker's issues), a catalog id for
-  the phrases that format rather than say (a list joined, a value worked out), dates through the
-  locale where a part still formats with date-fns in English, and right-to-left (below).
+- **Locale, done but right-to-left (2026-12-07).** Every word a part says has a message id: the
+  primitives' fixed strings (Close, the spinner, pagination, the carousel, the breadcrumb, the
+  sidebar), the English props defaulted outside `words`, the schema form's issues and the schema
+  view's rules; the phrases that formatted rather than said take their values worked out and have
+  messages, their dates through the locale. Left in English on purpose: `typeLabel` (a schema's
+  type in JSON Schema's own names, in the code face), the jq functions' notes (the language's
+  reference), key caps (Esc, Ctrl), emoji names (the emoji data's), diagnostics an app logs (a
+  video's stall, a source's failure), and the phrases that only write a value in the locale, with
+  no word to translate (`filterBar.number` and `date`, `fileField.either`, `cron.sentence`, and
+  `schemaForm.say`, which says through `schemaIssue.*`). Still to do: right-to-left (logical sides,
+  below).
 - **`'use client'`** on the components that use hooks. The directive covers a whole module, and
   223 such modules also export plain values (866 of them: 397 `*_WORDS` and `*_PART`, 4
   `*Variants`, the rest constants and helpers), which server code then cannot read; those move

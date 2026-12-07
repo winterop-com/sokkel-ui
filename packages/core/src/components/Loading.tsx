@@ -10,8 +10,22 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { useWords, type WordsPart } from '../lib/words'
 import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
+
+/** The words the loading parts say to a screen reader, each overridden by a part's own `label`. */
+export interface LoadingWords {
+    /** A bar's, an overlay's, a skeleton's and a pending spinner's name. */
+    label: string
+    /** `PageProgress`'s name. */
+    page: string
+}
+
+export const LOADING_WORDS: LoadingWords = { label: 'Loading', page: 'Loading the page' }
+
+/** Where a catalog holds the loading parts' words. */
+export const LOADING_PART: WordsPart<LoadingWords> = { id: 'loading', words: LOADING_WORDS }
 
 /** Whether a wait has lasted `delay` milliseconds; false again as soon as it is over. */
 export function useLongWait(waiting: boolean, delay: number): boolean {
@@ -52,7 +66,9 @@ export interface LoadingBarProps {
  * when it is not. It takes the width it is given; `tone="current"` draws it in the ink around it, so
  * a line under a row's words or in a critical notice wears their color.
  */
-export function LoadingBar({ value = null, label = 'Loading', tone = 'primary', className }: LoadingBarProps) {
+export function LoadingBar({ value = null, label: given, tone = 'primary', className }: LoadingBarProps) {
+    const words = useWords(LOADING_PART)
+    const label = given ?? words.label
     const known = value !== null
     return (
         <div
@@ -88,7 +104,9 @@ export interface PageProgressProps {
  * milliseconds, it runs to the end and fades when the load is over. Placed in the shell's top bar
  * or at the top of a page; `fixed` pins it to the window's top edge instead.
  */
-export function PageProgress({ loading, value = null, delay = 200, fixed = false, label = 'Loading the page' }: PageProgressProps) {
+export function PageProgress({ loading, value = null, delay = 200, fixed = false, label: given }: PageProgressProps) {
+    const words = useWords(LOADING_PART)
+    const label = given ?? words.page
     const long = useLongWait(loading, delay)
     const [finishing, setFinishing] = useState(false)
     const [shown, setShown] = useState(false)
@@ -133,7 +151,9 @@ export interface LoadingOverlayProps {
  * and stops taking input, a bar runs along its top edge, and a screen reader hears that it is
  * busy. The content stays in place, so nothing jumps when it returns.
  */
-export function LoadingOverlay({ loading, delay = 300, label = 'Loading', className, children }: LoadingOverlayProps) {
+export function LoadingOverlay({ loading, delay = 300, label: given, className, children }: LoadingOverlayProps) {
+    const words = useWords(LOADING_PART)
+    const label = given ?? words.label
     const long = useLongWait(loading, delay)
     return (
         <div aria-busy={loading || undefined} className={cn('relative', className)}>
@@ -170,7 +190,9 @@ export interface ListSkeletonProps {
  * The shape of a list before its rows arrive: rows of uneven length with a short value at the
  * end, or a grid of cards. It holds the list's height, so the page does not jump when it fills.
  */
-export function ListSkeleton({ rows, kind = 'row', label = 'Loading', className }: ListSkeletonProps) {
+export function ListSkeleton({ rows, kind = 'row', label: given, className }: ListSkeletonProps) {
+    const words = useWords(LOADING_PART)
+    const label = given ?? words.label
     const places = Array.from({ length: rows }, (_, index) => index)
     if (kind === 'card') {
         return (
@@ -208,7 +230,9 @@ export interface PendingProps {
  * A spinner for a wait of unknown length that appears only after a quarter second, so a fast
  * answer never flashes it. It centers itself in the space it is given.
  */
-export function Pending({ label = 'Loading', className }: PendingProps) {
+export function Pending({ label: given, className }: PendingProps) {
+    const words = useWords(LOADING_PART)
+    const label = given ?? words.label
     return (
         <div role="status" aria-label={label} className={cn('flex h-full min-h-24 items-center justify-center p-8', className)}>
             <Spinner

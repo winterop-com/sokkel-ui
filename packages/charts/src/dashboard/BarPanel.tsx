@@ -6,7 +6,17 @@ import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
 import type { ChartSpec } from '../kinds'
 import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { legendItems, panelFormat, seriesSpec, valueWriter, type PanelSeries, usePanelFields, type PanelWords } from './series'
+import {
+    legendItems,
+    panelFormat,
+    seriesSpec,
+    valueWriter,
+    type PanelSeries,
+    usePanelFields,
+    type PanelWords,
+    PANEL_CHART_PART,
+} from './series'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 export interface BarPanelProps extends ChartFrameViewProps {
     title: ReactNode
@@ -80,6 +90,7 @@ export function BarPanel({
     onViewChange,
     className,
 }: BarPanelProps) {
+    const chartNames = useWords(PANEL_CHART_PART)
     const fieldNames = usePanelFields(words)
     const spec = useMemo<ChartSpec>(
         () => ({
@@ -123,7 +134,7 @@ export function BarPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind="bar" label={typeof title === 'string' ? title : 'Bar chart'} {...spec} {...state} />}
+            {(state) => <Chart kind="bar" label={typeof title === 'string' ? title : chartNames.bar} {...spec} {...state} />}
         </ChartFrame>
     )
 }

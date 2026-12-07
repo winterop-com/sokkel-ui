@@ -5,27 +5,32 @@ import { cn } from '../lib/cn'
 import { Chip, type ChipTone } from './Chip'
 import { useTableCell } from './table-cell'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { writeCount } from '../lib/numbers'
+import { useLocale, useWords, type WordMessages, type WordsPart } from '../lib/words'
 
 export interface TagChipsWords {
     /** The chip that stands for the tags left out, given how many. */
     more: (count: number) => string
     /** A tag's name and tooltip where a press does more than its words say ("Filter by harbor"). */
     select?: (tag: string) => string
-    /** The name of the chip that stands for the tags left out, given them, so it says which they are. */
-    rest: (tags: readonly string[]) => string
+    /** The name of the chip that stands for the tags left out, given how many and their names listed in the locale, so it says which they are. */
+    rest: (count: number, tags: string) => string
 }
 
 export const TAG_CHIPS_WORDS: TagChipsWords = {
     more: (count) => `+${count.toLocaleString('en-US')}`,
-    rest: (tags) => `${String(tags.length)} more: ${tags.join(', ')}`,
+    rest: (count, tags) => `${writeCount(count)} more: ${tags}`,
 }
 
 /** Where a catalog holds a row of tag chips' words, and the arguments its phrases name. */
-export const TAG_CHIPS_PART: WordsPart<TagChipsWords> = { id: 'tagChips', words: TAG_CHIPS_WORDS, args: { more: 'count' } }
+export const TAG_CHIPS_PART: WordsPart<TagChipsWords> = {
+    id: 'tagChips',
+    words: TAG_CHIPS_WORDS,
+    args: { more: 'count', rest: 'count tags' },
+}
 
 /** A row of tag chips' phrases as ICU messages in English, for the catalog. */
-export const TAG_CHIPS_MESSAGES: WordMessages<TagChipsWords> = { more: '+{count, number}', rest: null }
+export const TAG_CHIPS_MESSAGES: WordMessages<TagChipsWords> = { more: '+{count, number}', rest: '{count} more: {tags}' }
 
 const RING =
     'rounded-chip outline-none focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid'
@@ -86,6 +91,7 @@ export interface TagChipsProps {
  */
 export function TagChips({ tags, max, variant = 'secondary', mono = true, onSelect, href, className, words: given }: TagChipsProps) {
     const words = useWords(TAG_CHIPS_PART, given)
+    const locale = useLocale()
     const tone: ChipTone = variant === 'outline' ? 'outline' : 'neutral'
     const cell = useTableCell()
     const stacked = cell.stacked
@@ -123,7 +129,7 @@ export function TagChips({ tags, max, variant = 'secondary', mono = true, onSele
 
     const pressable = onSelect !== undefined || href !== undefined
     const rest = tags.slice(shown)
-    const restName = words.rest(rest)
+    const restName = words.rest(rest.length, new Intl.ListFormat(locale, { type: 'unit', style: 'short' }).format(rest))
     return (
         <div
             ref={box}

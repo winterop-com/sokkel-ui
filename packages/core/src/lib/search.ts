@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import type { HighlightRange } from '../components/Highlight'
+import type { WordsPart } from './words'
 
 /** One thing a search found: a job, a person, a run, a file. */
 export interface SearchResult {
@@ -198,6 +199,16 @@ export function filterGroups(groups: readonly SearchGroup[], chosen: SearchChose
         .filter((group) => group.results.length > 0)
 }
 
+/** The words the facets `countFacets` makes say: the kind facet's title, unless it is given one. */
+export interface FacetWords {
+    kind: string
+}
+
+export const FACET_WORDS: FacetWords = { kind: 'Kind' }
+
+/** Where a catalog holds the words of the facets `countFacets` makes. */
+export const FACET_PART: WordsPart<FacetWords> = { id: 'facet', words: FACET_WORDS }
+
 /**
  * Counts the facets over results held in the browser: the kind, then each of `facets` (id and
  * title), each value counted under the choices made in the other facets, so a count says what
@@ -207,7 +218,7 @@ export function countFacets(
     groups: readonly SearchGroup[],
     facets: readonly { id: string; title: string; labels?: Readonly<Record<string, string>> }[],
     chosen: SearchChosen,
-    kindTitle = 'Kind',
+    kindTitle = FACET_WORDS.kind,
 ): SearchFacet[] {
     const kind: SearchFacet = {
         id: KIND_FACET,

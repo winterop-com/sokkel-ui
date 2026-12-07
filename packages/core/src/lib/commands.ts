@@ -161,6 +161,16 @@ export function filterCommands(
         .map((one) => one.group)
 }
 
+/** The words a place commands group says: its title, unless `placeCommands` is given its own. */
+export interface PlaceCommandWords {
+    title: string
+}
+
+export const PLACE_COMMAND_WORDS: PlaceCommandWords = { title: 'Go to' }
+
+/** Where a catalog holds a place commands group's words. */
+export const PLACE_COMMAND_PART: WordsPart<PlaceCommandWords> = { id: 'placeCommand', words: PLACE_COMMAND_WORDS }
+
 /**
  * A "Go to" group for the command palette, made from the rail's groups: every entry that leads
  * somewhere, the entries folded under a parent included, hinted by its description, or else by its
@@ -170,7 +180,7 @@ export function filterCommands(
 export function placeCommands(
     groups: readonly RailGroup[],
     navigate: (href: string, entry: RailEntry) => void,
-    words: { title: string } = { title: 'Go to' },
+    words: PlaceCommandWords = PLACE_COMMAND_WORDS,
 ): PaletteGroup[] {
     const commands: PaletteCommand[] = []
     const add = (entry: RailEntry, parent?: RailEntry) => {

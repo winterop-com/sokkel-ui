@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react
 
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cn } from '../../lib/cn'
+import { useWords, type WordsPart } from '../../lib/words'
 
 /**
  * Fades both ends of what is drawn by erasing through a gradient. Under `destination-out` only a
@@ -371,6 +372,16 @@ export type AudioScrubberProps = Omit<WaveformProps, 'onBarClick' | 'fadeEdges' 
 /** The levels drawn while a recording's own are not known: an even row, so no shape is made up. */
 const FLAT_LEVELS: readonly number[] = Array.from({ length: 64 }, () => 0.3)
 
+/** The words an audio scrubber says; `label` gives its own. */
+export interface AudioScrubberWords {
+    label: string
+}
+
+export const AUDIO_SCRUBBER_WORDS: AudioScrubberWords = { label: 'Seek' }
+
+/** Where a catalog holds the words an audio scrubber says. */
+export const AUDIO_SCRUBBER_PART: WordsPart<AudioScrubberWords> = { id: 'audioScrubber', words: AUDIO_SCRUBBER_WORDS }
+
 /**
  * A scrubber drawn as a recording's waveform: the bars already played are filled in the accent and
  * the rest stay quiet. A press or a drag picks a time; the arrow keys step by `step`, Page Up and
@@ -389,7 +400,7 @@ export const AudioScrubber = ({
     showHandle = true,
     step = 5,
     largeStep = 30,
-    label = 'Seek',
+    label: givenLabel,
     valueText,
     barWidth = 3,
     barHeight,
@@ -403,6 +414,8 @@ export const AudioScrubber = ({
     style,
     ...props
 }: AudioScrubberProps) => {
+    const words = useWords(AUDIO_SCRUBBER_PART)
+    const label = givenLabel ?? words.label
     const containerRef = useRef<HTMLDivElement>(null)
     const dragging = useRef(false)
     const [dragged, setDragged] = useState<number | null>(null)

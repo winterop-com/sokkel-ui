@@ -6,8 +6,9 @@ import { ChartFrame, type ChartFrameWords } from '../ChartFrame'
 import { Chart } from '../Chart'
 import type { ChartSpec } from '../kinds'
 import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { FIGURE, panelFormat } from './series'
+import { FIGURE, panelFormat, PANEL_CHART_PART } from './series'
 import type { Threshold } from '@winterop-com/sokkel-ui/dashboard/thresholds'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 export interface GaugePanelProps {
     title: ReactNode
@@ -71,6 +72,7 @@ export function GaugePanel({
     words,
     className,
 }: GaugePanelProps) {
+    const chartNames = useWords(PANEL_CHART_PART)
     const phone = useIsMobile()
     const spec = useMemo<ChartSpec>(
         () => ({
@@ -101,7 +103,7 @@ export function GaugePanel({
             words={words}
             className={cn(SPAN[span], span !== 'full' && '@max-2xl/dashboard:col-span-6', className)}
         >
-            {(state) => <Chart kind="gauge" label={typeof title === 'string' ? title : 'Gauge'} {...spec} {...state} />}
+            {(state) => <Chart kind="gauge" label={typeof title === 'string' ? title : chartNames.gauge} {...spec} {...state} />}
         </ChartFrame>
     )
 }

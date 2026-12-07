@@ -1,67 +1,75 @@
 /**
- * `SchemaForm`'s words for each issue the checker finds, loaded with the checker, since no issue
- * but these is known before it.
+ * `SchemaForm`'s saying of each issue the checker finds, loaded with the checker, since no issue
+ * but these is known before it. The words are `SCHEMA_ISSUE_WORDS` (`./issues`), which a catalog
+ * translates.
  */
-import type { SchemaIssue } from './issues'
+import { SCHEMA_ISSUE_WORDS, type SchemaIssue, type SchemaIssueWords } from './issues'
 import { literal, type JsonSchema } from './read'
 
-const FORMAT: Record<string, { text: string; detail?: string }> = {
-    email: { text: 'Enter an email address', detail: 'As in ada@example.org.' },
-    uri: { text: 'Enter a full address', detail: 'Starting with https://.' },
-    url: { text: 'Enter a full address', detail: 'Starting with https://.' },
-    date: { text: 'Enter a date', detail: 'As in 2026-11-05.' },
-    'date-time': { text: 'Enter a date and time', detail: 'As in 2026-11-05T09:30:00Z.' },
-    time: { text: 'Enter a time', detail: 'As in 09:30:00.' },
-    uuid: { text: 'Enter a UUID', detail: 'As in 0b6f4c1e-2f6a-4c9e-9d3b-6f1d2e8a7c55.' },
-    hostname: { text: 'Enter a host name', detail: 'As in hooks.example.org.' },
-    ipv4: { text: 'Enter an IPv4 address', detail: 'As in 192.0.2.10.' },
+/** The words for a format the form knows, and what to type for it. */
+const FORMAT: Record<string, readonly [keyof SchemaIssueWords, keyof SchemaIssueWords]> = {
+    email: ['email', 'emailDetail'],
+    uri: ['address', 'addressDetail'],
+    url: ['address', 'addressDetail'],
+    date: ['date', 'dateDetail'],
+    'date-time': ['dateTime', 'dateTimeDetail'],
+    time: ['time', 'timeDetail'],
+    uuid: ['uuid', 'uuidDetail'],
+    hostname: ['hostname', 'hostnameDetail'],
+    ipv4: ['ipv4', 'ipv4Detail'],
 }
 
-/** An issue in plain English: `SchemaForm`'s words for what the checker finds. */
-export function sayIssue(issue: SchemaIssue, schema: JsonSchema): { text: string; detail?: string } {
-    const plural = (count: number, unit: string) => `${String(count)} ${count === 1 ? unit : `${unit}s`}`
+/** An issue in a schema form's words: what is wrong, and what to do where that alone does not say it. */
+export function sayIssue(
+    issue: SchemaIssue,
+    schema: JsonSchema,
+    words: SchemaIssueWords = SCHEMA_ISSUE_WORDS,
+): { text: string; detail?: string } {
     switch (issue.kind) {
         case 'required':
-            return { text: schema.enum !== undefined ? 'Choose a value' : 'Enter a value' }
+            return { text: schema.enum !== undefined ? words.choose : words.enter }
         case 'type':
             return {
                 text:
                     issue.expected === 'integer'
-                        ? 'Enter a whole number'
+                        ? words.wholeNumber
                         : issue.expected === 'number'
-                          ? 'Enter a number'
-                          : `Enter a value of type ${issue.expected}`,
+                          ? words.number
+                          : words.type(issue.expected),
             }
         case 'enum':
-            return { text: 'Choose one of the values', detail: issue.values.map(literal).join(', ') }
+            return { text: words.oneOf, detail: issue.values.map(literal).join(', ') }
         case 'const':
-            return { text: `Must be ${literal(issue.value)}` }
+            return { text: words.must(literal(issue.value)) }
         case 'minimum':
-            return { text: issue.exclusive ? `Must be more than ${String(issue.limit)}` : `Must be at least ${String(issue.limit)}` }
+            return { text: issue.exclusive ? words.moreThan(issue.limit) : words.atLeast(issue.limit) }
         case 'maximum':
-            return { text: issue.exclusive ? `Must be less than ${String(issue.limit)}` : `Must be at most ${String(issue.limit)}` }
+            return { text: issue.exclusive ? words.lessThan(issue.limit) : words.atMost(issue.limit) }
         case 'minLength':
-            return { text: `Use at least ${plural(issue.limit, 'character')}` }
+            return { text: words.minLength(issue.limit) }
         case 'maxLength':
-            return { text: `Use at most ${plural(issue.limit, 'character')}` }
+            return { text: words.maxLength(issue.limit) }
         case 'pattern':
-            return { text: 'Not in the expected form', detail: schema.description ?? `It must match ${issue.pattern}.` }
-        case 'format':
-            return issue.phrase !== undefined
-                ? { text: issue.phrase }
-                : (FORMAT[issue.format] ?? { text: `Enter a value in the ${issue.format} format` })
+            return { text: words.pattern, detail: schema.description ?? words.patternDetail(issue.pattern) }
+        case 'format': {
+            if (issue.phrase !== undefined) return { text: issue.phrase }
+            const known = FORMAT[issue.format]
+            return known === undefined
+                ? { text: words.format(issue.format) }
+                : { text: words[known[0]] as string, detail: words[known[1]] as string }
+        }
         case 'minItems':
-            return { text: `Add at least ${plural(issue.limit, 'item')}` }
+            return { text: words.minItems(issue.limit) }
         case 'maxItems':
-            return { text: `Keep at most ${plural(issue.limit, 'item')}` }
+            return { text: words.maxItems(issue.limit) }
         case 'uniqueItems':
-            return { text: 'Each value only once' }
+            return { text: words.unique }
         case 'deprecated':
-            return { text: 'Deprecated', detail: 'Still accepted, and may be removed in a later version.' }
+            return { text: words.deprecated, detail: words.deprecatedDetail }
         case 'additional':
-            return { text: `No field ${issue.property} is allowed here` }
+            return { text: words.additional(issue.property) }
         case 'unchecked':
-            return { text: 'The values cannot be checked, so the form cannot be sent', detail: issue.reason }
+            return { text: words.unchecked, detail: issue.reason }
         case 'other':
             return { text: issue.message.charAt(0).toUpperCase() + issue.message.slice(1) }
     }

@@ -7,6 +7,7 @@ import { Button } from '../ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Spinner } from '../ui/spinner'
+import { writeCount } from '../../lib/numbers'
 import { useLocale, useWords, type WordMessages, type WordsPart } from '../../lib/words'
 
 /** The calendar and its date library, fetched when the picker is first pointed at, focused or opened. */
@@ -40,13 +41,19 @@ const atMidnight = (date: Date) => date.getHours() === 0 && date.getMinutes() ==
  * not at midnight, on a 24 or a 12-hour clock: `Oct 3, 09:00 to Oct 17, 2026, 17:30`, or
  * `Oct 3, 2026, 09:00 to 17:30` within one day.
  */
-export function rangeLabel(from: Date, to: Date, locale = 'en-US', clock: 12 | 24 = 24): string {
+export function rangeLabel(
+    from: Date,
+    to: Date,
+    locale = 'en-US',
+    clock: 12 | 24 = 24,
+    between: TimeRangeWords['between'] = TIME_RANGE_WORDS.between,
+): string {
     const short = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
     const year = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric' })
-    if (atMidnight(from) && atMidnight(to)) return `${short.format(from)} to ${year.format(to)}`
+    if (atMidnight(from) && atMidnight(to)) return between(short.format(from), year.format(to))
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: clock === 24 ? 'h23' : 'h12' })
-    if (from.toDateString() === to.toDateString()) return `${year.format(from)}, ${time.format(from)} to ${time.format(to)}`
-    return `${short.format(from)}, ${time.format(from)} to ${year.format(to)}, ${time.format(to)}`
+    if (from.toDateString() === to.toDateString()) return `${year.format(from)}, ${between(time.format(from), time.format(to))}`
+    return between(`${short.format(from)}, ${time.format(from)}`, `${year.format(to)}, ${time.format(to)}`)
 }
 
 /** A moment's time of day on the wall clock, `HH:mm`. */
@@ -79,6 +86,11 @@ export interface TimeRangeWords {
     /** The fields a custom range's times are typed in, with `times`. */
     start: string
     end: string
+    /** A span's two ends, each already written in the locale (`rangeLabel`). */
+    between: (from: string, to: string) => string
+    /** The default presets' names (`DEFAULT_PRESETS`): the last hours and the last days, by how many. */
+    lastHours: (count: number) => string
+    lastDays: (count: number) => string
     range: (from: Date, to: Date) => string
 }
 
@@ -87,10 +99,33 @@ export const TIME_RANGE_WORDS: Omit<TimeRangeWords, 'range'> = {
     apply: 'Apply',
     start: 'Start time',
     end: 'End time',
+    between: (from, to) => `${from} to ${to}`,
+    lastHours: (count) => (count === 1 ? 'Last hour' : `Last ${writeCount(count)} hours`),
+    lastDays: (count) => (count === 1 ? 'Last day' : `Last ${writeCount(count)} days`),
 }
 
-/** Where a catalog holds a time range picker's words; `range` writes a span in the locale. */
-export const TIME_RANGE_PART: WordsPart<Omit<TimeRangeWords, 'range'>> = { id: 'timeRange', words: TIME_RANGE_WORDS }
+/** Where a catalog holds a time range picker's words, and the arguments its phrases name; `range` writes a span in the locale. */
+export const TIME_RANGE_PART: WordsPart<Omit<TimeRangeWords, 'range'>> = {
+    id: 'timeRange',
+    words: TIME_RANGE_WORDS,
+    args: { between: 'from to', lastHours: 'count', lastDays: 'count' },
+}
+
+/** A time range picker's phrases as ICU messages in English, for the catalog. */
+export const TIME_RANGE_MESSAGES: WordMessages<Omit<TimeRangeWords, 'range'>> = {
+    between: '{from} to {to}',
+    lastHours: '{count, plural, one {Last hour} other {Last # hours}}',
+    lastDays: '{count, plural, one {Last day} other {Last # days}}',
+}
+
+/** The default presets' spans, which the picker names in its words rather than by their English labels. */
+const PRESET_SPANS: Readonly<Record<string, readonly ['lastHours' | 'lastDays', number]>> = {
+    '1h': ['lastHours', 1],
+    '24h': ['lastHours', 24],
+    '7d': ['lastDays', 7],
+    '30d': ['lastDays', 30],
+    '90d': ['lastDays', 90],
+}
 
 export interface TimeRangePickerProps {
     value: TimeRangeValue
@@ -143,7 +178,16 @@ export function TimeRangePicker({
 }: TimeRangePickerProps) {
     const own = useWords(TIME_RANGE_PART)
     const locale = useLocale()
-    const words: TimeRangeWords = { ...own, range: (from, to) => rangeLabel(from, to, locale, clock), ...given }
+    const words: TimeRangeWords = {
+        ...own,
+        range: (from, to) => rangeLabel(from, to, locale, clock, given?.between ?? own.between),
+        ...given,
+    }
+    /** A preset's name: a default one's in the words, an app's own as it gives it. */
+    const nameOf = (preset: RangePreset) => {
+        const span = DEFAULT_PRESETS.includes(preset) ? PRESET_SPANS[preset.id] : undefined
+        return span === undefined ? preset.label : words[span[0]](span[1])
+    }
     const id = useId()
     const prefetch = () => {
         void loadCalendar()
@@ -174,7 +218,7 @@ export function TimeRangePicker({
     const ready = picked !== null && (!times || picked.from < picked.to)
     const label =
         'preset' in value
-            ? (presets.find((preset) => preset.id === value.preset)?.label ?? value.preset)
+            ? (presets.flatMap((preset) => (preset.id === value.preset ? [nameOf(preset)] : []))[0] ?? value.preset)
             : words.range(value.from, value.to)
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -206,7 +250,7 @@ export function TimeRangePicker({
                                         chosen && 'bg-secondary font-medium',
                                     )}
                                 >
-                                    {preset.label}
+                                    {nameOf(preset)}
                                 </button>
                             </li>
                         )
@@ -254,6 +298,11 @@ export function TimeRangePicker({
 /** How often a dashboard refreshes itself, in seconds; 0 is never. */
 export const REFRESH_INTERVALS = [0, 10, 30, 60, 300] as const
 
+/** An interval in seconds as `seconds` takes it: seconds under a minute, minutes from one. */
+export function refreshInterval(seconds: number): [value: number, unit: 'second' | 'minute'] {
+    return seconds < 60 ? [seconds, 'second'] : [seconds / 60, 'minute']
+}
+
 /** The words a refresh control says; `seconds` writes an interval. */
 export interface RefreshWords {
     refresh: string
@@ -262,7 +311,8 @@ export interface RefreshWords {
     /** The pause button's label while refreshing by itself runs, and while it is paused. */
     pause: string
     resume: string
-    seconds: (count: number) => string
+    /** An interval in the menu, given in whole seconds under a minute and in minutes from one. */
+    seconds: (value: number, unit: 'second' | 'minute') => string
 }
 
 export const REFRESH_WORDS: RefreshWords = {
@@ -271,15 +321,15 @@ export const REFRESH_WORDS: RefreshWords = {
     off: 'Off',
     pause: 'Pause',
     resume: 'Resume',
-    seconds: (count) => (count < 60 ? `${count}s` : `${count / 60}m`),
+    seconds: (value, unit) => `${writeCount(value)}${unit === 'minute' ? 'm' : 's'}`,
 }
 
 /** Where a catalog holds a refresh control's words. */
-export const REFRESH_PART: WordsPart<RefreshWords> = { id: 'refresh', words: REFRESH_WORDS }
+export const REFRESH_PART: WordsPart<RefreshWords> = { id: 'refresh', words: REFRESH_WORDS, args: { seconds: 'value unit' } }
 
 /** A refresh control's phrases as ICU messages in English, for the catalog. */
 export const REFRESH_MESSAGES: WordMessages<RefreshWords> = {
-    seconds: null,
+    seconds: '{unit, select, minute {{value}m} other {{value}s}}',
 }
 
 export interface RefreshControlProps {
@@ -363,14 +413,14 @@ export function RefreshControl({
                             />
                         }
                     >
-                        {interval === 0 ? words.off : words.seconds(interval)}
+                        {interval === 0 ? words.off : words.seconds(...refreshInterval(interval))}
                         <ChevronDown className="text-muted-foreground" aria-hidden />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-36">
                         <DropdownMenuRadioGroup value={String(interval)} onValueChange={(next) => onIntervalChange(Number(next))}>
                             {intervals.map((seconds) => (
                                 <DropdownMenuRadioItem key={seconds} value={String(seconds)} closeOnClick>
-                                    {seconds === 0 ? words.off : words.seconds(seconds)}
+                                    {seconds === 0 ? words.off : words.seconds(...refreshInterval(seconds))}
                                 </DropdownMenuRadioItem>
                             ))}
                         </DropdownMenuRadioGroup>
