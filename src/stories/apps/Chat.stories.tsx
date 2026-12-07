@@ -588,7 +588,7 @@ function ChatApp({
             <div className="mx-auto w-full max-w-3xl px-4 pb-4">
                 <Composer
                     value={draft}
-                    onChange={setDraft}
+                    onValueChange={setDraft}
                     onSend={() => setDraft('')}
                     onStop={() => undefined}
                     busy={busy}

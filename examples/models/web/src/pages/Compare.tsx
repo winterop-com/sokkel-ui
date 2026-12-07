@@ -210,7 +210,7 @@ export function ComparePage({ id }: { id: string | undefined }) {
                     </Columns>
                     <Composer
                         value={draft.prompt}
-                        onChange={(prompt) => change({ prompt })}
+                        onValueChange={(prompt) => change({ prompt })}
                         onSend={run}
                         onStop={() => shown !== undefined && stopComparison(shown.id)}
                         busy={running}

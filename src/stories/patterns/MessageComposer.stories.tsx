@@ -23,7 +23,7 @@ function Channel({ children }: { children: React.ReactNode }) {
     )
 }
 
-type Props = Omit<ComponentProps<typeof MessageComposer>, 'value' | 'onChange' | 'onSend'>
+type Props = Omit<ComponentProps<typeof MessageComposer>, 'value' | 'onValueChange' | 'onSend'>
 
 /** A composer that holds its own draft, so a story can be typed in. */
 function Live({ draft = '', ...props }: Props & { draft?: string }) {
@@ -32,7 +32,7 @@ function Live({ draft = '', ...props }: Props & { draft?: string }) {
         <Channel>
             <MessageComposer
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
                 onSend={() => setValue('')}
                 onAttach={() => undefined}
                 onEmoji={() => undefined}
@@ -150,7 +150,7 @@ function Files() {
         <Channel>
             <MessageComposer
                 value={value}
-                onChange={setValue}
+                onValueChange={setValue}
                 onSend={() => setValue('')}
                 attach
                 files={files}

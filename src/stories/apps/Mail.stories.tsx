@@ -469,7 +469,7 @@ function Reading({ mail, onBack }: { mail: Conversation; onBack: () => void }) {
                 <div className="px-4 py-4 md:px-6">
                     <Composer
                         value={reply}
-                        onChange={setReply}
+                        onValueChange={setReply}
                         onSend={() => setReply('')}
                         onAttach={() => undefined}
                         words={{

@@ -5196,6 +5196,10 @@ const MENTION_WORDS = Object.fromEntries(
     ]),
 )
 const TOUCH_READ_ONCE = /const \[touch\] = useState\(touchTyping\)/
+/** The text both composers share, where a touch screen is read once. */
+const COMPOSER_CORE = source('components/composer-core.tsx')
+/** Whether a composer's source draws its text through the shared one, which reads a touch screen once. */
+const readsTouchOnce = (composer: string) => TOUCH_READ_ONCE.test(COMPOSER_CORE) && /useComposerText\(/.test(composer)
 const touchScreen = () => /'\(pointer: coarse\) and \(hover: none\)'/.test(source('lib/keys.ts'))
 /** The people the suggestions list for a bare `@`. */
 const MENTION_PEOPLE = [
@@ -5212,7 +5216,7 @@ function mentionsHear(keys: string[], people: ComposerMentions['people'] = MENTI
     const said: string[] = []
     const props = {
         value: 'Ask @',
-        onChange: (text: string) => said.push(`change:${text}`),
+        onValueChange: (text: string) => said.push(`change:${text}`),
         onSend: () => said.push('send'),
         mentions: { people, defaultOpen: true },
     }
@@ -5250,7 +5254,7 @@ const MENTION_PROBES: Adapter['keys'] = {
 /** A composer that takes the text, the send and the change of text, and the props each draws with. */
 type TextComposer = ComponentType<{
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     onSend: () => void
     mentions?: ComposerMentions
 }>
@@ -5263,7 +5267,7 @@ function composerHears(composer: TextComposer, props: object, key: string, init:
     const said: string[] = []
     const all = {
         value: 'Did nightly-export finish?',
-        onChange: (text: string) => said.push(`change:${text}`),
+        onValueChange: (text: string) => said.push(`change:${text}`),
         onSend: () => said.push('send'),
         ...props,
     }
@@ -5299,7 +5303,7 @@ const COMPOSER_FILES: ComposerAttachment[] = [{ id: 'log', name: 'validate.log',
 const composer = (props: Partial<ComposerProps> = {}) =>
     draw(Composer, {
         value: 'Why did nightly-export fail?',
-        onChange: noop,
+        onValueChange: noop,
         onSend: noop,
         onAttach: noop,
         onRemove: noop,
@@ -5402,11 +5406,16 @@ const COMPOSER_ADAPTER: Adapter = {
                 ? true
                 : 'Shift+Enter does not leave the line break to the text',
         'Enter (the text has focus on a touch screen)': () =>
-            TOUCH_READ_ONCE.test(COMPOSER) && touchScreen() ? true : 'a touch screen is not read once from a coarse pointer with no hover',
+            readsTouchOnce(COMPOSER) && touchScreen() ? true : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,
         'Escape (a dictation hears, transcribes or has failed)': () => {
             const cancels = (state: 'idle' | 'recording' | 'transcribing' | 'error') => {
-                const props = { value: '', onChange: noop, onSend: noop, dictation: { transcribe: async () => '', defaultState: state } }
+                const props = {
+                    value: '',
+                    onValueChange: noop,
+                    onSend: noop,
+                    dictation: { transcribe: async () => '', defaultState: state },
+                }
                 return live(createElement(Composer, props), (box) => {
                     const strip = () => box.querySelector(`[aria-label="${COMPOSER_DICTATION_WORDS.recording}"], [role="alert"]`)
                     const shown = strip() !== null || box.textContent?.includes(COMPOSER_DICTATION_WORDS.transcribing) === true
@@ -5414,7 +5423,7 @@ const COMPOSER_ADAPTER: Adapter = {
                     return shown && !past && strip() === null && !box.textContent?.includes(COMPOSER_DICTATION_WORDS.transcribing)
                 })
             }
-            const idlePasses = live(createElement(Composer, { value: '', onChange: noop, onSend: noop }), (box) =>
+            const idlePasses = live(createElement(Composer, { value: '', onValueChange: noop, onSend: noop }), (box) =>
                 escapesPast(box.querySelector('textarea')),
             )
             return cancels('recording') && cancels('transcribing') && cancels('error') && idlePasses
@@ -5442,7 +5451,7 @@ const { markdown: _messageMarkdown, mentions: _messageMentions, format: _message
 const messageComposer = (props: Partial<MessageComposerProps> = {}) =>
     draw(MessageComposer, {
         value: 'Ship **it**',
-        onChange: noop,
+        onValueChange: noop,
         onSend: noop,
         onAttach: noop,
         onMention: noop,
@@ -5551,7 +5560,7 @@ const MESSAGE_COMPOSER_ADAPTER: Adapter = {
                 ? true
                 : 'Shift+Enter does not leave the line break to the text',
         'Enter (the text has focus on a touch screen)': () =>
-            TOUCH_READ_ONCE.test(MESSAGE_COMPOSER) && touchScreen()
+            readsTouchOnce(MESSAGE_COMPOSER) && touchScreen()
                 ? true
                 : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,

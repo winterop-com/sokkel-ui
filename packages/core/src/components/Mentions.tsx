@@ -18,7 +18,7 @@ export interface ComposerMentions {
     /** The people to suggest: a list matched by name and handle as it is typed, or the app's own search. */
     people: readonly MentionPerson[] | MentionSearch
     /** Hears the ids of the people the text mentions, each once, as they change. */
-    onChange?: (ids: string[]) => void
+    onMentionedChange?: (ids: string[]) => void
     /** How many suggestions show at once; 8 by default. */
     limit?: number
     /** Opens the suggestions for a mention the text ends with on the first render, for a still view of them. */
@@ -138,14 +138,14 @@ export interface Mentions {
 export function useMentions({
     options,
     value,
-    onChange,
+    onValueChange,
     area,
     root,
     words,
 }: {
     options: ComposerMentions | undefined
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     area: RefObject<HTMLTextAreaElement | null>
     root: RefObject<HTMLElement | null>
     words: MentionWords
@@ -219,7 +219,7 @@ export function useMentions({
 
     // The ids the text mentions, said whenever they change.
     const listed = people === undefined || typeof people === 'function' ? undefined : people
-    const hear = options?.onChange
+    const hear = options?.onMentionedChange
     useEffect(() => {
         if (hear === undefined) return
         const ids = mentionsIn(value, [...(listed ?? []), ...known.current.values()])
@@ -250,7 +250,7 @@ export function useMentions({
         known.current.set(person.id, person)
         const next = insertMention(value, query.start, element.selectionEnd, handleOf(person))
         caretAt.current = { value: next.value, caret: next.caret }
-        onChange(next.value)
+        onValueChange(next.value)
         setQuery(null)
     }
 
@@ -292,7 +292,7 @@ export function useMentions({
             const next = `${before}${lead}@${value.slice(to)}`
             const caret = from + lead.length + 1
             caretAt.current = { value: next, caret }
-            onChange(next)
+            onValueChange(next)
             dismissed.current = null
             update(next, caret)
         },
@@ -310,7 +310,7 @@ export function useMentions({
                   style: place,
                   words,
                   onActiveChange: setActive,
-                  onPick: pick,
+                  onSelect: pick,
               }
             : null,
     }
@@ -324,14 +324,14 @@ export interface MentionListProps {
     style: CSSProperties
     words: MentionWords
     onActiveChange: (index: number) => void
-    onPick: (person: MentionPerson) => void
+    onSelect: (person: MentionPerson) => void
 }
 
 /**
  * The people a mention suggests, at the caret: each with their picture or initials, their name
  * and their handle. A press picks one without taking the focus from the text.
  */
-export function MentionList({ id, people, active, searching, style, words, onActiveChange, onPick }: MentionListProps) {
+export function MentionList({ id, people, active, searching, style, words, onActiveChange, onSelect }: MentionListProps) {
     return (
         <div
             id={id}
@@ -356,7 +356,7 @@ export function MentionList({ id, people, active, searching, style, words, onAct
                         aria-selected={index === active}
                         data-active={index === active || undefined}
                         onPointerMove={() => onActiveChange(index)}
-                        onClick={() => onPick(person)}
+                        onClick={() => onSelect(person)}
                         className={cn(
                             'group/mention flex min-w-0 cursor-default items-center gap-2 rounded-md px-1.5 py-1 text-sm select-none',
                             index === active && 'bg-accent text-accent-foreground',

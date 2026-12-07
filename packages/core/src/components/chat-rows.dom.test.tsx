@@ -52,7 +52,7 @@ function Conversation() {
                 {text}
             </ChatMessage>
             <AssistantReply content="It did, at 02:10." words={reply.words} />
-            <Composer value={draft} onChange={setDraft} onSend={() => undefined} />
+            <Composer value={draft} onValueChange={setDraft} onSend={() => undefined} />
         </>
     )
 }

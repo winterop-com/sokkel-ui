@@ -3,6 +3,12 @@
 What changed since 0.38.12, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Breaking
+
+- `Composer`, `MessageComposer`: `onChange` is now `onValueChange`, under the one naming.
+- `ComposerMentions` (the `mentions` of both composers): `onChange`, which hears the ids the text
+  mentions, is now `onMentionedChange`.
+
 ## Added
 
 - `Rail`: `labels={false}` on `variant="strip"` draws the strip at the collapsed rail's size, for an

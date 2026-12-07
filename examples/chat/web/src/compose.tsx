@@ -83,7 +83,7 @@ export function Compose({ channel, parent }: { channel: Channel; parent?: string
     return (
         <MessageComposer
             value={draft}
-            onChange={setDraft}
+            onValueChange={setDraft}
             onSend={(chosen) => void send(chosen)}
             attach
             files={files}
