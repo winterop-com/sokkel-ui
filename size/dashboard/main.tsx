@@ -68,12 +68,12 @@ function App() {
             label: 'project',
             value: project,
             options: ['all', 'harbor', 'juniper', 'larkspur'].map((value) => ({ value, label: value })),
-            onChange: setProject,
+            onValueChange: setProject,
         },
     ]
     const controls = (
         <>
-            <TimeRangePicker value={range} onChange={setRange} />
+            <TimeRangePicker value={range} onValueChange={setRange} />
             <RefreshControl onRefresh={() => undefined} interval={every} onIntervalChange={setEvery} />
         </>
     )
