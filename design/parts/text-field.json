@@ -5,9 +5,9 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {
-            "state": "partial",
-            "as_of": "97f92d8",
-            "note": "The busy state is proposed: TextField has none yet (QuickAdd and the inline edit draw it)."
+            "state": "built",
+            "as_of": "ce337be",
+            "note": "Drawn from the spec, busy among its states: TextField busy holds the value read only with Field's spinner at the control's end, before the issue mark."
         },
         "sokkel-egui": {
             "state": "partial",
@@ -41,11 +41,18 @@
         "description": "A sentence between the label and the control: what the question asks.",
         "control": "The input or text area: ground, edge, corners, value, placeholder.",
         "issueMark": "A button inside the control's end, shown only with an issue, in the worst issue's ink.",
+        "spinner": "Turns at the control's end while busy, before the issue mark when one shows; said by the control being busy, not by words of its own.",
         "issuePopover": "Opens from the mark: each issue's text, its detail, and the actions that put it right.",
         "help": "A sentence under the control: what a right answer looks like.",
         "fallback": "A line under the help: what applies when the field is left empty."
     },
-    "standsOn": {"default": "background", "issuePopover": "background", "control": "background", "issueMark": "field"},
+    "standsOn": {
+        "default": "background",
+        "issuePopover": "background",
+        "control": "background",
+        "issueMark": "field",
+        "spinner": "field"
+    },
     "options": {
         "label": {"type": "text", "does": "Required. Names the control."},
         "hint": {"type": "text", "does": "Beside the label."},
@@ -84,6 +91,11 @@
         "maxRows": {"type": "number", "does": "The most lines a text area grows to."},
         "placeholder": {"type": "text", "does": "An example in the empty control; never instead of a label."},
         "readOnly": {"type": "boolean", "default": false, "does": "Shows the value; cannot be changed."},
+        "busy": {
+            "type": "boolean",
+            "default": false,
+            "does": "The app is working on the value (an add, a save): the text held read only with a spinner at the control's end, the focus kept; Enter and Escape call nothing until it is done."
+        },
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used now."},
         "inRow": {
             "type": "boolean",
@@ -123,11 +135,15 @@
         "helpLineGap": 2,
         "issueRoom": {
             "value": 36,
-            "note": "The control's end padding while an issue shows, so the value never runs under the mark."
+            "note": "The control's end padding while an issue or the spinner shows, so the value never runs under them; 64 while both show."
         },
         "issueMark": {
             "value": "density.control-sm",
             "note": "Square at control-sm (28 regular, 24 compact), 4 from the control's end, centered on its height; icon 16."
+        },
+        "spinner": {
+            "value": "density.control-sm",
+            "note": "A square at control-sm, 4 from the control's end, or just before the issue mark when one shows; the spinner 14 in it, centered on the control's height."
         },
         "issuePopoverWidth": {
             "value": 320,
@@ -221,8 +237,8 @@
         },
         "busy": {
             "means": "The app is working on the value (an add, a save): the text is held read only with a spinner at the control's end, focus kept.",
-            "status": "proposed",
-            "sokkel-ui": "Not in TextField. QuickAdd and the inline edit cycle (lib/edit) draw it today."
+            "reached": "busy",
+            "sokkel-ui": "TextField busy: readOnly and aria-busy on the control; Field's spinner (data-slot field-busy) at its end."
         }
     },
     "pieces": {
@@ -257,6 +273,7 @@
             "issueOpen": {"ground": "hover"},
             "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         },
+        "spinner": {"rest": {"ink": "muted-foreground", "note": "Drawn only while busy."}},
         "issuePopover": {
             "rest": {
                 "ground": "popover",
@@ -271,10 +288,14 @@
     },
     "keyboard": [
         {"keys": ["Tab"], "does": "Focuses the control; the next Tab reaches the issue mark when there is one."},
-        {"keys": ["Enter"], "does": "Calls onEnter, such as to submit or add.", "when": "a one-line input with onEnter"},
+        {
+            "keys": ["Enter"],
+            "does": "Calls onEnter, such as to submit or add; nothing while busy.",
+            "when": "a one-line input with onEnter"
+        },
         {
             "keys": ["Escape"],
-            "does": "Calls onEscape, such as to drop an edit.",
+            "does": "Calls onEscape, such as to drop an edit; nothing while busy.",
             "when": "a one-line input with onEscape"
         },
         {"keys": ["Enter", "Space"], "does": "Opens the issue popover.", "when": "the mark has focus"},

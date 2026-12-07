@@ -30,7 +30,7 @@
         "mark": "The tone's mark at the row's start, 16 square, in the strip's ink: a circled alert (critical), a triangle (warning), an info mark (info), a circled check (good); the app's own icon in its place where given.",
         "message": "The words the app gives (children), taking the room left. Never cut: below 256 of room the actions wrap under them, and a long line wraps.",
         "actions": "With actions: the app's controls (most often parts/button at sm, outline) at the row's end, 8 apart.",
-        "dismiss": "With onDismiss: an icon button (parts/button, ghost, icon-sm) with an x, last in the row, named words.dismiss, its tooltip the same; its ink the strip's at rest."
+        "dismiss": "With onOpenChange: an icon button (parts/button, ghost, square at sm) with an x, last in the row, named words.dismiss, its tooltip the same; its ink the strip's at rest."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card"]},
@@ -45,9 +45,14 @@
             "type": "node",
             "does": "Controls at the row's end, such as Retry or Reload; they wrap under the words where the strip is narrow."
         },
-        "onDismiss": {
+        "open": {
+            "type": "boolean",
+            "default": true,
+            "does": "Whether the banner shows, held by the app; false draws nothing."
+        },
+        "onOpenChange": {
             "type": "callback",
-            "does": "Given, a dismiss button ends the row and calls it; the app stops drawing the banner. Without it the banner holds until the app takes it away."
+            "does": "Given, a dismiss button ends the row and calls it with false; the app then stops drawing the banner or sets open false. Without it the banner holds until the app takes it away."
         },
         "children": {"type": "node", "does": "The words: what holds, and what it means for the reader."}
     },
@@ -68,7 +73,7 @@
             "width": "density.control-sm",
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "parts/button, ghost at icon-sm, its icon 16."
+            "note": "parts/button, ghost, square at sm, its icon 16."
         }
     },
     "layout": {
@@ -100,7 +105,7 @@
             },
             "dismiss": {
                 "width": "3 columns: the x icon with 1 at each side, as parts/button's icon button.",
-                "note": "Last in the row, 1 column after the actions. It is drawn whenever onDismiss is given, as on the web; its name, words.dismiss, is said in the status line while it has focus (principle 23)."
+                "note": "Last in the row, 1 column after the actions. It is drawn whenever onOpenChange is given, as on the web; its name, words.dismiss, is said in the status line while it has focus (principle 23)."
             }
         },
         "glyphs": [
@@ -118,7 +123,7 @@
     },
     "states": {
         "rest": {
-            "means": "Shown: the strip in its tone, until the app stops drawing it (after onDismiss, or when the state it says is over).",
+            "means": "Shown: the strip in its tone, until the app stops drawing it or sets open false (after onOpenChange, or when the state it says is over).",
             "reached": "drawn"
         }
     },
@@ -148,9 +153,13 @@
         {
             "keys": ["Tab"],
             "does": "Reaches each action, then the dismiss, in the row's order.",
-            "when": "with actions or onDismiss"
+            "when": "with actions or onOpenChange"
         },
-        {"keys": ["Enter", "Space"], "does": "Dismisses the banner (onDismiss).", "when": "the dismiss has focus"}
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Dismisses the banner (onOpenChange with false).",
+            "when": "the dismiss has focus"
+        }
     ],
     "words": {"dismiss": "Dismiss"},
     "messages": {"dismiss": {"id": "banner.dismiss", "en": "Dismiss"}},

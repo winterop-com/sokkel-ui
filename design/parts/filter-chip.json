@@ -6,14 +6,14 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2035b63"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "e774c88",
-            "note": "FilterChip with options and multiple only: a control-tall chip naming the facet, a menu of check rows, set on accent with an edge and a clear button; the bar's chips are drawn by FilterBar itself. Its colors come from color_at, not the resolved paints, and its words are fixed English."
+            "state": "built",
+            "as_of": "c1d312d",
+            "note": "FilterChip as the spec draws it: unset on the field's ground with a chevron, set saying its operator and value (192 at most, an ellipsis, the whole on hover) on accent with the remove button, an icon before the facet; options with a single choice headed by Any (radio rows, a pick closing it) or multiple (check rows), a popover with a search past eight values (the ticked leading, the arrows and Enter moving and picking, words.empty when none is left), an editor in a 320 popover, or a press reported for the app (onOpen); open held by the app or at first. Colors from filter-chip.<unset|set>.<state>.<piece>, words from filterChip.* in the app's Catalog; Tab reaches the face and the remove, each ringed under keyboard focus, ArrowDown opens a menu, Escape closes it onto the face. The filter bar draws its chips with it."
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "08d710e",
-            "note": "Drawn only as the filter bar's chips (FilterBar, proposal c31), set or unset, with the remove; no chip of its own with options, Any or a menu. The set edge is primary rather than the resolved primary/40."
+            "as_of": "a8f6518",
+            "note": "Drawn as the filter bar's chips (FilterBar): unset or set in filter-chip.<unset|set>.rest.container's flat paints (the set edge primary/40 laid over accent), the facet and operator quiet, the value cut at 23 columns, the remove in filter-chip.base.<rest|hover>.remove; the face washed in filter-chip.<v>.open.face while its editor is open and hover.face under the pointer; focus rings as the cells note says. No chip of its own with options, Any, its own menu or onOpen."
         }
     },
     "summary": "One filter in a toolbar: the facet it filters on, how it compares, and what it is set to. Unset it reads as an offer, the facet and a chevron on the field's ground with the field's edge, so it is plainly a control. Set it says the operator in the quiet ink and the value in the full ink on the accent's wash, edged in primary at 40 percent, and ends in a remove button. Given options it owns its menu (one value to pick, headed by Any, or several to tick, with a search past eight values); given an editor it opens that under the chip, as the filter bar opens a filter's operator and value; with neither a press calls onOpen. It keeps to one line and never shrinks in a row of filters; a long value ends in an ellipsis.",
@@ -237,27 +237,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "options and multiple only",
-            "spec": "options: options, multiple, search, editor, onOpen, icon; anatomy.menu, anatomy.popover.",
-            "today": "As of e774c88, FilterChip takes options with several to tick: no single choice headed by Any, no search, no editor or onOpen, no operator, value or icon; the filter bar draws its own chips rather than a FilterChip."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "colors not from the paints",
-            "spec": "variants and pieces: filter-chip.<unset|set>.<state>.<piece>.",
-            "today": "As of e774c88, the chip's colors are tokens and color_at(primary, 0.4) and (primary, 0.3) at the call, and its words (Clear {facet}, +{count}) are fixed English rather than filterChip.* in the app's catalog."
+            "what": "no order picked, no option row",
+            "spec": "options: order, options (row).",
+            "today": "As of c1d312d, the chosen values are always in the options' order (no order: picked), and an option is a value and its label with an optional mark painted before it, not a row the app draws in its place."
         },
         {
             "renderer": "sokkel-tui",
             "what": "only the filter bar's chips",
             "spec": "options: options, multiple, search, onOpen; anatomy.menu, anatomy.popover.",
-            "today": "As of 08d710e, a chip is drawn only by FilterBar, as a filter's chip; there is no chip of its own with options, Any, its own menu or onOpen."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "set edge and face ground",
-            "spec": "cells.note: the set edge is filter-chip.set.rest.container's flat edge; hover and open take the face's flat ground.",
-            "today": "As of 08d710e, a set chip's edge is primary itself and its ground the accent token, the unset chip reads text-field.base.rest.control, and the face is not washed while its editor is open."
+            "today": "As of a8f6518, a chip is drawn only by FilterBar, as a filter's chip; there is no chip of its own with options, Any, its own menu or onOpen."
         }
     ]
 }

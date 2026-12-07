@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "67997fe"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "bf83556",
+            "note": "TrackLayer (sokkel-egui-maps), a MapLayer kept between frames, handed the tracks as reported (set_tracks) and the map's MapView::show_with: each track TrackKind's shape (the glyph's 48-square outlines, a ring round a dot for a sensor) at size (24) times track_scale with effects.scale (0.72 at zoom 3, 1 at 6, 1.25 at 11), turned to its heading, filled in track-<affiliation> (colors override, bands by name) with a 1.25 halo in card; under it, in the web's layer order, the hostile pulse (track-hostile, 3.6 s, radius 0.8 to 2.1 of the size, 0.34 / 0.5 dark times crowd), the glow (1.1 of the size, fading from its middle, 0.24 / 0.42 dark times crowd), the ripple of a track new since the layer's start (1.8 s, once), the selected track's halo breathing over 3.2 s in map-selection, and the ring 0.75 of the size (hover 1.25 in foreground 55% into card at 80%, selected 2 in map-selection over map-selection/18). Trails 2 wide fading 0, 0.16, 0.5, 1 along their length at 0.9 (even 0.6 with fade off), the head on to where the track is drawn. Labels in text.2xs on card/80, padded 4, radius-mini, 0.75 of the size plus 4 right of the point, left out where they would cover another label or another track's symbol, the selected one's first, on card at medium weight ringed 1 in map-selection. Motion ports plotCourse and courseAt: coast (60 s) along the heading, settle over blend (1 s) easing out, hold when drawn ahead, transition (0.6 s) for any other, the short way round; Motion::Off (still) moves nothing and stills the halo, ripple and pulse. cluster (radius 40, max zoom 10) gathers tracks into circles of foreground 78% into card, 12/15/18/22 across by count, ringed 2 in card or 3 in track-hostile, the count in text.2xs medium in card with tabular figures; a press hands its tracks' bounds to take_zoom for MapView::zoom_to. A press selects a track as the map's selected, and a selection made outside stays while the track is drawn. Drawn under the map's routes and markers, labels and counts over them, each track placed so a MapPopup finds it by point_of."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "f137bfe",
@@ -213,16 +217,22 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        },
-        {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of f137bfe, as proposal c17 reads it and its cells note says: a track one cell with a leader for its heading, the trail in grid-dot, labels and clusters as chips. Not yet: motion between reports (coasting, gliding); glow, halo, ripple and pulse are blends, not drawn."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "clusters gathered on the screen",
+            "spec": "cluster: nearby tracks gather into a circle of their count; a press zooms to where it falls apart.",
+            "today": "As of bf83556, each track not yet taken gathers every other within the radius on the screen, in the order given, the circle at their mean; a press fits the map to the cluster's tracks at once, without the web's supercluster expansion zoom or its eased move."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "ripple while hidden",
+            "spec": "ripple: none with motion reduced, nor while the page is hidden.",
+            "today": "As of bf83556, egui has no hidden page: a ripple runs whenever motion is on."
         }
     ],
     "cells": {

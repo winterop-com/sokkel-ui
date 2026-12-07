@@ -11,9 +11,9 @@
             "note": "DashboardPanel draws the frame, the head with title and subtitle, actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Loading, empty, failed with Retry, and the stale mark are not drawn yet."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). Not yet: an arranged grid's grip, size and remove."
+            "state": "built",
+            "as_of": "83a2c31",
+            "note": "As proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). An arranged grid's tools as its cells note reads them (C35): after expand and the menu's button the grip (grip-vertical), configure where the app gives onConfigure (settings), the size tool (stretch-horizontal, ASCII =) and remove (x), each three columns, a Tab stop and named in the status line on focus, muted-foreground at rest, the tool's hover paint under the pointer and remove on button's destructive-hover paint there; the grip moving the panel a place on the arrows and on , and ., dashboardArrange.moved said until the next key, Enter and Space doing nothing on it, a press and drag carrying the panel live over the others; the size menu a dropdown of the widths the grid offers, the panel's own chosen, lined up at the tool's end; a narrow head giving the stale mark, the actions and the tools a second row, the panel's own tools left out first; none of them in the expanded dialog."
         }
     },
     "summary": "The frame every dashboard panel shares: a box on the card ground with a head holding the title, a quiet subtitle such as the range it covers, a stale mark, the app's actions and the panel's own tools (expand, the panel menu, an arranged grid's grip and size), then the content, padded or flush, and an optional foot. It spans part of a twelve-column grid by its own width. Loading dims the content under a bar; empty says so in the content's place; failed puts what failed and Retry there; stale keeps the content and marks the head. Loading, empty, failed and stale never stand in for each other. A chart panel and a time series panel stand in it; a stat tile (parts/stat-panel) draws a smaller head of its own on the same states.",
@@ -21,7 +21,7 @@
         "sokkel-ui": [
             "packages/core/src/components/dashboard/DashboardGrid.tsx",
             "packages/core/src/components/dashboard/panel-tools.tsx",
-            "packages/core/src/components/Loaders.tsx",
+            "packages/core/src/components/Loading.tsx",
             "packages/core/src/components/Problem.tsx",
             "packages/core/src/components/WindowedPane.tsx",
             "packages/charts/src/dashboard/ChartPanel.tsx",
@@ -282,12 +282,6 @@
             "what": "gaps",
             "spec": "This spec.",
             "today": "As of ebf2a56, DashboardPanel has no loading (no bar after 300 ms, no body at half strength), no empty (only the chart panels write words.empty in their own body), no error with technical and Retry, and no stale mark. PanelWords holds expand, menu, close and away but not empty, failed, retry or stale. The head, its rules, the foot, the spans by grid width and the 176-wide menu match."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). Not yet: an arranged grid's grip, size and remove."
         }
     ]
 }

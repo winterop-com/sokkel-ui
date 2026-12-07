@@ -33,7 +33,7 @@
         "trackHeader": "One track's header, as tall as its lane, ruled under: the kind's icon (named words.kinds) and the track's name, cut short; under them, with onTrackChange, the toggles.",
         "kindIcon": "The track's kind: a film for video, a sound wave for audio, a T for a title; 14.",
         "trackName": "The track's name (name), cut short.",
-        "toggle": "A header's toggles, parts/button's ghost icon buttons at icon-xs: words.mute (an audio track) or words.hide (a video or title track), then words.lock, each pressed while on, its icon saying which (a struck speaker, a shut eye, a shut lock).",
+        "toggle": "A header's toggles, parts/button's ghost icon buttons, square at xs: words.mute (an audio track) or words.hide (a video or title track), then words.lock, each pressed while on, its icon saying which (a struck speaker, a shut eye, a shut lock).",
         "ruler": "The ruler over the lanes, rulerHeight tall, ruled under: a labeled tick at each step, a short minor tick at each fifth of a step, and the playhead's line and knob. It stays at the top while the lanes scroll down. A press or a drag on it moves the playhead.",
         "tick": "A labeled tick: a rule down the ruler's height in border-strong, its timecode after it, 4 in and 4 down, in the code face with tabular figures.",
         "minorTick": "A minor tick, 1 wide and 6 tall at the ruler's foot, drawn only while a fifth of a step is at least minorTickMin wide.",

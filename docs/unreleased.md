@@ -107,3 +107,6 @@ release and empties it.
 - `CodeEditor`: the find bar's fields show their placeholder in `muted-foreground`.
 - The design pin moves to sokkel-design a2f7425 (filter-chip and filter-bar specified, the cells
   notes of c27, c28 and c31 to c39); `parts.test` checks both filter parts.
+- The design pin moves to sokkel-design e03a3da, whose specs take the one naming (the button's,
+  chip's, select's and description list's sizes, the banner's `open` and `onOpenChange`, and the
+  renamed callbacks); `parts.test` checks the new names.

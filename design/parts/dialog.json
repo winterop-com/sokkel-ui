@@ -35,7 +35,7 @@
         "header": "The title and the line under it, 8 apart. It keeps 32 at its end for the corner close while one is drawn.",
         "title": "What the dialog is for, in the heading face; a ConfirmDialog's question.",
         "description": "One line under the title on what the dialog does; a ConfirmDialog's detail.",
-        "close": "The corner close: an icon-sm ghost button 8 in from the box's top and end, named words.close. Drawn only in a dialog with nothing to confirm that can be dismissed.",
+        "close": "The corner close: a ghost button square at sm 8 in from the box's top and end, named words.close. Drawn only in a dialog with nothing to confirm that can be dismissed.",
         "headerBar": "What the app holds under the title, outside the scrolling body: a step indicator, a tab bar (header).",
         "body": "The app's content. It scrolls when the box would be taller than the window allows, its scroll bar at the box's edge; its children 16 apart. Opening focuses its first field.",
         "status": "Held between the body and the footer, outside the scroll: why the server refused the last answer (a problem line), or a status line.",
@@ -133,7 +133,7 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "parts/button, ghost, at icon-sm; a 16 icon."
+            "note": "parts/button, ghost, square at sm; a 16 icon."
         },
         "body": {"gap": 16},
         "footer": {

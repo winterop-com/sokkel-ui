@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "262e8cf",
-            "note": "Built: the field, pane and line variants (line: one row, no gutter, Enter runs, Tab moves focus); JSON, YAML, SQL and shell colored into the code-* colors by a small scanner, other languages in the text's ink; the line-number gutter (at least 5 columns) and activeLine; line and range marks in their tones, a lint gutter with a status dot, the message in the status line; invalid, placeholder, readOnly and onRun (Ctrl+Enter); scrolling that keeps the caret in view; Tab and Shift+Tab indenting by two spaces, undo and redo, Escape then Tab leaving, words.leave in the status line. Not built: selection and bracket matching, the schema checks and their words, completion and hover, find and replace, folding, and wiki links."
+            "as_of": "83a2c31",
+            "note": "Built: the field, pane and line variants (line: one row, no gutter, Enter runs, Tab moves focus); JSON, YAML, SQL and shell colored into the code-* colors by a small scanner, other languages in the text's ink; the line-number gutter (at least 5 columns) and activeLine; line and range marks in their tones, a lint gutter with a status dot, the message in the status line; invalid, placeholder, readOnly and onRun (Ctrl+Enter); scrolling that keeps the caret in view; Tab and Shift+Tab indenting by two spaces, undo and redo, Escape then Tab leaving, words.leave in the status line. As its cells note reads them (C33): the selection on its flat ground, a selected line break the cell after the line, reverse video in sixteen colors and plain on a line already reversed; Shift with the moving keys, Ctrl+A, Ctrl+L and Ctrl+C, Ctrl+X, Ctrl+V within the editor; the bracket pair on focus.matchingBracket's flat ground underlined in its flat ring, reverse video and underlined in sixteen colors; the find and replace bar over the text on searchPanel's ground with its rule, its fields in searchField's rest and focus paints and its buttons in searchButton's, the switches match case and by word, the close as x in muted-foreground named in the status line; matches on searchMatch's rest ground and the current one on its selected ground, underlined in warning only in sixteen colors and without color; Ctrl+F, F3, Ctrl+G, Enter and Shift+Enter in the query, Enter in the replace field, replaced $ matches in the status line, Tab through the bar's controls and from the close into the text, Shift+Tab from the query leaving the editor. Left out as the cells note allows: all, with one selection range. Not built: the regexp switch, a find bar button's hover, the schema checks and their words, completion and hover, folding, and wiki links."
         }
     },
     "summary": "The code editor: a document in a language, colored by its tokens in the code-* colors, with line numbers, the caret's line shaded, bracket matching, undo and Tab indenting. Marks wash a line or underline a range (in JSON or YAML the value at a path) in a tone, a message on hover and a dot in the gutter; a JSON Schema checks a JSON or YAML document as it is typed and completes its keys and values, a key whose object requires keys going in whole as a snippet; the app's words are offered while typing and described on hover. A find and replace bar, a fold gutter, brackets colored by depth and indent guides are options, dropped past a megabyte. Boxed like a field, filling a pane, or one line at a control's height as a query bar. In markdown it completes [[links]] to other notes and follows one clicked with Mod held.",
@@ -91,7 +91,7 @@
         },
         "value": {
             "type": "text",
-            "does": "The document, held from outside with onChange; a new value replaces it without calling onChange."
+            "does": "The document, held from outside with onValueChange; a new value replaces it without calling onValueChange."
         },
         "doc": {
             "type": "node",
@@ -750,6 +750,18 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of 1a87987 there is no code editor."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "the find bar's regexp switch",
+            "spec": "cells.pieces.searchPanel: the bar's stops include regexp after match case; a renderer without a pattern engine leaves it out and says so in its drift.",
+            "today": "As of 83a2c31: sokkel-tui has no pattern engine: the bar draws match case and by word, no regexp switch, and a query is always plain text."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "a find bar button's hover",
+            "spec": "cells.pieces.searchButton: accent under the pointer (code-editor.base.hover.searchButton).",
+            "today": "As of 83a2c31: The editor tracks no pointer, so the bar's buttons are always drawn at rest."
         }
     ],
     "cells": {

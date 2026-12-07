@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "f150db6",
+            "note": "MapFollow after sokkel-ui's, shown each frame after MapView::show: the first frame it goes to the position over 500 ms, slow at both ends, to zoom unless the map is in closer already; each new position after is eased to over duration (600) fast at first, slowing to its end, and the camera is held (the map no longer fits its data). With motion off it goes at once. Dragging the map, or the banner's button, lets it go: show returns true and the app stops showing it. The banner stands in its corner (top left by default) 12 in from the map's edges, stacked 8 apart under what stands there before it (in the top right under the map's controls; in a bottom corner over the credits): card at 95% with the elevation-surface shadow and a 1 ring in map-selection outside it, rounded by radius-control, padded 8 before, 2 after and 2 down; a LocateFixed icon 14 square in map-selection, words.following with the name in text.xs at the medium weight in card-foreground, cut with an ellipsis, then an icon button (words.release, a cross) control-xs square, 6 apart. Over a dark basemap in the light scheme it wears the dark scheme, as the map's other overlays do."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
@@ -66,12 +70,5 @@
             "It holds the camera through the map's context (holdCamera), so the map stops fitting its layers while it follows."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        }
-    ]
+    "drift": []
 }

@@ -16,6 +16,7 @@
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/MessageComposer.tsx",
+            "packages/core/src/components/composer-core.tsx",
             "packages/core/src/components/Mentions.tsx",
             "packages/core/src/components/EmojiPicker.tsx",
             "packages/core/src/components/Segmented.tsx",
@@ -49,7 +50,7 @@
     },
     "standsOn": {"default": "field", "box": "background"},
     "options": {
-        "value": {"type": "text", "does": "The text; onChange hears every change."},
+        "value": {"type": "text", "does": "The text; onValueChange hears every change."},
         "onSend": {
             "type": "callback",
             "does": "Hears Enter or Send while the text holds something or files are held, with the files held (none without attach); the files are let go, and a preview goes back to Write."

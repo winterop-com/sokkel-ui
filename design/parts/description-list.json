@@ -11,7 +11,7 @@
             "note": "Drawn from the spec, `numeric` through a tabular helper (IBM Plex Sans's figures are already one width)."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "f137bfe",
             "note": "As proposal c11 reads it: every line one row; columns 2 from 90 columns of the list's own width."
         }
@@ -46,8 +46,8 @@
             "does": "How wide the term column is side by side: a CSS length, or auto for as wide as the longest term (at most 40 percent of the list), so every value starts at one line."
         },
         "size": {
-            "values": ["default", "sm"],
-            "default": "default",
+            "values": ["md", "sm"],
+            "default": "md",
             "does": "sm sets the values at text.xs with tighter gaps, for a narrow inspector."
         }
     },
@@ -89,5 +89,12 @@
             "parts/detail-pane draws each section's facts as this list, side by side."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-tui",
+            "what": "size names",
+            "spec": "size md (the default) and sm, on the one size scale, where it said default and sm.",
+            "today": "As of 0288491, ListSize::Default."
+        }
+    ]
 }

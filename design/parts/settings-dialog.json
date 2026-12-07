@@ -32,7 +32,7 @@
         "box": "The dialog's box (parts/dialog) with no padding of its own, its 1px border-strong edge and elevation-dialog under it: 896 wide and 704 tall, at most the window less 32 across and 64 down. The page under it is shaded by the dialog's backdrop. Below 768 it is a full-screen sheet, with no edge or shadow.",
         "head": "48 tall across the box under a rule: the title at its start, the close at its end; on a phone in a section, Back before the title.",
         "title": "words.title, in the heading face.",
-        "close": "An icon-sm ghost button at the head's end, named words.close; it closes the dialog.",
+        "close": "A ghost button square at sm at the head's end, named words.close; it closes the dialog.",
         "back": "On a phone in a section: an icon button before the title, named words.back, back to the list of sections.",
         "column": "The navigation, 224 wide at the box's start under a rule at its end, scrolling on its own: the search, then each group's sections under its title, 16 apart. Named words.title.",
         "search": "A search field over every setting: words.search as its placeholder, named words.searchLabel, cleared by words.clear. It narrows the column to the sections with a match and the pane to the matching rows.",
@@ -121,7 +121,7 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "parts/button, ghost, at icon-sm; a 16 icon."
+            "note": "parts/button, ghost, square at sm; a 16 icon."
         },
         "column": {
             "width": 224,
