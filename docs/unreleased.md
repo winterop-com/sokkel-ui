@@ -17,6 +17,9 @@ release and empties it.
   and `THEME_TOGGLE_PART` become `SchemeToggleWords`, `SCHEME_TOGGLE_WORDS` and
   `SCHEME_TOGGLE_PART`, and its message ids move: `themeToggle.toLight` to `schemeToggle.toLight`,
   `themeToggle.toDark` to `schemeToggle.toDark`. `SchemeToggle`'s `words` takes them too.
+- `Composer`, `MessageComposer`: `onChange` is now `onValueChange`, under the one naming.
+- `ComposerMentions` (the `mentions` of both composers): `onChange`, which hears the ids the text
+  mentions, is now `onMentionedChange`.
 
 ## Added
 

@@ -28,7 +28,7 @@ function mount(props: Partial<ComposerProps>) {
     document.body.append(host)
     const made = createRoot(host)
     root = made
-    act(() => made.render(<Composer value="" onChange={() => undefined} onSend={() => undefined} {...props} />))
+    act(() => made.render(<Composer value="" onValueChange={() => undefined} onSend={() => undefined} {...props} />))
     const box = host.firstElementChild
     if (box === null) throw new Error('no composer')
     return box

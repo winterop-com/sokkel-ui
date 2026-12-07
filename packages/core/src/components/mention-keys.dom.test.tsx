@@ -34,9 +34,9 @@ const PEOPLE = [
 type Draw = (mentions: ComposerMentions) => ReactElement
 
 const composers: Record<string, Draw> = {
-    Composer: (mentions) => <Composer value="Ask @" onChange={() => undefined} onSend={() => undefined} mentions={mentions} />,
+    Composer: (mentions) => <Composer value="Ask @" onValueChange={() => undefined} onSend={() => undefined} mentions={mentions} />,
     MessageComposer: (mentions) => (
-        <MessageComposer value="Ask @" onChange={() => undefined} onSend={() => undefined} mentions={mentions} />
+        <MessageComposer value="Ask @" onValueChange={() => undefined} onSend={() => undefined} mentions={mentions} />
     ),
 }
 

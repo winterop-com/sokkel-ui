@@ -321,7 +321,7 @@ export function ChatPage({ id }: { id: string | undefined }) {
                 <Stack gap="xs" className="mx-auto w-full max-w-3xl">
                     <Composer
                         value={draft}
-                        onChange={setDraft}
+                        onValueChange={setDraft}
                         onSend={() => submit(draft)}
                         onStop={() => stopConversation(talk.id)}
                         busy={busy}

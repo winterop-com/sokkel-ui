@@ -265,7 +265,7 @@ function Composer({ placeholder, thread = false }: { placeholder: string; thread
     return (
         <MessageComposer
             value={draft}
-            onChange={setDraft}
+            onValueChange={setDraft}
             onSend={() => setDraft('')}
             onAttach={noop}
             emojiPicker

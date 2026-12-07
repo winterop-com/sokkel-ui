@@ -1063,7 +1063,7 @@ about the pointer, from the fit to four times it or twice the image's own pixels
 moves by a drag without leaving a gap at an edge, and a double press goes between the fit and 100%.
 Both composers take `mentions`: an `@` typed (or put in by `MessageComposer`'s mention button)
 suggests people at the caret from the app's list or its search, the arrow keys and Enter or Tab put
-one in as `@handle`, Escape closes them, and `onChange` hears the ids the text mentions;
+one in as `@handle`, Escape closes them, and `onMentionedChange` hears the ids the text mentions;
 `mentionsIn` in `lib/mentions` reads them from a text the app holds. Both round softer than a
 control, by `radius-composer` (twice `--control-radius`), with round send and attach buttons.
 `Composer`'s `layout="inline"` puts it on one line, a pill with a round attach button, the text,
