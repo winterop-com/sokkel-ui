@@ -253,7 +253,7 @@ function BodyRail({ above = false }: { above?: boolean }) {
                                           nodes={PROJECT_JOBS}
                                           query={query}
                                           selected={[job]}
-                                          onSelect={([id]) => {
+                                          onSelectedChange={([id]) => {
                                               if (id !== undefined) setJob(id)
                                           }}
                                           defaultExpanded={['harbor', 'juniper']}

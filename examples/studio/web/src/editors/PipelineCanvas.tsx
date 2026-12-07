@@ -322,7 +322,7 @@ export function PipelineCanvas({ fileId, doc, pipeline, issues, selected, onSele
                             groups={GROUPS}
                             title={pickerTitle}
                             words={{ search: 'Find a kind of step', list: 'Kinds of step' }}
-                            onPick={pick}
+                            onSelect={pick}
                             onClose={() => setPicker(null)}
                         />
                     </GraphOverlay>

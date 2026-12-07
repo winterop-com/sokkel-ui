@@ -339,7 +339,7 @@ export const TreeOrder: StoryObj = {
                 <Tree
                     label="Runbooks"
                     nodes={nodes}
-                    selection="none"
+                    selectionMode="none"
                     defaultExpanded={['harbor', 'juniper', 'larkspur']}
                     onMove={(id, into, index) => setNodes(moveTreeNode(nodes, id, { into, index }))}
                     className="p-1"
@@ -360,7 +360,7 @@ export const IntoFolders: StoryObj = {
                 <Tree
                     label="Runbooks"
                     nodes={nodes}
-                    selection="none"
+                    selectionMode="none"
                     defaultExpanded={['harbor']}
                     canMove={(id, into) => into !== parentOf(id)}
                     onMove={(id, into, index) => setNodes(moveTreeNode(nodes, id, { into, index }))}
@@ -420,7 +420,7 @@ export const ListToTree: StoryObj = {
                         <Tree
                             label="Runbooks"
                             nodes={nodes}
-                            selection="none"
+                            selectionMode="none"
                             defaultExpanded={['harbor']}
                             onMove={(id, place, index) => setNodes(moveTreeNode(nodes, id, { into: place, index }))}
                             accepts={(drag) => drag.kind === 'note'}
@@ -500,7 +500,7 @@ export const SortedToFolders: StoryObj = {
                         <Tree
                             label="Runbooks"
                             nodes={nodes}
-                            selection="none"
+                            selectionMode="none"
                             defaultExpanded={['harbor']}
                             order={{ band: (node) => (node.children === undefined ? 'file' : 'folder'), sorted: true }}
                             canMove={(id) => runbooks.some((one) => one.id === id)}
@@ -564,7 +564,7 @@ export const MessagesToFolders: StoryObj = {
                         <Tree
                             label="Folders"
                             nodes={nodes}
-                            selection="none"
+                            selectionMode="none"
                             defaultExpanded={['harbor']}
                             order={{ sorted: true }}
                             accepts={(drag) => drag.kind === 'mail'}

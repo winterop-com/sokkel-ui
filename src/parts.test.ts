@@ -1276,9 +1276,9 @@ function tableRow(state: string): Where | Skip | undefined {
     const reached: Record<string, [Partial<DataTableProps<Job>>, string[]]> = {
         rest: [{}, []],
         hover: [{}, HOVER],
-        selected: [{ selectable: true, defaultSelection: FIRST }, []],
+        selected: [{ selectable: true, defaultSelected: FIRST }, []],
         opened: [{ onOpen: () => undefined, opened: (job) => job.id === JOBS[0].id }, []],
-        'selected+hover': [{ selectable: true, defaultSelection: FIRST }, HOVER],
+        'selected+hover': [{ selectable: true, defaultSelected: FIRST }, HOVER],
         'active+focus': [{}, ACTIVE_FOCUS],
         toneCritical: [{ rowTone: () => 'critical' }, []],
         toneWarning: [{ rowTone: () => 'warning' }, []],
@@ -1294,7 +1294,7 @@ function tableCard(state: string): Where | Skip | undefined {
     const reached: Record<string, [Partial<DataTableProps<Job>>, string[]]> = {
         rest: [{}, []],
         hover: [{}, HOVER],
-        selected: [{ selectable: true, defaultSelection: FIRST }, []],
+        selected: [{ selectable: true, defaultSelected: FIRST }, []],
         opened: [{ onOpen: () => undefined, opened: (job) => job.id === JOBS[0].id }, []],
         'active+focus': [{}, ACTIVE_FOCUS],
         toneCritical: [{ rowTone: () => 'critical' }, []],
@@ -1524,7 +1524,7 @@ function tableChooses(first: MouseEventInit, last: MouseEventInit): string {
         rows: JOBS,
         rowKey: (job: Job) => job.id,
         selectable: true,
-        onSelectionChange: (chosen: ReadonlySet<string>) => said.push([...chosen].join(' ')),
+        onSelectedChange: (chosen: ReadonlySet<string>) => said.push([...chosen].join(' ')),
     }
     live(createElement(DataTable<Job>, props), (box) => {
         const pressRow = (key: string, init: MouseEventInit) =>
@@ -4854,10 +4854,10 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
 
 const EMOJI_PICKER = source('components/EmojiPicker.tsx')
 /** Drawn on the server the list has not loaded: the grid's cells, headings and messages are read from the source. */
-const emojiPicker = once(() => draw(EmojiPicker, { onPick: noop, recent: ['\u{1F44D}'], autoFocus: false }))
+const emojiPicker = once(() => draw(EmojiPicker, { onSelect: noop, recent: ['\u{1F44D}'], autoFocus: false }))
 /** An emoji picker drawn in the page once its emoji have loaded and its whole grid is drawn, handed to `look`. */
 const livePicker = <T>(props: Partial<EmojiPickerProps>, look: (box: HTMLElement) => T | Promise<T>) =>
-    liveWaiting(createElement(EmojiPicker, { onPick: noop, recent: [], autoFocus: false, ...props }), async (box) => {
+    liveWaiting(createElement(EmojiPicker, { onSelect: noop, recent: [], autoFocus: false, ...props }), async (box) => {
         await until(() => box.querySelector('[data-index]') !== null)
         // The rest of the grid is drawn a frame after the first.
         await act(() => new Promise((done) => setTimeout(done, 50)))
@@ -4992,7 +4992,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
             }).then((entered) => (entered ? true : 'Down from the search does not enter the grid')),
         'Enter (the search has focus and holds a query that found any)': () => {
             const picked: string[] = []
-            return livePicker({ defaultQuery: 'thumbs', onPick: (_, name) => picked.push(name) }, (box) => {
+            return livePicker({ defaultQuery: 'thumbs', onSelect: (_, name) => picked.push(name) }, (box) => {
                 press(box.querySelector('input'), 'Enter')
                 return picked.join() === 'thumbs up'
             }).then((picks) => (picks ? true : 'Enter in the search does not pick the first found'))
@@ -5024,7 +5024,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
             }).then((moves) => (moves ? true : 'Home and End do not reach the ends')),
         'Enter, Space (a cell has focus)': () => {
             const picked: string[] = []
-            return livePicker({ onPick: (emoji, name) => picked.push(`${emoji} ${name}`) }, (box) => {
+            return livePicker({ onSelect: (emoji, name) => picked.push(`${emoji} ${name}`) }, (box) => {
                 const cell = emojiCell(box, 3)
                 act(() => (cell as HTMLButtonElement | null)?.click())
                 return (
@@ -8656,7 +8656,7 @@ const TREE_SELECTS = once(() => ({
     several: treeSelect({ value: ['bergen', 'portugal'] }),
     refused: treeSelect({ invalid: true }),
     single: tree(),
-    multiple: tree({ selection: 'multiple' }),
+    multiple: tree({ selectionMode: 'multiple' }),
     found: tree({ query: 'Ber' }),
 }))
 const treeTrigger = (elements: El[]) => elements.find((element) => element.attrs['data-slot'] === 'popover-trigger')
@@ -8707,13 +8707,13 @@ const SITES: TreeNode[] = [
 ]
 /** A tree of the sites drawn in the page, handed to `look` with a way to find a row by its node's id. */
 const liveTree = <T>(props: Partial<TreeProps>, look: (row: (id: string) => HTMLElement | null) => T) =>
-    live(createElement(Tree, { nodes: SITES, label: 'Sites', selection: 'single', ...props }), (box) =>
+    live(createElement(Tree, { nodes: SITES, label: 'Sites', selectionMode: 'single', ...props }), (box) =>
         look((id) => box.querySelector<HTMLElement>(`[role="treeitem"][data-id="${id}"]`)),
     )
 /** Whether a key on a tree's first row chooses it. */
 const treeChooses = (key: string) => {
     const chosen: string[][] = []
-    liveTree({ onSelect: (ids) => chosen.push(ids) }, (row) => press(row('europe'), key))
+    liveTree({ onSelectedChange: (ids) => chosen.push(ids) }, (row) => press(row('europe'), key))
     return chosen.map((ids) => ids.join()).join(' ') === 'europe'
 }
 
@@ -14049,7 +14049,7 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
             "Base UI's radio group moves its choice on the arrows in a browser; the server draws the dialog closed",
         ),
         'Enter (the choices have focus, in a change)': () =>
-            /action !== 'change' \|\| press\.key !== 'Enter'[^}]*onChoose\(scope\)/s.test(
+            /action !== 'change' \|\| press\.key !== 'Enter'[^}]*onSelect\(scope\)/s.test(
                 source('components/calendar/SeriesScopeDialog.tsx'),
             )
                 ? true

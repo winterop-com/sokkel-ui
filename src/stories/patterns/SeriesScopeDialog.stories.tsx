@@ -22,7 +22,7 @@ function Ask({ action, scopes }: { action: SeriesAction; scopes?: readonly Serie
                 action={action}
                 event="Planning"
                 scopes={scopes}
-                onChoose={(scope) => {
+                onSelect={(scope) => {
                     setChosen(scope)
                     setOpen(false)
                 }}

@@ -144,7 +144,7 @@ export function SettingsDialog({
                             groups={visible}
                             shown={shown?.id}
                             ground="dialog"
-                            onChoose={(id) => {
+                            onSelect={(id) => {
                                 onActiveChange(id)
                                 setPhoneView('section')
                             }}

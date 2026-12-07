@@ -368,8 +368,8 @@ export function DatasetPage({
                         sort={sort}
                         onSortChange={setSort}
                         selectable
-                        selection={selection}
-                        onSelectionChange={setSelection}
+                        selected={selection}
+                        onSelectedChange={setSelection}
                         bulkActions={(ids, clear) => (
                             <Button
                                 size="sm"

@@ -310,7 +310,7 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     onOpenChange={(open) => !open && setDialog(null)}
                     action={dialog.kind}
                     event={dialog.event.title}
-                    onChoose={choose}
+                    onSelect={choose}
                 />
             )}
         </>

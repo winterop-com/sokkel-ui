@@ -53,7 +53,7 @@ function matches(item: PickerItem, chosen: ReadonlySet<string>, query: string): 
 export interface CapabilityPickerProps {
     items: readonly PickerItem[]
     capabilities: readonly Capability[]
-    onChoose: (code: string) => void
+    onSelect: (code: string) => void
     defaultQuery?: string
     defaultCapabilities?: readonly string[]
     className?: string
@@ -70,7 +70,7 @@ export interface CapabilityPickerProps {
 export function CapabilityPicker({
     items,
     capabilities,
-    onChoose,
+    onSelect,
     defaultQuery = '',
     defaultCapabilities = [],
     className,
@@ -162,7 +162,7 @@ export function CapabilityPicker({
                             <CommandItem
                                 key={item.code}
                                 value={item.code}
-                                onSelect={() => onChoose(item.code)}
+                                onSelect={() => onSelect(item.code)}
                                 className="flex-wrap items-start gap-x-2.5 gap-y-1 py-2"
                             >
                                 {item.icon !== undefined && (

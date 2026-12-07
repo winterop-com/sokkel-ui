@@ -60,7 +60,7 @@ describe('a long tree', () => {
         const nodes = Array.from({ length: 300 }, (_, index) => ({ id: `site-${String(index)}`, label: `Site ${String(index)}` }))
         const at = await mount(
             <div style={{ height: '400px', overflowY: 'auto' }}>
-                <Tree nodes={nodes} selection="none" label="Sites" />
+                <Tree nodes={nodes} selectionMode="none" label="Sites" />
             </div>,
         )
         const box = at.firstElementChild as HTMLElement
@@ -143,7 +143,7 @@ describe('a row that moves', () => {
         const at = await mount(
             <Tree
                 nodes={sites}
-                selection="none"
+                selectionMode="none"
                 onMove={() => undefined}
                 actions={() => [{ id: 'rename', label: 'Rename', onSelect: () => undefined }]}
                 label="Sites"
@@ -159,7 +159,7 @@ describe('a row that moves', () => {
 describe('openOnChoose', () => {
     it('opens a closed branch as it is chosen, and leaves one closed without it', async () => {
         const onSelect = vi.fn()
-        const at = await mount(<Tree label="Sites" nodes={sites} onSelect={onSelect} openOnChoose />)
+        const at = await mount(<Tree label="Sites" nodes={sites} onSelectedChange={onSelect} openOnChoose />)
         expect(rowOf(at, 'norway')).toBeNull()
         await act(async () => rowOf(at, 'europe')?.click())
         expect(onSelect).toHaveBeenLastCalledWith(['europe'])
@@ -169,7 +169,7 @@ describe('openOnChoose', () => {
         await act(async () => rowOf(at, 'europe')?.click())
         expect(rowOf(at, 'norway')).not.toBeNull()
 
-        await rerender(<Tree label="Sites" nodes={sites} onSelect={onSelect} key="plain" />)
+        await rerender(<Tree label="Sites" nodes={sites} onSelectedChange={onSelect} key="plain" />)
         await act(async () => rowOf(at, 'europe')?.click())
         expect(rowOf(at, 'europe')?.getAttribute('aria-expanded')).toBe('false')
     })
@@ -195,9 +195,9 @@ describe('a branch of many thousand rows', () => {
                 <Tree
                     nodes={big(count)}
                     label="Notes"
-                    selection="single"
+                    selectionMode="single"
                     selected={[]}
-                    onSelect={() => undefined}
+                    onSelectedChange={() => undefined}
                     openOnChoose
                     order={order}
                     onMove={() => undefined}

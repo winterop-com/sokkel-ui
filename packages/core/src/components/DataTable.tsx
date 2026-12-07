@@ -1344,9 +1344,9 @@ export interface DataTableProps<T> {
     manualSort?: boolean
     /** Each row gets a box to select it, and the head a box for all of them. */
     selectable?: boolean
-    selection?: ReadonlySet<string>
-    defaultSelection?: ReadonlySet<string>
-    onSelectionChange?: (selection: ReadonlySet<string>) => void
+    selected?: ReadonlySet<string>
+    defaultSelected?: ReadonlySet<string>
+    onSelectedChange?: (selection: ReadonlySet<string>) => void
     /** What the bar offers to do with the selected rows; `clear` empties the selection. */
     bulkActions?: (selection: ReadonlySet<string>, clear: () => void) => ReactNode
     hiddenColumns?: ReadonlySet<string>
@@ -1687,9 +1687,9 @@ export function DataTable<T>({
     onSortChange,
     manualSort = false,
     selectable = false,
-    selection: selectionValue,
-    defaultSelection = EMPTY,
-    onSelectionChange,
+    selected: selectionValue,
+    defaultSelected = EMPTY,
+    onSelectedChange,
     bulkActions,
     hiddenColumns: hiddenValue,
     defaultHiddenColumns = EMPTY,
@@ -1784,7 +1784,7 @@ export function DataTable<T>({
     // A failed read stands in place of the rows, unless they are being read again.
     const failed = error !== undefined && error !== null && error !== false && !loading
     const [sort, setSort] = useHeld(sortValue, defaultSort, onSortChange)
-    const [selection, setSelection] = useHeld(selectionValue, defaultSelection, onSelectionChange)
+    const [selection, setSelection] = useHeld(selectionValue, defaultSelected, onSelectedChange)
     const [expanded, setExpanded] = useHeld(expandedValue, defaultExpanded, onExpandedChange)
     const [hidden, setHidden] = useHeld(hiddenValue, defaultHiddenColumns, onHiddenColumnsChange)
     const [widths, setWidths] = useHeld(widthsValue, defaultColumnWidths, onColumnWidthsChange)

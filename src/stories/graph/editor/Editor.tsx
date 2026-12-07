@@ -41,8 +41,8 @@ export function EditorCanvas({
         <PipelineGraph
             steps={editor.steps}
             positions={editor.doc.positions}
-            selection={editor.selection}
-            onSelectionChange={(codes) => {
+            selected={editor.selection}
+            onSelectedChange={(codes) => {
                 editor.setSelection(codes)
                 editor.setPicker(null)
             }}
@@ -58,7 +58,7 @@ export function EditorCanvas({
                                 blocks={BLOCKS}
                                 groups={GROUPS}
                                 title="Add a step"
-                                onPick={(block) => {
+                                onSelect={(block) => {
                                     editor.addFromPalette(block as BlockSpec)
                                     setAdding(false)
                                 }}
@@ -104,7 +104,7 @@ export function EditorCanvas({
                         title={editor.pickerTitle}
                         width="lg"
                         words={{ placeholder: 'Search by name, kind or keyword' }}
-                        onPick={(block) => editor.pick(block as BlockSpec)}
+                        onSelect={(block) => editor.pick(block as BlockSpec)}
                         onClose={() => editor.setPicker(null)}
                     />
                 </GraphOverlay>
@@ -121,7 +121,12 @@ export function EditorCanvas({
 /** The palette of every block, adding to the editor's pipeline. */
 export function EditorPalette({ editor, className }: { editor: PipelineEditorState; className?: string }) {
     return (
-        <BlockPalette blocks={BLOCKS} groups={GROUPS} onPick={(block) => editor.addFromPalette(block as BlockSpec)} className={className} />
+        <BlockPalette
+            blocks={BLOCKS}
+            groups={GROUPS}
+            onSelect={(block) => editor.addFromPalette(block as BlockSpec)}
+            className={className}
+        />
     )
 }
 
@@ -296,7 +301,7 @@ export function PipelineEditorStory({
     meta,
     palette = false,
     aside,
-    selection,
+    selected: selection,
     picker,
     notice,
     past,
@@ -305,7 +310,7 @@ export function PipelineEditorStory({
     meta: string
     palette?: boolean
     aside?: 'step' | 'problems'
-    selection?: string[]
+    selected?: string[]
     picker?: Picker
     notice?: Notice
     past?: PipelineDoc[]

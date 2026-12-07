@@ -268,8 +268,8 @@ export function LibraryPage() {
                 columnWidths={widths}
                 onColumnWidthsChange={setWidths}
                 selectable
-                selection={selection}
-                onSelectionChange={setSelection}
+                selected={selection}
+                onSelectedChange={setSelection}
                 bulkActions={(ids) => (
                     <Button size="sm" variant="outline" onClick={() => removing.ask(chosen(ids))}>
                         <Trash2 aria-hidden />

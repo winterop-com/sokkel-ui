@@ -467,7 +467,7 @@ function DocsApp({ mode: initialMode = 'read', guide = false }: { mode?: 'read' 
                             nodes={counted(pages)}
                             query={query}
                             selected={[pageId]}
-                            onSelect={(ids) => setPageId(ids[0])}
+                            onSelectedChange={(ids) => setPageId(ids[0])}
                             defaultExpanded={guide ? ['start'] : ['runbooks', 'projects']}
                             onMove={(id, into, index) => setPages(moveTreeNode(pages, id, { into, index }))}
                         />

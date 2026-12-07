@@ -106,7 +106,7 @@ export function OrgUnits({ selected: given }: { selected?: string }) {
                     label="Hierarchy"
                     nodes={ORG_UNIT_TREE}
                     selected={[unit.id]}
-                    onSelect={(ids) => go(ids[0] === undefined || ids[0] === ROOT ? '/org-units' : `/org-units/${ids[0]}`)}
+                    onSelectedChange={(ids) => go(ids[0] === undefined || ids[0] === ROOT ? '/org-units' : `/org-units/${ids[0]}`)}
                     defaultExpanded={path.map((one) => one.id).concat(ORG_UNIT_TREE[0].children?.map((one) => one.id) ?? [])}
                     query={query}
                 />

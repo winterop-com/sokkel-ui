@@ -151,12 +151,12 @@ const bulk = (_: ReadonlySet<string>, clear: () => void) => (
 /** Tidevann's runs in a table that fills the canvas, with search, selection, menus and the opened row. */
 function Runs({
     count,
-    defaultSelection,
+    defaultSelected,
     defaultSort = null,
     reorderable,
 }: {
     count: number
-    defaultSelection?: ReadonlySet<string>
+    defaultSelected?: ReadonlySet<string>
     defaultSort?: DataSort | null
     reorderable?: boolean
 }) {
@@ -177,7 +177,7 @@ function Runs({
                 rows={rows}
                 rowKey={(run) => run.id}
                 selectable
-                defaultSelection={defaultSelection}
+                defaultSelected={defaultSelected}
                 defaultSort={defaultSort}
                 reorderable={reorderable}
                 bulkActions={bulk}
@@ -1234,7 +1234,7 @@ export const PageSelected: StoryObj = {
                 rows={makeRuns(10_000)}
                 rowKey={(run) => run.id}
                 selectable
-                defaultSelection={
+                defaultSelected={
                     new Set(
                         makeRuns(10_000)
                             .slice(0, 50)
@@ -1470,7 +1470,7 @@ export const Sorted: StoryObj = {
 /** Three runs selected: the bar says how many and offers to retry or cancel them, or to clear. */
 export const Selection: StoryObj = {
     parameters: { frame: 'none' },
-    render: () => <Runs count={500} defaultSelection={new Set(['run_8f3a01', 'run_8f3a02', 'run_8f3a04'])} />,
+    render: () => <Runs count={500} defaultSelected={new Set(['run_8f3a01', 'run_8f3a02', 'run_8f3a04'])} />,
 }
 
 /** The run columns with what each says for a group: the records and time summed, the most attempts. */
@@ -1504,7 +1504,7 @@ function GroupedRuns() {
                 groupLabel={(project) => PROJECT_LABELS[project] ?? project}
                 defaultFoldedGroups={new Set(['larkspur'])}
                 defaultSort={{ column: 'duration', direction: 'desc' }}
-                defaultSelection={new Set(rows.filter((run) => run.project === 'harbor').map((run) => run.id))}
+                defaultSelected={new Set(rows.filter((run) => run.project === 'harbor').map((run) => run.id))}
                 selectable
                 bulkActions={bulk}
                 rowActions={runActions}

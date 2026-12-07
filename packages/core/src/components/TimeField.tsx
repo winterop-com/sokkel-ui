@@ -138,7 +138,7 @@ export function TimeField({
                         label={words.pick}
                         autoFocus
                         className="max-h-64 w-32"
-                        onPick={(time) => {
+                        onSelect={(time) => {
                             entry.set(seconds ? `${time}:00` : time)
                             setOpened(false)
                         }}

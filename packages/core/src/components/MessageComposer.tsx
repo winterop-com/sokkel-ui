@@ -274,7 +274,7 @@ function fileDetail(file: File): string {
 }
 
 /** The emoji picker's options in a composer: its recent emoji, skin tone and words, and whether it starts open. */
-export type MessageComposerEmojiPicker = Omit<EmojiPickerPopoverProps, 'onPick' | 'trigger' | 'anchor'>
+export type MessageComposerEmojiPicker = Omit<EmojiPickerPopoverProps, 'onSelect' | 'trigger' | 'anchor'>
 
 export interface MessageComposerProps {
     value: string
@@ -804,7 +804,7 @@ export function MessageComposer({
                             if (open && area !== null) caret.current = [area.selectionStart, area.selectionEnd]
                             if (emojiPicker !== true) emojiPicker.onOpenChange?.(open)
                         }}
-                        onPick={insertEmoji}
+                        onSelect={insertEmoji}
                         trigger={
                             <button
                                 type="button"

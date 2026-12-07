@@ -181,7 +181,7 @@ export function Places({ selected: given }: { selected?: string }) {
                     label="Hierarchy"
                     nodes={PLACE_TREE}
                     selected={[selected]}
-                    onSelect={(ids) => select(ids[0] ?? null)}
+                    onSelectedChange={(ids) => select(ids[0] ?? null)}
                     defaultExpanded={path
                         .slice(0, -1)
                         .map((one) => one.id)

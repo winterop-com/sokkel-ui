@@ -312,7 +312,7 @@ export function Studio({ frame }: { frame: Frame }) {
                                 nodes={tree}
                                 query={filter}
                                 selected={page === 'work' ? [tab] : []}
-                                onSelect={([id]) => {
+                                onSelectedChange={([id]) => {
                                     if (id === undefined || placeOf(id) !== undefined || id === 'tables') return
                                     open(id)
                                 }}

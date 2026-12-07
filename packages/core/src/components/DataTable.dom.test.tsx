@@ -196,7 +196,7 @@ describe('every row on every server page', () => {
                     rows={rows}
                     rowKey={(job) => job.id}
                     selectable
-                    selection={page}
+                    selected={page}
                     paging="server"
                     total={200}
                     pageSize={5}

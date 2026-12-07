@@ -414,7 +414,7 @@ function MarkdownApp({
             >
                 <Row gap="none" align="stretch" className="h-full min-h-0">
                     <SubNav label="Pages">
-                        <Tree label="Pages" nodes={PAGES} selected={[sample.id]} onSelect={(ids) => setChosen(ids[0] ?? chosen)} />
+                        <Tree label="Pages" nodes={PAGES} selected={[sample.id]} onSelectedChange={(ids) => setChosen(ids[0] ?? chosen)} />
                     </SubNav>
                     <Stack
                         gap="lg"

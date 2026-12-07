@@ -134,7 +134,7 @@ interface Shown {
 
 export interface EmojiPickerProps {
     /** Called with the emoji picked, in the chosen skin tone, and its English name. */
-    onPick: (emoji: string, name: string) => void
+    onSelect: (emoji: string, name: string) => void
     /** The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under `storeKey`. */
     recent?: readonly string[]
     /** Hears the new list of recent emoji after each pick. */
@@ -171,7 +171,7 @@ export interface EmojiPickerProps {
  * through `useStored`, or held by the app through `recent` and `skinTone`.
  */
 export function EmojiPicker({
-    onPick,
+    onSelect,
     recent: givenRecent,
     onRecentChange,
     recentLimit = 24,
@@ -283,7 +283,7 @@ export function EmojiPicker({
     useLayoutEffect(updateInView, [shown, searching])
 
     const pick = (emoji: string, name: string) => {
-        onPick(emoji, name)
+        onSelect(emoji, name)
         const next = [emoji, ...recent.filter((item) => item !== emoji)].slice(0, recentLimit)
         if (givenRecent === undefined) setStoredRecent(next)
         onRecentChange?.(next)
@@ -551,7 +551,7 @@ export function EmojiPickerPopover({
     align = 'start',
     sideOffset,
     closeOnPick = true,
-    onPick,
+    onSelect,
     className,
     ...picker
 }: EmojiPickerPopoverProps) {
@@ -578,8 +578,8 @@ export function EmojiPickerPopover({
             >
                 <EmojiPicker
                     {...picker}
-                    onPick={(emoji, name) => {
-                        onPick(emoji, name)
+                    onSelect={(emoji, name) => {
+                        onSelect(emoji, name)
                         if (closeOnPick) setOpen(false)
                     }}
                 />

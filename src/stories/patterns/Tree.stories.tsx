@@ -94,7 +94,7 @@ function Trees() {
         <Ground>
             <Section title="Choose one" flush>
                 <div className="p-1">
-                    <Tree label="Places" nodes={PLACES} selected={one} onSelect={setOne} defaultExpanded={['europe', 'norway']} />
+                    <Tree label="Places" nodes={PLACES} selected={one} onSelectedChange={setOne} defaultExpanded={['europe', 'norway']} />
                 </div>
             </Section>
             <Section title="Choose several" meta={`${many.length}`} flush>
@@ -102,16 +102,16 @@ function Trees() {
                     <Tree
                         label="Places"
                         nodes={PLACES}
-                        selection="multiple"
+                        selectionMode="multiple"
                         selected={many}
-                        onSelect={setMany}
+                        onSelectedChange={setMany}
                         defaultExpanded={['europe', 'norway', 'portugal', 'africa', 'kenya']}
                     />
                 </div>
             </Section>
             <Section title="Searching for or" flush>
                 <div className="p-1">
-                    <Tree label="Places" nodes={PLACES} selection="none" query="or" />
+                    <Tree label="Places" nodes={PLACES} selectionMode="none" query="or" />
                 </div>
             </Section>
         </Ground>
@@ -198,19 +198,25 @@ function Lazy() {
                         nodes={GEOGRAPHY_TOP}
                         loadChildren={loadPlace}
                         selected={one}
-                        onSelect={setOne}
+                        onSelectedChange={setOne}
                         defaultExpanded={['europe', 'europe/norway', 'europe/norway/west']}
                     />
                 </div>
             </Section>
             <Section title="Still loading" flush>
                 <div className="p-1">
-                    <Tree label="Places" nodes={GEOGRAPHY_TOP} loadChildren={neverAnswers} selection="none" defaultExpanded={['asia']} />
+                    <Tree
+                        label="Places"
+                        nodes={GEOGRAPHY_TOP}
+                        loadChildren={neverAnswers}
+                        selectionMode="none"
+                        defaultExpanded={['asia']}
+                    />
                 </div>
             </Section>
             <Section title="Refused" flush>
                 <div className="p-1">
-                    <Tree label="Places" nodes={GEOGRAPHY_TOP} loadChildren={refusing} selection="none" defaultExpanded={['oceania']} />
+                    <Tree label="Places" nodes={GEOGRAPHY_TOP} loadChildren={refusing} selectionMode="none" defaultExpanded={['oceania']} />
                 </div>
             </Section>
         </Ground>
@@ -290,7 +296,7 @@ function FileTree() {
                     label="Vault"
                     nodes={nodesOf(items, null)}
                     selected={chosen}
-                    onSelect={setChosen}
+                    onSelectedChange={setChosen}
                     defaultExpanded={['daily', 'runbooks']}
                     openOnChoose
                     actions={(node) => [
@@ -319,7 +325,7 @@ function Large() {
         <Stack className="h-svh bg-background p-4 text-foreground sm:p-6">
             <Section title="Sites" meta={NUMBER.format(SITE_COUNT)} flush fill className="flex-1">
                 <div className="p-1">
-                    <Tree label="Sites" nodes={geography()} selected={one} onSelect={setOne} defaultExpanded={EVERY_BRANCH} />
+                    <Tree label="Sites" nodes={geography()} selected={one} onSelectedChange={setOne} defaultExpanded={EVERY_BRANCH} />
                 </div>
             </Section>
         </Stack>
@@ -360,7 +366,7 @@ function Sheets({ cut }: { cut: 'end' | 'middle' }) {
                         cut={cut}
                         query={query}
                         selected={[sheet]}
-                        onSelect={([id]) => {
+                        onSelectedChange={([id]) => {
                             if (id !== undefined) setSheet(id)
                         }}
                         defaultExpanded={['survey']}
@@ -396,7 +402,7 @@ function Notes() {
                         nodes={NOTES}
                         cut="middle"
                         selected={[note]}
-                        onSelect={([id]) => {
+                        onSelectedChange={([id]) => {
                             if (id !== undefined) setNote(id)
                         }}
                     />

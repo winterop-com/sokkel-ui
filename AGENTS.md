@@ -121,10 +121,12 @@ and ask before acting.
     - Value: what a field or control holds is `value`, `defaultValue` and `onValueChange(value)`. A
       part never names a callback of its own `onChange`; that name stays the DOM event's, on a part
       that passes an element's props through.
-    - Selection: what is chosen and stays chosen (a row, a node, a lane, a file) is `selected`, one
-      id or a list of ids, with `defaultSelected` and `onSelectedChange(selected)`. `onSelect(item)`
-      is a choice that holds nothing (a menu entry run, a card or a suggestion picked); never
-      `onPick` or `onChoose`.
+    - Selection: a press that picks one item is `onSelect(item)` (a menu entry, a card, a lane, a
+      node, a suggestion), and the app marks the one it holds picked with `selected`; never `onPick`
+      or `onChoose`. A part that keeps a selection of its own (rows, files, nodes or values chosen
+      with boxes, Shift or a drag, or left to the part from a start) takes `selected`,
+      `defaultSelected` and `onSelectedChange(selected)`; never `selection` or `onSelectionChange`.
+      A part with two kinds of item names the kind: `onSelectEvent`, `onSelectDay`.
     - Dismissal: whatever a person can close (a dialog, a popover, a panel, a banner, a lightbox, a
       menu at a point) takes `open`, `defaultOpen` and `onOpenChange(open)`, called with `false` when
       it closes; never `onClose` or `onDismiss`. Taking one item away from many is `onRemove(id)`.

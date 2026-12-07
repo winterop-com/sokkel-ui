@@ -335,7 +335,7 @@ function SitesApp({ initial = COUNTRY, offerBasemaps = true }: { initial?: strin
                                 label="Hierarchy"
                                 nodes={tree}
                                 selected={[selected]}
-                                onSelect={(ids) => setSelected(ids[0] ?? COUNTRY)}
+                                onSelectedChange={(ids) => setSelected(ids[0] ?? COUNTRY)}
                                 defaultExpanded={expanded}
                                 query={query}
                                 canMove={(id, into) => into !== null && into === parentOf(tree, id)}

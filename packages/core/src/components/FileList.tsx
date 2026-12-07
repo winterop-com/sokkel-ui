@@ -397,8 +397,8 @@ export function FileList<T extends FileEntry = FileEntry>({
             onSortChange={changeSort}
             manualSort
             selectable={onSelectedChange !== undefined}
-            selection={new Set(selected)}
-            onSelectionChange={(next) => onSelectedChange?.([...next])}
+            selected={new Set(selected)}
+            onSelectedChange={(next) => onSelectedChange?.([...next])}
             onOpen={onOpen}
             opened={active === undefined ? undefined : (entry) => entry.id === active}
             onReorder={onReorder}

@@ -153,8 +153,8 @@ export function Runs() {
                 columnWidths={widths}
                 onColumnWidthsChange={setWidths}
                 selectable
-                selection={selection}
-                onSelectionChange={setSelection}
+                selected={selection}
+                onSelectedChange={setSelection}
                 bulkActions={(ids, clear) => (
                     <>
                         <Button

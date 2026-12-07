@@ -61,7 +61,7 @@ describe('searchEmoji', () => {
 
 describe('EmojiPicker', () => {
     it('draws the recent emoji first, then every group', async () => {
-        await draw(<EmojiPicker recent={['\u{1F680}', '\u{1F44D}']} onPick={() => undefined} />)
+        await draw(<EmojiPicker recent={['\u{1F680}', '\u{1F44D}']} onSelect={() => undefined} />)
         const sections = [...(host?.querySelectorAll<HTMLElement>('[data-section]') ?? [])].map((section) => section.dataset.section)
         expect(sections).toEqual(['recent', 'smileys', 'people', 'animals', 'food', 'activities', 'travel', 'objects', 'symbols', 'flags'])
         expect(cells()[0].textContent).toBe('\u{1F680}')
@@ -70,7 +70,7 @@ describe('EmojiPicker', () => {
     })
 
     it('filters by the search and says when nothing is found', async () => {
-        await draw(<EmojiPicker recent={[]} onPick={() => undefined} />)
+        await draw(<EmojiPicker recent={[]} onSelect={() => undefined} />)
         await type('heart')
         const names = cells().map((cell) => cell.getAttribute('aria-label') ?? '')
         expect(names.length).toBeGreaterThan(10)
@@ -84,7 +84,7 @@ describe('EmojiPicker', () => {
     it('hands a pick to onPick and puts it first among the recent', async () => {
         const onPick = vi.fn()
         const onRecentChange = vi.fn()
-        await draw(<EmojiPicker recent={['\u{1F680}', '\u{1F44D}']} onPick={onPick} onRecentChange={onRecentChange} />)
+        await draw(<EmojiPicker recent={['\u{1F680}', '\u{1F44D}']} onSelect={onPick} onRecentChange={onRecentChange} />)
         const thumbs = cells().find((cell) => cell.textContent === '\u{1F44D}' && cell.closest('[data-section="people"]') !== null)
         act(() => thumbs?.click())
         expect(onPick).toHaveBeenCalledWith('\u{1F44D}', 'thumbs up')
@@ -93,14 +93,14 @@ describe('EmojiPicker', () => {
 
     it('picks the first found with Enter in the search', async () => {
         const onPick = vi.fn()
-        await draw(<EmojiPicker recent={[]} onPick={onPick} />)
+        await draw(<EmojiPicker recent={[]} onSelect={onPick} />)
         await type('thumbs')
         await key(search(), 'Enter')
         expect(onPick).toHaveBeenCalledWith('\u{1F44D}', 'thumbs up')
     })
 
     it('keeps the recent emoji per person when the app does not hold them', async () => {
-        await draw(<EmojiPicker storeKey="emoji-test" onPick={() => undefined} />)
+        await draw(<EmojiPicker storeKey="emoji-test" onSelect={() => undefined} />)
         expect(host?.querySelector('[data-section="recent"]')).toBeNull()
         act(() => cells()[0].click())
         expect(host?.querySelector('[data-section="recent"]')).not.toBeNull()
@@ -109,7 +109,7 @@ describe('EmojiPicker', () => {
     })
 
     it('moves through the grid by the arrow keys, one tab stop at a time', async () => {
-        await draw(<EmojiPicker recent={[]} onPick={() => undefined} />)
+        await draw(<EmojiPicker recent={[]} onSelect={() => undefined} />)
         expect(cells().filter((cell) => cell.tabIndex === 0)).toHaveLength(1)
         await key(search(), 'ArrowDown')
         expect(document.activeElement).toBe(cells()[0])
@@ -129,7 +129,7 @@ describe('EmojiPicker', () => {
 
     it('calls onClose on Escape once the search is empty', async () => {
         const onClose = vi.fn()
-        await draw(<EmojiPicker recent={[]} onPick={() => undefined} onClose={onClose} />)
+        await draw(<EmojiPicker recent={[]} onSelect={() => undefined} onClose={onClose} />)
         await type('cat')
         await key(search(), 'Escape')
         expect(onClose).not.toHaveBeenCalled()

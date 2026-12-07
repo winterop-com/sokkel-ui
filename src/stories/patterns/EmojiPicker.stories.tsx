@@ -37,7 +37,7 @@ function Live({
                     skinTone={tone}
                     onSkinToneChange={setTone}
                     {...props}
-                    onPick={(emoji, name) => setPicked(`${emoji} ${name}`)}
+                    onSelect={(emoji, name) => setPicked(`${emoji} ${name}`)}
                 />
             </Surface>
             <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -67,7 +67,7 @@ export const Popover: StoryObj = {
                 <EmojiPickerPopover
                     defaultOpen
                     recent={RECENT}
-                    onPick={() => undefined}
+                    onSelect={() => undefined}
                     trigger={
                         <IconButton label="Emoji">
                             <Smile aria-hidden />

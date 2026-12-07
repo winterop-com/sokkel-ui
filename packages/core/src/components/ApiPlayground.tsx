@@ -508,7 +508,7 @@ export function ApiPlayground({
                 <ExampleList
                     groups={groups}
                     chosen={preset}
-                    onChoose={(example) => {
+                    onSelect={(example) => {
                         const one = byId.get(example.id)
                         if (one !== undefined) fill(one)
                     }}

@@ -79,7 +79,7 @@ export interface BlockPaletteProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
     /** A block was clicked. */
-    onPick?: (block: PipelineBlock) => void
+    onSelect?: (block: PipelineBlock) => void
     /** The search, when held from outside. */
     query?: string
     onQueryChange?: (query: string) => void
@@ -92,7 +92,7 @@ export interface BlockPaletteProps {
  * drags onto a canvas whose `editing` takes `onDropItem`, carrying its kind under
  * `GRAPH_DRAG_TYPE`; a click picks it. The palette fills its column and its list scrolls.
  */
-export function BlockPalette({ blocks, groups, onPick, query: held, onQueryChange, words: given, className }: BlockPaletteProps) {
+export function BlockPalette({ blocks, groups, onSelect, query: held, onQueryChange, words: given, className }: BlockPaletteProps) {
     const words = useWords(BLOCK_PALETTE_PART, given)
     const [own, setOwn] = useState('')
     const query = held ?? own
@@ -137,7 +137,7 @@ export function BlockPalette({ blocks, groups, onPick, query: held, onQueryChang
                                         type="button"
                                         draggable
                                         onDragStart={onDragStart(block)}
-                                        onClick={() => onPick?.(block)}
+                                        onClick={() => onSelect?.(block)}
                                         title={block.description}
                                         className="flex w-full cursor-grab items-center rounded-control px-1.5 py-1 text-left outline-none hover:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid active:cursor-grabbing"
                                     >

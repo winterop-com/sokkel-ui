@@ -1070,7 +1070,7 @@ function LibraryApp({ collapsed: start = false, drawer = false }: { collapsed?: 
                                                       nodes={LIBRARY}
                                                       query={query}
                                                       selected={[chosen]}
-                                                      onSelect={([id]) => {
+                                                      onSelectedChange={([id]) => {
                                                           if (id !== undefined) setChosen(id)
                                                       }}
                                                       defaultExpanded={[artistId(artist)]}

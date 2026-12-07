@@ -48,7 +48,7 @@ function Queries({ folded = false, side }: { folded?: boolean; side?: 'start' | 
                     tab={language}
                     onTabChange={(tab) => setLanguage(tab === 'sql' ? 'sql' : 'jq')}
                     chosen={chosen}
-                    onChoose={(example, tab) => choose(example.id, example.code, tab)}
+                    onSelect={(example, tab) => choose(example.id, example.code, tab)}
                 />
             }
         >

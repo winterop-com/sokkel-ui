@@ -114,7 +114,7 @@ function Picker({ query, chosen }: { query?: string; chosen?: string[] }) {
             <CapabilityPicker
                 items={BLOCKS}
                 capabilities={CAPABILITIES}
-                onChoose={setPicked}
+                onSelect={setPicked}
                 defaultQuery={query}
                 defaultCapabilities={chosen}
                 words={{ search: 'Search' }}

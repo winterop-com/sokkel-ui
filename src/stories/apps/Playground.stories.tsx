@@ -745,7 +745,7 @@ function PromptsPage() {
                 <Tree
                     label="Prompts"
                     nodes={nodes}
-                    selection="none"
+                    selectionMode="none"
                     defaultExpanded={['exports', 'digests', 'orders']}
                     onMove={(id, into, index) => setNodes(counted(moveTreeNode(nodes, id, { into, index })))}
                     className="p-1"

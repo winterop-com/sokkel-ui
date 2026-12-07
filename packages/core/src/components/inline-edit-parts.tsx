@@ -43,7 +43,7 @@ export interface InlineEditorProps {
     /** A key, or a button, that saves, drops or moves. */
     onMove: (move: EditMove) => void
     /** A select's choice, saved at once. */
-    onChoose: (value: string) => void
+    onSelect: (value: string) => void
     /** Focus left the editor for somewhere outside it. */
     onLeave: () => void
     /**
@@ -100,7 +100,7 @@ export function InlineEditor({
     placeholder,
     weekStartsOn,
     onMove,
-    onChoose,
+    onSelect,
     onLeave,
     onRefuse,
     words,
@@ -169,7 +169,7 @@ export function InlineEditor({
                 defaultOpen={openList}
                 onValueChange={(value) => {
                     chosen.current = true
-                    onChoose(String(value))
+                    onSelect(String(value))
                 }}
                 onOpenChange={(open, details) => {
                     if (open) return

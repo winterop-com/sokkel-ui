@@ -40,7 +40,7 @@ const WIDTH = { md: 'w-64', lg: 'w-80', xl: 'w-96' } as const
 export interface BlockPickerProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
-    onPick: (block: PipelineBlock) => void
+    onSelect: (block: PipelineBlock) => void
     onClose?: () => void
     /** Where the step would go, said over the search: "After validate". */
     title?: string
@@ -66,7 +66,7 @@ export interface BlockPickerProps {
 export function BlockPicker({
     blocks,
     groups,
-    onPick,
+    onSelect,
     onClose,
     title,
     loading = false,
@@ -99,7 +99,7 @@ export function BlockPicker({
         } else if (event.key === 'Enter') {
             event.preventDefault()
             const block = flat[at]
-            if (block !== undefined) onPick(block)
+            if (block !== undefined) onSelect(block)
         } else if (event.key === 'Escape') {
             event.preventDefault()
             event.stopPropagation()
@@ -161,7 +161,7 @@ export function BlockPicker({
                                     aria-selected={mine === at}
                                     title={showDescription ? undefined : block.description}
                                     onPointerMove={() => setActive(mine)}
-                                    onClick={() => onPick(block)}
+                                    onClick={() => onSelect(block)}
                                     className={cn('cursor-pointer rounded-chip px-1.5 py-1', mine === at && 'bg-muted')}
                                 >
                                     <BlockRow block={block} active={mine === at} showDescription={showDescription} />

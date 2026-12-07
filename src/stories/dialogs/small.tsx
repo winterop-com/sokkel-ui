@@ -521,7 +521,7 @@ export function PickOne() {
                 footer={chosen === null ? 'Nothing chosen' : <span className="font-mono text-foreground">{chosen}</span>}
                 confirm={{ label: 'Add step', onConfirm: () => setOpen(false), why: chosen === null ? 'Choose a block.' : undefined }}
             >
-                <CapabilityPicker items={BLOCKS} capabilities={CAPABILITIES} onChoose={setChosen} className="h-96" />
+                <CapabilityPicker items={BLOCKS} capabilities={CAPABILITIES} onSelect={setChosen} className="h-96" />
             </DialogShell>
         </Behind>
     )

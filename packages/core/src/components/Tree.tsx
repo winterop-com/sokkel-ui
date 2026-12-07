@@ -742,9 +742,9 @@ type Found = { query: string; state: 'loading' | 'done' | 'failed'; trails: read
 
 export interface TreeProps {
     nodes: readonly TreeNode[]
-    selection?: 'single' | 'multiple' | 'none'
+    selectionMode?: 'single' | 'multiple' | 'none'
     selected?: readonly string[]
-    onSelect?: (ids: string[]) => void
+    onSelectedChange?: (ids: string[]) => void
     query?: string
     defaultExpanded?: readonly string[]
     /** Brings the children of a node marked `hasChildren`; a rejection shows a row to try again. */
@@ -819,7 +819,7 @@ export interface TreeProps {
  * the visible rows, Right opens and Left closes or climbs to the parent, Enter or Space chooses.
  * While `query` is set, every match is shown under its ancestors with the match marked.
  *
- * `selection` is `single` (choose one row), `multiple` (a checkbox per row), or `none`.
+ * `selectionMode` is `single` (choose one row), `multiple` (a checkbox per row), or `none`.
  *
  * For a hierarchy too large to hand over at once, a node marked `hasChildren` without `children`
  * loads them through `loadChildren` when it is first opened, with a loading row under it meanwhile
@@ -853,9 +853,9 @@ export interface TreeProps {
  */
 export function Tree({
     nodes,
-    selection = 'single',
+    selectionMode = 'single',
     selected = NO_IDS,
-    onSelect,
+    onSelectedChange,
     query = '',
     defaultExpanded = NO_IDS,
     loadChildren,
@@ -965,14 +965,14 @@ export function Tree({
     const list = useRef<HTMLUListElement>(null)
     const chosen = new Set(selected)
     const holding = useMemo(() => {
-        if (selection !== 'multiple') return new Set<string>()
+        if (selectionMode !== 'multiple') return new Set<string>()
         const picked = new Set(selected)
         const out = treeHolding(nodes, picked, loads)
         for (const trail of [...trails, ...seen.values()]) {
             if (picked.has(trail.node.id)) for (const ancestor of trail.ancestors) out.add(ancestor.id)
         }
         return out
-    }, [nodes, selected, selection, loads, trails, seen])
+    }, [nodes, selected, selectionMode, loads, trails, seen])
     const current = items.find((row) => row.node.id === focus) ?? items[0]
 
     // Only the rows in view are drawn once there are many, measured against the nearest scrolling box.
@@ -1044,7 +1044,7 @@ export function Tree({
 
     // The choice is scrolled to once its row is drawn, and so is a search result chosen, once the
     // search is cleared and the tree has opened down to it.
-    const [reveal, setReveal] = useState<string | null>(selection === 'single' ? (selected[0] ?? null) : null)
+    const [reveal, setReveal] = useState<string | null>(selectionMode === 'single' ? (selected[0] ?? null) : null)
     useEffect(() => {
         if (reveal === null || remote) return
         const index = rows.findIndex((row) => row.status === undefined && row.node.id === reveal)
@@ -1064,7 +1064,7 @@ export function Tree({
 
     // The first choice, and one that changes from outside, opens the levels above it and is scrolled
     // to, once the tree holds the node: a choice not loaded yet is opened to when it arrives.
-    const choice = selection === 'single' ? (selected[0] ?? null) : null
+    const choice = selectionMode === 'single' ? (selected[0] ?? null) : null
     const lastChoice = useRef<string | null>(null)
     useEffect(() => {
         if (choice === lastChoice.current) return
@@ -1136,10 +1136,10 @@ export function Tree({
             setReveal(id)
         }
         if (openOnChoose && matches === null && row.trail === undefined && isBranch(row.node, loads) && !open.has(id)) toggle(id, true)
-        if (selection === 'none' || onSelect === undefined) return
+        if (selectionMode === 'none' || onSelectedChange === undefined) return
         if (unavailable?.(row.node) !== undefined && !chosen.has(id)) return
-        if (selection === 'single') onSelect([id])
-        else onSelect(chosen.has(id) ? selected.filter((each) => each !== id) : [...selected, id])
+        if (selectionMode === 'single') onSelectedChange([id])
+        else onSelectedChange(chosen.has(id) ? selected.filter((each) => each !== id) : [...selected, id])
     }
     const move = (row: TreeRow) => {
         setFocus(row.node.id)
@@ -1218,7 +1218,7 @@ export function Tree({
                 role="treeitem"
                 aria-level={row.level}
                 aria-expanded={branch ? expanded : undefined}
-                aria-selected={selection === 'none' ? undefined : isChosen}
+                aria-selected={selectionMode === 'none' ? undefined : isChosen}
                 aria-disabled={shut !== undefined || undefined}
                 tabIndex={row === tabbed ? 0 : -1}
                 onFocus={() => {
@@ -1230,7 +1230,7 @@ export function Tree({
                 style={place === undefined ? indent : { ...indent, ...place }}
                 className={cn(
                     'group/row relative flex h-8 shrink-0 cursor-default items-center gap-1.5 rounded-md pr-2 outline-none select-none hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset',
-                    selection === 'single' && isChosen && 'bg-primary/12 font-medium text-primary-ink hover:bg-primary/18',
+                    selectionMode === 'single' && isChosen && 'bg-primary/12 font-medium text-primary-ink hover:bg-primary/18',
                     at === 'inside' && 'ring-2 ring-ring ring-inset',
                     dragProps['data-dragging'] === true && 'opacity-40',
                     shut !== undefined && !isChosen && 'text-muted-foreground',
@@ -1263,7 +1263,7 @@ export function Tree({
                     <span className="size-5 shrink-0" aria-hidden />
                 )}
                 {Icon !== undefined && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-                {selection === 'multiple' && (
+                {selectionMode === 'multiple' && (
                     <Checkbox
                         checked={isChosen}
                         indeterminate={!isChosen && holding.has(row.node.id)}
@@ -1343,7 +1343,7 @@ export function Tree({
                 }}
                 role="tree"
                 aria-label={label}
-                aria-multiselectable={selection === 'multiple' || undefined}
+                aria-multiselectable={selectionMode === 'multiple' || undefined}
                 aria-busy={(remote && found?.state === 'loading') || undefined}
                 data-drop={dropAt?.id === null ? '' : undefined}
                 className={cn(

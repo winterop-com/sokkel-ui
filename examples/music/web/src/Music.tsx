@@ -258,7 +258,7 @@ export function Music({ frame }: { frame: Frame }) {
                       nodes={LIBRARY}
                       query={treeQuery}
                       selected={selected === undefined ? [] : [selected]}
-                      onSelect={([id]) => {
+                      onSelectedChange={([id]) => {
                           if (id === undefined) return
                           const [kind, ref] = id.split(':')
                           go(kind === 'album' ? `/albums/${ref}` : `/artists/${ref}`)

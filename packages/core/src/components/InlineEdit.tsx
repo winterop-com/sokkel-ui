@@ -187,7 +187,7 @@ export function InlineEdit<K extends EditorKind = 'text'>(props: InlineEditProps
                 placeholder={placeholder}
                 weekStartsOn={props.weekStartsOn}
                 onMove={onMove}
-                onChoose={(choice) => {
+                onSelect={(choice) => {
                     refocus.current = true
                     dispatch({ type: 'change', draft: choice })
                     commit(choice, false)

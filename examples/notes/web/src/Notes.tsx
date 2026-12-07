@@ -339,7 +339,7 @@ export function Notes({ frame }: { frame: Frame }) {
                                     nodes={tree}
                                     query={filter}
                                     selected={chosen === undefined ? [] : [chosen]}
-                                    onSelect={([id]) => {
+                                    onSelectedChange={([id]) => {
                                         if (id === undefined) return
                                         if (id.startsWith('folder:')) go(`/folder/${id.slice('folder:'.length)}`)
                                         else open(id)

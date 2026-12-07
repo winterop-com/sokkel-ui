@@ -120,7 +120,7 @@ export function ProgramRules({ selected }: { selected?: string }) {
                     label="Program rules"
                     nodes={ordered.map((one) => ({ id: one.id, label: one.name, meta: String(one.priority) }))}
                     selected={saved === undefined ? [] : [saved.id]}
-                    onSelect={(ids) => ids[0] !== undefined && go(`/program-rules/${ids[0]}`)}
+                    onSelectedChange={(ids) => ids[0] !== undefined && go(`/program-rules/${ids[0]}`)}
                     onMove={(id, _into, index) => reorder(id, index)}
                 />
             </SubNav>

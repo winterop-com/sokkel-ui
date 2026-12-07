@@ -155,7 +155,7 @@ export function TextAndGraph() {
                                     blocks={BLOCKS}
                                     groups={GROUPS}
                                     title={selected === null ? 'First step' : `After ${selected}`}
-                                    onPick={(block) => pick(block.kind)}
+                                    onSelect={(block) => pick(block.kind)}
                                     onClose={() => setAdding(null)}
                                 />
                             </GraphOverlay>

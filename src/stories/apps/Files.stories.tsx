@@ -617,7 +617,7 @@ function FilesApp({
                                 label="Folders"
                                 nodes={folders}
                                 selected={[folder]}
-                                onSelect={(ids) => goTo(ids[0])}
+                                onSelectedChange={(ids) => goTo(ids[0])}
                                 defaultExpanded={['harbor', 'harbor/shared']}
                                 onMove={(id, into, index) => setFolders(moveTreeNode(folders, id, { into, index }))}
                                 accepts={(drag) => drag.kind === FILE_DRAG}
@@ -824,7 +824,7 @@ function FilesApp({
                     onConfirm: () => setMoving(false),
                 }}
             >
-                <Tree label="Folders" nodes={folders} selected={moveTo} onSelect={setMoveTo} defaultExpanded={['harbor']} />
+                <Tree label="Folders" nodes={folders} selected={moveTo} onSelectedChange={setMoveTo} defaultExpanded={['harbor']} />
             </DialogShell>
             <DialogShell
                 open={renaming}
