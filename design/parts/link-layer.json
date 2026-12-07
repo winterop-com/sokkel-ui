@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
-        "sokkel-egui": {"state": "missing", "as_of": "ebf2a56", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d22cf9d",
+            "note": "LinkLayer after sokkel-ui's, a MapLayer given to MapView::show_with: each MapLink { id, from, to, tone, path, dashed, measure, rate } along the great circle (in steps of at most 50 km, at most 64) or straight on the map (LinkPath), width 1.5 in its MapTone's token, round-capped, over a casing 2.5 wider in card/80; dashed 3 on 2 line widths. The link under the pointer (within its width and 4) thickens by 0.75 and the pointer becomes a hand; a press makes it the map's selection, drawn 1 wider in map-selection. With measure a chip 8 above the middle (rhumb middle when straight, the great circle's when not, the arc's middle with arc): words.measured (LinkWords, a closure of the distance and the bearing, format_distance and format_bearing) in text.badge (xs at 450) in tabular figures, foreground on card, padded 6 by 2, radius-control, elevation-surface and a 1 ring of foreground/10; the selected link's placed first and always, any other left out where it would cover one placed, only those whose middle is in view. arc lifts each link off its chord on the Mercator map by a half sine (ARC_HEIGHT 0.2), to the north side, or west where it runs due north or south. flow runs comets along each link (one to three by its rate, faster the busier, brightness 0.45 + 0.55 x rate, white mixed in at the head in the dark scheme) on a strip 3 wider than the line, soft across, each from its id's phase, the other lines and casings at 0.3; held at 1.2 seconds in while motion is off. path, dashed, measure, unit, width, colors, opacity, visible, interactive as the web's."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "f137bfe",
@@ -129,16 +133,16 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, no such part."
-        },
-        {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of f137bfe, as proposal c17 reads it: links stepped through cells, dashed, with their measures and arcs, heavier under the pointer or selected. Not drawn: the flow; casings and glows are blends."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "chips keep clear of their own layer's only",
+            "spec": "A link's chip yields to track and zone labels written before it, through the map's label registry.",
+            "today": "As of d22cf9d, a chip is left out only where it would cover another link's chip: the map has no registry of other layers' labels, so a chip may stand over a marker's name."
         }
     ]
 }

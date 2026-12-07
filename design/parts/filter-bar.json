@@ -6,14 +6,14 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2035b63"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "e774c88",
-            "note": "FilterBar with FilterField and Filter (text, set, number and date fields, every operator, saidFilter's wording), drawing its own chips, Filter with list-filter or plus, Clear all muted, the fields menu and each filter's editor (Segmented over the value) as popups; the track roster's bar holds it. No search over the fields or a set's values, colors from color_at rather than the paints, words fixed English, and no focus outline on a chip or its clear."
+            "state": "built",
+            "as_of": "c1d312d",
+            "note": "FilterBar with FilterField (text, set, number with its unit, date) and Filter, each filter a FilterChip whose editor is the field's operators as a segmented Compare over the value; Filter with list-filter or plus alone, and Clear all, one piece wrapping together, in filter-bar.base.<state>.add and .clear; the fields menu and a set's values with a search past eight rows (words.noField, words.empty); Enter in a value's field closes the editor, an editor closed empty takes its filter away; words from filterBar.* in the app's Catalog (remove, label and operator said); keyboard focus rings each chip's face and remove, Add and Clear all. The track roster's bar holds it."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "08d710e",
-            "note": "FilterBar as proposal c31 reads it, set fields only: the chips, Filter or plus and Clear all wrapping, the fields menu and a set's editor as one dropdown menu (the operators as radio rows over the values), each chip, remove and button a Tab stop with its ring, the chip's words said in the status line. The track roster's bar holds it."
+            "state": "built",
+            "as_of": "a8f6518",
+            "note": "FilterBar on text, set, number and date fields with each type's operators (or the field's own): the chips (parts/filter-chip), Add (list-filter and Filter, the icon left out in ASCII; plus alone with filters, addMore in the status line) and Clear all in filter-bar.base.<state>.<add|clear>, one piece for the flow; the fields menu (30 columns) and each editor (38) as dropdown menus, the operators as radio rows, a set's values as check rows, a value's field as a text field's control row (a range's From and To with an en dash, a number's unit after it, a date typed as YYYY-MM-DD); a search row past eight rows. Each chip, remove and button a Tab stop with its ring, the chip's words in the status line. A value's format is FilterBarWords' number and date, not a per-field format. The track roster's bar holds it."
         }
     },
     "summary": "Filters on a listing, each a chip (parts/filter-chip) that says what it keeps: the field, how it compares and the value. Filter adds one from a menu of the fields with a search over them; choosing a field adds its filter and opens its editor at once, and choosing one already set opens its chip. The editor offers the field's operators over its value: is, is not and contains for text, any of and none of for a set (its values ticked from a list with a search), between, at least and at most for a number, between, after and before for a date. Changes apply as they are made, and closing an editor with nothing filled in takes its filter away. Clear all removes every filter. The chips wrap onto more lines; Add and Clear all wrap together after the last. The bar holds no rows: the app filters them with the same fields.",
@@ -286,33 +286,21 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "no search over the lists",
-            "spec": "anatomy.fieldsMenu, anatomy.editor: a search over the fields and over a set's values.",
-            "today": "As of e774c88, the fields menu lists every field and a set's editor every value as check boxes, with no search and no words.noField or words.empty when a search matches nothing."
+            "what": "search past eight rows only",
+            "spec": "anatomy.fieldsMenu, anatomy.editor: a search over the fields and a set's values.",
+            "today": "As of c1d312d, the fields menu and a set's values hold a search only past eight rows, as cells reads them (FilterChip's searchPast); the web's always hold one. With eight or fewer the arrows and Enter still move and pick."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "colors and words not from the contract",
-            "spec": "parts/filter-chip's paints; pieces add and clear; words and messages.",
-            "today": "As of e774c88, the chips' colors are tokens and color_at at the call, plus with filters is an IconButton in its own ink rather than muted, and the words are FilterBarWords' fixed English with the operators in operator_word: words.remove, words.label and words.operator are unsaid, and a number field has no unit."
+            "what": "a date is typed as text",
+            "spec": "anatomy.editor: a date's is a date field.",
+            "today": "As of c1d312d, a date field's value is a text input taking YYYY-MM-DD, not a date picker."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "no focus outline on a chip",
-            "spec": "keyboard.",
-            "today": "As of e774c88, a chip's face and its clear take focus by Tab and act on Enter (egui's click sense) but draw no focus outline, and Enter in an editor's value field does not close it."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "set fields only, no search",
-            "spec": "anatomy.editor; cells.pieces.editor and search.",
-            "today": "As of 08d710e, only set fields: no text, number or date editor; no search row over more than eight fields or values (Up, Down and a typed letter reach a row)."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "Add and Clear all",
-            "spec": "cells.pieces.add and clear: filter-bar.base.<state>.add and clear; list-filter before words.add; one piece for the flow.",
-            "today": "As of 08d710e, both in the ghost button's own ink rather than muted-foreground, Filter without list-filter (glyphs.json had none), and each wrapping on its own, so Clear all may start a row alone."
+            "what": "focus after a keyboard remove",
+            "spec": "After a chip is removed by its keys, focus goes to the next chip, or Add when it was the last.",
+            "today": "Focus goes to Add."
         }
     ]
 }

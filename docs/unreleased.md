@@ -53,3 +53,6 @@ release and empties it.
 - `CodeEditor`: the find bar's fields show their placeholder in `muted-foreground`.
 - The design pin moves to sokkel-design a2f7425 (filter-chip and filter-bar specified, the cells
   notes of c27, c28 and c31 to c39); `parts.test` checks both filter parts.
+- The design pin moves to sokkel-design 287e8ca (text-field's busy as it landed, with its spinner
+  piece; table and text field built in sokkel-ui); `parts.test` checks the spinner, and the table's
+  locale drift is gone.

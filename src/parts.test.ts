@@ -9925,11 +9925,7 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
  * and must, or the entry is stale. A function instead says whether the difference is still there,
  * for a drift no class or word shows.
  */
-const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {
-    table: {
-        'words formatted for one locale': () => /toLocaleString\('en-US'\)/.test(DATA_TABLE),
-    },
-}
+const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
 const PENDING: Record<string, Record<string, string>> = {}
