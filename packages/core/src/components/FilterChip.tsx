@@ -149,6 +149,9 @@ export interface FilterChipProps {
  *
  * The chip keeps its label on one line and never shrinks in a row of filters; a long value ends
  * in an ellipsis, and the remove button keeps its width.
+ *
+ * Keyboard focus on the face rings the whole chip, outside its edge, as a button's ring; on the
+ * remove button, the ring is drawn inside the button.
  */
 export function FilterChip({
     facet,
@@ -200,8 +203,9 @@ export function FilterChip({
                   onClear?.()
               }
     const searched = options !== undefined && (search ?? options.length > SEARCH_PAST)
+    // The face's ring is drawn by the chip around its whole edge, as the chip's overflow-hidden would clip one on the face.
     const face =
-        'flex min-w-0 items-center gap-1.5 px-2.5 whitespace-nowrap hover:bg-hover data-popup-open:bg-hover [&>svg]:size-3.5 [&>svg]:shrink-0'
+        'flex min-w-0 items-center gap-1.5 px-2.5 whitespace-nowrap outline-none hover:bg-hover data-popup-open:bg-hover [&>svg]:size-3.5 [&>svg]:shrink-0'
     const inner = (
         <>
             {icon}
@@ -314,7 +318,7 @@ export function FilterChip({
             ref={chipRef}
             data-slot="filter-chip"
             className={cn(
-                'inline-flex h-(--density-control) max-w-full shrink-0 items-stretch overflow-hidden rounded-control border text-sm whitespace-nowrap max-md:min-h-finger',
+                'inline-flex h-(--density-control) max-w-full shrink-0 items-stretch overflow-hidden rounded-control border text-sm whitespace-nowrap has-[>:first-child:focus-visible]:outline-focus has-[>:first-child:focus-visible]:outline-offset-focus has-[>:first-child:focus-visible]:outline-ring has-[>:first-child:focus-visible]:outline-solid max-md:min-h-finger',
                 set ? 'border-primary/40 bg-accent text-foreground' : 'border-input bg-field text-foreground',
                 className,
             )}
@@ -325,7 +329,7 @@ export function FilterChip({
                     type="button"
                     aria-label={words.clear(facet)}
                     title={words.clear(facet)}
-                    className="flex shrink-0 items-center border-l border-primary/30 px-1.5 text-muted-foreground hover:bg-hover hover:text-foreground"
+                    className="flex shrink-0 items-center border-l border-primary/30 px-1.5 text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid"
                     onClick={clear}
                 >
                     <X className="size-3.5" aria-hidden />
