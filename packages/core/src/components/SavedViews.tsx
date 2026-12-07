@@ -251,7 +251,7 @@ export function SavedViews({
                             id={nameId}
                             label={words.name}
                             value={name}
-                            onChange={setName}
+                            onValueChange={setName}
                             autoFocus
                             autoComplete="off"
                             error={trimmed !== '' && taken ? words.nameTaken : null}

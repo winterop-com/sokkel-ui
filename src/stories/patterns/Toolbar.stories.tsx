@@ -23,7 +23,7 @@ export const Page: StoryObj = {
         const [view, setView] = useState<'list' | 'grid'>('list')
         return (
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 end={
                     <>
                         <span className="text-xs text-muted-foreground tabular-nums">48 jobs</span>
@@ -95,7 +95,7 @@ export const Pane: StoryObj = {
             <Surface className="max-w-sm">
                 <Toolbar
                     variant="pane"
-                    search={<SearchField value={query} onChange={setQuery} placeholder="Find" />}
+                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Find" />}
                     end={<span className="text-xs text-muted-foreground tabular-nums">3 projects</span>}
                 />
                 <Tree
@@ -156,7 +156,7 @@ function JobTools({ narrow = false }: { narrow?: boolean }) {
     const toolbar = (
         <Toolbar
             variant={narrow ? 'pane' : 'page'}
-            search={narrow ? undefined : <SearchField value={query} onChange={setQuery} placeholder="Search" />}
+            search={narrow ? undefined : <SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
             items={items}
             defaultMoreOpen={narrow}
             end={<span className="text-xs text-muted-foreground tabular-nums">12 runs</span>}

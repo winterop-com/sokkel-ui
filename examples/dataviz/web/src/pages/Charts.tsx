@@ -158,7 +158,7 @@ export function ChartsPage({
                 rows={shown}
                 rowKey={(chart) => chart.id}
                 loading={loading}
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 defaultSort={{ column: 'updated', direction: 'desc' }}
                 view={view}
                 onViewChange={setView}

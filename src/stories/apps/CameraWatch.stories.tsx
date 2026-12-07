@@ -374,7 +374,7 @@ function CameraPage() {
                     title="Harbor gate · 14:02:04"
                     picture={
                         <>
-                            <PictureZones zones={zones} selected={zone} onSelect={setZone} onChange={setZones} />
+                            <PictureZones zones={zones} selected={zone} onSelect={setZone} onZonesChange={setZones} />
                             {zone === undefined && (
                                 <DetectionOverlay
                                     detections={STREET_DETECTIONS}

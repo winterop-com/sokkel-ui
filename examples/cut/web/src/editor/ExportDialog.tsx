@@ -2,7 +2,7 @@ import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { DialogShell } from '@winterop-com/sokkel-ui/DialogShell'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { download, fileName } from '@winterop-com/sokkel-ui/lib/download'
-import { LoadingBar } from '@winterop-com/sokkel-ui/Loaders'
+import { LoadingBar } from '@winterop-com/sokkel-ui/Loading'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
@@ -98,7 +98,7 @@ export function ExportDialog({ name, edit, size, onClose }: { name: string; edit
             busyRelease={0}
         >
             <Stack gap="lg">
-                <TextField id="export-name" label="File name" value={file} onChange={setFile} disabled={progress !== null} mono />
+                <TextField id="export-name" label="File name" value={file} onValueChange={setFile} disabled={progress !== null} mono />
                 <Segmented<ExportSize>
                     label="Resolution"
                     value={chosen}

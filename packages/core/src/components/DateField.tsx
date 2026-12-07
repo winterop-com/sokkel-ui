@@ -129,7 +129,7 @@ export function DateField({
                         max={field.max}
                         today={today}
                         weekStartsOn={weekStartsOn}
-                        onPick={(day) => {
+                        onSelect={(day) => {
                             entry.set(day)
                             setOpened(false)
                         }}

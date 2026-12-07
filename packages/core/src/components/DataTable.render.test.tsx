@@ -429,7 +429,7 @@ describe('a selection box before the checkbox has loaded', () => {
         const table = renderToStaticMarkup(
             <DataTable
                 selectable
-                defaultSelection={new Set(['a'])}
+                defaultSelected={new Set(['a'])}
                 columns={[{ id: 'job', header: 'Job', width: '1fr', cell: (row: { id: string }) => row.id }]}
                 rows={[{ id: 'a' }, { id: 'b' }]}
                 rowKey={(row) => row.id}

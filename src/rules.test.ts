@@ -570,6 +570,35 @@ describe('the components', () => {
         }
         expect(missing, missing.join('\n')).toEqual([])
     })
+
+    it('keep the one naming: onValueChange, onSelect or onSelectedChange, onOpenChange, and the one size scale', () => {
+        // What `AGENTS.md`'s one naming refuses in a part's props, each with the name it takes instead.
+        const REFUSED: [RegExp, string][] = [
+            [/^\s+onChange\??:/m, 'onValueChange (or on<State>Change)'],
+            [/^\s+on(?:Close|Dismiss)\??:/m, 'onOpenChange'],
+            [/^\s+on(?:Pick|Choose)\??:/m, 'onSelect'],
+            [
+                /^\s+(?:onSelectionChange|selection|defaultSelection)\??:(?!\s*(?:['"]|ReactNode))/m,
+                'selected, defaultSelected and onSelectedChange',
+            ],
+            [/^\s+size\??:[^\n]*['"](?:default|icon(?:-\w+)?|control)['"]/m, 'a size on the scale: 2xs, xs, sm, md, lg, xl, 2xl'],
+        ]
+        const strays: string[] = []
+        for (const path of Object.values(SOURCES).flat()) {
+            if (/\.test\.tsx?$/.test(path)) continue
+            const source = text(path)
+            for (const props of source.matchAll(/^export (?:interface \w+Props\b[^{]*|type \w+Props\b[^{]*?=[^{]*)\{([\s\S]*?)^\}/gm)) {
+                // A member's own lines only: the nested objects and doc comments inside are left out.
+                const members = props[1]
+                    .split('\n')
+                    .filter((line) => /^ {4}\w/.test(line))
+                    .join('\n')
+                for (const [refused, instead] of REFUSED)
+                    if (refused.test(members)) strays.push(`${relative(ROOT, path)}: ${refused.source} (use ${instead})`)
+            }
+        }
+        expect(strays, strays.join('\n')).toEqual([])
+    })
 })
 
 describe('the stories', () => {

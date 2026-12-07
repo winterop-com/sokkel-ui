@@ -414,7 +414,7 @@ function Playing({ video, listId, at }: { video: Video; listId?: string; at?: nu
                                               },
                                           ]
                                 }
-                                onClose={toggleStats}
+                                onOpenChange={toggleStats}
                             />
                         ) : undefined
                     }

@@ -93,7 +93,7 @@ export function ColumnChoices({ columns, hidden, onHiddenChange, onMove, words }
                         <>
                             <IconButton
                                 label={words.moveUp(column.header)}
-                                size="icon-xs"
+                                size="xs"
                                 side="left"
                                 disabled={index === 0}
                                 onClick={() => onMove(column.id, -1)}
@@ -102,7 +102,7 @@ export function ColumnChoices({ columns, hidden, onHiddenChange, onMove, words }
                             </IconButton>
                             <IconButton
                                 label={words.moveDown(column.header)}
-                                size="icon-xs"
+                                size="xs"
                                 side="left"
                                 disabled={index === columns.length - 1}
                                 onClick={() => onMove(column.id, 1)}

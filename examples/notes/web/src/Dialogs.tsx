@@ -60,7 +60,7 @@ function NameDialog({
                 value={name}
                 autoFocus
                 error={name.trim() === '' ? null : issue}
-                onChange={(next) => {
+                onValueChange={(next) => {
                     setName(next)
                     setRefused(null)
                 }}

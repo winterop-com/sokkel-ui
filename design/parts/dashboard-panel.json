@@ -21,7 +21,7 @@
         "sokkel-ui": [
             "packages/core/src/components/dashboard/DashboardGrid.tsx",
             "packages/core/src/components/dashboard/panel-tools.tsx",
-            "packages/core/src/components/Loaders.tsx",
+            "packages/core/src/components/Loading.tsx",
             "packages/core/src/components/Problem.tsx",
             "packages/core/src/components/WindowedPane.tsx",
             "packages/charts/src/dashboard/ChartPanel.tsx",

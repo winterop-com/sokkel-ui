@@ -44,7 +44,7 @@ export const Variants: StoryObj = {
 export const Sizes: StoryObj = {
     render: () => (
         <Row gap="md" align="end" wrap>
-            {(['xs', 'sm', 'default', 'lg'] as const).map((size) => (
+            {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
                 <Specimen key={size} label={size}>
                     <SplitButton size={size} variant="outline" items={WAYS}>
                         Run now

@@ -146,7 +146,7 @@ function CalendarDayButton({ className, day, modifiers, locale, ...props }: Cale
         <Button
             ref={ref}
             variant="ghost"
-            size="icon"
+            square
             data-day={day.date.toLocaleDateString(locale?.code)}
             data-selected-single={modifiers.selected && !modifiers.range_start && !modifiers.range_end && !modifiers.range_middle}
             data-range-start={modifiers.range_start}

@@ -32,7 +32,7 @@ describe('Button busy', () => {
 
     it("puts the spinner in place of an icon-only button's icon, its name kept", () => {
         const html = renderToStaticMarkup(
-            <Button busy size="icon-sm" aria-label="Delete job">
+            <Button busy size="sm" square aria-label="Delete job">
                 <Trash2 />
             </Button>,
         )
@@ -110,28 +110,34 @@ const classes = (html: string) => (/class="([^"]*)"/.exec(html)?.[1] ?? '').spli
 
 describe('Button size', () => {
     it("takes each size's height from the density's control heights", () => {
-        const height = (size: 'xs' | 'sm' | 'default' | 'lg') => classes(renderToStaticMarkup(<Button size={size}>Run now</Button>))
+        const height = (size: 'xs' | 'sm' | 'md' | 'lg') => classes(renderToStaticMarkup(<Button size={size}>Run now</Button>))
         expect(height('xs')).toContain('h-(--density-control-xs)')
         expect(height('sm')).toContain('h-(--density-control-sm)')
-        expect(height('default')).toContain('h-(--density-control)')
+        expect(height('md')).toContain('h-(--density-control)')
         expect(height('lg')).toContain('h-(--density-control-lg)')
-        const square = (size: 'icon-xs' | 'icon-sm' | 'icon' | 'icon-lg') =>
+        const square = (size: 'xs' | 'sm' | 'md' | 'lg') =>
             classes(
                 renderToStaticMarkup(
-                    <Button size={size} aria-label="Delete job">
+                    <Button size={size} square aria-label="Delete job">
                         <Trash2 />
                     </Button>,
                 ),
             )
-        expect(square('icon-xs')).toContain('size-(--density-control-xs)')
-        expect(square('icon-sm')).toContain('size-(--density-control-sm)')
-        expect(square('icon')).toContain('size-(--density-control)')
-        expect(square('icon-lg')).toContain('size-(--density-control-lg)')
+        expect(square('xs')).toContain('size-(--density-control-xs)')
+        expect(square('sm')).toContain('size-(--density-control-sm)')
+        expect(square('md')).toContain('size-(--density-control)')
+        expect(square('lg')).toContain('size-(--density-control-lg)')
     })
 
     it('gives an xs button a finger hit area below md and keeps its drawn size', () => {
-        for (const size of ['xs', 'icon-xs'] as const) {
-            const own = classes(renderToStaticMarkup(<Button size={size}>Retry</Button>))
+        for (const square of [false, true]) {
+            const own = classes(
+                renderToStaticMarkup(
+                    <Button size="xs" square={square}>
+                        Retry
+                    </Button>,
+                ),
+            )
             expect(own).toContain('max-md:after:size-finger')
             expect(own).toContain('relative')
             expect(own).not.toContain('max-md:min-h-finger')
@@ -142,7 +148,7 @@ describe('Button size', () => {
     it('leaves the hit area out for an xs button placed by its own position', () => {
         const own = classes(
             renderToStaticMarkup(
-                <Button size="icon-xs" aria-label="Remove" render={<span className="absolute top-1 right-1" />}>
+                <Button size="xs" square aria-label="Remove" render={<span className="absolute top-1 right-1" />}>
                     <Trash2 />
                 </Button>,
             ),

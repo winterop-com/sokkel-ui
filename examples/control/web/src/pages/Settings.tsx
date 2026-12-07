@@ -59,8 +59,8 @@ function SignIn({ signedIn }: { signedIn: boolean }) {
     const [password, setPassword] = useState<string | undefined>('')
     return (
         <Stack gap="sm">
-            <TextField id="server-username" label="Username" value={username} onChange={setUsername} autoComplete="off" />
-            <SecretField id="server-password" label="Password" value={password} onChange={setPassword} autoComplete="off" />
+            <TextField id="server-username" label="Username" value={username} onValueChange={setUsername} autoComplete="off" />
+            <SecretField id="server-password" label="Password" value={password} onValueChange={setPassword} autoComplete="off" />
             <Stack gap="xs" align="start">
                 <Button
                     variant="outline"
@@ -280,7 +280,7 @@ export function Settings({
                     settings: [
                         ...useThemeSettings({
                             value: appearance.settings,
-                            onChange: appearance.setSettings,
+                            onValueChange: appearance.setSettings,
                             themes: APP_THEMES,
                             corners: CORNERS,
                             system: true,

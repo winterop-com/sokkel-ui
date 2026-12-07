@@ -698,10 +698,10 @@ function followLinks(follow: () => ((link: WikiLink) => void) | undefined): Exte
 }
 
 export interface CodeEditorProps {
-    /** The document, held from outside with `onChange`; left out with `doc`. */
+    /** The document, held from outside with `onValueChange`; left out with `doc`. */
     value?: string
     /** Called with the document after each change, its own or, with `doc`, another editor's. */
-    onChange?: (value: string) => void
+    onValueChange?: (value: string) => void
     /**
      * A document shared with other editors (`useSharedDocument`), in place of `value`: an edit in
      * any of them shows in all, one undo history serves them all, and each keeps its own caret and
@@ -825,8 +825,8 @@ export interface CodeEditorProps {
  * go to each through `reveal`, which takes a JSON or YAML value's `path` as well as a line, and
  * `onDocument` the document read into a value, for a view drawn from it. `wrap` folds long lines at the editor's edge, for prose such as a prompt.
  * `variant="line"` is a one-line editor at an input's height, such as a query bar, which Enter runs. The value is
- * controlled: a new `value` replaces the document without calling `onChange`, and an edit made in
- * the editor is reported through `onChange`.
+ * controlled: a new `value` replaces the document without calling `onValueChange`, and an edit made in
+ * the editor is reported through `onValueChange`.
  *
  * `doc` edits a document shared with other editors in place of `value`, as a pane and the window
  * it opens into (`WindowedPane`) edit one document: `useSharedDocument` makes one, `useSharedText`
@@ -839,7 +839,7 @@ export interface CodeEditorProps {
  */
 export function CodeEditor({
     value: givenValue,
-    onChange,
+    onValueChange,
     doc,
     language: givenLanguage = 'text',
     readOnly = false,
@@ -885,8 +885,8 @@ export function CodeEditor({
     const view = useRef<EditorView | null>(null)
     const value = givenValue ?? ''
     const link = doc === undefined ? undefined : sharedLink(doc)
-    const report = useRef(onChange)
-    report.current = onChange
+    const report = useRef(onValueChange)
+    report.current = onValueChange
     const [address, setAddress] = useState<string | undefined>(() =>
         given === undefined && (language === 'json' || language === 'yaml') ? namedSchema(doc?.text ?? value, language) : undefined,
     )

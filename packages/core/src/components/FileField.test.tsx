@@ -60,7 +60,7 @@ describe('FileField', () => {
                 id="orders"
                 label="Orders"
                 value={[file('orders-2026-10.csv', 'text/csv', 2_100)]}
-                onChange={() => undefined}
+                onValueChange={() => undefined}
                 accept=".csv,.yaml"
                 maxSize={5_000}
                 maxFiles={3}
@@ -82,7 +82,7 @@ describe('FileField', () => {
                 id="refused"
                 label="Orders"
                 value={[]}
-                onChange={() => undefined}
+                onValueChange={() => undefined}
                 accept=".csv"
                 maxSize={5_000}
                 defaultRefused={refused}
@@ -95,13 +95,13 @@ describe('FileField', () => {
     it('draws a file still going up with its share', () => {
         const going = file('orders.csv', 'text/csv')
         const html = renderToStaticMarkup(
-            <FileField id="going" label="Orders" value={[going]} onChange={() => undefined} progress={() => 0.42} />,
+            <FileField id="going" label="Orders" value={[going]} onValueChange={() => undefined} progress={() => 0.42} />,
         )
         expect(html).toContain('42%')
     })
 
     it('asks for one file when it takes one', () => {
-        const html = renderToStaticMarkup(<FileField id="one" label="Picture" value={[]} onChange={() => undefined} maxFiles={1} />)
+        const html = renderToStaticMarkup(<FileField id="one" label="Picture" value={[]} onValueChange={() => undefined} maxFiles={1} />)
         expect(html).toContain('Choose a file')
         expect(html).not.toContain('multiple')
     })
@@ -115,7 +115,7 @@ describe('a compact file field', () => {
             label="Attach"
             variant="compact"
             value={[orders]}
-            onChange={() => undefined}
+            onValueChange={() => undefined}
             stored={[{ id: 'kept', name: 'notes.yaml' }]}
         />,
     )

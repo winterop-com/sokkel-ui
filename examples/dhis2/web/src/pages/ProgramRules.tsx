@@ -120,7 +120,7 @@ export function ProgramRules({ selected }: { selected?: string }) {
                     label="Program rules"
                     nodes={ordered.map((one) => ({ id: one.id, label: one.name, meta: String(one.priority) }))}
                     selected={saved === undefined ? [] : [saved.id]}
-                    onSelect={(ids) => ids[0] !== undefined && go(`/program-rules/${ids[0]}`)}
+                    onSelectedChange={(ids) => ids[0] !== undefined && go(`/program-rules/${ids[0]}`)}
                     onMove={(id, _into, index) => reorder(id, index)}
                 />
             </SubNav>
@@ -229,7 +229,7 @@ function Editor({
                             id="program-rule-name"
                             label="Name"
                             value={draft.name}
-                            onChange={(value) => set('name', value)}
+                            onValueChange={(value) => set('name', value)}
                             required
                         />
                         <NumberField
@@ -245,7 +245,7 @@ function Editor({
                         id="program-rule-description"
                         label="Description"
                         value={draft.description}
-                        onChange={(value) => set('description', value)}
+                        onValueChange={(value) => set('description', value)}
                     />
                 </Stack>
             </Section>
@@ -310,7 +310,7 @@ function ActionFields({ action, onChange }: { action: RuleAction; onChange: (pat
                     id={`${action.key}-type`}
                     label="Action"
                     value={action.type}
-                    onChange={(value) => onChange({ type: value as ActionType })}
+                    onValueChange={(value) => onChange({ type: value as ActionType })}
                     options={(Object.keys(ACTIONS) as ActionType[]).map((type) => ({ value: type, label: ACTIONS[type].label }))}
                 />
                 {shape.field && (
@@ -318,7 +318,7 @@ function ActionFields({ action, onChange }: { action: RuleAction; onChange: (pat
                         id={`${action.key}-field`}
                         label="Field"
                         value={action.field}
-                        onChange={(value) => onChange({ field: value })}
+                        onValueChange={(value) => onChange({ field: value })}
                         options={FIELD_OPTIONS}
                     />
                 )}
@@ -328,7 +328,7 @@ function ActionFields({ action, onChange }: { action: RuleAction; onChange: (pat
                     id={`${action.key}-content`}
                     label="Message"
                     value={action.content}
-                    onChange={(value) => onChange({ content: value })}
+                    onValueChange={(value) => onChange({ content: value })}
                 />
             )}
             {shape.data && (
@@ -429,7 +429,7 @@ function TryForm({ rules }: { rules: readonly ProgramRule[] }) {
                                     id={id}
                                     label={field.label}
                                     value={typeof value === 'string' ? value : ''}
-                                    onChange={(next) => set(field.variable, next === '' ? null : next)}
+                                    onValueChange={(next) => set(field.variable, next === '' ? null : next)}
                                     options={field.options ?? []}
                                     placeholder="Choose"
                                     issues={issues(field.variable)}
@@ -475,7 +475,7 @@ function TryForm({ rules }: { rules: readonly ProgramRule[] }) {
                                 id={id}
                                 label={field.label}
                                 value={typeof value === 'string' ? value : ''}
-                                onChange={(next) => set(field.variable, next === '' ? null : next)}
+                                onValueChange={(next) => set(field.variable, next === '' ? null : next)}
                                 issues={issues(field.variable)}
                             />
                         )

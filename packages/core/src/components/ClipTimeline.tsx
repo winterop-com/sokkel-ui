@@ -901,7 +901,7 @@ export function ClipTimeline({
                                                 faded={proposal?.id === clip.id}
                                                 layer={changing && track.locked !== true ? layer : undefined}
                                                 store={carried}
-                                                onChoose={choose}
+                                                onSelect={choose}
                                             />
                                         ))}
                                     {proposal !== null && proposal.track === track.id && (
@@ -1024,7 +1024,7 @@ function TrackHeader({ track, words, onTrackChange }: TrackHeaderProps) {
                 <span className="-ms-1.5 flex items-center">
                     {track.kind === 'audio' ? (
                         <IconButton
-                            size="icon-xs"
+                            size="xs"
                             label={words.mute}
                             pressed={track.muted === true}
                             onClick={() => onTrackChange(track.id, { muted: track.muted !== true })}
@@ -1033,7 +1033,7 @@ function TrackHeader({ track, words, onTrackChange }: TrackHeaderProps) {
                         </IconButton>
                     ) : (
                         <IconButton
-                            size="icon-xs"
+                            size="xs"
                             label={words.hide}
                             pressed={track.hidden === true}
                             onClick={() => onTrackChange(track.id, { hidden: track.hidden !== true })}
@@ -1042,7 +1042,7 @@ function TrackHeader({ track, words, onTrackChange }: TrackHeaderProps) {
                         </IconButton>
                     )}
                     <IconButton
-                        size="icon-xs"
+                        size="xs"
                         label={words.lock}
                         pressed={track.locked === true}
                         onClick={() => onTrackChange(track.id, { locked: track.locked !== true })}
@@ -1067,11 +1067,11 @@ interface ClipBlockProps {
     /** The drag layer, for a clip that moves and trims. */
     layer: DragLayer | undefined
     store: ProposalStore
-    onChoose: (id: string, adding: boolean) => void
+    onSelect: (id: string, adding: boolean) => void
 }
 
 /** A clip as a block in its color, its ends grips to trim it by. */
-function ClipBlock({ clip, track, pps, fps, words, chosen, faded, layer, store, onChoose }: ClipBlockProps) {
+function ClipBlock({ clip, track, pps, fps, words, chosen, faded, layer, store, onSelect }: ClipBlockProps) {
     const color = clip.color ?? DEFAULT_COLOR[track.kind]
     const label = words.clip(clip.label, formatTimecode(clip.start, fps), formatTimecode(end(clip), fps))
     const preview = (grip: ClipGrip) => () => <CarryCard store={store} words={words} fps={fps} clip={clip} grip={grip} />
@@ -1084,11 +1084,11 @@ function ClipBlock({ clip, track, pps, fps, words, chosen, faded, layer, store, 
             aria-label={label}
             aria-pressed={chosen}
             data-clip={clip.id}
-            onClick={(event) => onChoose(clip.id, event.shiftKey || event.metaKey || event.ctrlKey)}
+            onClick={(event) => onSelect(clip.id, event.shiftKey || event.metaKey || event.ctrlKey)}
             onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
                 event.preventDefault()
-                onChoose(clip.id, event.shiftKey || event.metaKey || event.ctrlKey)
+                onSelect(clip.id, event.shiftKey || event.metaKey || event.ctrlKey)
             }}
             className={cn(
                 'absolute inset-y-1 z-1 touch-none overflow-hidden rounded-control border select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',

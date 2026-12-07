@@ -227,12 +227,12 @@ export function PlaybackTimeline({
             className={cn('flex min-w-0 flex-col rounded-surface border border-border bg-card text-sm text-card-foreground', className)}
         >
             <div className="flex min-w-0 items-center gap-1 border-b border-border px-2 py-1">
-                <IconButton label={words.stepBack} size="icon-sm" variant="ghost" onClick={() => move(stepTime(value, -step, from, live))}>
+                <IconButton label={words.stepBack} size="sm" variant="ghost" onClick={() => move(stepTime(value, -step, from, live))}>
                     <StepBack />
                 </IconButton>
                 <IconButton
                     label={playing ? words.pause : words.play}
-                    size="icon-sm"
+                    size="sm"
                     variant="ghost"
                     disabled={isLive}
                     onClick={() => setPlaying(!playing)}
@@ -241,7 +241,7 @@ export function PlaybackTimeline({
                 </IconButton>
                 <IconButton
                     label={words.stepForward}
-                    size="icon-sm"
+                    size="sm"
                     variant="ghost"
                     disabled={isLive}
                     onClick={() => move(stepTime(value, step, from, live))}

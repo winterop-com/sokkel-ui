@@ -168,7 +168,7 @@ export function DateTimeField({
                             max={max?.slice(0, 10)}
                             today={today}
                             weekStartsOn={weekStartsOn}
-                            onPick={(picked) =>
+                            onSelect={(picked) =>
                                 entry.set(within(`${picked}T${entry.value?.slice(11) ?? (seconds ? '00:00:00' : '00:00')}`))
                             }
                         />
@@ -180,7 +180,7 @@ export function DateTimeField({
                                 label={words.times}
                                 disabled={(at) => day !== null && within(`${day}T${at}`) !== `${day}T${at}`}
                                 className="absolute inset-0"
-                                onPick={(at) => {
+                                onSelect={(at) => {
                                     entry.set(within(`${day ?? today ?? isoDate(new Date())}T${fitSeconds(at, seconds)}`))
                                     setOpened(false)
                                 }}

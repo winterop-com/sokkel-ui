@@ -259,7 +259,7 @@ export function Settings({
                     settings: [
                         ...useThemeSettings({
                             value: appearance.settings,
-                            onChange: appearance.setSettings,
+                            onValueChange: appearance.setSettings,
                             themes: APP_THEMES,
                             corners: CORNERS,
                             system: true,

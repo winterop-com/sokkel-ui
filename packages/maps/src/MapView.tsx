@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useImperativeHandle, useMemo, useRef,
 import { createPortal } from 'react-dom'
 
 import { Link } from '@winterop-com/sokkel-ui/Link'
-import { useLongWait } from '@winterop-com/sokkel-ui/Loaders'
+import { useLongWait } from '@winterop-com/sokkel-ui/Loading'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 import { download } from '@winterop-com/sokkel-ui/lib/download'

@@ -39,7 +39,7 @@ function Picker({
         >
             <ThemePicker
                 value={settings}
-                onChange={setSettings}
+                onValueChange={setSettings}
                 themes={THEMES}
                 corners={full ? CORNERS : undefined}
                 typefaces={full ? TYPEFACES : undefined}
@@ -88,7 +88,7 @@ export const SettingsRows: StoryObj = {
             <Stack gap="none" className="max-w-2xl divide-y divide-border">
                 {useThemeSettings({
                     value: settings,
-                    onChange: setSettings,
+                    onValueChange: setSettings,
                     themes: THEMES,
                     corners: CORNERS,
                     typefaces: TYPEFACES,

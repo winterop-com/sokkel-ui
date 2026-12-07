@@ -268,7 +268,7 @@ function PipelineEditor() {
                                     variant="pane"
                                     size="sm"
                                     value={text}
-                                    onChange={setText}
+                                    onValueChange={setText}
                                     schema={PIPELINE_SCHEMA}
                                     deferred={deferred}
                                     onProblems={setProblems}

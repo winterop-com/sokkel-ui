@@ -65,8 +65,8 @@ const inputGroupButtonVariants = cva('flex items-center gap-2 text-sm shadow-non
             // Below md a finger-tall group's buttons take its height, so each is as easy to press.
             xs: "h-(--density-control-xs) gap-1 px-1.5 max-md:h-10 max-md:min-h-0! [&>svg:not([class*='size-'])]:size-3.5",
             sm: 'max-md:h-10 max-md:min-h-0!',
-            'icon-xs': 'size-(--density-control-xs) p-0 has-[>svg]:p-0 max-md:size-10 max-md:min-h-0!',
-            'icon-sm': 'size-(--density-control) p-0 has-[>svg]:p-0 max-md:size-10 max-md:min-h-0!',
+            'square-xs': 'size-(--density-control-xs) p-0 has-[>svg]:p-0 max-md:size-10 max-md:min-h-0!',
+            'square-sm': 'size-(--density-control) p-0 has-[>svg]:p-0 max-md:size-10 max-md:min-h-0!',
         },
     },
     defaultVariants: {
@@ -74,14 +74,20 @@ const inputGroupButtonVariants = cva('flex items-center gap-2 text-sm shadow-non
     },
 })
 
-export type InputGroupButtonProps = Omit<React.ComponentProps<typeof Button>, 'size' | 'type'> &
-    VariantProps<typeof inputGroupButtonVariants> & {
-        type?: 'button' | 'submit' | 'reset'
-    }
+export type InputGroupButtonProps = Omit<React.ComponentProps<typeof Button>, 'size' | 'type'> & {
+    size?: 'xs' | 'sm'
+    type?: 'button' | 'submit' | 'reset'
+}
 
-function InputGroupButton({ className, type = 'button', variant = 'ghost', size = 'xs', ...props }: InputGroupButtonProps) {
+function InputGroupButton({ className, type = 'button', variant = 'ghost', size = 'xs', square = false, ...props }: InputGroupButtonProps) {
     return (
-        <Button type={type} data-size={size} variant={variant} className={cn(inputGroupButtonVariants({ size }), className)} {...props} />
+        <Button
+            type={type}
+            data-size={size}
+            variant={variant}
+            className={cn(inputGroupButtonVariants({ size: square === true ? `square-${size}` : size }), className)}
+            {...props}
+        />
     )
 }
 

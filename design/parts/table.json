@@ -35,8 +35,8 @@
         "bar": "Over the head: search, the toolbar's tools, the count, the sort menu (grid view), the view switch and the columns menu. Replaced by the selection bar while rows are selected.",
         "sortButton": "Over cards, and in the table view where rows have no heads, with a column that sorts: a ghost sm button of the order's arrow (arrow-up-down, arrow-up, arrow-down) and the sorted column's header, else words.sort, that opens the sort menu.",
         "sortMenu": "A dropdown menu lined up with the button's end, 192 wide: its title, then As given and each column that sorts as radio items, and while one sorts Ascending and Descending as radio items after a separator.",
-        "viewSwitch": "With card, while the rows are not stacked: Table and Grid as icon-xs buttons (table, layout-grid) in a muted group, the view shown pressed on background.",
-        "columnsButton": "The bar's last control while nothing is selected, in the table view: a ghost icon button (columns-3, icon-sm) that opens the columns menu.",
+        "viewSwitch": "With card, while the rows are not stacked: Table and Grid as square xs buttons (table, layout-grid) in a muted group, the view shown pressed on background.",
+        "columnsButton": "The bar's last control while nothing is selected, in the table view: a ghost icon button (columns-3, square at sm) that opens the columns menu.",
         "columnsMenu": "A popover lined up with the button's end: its title, then a box to show or hide each column but the first (a column that does not hide ticked and disabled), and where they move a button each to move it a place up and down.",
         "selectionBar": "How many are selected, Clear, the app's bulk actions, and the offer to select every row on every page.",
         "head": "The column names in one row that stays put while rows scroll; each sortable head a button, each resizable head with a handle at its end edge. A name wider than its column wraps between its words onto a second line, lined up as its column is, and the head row grows to hold it; only past two lines is it cut, its whole name on hover. A head row whose names all fit stays at its row height.",
@@ -104,7 +104,7 @@
         "searchField": {
             "type": "node",
             "does": "With searchBy: the field's placeholder (Search by default), its label, its words and its / key; its words are the search field's own.",
-            "sokkel-ui": "DataTableProps searchField (SearchFieldProps without value and onChange)"
+            "sokkel-ui": "DataTableProps searchField (SearchFieldProps without value and onValueChange)"
         },
         "toolbar": {"type": "node", "does": "Tools in the bar, such as filters."},
         "paging": {
@@ -231,11 +231,11 @@
         "rowGrip": 22,
         "rowButtons": {
             "value": "density.control-xs",
-            "note": "A row's menu button and its inline actions, and the bar's view switch: icon-xs buttons, square at control-xs (24 / 20)."
+            "note": "A row's menu button and its inline actions, and the bar's view switch: square xs buttons, at control-xs (24 / 20)."
         },
         "barControls": {
             "value": "density.control-sm",
-            "note": "The sort menu (sm), the columns menu (icon-sm), Load more (sm), and the pager's buttons (icon-sm) and rows-per-page select (sm): control-sm (28 / 24)."
+            "note": "The sort menu (sm), the columns menu (square sm), Load more (sm), and the pager's buttons (square sm) and rows-per-page select (sm): control-sm (28 / 24)."
         },
         "stackedEditField": {
             "value": "density.control",
@@ -285,7 +285,7 @@
             },
             "foot": {"rows": 1, "note": "The range and the paging at the end."},
             "columnsButton": {
-                "width": "3 columns: an icon-sm button, its glyph a column in from each end, as the top bar's menu button.",
+                "width": "3 columns: a square sm button, its glyph a column in from each end, as the top bar's menu button.",
                 "note": "columns-3, a ghost icon button at the bar's end, inside its padding, a column after the count so its focus ring's start has its cell. Its name (columns) is said in the status line while it has focus. A Tab stop of its own, as the bar's controls are on the web, the bar's last: Tab reaches it before the table's own stop and Shift+Tab from the table reaches it first; no key in the head row or the rows reaches it. Enter, Space or a press opens the columns menu. Drawn while the bar shows and nothing is selected, in the table view only: stacked cards are the web's grid and have no columns menu (open questions, C30)."
             },
             "columnsMenu": {
@@ -301,7 +301,7 @@
                 "note": "Read as a dropdown menu's popup (dropdown-menu's cells), under the button and lined up with its end (align end): its title a label row (words.sort), then words.unsorted and each column that sorts as radio rows; while one sorts, a separator, then words.ascending and words.descending as radio rows. Space or Enter chooses the highlighted row with the menu staying open, as the web's radio items keep it open; a new column keeps the order (ascending where nothing sorted). Escape closes it onto the button, Tab closes it and moves on (open questions, C32)."
             },
             "viewSwitch": {
-                "width": "7 columns: two icon-xs buttons of 3 columns, a column apart, so each one's focus ring has its cells.",
+                "width": "7 columns: two square xs buttons of 3 columns, a column apart, so each one's focus ring has its cells.",
                 "note": "Where the table offers the grid (card) and its rows are not stacked by width: table and layout-grid, each an icon alone with its glyph a column in from each end, words.tableView and words.gridView said in the status line on focus, standing after the sort button and before the Columns button. The view shown on secondary in secondary-foreground; the other on no ground in muted-foreground, the web's quiet ink, on the hover ground in foreground under the pointer. The web's muted group under them is not drawn: a group ground one row tall around a shown button on background reads as neither (sokkel-tui's reading). In sixteen colors and without color the shown view's ground is reverse video, as colorDepth's reverse rule gives a pressed ground. Enter, Space or a press shows that view; the switch is two Tab stops (open questions, C32)."
             },
             "dateEditor": {

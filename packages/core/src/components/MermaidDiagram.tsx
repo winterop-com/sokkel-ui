@@ -266,7 +266,7 @@ function Diagram({
                 <CopyButton
                     value={code}
                     words={{ copy: words.copy, copied: words.copied }}
-                    size="icon-xs"
+                    size="xs"
                     className="bg-background ring-1 ring-foreground/10"
                 />
                 {!streaming && <WindowedPaneButton className="bg-background ring-1 ring-foreground/10" />}

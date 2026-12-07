@@ -20,6 +20,7 @@
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Composer.tsx",
+            "packages/core/src/components/composer-core.tsx",
             "packages/core/src/components/Mentions.tsx",
             "packages/core/src/components/IconButton.tsx",
             "packages/core/src/components/ui/textarea.tsx",
@@ -33,10 +34,10 @@
         "box": "The composer: a 1px border-strong edge on the field's ground with elevation-surface under it, rounded by radius-composer (twice the control radius). While text in it has focus its edge and a 1 wide ring are ring; while files are dragged over it, primary and primary/30. Inline as a pill, its corners are half its height plus 12 instead (half of density.control, or of a finger below 768, plus 12), easing to radius-composer over motion-base as it opens.",
         "text": "The text, with no frame of its own, one line at first and growing to textMaxHeight, then scrolling; words.placeholder in muted-foreground while empty, and its name. Stacked: at least 48 tall, 12 in, 12 over and 4 under. Inline: 6 across and 4 down on a 24 line, between the attach button and the tools as a pill, on a line of its own over them as the box.",
         "row": "Stacked: the controls in a row under the text, 8 in at the sides and the foot, 4 apart: attach, the tools, a gap, the microphone and Send.",
-        "attach": "words.attach, with onAttach: a round icon button that opens the file picker. Stacked, a ghost button with a paper clip at icon-sm; inline, a secondary button with a plus at icon. While a dictation hears it gives way to words.dictation.cancel, an X.",
+        "attach": "words.attach, with onAttach: a round icon button that opens the file picker. Stacked, a ghost button with a paper clip, square at sm; inline, a secondary button with a plus, square at md. While a dictation hears it gives way to words.dictation.cancel, an X.",
         "tools": "The app's controls after attach (a model picker, a toggle), 4 apart, their buttons, toggles and selects drawn round.",
         "dictate": "With dictation, where the page can dictate with what the app gave: a round ghost icon button with a microphone before Send, named words.dictation.dictate; while it hears, a secondary one with a check named words.dictation.finish; while it transcribes, named words.dictation.transcribing and shut.",
-        "send": "words.send: a round filled icon button (parts/button default) with an arrow up, at icon-sm stacked and icon inline. While the composer is not ready to send (nothing written and no file, a file uploading, a dictation running, busy or disabled) it is shut, at disabled-opacity, and named words.waiting while a file uploads.",
+        "send": "words.send: a round filled icon button (parts/button default) with an arrow up, square at sm stacked and at md inline. While the composer is not ready to send (nothing written and no file, a file uploading, a dictation running, busy or disabled) it is shut, at disabled-opacity, and named words.waiting while a file uploads.",
         "stop": "In Send's place while busy, with onStop: words.stop, a round icon button with a filled square, secondary stacked and filled inline.",
         "attachments": "The files waiting to go, over the text, wrapping, 8 apart: 12 in and 12 over stacked, 6 in and 6 over inline.",
         "fileChip": "A file: 56 tall, at most 224 wide, on the card with a border edge, radius-md, 10 across: its icon (or the upload's spinner, or a ring filled to its progress), then its name in text.badge and its detail, or Uploading and its share, in muted-foreground.",
@@ -51,7 +52,7 @@
     },
     "standsOn": {"default": "field", "box": "background", "remove": "card"},
     "options": {
-        "value": {"type": "text", "does": "The text; onChange hears every change."},
+        "value": {"type": "text", "does": "The text; onValueChange hears every change."},
         "onSend": {"type": "callback", "does": "Hears Enter or Send while the composer is ready."},
         "busy": {
             "type": "boolean",
@@ -89,7 +90,7 @@
         },
         "mentions": {
             "type": "node",
-            "does": "Suggests people at the caret as an @ is typed, from the app's list or its search, and puts the one picked in as @handle; onChange hears the ids the text mentions."
+            "does": "Suggests people at the caret as an @ is typed, from the app's list or its search, and puts the one picked in as @handle; onMentionedChange hears the ids the text mentions."
         },
         "layout": {
             "values": ["stacked", "inline"],

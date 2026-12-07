@@ -164,7 +164,7 @@ function States({ layout }: { layout: AssistantReplyLayout }) {
                         'Short version: decimal commas. Parse `amount` with the locale in `transform`.',
                     ][at - 1]
                 }
-                versions={{ at, of: 3, onChange: setAt }}
+                versions={{ at, of: 3, onAtChange: setAt }}
                 onFeedback={() => undefined}
             />
         </>

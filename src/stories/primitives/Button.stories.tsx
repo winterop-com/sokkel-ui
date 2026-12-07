@@ -7,8 +7,7 @@ import { Specimen } from '../fixtures/Specimen'
 import { Surface } from '@winterop-com/sokkel-ui/Section'
 
 const VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const
-const SIZES = ['xs', 'sm', 'default', 'lg'] as const
-const ICON_SIZES = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const
+const SIZES = ['xs', 'sm', 'md', 'lg'] as const
 
 const meta: Meta = { title: 'Primitives/Actions/Button', parameters: { frame: 'column' } }
 export default meta
@@ -17,15 +16,15 @@ export default meta
 export const Playground: StoryObj<{
     label: string
     variant: 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link'
-    size: 'xs' | 'sm' | 'default' | 'lg'
+    size: 'xs' | 'sm' | 'md' | 'lg'
     icon: boolean
     disabled: boolean
 }> = {
     parameters: { frame: 'padded', controls: { disable: false } },
-    args: { label: 'Run now', variant: 'default', size: 'default', icon: true, disabled: false },
+    args: { label: 'Run now', variant: 'default', size: 'md', icon: true, disabled: false },
     argTypes: {
         variant: { control: 'select', options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] },
-        size: { control: 'inline-radio', options: ['xs', 'sm', 'default', 'lg'] },
+        size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
     },
     render: (args) => (
         <Button variant={args.variant} size={args.size} disabled={args.disabled}>
@@ -54,9 +53,9 @@ export const Variants: StoryObj = {
                 ))}
             </Row>
             <Row gap="md" align="end" wrap>
-                {ICON_SIZES.map((size) => (
+                {SIZES.map((size) => (
                     <Specimen key={size} label={size}>
-                        <Button size={size} variant="outline" aria-label="More actions">
+                        <Button size={size} square variant="outline" aria-label="More actions">
                             <MoreHorizontal />
                         </Button>
                     </Specimen>
@@ -128,8 +127,8 @@ export const Busy: StoryObj = {
                     Retry failed
                 </Button>
             </Specimen>
-            <Specimen label="icon-sm">
-                <Button variant="outline" size="icon-sm" aria-label="Delete job" busy>
+            <Specimen label="sm square">
+                <Button variant="outline" size="sm" square aria-label="Delete job" busy>
                     <Trash2 />
                 </Button>
             </Specimen>
@@ -196,7 +195,7 @@ export const RunActions: StoryObj = {
                             <Play data-icon="inline-start" />
                             Run now
                         </Button>
-                        <Button variant="destructive" size="icon-sm" aria-label="Delete job">
+                        <Button variant="destructive" size="sm" square aria-label="Delete job">
                             <Trash2 />
                         </Button>
                     </Row>

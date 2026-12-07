@@ -99,7 +99,7 @@ export function DataElements({ selected }: { selected?: string }) {
             />
             <DataTable
                 className="min-h-0 flex-1"
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 columns={columns}
                 rows={shown}
                 rowKey={(one) => one.id}

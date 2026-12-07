@@ -11,8 +11,7 @@ const attachmentVariants = cva(
     {
         variants: {
             size: {
-                default:
-                    'gap-2 text-sm has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2',
+                md: 'gap-2 text-sm has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2',
                 sm: 'gap-2.5 text-xs has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-media]:p-1.5',
                 xs: 'gap-1.5 rounded-lg text-xs has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1',
             },
@@ -29,7 +28,7 @@ export type AttachmentProps = React.ComponentProps<'div'> &
         state?: 'idle' | 'uploading' | 'processing' | 'error' | 'done'
     }
 
-function Attachment({ className, state = 'done', size = 'default', orientation = 'horizontal', ...props }: AttachmentProps) {
+function Attachment({ className, state = 'done', size = 'md', orientation = 'horizontal', ...props }: AttachmentProps) {
     return (
         <div
             data-slot="attachment"
@@ -130,8 +129,17 @@ function AttachmentActions({ className, ...props }: AttachmentActionsProps) {
 
 export type AttachmentActionProps = React.ComponentProps<typeof Button>
 
-function AttachmentAction({ className, variant, size = 'icon-xs', ...props }: AttachmentActionProps) {
-    return <Button data-slot="attachment-action" variant={variant ?? 'ghost'} size={size} className={cn(className)} {...props} />
+function AttachmentAction({ className, variant, size = 'xs', square = true, ...props }: AttachmentActionProps) {
+    return (
+        <Button
+            data-slot="attachment-action"
+            variant={variant ?? 'ghost'}
+            size={size}
+            square={square}
+            className={cn(className)}
+            {...props}
+        />
+    )
 }
 
 export type AttachmentTriggerProps = useRender.ComponentProps<'button'>

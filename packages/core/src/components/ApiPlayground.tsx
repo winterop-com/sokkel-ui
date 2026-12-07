@@ -423,7 +423,7 @@ export function ApiPlayground({
                                     label={words.body}
                                     language="json"
                                     value={request.body ?? ''}
-                                    onChange={(body) => set({ body })}
+                                    onValueChange={(body) => set({ body })}
                                 />
                             </Suspense>
                         </div>
@@ -508,7 +508,7 @@ export function ApiPlayground({
                 <ExampleList
                     groups={groups}
                     chosen={preset}
-                    onChoose={(example) => {
+                    onSelect={(example) => {
                         const one = byId.get(example.id)
                         if (one !== undefined) fill(one)
                     }}

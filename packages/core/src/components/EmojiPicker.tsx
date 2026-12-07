@@ -134,7 +134,7 @@ interface Shown {
 
 export interface EmojiPickerProps {
     /** Called with the emoji picked, in the chosen skin tone, and its English name. */
-    onPick: (emoji: string, name: string) => void
+    onSelect: (emoji: string, name: string) => void
     /** The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under `storeKey`. */
     recent?: readonly string[]
     /** Hears the new list of recent emoji after each pick. */
@@ -151,7 +151,8 @@ export interface EmojiPickerProps {
     /** Focuses the search field when the picker is drawn. */
     autoFocus?: boolean
     /** Called by Escape, for a picker drawn inline. */
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     /** The search the picker opens with. */
     defaultQuery?: string
     className?: string
@@ -167,11 +168,11 @@ export interface EmojiPickerProps {
  *
  * The arrow keys move through the grid, Enter or Space picks, Home and End go to the first and
  * the last; Down from the search enters the grid and Enter there picks the first found. Escape
- * clears the search, then calls `onClose`. The recent emoji and the skin tone are kept per person
+ * clears the search, then calls `onOpenChange(false)`. The recent emoji and the skin tone are kept per person
  * through `useStored`, or held by the app through `recent` and `skinTone`.
  */
 export function EmojiPicker({
-    onPick,
+    onSelect,
     recent: givenRecent,
     onRecentChange,
     recentLimit = 24,
@@ -180,7 +181,7 @@ export function EmojiPicker({
     skinTones = true,
     storeKey = 'emoji',
     autoFocus = true,
-    onClose,
+    onOpenChange,
     defaultQuery = '',
     className,
     words: given,
@@ -283,7 +284,7 @@ export function EmojiPicker({
     useLayoutEffect(updateInView, [shown, searching])
 
     const pick = (emoji: string, name: string) => {
-        onPick(emoji, name)
+        onSelect(emoji, name)
         const next = [emoji, ...recent.filter((item) => item !== emoji)].slice(0, recentLimit)
         if (givenRecent === undefined) setStoredRecent(next)
         onRecentChange?.(next)
@@ -368,9 +369,9 @@ export function EmojiPicker({
                 className,
             )}
             onKeyDown={(event) => {
-                if (event.key !== 'Escape' || onClose === undefined || event.defaultPrevented) return
+                if (event.key !== 'Escape' || onOpenChange === undefined || event.defaultPrevented) return
                 event.preventDefault()
-                onClose()
+                onOpenChange(false)
             }}
         >
             <div className="flex shrink-0 items-center gap-1.5 p-2 pb-1.5">
@@ -410,7 +411,7 @@ export function EmojiPicker({
                     <>
                         <SearchField
                             value={query}
-                            onChange={setQuery}
+                            onValueChange={setQuery}
                             placeholder={words.search}
                             label={words.searchLabel}
                             shortcut={false}
@@ -519,7 +520,7 @@ export function EmojiPicker({
     )
 }
 
-export interface EmojiPickerPopoverProps extends Omit<EmojiPickerProps, 'onClose' | 'className' | 'autoFocus'> {
+export interface EmojiPickerPopoverProps extends Omit<EmojiPickerProps, 'onOpenChange' | 'className' | 'autoFocus'> {
     /** The button that opens the picker; leave it out to open the picker at `anchor` from outside. */
     trigger?: ReactElement
     /** What the picker opens beside, when it is not the trigger. */
@@ -551,7 +552,7 @@ export function EmojiPickerPopover({
     align = 'start',
     sideOffset,
     closeOnPick = true,
-    onPick,
+    onSelect,
     className,
     ...picker
 }: EmojiPickerPopoverProps) {
@@ -578,8 +579,8 @@ export function EmojiPickerPopover({
             >
                 <EmojiPicker
                     {...picker}
-                    onPick={(emoji, name) => {
-                        onPick(emoji, name)
+                    onSelect={(emoji, name) => {
+                        onSelect(emoji, name)
                         if (closeOnPick) setOpen(false)
                     }}
                 />

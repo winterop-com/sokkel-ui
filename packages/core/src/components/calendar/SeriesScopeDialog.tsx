@@ -56,7 +56,7 @@ export interface SeriesScopeDialogProps {
     /** The scope chosen when it opens: the first offered by default. */
     defaultScope?: SeriesScope
     /** Hears the scope chosen once the change or the delete is confirmed. */
-    onChoose: (scope: SeriesScope) => void
+    onSelect: (scope: SeriesScope) => void
     words?: Partial<SeriesScopeDialogWords>
 }
 
@@ -74,7 +74,7 @@ export function SeriesScopeDialog({
     event,
     scopes = SCOPES,
     defaultScope,
-    onChoose,
+    onSelect,
     words: given,
 }: SeriesScopeDialogProps) {
     const words = useWords(SERIES_SCOPE_DIALOG_PART, given)
@@ -90,7 +90,7 @@ export function SeriesScopeDialog({
             confirm={{
                 label: action === 'delete' ? words.delete : words.change,
                 destructive: action === 'delete',
-                onConfirm: () => onChoose(scope),
+                onConfirm: () => onSelect(scope),
             }}
         >
             {/* Enter on a choice confirms a change, as Save does; a delete waits for a press on Delete. */}
@@ -98,7 +98,7 @@ export function SeriesScopeDialog({
                 onKeyDown={(press) => {
                     if (action !== 'change' || press.key !== 'Enter' || press.nativeEvent.isComposing) return
                     press.preventDefault()
-                    onChoose(scope)
+                    onSelect(scope)
                 }}
             >
                 <ChoiceList<SeriesScope>

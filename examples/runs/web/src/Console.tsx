@@ -162,7 +162,7 @@ export function Console({ frame }: { frame: Frame }) {
                     trail={trail}
                     actions={
                         <>
-                            <Button variant="ghost" size="icon-sm" aria-label="Settings" onClick={() => go('/settings')}>
+                            <Button variant="ghost" size="sm" square aria-label="Settings" onClick={() => go('/settings')}>
                                 <Settings aria-hidden />
                             </Button>
                         </>

@@ -6,7 +6,7 @@ import { Composer, type ComposerDictation } from './Composer'
 const transcribe = async () => 'Rerun nightly-export'
 
 function draw(dictation?: ComposerDictation, value = '') {
-    return renderToStaticMarkup(<Composer value={value} onChange={() => undefined} onSend={() => undefined} dictation={dictation} />)
+    return renderToStaticMarkup(<Composer value={value} onValueChange={() => undefined} onSend={() => undefined} dictation={dictation} />)
 }
 
 describe('Composer dictation', () => {
@@ -34,7 +34,7 @@ describe('Composer dictation', () => {
         const failed = renderToStaticMarkup(
             <Composer
                 value=""
-                onChange={() => undefined}
+                onValueChange={() => undefined}
                 onSend={() => undefined}
                 dictation={{ transcribe, defaultState: 'error' }}
                 words={{ dictation: { failed: 'Could not hear that' } }}

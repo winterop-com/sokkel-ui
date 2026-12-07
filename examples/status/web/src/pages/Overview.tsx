@@ -301,7 +301,7 @@ export function Overview({ options, onReport }: { options: Settings; onReport: (
                 actions={
                     <DashboardEditActions
                         edit={edit}
-                        size="default"
+                        size="md"
                         primary={
                             <Button onClick={onReport}>
                                 <Siren aria-hidden />

@@ -6,7 +6,7 @@ export interface SliderFieldProps {
     /** The setting's name: shown above the slider, or only said to a screen reader when `inline`. */
     label: string
     value: number
-    onChange: (value: number) => void
+    onValueChange: (value: number) => void
     min?: number
     max: number
     step?: number
@@ -30,7 +30,7 @@ export function SliderField({
     id,
     label,
     value,
-    onChange,
+    onValueChange,
     min = 0,
     max,
     step = 1,
@@ -50,7 +50,7 @@ export function SliderField({
             max={max}
             step={step}
             value={[value]}
-            onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : (next as number))}
+            onValueChange={(next) => onValueChange(Array.isArray(next) ? next[0] : (next as number))}
         />
     )
     if (inline)

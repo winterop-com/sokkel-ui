@@ -48,7 +48,7 @@ export function ProjectDialog({
                 id="project-name"
                 label="Name"
                 value={name}
-                onChange={setName}
+                onValueChange={setName}
                 onEnter={submit}
                 autoFocus
                 error={clash ? 'Another project has this name.' : null}

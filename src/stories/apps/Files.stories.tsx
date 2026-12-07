@@ -617,7 +617,7 @@ function FilesApp({
                                 label="Folders"
                                 nodes={folders}
                                 selected={[folder]}
-                                onSelect={(ids) => goTo(ids[0])}
+                                onSelectedChange={(ids) => goTo(ids[0])}
                                 defaultExpanded={['harbor', 'harbor/shared']}
                                 onMove={(id, into, index) => setFolders(moveTreeNode(folders, id, { into, index }))}
                                 accepts={(drag) => drag.kind === FILE_DRAG}
@@ -675,7 +675,7 @@ function FilesApp({
                                                 selected.length > 0 ? undefined : (
                                                     <SearchField
                                                         value={query}
-                                                        onChange={(text) => {
+                                                        onValueChange={(text) => {
                                                             setQuery(text)
                                                             if (view === 'tree')
                                                                 setTreeOpen(
@@ -798,7 +798,7 @@ function FilesApp({
                                               )
                                     }
                                     onCancel={(id) => (live ? sending.onCancel(id) : setUploads(uploads.filter((each) => each.id !== id)))}
-                                    onClose={() => (live ? sending.onClose() : setUploads([]))}
+                                    onClear={() => (live ? sending.onClose() : setUploads([]))}
                                     className="absolute right-4 bottom-4 z-10 max-sm:right-2 max-sm:bottom-2 max-sm:left-2 max-sm:w-auto"
                                 />
                             )}
@@ -824,7 +824,7 @@ function FilesApp({
                     onConfirm: () => setMoving(false),
                 }}
             >
-                <Tree label="Folders" nodes={folders} selected={moveTo} onSelect={setMoveTo} defaultExpanded={['harbor']} />
+                <Tree label="Folders" nodes={folders} selected={moveTo} onSelectedChange={setMoveTo} defaultExpanded={['harbor']} />
             </DialogShell>
             <DialogShell
                 open={renaming}

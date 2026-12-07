@@ -86,7 +86,7 @@ function App() {
                                 feature={region}
                                 title={String(region.properties?.name)}
                                 rows={[{ label: 'Runs', value: String(runsOf(region)) }]}
-                                onClose={() => setSelected(null)}
+                                onOpenChange={() => setSelected(null)}
                             />
                         )}
                     </MapView>

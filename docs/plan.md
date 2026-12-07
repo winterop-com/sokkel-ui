@@ -45,7 +45,7 @@ the Plex fonts; the palette's list is the library's own, taken from cmdk without
 drag; the English emoji list `EmojiPicker` loads the first time a picker opens is data the core
 carries itself, written from `emojibase-data` by `bun run emoji-data`; every library only some parts need is an optional peer
 dependency: the engines left in the core (Mermaid, KaTeX, CodeMirror), Shiki, react-markdown and its
-plugins, ajv, react-day-picker, date-fns, embla, sonner, input-otp, react-resizable-panels,
+plugins, ajv, react-day-picker, date-fns, embla, input-otp, react-resizable-panels,
 `@shadcn/react` and the Geist fonts. The README lists which part needs which. Mermaid draws every
 diagram written as text and KaTeX every formula, through remark-math and rehype-katex in `Markdown`,
 which loads it the first time a message holds math, its stylesheet with it.
@@ -604,8 +604,15 @@ carousel, checkbox, code-block, collapsible, combobox, command, context-menu, di
 direction, drawer, dropdown-menu, empty, field, hover-card, input, input-group, input-otp, item,
 kbd, label, marker, menubar, message, message-scroller, native-select, navigation-menu, pagination,
 popover, progress, progress-ring, questionnaire, radio-group, resizable, scroll-area, select, separator, sheet,
-sidebar, skeleton, slider, sonner, spinner, switch, table, tabs, textarea, toast, toggle,
+sidebar, skeleton, slider, spinner, switch, table, tabs, textarea, toast, toggle,
 toggle-group, tooltip, trace, and two of the library's own for sound: bar-visualizer and waveform.
+
+Every part, primitive or pattern, names its props one way, Base UI's: a state an app may hold is
+`x`, `defaultX` and `onXChange`, so a value is `value` and `onValueChange`, a close `open` and
+`onOpenChange`, and a selection a part keeps `selected` and `onSelectedChange`, while a press that
+picks one item is `onSelect(item)`. Sizes run on one scale, `2xs` to `2xl` with `md` the ordinary
+size, and a button drawn square for an icon alone says `square` rather than taking a size of its
+own. `AGENTS.md` says it in full and `src/rules.test.ts` fails a part that strays.
 
 ## Patterns
 
@@ -619,6 +626,24 @@ ConfirmDialog, TreeSelect, AsyncSelect, CapabilityPicker, SignIn, RelativeTime, 
 DetailSheet, UptimeBar.
 Every example arranges and builds its screens from these, never by hand, so a fix in one reaches
 them all.
+
+Each message has one part, chosen by what it says and how long it holds:
+
+- `Banner`: a state of the whole screen or app that holds until it changes (the server is not
+  answering, a read-only instance, a pending upgrade), a strip across the screen's edge.
+- `PageState`: how a read of the page's or a section's own data landed (loading, failed, empty), in
+  that data's place, with Retry.
+- `Problem`: one thing that went wrong, said for a person, beside what it is about (a refused save,
+  an import that failed), the raw message folded away.
+- `Callout`: what a reader should know about the content around it, not a failure.
+- The `alert` primitive: the bare box under none of them, for a short message in a form's flow, such
+  as a refused sign-in in `SignIn`; reach for one of the four first.
+- A toast (`primitives/toast`, `toast.add`): what an action just did, passing on its own; never a
+  state that holds, which is a `Banner`, nor a failure a person must act on, which is a `Problem`.
+
+The library has one toast, `primitives/toast`, on Base UI's Toast as every other overlay is, so it
+stands in the same layers (`z-toast`) with the same tokens, focus ring and buttons; an app puts
+`Toaster` around its root once and calls `toast.add` from anywhere.
 
 `Banner` is the strip at a screen's edge for a state that holds; `Callout` is a boxed note in the
 content beside what it is about, in five tones (neutral among them) with a hairline edge all the
@@ -709,7 +734,7 @@ was typed is held with `hold`, which stops the submit as an issue does.
 `fold` shows the required fields and those set when the form is first drawn and puts the rest
 behind one disclosure ("3 more fields", `words.more`), which opens by itself while one of them has
 an issue to show. `useSchemaForm` holds its own value from `initial`, or follows one held from
-outside (`value`, `onChange`), as a document edited in an editor beside it; `blocking` says whether
+outside (`value`, `onValueChange`), as a document edited in an editor beside it; `blocking` says whether
 the value would be refused, shown yet or not, so a verb can be shut quietly. The `field` hook
 answers a control or its parts: the `control` the issue mark sits on, a row `below` it, and a `note`
 beside the label (`Field`'s `note`). `words.secret` reaches each `SecretField`. The words for each
@@ -743,7 +768,7 @@ apart reads the same as a kind badge wherever it is. `mono` and `icon` set its f
 it a button, `href` a link through the `LinkProvider` (`external` opens a new tab with a mark, as
 `TextLink` does), `menu` a menu's trigger whose menu lines up at `menuAlign`, and `onRemove` ends it
 in a named remove button. A chosen toggle (`selected`) is edged in its ink over a stronger wash.
-`size="control"` makes a chip that stands alone as a control as tall as one, a finger tall on a
+`size="md"` makes a chip that stands alone as a control as tall as one, a finger tall on a
 phone.
 `StatusProvider` and `useStatus` are a module of their own, so a part that draws a state's color
 carries no chip; `lib/status` holds the map's types, the run states and each color as a CSS color.
@@ -992,7 +1017,7 @@ beside the content in the window only, such as a reference beside an editor, res
 the content in a narrow window; `button="sticky"` holds the expand button at the top of a long
 pane as it scrolls, and `frame="inset"` sets the pane inset on the page with `Surface`'s inset
 tone. `button="none"` leaves the button to the content, which sets `WindowedPaneButton` in a toolbar
-of its own; its `size` takes `IconButton`'s, `icon-sm` to match a `Section` head's tools. `MermaidDiagram`, an expandable `DashboardPanel` and `ChartFrame` open through it, so
+of its own; its `size` takes `IconButton`'s, `sm` to match a `Section` head's tools. `MermaidDiagram`, an expandable `DashboardPanel` and `ChartFrame` open through it, so
 there is one way to open a pane near full screen. `fullscreen` on the pane, the frame
 and the dashboard panels also puts the page in full screen while the window is open. A map's own
 full screen control puts the map itself in full screen instead, keeping the same canvas and camera.
@@ -1029,7 +1054,7 @@ dismissals, so the field says each refused file with why as if it were dropped o
 const LIMITS = { accept: '.csv,.yaml', maxSize: 10_000_000, maxFiles: 5 }
 
 <DropZone {...LIMITS} held={files.length} onFiles={(taken, out) => { setFiles([...files, ...taken]); setRefused(out) }}>
-    <FileField id="orders" label="Orders" {...LIMITS} value={files} onChange={setFiles} refused={refused} onRefusedChange={setRefused} />
+    <FileField id="orders" label="Orders" {...LIMITS} value={files} onValueChange={setFiles} refused={refused} onRefusedChange={setRefused} />
 </DropZone>
 ```
 
@@ -1053,7 +1078,7 @@ about the pointer, from the fit to four times it or twice the image's own pixels
 moves by a drag without leaving a gap at an edge, and a double press goes between the fit and 100%.
 Both composers take `mentions`: an `@` typed (or put in by `MessageComposer`'s mention button)
 suggests people at the caret from the app's list or its search, the arrow keys and Enter or Tab put
-one in as `@handle`, Escape closes them, and `onChange` hears the ids the text mentions;
+one in as `@handle`, Escape closes them, and `onMentionedChange` hears the ids the text mentions;
 `mentionsIn` in `lib/mentions` reads them from a text the app holds. Both round softer than a
 control, by `radius-composer` (twice `--control-radius`), with round send and attach buttons.
 `Composer`'s `layout="inline"` puts it on one line, a pill with a round attach button, the text,

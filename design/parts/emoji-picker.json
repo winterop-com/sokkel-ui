@@ -46,7 +46,10 @@
     },
     "standsOn": {"default": "popover", "box": "background"},
     "options": {
-        "onPick": {"type": "callback", "does": "Hears the emoji picked, in the chosen skin tone, and its English name."},
+        "onSelect": {
+            "type": "callback",
+            "does": "Hears the emoji picked, in the chosen skin tone, and its English name."
+        },
         "recent": {
             "type": "rows",
             "does": "The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under storeKey."
@@ -68,7 +71,10 @@
             "does": "Where the person's recent emoji and tone are kept: <storeKey>.recent and <storeKey>.tone."
         },
         "autoFocus": {"type": "boolean", "default": true, "does": "Gives the search focus when the picker is drawn."},
-        "onClose": {"type": "callback", "does": "Hears Escape once the search is empty, for a picker drawn inline."},
+        "onOpenChange": {
+            "type": "callback",
+            "does": "Hears false on Escape once the search is empty, for a picker drawn inline."
+        },
         "defaultQuery": {"type": "text", "default": "", "does": "The search the picker opens with."},
         "side": {
             "type": "text",
@@ -243,7 +249,7 @@
         },
         {
             "keys": ["Escape"],
-            "does": "Clears the search while it holds a query, the popover staying open; once it is empty, calls onClose, and closes EmojiPickerPopover with focus back on its trigger.",
+            "does": "Clears the search while it holds a query, the popover staying open; once it is empty, calls onOpenChange(false), and closes EmojiPickerPopover with focus back on its trigger.",
             "when": "focus is in the picker and the tone choice is not open"
         },
         {
@@ -316,7 +322,7 @@
             "The data set is src/data/emoji-en.json, written from emojibase-data, fetched as a separate chunk the first time a picker is drawn (loadEmojiData, also called as the pointer reaches a popover's trigger). An emoji newer than the version the page's emoji face draws as one colored glyph is left out: a sample of each version is drawn on a canvas.",
             "The recent emoji and the tone are kept with useStored, per person, unless the app gives recent and skinTone.",
             "The headings are sticky in the grid's scroller; the group in view is found from each section's offset as the grid scrolls.",
-            "Escape in the search clears it and stops there, so a popover around the picker stays open; on an empty search it blurs the field and reaches the picker's onClose.",
+            "Escape in the search clears it and stops there, so a popover around the picker stays open; on an empty search it blurs the field and reaches the picker's onOpenChange(false).",
             "In EmojiPickerPopover, Base UI's popover takes Escape and a press outside, puts focus back on its trigger, and gives the picker's focus to the search (initialFocus false, autoFocus on the search); it is named words.label."
         ]
     },

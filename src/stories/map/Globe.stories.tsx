@@ -70,7 +70,7 @@ function Cities({ picked = null }: { picked?: string | null }) {
                         title={city.properties.name}
                         description={city.properties.country}
                         rows={[{ label: 'People', value: NUMBER.format(city.properties.population) }]}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

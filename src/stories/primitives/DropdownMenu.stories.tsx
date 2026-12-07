@@ -28,7 +28,7 @@ export default meta
 function Closed() {
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label="Job actions" />}>
+            <DropdownMenuTrigger render={<Button variant="outline" square aria-label="Job actions" />}>
                 <Ellipsis />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -92,7 +92,7 @@ function JobActions() {
                     <span className="font-mono text-xs text-muted-foreground">import-orders</span>
                 </Stack>
                 <DropdownMenu defaultOpen>
-                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Job actions" />}>
+                    <DropdownMenuTrigger render={<Button variant="ghost" size="sm" square aria-label="Job actions" />}>
                         <Ellipsis />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-52">

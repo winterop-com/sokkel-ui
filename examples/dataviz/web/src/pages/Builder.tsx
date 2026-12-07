@@ -319,7 +319,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                           : undefined
                 }
                 disabled={options.length === 0 || byCount}
-                onChange={(next) => setSpec({ [slot.field]: next === '' ? undefined : next })}
+                onValueChange={(next) => setSpec({ [slot.field]: next === '' ? undefined : next })}
             />
         )
     })
@@ -392,7 +392,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                             label="Name"
                             value={draft.name}
                             placeholder="Untitled chart"
-                            onChange={(name) => setDraft({ ...draft, name })}
+                            onValueChange={(name) => setDraft({ ...draft, name })}
                             onEnter={() => saveReason === undefined && save(false)}
                         />
                         <SelectField
@@ -401,7 +401,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                             description="Another dataset starts the view over from its columns."
                             value={draft.datasetId}
                             options={datasets.map((one) => ({ value: one.id, label: one.name }))}
-                            onChange={(id) => {
+                            onValueChange={(id) => {
                                 const next = datasets.find((one) => one.id === id)
                                 if (next !== undefined) setDraft({ ...draft, datasetId: id, spec: startingSpec(next, prefs) })
                             }}
@@ -488,7 +488,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                                     className="min-w-28"
                                     value={String(spec.limit)}
                                     options={LIMITS}
-                                    onChange={(limit) => setSpec({ limit: Number(limit) })}
+                                    onValueChange={(limit) => setSpec({ limit: Number(limit) })}
                                 />
                             </Row>
                         )}
@@ -504,7 +504,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                                 label: `As in settings (${PALETTES.find((one) => one.id === prefs.palette)?.label ?? 'Theme'})`,
                                 tokens: PALETTES.find((one) => one.id === prefs.palette)?.tokens,
                             })}
-                            onChange={(palette) => setSpec({ palette })}
+                            onValueChange={(palette) => setSpec({ palette })}
                         />
                         {(spec.view === 'bar' || spec.view === 'area') && (
                             <SwitchField

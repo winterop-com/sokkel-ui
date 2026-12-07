@@ -84,7 +84,7 @@ function Expression({
                     variant="pane"
                     size="sm"
                     value={value}
-                    onChange={setValue}
+                    onValueChange={setValue}
                     completions={completions}
                     hover={hover}
                 />
@@ -184,7 +184,7 @@ function ServerSwitch() {
                 }
             />
             <Fill>
-                <CodeEditor label="Condition" language="dhis2-rule" variant="pane" size="sm" value={value} onChange={setValue} />
+                <CodeEditor label="Condition" language="dhis2-rule" variant="pane" size="sm" value={value} onValueChange={setValue} />
             </Fill>
         </Stack>
     )

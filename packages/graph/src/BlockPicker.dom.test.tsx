@@ -31,7 +31,7 @@ function mount(onPick: (block: PipelineBlock) => void) {
     host = document.createElement('div')
     document.body.append(host)
     root = createRoot(host)
-    act(() => root?.render(<BlockPicker blocks={BLOCKS} groups={GROUPS} onPick={onPick} />))
+    act(() => root?.render(<BlockPicker blocks={BLOCKS} groups={GROUPS} onSelect={onPick} />))
     const input = host.querySelector('input')
     if (input === null) throw new Error('no search')
     return input

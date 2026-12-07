@@ -150,12 +150,12 @@ export function useNewJob(start: number) {
                         required
                         mono
                         value={code}
-                        onChange={setCode}
+                        onValueChange={setCode}
                         issues={codeIssues}
                         issueOpen={issueOpen}
                         onIssueOpenChange={setIssueOpen}
                     />
-                    <TextField id="wizard-name" label="Name" value={name} onChange={setName} />
+                    <TextField id="wizard-name" label="Name" value={name} onValueChange={setName} />
                 </>
             )}
             {step === 1 && (
@@ -189,7 +189,7 @@ export function useNewJob(start: number) {
                             required
                             mono
                             value={url}
-                            onChange={setUrl}
+                            onValueChange={setUrl}
                             issues={urlIssues}
                             issueOpen={issueOpen}
                             onIssueOpenChange={setIssueOpen}
@@ -209,7 +209,7 @@ export function useNewJob(start: number) {
                 <CronField
                     id="wizard-cron"
                     value={cron}
-                    onChange={setCron}
+                    onValueChange={setCron}
                     from={new Date('2026-11-05T10:17:00Z')}
                     count={3}
                     issueOpen={cronOpen}
@@ -637,13 +637,13 @@ export function ExportRuns({ stage: first = 'form' }: { stage?: ExportStage }) {
                             <Segmented label="Format" value={format} options={FORMATS} onValueChange={setFormat} fill />
                         </Field>
                         <Columns count={2} min="xs" gap="md">
-                            <TextField id="export-from" label="From" mono value={from} onChange={setFrom} placeholder="2026-10-01" />
+                            <TextField id="export-from" label="From" mono value={from} onValueChange={setFrom} placeholder="2026-10-01" />
                             <TextField
                                 id="export-to"
                                 label="To"
                                 mono
                                 value={to}
-                                onChange={setTo}
+                                onValueChange={setTo}
                                 issues={rangeIssues}
                                 issueOpen={issueOpen}
                                 onIssueOpenChange={setIssueOpen}
@@ -736,13 +736,13 @@ export function Share() {
                         <AddressInput
                             id="invite"
                             value={invite}
-                            onChange={setInvite}
+                            onValueChange={setInvite}
                             className="min-w-0 flex-1"
                             words={{ placeholder: 'Add people by email' }}
                         />
                         <Row align="stretch">
                             <NativeSelect
-                                size="default"
+                                size="md"
                                 aria-label="Role for the invited"
                                 value={inviteRole}
                                 onChange={(event) => setInviteRole(event.target.value)}

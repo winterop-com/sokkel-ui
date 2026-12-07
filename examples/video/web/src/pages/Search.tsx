@@ -77,7 +77,7 @@ export function Search({ query }: { query: string }) {
                 search={
                     <SearchField
                         value={text}
-                        onChange={setText}
+                        onValueChange={setText}
                         placeholder="Search videos and channels"
                         inputProps={{
                             onKeyDown: (event) => {

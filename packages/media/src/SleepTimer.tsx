@@ -124,7 +124,8 @@ export function SleepTimerMenu({
                 render={
                     <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
+                        square
                         aria-label={state === undefined ? said.label : `${said.label}: ${state}`}
                         className={cn(
                             'w-auto min-w-8 px-1.5 font-mono text-xs tabular-nums',

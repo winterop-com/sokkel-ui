@@ -38,7 +38,8 @@ export interface InspectorProps {
     actions?: ReactNode
     /** Dropdown menu items behind the header's more button. */
     menu?: ReactNode
-    onClose?: () => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     /** The width in pixels, held from outside with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
@@ -70,7 +71,7 @@ export function Inspector({
     status,
     actions,
     menu,
-    onClose,
+    onOpenChange,
     size,
     onSizeChange,
     resizable = true,
@@ -121,7 +122,7 @@ export function Inspector({
                             {code !== undefined && (
                                 <div className="flex items-center gap-1">
                                     <span className="truncate font-mono text-xs text-muted-foreground">{code}</span>
-                                    <CopyButton value={code} size="icon-xs" words={{ copy: words.copy, copied: words.copied }} />
+                                    <CopyButton value={code} size="xs" words={{ copy: words.copy, copied: words.copied }} />
                                 </div>
                             )}
                         </div>
@@ -135,8 +136,14 @@ export function Inspector({
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         )}
-                        {onClose !== undefined && (
-                            <button type="button" aria-label={words.close} title={words.close} className={tool} onClick={onClose}>
+                        {onOpenChange !== undefined && (
+                            <button
+                                type="button"
+                                aria-label={words.close}
+                                title={words.close}
+                                className={tool}
+                                onClick={() => onOpenChange(false)}
+                            >
                                 <X className="size-4" aria-hidden />
                             </button>
                         )}

@@ -115,6 +115,24 @@ and ask before acting.
 - A column head stands one text step above the cell text it heads, at medium weight in the
   foreground (or the head ink a theme sets), never weaker than its rows: body-size cells take
   `text-column-head`, one step up. A table's group heads take the same step.
+- One naming, Base UI's, across every part. A state an app may hold takes three props: the state,
+  `default<State>` for where it starts when the part holds it, and `on<State>Change(next)`, which
+  hears every change, whoever made it. `src/rules.test.ts` fails a part that strays.
+    - Value: what a field or control holds is `value`, `defaultValue` and `onValueChange(value)`. A
+      part never names a callback of its own `onChange`; that name stays the DOM event's, on a part
+      that passes an element's props through.
+    - Selection: a press that picks one item is `onSelect(item)` (a menu entry, a card, a lane, a
+      node, a suggestion), and the app marks the one it holds picked with `selected`; never `onPick`
+      or `onChoose`. A part that keeps a selection of its own (rows, files, nodes or values chosen
+      with boxes, Shift or a drag, or left to the part from a start) takes `selected`,
+      `defaultSelected` and `onSelectedChange(selected)`; never `selection` or `onSelectionChange`.
+      A part with two kinds of item names the kind: `onSelectEvent`, `onSelectDay`.
+    - Dismissal: whatever a person can close (a dialog, a popover, a panel, a banner, a lightbox, a
+      menu at a point) takes `open`, `defaultOpen` and `onOpenChange(open)`, called with `false` when
+      it closes; never `onClose` or `onDismiss`. Taking one item away from many is `onRemove(id)`.
+    - Size: one scale, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, with `md` the part's ordinary
+      size; never `default`, and a button drawn square for an icon alone says so with `square`, not
+      with a size of its own (`size="sm" square`, never `icon-sm`).
 - Words a component says are props with English defaults, so an app can translate them.
 - Words follow their context. An action or a search in a page or section drops the noun the page
   already names: on Roles the button is "New" and the field "Search", not "New role" and "Search

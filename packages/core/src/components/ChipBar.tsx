@@ -103,7 +103,7 @@ export function ChipBar<T extends string = string>({ label, chips, value, onValu
             {more.back && (
                 <IconButton
                     label={words.back}
-                    size="icon-sm"
+                    size="sm"
                     variant="ghost"
                     className="absolute left-0 bg-background pointer-coarse:hidden"
                     onClick={() => page(-1)}
@@ -114,7 +114,7 @@ export function ChipBar<T extends string = string>({ label, chips, value, onValu
             {more.forward && (
                 <IconButton
                     label={words.forward}
-                    size="icon-sm"
+                    size="sm"
                     variant="ghost"
                     className="absolute right-0 bg-background pointer-coarse:hidden"
                     onClick={() => page(1)}

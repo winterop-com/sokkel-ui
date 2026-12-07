@@ -96,7 +96,7 @@ function Reading() {
                     required
                     description="Read off the gauge board before the sample is taken."
                     value={level}
-                    onChange={setLevel}
+                    onValueChange={setLevel}
                     inputMode="decimal"
                     numeric
                 />

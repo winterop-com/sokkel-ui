@@ -32,7 +32,10 @@ export interface BannerProps {
     tone?: BannerTone
     icon?: ReactNode
     actions?: ReactNode
-    onDismiss?: () => void
+    /** Whether it shows, held by the app; false draws nothing. */
+    open?: boolean
+    /** Called with false from its dismiss button, which it draws only when given this. */
+    onOpenChange?: (open: boolean) => void
     className?: string
     words?: Partial<BannerWords>
     children: ReactNode
@@ -42,9 +45,12 @@ export interface BannerProps {
  * A strip across the top of a screen or the app for a state that holds until it changes: the
  * server is not answering, a read-only instance, a pending upgrade. One line where it fits; on a
  * phone the words wrap rather than lose what is needed to act, and the actions move under them.
+ * A failed read of the page's own data is a `PageState`, one thing gone wrong beside what it is
+ * about a `Problem`, a note about the content a `Callout`, and what an action just did a toast.
  */
-export function Banner({ tone = 'info', icon, actions, onDismiss, className, words: given, children }: BannerProps) {
+export function Banner({ tone = 'info', icon, actions, open = true, onOpenChange, className, words: given, children }: BannerProps) {
     const words = useWords(BANNER_PART, given)
+    if (!open) return null
     const Icon = ICON[tone]
     return (
         <div
@@ -54,8 +60,8 @@ export function Banner({ tone = 'info', icon, actions, onDismiss, className, wor
             {icon ?? <Icon className="size-4 shrink-0" aria-hidden />}
             <p className="min-w-0 flex-1 basis-3xs text-sm">{children}</p>
             {actions !== undefined && <div className="ms-auto flex shrink-0 items-center gap-2">{actions}</div>}
-            {onDismiss !== undefined && (
-                <IconButton label={words.dismiss} className="shrink-0 text-current" onClick={onDismiss}>
+            {onOpenChange !== undefined && (
+                <IconButton label={words.dismiss} className="shrink-0 text-current" onClick={() => onOpenChange(false)}>
                     <X aria-hidden />
                 </IconButton>
             )}

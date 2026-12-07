@@ -371,7 +371,7 @@ export function Search({
             <div ref={anchor} data-slot="search" className={cn('min-w-0', className)}>
                 <SearchField
                     value={query}
-                    onChange={(next) => {
+                    onValueChange={(next) => {
                         setQuery(next)
                         setOpen(true)
                     }}

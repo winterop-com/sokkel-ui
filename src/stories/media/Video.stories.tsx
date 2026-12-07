@@ -361,7 +361,7 @@ function Streamed() {
                 startAt={24}
                 defaultControlsVisible
                 title="Coastline, morning to evening"
-                overlay={stats && <VideoStatsOverlay stats={reading} onClose={() => setStats(false)} />}
+                overlay={stats && <VideoStatsOverlay stats={reading} onOpenChange={() => setStats(false)} />}
                 onTime={log.onTime}
                 onPlayingChange={log.onPlayingChange}
                 onEnded={log.onEnded}
@@ -515,7 +515,7 @@ export const StatsOverlay: StoryObj = {
                 src={`${clip}#t=24`}
                 preload="auto"
                 title="Coastline, morning to evening"
-                overlay={<VideoStatsOverlay stats={READING} onClose={() => undefined} />}
+                overlay={<VideoStatsOverlay stats={READING} onOpenChange={() => undefined} />}
             />
         </Ground>
     ),
@@ -541,7 +541,7 @@ export const StatsVerdict: StoryObj = {
                         headline="Buffering often: the encoder runs slower than the video plays"
                         tone="warning"
                         rows={SERVER_ROWS}
-                        onClose={() => undefined}
+                        onOpenChange={() => undefined}
                     />
                 }
             />

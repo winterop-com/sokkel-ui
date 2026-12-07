@@ -300,7 +300,7 @@ function Chosen() {
                         title={feature.properties.name}
                         description={KIND_WORDS[feature.properties.kind]}
                         rows={[{ label: feature.properties.region.includes(',') ? 'Regions' : 'Region', value: feature.properties.region }]}
-                        onClose={() => setSelected(null)}
+                        onOpenChange={() => setSelected(null)}
                     />
                 )}
             </MapView>

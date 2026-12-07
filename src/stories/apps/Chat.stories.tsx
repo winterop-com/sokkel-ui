@@ -415,7 +415,7 @@ function VersionsThread() {
                 {...SPEAKER}
                 time="09:44"
                 content={VERSIONS[at - 1]}
-                versions={{ at, of: VERSIONS.length, onChange: setAt }}
+                versions={{ at, of: VERSIONS.length, onAtChange: setAt }}
                 onFeedback={() => undefined}
             />
         </Thread>
@@ -588,7 +588,7 @@ function ChatApp({
             <div className="mx-auto w-full max-w-3xl px-4 pb-4">
                 <Composer
                     value={draft}
-                    onChange={setDraft}
+                    onValueChange={setDraft}
                     onSend={() => setDraft('')}
                     onStop={() => undefined}
                     busy={busy}

@@ -64,7 +64,7 @@ export interface SelectFieldProps {
     autoFocus?: boolean
     readOnly?: boolean
     disabled?: boolean
-    onChange?: (value: string) => void
+    onValueChange?: (value: string) => void
     /** Classes for the field, such as its span in a grid. */
     className?: string
     words?: Partial<FieldWords>
@@ -104,7 +104,7 @@ export function SelectField({
     autoFocus,
     readOnly,
     disabled,
-    onChange,
+    onValueChange,
     className,
     words,
 }: SelectFieldProps) {
@@ -146,7 +146,7 @@ export function SelectField({
                 items={options}
                 value={known(value)}
                 defaultValue={known(defaultValue)}
-                onValueChange={(next) => onChange?.(next ?? '')}
+                onValueChange={(next) => onValueChange?.(next ?? '')}
                 readOnly={readOnly}
                 disabled={disabled}
                 required={required}

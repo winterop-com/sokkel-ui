@@ -61,7 +61,7 @@ export interface TimeListProps {
     format?: TimeFormat
     /** Times that are offered but cannot be picked, such as those before a bound on its day. */
     disabled?: (time: string) => boolean
-    onPick: (time: string) => void
+    onSelect: (time: string) => void
     label: string
     /** Focuses the chosen time when the list is drawn. */
     autoFocus?: boolean
@@ -72,7 +72,7 @@ export interface TimeListProps {
  * A list of times to pick one from, scrolled to the chosen time, or to the first after it when it
  * is not offered. Up and down move between the times, Home and End go to the first and the last.
  */
-export function TimeList({ value, times, format, disabled, onPick, label, autoFocus = false, className }: TimeListProps) {
+export function TimeList({ value, times, format, disabled, onSelect, label, autoFocus = false, className }: TimeListProps) {
     const list = useRef<HTMLDivElement>(null)
     const chosen = value?.slice(0, 5) ?? null
     const open = (time: string) => disabled?.(time) !== true
@@ -112,7 +112,7 @@ export function TimeList({ value, times, format, disabled, onPick, label, autoFo
                     aria-selected={time === chosen}
                     tabIndex={time === reached ? 0 : -1}
                     disabled={!open(time)}
-                    onClick={() => onPick(time)}
+                    onClick={() => onSelect(time)}
                     className={cn(
                         'flex h-8 w-full shrink-0 items-center rounded-md px-2 text-left text-sm tabular-nums outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-disabled',
                         time === chosen && 'bg-secondary font-medium',

@@ -126,7 +126,7 @@ describe('selection by press', () => {
                     rows={runs(6)}
                     rowKey={(run) => run.id}
                     selectable
-                    onSelectionChange={onSelectionChange}
+                    onSelectedChange={onSelectionChange}
                     onOpen={onOpen}
                 />,
             ),
@@ -153,7 +153,7 @@ describe('selection by press', () => {
                     rows={runs(6)}
                     rowKey={(run) => run.id}
                     selectable
-                    defaultSelection={new Set(['run-0', 'run-1', 'run-2', 'run-3'])}
+                    defaultSelected={new Set(['run-0', 'run-1', 'run-2', 'run-3'])}
                 />,
             ),
         )
@@ -189,7 +189,7 @@ describe('the head box', () => {
                     rows={runs(12)}
                     rowKey={(run) => run.id}
                     selectable
-                    onSelectionChange={onSelectionChange}
+                    onSelectedChange={onSelectionChange}
                     paging="client"
                     pageSize={5}
                 />,
@@ -212,7 +212,7 @@ describe('the head box', () => {
                     rows={runs(5)}
                     rowKey={(run) => run.id}
                     selectable
-                    defaultSelection={new Set(runs(5).map((run) => run.id))}
+                    defaultSelected={new Set(runs(5).map((run) => run.id))}
                     paging="server"
                     total={40}
                     pageSize={5}

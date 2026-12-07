@@ -15,7 +15,7 @@ import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { SettingsDialog, type SettingsGroup } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
-import { ThemeToggle } from '@winterop-com/sokkel-ui/ThemeToggle'
+import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Input } from '@winterop-com/sokkel-ui/primitives/input'
 import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
@@ -157,7 +157,7 @@ function usePreferences(): { groups: SettingsGroup[]; reset: (section?: string) 
                                     max={2000}
                                     step={100}
                                     unit="ms"
-                                    onChange={(delay) => set({ delay })}
+                                    onValueChange={(delay) => set({ delay })}
                                 />
                             ),
                         },
@@ -253,7 +253,7 @@ function usePreferences(): { groups: SettingsGroup[]; reset: (section?: string) 
                                     max={16}
                                     step={1}
                                     unit="px"
-                                    onChange={(codeSize) => set({ codeSize })}
+                                    onValueChange={(codeSize) => set({ codeSize })}
                                 />
                             ),
                         },
@@ -464,7 +464,7 @@ function SettingsApp({ opening }: { opening?: Opening }) {
                             <IconButton label="Preferences" onClick={() => setPreferencesOpen(true)}>
                                 <Settings2 aria-hidden />
                             </IconButton>
-                            <ThemeToggle dark={dark} onToggle={() => setDark(!dark)} />
+                            <SchemeToggle scheme={dark ? 'dark' : 'light'} onSchemeChange={(next) => setDark(next === 'dark')} />
                             <PersonAvatar name="grace" image={pictureOf('grace')} size="md" className="ml-1" />
                         </>
                     }

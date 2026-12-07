@@ -120,7 +120,7 @@ export function FoldingRail({
                         actions={
                             <>
                                 {actions}
-                                <IconButton label={words.fold} size="icon-xs" onClick={() => fold(true)}>
+                                <IconButton label={words.fold} size="xs" onClick={() => fold(true)}>
                                     <Fold />
                                 </IconButton>
                             </>

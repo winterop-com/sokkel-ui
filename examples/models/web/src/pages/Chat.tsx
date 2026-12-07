@@ -103,7 +103,7 @@ function Reply({ talk, message, models }: { talk: Talk; message: AssistantMessag
                     ? {
                           at: message.at + 1,
                           of: message.versions.length,
-                          onChange: (at) => showVersion(talk.id, message.id, at - 1),
+                          onAtChange: (at) => showVersion(talk.id, message.id, at - 1),
                       }
                     : undefined
             }
@@ -321,7 +321,7 @@ export function ChatPage({ id }: { id: string | undefined }) {
                 <Stack gap="xs" className="mx-auto w-full max-w-3xl">
                     <Composer
                         value={draft}
-                        onChange={setDraft}
+                        onValueChange={setDraft}
                         onSend={() => submit(draft)}
                         onStop={() => stopConversation(talk.id)}
                         busy={busy}

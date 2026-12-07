@@ -181,7 +181,7 @@ export function Console({ frame }: { frame: Frame }) {
                     <TopBar
                         trail={[{ label: 'Control site', href: '#/operator' }, ...trail]}
                         actions={
-                            <IconButton label="Open wall in new window" variant="ghost" size="icon-sm" onClick={openWall}>
+                            <IconButton label="Open wall in new window" variant="ghost" size="sm" onClick={openWall}>
                                 <MonitorPlay aria-hidden />
                             </IconButton>
                         }

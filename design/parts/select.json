@@ -8,7 +8,7 @@
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ebf2a56",
-            "note": "Drawn: the field trigger (sizes default and sm, plus quiet and bare), the value or placeholder, the chevron, swatches, dots and codes, and the list on the popup look with control-tall rows lit in the accent and a check. Not yet: widest, list placement over the trigger, invalid, disabled, readOnly, option icons and details, groups, scroll arrows, mono, keys."
+            "note": "Drawn: the field trigger (sizes md and sm, plus quiet and bare), the value or placeholder, the chevron, swatches, dots and codes, and the list on the popup look with control-tall rows lit in the accent and a check. Not yet: widest, list placement over the trigger, invalid, disabled, readOnly, option icons and details, groups, scroll arrows, mono, keys."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19", "note": "With swatches, details and alignItemWithTrigger."}
     },
@@ -60,8 +60,8 @@
             "sokkel-ui": "SelectTrigger variant"
         },
         "size": {
-            "values": ["default", "sm"],
-            "default": "default",
+            "values": ["md", "sm"],
+            "default": "md",
             "does": "The trigger's height: density.control or density.control-sm.",
             "sokkel-ui": "SelectTrigger size"
         },
@@ -73,7 +73,7 @@
         "value": {
             "type": "text",
             "does": "The chosen option's value; an empty string, or a value no option has, chooses none.",
-            "sokkel-ui": "value, defaultValue, onChange (onValueChange on the primitive)"
+            "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "placeholder": {"type": "text", "does": "Shown in the trigger while nothing is chosen."},
         "widest": {
@@ -116,7 +116,7 @@
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used now."}
     },
     "sizes": {
-        "default": {
+        "md": {
             "height": "density.control",
             "gap": 6,
             "icon": 16,
@@ -195,7 +195,7 @@
         "padX": 1,
         "width": "The trigger: the width its field gives it, else its widest option's label plus the chevron, by the rule. The list: as wide as the trigger at least, and its widest row.",
         "density": "Nothing changes: the trigger and every row are one row.",
-        "sizes": {"default": {"rows": 1, "padX": 1}, "sm": {"rows": 1, "padX": 1}},
+        "sizes": {"md": {"rows": 1, "padX": 1}, "sm": {"rows": 1, "padX": 1}},
         "pieces": {
             "trigger": {
                 "rows": 1,

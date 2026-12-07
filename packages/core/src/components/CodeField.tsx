@@ -38,7 +38,7 @@ export interface CodeFieldProps {
     id: string
     label?: string
     value: string
-    onChange: (code: string) => void
+    onValueChange: (code: string) => void
     required?: boolean
     words?: Partial<CodeWords>
 }
@@ -48,7 +48,7 @@ export interface CodeFieldProps {
  * nothing while the value is fine, and names the single thing to change when it is not. The code
  * face shows the value as it will be written in documents and addresses.
  */
-export function CodeField({ id, label = 'Code', value, onChange, required = true, words: given }: CodeFieldProps) {
+export function CodeField({ id, label = 'Code', value, onValueChange, required = true, words: given }: CodeFieldProps) {
     const words = useWords(CODE_PART, given)
     const problem = codeProblem(value, words)
     return (
@@ -62,7 +62,7 @@ export function CodeField({ id, label = 'Code', value, onChange, required = true
                 autoComplete="off"
                 aria-invalid={problem !== null || undefined}
                 aria-describedby={problem !== null ? `${id}-error` : undefined}
-                onChange={(event) => onChange(normalizeCode(event.target.value))}
+                onChange={(event) => onValueChange(normalizeCode(event.target.value))}
             />
         </Field>
     )

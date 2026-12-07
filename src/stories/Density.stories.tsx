@@ -55,7 +55,7 @@ function Level({ level }: { level: 'regular' | 'compact' }) {
         <Stack gap="xl" data-density-scope={level}>
             <span className="text-sm font-medium">{level === 'regular' ? 'Regular' : 'Compact'}</span>
             <Toolbar
-                search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 end={
                     <Segmented
                         label="View"
@@ -86,7 +86,7 @@ function Level({ level }: { level: 'regular' | 'compact' }) {
                     <Download aria-hidden />
                     Export
                 </Button>
-                <IconButton size="icon" variant="outline" label="Share">
+                <IconButton size="md" variant="outline" label="Share">
                     <Share2 aria-hidden />
                 </IconButton>
                 <Button>Run now</Button>
@@ -130,7 +130,7 @@ function Level({ level }: { level: 'regular' | 'compact' }) {
                     <RotateCw aria-hidden />
                     Retry
                 </Button>
-                <IconButton size="icon-xs" variant="outline" label="Share">
+                <IconButton size="xs" variant="outline" label="Share">
                     <Share2 aria-hidden />
                 </IconButton>
             </Row>

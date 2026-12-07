@@ -58,7 +58,7 @@ export function Incidents({ me, onReport }: { me: Person; onReport: () => void }
                 error={rows.error}
                 rows={listed}
                 className="min-h-0 flex-1"
-                search={<SearchField value={search} onChange={setSearch} placeholder="Search" />}
+                search={<SearchField value={search} onValueChange={setSearch} placeholder="Search" />}
                 actions={(incident) => incidentActions(incident, me, rows.onCall?.person)}
                 empty={
                     <Empty>

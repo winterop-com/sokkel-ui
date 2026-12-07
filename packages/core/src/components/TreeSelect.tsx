@@ -261,14 +261,14 @@ export function TreeSelect({
                         nodes={nodes}
                         query={query}
                         defaultExpanded={unfolded}
-                        selection={multiple ? 'multiple' : 'single'}
+                        selectionMode={multiple ? 'multiple' : 'single'}
                         selected={value}
                         loadChildren={loadChildren === undefined ? undefined : load}
                         search={search === undefined ? undefined : find}
                         trails={known}
                         unavailable={unavailable}
                         words={words}
-                        onSelect={(ids) => {
+                        onSelectedChange={(ids) => {
                             const trailed = ids.flatMap((each) => {
                                 const trail = found.current.get(each)
                                 return trail === undefined ? [] : [trail]

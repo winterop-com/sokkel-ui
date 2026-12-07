@@ -187,14 +187,14 @@ function Editor({ saved }: { saved: Indicator }) {
                                 id="indicator-name"
                                 label="Name"
                                 value={draft.name}
-                                onChange={(value) => set('name', value)}
+                                onValueChange={(value) => set('name', value)}
                                 required
                             />
                             <SelectField
                                 id="indicator-type"
                                 label="Type"
                                 value={draft.type}
-                                onChange={(value) => set('type', value as IndicatorType)}
+                                onValueChange={(value) => set('type', value as IndicatorType)}
                                 options={(Object.keys(INDICATOR_TYPES) as IndicatorType[]).map((type) => ({
                                     value: type,
                                     label: `${INDICATOR_TYPES[type].label} (×${String(INDICATOR_TYPES[type].factor)})`,
@@ -207,7 +207,7 @@ function Editor({ saved }: { saved: Indicator }) {
                             multiline
                             rows={2}
                             value={draft.description}
-                            onChange={(value) => set('description', value)}
+                            onValueChange={(value) => set('description', value)}
                         />
                         <ExpressionField
                             id="indicator-numerator"

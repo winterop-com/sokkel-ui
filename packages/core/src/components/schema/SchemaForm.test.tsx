@@ -338,7 +338,7 @@ describe('a form held from outside', () => {
         const heard: unknown[] = []
         let state: SchemaFormState | undefined
         function Held() {
-            state = useSchemaForm(schema, { value: { code: 'sync-inventory' }, onChange: (value) => heard.push(value) })
+            state = useSchemaForm(schema, { value: { code: 'sync-inventory' }, onValueChange: (value) => heard.push(value) })
             return <SchemaForm form={state} marks={false} />
         }
         expect(renderToStaticMarkup(<Held />)).toMatch(/<input[^>]*value="sync-inventory"/)
@@ -493,7 +493,7 @@ describe('text typed over a value that then changes from elsewhere', () => {
     /** Types `1.` into the buffer and `{` into the params, then, when `change` says so, changes the value from outside or by setValue. */
     function Typed({ change }: { change?: 'outside' | 'setValue' }) {
         const [outside, setOutside] = useState<unknown>({ buffer: 1, params: { a: 1 } })
-        const form = useSchemaForm(schema, change === 'setValue' ? { initial: outside } : { value: outside, onChange: () => {} })
+        const form = useSchemaForm(schema, change === 'setValue' ? { initial: outside } : { value: outside, onValueChange: () => {} })
         const once = useRef(false)
         if (!once.current) {
             once.current = true

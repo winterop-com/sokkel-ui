@@ -86,7 +86,7 @@ function ThresholdsInput({ value, onChange, unit }: { value: Threshold[]; onChan
                     )}
                     <IconButton
                         label={index === 0 ? 'Remove every step' : `Remove step ${String(index + 1)}`}
-                        size="icon-sm"
+                        size="sm"
                         onClick={() => onChange(index === 0 ? [] : value.filter((_, at) => at !== index))}
                     >
                         <Trash2 />
@@ -222,7 +222,7 @@ export function EditorPage({
                             id="panel-title"
                             label="Title"
                             value={draft.title}
-                            onChange={(value) => set({ title: value })}
+                            onValueChange={(value) => set({ title: value })}
                             error={title === '' ? 'A panel needs a title.' : null}
                         />
                         <Field id="panel-kind" label="Visualization">

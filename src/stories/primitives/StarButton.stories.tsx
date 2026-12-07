@@ -24,15 +24,7 @@ const meta: Meta = {
 }
 export default meta
 
-function HeldStar({
-    from = false,
-    variant,
-    size,
-}: {
-    from?: boolean
-    variant?: 'ghost' | 'outline'
-    size?: 'icon-xs' | 'icon-sm' | 'icon'
-}) {
+function HeldStar({ from = false, variant, size }: { from?: boolean; variant?: 'ghost' | 'outline'; size?: 'xs' | 'sm' | 'md' }) {
     const [starred, setStarred] = useState(from)
     return <StarButton starred={starred} onStarredChange={setStarred} variant={variant} size={size} />
 }
@@ -50,7 +42,7 @@ export const Variants: StoryObj = {
             {(['ghost', 'outline'] as const).map((variant) => (
                 <Specimen key={variant} label={variant}>
                     <Row gap="lg">
-                        {(['icon-xs', 'icon-sm', 'icon'] as const).map((size) => (
+                        {(['xs', 'sm', 'md'] as const).map((size) => (
                             <Row key={size} gap="2xs">
                                 <HeldStar variant={variant} size={size} />
                                 <HeldStar from variant={variant} size={size} />

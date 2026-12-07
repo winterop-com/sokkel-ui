@@ -41,8 +41,8 @@ export function EditorCanvas({
         <PipelineGraph
             steps={editor.steps}
             positions={editor.doc.positions}
-            selection={editor.selection}
-            onSelectionChange={(codes) => {
+            selected={editor.selection}
+            onSelectedChange={(codes) => {
                 editor.setSelection(codes)
                 editor.setPicker(null)
             }}
@@ -58,11 +58,11 @@ export function EditorCanvas({
                                 blocks={BLOCKS}
                                 groups={GROUPS}
                                 title="Add a step"
-                                onPick={(block) => {
+                                onSelect={(block) => {
                                     editor.addFromPalette(block as BlockSpec)
                                     setAdding(false)
                                 }}
-                                onClose={() => setAdding(false)}
+                                onOpenChange={() => setAdding(false)}
                             />
                         </PopoverContent>
                     </Popover>
@@ -96,7 +96,7 @@ export function EditorCanvas({
                 <GraphOverlay
                     at={editor.anchor}
                     link={editor.picker.mode === 'drop' ? editor.picker.source : undefined}
-                    onClose={() => editor.setPicker(null)}
+                    onOpenChange={() => editor.setPicker(null)}
                 >
                     <BlockPicker
                         blocks={editor.offered}
@@ -104,13 +104,13 @@ export function EditorCanvas({
                         title={editor.pickerTitle}
                         width="lg"
                         words={{ placeholder: 'Search by name, kind or keyword' }}
-                        onPick={(block) => editor.pick(block as BlockSpec)}
-                        onClose={() => editor.setPicker(null)}
+                        onSelect={(block) => editor.pick(block as BlockSpec)}
+                        onOpenChange={() => editor.setPicker(null)}
                     />
                 </GraphOverlay>
             )}
             {editor.notice !== null && (
-                <GraphNotice tone={editor.notice.tone} onClose={() => editor.setNotice(null)}>
+                <GraphNotice tone={editor.notice.tone} onOpenChange={() => editor.setNotice(null)}>
                     {editor.notice.text}
                 </GraphNotice>
             )}
@@ -121,7 +121,12 @@ export function EditorCanvas({
 /** The palette of every block, adding to the editor's pipeline. */
 export function EditorPalette({ editor, className }: { editor: PipelineEditorState; className?: string }) {
     return (
-        <BlockPalette blocks={BLOCKS} groups={GROUPS} onPick={(block) => editor.addFromPalette(block as BlockSpec)} className={className} />
+        <BlockPalette
+            blocks={BLOCKS}
+            groups={GROUPS}
+            onSelect={(block) => editor.addFromPalette(block as BlockSpec)}
+            className={className}
+        />
     )
 }
 
@@ -162,7 +167,7 @@ function CodeField({ editor, code }: { editor: PipelineEditorState; code: string
             error={problem}
             mono
             value={draft}
-            onChange={setDraft}
+            onValueChange={setDraft}
             onBlur={() => editor.rename(code, draft)}
             onEnter={() => editor.rename(code, draft)}
             onEscape={() => setDraft(code)}
@@ -208,7 +213,7 @@ export function StepPanel({ editor }: { editor: PipelineEditorState }) {
                 help="A title for people; the code stays the key."
                 value={step.name ?? ''}
                 placeholder={code}
-                onChange={(value) => editor.setName(code, value)}
+                onValueChange={(value) => editor.setName(code, value)}
             />
             <Stack className="border-t border-border pt-4">
                 <GroupLabel as="h3">Settings</GroupLabel>
@@ -296,7 +301,7 @@ export function PipelineEditorStory({
     meta,
     palette = false,
     aside,
-    selection,
+    selected: selection,
     picker,
     notice,
     past,
@@ -305,7 +310,7 @@ export function PipelineEditorStory({
     meta: string
     palette?: boolean
     aside?: 'step' | 'problems'
-    selection?: string[]
+    selected?: string[]
     picker?: Picker
     notice?: Notice
     past?: PipelineDoc[]

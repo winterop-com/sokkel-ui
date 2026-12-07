@@ -542,7 +542,7 @@ function SitesMap({ sites, className }: { sites: readonly Site[]; className?: st
                         { label: 'State', value: SITE_WORDS[site.state], color: SITE_COLOR[site.state] },
                         { label: 'Round trip', value: `${String(site.latency)} ms` },
                     ]}
-                    onClose={() => setSelected(null)}
+                    onOpenChange={() => setSelected(null)}
                 />
             )}
         </MapView>

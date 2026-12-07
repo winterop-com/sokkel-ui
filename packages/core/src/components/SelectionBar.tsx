@@ -38,7 +38,7 @@ export interface SelectionBarProps {
     /** The actions on the selection, after the Clear button. */
     children?: ReactNode
     framed?: boolean
-    size?: 'default' | 'sm'
+    size?: 'md' | 'sm'
     words?: Partial<SelectionBarWords>
     className?: string
 }
@@ -51,16 +51,7 @@ export interface SelectionBarProps {
  * list that has no bar of its own, and its actions then wrap instead; `size="sm"` writes the count
  * small and quiet, for a compact toolbar.
  */
-export function SelectionBar({
-    count,
-    onClear,
-    offer,
-    children,
-    framed = false,
-    size = 'default',
-    words: given,
-    className,
-}: SelectionBarProps) {
+export function SelectionBar({ count, onClear, offer, children, framed = false, size = 'md', words: given, className }: SelectionBarProps) {
     const words = useWords(SELECTION_BAR_PART, given)
     return (
         <div

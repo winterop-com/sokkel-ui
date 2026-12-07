@@ -93,7 +93,7 @@ export function ApiLink({ method = 'GET', path, href, copyValue, open = false, c
                     <ArrowUpRight className="size-3 shrink-0" aria-hidden />
                 </Link>
             )}
-            <CopyButton value={copyValue ?? `${method.toUpperCase()} ${path}`} size="icon-xs" words={words} className="shrink-0" />
+            <CopyButton value={copyValue ?? `${method.toUpperCase()} ${path}`} size="xs" words={words} className="shrink-0" />
         </span>
     )
 }

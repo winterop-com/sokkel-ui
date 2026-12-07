@@ -149,7 +149,7 @@ export function SearchResults({
             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
                 <SearchField
                     value={query}
-                    onChange={onQueryChange}
+                    onValueChange={onQueryChange}
                     placeholder={words.placeholder}
                     shortcut={shortcut}
                     words={{ clear: words.clear }}

@@ -110,7 +110,7 @@ export function useDashboardEdit<T extends DashboardLayoutItem>({
 export interface DashboardEditActionsProps<T extends DashboardLayoutItem> {
     /** The edit mode, from `useDashboardEdit`. */
     edit: DashboardEdit<T>
-    size?: 'sm' | 'default'
+    size?: 'sm' | 'md'
     /** Drawn before Edit while not editing, such as the page's other actions. */
     children?: ReactNode
     /** The page's primary action, drawn after Edit while not editing, so it stays last. */

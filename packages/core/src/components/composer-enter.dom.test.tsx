@@ -52,9 +52,9 @@ function pressEnter(element: ReactElement): boolean {
 }
 
 const composers = {
-    Composer: (onSend: () => void) => <Composer value="Did nightly-export finish?" onChange={() => undefined} onSend={onSend} />,
+    Composer: (onSend: () => void) => <Composer value="Did nightly-export finish?" onValueChange={() => undefined} onSend={onSend} />,
     MessageComposer: (onSend: () => void) => (
-        <MessageComposer value="Did nightly-export finish?" onChange={() => undefined} onSend={onSend} />
+        <MessageComposer value="Did nightly-export finish?" onValueChange={() => undefined} onSend={onSend} />
     ),
 }
 

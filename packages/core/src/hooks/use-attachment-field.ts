@@ -15,7 +15,7 @@ export interface AttachmentChanges<R> {
 /** The props `useAttachmentField` hands a `FileField`, beside its id and label. */
 export type AttachmentFieldProps = Pick<
     FileFieldProps,
-    'value' | 'onChange' | 'stored' | 'onRemoveStored' | 'onCancel' | 'progress' | 'failed' | 'accept' | 'maxSize' | 'maxFiles'
+    'value' | 'onValueChange' | 'stored' | 'onRemoveStored' | 'onCancel' | 'progress' | 'failed' | 'accept' | 'maxSize' | 'maxFiles'
 >
 
 /**
@@ -46,7 +46,7 @@ export function useAttachmentField<R = unknown>({
     const said = useWords(UPLOAD_PART, options.words).failed
     const field: AttachmentFieldProps = {
         value: files,
-        onChange: (next) => {
+        onValueChange: (next) => {
             for (const file of files) {
                 const upload = next.includes(file) ? undefined : uploadOf(file)
                 if (upload !== undefined) uploads.remove(upload.id)

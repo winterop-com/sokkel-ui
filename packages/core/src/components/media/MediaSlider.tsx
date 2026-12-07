@@ -25,7 +25,7 @@ const THUMB: Record<MediaSliderTone, string> = {
 export interface MediaSliderProps {
     value: number
     max: number
-    onChange: (value: number) => void
+    onValueChange: (value: number) => void
     /** The value under the pointer while dragging, and `null` once the drag ends. */
     onScrub?: (value: number | null) => void
     /** The slider's accessible name. */
@@ -47,8 +47,8 @@ export interface MediaSliderProps {
  * End go to either end.
  *
  * While the thumb is dragged the slider shows the dragged value and reports it through
- * `onScrub`; `onChange` is called once, when the drag is let go, so a playing source is not asked
- * to seek on every pointer move. A key press is reported through `onChange` at once.
+ * `onScrub`; `onValueChange` is called once, when the drag is let go, so a playing source is not asked
+ * to seek on every pointer move. A key press is reported through `onValueChange` at once.
  *
  * A slider mounted where it has no width (inside a box hidden until there is room) is drawn
  * afresh once it has some, since the slider measures its thumb only when it mounts.
@@ -56,7 +56,7 @@ export interface MediaSliderProps {
 export function MediaSlider({
     value,
     max,
-    onChange,
+    onValueChange,
     onScrub,
     label,
     valueText,
@@ -102,12 +102,12 @@ export function MediaSlider({
                 disabled={disabled || max <= 0}
                 thumbAlignment="edge"
                 onValueChange={(next, details) => {
-                    if (details.reason === 'keyboard') onChange(next)
+                    if (details.reason === 'keyboard') onValueChange(next)
                     else settle(next)
                 }}
                 onValueCommitted={(next, details) => {
                     if (details.reason === 'keyboard') return
-                    onChange(next)
+                    onValueChange(next)
                     settle(null)
                 }}
             >

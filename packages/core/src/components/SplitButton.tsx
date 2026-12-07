@@ -51,8 +51,6 @@ const SEPARATOR: Partial<Record<string, string>> = {
     destructive: 'bg-destructive/25',
 }
 
-const ICON_SIZE = { xs: 'icon-xs', sm: 'icon-sm', default: 'icon', lg: 'icon-lg' } as const
-
 export interface SplitButtonProps {
     /** The main action's label, with an icon before it if wanted. */
     children: ReactNode
@@ -63,7 +61,7 @@ export interface SplitButtonProps {
     onClick?: () => void
     items: readonly SplitButtonItem[]
     variant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive'
-    size?: 'xs' | 'sm' | 'default' | 'lg'
+    size?: 'xs' | 'sm' | 'md' | 'lg'
     disabled?: boolean
     reason?: ReactNode
     /** The menu open, held by the app; leave it out and the control holds it. */
@@ -89,7 +87,7 @@ export function SplitButton({
     onClick,
     items,
     variant = 'default',
-    size = 'default',
+    size = 'md',
     disabled = false,
     reason,
     open,
@@ -103,7 +101,7 @@ export function SplitButton({
     const held = reason !== undefined && reason !== null && reason !== false
     const separator = SEPARATOR[variant]
     const choices = items.some((item) => item.checked !== undefined)
-    const chevron = <Button variant={variant} size={ICON_SIZE[size]} aria-label={words.more} disabled={disabled} />
+    const chevron = <Button variant={variant} size={size} square aria-label={words.more} disabled={disabled} />
     const body = (item: SplitButtonItem) => (
         <>
             {item.icon}
@@ -121,7 +119,7 @@ export function SplitButton({
             {separator !== undefined && <ButtonGroupSeparator className={cn('data-vertical:my-0', separator)} />}
             {held ? (
                 // Shut as the face is: reachable, saying why, with no menu to open.
-                <Button variant={variant} size={ICON_SIZE[size]} aria-label={words.more} reason={reason}>
+                <Button variant={variant} size={size} square aria-label={words.more} reason={reason}>
                     <ChevronDown aria-hidden />
                 </Button>
             ) : (

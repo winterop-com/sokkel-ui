@@ -23,7 +23,7 @@ function Caption({ children }: { children: ReactNode }) {
     return <p className="text-xs text-muted-foreground">{children}</p>
 }
 
-function Csv({ size, orientation }: { size: 'default' | 'sm' | 'xs'; orientation: 'horizontal' | 'vertical' }) {
+function Csv({ size, orientation }: { size: 'md' | 'sm' | 'xs'; orientation: 'horizontal' | 'vertical' }) {
     return (
         <Attachment size={size} orientation={orientation}>
             <AttachmentMedia>
@@ -51,7 +51,7 @@ export const Variants: StoryObj = {
         <>
             {(['horizontal', 'vertical'] as const).map((orientation) => (
                 <Row key={orientation} gap="xl" align="start" wrap>
-                    {(['default', 'sm', 'xs'] as const).map((size) => (
+                    {(['md', 'sm', 'xs'] as const).map((size) => (
                         <Stack key={size} gap="xs">
                             <Caption>
                                 {orientation}, {size}
@@ -159,7 +159,7 @@ export const States: StoryObj = {
             </Stack>
             <Stack gap="xs">
                 <Caption>done</Caption>
-                <Csv size="default" orientation="horizontal" />
+                <Csv size="md" orientation="horizontal" />
             </Stack>
         </Row>
     ),

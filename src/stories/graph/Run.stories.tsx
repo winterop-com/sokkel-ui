@@ -32,7 +32,7 @@ function Inspected() {
                     title={step.name ?? <span className="font-mono">{step.code}</span>}
                     code={step.name === undefined ? undefined : step.code}
                     status={<StatusChip status={step.status} />}
-                    onClose={() => setSelected(null)}
+                    onOpenChange={() => setSelected(null)}
                     className="max-w-full max-md:max-h-72"
                 >
                     <InspectorSection title="Step">

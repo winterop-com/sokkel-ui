@@ -136,7 +136,7 @@ function Reacting() {
                     selected={reactions.filter((reaction) => reaction.mine === true).map((reaction) => reaction.id)}
                     onReact={(emoji, name) => setReactions((now) => toggleReaction(now, emoji, name))}
                     trigger={
-                        <IconButton label="Add a reaction" size="icon-xs">
+                        <IconButton label="Add a reaction" size="xs">
                             <SmilePlus aria-hidden />
                         </IconButton>
                     }

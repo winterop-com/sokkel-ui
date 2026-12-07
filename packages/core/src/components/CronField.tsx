@@ -73,7 +73,7 @@ function formatRun(date: Date, timeZone: string): string {
 export interface CronFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'onChange' | 'className' | 'children'> {
     id?: string
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     /** The time the next runs are counted from: now, in an app. */
     from: Date
     count?: number
@@ -143,7 +143,7 @@ export interface CronFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id
 export function CronField({
     id: given,
     value,
-    onChange,
+    onValueChange,
     from,
     count = 5,
     timeZone = 'UTC',
@@ -223,7 +223,7 @@ export function CronField({
                         <Input
                             id={id}
                             value={value}
-                            onChange={(event) => onChange(event.target.value)}
+                            onChange={(event) => onValueChange(event.target.value)}
                             onBlur={() => setLeft(true)}
                             placeholder={placeholder}
                             spellCheck={false}
@@ -242,7 +242,7 @@ export function CronField({
                             <button
                                 key={preset.value}
                                 type="button"
-                                onClick={() => onChange(preset.value)}
+                                onClick={() => onValueChange(preset.value)}
                                 aria-pressed={preset.value === value}
                                 className="rounded-chip border border-border px-2 py-0.5 text-xs text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50 aria-pressed:border-primary/50 aria-pressed:bg-primary/10 aria-pressed:text-foreground"
                             >

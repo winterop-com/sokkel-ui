@@ -113,7 +113,7 @@ export function Households() {
                     homes.length === 0 ? 'No household is registered yet. Register one with the household registration form.' : undefined
                 }
                 className="min-h-0 flex-1"
-                search={<SearchField value={query} onChange={setQuery} placeholder="Identifier" />}
+                search={<SearchField value={query} onValueChange={setQuery} placeholder="Identifier" />}
                 toolbar={
                     <>
                         <FilterChip

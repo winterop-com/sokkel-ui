@@ -1052,10 +1052,11 @@ const BUTTON_ADAPTER: Adapter = {
     words: {},
     options: {
         variant: variantKeys(BUTTON, 'variant'),
-        size: variantKeys(BUTTON, 'size'),
+        size: variantKeys(BUTTON, 'size').filter((key) => !key.startsWith('square-')),
     },
     size: (size) => {
-        const element = firstButton(button({ size: size as never }))
+        const square = size.startsWith('square-')
+        const element = firstButton(button({ size: (square ? size.slice('square-'.length) : size) as never, square }))
         return pieceWhere(element)
     },
     paint: (group, name, state) => {
@@ -1276,9 +1277,9 @@ function tableRow(state: string): Where | Skip | undefined {
     const reached: Record<string, [Partial<DataTableProps<Job>>, string[]]> = {
         rest: [{}, []],
         hover: [{}, HOVER],
-        selected: [{ selectable: true, defaultSelection: FIRST }, []],
+        selected: [{ selectable: true, defaultSelected: FIRST }, []],
         opened: [{ onOpen: () => undefined, opened: (job) => job.id === JOBS[0].id }, []],
-        'selected+hover': [{ selectable: true, defaultSelection: FIRST }, HOVER],
+        'selected+hover': [{ selectable: true, defaultSelected: FIRST }, HOVER],
         'active+focus': [{}, ACTIVE_FOCUS],
         toneCritical: [{ rowTone: () => 'critical' }, []],
         toneWarning: [{ rowTone: () => 'warning' }, []],
@@ -1294,7 +1295,7 @@ function tableCard(state: string): Where | Skip | undefined {
     const reached: Record<string, [Partial<DataTableProps<Job>>, string[]]> = {
         rest: [{}, []],
         hover: [{}, HOVER],
-        selected: [{ selectable: true, defaultSelection: FIRST }, []],
+        selected: [{ selectable: true, defaultSelected: FIRST }, []],
         opened: [{ onOpen: () => undefined, opened: (job) => job.id === JOBS[0].id }, []],
         'active+focus': [{}, ACTIVE_FOCUS],
         toneCritical: [{ rowTone: () => 'critical' }, []],
@@ -1524,7 +1525,7 @@ function tableChooses(first: MouseEventInit, last: MouseEventInit): string {
         rows: JOBS,
         rowKey: (job: Job) => job.id,
         selectable: true,
-        onSelectionChange: (chosen: ReadonlySet<string>) => said.push([...chosen].join(' ')),
+        onSelectedChange: (chosen: ReadonlySet<string>) => said.push([...chosen].join(' ')),
     }
     live(createElement(DataTable<Job>, props), (box) => {
         const pressRow = (key: string, init: MouseEventInit) =>
@@ -1876,6 +1877,16 @@ const expandControl = (elements: El[]) =>
     elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === RAIL_WORDS.expand)
 const groupTitle = (elements: El[]) => byText(elements, 'p', 'Operate')
 const railEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator')
+/** The text of a markup string: its tags taken away until none is left, so a tag a removal joins up goes too. */
+const markupText = (markup: string) => {
+    let text = markup
+    for (let before = ''; before !== text;) {
+        before = text
+        text = text.replace(/<[^>]*>/g, '')
+    }
+    return text
+}
+
 const stripEntry = (elements: El[], label: string) =>
     elements.find(
         (element) =>
@@ -2321,7 +2332,7 @@ const TOP_BAR_ADAPTER: Adapter = {
                 : `drawn in another order: ${order.join(', ')}`
         },
         '/ (a search field that binds it, focus outside a field)': () =>
-            live(createElement(SearchField, { value: '', onChange: noop }), (box) => {
+            live(createElement(SearchField, { value: '', onValueChange: noop }), (box) => {
                 press(document.body, '/')
                 return document.activeElement === box.querySelector('input')
             })
@@ -2802,7 +2813,7 @@ const themePicker = (theme: string) =>
             corners: 'theme',
             typeface: 'theme',
         },
-        onChange: () => undefined,
+        onValueChange: () => undefined,
         themes: [
             { value: 'tidevann', label: 'Tidevann', swatch: true },
             { value: 'plain', label: 'Plain' },
@@ -2847,7 +2858,7 @@ const SELECT_ADAPTER: Adapter = {
         detailPlacement: propValues(SELECT_FIELD, 'SelectFieldProps', 'detailPlacement'),
     },
     size: (size) => {
-        if (size === 'default' || size === 'sm') {
+        if (size === 'md' || size === 'sm') {
             const trigger = selectTrigger(select(size === 'sm' ? { size: 'sm' } : {}))
             return trigger === undefined
                 ? undefined
@@ -2960,7 +2971,7 @@ const SELECT_ADAPTER: Adapter = {
                     : undefined,
             ),
             check('options.variant.default', 'field', defaultIn(SELECT, 'function SelectTrigger(', 'variant')),
-            check('options.size.default', 'default', defaultIn(SELECT, 'function SelectTrigger(', 'size')),
+            check('options.size.default', 'md', defaultIn(SELECT, 'function SelectTrigger(', 'size')),
             check('options.alignItemWithTrigger.default', 'true', defaultIn(SELECT, 'function SelectContent(', 'alignItemWithTrigger')),
             check('options.detailPlacement.default', 'end', defaultIn(SELECT_FIELD, 'export function SelectField(', 'detailPlacement')),
             ...layoutChecks('select', {
@@ -3223,9 +3234,9 @@ const DIALOG_WIDTHS = Object.fromEntries(
 )
 /** The footer band as the primitive draws it, outside any dialog. */
 const footerBand = () => classesOf(draw(DialogFooter, {}, 'Done')[0])
-/** The corner close: a ghost button at icon-sm, placed in the box's corner. */
+/** The corner close: a ghost square button at sm, placed in the box's corner. */
 const cornerClose = () => {
-    const drawn = button({ variant: 'ghost', size: 'icon-sm' })
+    const drawn = button({ variant: 'ghost', size: 'sm', square: true })
     return {
         layers: [classesOf(firstButton(drawn)), DIALOG_PARTS.close],
         on: [] as string[],
@@ -3566,7 +3577,7 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
             box: { layers: SETTINGS_BOX, on: [] },
             head: { layers: [SETTINGS_LOOK.head], on: [] },
             title: { layers: [DIALOG_PARTS.title], on: [] },
-            close: /<DialogClose render=\{<Button variant="ghost" size="icon-sm"/.test(SETTINGS) ? cornerClose() : undefined,
+            close: /<DialogClose render=\{<Button variant="ghost" size="sm" square/.test(SETTINGS) ? cornerClose() : undefined,
             column: { layers: [SETTINGS_LOOK.column], on: ['md'] },
             groupTitle: { layers: [SETTINGS_LOOK.groupTitle], on: [] },
             entry: entryWhere('rest'),
@@ -4854,10 +4865,10 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
 
 const EMOJI_PICKER = source('components/EmojiPicker.tsx')
 /** Drawn on the server the list has not loaded: the grid's cells, headings and messages are read from the source. */
-const emojiPicker = once(() => draw(EmojiPicker, { onPick: noop, recent: ['\u{1F44D}'], autoFocus: false }))
+const emojiPicker = once(() => draw(EmojiPicker, { onSelect: noop, recent: ['\u{1F44D}'], autoFocus: false }))
 /** An emoji picker drawn in the page once its emoji have loaded and its whole grid is drawn, handed to `look`. */
 const livePicker = <T>(props: Partial<EmojiPickerProps>, look: (box: HTMLElement) => T | Promise<T>) =>
-    liveWaiting(createElement(EmojiPicker, { onPick: noop, recent: [], autoFocus: false, ...props }), async (box) => {
+    liveWaiting(createElement(EmojiPicker, { onSelect: noop, recent: [], autoFocus: false, ...props }), async (box) => {
         await until(() => box.querySelector('[data-index]') !== null)
         // The rest of the grid is drawn a frame after the first.
         await act(() => new Promise((done) => setTimeout(done, 50)))
@@ -4992,7 +5003,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
             }).then((entered) => (entered ? true : 'Down from the search does not enter the grid')),
         'Enter (the search has focus and holds a query that found any)': () => {
             const picked: string[] = []
-            return livePicker({ defaultQuery: 'thumbs', onPick: (_, name) => picked.push(name) }, (box) => {
+            return livePicker({ defaultQuery: 'thumbs', onSelect: (_, name) => picked.push(name) }, (box) => {
                 press(box.querySelector('input'), 'Enter')
                 return picked.join() === 'thumbs up'
             }).then((picks) => (picks ? true : 'Enter in the search does not pick the first found'))
@@ -5024,7 +5035,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
             }).then((moves) => (moves ? true : 'Home and End do not reach the ends')),
         'Enter, Space (a cell has focus)': () => {
             const picked: string[] = []
-            return livePicker({ onPick: (emoji, name) => picked.push(`${emoji} ${name}`) }, (box) => {
+            return livePicker({ onSelect: (emoji, name) => picked.push(`${emoji} ${name}`) }, (box) => {
                 const cell = emojiCell(box, 3)
                 act(() => (cell as HTMLButtonElement | null)?.click())
                 return (
@@ -5048,7 +5059,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
             }).then((clears) => (clears ? true : 'a tab is not a native button that clears the search')),
         'Escape (focus is in the picker and the tone choice is not open)': () => {
             let closed = 0
-            return livePicker({ defaultQuery: 'cat', onClose: () => closed++ }, (box) => {
+            return livePicker({ defaultQuery: 'cat', onOpenChange: () => closed++ }, (box) => {
                 const input = box.querySelector('input')
                 const first = escapesPast(input)
                 const cleared = closed === 0 && input?.value === ''
@@ -5058,7 +5069,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
         },
         'Escape (the tone choice is open)': () => {
             let closed = 0
-            return livePicker({ onClose: () => closed++ }, async (box) => {
+            return livePicker({ onOpenChange: () => closed++ }, async (box) => {
                 const toneButton = () => box.querySelector(`button[aria-label="${EMOJI_PICKER_WORDS.skinTone}"][aria-expanded]`)
                 act(() => (toneButton() as HTMLButtonElement | null)?.click())
                 const opened = box.querySelector('[role="radiogroup"]') !== null
@@ -5197,6 +5208,10 @@ const MENTION_WORDS = Object.fromEntries(
     ]),
 )
 const TOUCH_READ_ONCE = /const \[touch\] = useState\(touchTyping\)/
+/** The text both composers share, where a touch screen is read once. */
+const COMPOSER_CORE = source('components/composer-core.tsx')
+/** Whether a composer's source draws its text through the shared one, which reads a touch screen once. */
+const readsTouchOnce = (composer: string) => TOUCH_READ_ONCE.test(COMPOSER_CORE) && /useComposerText\(/.test(composer)
 const touchScreen = () => /'\(pointer: coarse\) and \(hover: none\)'/.test(source('lib/keys.ts'))
 /** The people the suggestions list for a bare `@`. */
 const MENTION_PEOPLE = [
@@ -5213,7 +5228,7 @@ function mentionsHear(keys: string[], people: ComposerMentions['people'] = MENTI
     const said: string[] = []
     const props = {
         value: 'Ask @',
-        onChange: (text: string) => said.push(`change:${text}`),
+        onValueChange: (text: string) => said.push(`change:${text}`),
         onSend: () => said.push('send'),
         mentions: { people, defaultOpen: true },
     }
@@ -5251,7 +5266,7 @@ const MENTION_PROBES: Adapter['keys'] = {
 /** A composer that takes the text, the send and the change of text, and the props each draws with. */
 type TextComposer = ComponentType<{
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     onSend: () => void
     mentions?: ComposerMentions
 }>
@@ -5264,7 +5279,7 @@ function composerHears(composer: TextComposer, props: object, key: string, init:
     const said: string[] = []
     const all = {
         value: 'Did nightly-export finish?',
-        onChange: (text: string) => said.push(`change:${text}`),
+        onValueChange: (text: string) => said.push(`change:${text}`),
         onSend: () => said.push('send'),
         ...props,
     }
@@ -5300,7 +5315,7 @@ const COMPOSER_FILES: ComposerAttachment[] = [{ id: 'log', name: 'validate.log',
 const composer = (props: Partial<ComposerProps> = {}) =>
     draw(Composer, {
         value: 'Why did nightly-export fail?',
-        onChange: noop,
+        onValueChange: noop,
         onSend: noop,
         onAttach: noop,
         onRemove: noop,
@@ -5403,11 +5418,16 @@ const COMPOSER_ADAPTER: Adapter = {
                 ? true
                 : 'Shift+Enter does not leave the line break to the text',
         'Enter (the text has focus on a touch screen)': () =>
-            TOUCH_READ_ONCE.test(COMPOSER) && touchScreen() ? true : 'a touch screen is not read once from a coarse pointer with no hover',
+            readsTouchOnce(COMPOSER) && touchScreen() ? true : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,
         'Escape (a dictation hears, transcribes or has failed)': () => {
             const cancels = (state: 'idle' | 'recording' | 'transcribing' | 'error') => {
-                const props = { value: '', onChange: noop, onSend: noop, dictation: { transcribe: async () => '', defaultState: state } }
+                const props = {
+                    value: '',
+                    onValueChange: noop,
+                    onSend: noop,
+                    dictation: { transcribe: async () => '', defaultState: state },
+                }
                 return live(createElement(Composer, props), (box) => {
                     const strip = () => box.querySelector(`[aria-label="${COMPOSER_DICTATION_WORDS.recording}"], [role="alert"]`)
                     const shown = strip() !== null || box.textContent?.includes(COMPOSER_DICTATION_WORDS.transcribing) === true
@@ -5415,7 +5435,7 @@ const COMPOSER_ADAPTER: Adapter = {
                     return shown && !past && strip() === null && !box.textContent?.includes(COMPOSER_DICTATION_WORDS.transcribing)
                 })
             }
-            const idlePasses = live(createElement(Composer, { value: '', onChange: noop, onSend: noop }), (box) =>
+            const idlePasses = live(createElement(Composer, { value: '', onValueChange: noop, onSend: noop }), (box) =>
                 escapesPast(box.querySelector('textarea')),
             )
             return cancels('recording') && cancels('transcribing') && cancels('error') && idlePasses
@@ -5443,7 +5463,7 @@ const { markdown: _messageMarkdown, mentions: _messageMentions, format: _message
 const messageComposer = (props: Partial<MessageComposerProps> = {}) =>
     draw(MessageComposer, {
         value: 'Ship **it**',
-        onChange: noop,
+        onValueChange: noop,
         onSend: noop,
         onAttach: noop,
         onMention: noop,
@@ -5552,7 +5572,7 @@ const MESSAGE_COMPOSER_ADAPTER: Adapter = {
                 ? true
                 : 'Shift+Enter does not leave the line break to the text',
         'Enter (the text has focus on a touch screen)': () =>
-            TOUCH_READ_ONCE.test(MESSAGE_COMPOSER) && touchScreen()
+            readsTouchOnce(MESSAGE_COMPOSER) && touchScreen()
                 ? true
                 : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,
@@ -5870,7 +5890,7 @@ const banner = (tone: BannerTone = 'critical') =>
     draw(Banner, {
         tone,
         actions: createElement('button', { type: 'button' }, 'Retry'),
-        onDismiss: () => undefined,
+        onOpenChange: () => undefined,
         children: 'api.example.org is not answering.',
     })
 /** Each piece of a banner, by its name in the spec. */
@@ -5897,7 +5917,8 @@ const BANNER_ADAPTER: Adapter = {
         group === 'variants' ? pieceWhere(bannerPieces(banner(name as BannerTone)).container) : pieceWhere(bannerPieces(banner())[name]),
     effect: () => skip('the banner states no effects'),
     keys: {
-        'Tab (with actions or onDismiss)': () => (focusable(bannerPieces(banner()).dismiss) ? true : 'the dismiss is out of the tab order'),
+        'Tab (with actions or onOpenChange)': () =>
+            focusable(bannerPieces(banner()).dismiss) ? true : 'the dismiss is out of the tab order',
         'Enter, Space (the dismiss has focus)': () =>
             bannerPieces(banner()).dismiss?.attrs.type === 'button' ? true : 'the dismiss is not a native button',
     },
@@ -6169,7 +6190,7 @@ const BOARD_ITEM_PANEL_ADAPTER: Adapter = {
 const DASHBOARD_GRID = source('components/dashboard/DashboardGrid.tsx')
 const STAT_PANEL = source('components/dashboard/StatPanel.tsx')
 const THRESHOLD_LEGEND = source('components/dashboard/ThresholdLegend.tsx')
-const LOADERS = source('components/Loaders.tsx')
+const LOADERS = source('components/Loading.tsx')
 const CHARTS = join(ROOT, 'packages', 'charts', 'src')
 const chartSource = (path: string) => readFileSync(join(CHARTS, path), 'utf8')
 const CHART_LOOK = chartSource('look.ts')
@@ -6915,7 +6936,7 @@ function editorHears<T>(
     const all = {
         label: 'Definition',
         value: EDITED,
-        onChange: (value: string) => said.push(`change:${value}`),
+        onValueChange: (value: string) => said.push(`change:${value}`),
         ...props,
     }
     return live(createElement(CodeEditor, all), (box) => {
@@ -6934,7 +6955,7 @@ function completes(keys: [string, KeyboardEventInit?][]): Promise<string> {
     const props = {
         label: 'Definition',
         value: '',
-        onChange: (value: string) => said.push(`change:${value}`),
+        onValueChange: (value: string) => said.push(`change:${value}`),
         completions: [{ label: 'nightly-export' }, { label: 'sync-inventory' }, { label: 'send-digest' }],
     }
     return liveWaiting(createElement(CodeEditor, props), async (box) => {
@@ -7798,7 +7819,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
         setWhen: [
             'SECRET_FIELD_WORDS.setWhen',
             (said: (when: ReactNode) => ReactNode, fill) =>
-                renderToStaticMarkup(createElement('span', null, said(String(fill.when)))).replace(/<[^>]+>/g, ''),
+                markupText(renderToStaticMarkup(createElement('span', null, said(String(fill.when))))),
         ],
         replace: 'SECRET_FIELD_WORDS.replace',
         replaceLabel: ['SECRET_FIELD_WORDS.replaceLabel', (said: (label: string) => string, fill) => said(String(fill.label))],
@@ -7874,7 +7895,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
             // What Escape in the input does: the values the field hears, then `sealed` once Replace is back with the focus.
             const escape = (props: Partial<SecretFieldProps>) => {
                 const said: string[] = []
-                const all = { id: 'token', label: 'API token', onChange: (value?: string) => said.push(String(value)), ...props }
+                const all = { id: 'token', label: 'API token', onValueChange: (value?: string) => said.push(String(value)), ...props }
                 return live(createElement(SecretField, all), (box) => {
                     press(box.querySelector('input'), 'Escape')
                     const replace = box.querySelector(`button[aria-label="${SECRET_REPLACE}"]`)
@@ -7904,7 +7925,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
 /** A secret field drawn in the page with the props, handed to `look` with the values it has heard. */
 const liveSecret = <T>(props: Partial<SecretFieldProps>, look: (box: HTMLElement, said: string[]) => T) => {
     const said: string[] = []
-    const all = { id: 'token', label: 'API token', onChange: (value?: string) => said.push(String(value)), ...props }
+    const all = { id: 'token', label: 'API token', onValueChange: (value?: string) => said.push(String(value)), ...props }
     return live(createElement(SecretField, all), (box) => look(box, said))
 }
 
@@ -8531,7 +8552,7 @@ const PERIOD_PICKER_ADAPTER: Adapter = {
             case 'picker':
                 return pieceWhere(plain[0])
             case 'trigger':
-                return triggerOn(plain, ['data-[size=default]'])
+                return triggerOn(plain, ['data-[size=md]'])
             case 'row':
                 return pieceWhere(periodIdOf(plain)?.parent)
             case 'periodId':
@@ -8647,7 +8668,7 @@ const TREE_SELECTS = once(() => ({
     several: treeSelect({ value: ['bergen', 'portugal'] }),
     refused: treeSelect({ invalid: true }),
     single: tree(),
-    multiple: tree({ selection: 'multiple' }),
+    multiple: tree({ selectionMode: 'multiple' }),
     found: tree({ query: 'Ber' }),
 }))
 const treeTrigger = (elements: El[]) => elements.find((element) => element.attrs['data-slot'] === 'popover-trigger')
@@ -8698,13 +8719,13 @@ const SITES: TreeNode[] = [
 ]
 /** A tree of the sites drawn in the page, handed to `look` with a way to find a row by its node's id. */
 const liveTree = <T>(props: Partial<TreeProps>, look: (row: (id: string) => HTMLElement | null) => T) =>
-    live(createElement(Tree, { nodes: SITES, label: 'Sites', selection: 'single', ...props }), (box) =>
+    live(createElement(Tree, { nodes: SITES, label: 'Sites', selectionMode: 'single', ...props }), (box) =>
         look((id) => box.querySelector<HTMLElement>(`[role="treeitem"][data-id="${id}"]`)),
     )
 /** Whether a key on a tree's first row chooses it. */
 const treeChooses = (key: string) => {
     const chosen: string[][] = []
-    liveTree({ onSelect: (ids) => chosen.push(ids) }, (row) => press(row('europe'), key))
+    liveTree({ onSelectedChange: (ids) => chosen.push(ids) }, (row) => press(row('europe'), key))
     return chosen.map((ids) => ids.join()).join(' ') === 'europe'
 }
 
@@ -12202,13 +12223,13 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
     },
     options: { draw: ['region', 'line'] },
     size: (size) => {
-        const drawn = pictureZones({ selected: 'quay', onChange: noop })
+        const drawn = pictureZones({ selected: 'quay', onZonesChange: noop })
         if (size === 'handle') return pieceWhere(zoneHandles(drawn)[0])
         if (size === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
         return undefined
     },
     paint: (group, name, state) => {
-        const drawn = pictureZones({ selected: 'quay', onChange: noop })
+        const drawn = pictureZones({ selected: 'quay', onZonesChange: noop })
         const on = state === 'focus' ? ['focus-visible'] : []
         if (group === 'variants' || name === 'region') return skip('a zone is painted with SVG attributes, which more checks')
         if (name === 'handle') return pieceWhere(zoneHandles(drawn)[0], on)
@@ -12218,7 +12239,7 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
     effect: () => skip('picture zones state no effects'),
     keys: {
         Tab: () => {
-            const handles = zoneHandles(pictureZones({ selected: 'quay', onChange: noop }))
+            const handles = zoneHandles(pictureZones({ selected: 'quay', onZonesChange: noop }))
             if (handles.length !== 3 || !handles.every((handle) => handle.tag === 'button' && focusable(handle)))
                 return "the picked zone's corners are not buttons in the tab order"
             return zoneHandles(pictureZones({ selected: 'quay' })).length === 0 ? true : 'handles show with no onChange'
@@ -12226,7 +12247,7 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a handle has focus)': () => {
             let changed: PictureZone[] = []
             return live(
-                createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onChange: (zones) => (changed = zones) }),
+                createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onZonesChange: (zones) => (changed = zones) }),
                 (box) => {
                     const handle = box.querySelector<HTMLElement>('[data-slot="zone-handle"]')
                     if (handle === null) return 'there is no handle'
@@ -14036,7 +14057,7 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
             "Base UI's radio group moves its choice on the arrows in a browser; the server draws the dialog closed",
         ),
         'Enter (the choices have focus, in a change)': () =>
-            /action !== 'change' \|\| press\.key !== 'Enter'[^}]*onChoose\(scope\)/s.test(
+            /action !== 'change' \|\| press\.key !== 'Enter'[^}]*onSelect\(scope\)/s.test(
                 source('components/calendar/SeriesScopeDialog.tsx'),
             )
                 ? true

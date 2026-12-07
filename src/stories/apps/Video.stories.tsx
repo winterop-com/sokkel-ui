@@ -18,14 +18,13 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import type { DragData } from '@winterop-com/sokkel-ui/DragDrop'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
-import { Toaster } from '@winterop-com/sokkel-ui/primitives/sonner'
+import { Toaster, toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { ReorderableTrackList, type Track } from '@winterop-com/sokkel-ui-media/ReorderableTrackList'
 import { ChannelRow } from '@winterop-com/sokkel-ui-media/ChannelRow'
 import { MediaActions, type MediaRating } from '@winterop-com/sokkel-ui-media/MediaActions'
@@ -311,11 +310,11 @@ function useLists() {
         const video = drag.value as Track
         const name = LISTS.find((each) => each.id === list)?.label ?? list
         if (lists[list].some((each) => each.id === video.id)) {
-            toast(`Already in ${name}`)
+            toast.add({ title: `Already in ${name}` })
             return
         }
         setLists({ ...lists, [list]: [...lists[list], video] })
-        toast(`Added to ${name}`)
+        toast.add({ title: `Added to ${name}` })
     }
     const move = (list: string, from: number, to: number) => setLists({ ...lists, [list]: moveItem(lists[list], from, to) })
     return { lists, add, move }

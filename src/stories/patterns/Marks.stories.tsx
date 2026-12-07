@@ -17,17 +17,17 @@ export const Counts: StoryObj = {
             <Count value={3} />
             <Count value={12} />
             <Count value={240} />
-            <Button variant="ghost" size="icon-lg" aria-label="Activity, 3 unread" className="relative">
+            <Button variant="ghost" size="lg" square aria-label="Activity, 3 unread" className="relative">
                 <Bell aria-hidden />
                 <Count value={3} className="absolute -top-1 -right-1" />
             </Button>
-            <Button variant="ghost" size="icon-lg" aria-label="Inbox, 128 unread" className="relative">
+            <Button variant="ghost" size="lg" square aria-label="Inbox, 128 unread" className="relative">
                 <Inbox aria-hidden />
                 <Count value={128} className="absolute -top-1 -right-1" />
             </Button>
             <Count value={3} size="sm" shape="round" />
             <Count value={42} size="sm" shape="round" />
-            <Button variant="ghost" size="icon-lg" aria-label="Messages, 1 unread" className="relative">
+            <Button variant="ghost" size="lg" square aria-label="Messages, 1 unread" className="relative">
                 <Inbox aria-hidden />
                 <Count value={1} size="sm" shape="round" className="absolute -top-0.5 -right-0.5" />
             </Button>

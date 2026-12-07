@@ -32,7 +32,7 @@ describe('Chip', () => {
 
     it('lets a link or a button cover the chip’s edge, as tall as the chip', () => {
         const html = renderToStaticMarkup(
-            <Chip href="/projects/harbor" size="control">
+            <Chip href="/projects/harbor" size="md">
                 harbor
             </Chip>,
         )
@@ -185,7 +185,7 @@ describe('Chip', () => {
     })
 
     it('stands as tall as a control, a finger tall below md, with size="control"', () => {
-        const html = renderToStaticMarkup(<Chip size="control">api</Chip>)
+        const html = renderToStaticMarkup(<Chip size="md">api</Chip>)
         expect(html).toContain('h-(--density-control)')
         expect(html).toContain('max-md:h-finger')
         expect(renderToStaticMarkup(<Chip>api</Chip>)).toContain('h-5')

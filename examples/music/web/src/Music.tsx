@@ -251,14 +251,14 @@ export function Music({ frame }: { frame: Frame }) {
     const body: RailBody | undefined = browsing
         ? {
               title: 'Library',
-              search: <SearchField value={treeQuery} onChange={setTreeQuery} placeholder="Filter" shortcut={false} />,
+              search: <SearchField value={treeQuery} onValueChange={setTreeQuery} placeholder="Filter" shortcut={false} />,
               content: (
                   <Tree
                       label="Artists and albums"
                       nodes={LIBRARY}
                       query={treeQuery}
                       selected={selected === undefined ? [] : [selected]}
-                      onSelect={([id]) => {
+                      onSelectedChange={([id]) => {
                           if (id === undefined) return
                           const [kind, ref] = id.split(':')
                           go(kind === 'album' ? `/albums/${ref}` : `/artists/${ref}`)

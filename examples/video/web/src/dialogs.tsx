@@ -121,7 +121,7 @@ function ShareDialog({ shared, onClose }: { shared: { video: Video; at?: number 
             <Stack gap="sm">
                 <Row gap="xs">
                     <Input readOnly value={link} aria-label="Link" onFocus={(event) => event.currentTarget.select()} />
-                    <CopyButton value={link} size="icon" />
+                    <CopyButton value={link} size="md" />
                 </Row>
                 {at !== undefined && at >= 1 && (
                     <CheckboxField label={`Start at ${clockOf(at)}`} checked={fromHere} onCheckedChange={setFromHere} />

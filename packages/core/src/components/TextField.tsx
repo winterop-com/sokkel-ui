@@ -51,7 +51,7 @@ export interface TextFieldProps {
      */
     busy?: boolean
     disabled?: boolean
-    onChange?: (value: string) => void
+    onValueChange?: (value: string) => void
     /** Enter pressed in a one-line input, unless it is busy. */
     onEnter?: () => void
     /** Escape pressed in a one-line input, such as to drop an edit, unless it is busy. */
@@ -100,7 +100,7 @@ export function TextField({
     readOnly,
     busy = false,
     disabled,
-    onChange,
+    onValueChange,
     onEnter,
     onEscape,
     onBlur,
@@ -150,7 +150,7 @@ export function TextField({
                     rows={rows}
                     className={cn(face, maxRows !== undefined && 'overflow-y-auto')}
                     style={maxRows === undefined ? undefined : linesTall(rows, maxRows)}
-                    onChange={(event) => onChange?.(event.target.value)}
+                    onChange={(event) => onValueChange?.(event.target.value)}
                 />
             ) : (
                 <Input
@@ -159,7 +159,7 @@ export function TextField({
                     inputMode={inputMode}
                     autoComplete={autoComplete}
                     className={face}
-                    onChange={(event) => onChange?.(event.target.value)}
+                    onChange={(event) => onValueChange?.(event.target.value)}
                     onKeyDown={(event) => {
                         if (busy) return
                         if (event.key === 'Enter' && onEnter !== undefined) onEnter()

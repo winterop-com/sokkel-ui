@@ -666,11 +666,6 @@ Should:
   other English a part writes outside its `words` (the schema checker's issues), a catalog id for
   the phrases that format rather than say (a list joined, a value worked out), dates through the
   locale where a part still formats with date-fns in English, and right-to-left (below).
-- **Overlaps merged.** One toast (sonner or ours), one loading part, `ThemeToggle` renamed for the
-  scheme it toggles, `Composer` and `MessageComposer` sharing attachments, sending and mentions,
-  and the roles of `Banner`, `Problem`, `PageState` and the alert written down.
-- **One naming.** One value callback, one selection callback, one dismissal (`onOpenChange`), one
-  size scale, finished in the 1.0 window.
 - **`'use client'`** on the components that use hooks. The directive covers a whole module, and
   223 such modules also export plain values (866 of them: 397 `*_WORDS` and `*_PART`, 4
   `*Variants`, the rest constants and helpers), which server code then cannot read; those move

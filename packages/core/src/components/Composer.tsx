@@ -3,13 +3,13 @@ import { ArrowUp, Check, CircleAlert, FileText, Mic, Paperclip, Play, Plus, Squa
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { composing, touchTyping } from '../lib/keys'
 import { accepts } from '../lib/uploads'
 import { useWords, type WordsPart } from '../lib/words'
 import { insertTranscript, useDictation, type Dictation, type DictationOptions } from '../hooks/use-dictation'
 import { useFileDrop } from '../hooks/use-file-drop'
 import { DialogShell } from './DialogShell'
-import { MENTION_PART, MentionList, useMentions, type ComposerMentions, type MentionWords } from './Mentions'
+import { FileInput, useComposerText } from './composer-core'
+import { MENTION_PART, MentionList, type ComposerMentions, type MentionWords } from './Mentions'
 import { AudioPlayer } from './media/AudioPlayer'
 import { formatTime } from './media/time'
 import { wantsFirstFrame } from './media/video-source'
@@ -284,7 +284,7 @@ const INLINE_SPARE = 8
 
 export interface ComposerProps {
     value: string
-    onChange: (value: string) => void
+    onValueChange: (value: string) => void
     onSend: () => void
     onStop?: () => void
     /** An answer is streaming. */
@@ -341,7 +341,7 @@ export interface ComposerProps {
  *
  * `mentions` suggests people at the caret as an `@` is typed: the arrow keys move through them,
  * Enter or Tab puts the one chosen in as `@handle` (Enter then does not send), and Escape closes
- * them. `mentions.onChange` hears the ids the text mentions; `mentionsIn` from `lib/mentions` reads
+ * them. `mentions.onMentionedChange` hears the ids the text mentions; `mentionsIn` from `lib/mentions` reads
  * them from a text the app holds.
  *
  * `layout="inline"` draws it on one line, a pill, while the text (or the placeholder, while there
@@ -350,7 +350,7 @@ export interface ComposerProps {
  */
 export function Composer({
     value,
-    onChange,
+    onValueChange,
     onSend,
     onStop,
     busy = false,
@@ -375,27 +375,17 @@ export function Composer({
     const root = useRef<HTMLDivElement>(null)
     const text = useRef<HTMLTextAreaElement>(null)
     const caret = useRef<number | undefined>(undefined)
-    const latest = useRef({ value, onChange })
+    const latest = useRef({ value, onValueChange })
     useLayoutEffect(() => {
-        latest.current = { value, onChange }
+        latest.current = { value, onValueChange }
     })
     const [playing, setPlaying] = useState<ComposerAttachment>()
-    // Read once: on a touch screen Enter breaks the line, as its keyboard has no Shift+Enter to reach for.
-    const [touch] = useState(touchTyping)
-    const mention = useMentions({
-        options: mentions,
-        value,
-        onChange,
-        area: text,
-        root,
-        words: { ...mentionWords, ...words.mentions },
-    })
     const dictation = useDictation({
         ...dictating,
         onText: (heard) => {
             const next = insertTranscript(latest.current.value, heard, caret.current)
             caret.current = next.caret
-            latest.current.onChange(next.value)
+            latest.current.onValueChange(next.value)
             // Back to the text with the caret after what was put in, unless the person has moved on.
             if (root.current?.contains(document.activeElement) !== true) return
             requestAnimationFrame(() => {
@@ -408,9 +398,6 @@ export function Composer({
     const offered = dictating !== undefined && (dictation.mode !== null || dictation.state !== 'idle')
     const uploading = attachments.some((attachment) => attachment.uploading === true)
     const ready = !disabled && !busy && !uploading && !hearing && (value.trim() !== '' || attachments.length > 0)
-    const files = (list: FileList | null) => {
-        if (onAttach !== undefined && list !== null && list.length > 0) onAttach([...list])
-    }
     // Hands on the files `accept` takes, and the rest to `onRefuse`; whether any were taken.
     const take = (brought: File[]) => {
         const taken = brought.filter((file) => accepts(file, accept))
@@ -420,6 +407,22 @@ export function Composer({
         return taken.length > 0
     }
     const drop = useFileDrop(take, onAttach !== undefined && !disabled)
+    const { mention, textProps } = useComposerText({
+        value,
+        onValueChange,
+        area: text,
+        root,
+        mentions,
+        mentionWords: { ...mentionWords, ...words.mentions },
+        onEnter: () => {
+            if (ready) onSend()
+        },
+        onCaret: (at) => {
+            caret.current = at
+        },
+        // Files are taken whether or not text came with them; the paste stays out of the text only when it carried none.
+        onPasteFiles: onAttach === undefined ? undefined : (pasted, withText) => take(pasted) && !withText,
+    })
     const over = drop.over
     const inline = layout === 'inline'
     const failed = offered && dictation.state === 'error' && dictation.problem !== undefined
@@ -471,7 +474,7 @@ export function Composer({
     // An inline composer on one line: a pill with the text between the controls.
     const pill = inline && !held && !long
     const boxed = inline && !pill
-    const button = inline ? 'icon' : 'icon-sm'
+    const button = inline ? 'md' : 'sm'
     const attach = hearing ? (
         <span data-composer-control className="flex">
             <IconButton label={said.cancel} size={button} className="rounded-full" onClick={dictation.cancel}>
@@ -481,17 +484,7 @@ export function Composer({
     ) : (
         onAttach !== undefined && (
             <span data-composer-control className="flex">
-                <input
-                    ref={picker}
-                    type="file"
-                    multiple
-                    accept={accept}
-                    hidden
-                    onChange={(event) => {
-                        files(event.target.files)
-                        event.target.value = ''
-                    }}
-                />
+                <FileInput ref={picker} accept={accept} onFiles={onAttach} />
                 <IconButton
                     label={words.attach}
                     size={button}
@@ -514,30 +507,7 @@ export function Composer({
             disabled={disabled}
             placeholder={words.placeholder}
             aria-label={words.placeholder}
-            {...mention.areaProps}
-            onChange={(event) => {
-                onChange(event.target.value)
-                mention.onInput(event.target.value, event.target.selectionStart)
-            }}
-            onSelect={(event) => {
-                caret.current = event.currentTarget.selectionStart
-                mention.onSelect(event.currentTarget.value, event.currentTarget.selectionStart)
-            }}
-            onKeyDown={(event) => {
-                if (mention.onKeyDown(event)) return
-                if (event.key !== 'Enter' || event.shiftKey || touch || composing(event)) return
-                event.preventDefault()
-                if (ready) onSend()
-            }}
-            onPaste={(event) => {
-                if (onAttach === undefined) return
-                const pasted = [...event.clipboardData.items]
-                    .filter((item) => item.kind === 'file')
-                    .map((item) => item.getAsFile())
-                    .filter((file): file is File => file !== null)
-                if (pasted.length === 0) return
-                if (take(pasted) && !event.clipboardData.types.includes('text/plain')) event.preventDefault()
-            }}
+            {...textProps}
             className={cn(
                 'max-h-60 text-sm',
                 !inline && 'min-h-12 px-3 pt-3 pb-1',

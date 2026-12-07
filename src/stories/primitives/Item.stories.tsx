@@ -48,7 +48,7 @@ export const Variants: StoryObj = {
                     </Item>
                 </Stack>
             ))}
-            {(['default', 'sm', 'xs'] as const).map((size) => (
+            {(['md', 'sm', 'xs'] as const).map((size) => (
                 <Stack key={size} gap="sm">
                     <Caption>size: {size}</Caption>
                     <Item variant="outline" size={size}>

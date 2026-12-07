@@ -10,10 +10,10 @@ const meta: Meta = { title: 'Primitives/Inputs/Switch', parameters: { frame: 'co
 export default meta
 
 /** Every prop of a switch, to try live. */
-export const Playground: StoryObj<{ checked: boolean; size: 'sm' | 'default'; disabled: boolean }> = {
+export const Playground: StoryObj<{ checked: boolean; size: 'sm' | 'md'; disabled: boolean }> = {
     parameters: { frame: 'padded', controls: { disable: false } },
-    args: { checked: true, size: 'default', disabled: false },
-    argTypes: { size: { control: 'inline-radio', options: ['sm', 'default'] } },
+    args: { checked: true, size: 'md', disabled: false },
+    argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] } },
     render: (args) => <Switch aria-label="Weekly digest" checked={args.checked} size={args.size} disabled={args.disabled} />,
 }
 

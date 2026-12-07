@@ -137,10 +137,10 @@ export function ConfirmCard({
             </div>
             {pending ? (
                 <div className={cn('flex flex-wrap items-center gap-2', !headed && 'pl-6')}>
-                    <Button size={headed ? 'default' : 'sm'} onClick={onApprove}>
+                    <Button size={headed ? 'md' : 'sm'} onClick={onApprove}>
                         {words.approve}
                     </Button>
-                    <Button size={headed ? 'default' : 'sm'} variant="outline" onClick={onDeny}>
+                    <Button size={headed ? 'md' : 'sm'} variant="outline" onClick={onDeny}>
                         {words.deny}
                     </Button>
                 </div>

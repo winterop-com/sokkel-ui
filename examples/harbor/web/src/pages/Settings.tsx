@@ -274,7 +274,7 @@ export function Settings({
                         },
                         ...useThemeSettings({
                             value: appearance.settings,
-                            onChange: appearance.setSettings,
+                            onValueChange: appearance.setSettings,
                             themes,
                             corners: CORNERS,
                             system: true,

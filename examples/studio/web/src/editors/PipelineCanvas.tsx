@@ -316,19 +316,23 @@ export function PipelineCanvas({ fileId, doc, pipeline, issues, selected, onSele
                 }
             >
                 {anchor !== null && (
-                    <GraphOverlay at={anchor} link={picker?.mode === 'drop' ? picker.source : undefined} onClose={() => setPicker(null)}>
+                    <GraphOverlay
+                        at={anchor}
+                        link={picker?.mode === 'drop' ? picker.source : undefined}
+                        onOpenChange={() => setPicker(null)}
+                    >
                         <BlockPicker
                             blocks={BLOCKS}
                             groups={GROUPS}
                             title={pickerTitle}
                             words={{ search: 'Find a kind of step', list: 'Kinds of step' }}
-                            onPick={pick}
-                            onClose={() => setPicker(null)}
+                            onSelect={pick}
+                            onOpenChange={() => setPicker(null)}
                         />
                     </GraphOverlay>
                 )}
                 {notice !== null && (
-                    <GraphNotice tone={notice.tone} onClose={() => setNotice(null)}>
+                    <GraphNotice tone={notice.tone} onOpenChange={() => setNotice(null)}>
                         {notice.text}
                     </GraphNotice>
                 )}

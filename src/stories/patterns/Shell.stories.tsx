@@ -374,7 +374,7 @@ function Frame({
                             results ? (
                                 <SiteSearch search={searchJobs} onOpen={() => setPlace('jobs')} defaultQuery="export" defaultOpen />
                             ) : search ? (
-                                <SearchField value={query} onChange={setQuery} placeholder="Search" />
+                                <SearchField value={query} onValueChange={setQuery} placeholder="Search" />
                             ) : undefined
                         }
                         trail={[{ label: 'harbor', href: '#' }, { label: labelOf(place) }]}
@@ -450,7 +450,7 @@ export const WithBanner: StoryObj = {
                     shown && (
                         <Banner
                             tone="critical"
-                            onDismiss={() => setShown(false)}
+                            onOpenChange={() => setShown(false)}
                             actions={
                                 <Button size="sm" variant="outline" onClick={() => setTries(tries + 1)}>
                                     Retry

@@ -204,7 +204,7 @@ export function MediaCard({
                         </div>
                         {source.enabled && (
                             <div className={cn('pointer-events-auto relative z-10 -mr-1.5', GRIP_ON_HOVER)}>
-                                <DragSourceGrip source={source} size="icon-xs" label={words.drag(title)} className="size-7" />
+                                <DragSourceGrip source={source} size="xs" label={words.drag(title)} className="size-7" />
                             </div>
                         )}
                         {menu !== undefined && (

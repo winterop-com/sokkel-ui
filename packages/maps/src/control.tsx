@@ -26,7 +26,8 @@ export function ControlButton({ label, container, onClick, pressed, corner = 'to
                 render={
                     <Button
                         variant="outline"
-                        size="icon-sm"
+                        size="sm"
+                        square
                         aria-label={label}
                         aria-pressed={pressed}
                         className={cn(

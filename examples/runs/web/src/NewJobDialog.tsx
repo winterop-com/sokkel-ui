@@ -99,17 +99,17 @@ export function NewJobDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             confirm={{ label: 'Make job', onConfirm: submit, busy, busyLabel: 'Making' }}
         >
             <Stack gap="lg">
-                <TextField id="job-name" label="Name" value={name} onChange={setName} error={tried ? nameError : null} autoFocus />
+                <TextField id="job-name" label="Name" value={name} onValueChange={setName} error={tried ? nameError : null} autoFocus />
                 <TextField
                     id="job-code"
                     label="Code"
                     hint="in links and the API"
                     mono
                     value={id}
-                    onChange={(value) => setCode(value)}
+                    onValueChange={(value) => setCode(value)}
                     error={tried ? codeError : null}
                 />
-                <TextField id="job-description" label="Description" multiline rows={2} value={description} onChange={setDescription} />
+                <TextField id="job-description" label="Description" multiline rows={2} value={description} onValueChange={setDescription} />
                 <Field id="job-project" label="Project">
                     <Segmented
                         label="Project"

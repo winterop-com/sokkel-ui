@@ -40,7 +40,7 @@ export function ViewBar({ extra = [], end }: { extra?: Variable[]; end?: ReactNo
             label: 'Plan',
             value: view.plan,
             options: [{ value: ALL, label: 'All plans' }, ...PLANS.map((plan) => ({ value: plan, label: PLAN_NAMES[plan] }))],
-            onChange: (plan) => setView({ plan: plan as Plan | 'all' }),
+            onValueChange: (plan) => setView({ plan: plan as Plan | 'all' }),
         },
         {
             kind: 'select',
@@ -48,9 +48,9 @@ export function ViewBar({ extra = [], end }: { extra?: Variable[]; end?: ReactNo
             label: 'Region',
             value: view.region,
             options: [{ value: ALL, label: 'Everywhere' }, ...REGIONS.map((region) => ({ value: region, label: REGION_NAMES[region] }))],
-            onChange: (region) => setView({ region: region as Region | 'all' }),
+            onValueChange: (region) => setView({ region: region as Region | 'all' }),
         },
-        { kind: 'toggle', id: 'compare', label: 'Compare', checked: view.compare, onChange: (compare) => setView({ compare }) },
+        { kind: 'toggle', id: 'compare', label: 'Compare', checked: view.compare, onCheckedChange: (compare) => setView({ compare }) },
         ...extra,
     ]
     const today = dateOfDay(dayOf(world.now))
@@ -62,7 +62,7 @@ export function ViewBar({ extra = [], end }: { extra?: Variable[]; end?: ReactNo
                     {end}
                     <TimeRangePicker
                         value={pickerValue(view.range)}
-                        onChange={(value) => setView({ range: fromPicker(value) })}
+                        onValueChange={(value) => setView({ range: fromPicker(value) })}
                         presets={PRESETS}
                         today={today}
                         defaultMonth={new Date(today.getFullYear(), today.getMonth() - 1, 1)}

@@ -270,7 +270,7 @@ function Trays() {
             <UploadTray
                 uploads={UPLOADS.filter((upload) => upload.state !== 'uploading')}
                 onRetry={() => undefined}
-                onClose={() => undefined}
+                onClear={() => undefined}
             />
             <UploadTray uploads={UPLOADS} defaultOpen={false} onCancel={() => undefined} />
         </Row>

@@ -157,7 +157,7 @@ export function FormLayout({ formId }: { formId: string }) {
                         <Tree
                             label={`Layout of ${shown.title}`}
                             nodes={nodes}
-                            selection="none"
+                            selectionMode="none"
                             defaultExpanded={nodes.map((node) => node.id)}
                             onMove={move}
                             canMove={(id, into) => (id.startsWith(SECTION) ? into === null : into?.startsWith(SECTION) === true)}

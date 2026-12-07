@@ -397,8 +397,8 @@ export function FileList<T extends FileEntry = FileEntry>({
             onSortChange={changeSort}
             manualSort
             selectable={onSelectedChange !== undefined}
-            selection={new Set(selected)}
-            onSelectionChange={(next) => onSelectedChange?.([...next])}
+            selected={new Set(selected)}
+            onSelectedChange={(next) => onSelectedChange?.([...next])}
             onOpen={onOpen}
             opened={active === undefined ? undefined : (entry) => entry.id === active}
             onReorder={onReorder}
@@ -533,7 +533,7 @@ function TileFace({
                     className={cn('absolute top-2 right-2 flex rounded-md bg-card/90 shadow-surface', GRIP_ON_HOVER)}
                     onClick={(event) => event.stopPropagation()}
                 >
-                    <DragSourceGrip source={source} size="icon-xs" label={words.drag(entry.name)} />
+                    <DragSourceGrip source={source} size="xs" label={words.drag(entry.name)} />
                 </span>
             )}
         </div>

@@ -86,7 +86,7 @@ export function RunsPage() {
                     columns={COLUMNS}
                     rows={shown}
                     rowKey={(run) => run.id}
-                    search={<SearchField value={query} onChange={setQuery} placeholder="Search" />}
+                    search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                     onOpen={(run) => go(`/runs/${run.id}`)}
                     words={{ rows: (count) => counted(count, 'run') }}
                     empty="No run matches."

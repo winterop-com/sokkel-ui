@@ -43,7 +43,7 @@ export interface ExampleListProps {
     /** The example in use, marked in the list. */
     chosen?: string
     /** Fills the editor or builder with the example; the tab it was chosen from when the list has tabs. */
-    onChoose: (example: Example, tab?: ExampleTab) => void
+    onSelect: (example: Example, tab?: ExampleTab) => void
     className?: string
 }
 
@@ -54,15 +54,15 @@ export interface ExampleListProps {
  * inside unless `tab` with `onTabChange` holds it from outside. `chosen` marks the example in use.
  * It fills the room it is given and draws no frame, so it sits in a `FoldingRail`, a panel or a page.
  */
-export function ExampleList({ groups, tabs, tab, defaultTab, onTabChange, chosen, onChoose, className }: ExampleListProps) {
+export function ExampleList({ groups, tabs, tab, defaultTab, onTabChange, chosen, onSelect, className }: ExampleListProps) {
     const [own, setOwn] = useState(defaultTab ?? tabs?.[0]?.id)
     const shown = tab ?? own
     if (tabs === undefined || tabs.length === 0) {
-        return <Groups groups={groups ?? []} chosen={chosen} onChoose={(example) => onChoose(example)} className={className} />
+        return <Groups groups={groups ?? []} chosen={chosen} onSelect={(example) => onSelect(example)} className={className} />
     }
     if (tabs.length === 1) {
         const only = tabs[0] as ExampleTab
-        return <Groups groups={only.groups} chosen={chosen} onChoose={(example) => onChoose(example, only)} className={className} />
+        return <Groups groups={only.groups} chosen={chosen} onSelect={(example) => onSelect(example, only)} className={className} />
     }
     return (
         <Tabs
@@ -82,7 +82,7 @@ export function ExampleList({ groups, tabs, tab, defaultTab, onTabChange, chosen
             </TabsList>
             {tabs.map((one) => (
                 <TabsContent key={one.id} value={one.id}>
-                    <Groups groups={one.groups} chosen={chosen} onChoose={(example) => onChoose(example, one)} />
+                    <Groups groups={one.groups} chosen={chosen} onSelect={(example) => onSelect(example, one)} />
                 </TabsContent>
             ))}
         </Tabs>
@@ -92,12 +92,12 @@ export function ExampleList({ groups, tabs, tab, defaultTab, onTabChange, chosen
 function Groups({
     groups,
     chosen,
-    onChoose,
+    onSelect,
     className,
 }: {
     groups: readonly ExampleGroup[]
     chosen: string | undefined
-    onChoose: (example: Example) => void
+    onSelect: (example: Example) => void
     className?: string
 }) {
     return (
@@ -114,7 +114,7 @@ function Groups({
                                 <button
                                     type="button"
                                     aria-current={example.id === chosen ? 'true' : undefined}
-                                    onClick={() => onChoose(example)}
+                                    onClick={() => onSelect(example)}
                                     className="flex w-full min-w-0 flex-col gap-0.5 rounded-control px-2 py-1.5 text-left outline-none hover:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid aria-current:bg-accent aria-current:text-accent-foreground"
                                 >
                                     {example.label !== undefined && <span className="truncate text-sm">{example.label}</span>}

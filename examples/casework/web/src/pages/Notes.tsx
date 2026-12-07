@@ -190,7 +190,7 @@ function NoteEditor({ view, note, wrap }: { view: CaseView; note: NoteRow; wrap:
                         language="markdown"
                         variant="pane"
                         value={draft}
-                        onChange={change}
+                        onValueChange={change}
                         links={completions}
                         onFollowLink={(link) => follow(link.target)}
                         wrap={wrap}

@@ -420,7 +420,7 @@ function Viewer({
                             <IconButton
                                 label={words.previous}
                                 variant="secondary"
-                                size="icon"
+                                size="md"
                                 side="right"
                                 onClick={() => go(-1)}
                                 onPointerDown={(event) => event.stopPropagation()}
@@ -432,7 +432,7 @@ function Viewer({
                             <IconButton
                                 label={words.next}
                                 variant="secondary"
-                                size="icon"
+                                size="md"
                                 side="left"
                                 onClick={() => go(1)}
                                 onPointerDown={(event) => event.stopPropagation()}

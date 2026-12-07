@@ -291,7 +291,7 @@ export function RunnerPage() {
                 }
             >
                 <Stack gap="md">
-                    <SearchField value={query} onChange={setQuery} placeholder="Search" />
+                    <SearchField value={query} onValueChange={setQuery} placeholder="Search" />
                     <LogView lines={lines} follow query={query} className="h-80" />
                 </Stack>
             </Section>

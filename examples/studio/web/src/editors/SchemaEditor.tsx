@@ -152,7 +152,7 @@ export function SchemaEditor({ file }: { file: WorkFile }) {
                                 language="json"
                                 variant="pane"
                                 value={shown}
-                                onChange={keep}
+                                onValueChange={keep}
                                 schema={schema}
                                 onProblems={setValueProblems}
                                 reveal={revealValue}

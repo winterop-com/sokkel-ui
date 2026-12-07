@@ -66,7 +66,7 @@ function NewFileDialog({ asking, onClose }: { asking: Extract<Asking, { kind: 'n
                 autoFocus
                 description={`Saved as ${name.trim() === '' ? 'name' : name.trim()}${KINDS.find((one) => one.kind === kind)?.extension ?? ''}.`}
                 error={name.trim() === '' ? null : issue}
-                onChange={(next) => {
+                onValueChange={(next) => {
                     setName(next)
                     setRefused(null)
                 }}
@@ -109,7 +109,7 @@ function RenameDialog({ id, onClose }: { id: string; onClose: () => void }) {
                 value={name}
                 autoFocus
                 error={name.trim() === '' || name.trim() === stem(file) ? null : issue}
-                onChange={(next) => {
+                onValueChange={(next) => {
                     setName(next)
                     setRefused(null)
                 }}

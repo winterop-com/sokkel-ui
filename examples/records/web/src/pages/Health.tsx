@@ -122,7 +122,7 @@ export function Health() {
                 />
             </Section>
             <Stack gap="md">
-                <SearchField value={query} onChange={setQuery} placeholder="Object name or id" className="max-w-md" />
+                <SearchField value={query} onValueChange={setQuery} placeholder="Object name or id" className="max-w-md" />
                 {findings !== undefined && shown.length === 0 && (
                     <p className="text-help text-muted-foreground">
                         {asked === ''

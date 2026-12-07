@@ -86,7 +86,7 @@ export function Agenda({
         <Stack gap="none" className="h-full min-h-0">
             <Toolbar
                 variant="pane"
-                search={<SearchField value={query} onChange={agendaQuery.set} label="Search the agenda" shortcut={false} />}
+                search={<SearchField value={query} onValueChange={agendaQuery.set} label="Search the agenda" shortcut={false} />}
                 primary={{ id: 'new', label: 'New event', face: phone ? 'New' : undefined, icon: <Plus aria-hidden />, onSelect: onNew }}
             >
                 <Button size="sm" variant="outline" onClick={() => goTo(now)}>

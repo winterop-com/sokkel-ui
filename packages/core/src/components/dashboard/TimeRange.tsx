@@ -94,7 +94,7 @@ export const TIME_RANGE_PART: WordsPart<Omit<TimeRangeWords, 'range'>> = { id: '
 
 export interface TimeRangePickerProps {
     value: TimeRangeValue
-    onChange: (value: TimeRangeValue) => void
+    onValueChange: (value: TimeRangeValue) => void
     presets?: readonly RangePreset[]
     /** The month the calendar shows first. */
     defaultMonth?: Date
@@ -129,7 +129,7 @@ export interface TimeRangePickerProps {
  */
 export function TimeRangePicker({
     value,
-    onChange,
+    onValueChange,
     presets = DEFAULT_PRESETS,
     defaultMonth,
     today,
@@ -198,7 +198,7 @@ export function TimeRangePicker({
                                     type="button"
                                     aria-pressed={chosen}
                                     onClick={() => {
-                                        onChange({ preset: preset.id })
+                                        onValueChange({ preset: preset.id })
                                         setOpen(false)
                                     }}
                                     className={cn(
@@ -229,7 +229,7 @@ export function TimeRangePicker({
                             selected={draft}
                             onSelect={setDraft}
                         />
-                        {times && <RangeTimes id={id} start={start} end={end} clock={clock} words={words} onChange={setTimes} />}
+                        {times && <RangeTimes id={id} start={start} end={end} clock={clock} words={words} onValueChange={setTimes} />}
                     </Suspense>
                     <div className="flex justify-end border-t border-border p-2">
                         <Button
@@ -238,7 +238,7 @@ export function TimeRangePicker({
                             className={cn(!ready && 'cursor-not-allowed opacity-disabled')}
                             onClick={() => {
                                 if (picked === null || !ready) return
-                                onChange(picked)
+                                onValueChange(picked)
                                 setOpen(false)
                             }}
                         >

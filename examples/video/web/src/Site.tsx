@@ -304,7 +304,7 @@ export function Site({ frame }: { frame: Frame }) {
                     search={
                         <SearchField
                             value={query}
-                            onChange={setQuery}
+                            onValueChange={setQuery}
                             placeholder="Search"
                             shortcut
                             inputProps={{

@@ -39,7 +39,7 @@ export const States: StoryObj = {
 export const Sizes: StoryObj = {
     render: () => (
         <Row gap="lg" align="end" wrap>
-            {(['sm', 'default', 'lg'] as const).map((size) => (
+            {(['sm', 'md', 'lg'] as const).map((size) => (
                 <Specimen key={size} label={size}>
                     <Row gap="sm" wrap>
                         <DownloadButton size={size} state="idle" />

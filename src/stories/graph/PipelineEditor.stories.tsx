@@ -22,7 +22,7 @@ export const Empty: Story = {
  * validate here.
  */
 export const Palette: Story = {
-    render: () => <PipelineEditorStory initial={NIGHTLY_DOC} palette selection={['validate']} meta="harbor, validate chosen" />,
+    render: () => <PipelineEditorStory initial={NIGHTLY_DOC} palette selected={['validate']} meta="harbor, validate chosen" />,
 }
 
 /** The plus at a step's output, shown on the chosen or hovered step, opens the picker with the blocks that can follow it. */
@@ -31,7 +31,7 @@ export const AddAfter: Story = {
     render: () => (
         <PipelineEditorStory
             initial={NIGHTLY_DOC}
-            selection={['validate']}
+            selected={['validate']}
             picker={{ mode: 'after', source: 'validate' }}
             meta="harbor, adding after validate"
         />
@@ -56,7 +56,7 @@ export const DropOnGround: Story = {
     render: () => (
         <PipelineEditorStory
             initial={NIGHTLY_DOC}
-            selection={['write-csv']}
+            selected={['write-csv']}
             picker={{ mode: 'drop', source: 'write-csv', at: null, anchor: { node: 'write-csv', dx: 80, dy: 110 } }}
             meta="harbor, a connection from write-csv let go on the ground"
         />
@@ -72,7 +72,7 @@ export const Connect: Story = {
     render: () => (
         <PipelineEditorStory
             initial={UNCONNECTED_DOC}
-            selection={['notify']}
+            selected={['notify']}
             notice={{ tone: 'critical', text: 'upload.s3 takes files, and validate.schema gives records.' }}
             meta="harbor, notify not yet connected"
         />
@@ -82,7 +82,7 @@ export const Connect: Story = {
 /** The chosen step's code, name and settings in the side panel, the settings drawn from its block's JSON Schema. */
 export const SelectAndEdit: Story = {
     name: 'Select and edit',
-    render: () => <PipelineEditorStory initial={NIGHTLY_DOC} selection={['validate']} aside="step" meta="harbor, validate chosen" />,
+    render: () => <PipelineEditorStory initial={NIGHTLY_DOC} selected={['validate']} aside="step" meta="harbor, validate chosen" />,
 }
 
 /**
@@ -99,7 +99,7 @@ export const MultiSelect: Story = {
     render: () => (
         <PipelineEditorStory
             initial={NIGHTLY_DOC}
-            selection={['join-stock', 'dedupe-orders', 'validate']}
+            selected={['join-stock', 'dedupe-orders', 'validate']}
             aside="step"
             meta="harbor, three steps chosen"
         />

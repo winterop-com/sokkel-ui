@@ -40,8 +40,9 @@ const WIDTH = { md: 'w-64', lg: 'w-80', xl: 'w-96' } as const
 export interface BlockPickerProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
-    onPick: (block: PipelineBlock) => void
-    onClose?: () => void
+    onSelect: (block: PipelineBlock) => void
+    /** Called with false when a person closes it. */
+    onOpenChange?: (open: boolean) => void
     /** Where the step would go, said over the search: "After validate". */
     title?: string
     /** The blocks are still being read: it says so, and Enter picks nothing. */
@@ -66,8 +67,8 @@ export interface BlockPickerProps {
 export function BlockPicker({
     blocks,
     groups,
-    onPick,
-    onClose,
+    onSelect,
+    onOpenChange,
     title,
     loading = false,
     showDescription = false,
@@ -99,14 +100,14 @@ export function BlockPicker({
         } else if (event.key === 'Enter') {
             event.preventDefault()
             const block = flat[at]
-            if (block !== undefined) onPick(block)
+            if (block !== undefined) onSelect(block)
         } else if (event.key === 'Escape') {
             event.preventDefault()
             event.stopPropagation()
             if (query !== '') {
                 setQuery('')
                 setActive(0)
-            } else onClose?.()
+            } else onOpenChange?.(false)
         }
     }
 
@@ -161,7 +162,7 @@ export function BlockPicker({
                                     aria-selected={mine === at}
                                     title={showDescription ? undefined : block.description}
                                     onPointerMove={() => setActive(mine)}
-                                    onClick={() => onPick(block)}
+                                    onClick={() => onSelect(block)}
                                     className={cn('cursor-pointer rounded-chip px-1.5 py-1', mine === at && 'bg-muted')}
                                 >
                                     <BlockRow block={block} active={mine === at} showDescription={showDescription} />

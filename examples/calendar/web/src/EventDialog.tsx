@@ -165,12 +165,12 @@ export function EventDialog({
             confirm={{ label: row === undefined ? 'Create' : 'Save', onConfirm: save, why, busy, busyLabel: 'Saving' }}
         >
             <Stack gap="lg">
-                <TextField id="event-title" label="Title" value={title} onChange={setTitle} onEnter={save} autoFocus required />
+                <TextField id="event-title" label="Title" value={title} onValueChange={setTitle} onEnter={save} autoFocus required />
                 <SelectField
                     id="event-calendar"
                     label="Calendar"
                     value={calendar}
-                    onChange={(value) => setCalendar(value as CalendarId)}
+                    onValueChange={(value) => setCalendar(value as CalendarId)}
                     options={CALENDARS.map((one) => ({ value: one.id, label: one.name, icon: <Dot kind={one.color} /> }))}
                 />
                 <SwitchField id="event-all-day" label="All day" checked={allDay} onCheckedChange={switchAllDay} />
@@ -230,7 +230,7 @@ export function EventDialog({
                     weekStartsOn={weekStartsOn}
                     today={todayKey}
                 />
-                <TextField id="event-location" label="Location" value={location} onChange={setLocation} placeholder="Room Fjord" />
+                <TextField id="event-location" label="Location" value={location} onValueChange={setLocation} placeholder="Room Fjord" />
                 <Field id="event-invitees" label="Invitees" description={`Organized by ${organizer}.`}>
                     <AsyncSelect<Person>
                         id="event-invitees"
@@ -248,7 +248,7 @@ export function EventDialog({
                         words={{ placeholder: 'Add people' }}
                     />
                 </Field>
-                <TextField id="event-notes" label="Notes" value={notes} onChange={setNotes} multiline rows={3} maxRows={8} />
+                <TextField id="event-notes" label="Notes" value={notes} onValueChange={setNotes} multiline rows={3} maxRows={8} />
             </Stack>
         </DialogShell>
     )

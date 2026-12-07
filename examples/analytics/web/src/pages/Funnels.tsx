@@ -191,7 +191,7 @@ function Builder({ funnel: start }: { funnel: Funnel | undefined }) {
                 actions={
                     <>
                         {start !== undefined && (
-                            <IconButton label="Delete funnel" variant="ghost" size="icon-sm" onClick={() => setDeleting(true)}>
+                            <IconButton label="Delete funnel" variant="ghost" size="sm" onClick={() => setDeleting(true)}>
                                 <Trash2 aria-hidden />
                             </IconButton>
                         )}
@@ -203,7 +203,7 @@ function Builder({ funnel: start }: { funnel: Funnel | undefined }) {
                 }
             >
                 <Stack gap="lg">
-                    <TextField id="funnel-name" label="Name" value={name} onChange={setName} placeholder="Sign-up to paid" />
+                    <TextField id="funnel-name" label="Name" value={name} onValueChange={setName} placeholder="Sign-up to paid" />
                     <Field id="funnel-steps" label="Steps" description="Each step counts the teams that took it after the step before.">
                         <Stack gap="sm">
                             <OrderList

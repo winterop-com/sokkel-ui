@@ -232,7 +232,7 @@ function IncidentView({
                                 multiline
                                 rows={3}
                                 value={message}
-                                onChange={setMessage}
+                                onValueChange={setMessage}
                                 placeholder={state === 'resolved' ? 'What fixed it.' : 'What you know now, and what happens next.'}
                             />
                             <FormBar placement="end" note={`Posted as ${me}`}>
