@@ -1,7 +1,8 @@
 name: examples web
 
 # A change to the packages, or to how they are built and installed, can break an example, so a pull
-# request that changes them builds every example's web app against it. The desktop shells are checked by examples.yaml when the examples change.
+# request that changes them builds every example's web app against them, installed from their packed
+# tarballs. The desktop shells are checked by examples.yaml when the examples change.
 on:
     pull_request:
         paths:
@@ -10,6 +11,7 @@ on:
                 'vite.lib.ts',
                 'package.json',
                 'bun.lock',
+                'scripts/examples-packed.ts',
                 'tsconfig.json',
                 '.bun-version',
                 '.github/workflows/examples-web.yaml',
@@ -28,8 +30,10 @@ jobs:
             - run: npm install -g "bun@$(cat .bun-version)"
             - run: bun install --frozen-lockfile
             - run: bun run build
+            # Each web app installs the packed tarballs, as an app installs the packages, not the folders.
+            - run: bun scripts/examples-packed.ts
             - name: Web apps
               run: |
                   for app in examples/*/web; do
-                      (cd "$app" && bun install --frozen-lockfile && bun run build) || exit 1
+                      (cd "$app" && bun install && bun run build) || exit 1
                   done

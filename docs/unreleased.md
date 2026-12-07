@@ -32,6 +32,9 @@ release and empties it.
   group's count) are written in the `LocaleProvider`'s locale where its catalog does not say the
   word, so a table under `locale="de-DE"` says "1.234 rows"; before, they were always written in
   en-US figures. Without a provider they stay en-US.
+- `DataTable`: with `paging="server"` and no `total`, the pager counts the rows on the pages before
+  the one held, so it shows that page ("11–15 of 15", "Page 3 of 3") and First and Previous go back;
+  before, it said page 1 of 1 and could not go back.
 
 - `Composer`, `MessageComposer`: while the mention list is open, Home and End choose its first and
   last person, as every list of choices does, and the caret stays where it is; with the list closed
