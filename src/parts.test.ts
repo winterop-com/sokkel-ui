@@ -1876,6 +1876,16 @@ const expandControl = (elements: El[]) =>
     elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === RAIL_WORDS.expand)
 const groupTitle = (elements: El[]) => byText(elements, 'p', 'Operate')
 const railEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator')
+/** The text of a markup string: its tags taken away until none is left, so a tag a removal joins up goes too. */
+const markupText = (markup: string) => {
+    let text = markup
+    for (let before = ''; before !== text;) {
+        before = text
+        text = text.replace(/<[^>]*>/g, '')
+    }
+    return text
+}
+
 const stripEntry = (elements: El[], label: string) =>
     elements.find(
         (element) =>
@@ -7808,7 +7818,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
         setWhen: [
             'SECRET_FIELD_WORDS.setWhen',
             (said: (when: ReactNode) => ReactNode, fill) =>
-                renderToStaticMarkup(createElement('span', null, said(String(fill.when)))).replace(/<[^>]+>/g, ''),
+                markupText(renderToStaticMarkup(createElement('span', null, said(String(fill.when))))),
         ],
         replace: 'SECRET_FIELD_WORDS.replace',
         replaceLabel: ['SECRET_FIELD_WORDS.replaceLabel', (said: (label: string) => string, fill) => said(String(fill.label))],

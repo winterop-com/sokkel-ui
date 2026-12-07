@@ -122,7 +122,7 @@ Fences are highlighted in the theme's code colors, each language loaded the firs
 
 \`\`\`typescript
 export async function retry(run: Run): Promise<Run> {
-    return api.post(\`/runs/\${run.id}/retry\`, { from: run.failedStep })
+    return api.post(\`/runs/\u0024{run.id}/retry\`, { from: run.failedStep })
 }
 \`\`\`
 
