@@ -191,6 +191,7 @@ export function ComparePage({ id }: { id: string | undefined }) {
                         <SliderField
                             id="compare-temperature"
                             label="Temperature"
+                            editable
                             value={draft.temperature}
                             onValueChange={(temperature) => change({ temperature })}
                             max={2}

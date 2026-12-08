@@ -12,7 +12,7 @@ import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
-import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
+import { Tree, type TreeNode, type TreeRowControl } from '@winterop-com/sokkel-ui/Tree'
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { keyLabels } from '@winterop-com/sokkel-ui/lib/keys'
@@ -40,7 +40,7 @@ import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
 import { go } from 'tidevann-shared/router'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
-import { Dialogs } from './Dialogs'
+import { Dialogs, sayRenamed } from './Dialogs'
 import { clock, day, wordCount, type Note } from './model'
 import { NotePanel } from './NotePanel'
 import { AllNotes, NOTE_KIND } from './pages/AllNotes'
@@ -61,17 +61,17 @@ const PAGES = ['notes', 'folder', 'note', 'daily', 'tags', 'graph', 'search'] as
 /** Where the shell sets its panel as a column rather than a sheet over the content. */
 const WIDE = '(min-width: 64rem)'
 
-/** What the note or the folder a tree row stands for offers in its menu. */
-function useRowActions(): (node: TreeNode) => DataAction[] {
+/** What the note or the folder a tree row stands for offers in its menu; Rename renames the row in place. */
+function useRowActions(): (node: TreeNode, row: TreeRowControl) => DataAction[] {
     const { vault, ask, newNote, open } = useVault()
-    return (node) => {
+    return (node, row) => {
         if (node.id.startsWith('folder:')) {
             const id = node.id.slice('folder:'.length)
             return [
                 { id: 'new-note', label: 'New note', icon: <FilePlus />, onSelect: () => newNote(id) },
                 { id: 'new-folder', label: 'New folder', icon: <FolderPlus />, onSelect: () => ask({ kind: 'new-folder', parent: id }) },
                 { id: 'line', separator: true },
-                { id: 'rename', label: 'Rename', icon: <Pencil />, onSelect: () => ask({ kind: 'rename-folder', id }) },
+                { id: 'rename', label: 'Rename', icon: <Pencil />, onSelect: row.rename },
                 { id: 'move', label: 'Move to', icon: <FolderInput />, onSelect: () => ask({ kind: 'move-folder', id }) },
                 { id: 'line-2', separator: true },
                 { id: 'delete', label: 'Delete', icon: <Trash2 />, destructive: true, onSelect: () => ask({ kind: 'delete-folder', id }) },
@@ -80,7 +80,7 @@ function useRowActions(): (node: TreeNode) => DataAction[] {
         if (!vault.byId.has(node.id)) return []
         return [
             { id: 'open', label: 'Open', icon: <FileText />, onSelect: () => open(node.id) },
-            { id: 'rename', label: 'Rename', icon: <Pencil />, onSelect: () => ask({ kind: 'rename-note', id: node.id }) },
+            { id: 'rename', label: 'Rename', icon: <Pencil />, onSelect: row.rename },
             { id: 'move', label: 'Move to', icon: <FolderInput />, onSelect: () => ask({ kind: 'move-note', id: node.id }) },
             { id: 'line', separator: true },
             {
@@ -97,7 +97,7 @@ function useRowActions(): (node: TreeNode) => DataAction[] {
 /** The notes app: the rail of places over the vault's tree, the page the route names, a note's links beside it, and the palettes. */
 export function Notes({ frame }: { frame: Frame }) {
     const state = useVault()
-    const { vault, prefs, setPrefs, open, openDay, newNote, ask, order, place, save, drafts } = state
+    const { vault, prefs, setPrefs, open, openDay, newNote, ask, order, place, save, drafts, renameNote, renameFolder } = state
     // Settings open as a dialog over the page they were opened from.
     const settings = useOverlayRoute(frame.route, 'settings', { fallback: ['notes'] })
     const [first = 'notes', second] = settings.route
@@ -347,6 +347,12 @@ export function Notes({ frame }: { frame: Frame }) {
                                     defaultExpanded={['folder:runbooks', 'folder:jobs']}
                                     openOnChoose
                                     actions={rowActions}
+                                    // A name the vault refuses is said under the field, which stays open with it.
+                                    onRename={(id, name) =>
+                                        id.startsWith('folder:')
+                                            ? renameFolder(id.slice('folder:'.length), name)
+                                            : renameNote(id, name).then((count) => sayRenamed(count, name))
+                                    }
                                     onMove={placeAt}
                                     order={treeOrder}
                                     accepts={(drag) => drag.kind === NOTE_KIND}

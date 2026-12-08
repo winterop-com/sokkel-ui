@@ -1,13 +1,12 @@
 import { CheckList, type Check } from '@winterop-com/sokkel-ui/CheckList'
 import { DataTable, type DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
-import { LogView } from '@winterop-com/sokkel-ui/LogView'
+import { LOG_LEVELS, LogView } from '@winterop-com/sokkel-ui/LogView'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Progress, ProgressLabel, ProgressValue } from '@winterop-com/sokkel-ui/primitives/progress'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { RelativeTime } from '@winterop-com/sokkel-ui/RelativeTime'
-import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
@@ -40,7 +39,6 @@ export function RunnerPage() {
     const { runner, loaded, models, prefs, events, downloads } = useApp()
     const now = useNow()
     const [pick, setPick] = useState(prefs.defaultModel)
-    const [query, setQuery] = useState('')
     const [source, setSource] = useState<'all' | LogEvent['source']>('all')
     const status = runner?.status ?? 'down'
     const used = loaded.reduce((sum, one) => sum + one.memory, 0)
@@ -162,10 +160,9 @@ export function RunnerPage() {
         },
     ]
 
-    const words = query.trim().toLowerCase()
     const lines = [...events]
         .sort((a, b) => a.time - b.time)
-        .filter((event) => (source === 'all' || event.source === source) && (words === '' || event.text.toLowerCase().includes(words)))
+        .filter((event) => source === 'all' || event.source === source)
         .slice(-400)
         .map((event) => ({ at: clockSeconds(event.time), level: LEVEL[event.level], source: event.source, text: event.text }))
 
@@ -290,10 +287,7 @@ export function RunnerPage() {
                     />
                 }
             >
-                <Stack gap="md">
-                    <SearchField value={query} onValueChange={setQuery} placeholder="Search" />
-                    <LogView lines={lines} follow query={query} className="h-80" />
-                </Stack>
+                <LogView lines={lines} follow filter defaultQuery="" defaultLevels={LOG_LEVELS} className="h-80" />
             </Section>
         </Stack>
     )

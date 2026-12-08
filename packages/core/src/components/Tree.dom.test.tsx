@@ -476,6 +476,49 @@ describe('renaming a row', () => {
         expect(onRename).toHaveBeenCalledTimes(1)
         expect(at.querySelector('input')).toBeNull()
     })
+
+    it('keeps the field open and says why as the name is refused', async () => {
+        const onRename = vi.fn((_id: string, name: string) => (name === 'Sun light' ? 'A light has that name.' : undefined))
+        const at = await mount(<Tree label="Scene" nodes={scene} onRename={onRename} />)
+        await act(async () => rowOf(at, 'water')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+        const field = at.querySelector<HTMLInputElement>('input[aria-label="Rename Water"]')
+        await act(async () => {
+            if (field !== null) field.value = 'Sun light'
+            field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        })
+        expect(at.querySelector('input')?.getAttribute('aria-invalid')).toBe('true')
+        expect(at.querySelector('[role="alert"]')?.textContent).toBe('A light has that name.')
+        await act(async () => {
+            if (field !== null) field.value = 'Sea'
+            field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        })
+        expect(onRename).toHaveBeenLastCalledWith('water', 'Sea')
+        expect(at.querySelector('input')).toBeNull()
+    })
+
+    it('opens the field from a menu item that calls its row rename', async () => {
+        let start: (() => void) | undefined
+        const at = await mount(
+            <Tree
+                label="Scene"
+                nodes={scene}
+                onRename={() => undefined}
+                actions={(node, row) => {
+                    if (node.id === 'water') start = row.rename
+                    return [{ id: 'rename', label: 'Rename', onSelect: row.rename }]
+                }}
+            />,
+        )
+        await act(async () => start?.())
+        expect(at.querySelector('input[aria-label="Rename Water"]')).not.toBeNull()
+    })
+
+    it('leaves a row that is not renamable as it is', async () => {
+        const fixed = scene.map((node) => (node.id === 'water' ? { ...node, renamable: false } : node))
+        const at = await mount(<Tree label="Scene" nodes={fixed} onRename={() => undefined} />)
+        await act(async () => rowOf(at, 'water')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+        expect(at.querySelector('input')).toBeNull()
+    })
 })
 
 describe('row toggles', () => {
