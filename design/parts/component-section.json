@@ -1,0 +1,114 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "component-section",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "1137c91"},
+        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+    },
+    "summary": "One component of the thing an inspector shows, such as a light or an audio source: a header with a chevron that folds the body, an optional box that turns the component on and off, the component's icon and title, and its more menu, over the component's rows. A press anywhere on the header folds it, save on the box and the menu. While the component is off its title is muted and its body dimmed, still there to edit. sokkel-ui's ComponentSection, beside InspectorSection, which stays a plain titled section.",
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/Inspector.tsx", "packages/core/src/components/Inspector.shared.ts"]
+    },
+    "anatomy": {
+        "header": "One row density.control tall on panel-ground, 4 in at each side and 6 between its pieces; a press on it, outside the box and the menu, folds the body.",
+        "chevron": "The fold button, 20 square, corners radius-sm: a chevron 14 in muted-foreground pointing right while folded and down while open, turning over motion-fast. Named by the title; it says whether the body is shown (aria-expanded).",
+        "box": "With enabled or defaultEnabled: parts/yes-no-field's checkbox, named words.enabled, ticked while the component is on.",
+        "icon": "The component's icon, 14, in muted-foreground.",
+        "title": "The component's name on one line in text.xs at 500, cut with an ellipsis; foreground while on, muted-foreground while off.",
+        "menu": "With menu: a ghost icon button square at xs with a horizontal ellipsis, named words.menu, that opens parts/dropdown-menu with the menu's entries (a label with its icon, destructive in the critical tone, disabled shut) and its separators, aligned to its end, 192 wide.",
+        "body": "The component's rows under the header, 8 in at the sides, 6 over and 8 under, 4 apart; at disabled-opacity while the component is off. Hidden while folded.",
+        "section": "The whole: the header over the body, a border rule under it."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "title": {"type": "node", "does": "The component's name."},
+        "icon": {"type": "node", "does": "The component's icon, before its title."},
+        "open": {"type": "boolean", "does": "Whether the body shows, held from outside with onOpenChange."},
+        "defaultOpen": {
+            "type": "boolean",
+            "default": true,
+            "does": "Whether the body shows at the start when open is not given."
+        },
+        "onOpenChange": {
+            "type": "callback",
+            "does": "Hears every fold and unfold, from the chevron or a press on the header."
+        },
+        "enabled": {
+            "type": "boolean",
+            "does": "Whether the component is on, held from outside with onEnabledChange; given, the header draws the box."
+        },
+        "defaultEnabled": {
+            "type": "boolean",
+            "does": "Whether the component is on at the start when enabled is not given; given, the header draws the box."
+        },
+        "onEnabledChange": {"type": "callback", "does": "Hears the box turning the component on or off."},
+        "menu": {
+            "type": "rows",
+            "does": "What the header's more button offers, as a tree row's actions do: { id, label, icon?, destructive?, disabled?, onSelect } or { id, separator }."
+        }
+    },
+    "sizes": {
+        "header": {"height": "density.control", "padX": 4, "gap": 6},
+        "chevron": {"width": 20, "height": 20, "icon": 14, "radius": "radius-sm"},
+        "icon": {"icon": 14},
+        "body": {"padX": 8, "padY": 6, "gap": 4, "note": "6 over and 8 under."}
+    },
+    "states": {
+        "rest": {"means": "Open and on: the header over the rows."},
+        "folded": {
+            "means": "Only the header shows; the chevron points right.",
+            "reached": "a press on the header or the chevron, open false or defaultOpen false"
+        },
+        "off": {
+            "means": "The component turned off: the title muted and the body at disabled-opacity.",
+            "reached": "the box, enabled false or defaultEnabled false"
+        },
+        "focus": {
+            "means": "Keyboard focus on the chevron: the focus outline around it.",
+            "reached": "Tab",
+            "on": "keyboard"
+        }
+    },
+    "pieces": {
+        "header": {"rest": {"ground": "panel-ground"}},
+        "chevron": {
+            "rest": {"ink": "muted-foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "icon": {"rest": {"ink": "muted-foreground"}},
+        "title": {"rest": {"ink": "foreground", "text": "text.xs", "weight": 500}, "off": {"ink": "muted-foreground"}},
+        "section": {"rest": {"rule": "border", "note": "1 wide under the body, or under the header while folded."}}
+    },
+    "keyboard": [
+        {
+            "keys": ["Click"],
+            "does": "Folds or unfolds the body, unless the press is on the box or the menu.",
+            "when": "on the header"
+        },
+        {"keys": ["Enter", "Space"], "does": "Folds or unfolds the body.", "when": "the chevron has focus"},
+        {"keys": ["Space"], "does": "Turns the component on or off.", "when": "the box has focus"}
+    ],
+    "words": {"menu": "More actions", "enabled": "Enabled"},
+    "messages": {
+        "menu": {"id": "componentSection.menu", "en": "More actions"},
+        "enabled": {"id": "componentSection.enabled", "en": "Enabled"}
+    },
+    "appText": {"title": "The component's name, such as Audio source.", "menu": "Each entry's label."},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 237b5f8: no such part; egui's Inspector exists, the section header with a box and a menu is new."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 248f24e: no such part."
+        }
+    ]
+}

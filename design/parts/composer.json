@@ -11,12 +11,12 @@
             "note": "Composer (chat.rs) draws the stacked box and the inline pill that opens into it, attach, the tools, Send and Stop, file and image chips, Enter and Shift+Enter, and disabled. Dictation, mentions, dropped files, and audio and video attachments are not drawn yet."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "83a2c31",
             "note": "As proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. The mention list (c16, 9): the people suggested at the caret from the app's list or its search, a popup over the caret's line in the dropdown menu's paints with the chosen row on accent, a row each (name, detail, @handle), the empty and searching words, Up and Down stopping at the ends with Home and End, Enter or Tab putting @handle and a space in (never sending, waiting while the search answers), Escape until the next @, the pointer; no avatar, its picture being the app's, as the cells note reads. As its cells note reads the rest (C37): a paste of nothing but paths to files that exist is the drop, accept read by the name, taken files to onAttach and the rest to onRefuse; no over state or drop overlay, words.drop said in attach's tip; the app's dictation: the mic glyph before Send, the secondary check while it hears, the faded stop while it transcribes (still a stop), the cancel in attach's place, the strip with the critical mark, the level in spark-levels in primary or the words heard in muted-foreground cut at their start, and m:ss; the failure rows in critical-ink with the catalog's words (composerDictation.refused, missing, failed) or the app's; Escape after the mention list's; a file one Tab stop with Delete and Backspace; a video's row with play before its name, named player.play and the file, Enter or Space opening the lg dialog titled by the file with its 16:9 body handed to the app; a recording's row a file's with its duration as m:ss and no waveform."
         }
     },
-    "summary": "Where a message to an assistant is written: a box on the field's ground, rounded by radius-composer, holding a text that grows with what is typed up to textMaxHeight, the files waiting to go, and the controls: attach, the app's tools, the microphone and a round Send, which becomes Stop while an answer streams. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. Files come in by the attach button, a paste or a drop; Send waits while a file uploads or a dictation runs. Stacked, the text is on top and the controls in a row under it. Inline, it is one line, a pill, until the text (or the placeholder, while there is none) does not fit there or files, dictation or a failure show: then it opens into the box, and it closes back once the text fits again, its corners easing between the two.",
+    "summary": "Where a message to an assistant is written: a box on the field's ground, rounded by radius-composer, holding a text that grows with what is typed up to textMaxHeight, the files waiting to go, chips for what the message is about, and the controls: attach, the app's tools, the microphone and a round Send, which becomes Stop while an answer streams. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. Files come in by the attach button, a paste or a drop; Send waits while a file uploads or a dictation runs. An optional note sits under the controls. Stacked, the text is on top and the controls in a row under it. Inline, it is one line, a pill, until the text (or the placeholder, while there is none) does not fit there or files, context, a note, dictation or a failure show: then it opens into the box, and it closes back once the text fits again, its corners easing between the two.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Composer.tsx",
@@ -39,6 +39,7 @@
         "dictate": "With dictation, where the page can dictate with what the app gave: a round ghost icon button with a microphone before Send, named words.dictation.dictate; while it hears, a secondary one with a check named words.dictation.finish; while it transcribes, named words.dictation.transcribing and shut.",
         "send": "words.send: a round filled icon button (parts/button default) with an arrow up, square at sm stacked and at md inline. While the composer is not ready to send (nothing written and no file, a file uploading, a dictation running, busy or disabled) it is shut, at disabled-opacity, and named words.waiting while a file uploads.",
         "stop": "In Send's place while busy, with onStop: words.stop, a round icon button with a filled square, secondary stacked and filled inline.",
+        "context": "With context: what the message is about (the object chosen, a file open), a chip each over the text and over the files, wrapping, 4 apart: 12 in and 12 over stacked, 6 in and 6 over inline. Each is parts/chip at sm in the info tone, its icon before its label, cut with an ellipsis; with onRemoveContext it ends in the chip's remove button, named words.remove and the label.",
         "attachments": "The files waiting to go, over the text, wrapping, 8 apart: 12 in and 12 over stacked, 6 in and 6 over inline.",
         "fileChip": "A file: 56 tall, at most 224 wide, on the card with a border edge, radius-md, 10 across: its icon (or the upload's spinner, or a ring filled to its progress), then its name in text.badge and its detail, or Uploading and its share, in muted-foreground.",
         "imageChip": "An image: a 56 square of it, radius-md, edged in border; at half strength with the spinner or ring over it while it uploads.",
@@ -48,7 +49,8 @@
         "dropOverlay": "While files are dragged over the composer: words.drop, centered over it on background at 80 percent, in the action role.",
         "failure": "When a dictation failed: why (words.dictation.refused, missing or failed) on a line of its own over the row, a circled alert 14 before it, in critical-ink at the help role, wrapping as far as it needs, until the next press or Escape.",
         "dictationStrip": "In the tools' place while a dictation hears: a pulsing critical mark 8 round, the voice's level (or, with the browser's recognition, the words heard so far, the latest kept in view) named words.dictation.level, and the time in the code face; while it transcribes, a spinner and words.dictation.transcribing. 32 tall, 8 apart.",
-        "mentionList": "With mentions: the people suggested at the caret as an @ is typed, 256 wide and at most 256 tall, 4 from the caret's line, named words.mentions.label; words.mentions.empty when no one matches, words.mentions.searching while the app's search answers."
+        "mentionList": "With mentions: the people suggested at the caret as an @ is typed, 256 wide and at most 256 tall, 4 from the caret's line, named words.mentions.label; words.mentions.empty when no one matches, words.mentions.searching while the app's search answers.",
+        "note": "With note: a short line under the controls, in text.xs and muted-foreground, such as where the message's changes apply: 12 in and 10 under stacked, 6 in on a line of its own inline."
     },
     "standsOn": {"default": "field", "box": "background", "remove": "card"},
     "options": {
@@ -77,6 +79,18 @@
         "onCancel": {
             "type": "callback",
             "does": "Stops a file's upload and drops it; a file still uploading cannot be taken off without it."
+        },
+        "context": {
+            "type": "rows",
+            "does": "What the message is about, as chips over the text: { id, label, icon? }. Inline, any opens the pill into the box."
+        },
+        "onRemoveContext": {
+            "type": "callback",
+            "does": "Hears a context chip's remove button with its id; without it the chips have no remove button."
+        },
+        "note": {
+            "type": "node",
+            "does": "A short line under the controls, such as where the message's changes apply. Inline, it opens the pill into the box."
         },
         "accept": {
             "type": "text",
@@ -393,6 +407,18 @@
             "what": "gaps",
             "spec": "This spec.",
             "today": "As of ebf2a56, there is no dictation (no microphone, strip, failure line or Escape to cancel), no mentions list, and no files dragged over (no over state, primary ring or drop words). Attachments are image or file only, drawn as chips: no image squares, recordings or videos, no accept, onRefuse or onCancel. The within ring shows only while the text has focus, not a control. The corners do not ease between pill and box. On a touch screen Enter still sends. Below 768 the buttons are not finger squares. ComposerWords lacks drop, cancel, close and the dictation and mention words."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "context and note",
+            "spec": "anatomy.context, anatomy.note; options context, onRemoveContext, note.",
+            "today": "As of ebf2a56: no context chips and no note."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "context and note",
+            "spec": "anatomy.context, anatomy.note; options context, onRemoveContext, note.",
+            "today": "As of 83a2c31: no context chips and no note."
         }
     ]
 }

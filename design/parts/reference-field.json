@@ -1,0 +1,145 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "reference-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "1137c91"},
+        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+    },
+    "summary": "Points at one object or asset, such as a texture, a clip or a prefab in a scene: its icon and name in a field, a button that clears it, and a pick button that opens a search list of the things it can point at (parts' async select list, over options or a search the app answers), narrowed to the kinds it accepts. Inside a drag area it also takes a thing dropped on it, such as an asset grid's tile or a listing's row, of a kind it accepts: while one is over it, its edge is dashed in primary and it says what dropping sets.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/ReferenceField.tsx",
+            "packages/core/src/components/ReferenceField.shared.ts",
+            "packages/core/src/components/reference-field-drop.tsx",
+            "packages/core/src/components/AsyncSelect.tsx"
+        ]
+    },
+    "anatomy": {
+        "field": "The box: density.control tall (a finger below 768), on field with a 1 wide input edge, corners radius-control, 8 in at the start and 2 at the end, 6 between its pieces. The invalid edge with invalid.",
+        "icon": "With renderIcon: the thing's icon, 16, in muted-foreground, before its name.",
+        "name": "What it points at on one line in text.sm, cut with an ellipsis; words.none in muted-foreground while it points at nothing; words.drop with the dragged thing's name while one it takes is over it.",
+        "clear": "While it points at something: a button density.control-xs square, corners radius-sm, with an X 14 in muted-foreground (foreground on hover), named words.clear; it points the field at nothing.",
+        "pick": "A button density.control-xs square, corners radius-sm, with a crosshair 14 in muted-foreground, named words.pick: it opens the search list under the field, at least as wide as it, the thing chosen checked; choosing one points the field at it.",
+        "dropOver": "While a thing it takes is dragged over it: the edge dashed in primary on accent, its ink accent-foreground, the dragged thing's icon and words.drop with its name."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "value": {
+            "type": "node",
+            "does": "What it points at, { id, label, kind? } or null, held from outside with onValueChange."
+        },
+        "defaultValue": {"type": "node", "does": "What it points at at the start when value is not given."},
+        "onValueChange": {
+            "type": "callback",
+            "does": "Hears the thing chosen from the list, dropped on it, or null from the clear button."
+        },
+        "accept": {"type": "rows", "does": "The kinds it takes, from the list and from a drop; every kind without it."},
+        "options": {
+            "type": "rows",
+            "does": "Every thing it can point at, held here and narrowed as the search is typed."
+        },
+        "loadOptions": {
+            "type": "callback",
+            "does": "Answers a search with the things it can point at, or a page of them, as the async select's load does."
+        },
+        "renderIcon": {"type": "callback", "does": "A thing's icon, before its name in the field and in the list."},
+        "label": {
+            "type": "text",
+            "does": "What the field is called, for a screen reader, where no label names it; the drop target's name."
+        },
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "Shows what it points at, dimmed, with no clear button, no list and no drop."
+        },
+        "invalid": {"type": "boolean", "default": false, "does": "Draws the invalid edge."}
+    },
+    "sizes": {
+        "field": {
+            "height": "density.control",
+            "phoneMinHeight": "spacing-finger",
+            "padX": 8,
+            "gap": 6,
+            "radius": "radius-control",
+            "text": "text.sm",
+            "note": "8 in at the start, 2 at the end."
+        },
+        "icon": {"icon": 16},
+        "pick": {
+            "width": "density.control-xs",
+            "height": "density.control-xs",
+            "icon": 14,
+            "radius": "radius-sm",
+            "note": "The clear button is the same."
+        }
+    },
+    "states": {
+        "rest": {"means": "Pointing at something, or at nothing."},
+        "focus": {
+            "means": "Keyboard focus on the clear or the pick button: the focus outline around it.",
+            "reached": "Tab",
+            "on": "keyboard"
+        },
+        "dropOver": {
+            "means": "A thing it takes dragged over it: the edge dashed in primary on accent.",
+            "reached": "a drag inside a drag area",
+            "sokkel-ui": "data-drop-over"
+        },
+        "invalid": {"means": "The invalid edge.", "reached": "invalid"},
+        "disabled": {"means": "Shut: at disabled-opacity, no clear button, no list, no drop.", "reached": "disabled"}
+    },
+    "pieces": {
+        "field": {
+            "rest": {"ground": "field", "edge": "input", "ink": "foreground"},
+            "dropOver": {"ground": "accent", "edge": "primary", "ink": "accent-foreground", "note": "The edge dashed."}
+        },
+        "icon": {"rest": {"ink": "muted-foreground"}},
+        "clear": {
+            "rest": {"ink": "muted-foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "pick": {
+            "rest": {"ink": "muted-foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Opens the search list, the search focused.",
+            "when": "the pick button has focus"
+        },
+        {"keys": ["Enter", "Space"], "does": "Points the field at nothing.", "when": "the clear button has focus"}
+    ],
+    "words": {"none": "None", "pick": "Pick", "clear": "Clear", "drop": "Drop to set {item}"},
+    "messages": {
+        "none": {"id": "referenceField.none", "en": "None"},
+        "pick": {"id": "referenceField.pick", "en": "Pick"},
+        "clear": {"id": "referenceField.clear", "en": "Clear"},
+        "drop": {"id": "referenceField.drop", "en": "Drop to set {item}"}
+    },
+    "samples": {"drop": [{"with": {"item": "wood_albedo"}, "says": "Drop to set wood_albedo"}]},
+    "appText": {"value": "The thing's name.", "label": "What the field is called, such as Cookie."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "A drag carries the thing in its value, or in its value's row as a listing's rows and an asset grid's tiles do (referenceOf); the drag engine is loaded the first time a field is drawn, and outside a DragDrop the field takes no drops."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 237b5f8: no such part; egui has no drag and drop between widgets yet, so it would start as pick only."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 248f24e: no such part."
+        }
+    ]
+}
