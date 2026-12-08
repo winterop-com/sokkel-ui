@@ -66,3 +66,21 @@ export const SKIES = {
     ),
     fog: sky(['#b9c3c9', '#e5e9eb']),
 } as const
+
+/** A texture for a scene's material: a square of SVG, the same on every render. */
+function texture(body: string): string {
+    return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">${body}</svg>`)
+}
+
+/** Textures of the harbor scene: the lighthouse beam's cookie, the planks' wood, and the water's ripple. */
+export const TEXTURES = {
+    beamCookie: texture(
+        '<defs><radialGradient id="c"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9d9d9"/><stop offset="1" stop-color="#000000"/></radialGradient></defs><rect width="128" height="128" fill="#000000"/><circle cx="64" cy="64" r="56" fill="url(#c)"/><path d="M64 8v112M8 64h112" stroke="#000000" stroke-width="6" opacity=".55"/>',
+    ),
+    woodAlbedo: texture(
+        '<rect width="128" height="128" fill="#9c6b3f"/><path d="M0 18h128M0 50h128M0 82h128M0 114h128" stroke="#6f4627" stroke-width="3"/><path d="M0 8c30 4 60-4 128 2M0 30c40 5 80-5 128 1M0 62c30-4 70 6 128-2M0 96c50 4 80-6 128 0" stroke="#b9875a" stroke-width="2" fill="none"/><ellipse cx="88" cy="40" rx="7" ry="4" fill="#6f4627"/>',
+    ),
+    ripple: texture(
+        '<rect width="128" height="128" fill="#355070"/><g fill="none" stroke="#9fc5e8" stroke-width="2" opacity=".7"><circle cx="64" cy="64" r="12"/><circle cx="64" cy="64" r="28"/><circle cx="64" cy="64" r="44"/><circle cx="64" cy="64" r="60"/></g>',
+    ),
+} as const

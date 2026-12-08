@@ -33,6 +33,22 @@ describe('PaneTabs', () => {
         expect(full).not.toContain('Close Chat')
     })
 
+    it('draws a count after the label and a disabled tab off but focusable', () => {
+        const html = renderToStaticMarkup(
+            <PaneTabs
+                tabs={[
+                    { id: 'step', label: 'Step' },
+                    { id: 'problems', label: 'Problems', count: 3 },
+                    { id: 'log', label: 'Log', disabled: true, hint: 'Not run yet' },
+                ]}
+            />,
+        )
+        expect(html).toMatch(/>Problems<span[^>]*>3<\/span>/)
+        const log = html.slice(html.indexOf('data-tab="log"'))
+        expect(log).toMatch(/^[^>]*><button[^>]*aria-disabled="true"/)
+        expect(log).not.toMatch(/^[^>]*><button[^>]* disabled=""/)
+    })
+
     it('composes with a panel the app draws, every tab controlling it', () => {
         const html = renderToStaticMarkup(<PaneTabs tabs={TABS.map(({ id, label }) => ({ id, label }))} panelId="pane" />)
         expect(html).not.toContain('role="tabpanel"')

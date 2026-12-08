@@ -114,6 +114,9 @@ release and empties it.
   `rgba()` and `rgb(r g b / a)`, `Hsv` carries an optional `a`, and `alphaOf` and `withAlpha` read
   and set a color's alpha. Without `alpha` nothing changes: colors are `#rrggbb` as before.
 - `ColorPicker`'s words gain `alpha` (`colorPicker.alpha`).
+- `PaneTabs`: a `PaneTab` takes `count`, drawn after its label in figures as `Segmented`'s count
+  is ("Problems 3"), and `disabled` with a `hint`: the tab shows but cannot be shown, still taking
+  focus so the hint says why in a tooltip ("Not run yet").
 
 ## Changed
 
