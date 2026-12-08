@@ -4,7 +4,8 @@ import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { createContext, useContext } from 'react'
 
 import { cn } from '../../lib/cn'
-import { formatPercent } from '../../lib/percent'
+import { formatPercent } from '../../lib/percent.shared'
+import { useLocale } from '../../lib/words'
 
 /** What the value says when the app gives no `format`: the share as `formatPercent` writes it, as `DownloadButton` says it. */
 const Said = createContext<string | undefined>(undefined)
@@ -13,13 +14,14 @@ export type ProgressProps = ProgressPrimitive.Root.Props
 
 /**
  * A bar of how far something has come. Without a `format` its value is said as `formatPercent`
- * writes a share, rounded as every share in the library is: never `0%` once begun nor `100%`
- * before the end.
+ * writes a share in the locale, rounded as every share in the library is: never `0%` once begun nor
+ * `100%` before the end.
  */
 function Progress({ className, children, value, min = 0, max = 100, format, getAriaValueText, ...props }: ProgressProps) {
+    const locale = useLocale()
     const said =
         format === undefined && value !== null && value !== undefined && Number.isFinite(value) && max > min
-            ? formatPercent((value - min) / (max - min))
+            ? formatPercent((value - min) / (max - min), locale)
             : undefined
     return (
         <Said.Provider value={said}>

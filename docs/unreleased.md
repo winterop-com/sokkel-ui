@@ -77,7 +77,7 @@ release and empties it.
   `SCHEMA_FORM_WORDS.use(fix)` and `fallback(value)`, given the value as text, and
   `removeEntry(field, key)`, with the new `removeRow(field, row)` for a row that has no key yet.
 - React Server Components: every module that uses hooks (or makes a context, or hands a prop a
-  function) now starts with `'use client'`, 407 in all. Its plain values (the `*_WORDS`, `*_PART`
+  function) now starts with `'use client'`, 409 in all. Its plain values (the `*_WORDS`, `*_PART`
   and `*_MESSAGES`, the `*Variants`, constants and helpers) moved into a server-safe module beside
   it, `<module>.shared`, which the client module re-exports, so every import path keeps working in a
   client. Code a server runs reads a plain value from the `.shared` path, since through
@@ -187,6 +187,10 @@ release and empties it.
 - `SchemaForm`: the counts in its English words ("3 more fields", "Item 2", a map's row) are
   written in the `LocaleProvider`'s locale where its catalog does not say the word, as the data
   table's are. Without a provider they stay en-US.
+- `Meter`, `Progress`, `BarList`, `DetectionGallery`, `DetectionOverlay` and `ImageAnnotations`:
+  without a `format`, a share is written as a whole percent in the `LocaleProvider`'s locale, so
+  under `locale="nb-NO"` it reads "42 %" and at its edges "<1 %" and ">99 %"; before, it was always
+  written in en-US. Without a provider, and in en-US, it is unchanged ("42%", "<1%", ">99%").
 - `DOWNLOAD_BUTTON_WORDS.share` is also given the share's edge (`percentShare`), and
   `FILE_PREVIEW_WORDS.rows` whether every row is shown.
 - The forms size budget's start rises from 198.3 to 199.4 kB: the schema form's issue words now

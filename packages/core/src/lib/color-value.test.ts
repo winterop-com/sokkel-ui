@@ -11,6 +11,10 @@ describe('readColor', () => {
 
     it('reads rgb()', () => {
         expect(readColor('rgb(30, 144, 255)')).toBe('#1e90ff')
+        expect(readColor('rgb(30 144 255)')).toBe('#1e90ff')
+        expect(readColor('rgb( 30 ,144 , 255 )')).toBe('#1e90ff')
+        expect(readColor('rgb(30,,144,255)')).toBeNull()
+        expect(readColor(`rgb(1${' '.repeat(50000)}x)`)).toBeNull()
     })
 
     it('refuses what is not a color', () => {

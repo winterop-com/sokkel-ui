@@ -4,7 +4,8 @@ import { Meter as MeterPrimitive } from '@base-ui/react/meter'
 import { createContext, useContext } from 'react'
 
 import { cn } from '../../lib/cn'
-import { formatPercent } from '../../lib/percent'
+import { formatPercent } from '../../lib/percent.shared'
+import { useLocale } from '../../lib/words'
 import { meterTone } from './meter.shared'
 
 export { meterTone } from './meter.shared'
@@ -33,10 +34,12 @@ const FILL: Record<MeterTone, string> = { good: 'bg-good', warning: 'bg-warning'
  * How much of something there is on a known scale, as a bar: a disk filled, a quota used, a battery
  * left; for work under way use `Progress`. With `low` and `high` the bar takes a tone, good up to
  * `low`, the warning tone up to `high` and critical past it, turned around with `optimum="high"` for
- * a scale whose full end is the good one. Without a `format` its value is said as a whole percent.
+ * a scale whose full end is the good one. Without a `format` its value is said as a whole percent in the locale.
  */
 function Meter({ className, children, value, min = 0, max = 100, low, high, optimum, format, getAriaValueText, ...props }: MeterProps) {
-    const said = format === undefined && Number.isFinite(value) && max > min ? formatPercent((value - min) / (max - min)) : undefined
+    const locale = useLocale()
+    const said =
+        format === undefined && Number.isFinite(value) && max > min ? formatPercent((value - min) / (max - min), locale) : undefined
     const tone = meterTone(value, low, high, optimum)
     return (
         <Look.Provider value={{ tone, said }}>

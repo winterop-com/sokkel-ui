@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
-import { formatPercent } from '../lib/percent'
+import { usePercent } from '../lib/percent'
 import { useWords } from '../lib/words'
 import { IMAGE_ANNOTATIONS_PART } from './ImageAnnotations.shared'
 
@@ -47,7 +47,7 @@ export interface ImageAnnotationsProps {
     boxes: readonly ImageBox[]
     /** Each box's tag starts with its place in `boxes`, from 1. */
     numbered?: boolean
-    /** How a confidence is written; a whole percent by default. */
+    /** How a confidence is written; a whole percent in the locale by default. */
     format?: (value: number) => string
     /** The id of the box to draw as active. */
     active?: string
@@ -86,7 +86,7 @@ export function ImageAnnotations({
     alt,
     boxes,
     numbered = false,
-    format = formatPercent,
+    format: givenFormat,
     active,
     onActiveChange,
     onDraw,
@@ -95,6 +95,7 @@ export function ImageAnnotations({
     words: given,
 }: ImageAnnotationsProps) {
     const words = useWords<ImageAnnotationsWords>(IMAGE_ANNOTATIONS_PART, given)
+    const format = usePercent(givenFormat)
     const hint = useId()
     const frame = useRef<HTMLSpanElement>(null)
     const [draft, setDraft] = useState<{ from: { x: number; y: number }; to: { x: number; y: number }; pointer: number } | null>(null)

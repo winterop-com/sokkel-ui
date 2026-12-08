@@ -1,7 +1,9 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { formatPercent } from '../lib/percent'
+import { usePercent } from '../lib/percent'
 
 /** One bar of a bar list: what it is called and its share, from 0 to 1. */
 export interface BarListItem {
@@ -18,7 +20,7 @@ export interface BarListItem {
 
 export interface BarListProps {
     items: readonly BarListItem[]
-    /** How a value is written; a whole percent by default. */
+    /** How a value is written; a whole percent in the locale by default. */
     format?: (value: number) => string
     /** What the list is called, for a screen reader. */
     label?: string
@@ -41,7 +43,8 @@ export interface BarListProps {
  * `active` and `onActiveChange` tie the list to something beside it, such as the boxes over an
  * image: the bar under the pointer is reported, and the active one is drawn on a wash.
  */
-export function BarList({ items, format = formatPercent, label, active, onActiveChange, className }: BarListProps) {
+export function BarList({ items, format: givenFormat, label, active, onActiveChange, className }: BarListProps) {
+    const format = usePercent(givenFormat)
     const noted = items.some((item) => item.note !== undefined && item.note !== null && item.note !== false)
     return (
         <ul

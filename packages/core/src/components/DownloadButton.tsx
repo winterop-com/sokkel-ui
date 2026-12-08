@@ -4,7 +4,7 @@ import { Check, Download, Pause, Play, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { cn } from '../lib/cn'
-import { percentShare, type PercentEdge } from '../lib/percent'
+import { percentShare, type PercentEdge } from '../lib/percent.shared'
 import { IconButton } from './IconButton'
 import { Button } from './ui/button'
 import { buttonVariants } from './ui/button.shared'

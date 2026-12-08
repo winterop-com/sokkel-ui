@@ -154,6 +154,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'lib/overlay': 'the open overlays `useOverlay` keeps',
         'lib/popup': 'the look every popup wears: its ground, corners, edge and elevation',
         'lib/percent': 'how the library writes a share as a percent',
+        'lib/percent.shared': SHARED,
         'lib/scroll-memory': "where `useScrollMemory` keeps a scroller's place",
         'lib/shortcuts': 'the key registry `useShortcuts` binds in; its types are exported by `hooks/use-shortcuts` and `ShortcutsDialog`',
         'lib/shortcut-groups':
