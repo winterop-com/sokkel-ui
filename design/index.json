@@ -444,6 +444,7 @@
         {"id": "banner", "file": "parts/banner.json", "status": "stable"},
         {"id": "side-panel", "file": "parts/side-panel.json", "status": "stable"},
         {"id": "pane-tabs", "file": "parts/pane-tabs.json", "status": "preview"},
+        {"id": "dock-layout", "file": "parts/dock-layout.json", "status": "preview"},
         {"id": "problem", "file": "parts/problem.json", "status": "stable"},
         {"id": "json-tree", "file": "parts/json-tree.json", "status": "stable"},
         {"id": "secret-field", "file": "parts/secret-field.json", "status": "stable"},
