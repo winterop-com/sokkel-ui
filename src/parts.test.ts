@@ -63,6 +63,7 @@ import {
     type TimelineClip,
     type TimelineTrack,
 } from '@winterop-com/sokkel-ui/ClipTimeline'
+import { SCHEMA_FORM_WORDS } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
 import { DASHBOARD_PANEL_WORDS, DashboardPanel, SPAN, type DashboardPanelProps } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { DASHBOARD_ARRANGE_WORDS, DashboardArrange } from '@winterop-com/sokkel-ui/dashboard/DashboardArrange'
@@ -14649,7 +14650,64 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
     },
 }
 
+const SCHEMA_FORM = source('components/schema/SchemaForm.tsx')
+const FIELD_SOURCE = source('components/Field.tsx')
+
+const SCHEMA_FORM_ADAPTER: Adapter = {
+    wordObjects: { SCHEMA_FORM_WORDS },
+    complete: [],
+    words: {
+        use: ['SCHEMA_FORM_WORDS.use', (said: (fix: string) => string, fill) => said(String(fill.fix))],
+        add: 'SCHEMA_FORM_WORDS.add',
+        remove: 'SCHEMA_FORM_WORDS.remove',
+        choose: 'SCHEMA_FORM_WORDS.choose',
+        none: 'SCHEMA_FORM_WORDS.none',
+        notJson: 'SCHEMA_FORM_WORDS.notJson',
+        item: ['SCHEMA_FORM_WORDS.item', (said: (place: number) => string, fill) => said(Number(fill.place))],
+        itemAction: [
+            'SCHEMA_FORM_WORDS.itemAction',
+            (said: (action: string, item: string) => string, fill) => said(String(fill.action), String(fill.item)),
+        ],
+        moveUp: 'SCHEMA_FORM_WORDS.moveUp',
+        moveDown: 'SCHEMA_FORM_WORDS.moveDown',
+        first: 'SCHEMA_FORM_WORDS.first',
+        last: 'SCHEMA_FORM_WORDS.last',
+        required: 'SCHEMA_FORM_WORDS.required',
+        fallback: ['SCHEMA_FORM_WORDS.fallback', (said: (value: string) => string, fill) => said(String(fill.value))],
+        default: 'SCHEMA_FORM_WORDS.default',
+        key: 'SCHEMA_FORM_WORDS.key',
+        value: 'SCHEMA_FORM_WORDS.value',
+        mapKey: [
+            'SCHEMA_FORM_WORDS.mapKey',
+            (said: (field: string, row: number) => string, fill) => said(String(fill.field), fill.row as number),
+        ],
+        mapValue: [
+            'SCHEMA_FORM_WORDS.mapValue',
+            (said: (field: string, row: number) => string, fill) => said(String(fill.field), fill.row as number),
+        ],
+        removeEntry: [
+            'SCHEMA_FORM_WORDS.removeEntry',
+            (said: (field: string, key: string) => string, fill) => said(String(fill.field), String(fill.key)),
+        ],
+        removeRow: [
+            'SCHEMA_FORM_WORDS.removeRow',
+            (said: (field: string, row: number) => string, fill) => said(String(fill.field), fill.row as number),
+        ],
+        useDefault: ['SCHEMA_FORM_WORDS.useDefault', (said: (value: string) => string, fill) => said(String(fill.value))],
+        repeatedKey: 'SCHEMA_FORM_WORDS.repeatedKey',
+        more: ['SCHEMA_FORM_WORDS.more', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        fewer: 'SCHEMA_FORM_WORDS.fewer',
+        marks: 'SCHEMA_FORM_WORDS.marks',
+    },
+    options: { layout: unionOf(SCHEMA_FORM, 'SchemaFormLayout'), requiredMark: unionOf(FIELD_SOURCE, 'RequiredMark') },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {},
+}
+
 const ADAPTERS: Record<string, Adapter> = {
+    'schema-form': SCHEMA_FORM_ADAPTER,
     'component-section': COMPONENT_SECTION_ADAPTER,
     'swatch-picker': SWATCH_PICKER_ADAPTER,
     'reference-field': REFERENCE_FIELD_ADAPTER,
