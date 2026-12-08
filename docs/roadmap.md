@@ -6,7 +6,13 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.38.12** is the latest release (2026-12-04): no change to the packages; contract 0.38.12, with
+- **0.39.0** is the latest release (2026-12-08): one naming across the parts (breaking: `onValueChange`,
+  `onSelect`, `onOpenChange`, `selected`, and one size scale with `md` and a square `Button`); the
+  sonner toast, `Loaders` and `ThemeToggle` removed into `Toast`, `Loading` and `SchemeToggle`;
+  catalog messages for the primitives' words and for phrases that formatted, written in the app's
+  locale; `TextField`'s `busy`; a rail strip without labels; every client module marked for React
+  Server Components; contract 0.39.0.
+- **0.38.12** (2026-12-04): no change to the packages; contract 0.38.12, with
   sixteen colors going by each paint's source token (c24): faint tints plain at rest, reverse video
   for states and text marks, every color token mapped, and words legible on a light terminal.
 - **0.38.11** (2026-12-03): a new page's own focus, such as `Markdown`

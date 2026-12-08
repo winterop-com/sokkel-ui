@@ -7,13 +7,13 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The six variants at xs, sm, md and lg, icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, and IconButton (xs, sm, md; label as name and tooltip). Not yet: square at lg, destructiveHover, opensMenu, inGroup, invalid, keyboard-only focus ring."
+            "as_of": "237b5f8",
+            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip). Not yet: destructiveHover, opensMenu, inGroup, invalid, keyboard-only focus ring."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "64f4b19",
-            "note": "Every variant and state, icon buttons, inGroup; one row at every size with the edge glyphs and the focus ring beside its ends."
+            "state": "built",
+            "as_of": "248f24e",
+            "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is."
         }
     },
     "summary": "A button: words, an icon and words, or an icon alone named by its label. A button that cannot act says why; a busy one keeps its place and its focus.",
@@ -374,20 +374,8 @@
         {
             "renderer": "sokkel-egui",
             "what": "missing options and states",
-            "spec": "Square at lg, IconButton's tooltip and shortcut, destructiveHover, opensMenu and open, inGroup, invalid, and the xs hit area.",
-            "today": "As of ebf2a56, not built: no square lg; IconButton's tooltip is its label alone, with no longer sentence and no shortcut; no destructiveHover, opensMenu or open, inGroup or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "size names",
-            "spec": "The one size scale: size md (the default) where it said default, and square for an icon alone, square-xs to square-lg where it said icon-xs to icon-lg.",
-            "today": "As of c1d312d, ButtonSize::Default for md; the icon sizes are IconButton's own."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "size names",
-            "spec": "The one size scale: size md (the default) where it said default, and square for an icon alone, square-xs to square-lg where it said icon-xs to icon-lg.",
-            "today": "As of 0288491, ButtonSize::Default for md."
+            "spec": "IconButton's tooltip and shortcut, destructiveHover, opensMenu and open, inGroup, invalid, and the xs hit area.",
+            "today": "As of 237b5f8, not built: IconButton's tooltip is its label alone, with no longer sentence and no shortcut; no destructiveHover, opensMenu or open, inGroup or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap, square at every size (Button::square)."
         }
     ]
 }

@@ -16,8 +16,8 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "64f4b19",
-            "note": "The frame, the issue mark and its popover, multiline, inRow, busy and read only; masked as parts/secret-field reads it."
+            "as_of": "248f24e",
+            "note": "The frame, the issue mark and its popover, multiline, inRow, busy (its spinner in text-field.base.rest.spinner, Enter and Escape calling nothing until it is done) and read only; masked as parts/secret-field reads it."
         }
     },
     "summary": "A labeled text input: the field frame every field shares (label, hint, description, control, help, fallback, the issue mark) around a one-line input or a growing text area. A problem is said by a mark at the control's end, so a form never changes height.",

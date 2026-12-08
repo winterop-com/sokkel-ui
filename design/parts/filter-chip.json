@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "2035b63"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "c1d312d",
-            "note": "FilterChip as the spec draws it: unset on the field's ground with a chevron, set saying its operator and value (192 at most, an ellipsis, the whole on hover) on accent with the remove button, an icon before the facet; options with a single choice headed by Any (radio rows, a pick closing it) or multiple (check rows), a popover with a search past eight values (the ticked leading, the arrows and Enter moving and picking, words.empty when none is left), an editor in a 320 popover, or a press reported for the app (onOpen); open held by the app or at first. Colors from filter-chip.<unset|set>.<state>.<piece>, words from filterChip.* in the app's Catalog; Tab reaches the face and the remove, each ringed under keyboard focus, ArrowDown opens a menu, Escape closes it onto the face. The filter bar draws its chips with it."
+            "as_of": "97bfeb9",
+            "note": "FilterChip as the spec draws it: unset on the field's ground with a chevron, set saying its operator and value (192 at most, an ellipsis, the whole on hover) on accent with the remove button, an icon before the facet; options with a single choice headed by Any (radio rows, a pick closing it) or multiple (check rows), a popover with a search past eight values (the ticked leading, the arrows and Enter moving and picking, words.empty when none is left), an editor in a 320 popover, or a press reported for the app (onOpen); open held by the app or at first. Colors from filter-chip.<unset|set>.<state>.<piece>, words from filterChip.* in the app's Catalog; Tab reaches the face and the remove; keyboard focus on the face rings the chip outside its edge from filter-chip.<unset|set>.focus.container and takes the focus, focus+hover and focus+open faces, and on the remove rings it inside itself from filter-chip.base.focus.remove (c31); ArrowDown opens a menu, Escape closes it onto the face. The filter bar draws its chips with it."
         },
         "sokkel-tui": {
             "state": "partial",
