@@ -1,15 +1,15 @@
 {
     "forms": {
-        "engines": [],
-        "start": 201.5,
-        "lazy": 67.6,
+        "engines": ["dnd-kit"],
+        "start": 204.1,
+        "lazy": 112.5,
         "css": 47.2
     },
     "forms-lean": {
-        "engines": [],
-        "start": 201.5,
-        "lazy": 67.6,
-        "css": 23.5
+        "engines": ["dnd-kit"],
+        "start": 204.1,
+        "lazy": 112.5,
+        "css": 24.2
     },
     "dashboard": {
         "engines": ["echarts", "dnd-kit"],

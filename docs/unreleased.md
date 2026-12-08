@@ -71,6 +71,19 @@ release and empties it.
   `onClear` draws a Clear button. Each control shows once its handler or its default is given.
   `shownLines`, `levelCounts` and `LOG_LEVELS` are exported. New words: `logView.clear`, `collapse`,
   `filter`, `noMatch`, `levels`, `level.*` and `repeated`.
+- `SchemaForm`: `layout` (`grid`, the default, or `inline`). `inline` draws an inspector's compact
+  rows, a `PropertyGroup` of `PropertyRow`s with small controls, numbers scrubbed by their label, and
+  each nested object a `ComponentSection`; lists, maps, long text and JSON keep their blocks. Both
+  layouts draw built-in widgets the schema picks: a list of two to four numbers whose `minItems` and
+  `maxItems` are the same is a `VectorField` (starting at zeros); a string of `format: "color"` a
+  `ColorField`, with its alpha when `x-alpha` is true or its `pattern` takes eight hex digits; a
+  number with `minimum`, `maximum` and `x-widget: "slider"` an editable `SliderField`; and a string
+  with `x-widget: "reference"` a `ReferenceField` holding the id of what it points at, narrowed to
+  `x-accept`'s kinds, from the new props `references` or `loadReferences`, with
+  `renderReferenceIcon`. `x-widget` (`vector`, `color`, `slider`, `reference`) picks a widget the
+  schema fits, and any other value keeps the form's own control; `field` still comes before all of
+  them. `widgetOf`, `colorAlpha`, `vectorLength` and `acceptOf` are exported, with the types
+  `SchemaWidget` and `SchemaFormLayout`. A string of `format: "color"` was a text box before.
 - `FileTypeIcon` and `FileKind`: the asset kinds `material`, `audio`, `script`, `scene`, `prefab`
   and `sky`, each with its icon and color.
 - `Segmented`: a `Segment` takes an `icon` before its label, and `iconOnly` draws the icon alone,

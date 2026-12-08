@@ -1,5 +1,5 @@
 {
     "$description": "The sokkel-design commit design/ is a copy of. Move it with `bun run design --ref <ref>`; never edit the copy.",
     "repo": "https://github.com/winterop-com/sokkel-design",
-    "commit": "06bde2e08067963f7d1b7d593f40990bd1e92cdd"
+    "commit": "017d575be9f60d4e7f675dcd5af9dbded0a2c262"
 }
