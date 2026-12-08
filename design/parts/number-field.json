@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "512295a",
+            "note": "NumberField draws the labeled field, required or optional, with min and max said, integer, the stepper, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift). Not yet: scrub, size, prefix, PageUp and PageDown, the issue mark's action that puts in the bound."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
     },
     "summary": "A number typed in, written in one format with its unit before or after it, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
@@ -59,6 +63,7 @@
             "type": "text",
             "does": "How the number is written: plain digits with a point by default; localeNumber gives a locale's marks and groups. parse reads what it writes."
         },
+        "mono": {"type": "boolean", "default": false, "does": "The number in the code face, for a timecode or an id."},
         "scrub": {
             "type": "boolean",
             "default": false,
@@ -81,6 +86,11 @@
             "type": "boolean",
             "default": false,
             "does": "Shows the number with no buttons and no scrub; focusable and selectable."
+        },
+        "issues": {
+            "type": "rows",
+            "does": "The app's issues for the field, critical or warning, said in the issue mark with the field's own; the worst sets the edge. onIssueChange is told what the field finds wrong itself.",
+            "sokkel-ui": "error, issues, issueOpen, onIssueOpenChange, onIssueChange"
         }
     },
     "sizes": {
