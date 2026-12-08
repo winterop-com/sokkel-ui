@@ -1,0 +1,48 @@
+import type { WordMessages, WordsPart } from '../lib/words'
+import type { DragData } from './DragDrop'
+import type { Reference, ReferenceFieldWords } from './ReferenceField'
+
+export const REFERENCE_FIELD_WORDS: ReferenceFieldWords = {
+    none: 'None',
+    pick: 'Pick',
+    clear: 'Clear',
+    drop: (item) => `Drop to set ${item}`,
+}
+
+/** Where a catalog holds a reference field's words, and the arguments its phrases name. */
+export const REFERENCE_FIELD_PART: WordsPart<ReferenceFieldWords> = {
+    id: 'referenceField',
+    words: REFERENCE_FIELD_WORDS,
+    args: { drop: 'item' },
+}
+
+/** A reference field's phrases as ICU messages in English, for the catalog. */
+export const REFERENCE_FIELD_MESSAGES: WordMessages<ReferenceFieldWords> = {
+    drop: 'Drop to set {item}',
+}
+
+/** What a field takes: every kind without `accept`, or those it names. */
+export function acceptsReference(reference: Reference, accept: readonly string[] | undefined): boolean {
+    return accept === undefined || (reference.kind !== undefined && accept.includes(reference.kind))
+}
+
+const text = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined)
+
+/**
+ * The reference a dragged thing carries: its `value`, or its `value.row` as a listing's rows and an
+ * asset grid's tiles carry theirs, when that has an `id`; named by its `label` or `name`, else the
+ * drag's label, and of its `kind`, else the drag's. Null for a drag that carries no id.
+ */
+export function referenceOf(drag: DragData): Reference | null {
+    const value = drag.value
+    if (typeof value !== 'object' || value === null) return null
+    const row = (value as { row?: unknown }).row
+    const item = (typeof row === 'object' && row !== null ? row : value) as Record<string, unknown>
+    const id = item.id
+    if (typeof id !== 'string' && typeof id !== 'number') return null
+    return {
+        id: String(id),
+        label: text(item.label) ?? text(item.name) ?? drag.label,
+        kind: text(item.kind) ?? drag.kind,
+    }
+}

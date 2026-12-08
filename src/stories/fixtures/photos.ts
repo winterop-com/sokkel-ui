@@ -43,3 +43,26 @@ const GRID = [60, 110, 160, 210].map((y) => `<path d="M40 ${y}h340"/>`).join('')
 export const CHART = uri(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600"><rect width="400" height="300" fill="#f8fafc"/><g stroke="#e2e8f0">${GRID}</g><path d="M40 260h340M40 40v220" stroke="#94a3b8"/><path d="M40 230l40-20 40 8 40-40 40 10 40-50 40 6 40-60 40-20" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linejoin="round"/><path d="M40 245l40-6 40 4 40-18 40 2 40-22 40 6 40-28 40-6" fill="none" stroke="#f97316" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/></svg>`,
 )
+
+/** A sky for a scene's backdrop: a gradient from its top to its horizon, and what hangs in it. */
+function sky(stops: string[], body = ''): string {
+    const offsets = stops.map((color, index) => `<stop offset="${String(index / (stops.length - 1))}" stop-color="${color}"/>`).join('')
+    return uri(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="320" height="240"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">${offsets}</linearGradient></defs><rect width="160" height="120" fill="url(#s)"/>${body}</svg>`,
+    )
+}
+
+/** Skies to choose a scene's backdrop from: dusk, a clear day, overcast, night and fog. */
+export const SKIES = {
+    dusk: sky(['#2b3a67', '#c96f53', '#f2b36b']),
+    clear: sky(['#5ea7e0', '#cfe8f7']),
+    overcast: sky(
+        ['#7d8790', '#c3c9ce'],
+        '<ellipse cx="50" cy="40" rx="40" ry="12" fill="#e2e5e8" opacity=".5"/><ellipse cx="115" cy="62" rx="44" ry="12" fill="#e2e5e8" opacity=".4"/>',
+    ),
+    night: sky(
+        ['#060b16', '#1b2a44'],
+        '<circle cx="112" cy="34" r="9" fill="#e9e3c9"/><circle cx="30" cy="24" r="1" fill="#e9e3c9"/><circle cx="64" cy="16" r="1" fill="#e9e3c9"/><circle cx="80" cy="44" r="1" fill="#e9e3c9"/>',
+    ),
+    fog: sky(['#b9c3c9', '#e5e9eb']),
+} as const

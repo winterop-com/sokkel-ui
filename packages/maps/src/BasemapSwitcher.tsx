@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
+import { SwatchPicker } from '@winterop-com/sokkel-ui/SwatchPicker'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -144,31 +145,23 @@ export interface BasemapGalleryProps {
 
 /**
  * Every basemap as a preview tile with its name, the drawn one ringed: the choice laid out in a
- * panel rather than behind a button.
+ * panel rather than behind a button. A `SwatchPicker` three to a row, so the arrow keys move
+ * between the basemaps and choose.
  */
 export function BasemapGallery({ basemaps, value, onValueChange, words: given, className }: BasemapGalleryProps) {
     const { label } = useWords(BASEMAP_PART, given)
     return (
-        <div role="radiogroup" aria-label={label} className={cn('grid grid-cols-3 gap-1.5', className)}>
-            {basemaps.map((basemap) => {
-                const chosen = basemap.id === value
-                return (
-                    <button
-                        key={basemap.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={chosen}
-                        onClick={() => onValueChange(basemap.id)}
-                        className={cn(
-                            'flex min-w-0 flex-col gap-1 rounded-md p-1 text-left text-2xs outline-none hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring',
-                            chosen ? 'font-medium text-foreground' : 'text-muted-foreground',
-                        )}
-                    >
-                        <BasemapPreview basemap={basemap} className={cn('aspect-[4/3] w-full', chosen && 'ring-2 ring-primary')} />
-                        <span className="truncate">{basemap.name}</span>
-                    </button>
-                )
-            })}
-        </div>
+        <SwatchPicker
+            label={label}
+            size="sm"
+            value={value}
+            onValueChange={onValueChange}
+            options={basemaps.map((basemap) => ({
+                value: basemap.id,
+                label: basemap.name,
+                image: <BasemapPreview basemap={basemap} className="size-full rounded-none ring-0" />,
+            }))}
+            className={cn('grid-cols-3', className)}
+        />
     )
 }

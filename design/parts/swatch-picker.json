@@ -1,0 +1,116 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "swatch-picker",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "1137c91"},
+        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+    },
+    "summary": "One of a few pictures to choose, such as a sky, a basemap or a backdrop: a tile each, its picture over its name, as many to a row as the box holds, the chosen one ringed in primary. It is a radio group: the arrow keys move between the tiles and choose, and Tab enters at the chosen one. sokkel-ui's SwatchPicker; the maps add-on's BasemapGallery is one, three to a row.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/SwatchPicker.tsx",
+            "packages/core/src/components/SwatchPicker.shared.ts",
+            "packages/maps/src/BasemapSwitcher.tsx"
+        ]
+    },
+    "anatomy": {
+        "grid": "The tiles in rows, each at least the size's width (sm 64, md 88, lg 128) and sharing the row's rest evenly, 6 apart. A radio group, named by label.",
+        "tile": "One picture: its image over its name, 4 inside and 4 between, corners radius-md; a radio of the group.",
+        "image": "The picture, 4 by 3 as wide as the tile within its padding, corners radius-mini, covering its box: an image's address drawn as an image, or the app's node. A 1 wide foreground/15 ring around it; chosen, a 2 wide primary ring.",
+        "name": "The picture's label on one line, cut with an ellipsis, in muted-foreground; chosen, in foreground at 500. text.2xs at sm, text.xs at md and lg."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "value": {"type": "text", "does": "The value of the chosen picture, held from outside with onValueChange."},
+        "defaultValue": {"type": "text", "does": "The chosen picture at the start when value is not given."},
+        "onValueChange": {"type": "callback", "does": "Hears the picture chosen, by a press or the arrow keys."},
+        "options": {
+            "type": "rows",
+            "does": "The pictures: { value, label, image }, the image an address (a URL or a data URI) or a node."
+        },
+        "size": {"values": ["sm", "md", "lg"], "default": "md", "does": "How wide a tile is at least: 64, 88 or 128."},
+        "label": {"type": "text", "does": "What the choice is called, for a screen reader."},
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "Shows the choice at disabled-opacity and takes no press."
+        }
+    },
+    "sizes": {
+        "sm": {
+            "width": 64,
+            "padX": 4,
+            "padY": 4,
+            "gap": 4,
+            "radius": "radius-md",
+            "text": "text.2xs",
+            "note": "The tile's least width, its padding and the gap between its picture and its name."
+        },
+        "md": {"width": 88, "padX": 4, "padY": 4, "gap": 4, "radius": "radius-md", "text": "text.xs"},
+        "lg": {"width": 128, "padX": 4, "padY": 4, "gap": 4, "radius": "radius-md", "text": "text.xs"}
+    },
+    "layout": {"gridGap": 6, "imageRadius": "radius-mini"},
+    "states": {
+        "rest": {"means": "A picture not chosen."},
+        "hover": {"means": "The pointer over a tile: washed.", "reached": "pointer over"},
+        "chosen": {
+            "means": "The chosen picture: its image ringed in primary, its name in foreground at 500.",
+            "reached": "value, a press or the arrow keys",
+            "sokkel-ui": "aria-checked"
+        },
+        "focus": {
+            "means": "Keyboard focus on a tile: the focus ring around it.",
+            "reached": "Tab, the arrow keys",
+            "on": "keyboard"
+        },
+        "disabled": {"means": "Shut: at disabled-opacity, taking no press.", "reached": "disabled"}
+    },
+    "pieces": {
+        "tile": {
+            "rest": {"ground": "none", "ink": "muted-foreground"},
+            "hover": {"ground": "hover"},
+            "chosen": {"ink": "foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+        },
+        "image": {
+            "rest": {"ring": {"color": "foreground/15", "width": 1}},
+            "chosen": {"ring": {"color": "primary", "width": 2}}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the chosen tile, or the first when none is chosen; Tab again leaves the group."
+        },
+        {
+            "keys": ["ArrowRight", "ArrowDown"],
+            "does": "Moves to the next tile and chooses it, wrapping.",
+            "when": "a tile has focus"
+        },
+        {
+            "keys": ["ArrowLeft", "ArrowUp"],
+            "does": "Moves to the tile before and chooses it, wrapping.",
+            "when": "a tile has focus"
+        },
+        {"keys": ["Click"], "does": "Chooses the tile."}
+    ],
+    "words": {},
+    "appText": {"label": "What the choice is called, such as Sky.", "options": "Each picture's label."},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 237b5f8: no such part; image tiles with a selected ring are new."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 248f24e: no such part."
+        }
+    ]
+}

@@ -2,7 +2,7 @@
 
 import { Combobox } from '@base-ui/react'
 import { Check, ChevronsUpDown, Plus, RotateCw, Search, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject, type UIEvent } from 'react'
 
 import { useBusyRelease } from '../hooks/use-busy-release'
 import { cn } from '../lib/cn'
@@ -141,6 +141,13 @@ export interface AsyncSelectOneProps<T> extends AsyncSelectBase<T> {
     multiple?: false
     value: T | null
     onValueChange: (value: T | null) => void
+    /**
+     * Draws the closed select as an icon button named `label` in place of the field, for a part that
+     * shows the chosen value itself, such as `ReferenceField`.
+     */
+    pickButton?: { icon: ReactNode; label: string }
+    /** What the list opens under and takes its least width from; the field, or the pick button, otherwise. */
+    anchor?: RefObject<HTMLElement | null>
 }
 
 export interface AsyncSelectManyProps<T> extends AsyncSelectBase<T> {
@@ -190,6 +197,9 @@ export type AsyncSelectProps<T> = (AsyncSelectOneProps<T> | AsyncSelectManyProps
  *
  * The list is as wide as its longest row, from the field's width up to the window's less a margin.
  * Escape closes the list and goes no further, so a dialog around the field stays open.
+ *
+ * `pickButton` draws the closed select, with one value, as an icon button for a part that shows the
+ * chosen value itself, and `anchor` opens the list under that part.
  */
 export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
     const {
@@ -535,6 +545,7 @@ export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
 
     const value = props.value
     const onChange = props.onValueChange
+    const pick = props.pickButton
     return (
         <Combobox.Root
             {...shared}
@@ -547,36 +558,52 @@ export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
             }}
             onOpenChange={setOpen}
         >
-            <Combobox.Trigger
-                id={id}
-                aria-invalid={invalid || undefined}
-                className={cn(
-                    'flex h-(--density-control) w-full min-w-0 items-center gap-2 rounded-control border border-input bg-field px-2.5 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring max-md:min-h-finger',
-                    INVALID_EDGE,
-                    disabled && 'cursor-not-allowed bg-input/50 opacity-disabled',
-                    className,
-                )}
-            >
-                {value === null ? (
-                    <span className="min-w-0 flex-1 truncate text-muted-foreground">{words.placeholder}</span>
-                ) : (
-                    <span className="flex min-w-0 flex-1 items-center gap-2">
-                        {itemMark !== undefined && <Mark>{itemMark(value)}</Mark>}
-                        <span className={cn('min-w-0 shrink truncate', mono && 'font-mono')}>{itemLabel(value)}</span>
-                        {itemDetail !== undefined && (
-                            <span className="min-w-0 shrink-[2] truncate font-mono text-xs text-muted-foreground">{itemDetail(value)}</span>
-                        )}
-                        {metaInValue && itemMeta !== undefined && (
-                            <Meta mono={monoMeta} className="ml-auto">
-                                {itemMeta(value)}
-                            </Meta>
-                        )}
-                    </span>
-                )}
-                {!locked && <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-            </Combobox.Trigger>
+            {pick !== undefined ? (
+                <Combobox.Trigger
+                    id={id}
+                    aria-label={pick.label}
+                    title={pick.label}
+                    className={cn(
+                        'flex size-(--density-control-xs) shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-disabled [&_svg]:size-3.5',
+                        className,
+                    )}
+                >
+                    {pick.icon}
+                </Combobox.Trigger>
+            ) : (
+                <Combobox.Trigger
+                    id={id}
+                    aria-invalid={invalid || undefined}
+                    className={cn(
+                        'flex h-(--density-control) w-full min-w-0 items-center gap-2 rounded-control border border-input bg-field px-2.5 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring max-md:min-h-finger',
+                        INVALID_EDGE,
+                        disabled && 'cursor-not-allowed bg-input/50 opacity-disabled',
+                        className,
+                    )}
+                >
+                    {value === null ? (
+                        <span className="min-w-0 flex-1 truncate text-muted-foreground">{words.placeholder}</span>
+                    ) : (
+                        <span className="flex min-w-0 flex-1 items-center gap-2">
+                            {itemMark !== undefined && <Mark>{itemMark(value)}</Mark>}
+                            <span className={cn('min-w-0 shrink truncate', mono && 'font-mono')}>{itemLabel(value)}</span>
+                            {itemDetail !== undefined && (
+                                <span className="min-w-0 shrink-[2] truncate font-mono text-xs text-muted-foreground">
+                                    {itemDetail(value)}
+                                </span>
+                            )}
+                            {metaInValue && itemMeta !== undefined && (
+                                <Meta mono={monoMeta} className="ml-auto">
+                                    {itemMeta(value)}
+                                </Meta>
+                            )}
+                        </span>
+                    )}
+                    {!locked && <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+                </Combobox.Trigger>
+            )}
             <Combobox.Portal>
-                <Combobox.Positioner side="bottom" align="start" sideOffset={6} className="isolate z-popover">
+                <Combobox.Positioner anchor={props.anchor} side="bottom" align="start" sideOffset={6} className="isolate z-popover">
                     <Combobox.Popup initialFocus={inputRef} className={popup}>
                         <div className="flex items-center gap-2 border-b border-border px-2.5">
                             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
