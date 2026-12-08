@@ -197,6 +197,9 @@ import { MapContext, type MapContextValue } from '../packages/maps/src/context'
 import { defaultKeymap } from '@codemirror/commands'
 import { EditorView } from '@codemirror/view'
 import { labelRegistry } from '../packages/maps/src/layer'
+import { COMPONENT_SECTION_WORDS, ComponentSection, type ComponentSectionProps } from '@winterop-com/sokkel-ui/Inspector'
+import { SwatchPicker, type SwatchPickerProps } from '@winterop-com/sokkel-ui/SwatchPicker'
+import { REFERENCE_FIELD_WORDS, ReferenceField } from '@winterop-com/sokkel-ui/ReferenceField'
 
 // A part's checks are made once, live probes and all, inside its first test; on a busy machine that
 // takes longer than the 5 seconds a test gets by default.
@@ -14218,7 +14221,154 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
     },
 }
 
+// Component section
+
+/** A component section drawn in the page: what `look` reads of it, the folds and turns it heard said as `open`/`shut` and `on`/`off`. */
+const liveSection = <T>(props: Partial<ComponentSectionProps>, look: (box: HTMLElement, said: string[]) => T) => {
+    const said: string[] = []
+    return live(
+        createElement(ComponentSection, {
+            title: 'Audio source',
+            onOpenChange: (open: boolean) => said.push(open ? 'open' : 'shut'),
+            onEnabledChange: (on: boolean) => said.push(on ? 'on' : 'off'),
+            defaultEnabled: true,
+            children: createElement('p', {}, 'foghorn'),
+            ...props,
+        }),
+        (box) => look(box, said),
+    )
+}
+
+const COMPONENT_SECTION_ADAPTER: Adapter = {
+    wordObjects: { COMPONENT_SECTION_WORDS },
+    complete: ['COMPONENT_SECTION_WORDS'],
+    words: { menu: 'COMPONENT_SECTION_WORDS.menu', enabled: 'COMPONENT_SECTION_WORDS.enabled' },
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Click (on the header)': () =>
+            liveSection({}, (box, said) => {
+                const title = [...box.querySelectorAll('span')].find((span) => span.textContent === 'Audio source')
+                act(() => title?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+                act(() => box.querySelector('[role="checkbox"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+                return said.join(' ') === 'shut off' ? true : `a press on the title, then on the box, said ${said.join(' ')}`
+            }),
+        'Enter, Space (the chevron has focus)': () =>
+            liveSection({}, (box) => {
+                const chevron = box.querySelector('button[aria-expanded]')
+                return chevron?.tagName === 'BUTTON' && chevron.getAttribute('aria-expanded') === 'true'
+                    ? true
+                    : 'the chevron is not a button that says whether the body shows'
+            }),
+        'Space (the box has focus)': () =>
+            liveSection({}, (box) => {
+                const tick = box.querySelector('[role="checkbox"]')
+                return tick?.getAttribute('aria-label') === COMPONENT_SECTION_WORDS.enabled && tick.getAttribute('aria-checked') === 'true'
+                    ? true
+                    : 'the box is not a checkbox named by the enabled word'
+            }),
+    },
+}
+
+// Swatch picker
+
+const SWATCHES: SwatchPickerProps['options'] = [
+    { value: 'dusk', label: 'Dusk', image: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' },
+    { value: 'clear', label: 'Clear', image: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' },
+    { value: 'night', label: 'Night', image: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' },
+]
+const oneRadioGroup = (radios: HTMLElement[]) =>
+    radios.length === SWATCHES.length &&
+    new Set(radios.map((radio) => radio.closest('[role="radiogroup"]'))).size === 1 &&
+    radios[0].closest('[role="radiogroup"]') !== null
+const SWATCH_PICKER = source('components/SwatchPicker.shared.ts')
+
+const liveSwatches = <T>(look: (radios: HTMLElement[], said: string[]) => T) => {
+    const said: string[] = []
+    return live(
+        createElement(SwatchPicker, { label: 'Sky', options: SWATCHES, defaultValue: 'dusk', onValueChange: (value) => said.push(value) }),
+        (box) => look([...box.querySelectorAll<HTMLElement>('[role="radio"]')], said),
+    )
+}
+
+const SWATCH_PICKER_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        size: [...(/export type SwatchPickerSize = ([^\n]+)/.exec(SWATCH_PICKER)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
+            (match) => match[1],
+        ),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Tab: () =>
+            liveSwatches((radios) =>
+                radios.map((radio) => radio.tabIndex).join() === '0,-1,-1'
+                    ? true
+                    : `the tiles' tab stops are ${radios.map((radio) => radio.tabIndex).join()}`,
+            ),
+        // Base UI's radio group moves along its radios and chooses with the arrow keys; happy-dom lays nothing out, so the group is read.
+        'ArrowRight, ArrowDown (a tile has focus)': () =>
+            liveSwatches((radios) => (oneRadioGroup(radios) ? true : 'the tiles are not radios of one group')),
+        'ArrowLeft, ArrowUp (a tile has focus)': () =>
+            liveSwatches((radios) => (oneRadioGroup(radios) ? true : 'the tiles are not radios of one group')),
+        Click: () =>
+            liveSwatches((radios, said) => {
+                act(() => radios[2].click())
+                return said.join() === 'night' ? true : `a press chose ${said.join()}`
+            }),
+    },
+}
+
+// Reference field
+
+const COOKIE = { id: 'beam-cookie', label: 'beam_cookie', kind: 'texture' }
+
+const REFERENCE_FIELD_ADAPTER: Adapter = {
+    wordObjects: { REFERENCE_FIELD_WORDS },
+    complete: ['REFERENCE_FIELD_WORDS'],
+    words: {
+        none: 'REFERENCE_FIELD_WORDS.none',
+        pick: 'REFERENCE_FIELD_WORDS.pick',
+        clear: 'REFERENCE_FIELD_WORDS.clear',
+        drop: ['REFERENCE_FIELD_WORDS.drop', (said: (item: string) => string, fill) => said(String(fill.item))],
+    },
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Enter, Space (the pick button has focus)': () => {
+            const pick = draw(ReferenceField, { defaultValue: COOKIE }).find(
+                (element) => element.attrs['aria-label'] === REFERENCE_FIELD_WORDS.pick,
+            )
+            return pick?.tag === 'button' && pick.attrs['aria-haspopup'] !== undefined
+                ? true
+                : 'the pick button is not a button that opens a list'
+        },
+        'Enter, Space (the clear button has focus)': () => {
+            const told: string[] = []
+            return live(
+                createElement(ReferenceField, { defaultValue: COOKIE, onValueChange: (value) => told.push(String(value?.id ?? null)) }),
+                (box) => {
+                    const clear = box.querySelector<HTMLButtonElement>(`button[aria-label="${REFERENCE_FIELD_WORDS.clear}"]`)
+                    act(() => clear?.click())
+                    return clear?.tagName === 'BUTTON' && told.join() === 'null' ? true : `the clear button said ${told.join()}`
+                },
+            )
+        },
+    },
+}
+
 const ADAPTERS: Record<string, Adapter> = {
+    'component-section': COMPONENT_SECTION_ADAPTER,
+    'swatch-picker': SWATCH_PICKER_ADAPTER,
+    'reference-field': REFERENCE_FIELD_ADAPTER,
     agenda: AGENDA_ADAPTER,
     'repeat-field': REPEAT_FIELD_ADAPTER,
     'series-scope-dialog': SERIES_SCOPE_DIALOG_ADAPTER,
