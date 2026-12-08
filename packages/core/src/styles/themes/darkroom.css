@@ -77,6 +77,10 @@ html[data-theme='darkroom'],
     --track-neutral: oklch(0.52 0.13 140);
     --track-unknown: oklch(0.66 0.14 85);
     --track-pending: oklch(0.55 0.03 40);
+    --axis-x: oklch(0.5 0.17 27);
+    --axis-y: oklch(0.5 0.1 140);
+    --axis-z: oklch(0.48 0.08 245);
+    --axis-w: oklch(0.48 0.08 305);
     --graph-edge: oklch(0.6 0.05 32);
     --terminal: oklch(0.12 0.012 25);
     --terminal-foreground: oklch(0.7 0.14 32);
@@ -188,6 +192,10 @@ html.dark[data-theme='darkroom'],
     --track-neutral: oklch(0.64 0.13 140);
     --track-unknown: oklch(0.8 0.14 90);
     --track-pending: oklch(0.55 0.03 40);
+    --axis-x: oklch(0.52 0.18 27);
+    --axis-y: oklch(0.52 0.1 140);
+    --axis-z: oklch(0.5 0.08 245);
+    --axis-w: oklch(0.5 0.08 305);
     --graph-edge: oklch(0.42 0.06 28);
     --terminal: oklch(0.1 0.01 25);
     --terminal-foreground: oklch(0.7 0.14 32);

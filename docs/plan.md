@@ -618,7 +618,7 @@ own. `AGENTS.md` says it in full and `src/rules.test.ts` fails a part that stray
 
 Shell, Rail, AppBar, SubNav, Page, PageHeader, PaneHeader, Toolbar, Section, Surface, the layout
 components (Stack, Row, Columns, Split, Fill), SplitPane, Field, TextField, SelectField, DateField, TimeField,
-DateTimeField, NumberField, InlineField, SliderField, CheckboxField, CheckboxList, ChoiceList,
+DateTimeField, NumberField, InlineField, PropertyGroup, PropertyRow, VectorField, SliderField, CheckboxField, CheckboxList, ChoiceList,
 CodeField, SwitchField, SearchField, QuickAdd, FileField, FilterChip, FilterBar, SavedViews, FormBar, InlineEdit,
 SelectionBar, DataTable, StatusChip, Chip, PersonAvatar, PersonRow, MetaLine, DueText, AttachmentList,
 IconButton, StarButton, SplitButton, DownloadButton, AccountMenu, SidePanel, DialogShell,
@@ -671,6 +671,16 @@ it. The display format is a prop (`format`, `clock`, a number's `format` and `pa
 `localeNumber` for a locale's marks) until the `locale` provider comes. The date fields pick from
 the calendar, loaded on first use; `SchemaForm` draws numbers with `NumberField` and keeps the
 browser's own date input, since the calendar would put the forms page past its budget.
+
+An inspector's rows are `PropertyRow`s in a `PropertyGroup`: each property's name in a label column
+the group sets to one width (`labelWidth`, a step of the spacing scale, as a CSS variable the rows
+read), so every control starts at the same line, where `InlineField` sizes its label to its words.
+A number there drags: `NumberField` with `scrub` moves its value a `step` a pixel as its label is
+dragged sideways, a tenth of one with Shift, within its bounds (`hooks/use-scrub`); drawn `bare` in
+a row, the row's label is the handle. `VectorField` writes two, three or four numbers in one row,
+each behind a tag in its axis color (the `axis-x` to `axis-w` tokens) that scrubs it. The typed
+fields an inspector uses take `size` (`xs`, `sm`, `md`) for its dense rows, and `SliderField`
+`editable` puts a number box beside its slider.
 
 `CronField` takes a five-field cron expression, reads it back in words and lists its next runs
 after `from`. The expression is wall-clock time in `timeZone`, an IANA name, UTC by default; the
@@ -1454,6 +1464,8 @@ places the camera keeps as presets. The library sends nothing to a camera; the a
 as `#rrggbb` (`lib/color-value` reads and converts), a swatch of it at the frame's end opening a
 `ColorPicker`: an area of saturation and brightness in the hue (arrow keys move its mark), a hue
 strip, and the app's swatches. The hue holds while the color is gray, so dragging through gray keeps it.
+With `alpha` the color is `#rrggbbaa`: the field writes the hex with an alpha percent beside it, its
+swatch over a checkerboard, and the picker adds an alpha strip.
 `TagsField` holds several short values as chips in one frame: Enter or a comma adds what is typed,
 Backspace in an empty input takes the last off, each chip removes itself, and the suggestions that
 hold the text are offered under it as a listbox the arrow keys move through. A tag in already, or

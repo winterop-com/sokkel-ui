@@ -58,3 +58,29 @@ release and empties it.
   shows the value itself, and `anchor` opens the list under another element.
 - `Composer`: `context` (`{ id, label, icon? }[]`), chips over the text for what the message is
   about, removable with `onRemoveContext(id)`; and `note`, a short line under the field.
+- `PropertyGroup` and `PropertyRow`: an inspector's compact rows, each property's name in a label
+  column the group sets to one width (`labelWidth`, in steps of the spacing scale, 24 by default),
+  so every control starts at the same line. `PropertyRow` takes `label`, `htmlFor` and `size`
+  (`xs` or `sm`).
+- `VectorField`: two, three or four numbers in one row (`axes`: `xy`, `xyz` or `xyzw`), each with a
+  tag in its axis color; a drag sideways on a tag scrubs that axis. It takes `value`,
+  `defaultValue` and `onValueChange` (a `number[]`), `step`, `precision` and `size`.
+- Axis colors: the tokens `axis-x`, `axis-y`, `axis-z` and `axis-w` (`bg-axis-x` and so on), in
+  every theme and both schemes, legible under `on-fill` text.
+- `NumberField`: `scrub`, so a drag sideways on the label changes the number, a `step` a pixel
+  and a tenth of one with Shift, within `min` and `max`; drawn `bare` in a `PropertyRow`, the row's
+  label is the handle. `size` (`xs`, `sm` or `md`) draws it small for a dense row.
+- `useScrub` (`hooks/use-scrub`): the same drag on any element, for a part of an app's own.
+- `SliderField`: `editable`, a number box to type in beside the slider in place of the value
+  written out, and `size` for that box.
+- `ColorField` and `ColorPicker`: `alpha`. The value is `#rrggbbaa`; the field writes the hex and an
+  alpha percent beside it, its swatch over a checkerboard, and the picker gains an alpha strip.
+  `ColorField` also takes `size`. `readColor(text, { alpha: true })` reads `#rgba`, `#rrggbbaa`,
+  `rgba()` and `rgb(r g b / a)`, `Hsv` carries an optional `a`, and `alphaOf` and `withAlpha` read
+  and set a color's alpha. Without `alpha` nothing changes: colors are `#rrggbb` as before.
+- `ColorPicker`'s words gain `alpha` (`colorPicker.alpha`).
+
+## Changed
+
+- `SliderField` with `inline` fills its container's width, where it was 14rem wide; the slider
+  keeps at least 5rem.

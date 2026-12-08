@@ -50,6 +50,27 @@ export const Stepper: StoryObj = {
     ),
 }
 
+/** Small and extra small, for a dense row such as an inspector's, beside the ordinary size. */
+export const Sizes: StoryObj = {
+    render: () => (
+        <Stack gap="lg" className="max-w-sm">
+            <NumberField id="sizes-md" label="Retries" integer min={0} stepper defaultValue={3} />
+            <NumberField id="sizes-sm" label="Retries" size="sm" integer min={0} stepper defaultValue={3} />
+            <NumberField id="sizes-xs" label="Retries" size="xs" integer min={0} stepper defaultValue={3} />
+        </Stack>
+    ),
+}
+
+/** `scrub`: drag a label sideways to change its number, a step a pixel and a tenth of one with Shift, kept within the bounds. */
+export const Scrub: StoryObj = {
+    render: () => (
+        <Stack gap="lg" className="max-w-sm">
+            <NumberField id="scrub-workers" label="Workers" scrub integer min={1} max={64} defaultValue={8} />
+            <NumberField id="scrub-ratio" label="Pass ratio" scrub min={0} max={1} step={0.01} defaultValue={0.8} />
+        </Stack>
+    ),
+}
+
 /** Bounds: a number over `max` is kept and said at once, its mark offering the bound. */
 export const Bounds: StoryObj = {
     render: () => (

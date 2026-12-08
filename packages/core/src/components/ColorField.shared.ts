@@ -6,6 +6,7 @@ export const COLOR_PICKER_WORDS: ColorPickerWords = {
     area: 'Saturation and brightness',
     areaValue: (saturation, brightness) => `Saturation ${String(saturation)}%, brightness ${String(brightness)}%`,
     hue: 'Hue',
+    alpha: 'Alpha',
     swatches: 'Swatches',
 }
 

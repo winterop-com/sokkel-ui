@@ -215,6 +215,10 @@
     --color-code-bracket-2: var(--code-bracket-2);
     --color-code-bracket-3: var(--code-bracket-3);
     --color-map-selection: var(--map-selection);
+    --color-axis-x: var(--axis-x);
+    --color-axis-y: var(--axis-y);
+    --color-axis-z: var(--axis-z);
+    --color-axis-w: var(--axis-w);
     --color-map-highlight: var(--map-highlight);
     --color-section-head-ground: var(--section-head-ground);
     --color-section-head-line: var(--section-head-line);
@@ -382,6 +386,10 @@
     --track-neutral: oklch(0.58 0.14 150);
     --track-unknown: oklch(0.68 0.14 90);
     --track-pending: oklch(0.6 0.03 255);
+    --axis-x: oklch(0.53 0.17 27);
+    --axis-y: oklch(0.52 0.13 150);
+    --axis-z: oklch(0.53 0.13 245);
+    --axis-w: oklch(0.53 0.12 300);
     --brand: #2f74a8;
     --canvas: #e6ebee;
     --node: #ffffff;
@@ -590,6 +598,10 @@
     --track-neutral: oklch(0.74 0.15 150);
     --track-unknown: oklch(0.84 0.15 95);
     --track-pending: oklch(0.7 0.03 255);
+    --axis-x: oklch(0.56 0.18 27);
+    --axis-y: oklch(0.54 0.14 150);
+    --axis-z: oklch(0.55 0.13 245);
+    --axis-w: oklch(0.56 0.12 300);
     --brand: #2f74a8;
     --canvas: #192127;
     --node: #303b45;

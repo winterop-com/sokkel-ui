@@ -84,3 +84,27 @@ export const Inline: StoryObj = {
         )
     },
 }
+
+/** `editable`: the value is a number box to type in beside the slider, which fills the rest of the row; small for a dense row. */
+export const Editable: StoryObj = {
+    render: function Render() {
+        const [workers, setWorkers] = useState(4)
+        const [ratio, setRatio] = useState(0.8)
+        return (
+            <Stack gap="xl" className="max-w-sm">
+                <SliderField id="editable-workers" label="Workers" editable value={workers} onValueChange={setWorkers} min={1} max={16} />
+                <SliderField
+                    id="editable-ratio"
+                    label="Pass ratio"
+                    inline
+                    editable
+                    size="sm"
+                    value={ratio}
+                    onValueChange={setRatio}
+                    max={1}
+                    step={0.05}
+                />
+            </Stack>
+        )
+    },
+}

@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 305 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 307 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -256,6 +256,7 @@ in (`geo`).
 | **PeopleFilter** | `@winterop-com/sokkel-ui/PeopleFilter` | People as overlapping avatars that filter a board or a list: pressing one shows only that person's items, more than one can be on, and once any is on the others fade until hovered. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--cards) |
 | **PeriodPicker** | `@winterop-com/sokkel-ui/PeriodPicker` | The period a report is made for: the recent periods of its type, newest first, each with its id in the code face, and Other period last, which opens a field where any id is typed. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-period-picker--empty) |
 | **PermissionMatrix** | `@winterop-com/sokkel-ui/PermissionMatrix` | Roles against permissions as a grid of checkboxes, drawn by `DataTable`: a column per role, a row per permission, the rows grouped by what they act on, each group's head counting what every role holds of it and folding the group. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-access--secret) |
+| **PropertyRow**, PropertyGroup | `@winterop-com/sokkel-ui/PropertyRow` | A compact row of an inspector: the property's name in a label column of a fixed width that its `PropertyGroup` sets (6rem alone), never wrapping and cut short with an ellipsis, and its control filling the rest. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-property-row--plain) |
 | **QuickAdd** | `@winterop-com/sokkel-ui/QuickAdd` | The field at the top of a list that adds a row: type, press Enter, and the field empties for the next one. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-quick-add--field) |
 | **Rating** | `@winterop-com/sokkel-ui/Rating` | A rating in stars. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-rating--choice) |
 | **ReferenceField** | `@winterop-com/sokkel-ui/ReferenceField` | Points at one object or asset, such as a texture, a clip or a prefab in a scene: its icon and name in a field, a button that clears it, and a pick button that opens a search list of the things it can point at (an `AsyncSelect` over `options`, or `loadOptions` for a search the app answers), narrowed to the kinds it `accept`s. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-reference-field--empty) |
@@ -279,6 +280,7 @@ in (`geo`).
 | **TimeField** | `@winterop-com/sokkel-ui/TimeField` | A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-time-field--plain) |
 | **TreeSelect** | `@winterop-com/sokkel-ui/TreeSelect` | A field that picks from a hierarchy: the trigger reads like a select and names the choice with its path, and the popover holds a search over a tree. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-tree--trees) |
 | **UnsavedChangesDialog** | `@winterop-com/sokkel-ui/UnsavedChanges` | The question a guarded dialog asks before it closes with changes. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-unsaved-changes--edited) |
+| **VectorField** | `@winterop-com/sokkel-ui/VectorField` | Two, three or four numbers in one row, as a 3D tool's inspector writes a position, a rotation or a scale: each axis a number field with a tag before it in the axis's color (X red, Y green, Z blue, W violet). | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-vector-field--plain) |
 | **YesNoField** | `@winterop-com/sokkel-ui/YesNoField` | A question answered yes or no that may also be left unanswered: Yes and No side by side, neither chosen until one is, and Clear beside them once answered, which takes the answer back, so an optional question never has to keep a No it was not given. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-answers--computed) |
 
 ### Data display

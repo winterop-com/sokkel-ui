@@ -563,6 +563,14 @@ to `plan.md` when it ships.
 
 ## Next
 
+- **Scene editor.** The scene editor gaps (2026-12-08) set out what a 3D scene editor needs before
+  it can be a Tidevann example: of 30 needs, 8 the library has, 11 need an option on a part and 11
+  need a new part. Three rounds close them. Round 1, in progress: the inspector, project and
+  console parts (`PropertyRow`, `VectorField`, scrubbing numbers, an editable slider, a color with
+  alpha, `ComponentSection`, `ReferenceField`, `SwatchPicker`, `AssetGrid`, Tree and LogView
+  options, and `SchemaForm`'s inline layout). Round 2: the workspace frame (`PaneTabs`,
+  `DockLayout`, the top bar's center, a shell with no rail). Round 3: a `scene` engine add-on on
+  three.js and `examples/scene-editor`, built once every part it uses has landed.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial

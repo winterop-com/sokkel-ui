@@ -1,27 +1,64 @@
-/** A color as hue (0 to 360), saturation and value (each 0 to 1), the space a picker's area and strip move through. */
+/**
+ * A color as hue (0 to 360), saturation and value (each 0 to 1), the space a picker's area and strip
+ * move through, and its alpha (0 to 1) when it has one.
+ */
 export interface Hsv {
     h: number
     s: number
     v: number
+    /** How opaque the color is, from 0 (clear) to 1; a color without it is opaque and written without it. */
+    a?: number
+}
+
+/** How a color is read: `alpha` reads and gives one with its alpha, as `#rrggbbaa`. */
+export interface ColorReading {
+    alpha?: boolean
 }
 
 /**
  * The color in `text` as `#rrggbb` in lower case, or null when it is not one: `#rgb`, `#rrggbb`
- * (the `#` optional) and `rgb(r, g, b)` read.
+ * (the `#` optional) and `rgb(r, g, b)` read. With `alpha` the color is `#rrggbbaa`: `#rgba`,
+ * `#rrggbbaa`, `rgba(r, g, b, a)` and `rgb(r g b / a)` (a fraction or a percent) also read, and a
+ * color written without an alpha is opaque.
  */
-export function readColor(text: string): string | null {
+export function readColor(text: string, { alpha = false }: ColorReading = {}): string | null {
     const typed = text.trim().toLowerCase()
-    const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/.exec(typed)?.[1]
-    if (hex !== undefined) return `#${hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex}`
-    if (!typed.startsWith('rgb(') || !typed.endsWith(')')) return null
-    const inner = typed.slice(4, -1).trim()
-    const parts = inner.includes(',') ? inner.split(',').map((part) => part.trim()) : inner.split(/\s+/)
+    const hex = (alpha ? /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/ : /^#?([0-9a-f]{3}|[0-9a-f]{6})$/).exec(typed)?.[1]
+    if (hex !== undefined) {
+        const long = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex
+        return `#${long}${alpha && long.length === 6 ? 'ff' : ''}`
+    }
+    const call = /^(rgba?)\((.*)\)$/.exec(typed)
+    if (call === null || (call[1] === 'rgba' && !alpha)) return null
+    const inner = call[2].trim()
+    let parts: string[]
+    let opacity: string | undefined
+    if (inner.includes(',')) {
+        parts = inner.split(',').map((part) => part.trim())
+        if (alpha && parts.length === 4) opacity = parts.pop()
+    } else {
+        const [channels, after, ...more] = inner.split('/')
+        if (more.length > 0 || (after !== undefined && !alpha)) return null
+        parts = channels.trim().split(/\s+/)
+        opacity = after?.trim()
+    }
     if (parts.length !== 3 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null
     const channels = parts.map(Number)
-    return channels.every((channel) => channel <= 255) ? hexOf(channels[0], channels[1], channels[2]) : null
+    if (!channels.every((channel) => channel <= 255)) return null
+    const color = hexOf(channels[0], channels[1], channels[2])
+    if (!alpha) return color
+    const a = opacity === undefined ? 1 : readOpacity(opacity)
+    return a === null ? null : color + byte(a)
 }
 
-/** A `#rrggbb` color in hue, saturation and value. */
+/** An alpha written as a fraction (`0.4`) or a percent (`40%`), or null when it is neither or out of 0 to 1. */
+function readOpacity(text: string): number | null {
+    const percent = /^(\d{1,3}(?:\.\d+)?)%$/.exec(text)
+    const value = percent === null ? (/^(?:0|1|0?\.\d+|1\.0*)$/.test(text) ? Number(text) : Number.NaN) : Number(percent[1]) / 100
+    return value >= 0 && value <= 1 ? value : null
+}
+
+/** A `#rrggbb` color in hue, saturation and value; a `#rrggbbaa` one with its alpha too. */
 export function toHsv(hex: string): Hsv {
     const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
     const max = Math.max(r, g, b)
@@ -32,18 +69,36 @@ export function toHsv(hex: string): Hsv {
         else if (max === g) h = (b - r) / range + 2
         else h = (r - g) / range + 4
     }
-    return { h: (h * 60 + 360) % 360, s: max === 0 ? 0 : range / max, v: max }
+    const hsv: Hsv = { h: (h * 60 + 360) % 360, s: max === 0 ? 0 : range / max, v: max }
+    return hex.length === 9 ? { ...hsv, a: Number.parseInt(hex.slice(7, 9), 16) / 255 } : hsv
 }
 
-/** A hue, saturation and value as `#rrggbb`. */
-export function fromHsv({ h, s, v }: Hsv): string {
+/** A hue, saturation and value as `#rrggbb`; with an alpha, as `#rrggbbaa`. */
+export function fromHsv({ h, s, v, a }: Hsv): string {
     const at = (n: number) => {
         const k = (n + h / 60) % 6
         return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255)
     }
-    return hexOf(at(5), at(3), at(1))
+    return hexOf(at(5), at(3), at(1)) + (a === undefined ? '' : byte(a))
+}
+
+/** A `#rrggbbaa` color's alpha, 0 to 1; 1 for a color written without one. */
+export function alphaOf(hex: string): number {
+    return hex.length === 9 ? Number.parseInt(hex.slice(7, 9), 16) / 255 : 1
+}
+
+/** A color with its alpha set: `#rrggbbaa` from a `#rrggbb` or `#rrggbbaa` one. */
+export function withAlpha(hex: string, alpha: number): string {
+    return hex.slice(0, 7) + byte(alpha)
 }
 
 function hexOf(r: number, g: number, b: number): string {
     return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+}
+
+/** An alpha of 0 to 1 as two hex digits. */
+function byte(alpha: number): string {
+    return Math.round(Math.min(1, Math.max(0, alpha)) * 255)
+        .toString(16)
+        .padStart(2, '0')
 }
