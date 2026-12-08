@@ -1,7 +1,8 @@
 /** Panels stacked on one shared category axis and zoomed together, apart from any builder, so the kinds that stack panels share them. */
 
 import { extent } from '../data'
-import { textWidth, withAlpha, type ChartLook } from '../look'
+import { type ChartLook } from '../look'
+import { textWidth, withAlpha } from '../look.shared'
 import { niceExtent } from '../scales'
 import { categoryLabels, type ChartSpec } from './spec'
 

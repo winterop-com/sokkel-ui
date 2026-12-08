@@ -1,10 +1,16 @@
+'use client'
+
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { formatBitrate, formatResolution, type VideoStats } from '@winterop-com/sokkel-ui/media/video-stats'
+import { type VideoStats } from '@winterop-com/sokkel-ui/media/video-stats'
+import { formatBitrate, formatResolution } from '@winterop-com/sokkel-ui/media/video-stats.shared'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
-import { useLocale, useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
+import { VIDEO_STATS_OVERLAY_PART } from './VideoStatsOverlay.shared'
+
+export { VIDEO_STATS_OVERLAY_PART, VIDEO_STATS_OVERLAY_WORDS } from './VideoStatsOverlay.shared'
 
 /** The words the stats overlay says, each with an English default. */
 export interface VideoStatsOverlayWords {
@@ -25,23 +31,6 @@ export interface VideoStatsOverlayWords {
     /** Said before the first reading. */
     waiting: string
 }
-
-export const VIDEO_STATS_OVERLAY_WORDS: VideoStatsOverlayWords = {
-    title: 'Stats',
-    resolution: 'Resolution',
-    bitrate: 'Bitrate',
-    bandwidth: 'Bandwidth',
-    buffer: 'Buffer ahead',
-    droppedFrames: 'Dropped frames',
-    level: 'Rendition',
-    close: 'Close stats',
-    unknown: '-',
-    of: 'of',
-    waiting: 'Waiting for the player',
-}
-
-/** Where a catalog holds the video stats overlay's words. */
-export const VIDEO_STATS_OVERLAY_PART: WordsPart<VideoStatsOverlayWords> = { id: 'videoStatsOverlay', words: VIDEO_STATS_OVERLAY_WORDS }
 
 /** How a headline reads: as plain news, or good, worrying or bad news, in the ink of each. */
 export type VideoStatsTone = 'neutral' | 'good' | 'warning' | 'critical'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useShortcuts } from './use-shortcuts'
 
 /**

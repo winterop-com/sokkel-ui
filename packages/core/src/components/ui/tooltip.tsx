@@ -1,12 +1,14 @@
+'use client'
+
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { createContext, useContext, useEffect, useState } from 'react'
 
 import { FINGER_HIT, takesFinger } from '../../lib/finger'
 import { tapTip } from '../../lib/tap-tip'
 import { cn } from '../../lib/utils'
+import { TOOLTIP_DELAY } from './tooltip.shared'
 
-/** How long a tooltip waits under a resting pointer, in milliseconds; keyboard focus shows it at once. */
-export const TOOLTIP_DELAY = 500
+export { TOOLTIP_DELAY } from './tooltip.shared'
 
 /** The delay a provider gives the tooltips inside it, and the library's own outside one. */
 const Delay = createContext(TOOLTIP_DELAY)

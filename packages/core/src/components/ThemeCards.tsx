@@ -1,10 +1,15 @@
+'use client'
+
 import { Radio as RadioPrimitive } from '@base-ui/react/radio'
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group'
 import { Check } from 'lucide-react'
 
 import { THEMES, type ThemeOption } from '../lib/appearance'
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { THEME_CARDS_PART } from './ThemeCards.shared'
+
+export { THEME_CARDS_PART, THEME_CARDS_WORDS } from './ThemeCards.shared'
 
 export type { ThemeOption } from '../lib/appearance'
 
@@ -12,11 +17,6 @@ export interface ThemeCardsWords {
     /** What the group is called, for a screen reader. */
     theme: string
 }
-
-export const THEME_CARDS_WORDS: ThemeCardsWords = { theme: 'Theme' }
-
-/** Where a catalog holds theme cards' words. */
-export const THEME_CARDS_PART: WordsPart<ThemeCardsWords> = { id: 'themeCards', words: THEME_CARDS_WORDS }
 
 export interface ThemeCardsProps {
     /** The chosen theme, by the name `data-theme` takes. */

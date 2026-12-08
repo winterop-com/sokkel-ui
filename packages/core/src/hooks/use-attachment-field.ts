@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 
 import type { FileFieldProps, StoredFile } from '../components/FileField'

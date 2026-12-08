@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
@@ -5,17 +7,10 @@ import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../C
 import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
 import type { ChartSpec } from '../kinds'
-import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import {
-    legendItems,
-    panelFormat,
-    seriesSpec,
-    valueWriter,
-    type PanelSeries,
-    usePanelFields,
-    type PanelWords,
-    PANEL_CHART_PART,
-} from './series'
+import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
+import { type PanelSeries, usePanelFields, type PanelWords } from './series'
+import { legendItems, panelFormat, seriesSpec, valueWriter, PANEL_CHART_PART } from './series.shared'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 export interface BarPanelProps extends ChartFrameViewProps {

@@ -1,10 +1,15 @@
+'use client'
+
 import { useRef, type ReactNode } from 'react'
 
 import { usePanelSize } from '../hooks/use-panel-size'
 import { cn } from '../lib/cn'
 import { GroupLabel } from './GroupLabel'
 import { ResizeHandle } from './ResizeHandle'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SUB_NAV_PART } from './SubNav.shared'
+
+export { SUB_NAV_PART, SUB_NAV_WORDS } from './SubNav.shared'
 
 const SHOWN = {
     always: 'flex',
@@ -17,13 +22,6 @@ const SHOWN = {
 export interface SubNavWords {
     resize: string
 }
-
-export const SUB_NAV_WORDS: SubNavWords = {
-    resize: 'Resize the column',
-}
-
-/** Where a catalog holds a sub-navigation's words. */
-export const SUB_NAV_PART: WordsPart<SubNavWords> = { id: 'subNav', words: SUB_NAV_WORDS }
 
 export interface SubNavProps {
     /** A group label over the content, such as "Folders". */

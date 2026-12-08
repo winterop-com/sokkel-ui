@@ -1,12 +1,17 @@
+'use client'
+
 import { MoreHorizontal, X } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { CopyButton } from './CopyButton'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { ResizeHandle } from './ResizeHandle'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
+import { INSPECTOR_PART } from './Inspector.shared'
+
+export { INSPECTOR_PART, INSPECTOR_WORDS } from './Inspector.shared'
 
 /** The words an inspector says. */
 export interface InspectorWords {
@@ -16,17 +21,6 @@ export interface InspectorWords {
     copy: string
     copied: string
 }
-
-export const INSPECTOR_WORDS: InspectorWords = {
-    menu: 'More actions',
-    close: 'Close',
-    resize: 'Resize the panel',
-    copy: 'Copy',
-    copied: 'Copied',
-}
-
-/** Where a catalog holds an inspector's words. */
-export const INSPECTOR_PART: WordsPart<InspectorWords> = { id: 'inspector', words: INSPECTOR_WORDS }
 
 export interface InspectorProps {
     title: ReactNode

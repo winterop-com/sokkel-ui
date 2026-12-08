@@ -1,10 +1,14 @@
+'use client'
+
 import { Suspense, lazy, useMemo } from 'react'
 
 import type { DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useLocale, useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useLegendEntries, type LegendEntries } from './chart-legend'
-import { extent } from './data'
+import { CHART_LEGEND_PART, legendStats } from './ChartLegend.shared'
+
+export { CHART_LEGEND_PART, CHART_LEGEND_WORDS, legendStats } from './ChartLegend.shared'
 
 // The table mode's table loads the first time a legend is drawn as one, so a list carries none of it.
 const LegendTable = lazy(() => import('./legend-table').then((module) => ({ default: module.LegendTable })))
@@ -30,24 +34,6 @@ export interface LegendWords {
     max: string
     avg: string
     current: string
-}
-
-export const CHART_LEGEND_WORDS: LegendWords = { series: 'Series', min: 'Min', max: 'Max', avg: 'Avg', current: 'Current' }
-
-/** Where a catalog holds a chart legend's words. */
-export const CHART_LEGEND_PART: WordsPart<LegendWords> = { id: 'chartLegend', words: CHART_LEGEND_WORDS }
-
-/** The min, max, mean and last of a series' values, leaving out gaps. */
-export function legendStats(values: readonly (number | null | undefined)[]): Record<LegendStat, number | null> {
-    const numbers = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
-    const span = extent(numbers)
-    if (span === null) return { min: null, max: null, avg: null, current: null }
-    return {
-        min: span[0],
-        max: span[1],
-        avg: numbers.reduce((sum, value) => sum + value, 0) / numbers.length,
-        current: numbers[numbers.length - 1],
-    }
 }
 
 /** A legend's figure in a locale: two decimals below ten, one above. */

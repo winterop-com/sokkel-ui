@@ -1,9 +1,14 @@
+'use client'
+
 import { Star } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
 import { cn } from '../lib/cn'
 import { IconButton } from './IconButton'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { STAR_BUTTON_PART } from './StarButton.shared'
+
+export { STAR_BUTTON_PART, STAR_BUTTON_WORDS } from './StarButton.shared'
 
 /** The words the star says, each with an English default. */
 export interface StarButtonWords {
@@ -12,11 +17,6 @@ export interface StarButtonWords {
     /** Its label while starred. */
     unstar: string
 }
-
-export const STAR_BUTTON_WORDS: StarButtonWords = { star: 'Add to favorites', unstar: 'Remove from favorites' }
-
-/** Where a catalog holds a star button's words. */
-export const STAR_BUTTON_PART: WordsPart<StarButtonWords> = { id: 'starButton', words: STAR_BUTTON_WORDS }
 
 export type StarButtonProps = Omit<ComponentProps<typeof IconButton>, 'label' | 'children' | 'pressed' | 'onClick'> & {
     starred?: boolean

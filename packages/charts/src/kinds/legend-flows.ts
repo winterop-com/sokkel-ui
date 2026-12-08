@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { distinct } from '../data'
-import { SERIES_ORDER } from '../look'
+import { SERIES_ORDER } from '../look.shared'
 import { flows } from '../shapes'
 import { legendColor, weightOf, type ChartSpec } from './spec'
 

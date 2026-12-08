@@ -1,5 +1,5 @@
 import { distinct, formatNumber, labelOf, numberOf } from '../data'
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { spreadOf } from '../stats'
 import { valueTicks } from './axes'
 import { written, categoryLabels, categoryText, fieldsOf, wordsOf, type ChartBuilder } from './spec'

@@ -13,9 +13,11 @@ export function readColor(text: string): string | null {
     const typed = text.trim().toLowerCase()
     const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/.exec(typed)?.[1]
     if (hex !== undefined) return `#${hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex}`
-    const rgb = /^rgb\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*\)$/.exec(typed)
-    if (rgb === null) return null
-    const channels = rgb.slice(1).map(Number)
+    if (!typed.startsWith('rgb(') || !typed.endsWith(')')) return null
+    const inner = typed.slice(4, -1).trim()
+    const parts = inner.includes(',') ? inner.split(',').map((part) => part.trim()) : inner.split(/\s+/)
+    if (parts.length !== 3 || !parts.every((part) => /^\d{1,3}$/.test(part))) return null
+    const channels = parts.map(Number)
     return channels.every((channel) => channel <= 255) ? hexOf(channels[0], channels[1], channels[2]) : null
 }
 

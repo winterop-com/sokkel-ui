@@ -1,21 +1,21 @@
+'use client'
+
 import * as React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { Link } from '../Link'
 import { ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
+import { BREADCRUMB_PART } from './breadcrumb.shared'
+
+export { BREADCRUMB_PART, BREADCRUMB_WORDS } from './breadcrumb.shared'
 
 /** The words a breadcrumb says: its landmark's name and the folded crumbs' name. */
 export interface BreadcrumbWords {
     label: string
     more: string
 }
-
-export const BREADCRUMB_WORDS: BreadcrumbWords = { label: 'Breadcrumb', more: 'More' }
-
-/** Where a catalog holds a breadcrumb's words. */
-export const BREADCRUMB_PART: WordsPart<BreadcrumbWords> = { id: 'breadcrumb', words: BREADCRUMB_WORDS }
 
 export type BreadcrumbProps = React.ComponentProps<'nav'>
 

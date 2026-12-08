@@ -1,3 +1,5 @@
+'use client'
+
 import {
     Children,
     isValidElement,
@@ -13,7 +15,8 @@ import {
 
 import { cn } from '../lib/cn'
 import { stepTo } from '../lib/reorder'
-import { DragDrop, dragData, takes, useDragWords, useDropTarget, type DragData, type DragDropProps } from './DragDrop'
+import { DragDrop, useDragWords, useDropTarget, type DragData, type DragDropProps } from './DragDrop'
+import { dragData, takes } from './DragDrop.shared'
 import type { RailDrop, RailGroup } from './Rail'
 import { DragPartsContext } from './drag-parts'
 import { SortableGroup, SortableItem, useSortableHandle } from './Sortable'

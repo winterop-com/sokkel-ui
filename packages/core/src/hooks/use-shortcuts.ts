@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useEffect, useId, useSyncExternalStore, type DependencyList } from 'react'
 
 import { createShortcutRegistry, type KeyBinding, type ShortcutRegistryHandle } from '../lib/shortcuts'

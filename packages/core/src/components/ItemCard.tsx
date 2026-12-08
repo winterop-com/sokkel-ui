@@ -1,12 +1,18 @@
+'use client'
+
 import { Check, MoreHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import type { TitleLines } from '../lib/title-lines'
-import { ItemHeading, identityOf } from './ItemHeading'
+import { ItemHeading } from './ItemHeading'
+import { identityOf } from './ItemHeading.shared'
 import { Link } from './Link'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
+import { ITEM_CARD_PART } from './ItemCard.shared'
+
+export { ITEM_CARD_PART, ITEM_CARD_WORDS } from './ItemCard.shared'
 
 /** A fact at a card's foot: what it is, and its value. */
 export interface CardFact {
@@ -18,13 +24,6 @@ export interface CardFact {
 export interface ItemCardWords {
     menu: string
 }
-
-export const ITEM_CARD_WORDS: ItemCardWords = {
-    menu: 'More actions',
-}
-
-/** Where a catalog holds an item card's words. */
-export const ITEM_CARD_PART: WordsPart<ItemCardWords> = { id: 'itemCard', words: ITEM_CARD_WORDS }
 
 export interface ItemCardProps {
     /** The name; with none, the code is the title. */

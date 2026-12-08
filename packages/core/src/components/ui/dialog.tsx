@@ -4,9 +4,12 @@ import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 
 import { cn } from '../../lib/utils'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { Button } from './button'
 import { XIcon } from 'lucide-react'
+import { DIALOG_PART } from './dialog.shared'
+
+export { DIALOG_PART, DIALOG_WORDS } from './dialog.shared'
 
 export type DialogProps = DialogPrimitive.Root.Props
 
@@ -52,11 +55,6 @@ export interface DialogWords {
     /** The corner close's name, and the footer's Close. */
     close: string
 }
-
-export const DIALOG_WORDS: DialogWords = { close: 'Close' }
-
-/** Where a catalog holds a dialog's words. */
-export const DIALOG_PART: WordsPart<DialogWords> = { id: 'dialog', words: DIALOG_WORDS }
 
 export type DialogContentProps = DialogPrimitive.Popup.Props & {
     showCloseButton?: boolean

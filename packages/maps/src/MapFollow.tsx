@@ -1,12 +1,17 @@
+'use client'
+
 import { LocateFixed, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useMapContext, type MapCorner } from './context'
 import type { LngLat } from './geometry'
+import { MAP_FOLLOW_PART } from './MapFollow.shared'
+
+export { MAP_FOLLOW_MESSAGES, MAP_FOLLOW_PART, MAP_FOLLOW_WORDS } from './MapFollow.shared'
 
 /** The words a followed track's banner says. */
 export interface MapFollowWords {
@@ -14,19 +19,6 @@ export interface MapFollowWords {
     following: (name: string) => string
     /** The button that lets it go. */
     release: string
-}
-
-export const MAP_FOLLOW_WORDS: MapFollowWords = {
-    following: (name) => `Following ${name}`,
-    release: 'Stop following',
-}
-
-/** Where a catalog holds a follow banner's words, and the arguments its phrases name. */
-export const MAP_FOLLOW_PART: WordsPart<MapFollowWords> = { id: 'mapFollow', words: MAP_FOLLOW_WORDS, args: { following: 'name' } }
-
-/** A follow banner's phrases as ICU messages in English, for the catalog. */
-export const MAP_FOLLOW_MESSAGES: WordMessages<MapFollowWords> = {
-    following: 'Following {name}',
 }
 
 export interface MapFollowProps {

@@ -1,26 +1,16 @@
+'use client'
+
 import { useMemo, useRef, useSyncExternalStore } from 'react'
 
 import type { AttachmentFile } from '../components/AttachmentList'
-import type { ComposerAttachment } from '../components/Composer'
-import { formatSize } from '../components/FileList'
 import type { Upload as TrayUpload } from '../components/UploadTray'
 import { UPLOAD_PART, UploadStore, type RefusedFile, type Upload, type UploadOptions } from '../lib/uploads'
 import { useWords } from '../lib/words'
+import { attachmentOf, composerFileOf } from './use-uploads.shared'
+
+export { attachmentOf, composerFileOf, accepts, UPLOAD_WORDS } from './use-uploads.shared'
 
 export type { RefusalReason, RefusedFile, Upload, UploadContext, UploadOptions, Uploader, UploadState, UploadWords } from '../lib/uploads'
-export { accepts, UPLOAD_WORDS } from '../lib/uploads'
-
-/** An upload as `AttachmentList` draws it: uploading with its progress, or up with its size, or failed. */
-export function attachmentOf(upload: Upload, failed: string): AttachmentFile {
-    const uploading = upload.state === 'uploading'
-    return {
-        id: upload.id,
-        name: upload.file.name,
-        detail: upload.state === 'failed' ? failed : formatSize(upload.file.size),
-        uploading,
-        progress: uploading ? upload.progress : undefined,
-    }
-}
 
 /**
  * Files being uploaded, each through the app's `upload(file, { signal, onProgress })`: files not
@@ -101,20 +91,5 @@ export function useUploads<R = unknown>(
         onRetry: own.retry,
         /** Closes the tray: stops every upload and forgets every file. */
         onClose: own.clear,
-    }
-}
-
-/** An attachment as `Composer` lists it: a picture as an image, a recording or a video to play, else a file. */
-export function composerFileOf(file: AttachmentFile): ComposerAttachment {
-    return {
-        id: file.id,
-        name: file.name,
-        kind: file.image !== undefined ? 'image' : (file.kind ?? 'file'),
-        url: file.image ?? file.src,
-        detail: typeof file.detail === 'string' ? file.detail : undefined,
-        uploading: file.uploading,
-        progress: file.progress,
-        waveform: file.waveform,
-        duration: file.duration,
     }
 }

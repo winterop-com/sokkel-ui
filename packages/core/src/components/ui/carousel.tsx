@@ -1,10 +1,15 @@
+'use client'
+
 import * as React from 'react'
 import { cn } from '../../lib/cn'
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react'
 
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { Button } from './button'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { CAROUSEL_PART } from './carousel.shared'
+
+export { CAROUSEL_PART, CAROUSEL_WORDS } from './carousel.shared'
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
@@ -48,11 +53,6 @@ export interface CarouselWords {
     previous: string
     next: string
 }
-
-export const CAROUSEL_WORDS: CarouselWords = { carousel: 'carousel', slide: 'slide', previous: 'Previous slide', next: 'Next slide' }
-
-/** Where a catalog holds a carousel's words. */
-export const CAROUSEL_PART: WordsPart<CarouselWords> = { id: 'carousel', words: CAROUSEL_WORDS }
 
 function Carousel({ orientation = 'horizontal', opts, setApi, plugins, className, children, ...props }: CarouselProps) {
     const words = useWords(CAROUSEL_PART)

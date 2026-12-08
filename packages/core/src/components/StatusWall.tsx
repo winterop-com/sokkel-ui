@@ -1,16 +1,19 @@
+'use client'
+
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Chip } from './Chip'
 import { Dot } from './Dot'
 import { Freshness } from './Freshness'
 import { Link } from './Link'
+import { SERIES_HEIGHT, SERIES_WIDTH, STATUS_WALL_PART, WALL_STATUS_CSS, wallSeriesPath } from './StatusWall.shared'
+
+export { STATUS_WALL_PART, STATUS_WALL_WORDS, WALL_STATUSES, WALL_STATUS_CSS, wallSeriesPath } from './StatusWall.shared'
 
 /** How a source on the wall is doing: answering, answering badly, not answering, or not known yet. */
 export type WallStatus = 'up' | 'degraded' | 'down' | 'unknown'
-
-export const WALL_STATUSES: readonly WallStatus[] = ['up', 'degraded', 'down', 'unknown']
 
 export interface StatusWallWords {
     up: string
@@ -19,45 +22,12 @@ export interface StatusWallWords {
     unknown: string
 }
 
-export const STATUS_WALL_WORDS: StatusWallWords = { up: 'Up', degraded: 'Degraded', down: 'Down', unknown: 'Unknown' }
-
-/** Where a catalog holds a status wall's words. */
-export const STATUS_WALL_PART: WordsPart<StatusWallWords> = { id: 'statusWall', words: STATUS_WALL_WORDS }
-
-/** Each status's color as a CSS color, the token its dot, edge, glow and series are drawn in. */
-export const WALL_STATUS_CSS: Readonly<Record<WallStatus, string>> = {
-    up: 'var(--good)',
-    degraded: 'var(--warning)',
-    down: 'var(--critical)',
-    unknown: 'var(--faint)',
-}
-
 /** The ink each status's word is written in. */
 const INK: Record<WallStatus, string> = {
     up: 'text-good-ink',
     degraded: 'text-warning-ink',
     down: 'text-critical-ink',
     unknown: 'text-muted-foreground',
-}
-
-/** The series drawn on a box this wide and tall, stretched to the tile's width. */
-const SERIES_WIDTH = 100
-const SERIES_HEIGHT = 32
-
-/**
- * A series as the line along a tile's foot: values spaced evenly across the width, the lowest at
- * the foot and the highest a stroke below the top; a series of one value, or of equal values, is a
- * level line through the middle.
- */
-export function wallSeriesPath(values: readonly number[], width: number = SERIES_WIDTH, height: number = SERIES_HEIGHT): string {
-    if (values.length === 0) return ''
-    const min = Math.min(...values)
-    const max = Math.max(...values)
-    const span = max - min
-    const step = values.length > 1 ? width / (values.length - 1) : 0
-    const y = (value: number) => (span === 0 ? height / 2 : 1 + (height - 2) * (1 - (value - min) / span))
-    if (values.length === 1) return `M0 ${y(values[0]).toFixed(1)} L${width.toFixed(1)} ${y(values[0]).toFixed(1)}`
-    return values.map((value, index) => `${index === 0 ? 'M' : 'L'}${(index * step).toFixed(1)} ${y(value).toFixed(1)}`).join(' ')
 }
 
 export interface StatusTileProps {

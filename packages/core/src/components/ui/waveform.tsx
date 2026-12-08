@@ -4,7 +4,10 @@ import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react
 
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
+import { AUDIO_SCRUBBER_PART } from './waveform.shared'
+
+export { AUDIO_SCRUBBER_PART, AUDIO_SCRUBBER_WORDS } from './waveform.shared'
 
 /**
  * Fades both ends of what is drawn by erasing through a gradient. Under `destination-out` only a
@@ -376,11 +379,6 @@ const FLAT_LEVELS: readonly number[] = Array.from({ length: 64 }, () => 0.3)
 export interface AudioScrubberWords {
     label: string
 }
-
-export const AUDIO_SCRUBBER_WORDS: AudioScrubberWords = { label: 'Seek' }
-
-/** Where a catalog holds the words an audio scrubber says. */
-export const AUDIO_SCRUBBER_PART: WordsPart<AudioScrubberWords> = { id: 'audioScrubber', words: AUDIO_SCRUBBER_WORDS }
 
 /**
  * A scrubber drawn as a recording's waveform: the bars already played are filled in the accent and

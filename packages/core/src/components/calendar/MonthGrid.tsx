@@ -1,4 +1,6 @@
-import { addDays, differenceInCalendarDays, endOfMonth, isSameDay, isSameMonth, startOfMonth } from 'date-fns'
+'use client'
+
+import { differenceInCalendarDays, isSameDay, isSameMonth } from 'date-fns'
 import {
     Fragment,
     useId,
@@ -16,21 +18,15 @@ import type { CalendarEventDrag } from './calendar-drag'
 import { movedBy, resizedBy, type CalendarEventChange } from './event-change'
 import { useCalendarDrag, useEventKeys } from './event-keys'
 import { EventPopover, useOpenEvent } from './EventPopover'
-import { CALENDAR_PART, eventsOn, weekOf, type CalendarEvent, type CalendarSlot, type CalendarWords } from './events'
+import { CALENDAR_PART, eventsOn, type CalendarEvent, type CalendarSlot, type CalendarWords } from './events'
 import { followPress } from './follow-press'
 import { Dot } from '../Dot'
+import { monthDays } from './MonthGrid.shared'
+
+export { monthDays } from './MonthGrid.shared'
 
 export type { CalendarEventChange } from './event-change'
 export type { CalendarSlot } from './events'
-
-/** The days a month view shows: whole weeks from the one holding the 1st to the one holding the last day. */
-export function monthDays(month: Date, weekStartsOn: 0 | 1 = 1): Date[] {
-    const first = weekOf(startOfMonth(month), weekStartsOn)[0]
-    const last = endOfMonth(month)
-    const days: Date[] = []
-    for (let day = first; day <= last || days.length % 7 !== 0; day = addDays(day, 1)) days.push(day)
-    return days
-}
 
 export interface MonthGridProps<E extends CalendarEvent> {
     month: Date

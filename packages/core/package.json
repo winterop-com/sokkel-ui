@@ -37,6 +37,10 @@
             "types": "./dist/components/RepeatedGroup.d.ts",
             "import": "./dist/components/RepeatedGroup.js"
         },
+        "./RepeatedGroup.shared": {
+            "types": "./dist/components/RepeatedGroup.shared.d.ts",
+            "import": "./dist/components/RepeatedGroup.shared.js"
+        },
         "./styles.css": "./src/styles/index.css",
         "./styles-base.css": "./src/styles/base.css",
         "./sources/*.css": "./dist/sources/*.css",
@@ -56,17 +60,33 @@
             "types": "./dist/components/AccountMenu.d.ts",
             "import": "./dist/components/AccountMenu.js"
         },
+        "./AccountMenu.shared": {
+            "types": "./dist/components/AccountMenu.shared.d.ts",
+            "import": "./dist/components/AccountMenu.shared.js"
+        },
         "./ActivityList": {
             "types": "./dist/components/ActivityList.d.ts",
             "import": "./dist/components/ActivityList.js"
+        },
+        "./ActivityList.shared": {
+            "types": "./dist/components/ActivityList.shared.d.ts",
+            "import": "./dist/components/ActivityList.shared.js"
         },
         "./AddressInput": {
             "types": "./dist/components/AddressInput.d.ts",
             "import": "./dist/components/AddressInput.js"
         },
+        "./AddressInput.shared": {
+            "types": "./dist/components/AddressInput.shared.d.ts",
+            "import": "./dist/components/AddressInput.shared.js"
+        },
         "./AlertTicker": {
             "types": "./dist/components/AlertTicker.d.ts",
             "import": "./dist/components/AlertTicker.js"
+        },
+        "./AlertTicker.shared": {
+            "types": "./dist/components/AlertTicker.shared.d.ts",
+            "import": "./dist/components/AlertTicker.shared.js"
         },
         "./AnsiText": {
             "types": "./dist/components/AnsiText.d.ts",
@@ -76,13 +96,25 @@
             "types": "./dist/components/AnswerColumn.d.ts",
             "import": "./dist/components/AnswerColumn.js"
         },
+        "./AnswerColumn.shared": {
+            "types": "./dist/components/AnswerColumn.shared.d.ts",
+            "import": "./dist/components/AnswerColumn.shared.js"
+        },
         "./ApiLink": {
             "types": "./dist/components/ApiLink.d.ts",
             "import": "./dist/components/ApiLink.js"
         },
+        "./ApiLink.shared": {
+            "types": "./dist/components/ApiLink.shared.d.ts",
+            "import": "./dist/components/ApiLink.shared.js"
+        },
         "./ApiPlayground": {
             "types": "./dist/components/ApiPlayground.d.ts",
             "import": "./dist/components/ApiPlayground.js"
+        },
+        "./ApiPlayground.shared": {
+            "types": "./dist/components/ApiPlayground.shared.d.ts",
+            "import": "./dist/components/ApiPlayground.shared.js"
         },
         "./AppBar": {
             "types": "./dist/components/AppBar.d.ts",
@@ -92,17 +124,33 @@
             "types": "./dist/components/AssistantReply.d.ts",
             "import": "./dist/components/AssistantReply.js"
         },
+        "./AssistantReply.shared": {
+            "types": "./dist/components/AssistantReply.shared.d.ts",
+            "import": "./dist/components/AssistantReply.shared.js"
+        },
         "./AsyncSelect": {
             "types": "./dist/components/AsyncSelect.d.ts",
             "import": "./dist/components/AsyncSelect.js"
+        },
+        "./AsyncSelect.shared": {
+            "types": "./dist/components/AsyncSelect.shared.d.ts",
+            "import": "./dist/components/AsyncSelect.shared.js"
         },
         "./AttachmentList": {
             "types": "./dist/components/AttachmentList.d.ts",
             "import": "./dist/components/AttachmentList.js"
         },
+        "./AttachmentList.shared": {
+            "types": "./dist/components/AttachmentList.shared.d.ts",
+            "import": "./dist/components/AttachmentList.shared.js"
+        },
         "./Banner": {
             "types": "./dist/components/Banner.d.ts",
             "import": "./dist/components/Banner.js"
+        },
+        "./Banner.shared": {
+            "types": "./dist/components/Banner.shared.d.ts",
+            "import": "./dist/components/Banner.shared.js"
         },
         "./BarList": {
             "types": "./dist/components/BarList.d.ts",
@@ -112,13 +160,25 @@
             "types": "./dist/components/CallBar.d.ts",
             "import": "./dist/components/CallBar.js"
         },
+        "./CallBar.shared": {
+            "types": "./dist/components/CallBar.shared.d.ts",
+            "import": "./dist/components/CallBar.shared.js"
+        },
         "./CallStage": {
             "types": "./dist/components/CallStage.d.ts",
             "import": "./dist/components/CallStage.js"
         },
+        "./CallStage.shared": {
+            "types": "./dist/components/CallStage.shared.d.ts",
+            "import": "./dist/components/CallStage.shared.js"
+        },
         "./CallTile": {
             "types": "./dist/components/CallTile.d.ts",
             "import": "./dist/components/CallTile.js"
+        },
+        "./CallTile.shared": {
+            "types": "./dist/components/CallTile.shared.d.ts",
+            "import": "./dist/components/CallTile.shared.js"
         },
         "./Callout": {
             "types": "./dist/components/Callout.d.ts",
@@ -128,17 +188,33 @@
             "types": "./dist/components/CapabilityPicker.d.ts",
             "import": "./dist/components/CapabilityPicker.js"
         },
+        "./CapabilityPicker.shared": {
+            "types": "./dist/components/CapabilityPicker.shared.d.ts",
+            "import": "./dist/components/CapabilityPicker.shared.js"
+        },
         "./ChannelHeader": {
             "types": "./dist/components/ChannelHeader.d.ts",
             "import": "./dist/components/ChannelHeader.js"
+        },
+        "./ChannelHeader.shared": {
+            "types": "./dist/components/ChannelHeader.shared.d.ts",
+            "import": "./dist/components/ChannelHeader.shared.js"
         },
         "./ChannelList": {
             "types": "./dist/components/ChannelList.d.ts",
             "import": "./dist/components/ChannelList.js"
         },
+        "./ChannelList.shared": {
+            "types": "./dist/components/ChannelList.shared.d.ts",
+            "import": "./dist/components/ChannelList.shared.js"
+        },
         "./ChatMessage": {
             "types": "./dist/components/ChatMessage.d.ts",
             "import": "./dist/components/ChatMessage.js"
+        },
+        "./ChatMessage.shared": {
+            "types": "./dist/components/ChatMessage.shared.d.ts",
+            "import": "./dist/components/ChatMessage.shared.js"
         },
         "./CheckboxField": {
             "types": "./dist/components/CheckboxField.d.ts",
@@ -148,13 +224,25 @@
             "types": "./dist/components/CheckList.d.ts",
             "import": "./dist/components/CheckList.js"
         },
+        "./CheckList.shared": {
+            "types": "./dist/components/CheckList.shared.d.ts",
+            "import": "./dist/components/CheckList.shared.js"
+        },
         "./Chip": {
             "types": "./dist/components/Chip.d.ts",
             "import": "./dist/components/Chip.js"
         },
+        "./Chip.shared": {
+            "types": "./dist/components/Chip.shared.d.ts",
+            "import": "./dist/components/Chip.shared.js"
+        },
         "./ChipBar": {
             "types": "./dist/components/ChipBar.d.ts",
             "import": "./dist/components/ChipBar.js"
+        },
+        "./ChipBar.shared": {
+            "types": "./dist/components/ChipBar.shared.d.ts",
+            "import": "./dist/components/ChipBar.shared.js"
         },
         "./ChoiceList": {
             "types": "./dist/components/ChoiceList.d.ts",
@@ -168,33 +256,65 @@
             "types": "./dist/components/CodeEditor.d.ts",
             "import": "./dist/components/CodeEditor.js"
         },
+        "./CodeEditor.shared": {
+            "types": "./dist/components/CodeEditor.shared.d.ts",
+            "import": "./dist/components/CodeEditor.shared.js"
+        },
         "./CodeField": {
             "types": "./dist/components/CodeField.d.ts",
             "import": "./dist/components/CodeField.js"
+        },
+        "./CodeField.shared": {
+            "types": "./dist/components/CodeField.shared.d.ts",
+            "import": "./dist/components/CodeField.shared.js"
         },
         "./CommandPalette": {
             "types": "./dist/components/CommandPalette.d.ts",
             "import": "./dist/components/CommandPalette.js"
         },
+        "./CommandPalette.shared": {
+            "types": "./dist/components/CommandPalette.shared.d.ts",
+            "import": "./dist/components/CommandPalette.shared.js"
+        },
         "./CommentThread": {
             "types": "./dist/components/CommentThread.d.ts",
             "import": "./dist/components/CommentThread.js"
+        },
+        "./CommentThread.shared": {
+            "types": "./dist/components/CommentThread.shared.d.ts",
+            "import": "./dist/components/CommentThread.shared.js"
         },
         "./Composer": {
             "types": "./dist/components/Composer.d.ts",
             "import": "./dist/components/Composer.js"
         },
+        "./Composer.shared": {
+            "types": "./dist/components/Composer.shared.d.ts",
+            "import": "./dist/components/Composer.shared.js"
+        },
         "./ComputedField": {
             "types": "./dist/components/ComputedField.d.ts",
             "import": "./dist/components/ComputedField.js"
+        },
+        "./ComputedField.shared": {
+            "types": "./dist/components/ComputedField.shared.d.ts",
+            "import": "./dist/components/ComputedField.shared.js"
         },
         "./ConfirmCard": {
             "types": "./dist/components/ConfirmCard.d.ts",
             "import": "./dist/components/ConfirmCard.js"
         },
+        "./ConfirmCard.shared": {
+            "types": "./dist/components/ConfirmCard.shared.d.ts",
+            "import": "./dist/components/ConfirmCard.shared.js"
+        },
         "./ConsequenceList": {
             "types": "./dist/components/ConsequenceList.d.ts",
             "import": "./dist/components/ConsequenceList.js"
+        },
+        "./ConsequenceList.shared": {
+            "types": "./dist/components/ConsequenceList.shared.d.ts",
+            "import": "./dist/components/ConsequenceList.shared.js"
         },
         "./Conversation": {
             "types": "./dist/components/Conversation.d.ts",
@@ -204,9 +324,17 @@
             "types": "./dist/components/ConversationHistory.d.ts",
             "import": "./dist/components/ConversationHistory.js"
         },
+        "./ConversationHistory.shared": {
+            "types": "./dist/components/ConversationHistory.shared.d.ts",
+            "import": "./dist/components/ConversationHistory.shared.js"
+        },
         "./CopyButton": {
             "types": "./dist/components/CopyButton.d.ts",
             "import": "./dist/components/CopyButton.js"
+        },
+        "./CopyButton.shared": {
+            "types": "./dist/components/CopyButton.shared.d.ts",
+            "import": "./dist/components/CopyButton.shared.js"
         },
         "./Count": {
             "types": "./dist/components/Count.d.ts",
@@ -216,17 +344,33 @@
             "types": "./dist/components/CronField.d.ts",
             "import": "./dist/components/CronField.js"
         },
+        "./CronField.shared": {
+            "types": "./dist/components/CronField.shared.d.ts",
+            "import": "./dist/components/CronField.shared.js"
+        },
         "./DataTable": {
             "types": "./dist/components/DataTable.d.ts",
             "import": "./dist/components/DataTable.js"
+        },
+        "./DataTable.shared": {
+            "types": "./dist/components/DataTable.shared.d.ts",
+            "import": "./dist/components/DataTable.shared.js"
         },
         "./DateField": {
             "types": "./dist/components/DateField.d.ts",
             "import": "./dist/components/DateField.js"
         },
+        "./DateField.shared": {
+            "types": "./dist/components/DateField.shared.d.ts",
+            "import": "./dist/components/DateField.shared.js"
+        },
         "./DateTimeField": {
             "types": "./dist/components/DateTimeField.d.ts",
             "import": "./dist/components/DateTimeField.js"
+        },
+        "./DateTimeField.shared": {
+            "types": "./dist/components/DateTimeField.shared.d.ts",
+            "import": "./dist/components/DateTimeField.shared.js"
         },
         "./DescriptionList": {
             "types": "./dist/components/DescriptionList.d.ts",
@@ -236,6 +380,10 @@
             "types": "./dist/components/DetailSheet.d.ts",
             "import": "./dist/components/DetailSheet.js"
         },
+        "./DetailSheet.shared": {
+            "types": "./dist/components/DetailSheet.shared.d.ts",
+            "import": "./dist/components/DetailSheet.shared.js"
+        },
         "./DetailPane": {
             "types": "./dist/components/DetailPane.d.ts",
             "import": "./dist/components/DetailPane.js"
@@ -244,17 +392,33 @@
             "types": "./dist/components/DialogShell.d.ts",
             "import": "./dist/components/DialogShell.js"
         },
+        "./DialogShell.shared": {
+            "types": "./dist/components/DialogShell.shared.d.ts",
+            "import": "./dist/components/DialogShell.shared.js"
+        },
         "./DiffView": {
             "types": "./dist/components/DiffView.d.ts",
             "import": "./dist/components/DiffView.js"
+        },
+        "./DiffView.shared": {
+            "types": "./dist/components/DiffView.shared.d.ts",
+            "import": "./dist/components/DiffView.shared.js"
         },
         "./Dock": {
             "types": "./dist/components/Dock.d.ts",
             "import": "./dist/components/Dock.js"
         },
+        "./Dock.shared": {
+            "types": "./dist/components/Dock.shared.d.ts",
+            "import": "./dist/components/Dock.shared.js"
+        },
         "./DocumentTabs": {
             "types": "./dist/components/DocumentTabs.d.ts",
             "import": "./dist/components/DocumentTabs.js"
+        },
+        "./DocumentTabs.shared": {
+            "types": "./dist/components/DocumentTabs.shared.d.ts",
+            "import": "./dist/components/DocumentTabs.shared.js"
         },
         "./Dot": {
             "types": "./dist/components/Dot.d.ts",
@@ -264,29 +428,57 @@
             "types": "./dist/components/DownloadButton.d.ts",
             "import": "./dist/components/DownloadButton.js"
         },
+        "./DownloadButton.shared": {
+            "types": "./dist/components/DownloadButton.shared.d.ts",
+            "import": "./dist/components/DownloadButton.shared.js"
+        },
         "./DragDrop": {
             "types": "./dist/components/DragDrop.d.ts",
             "import": "./dist/components/DragDrop.js"
+        },
+        "./DragDrop.shared": {
+            "types": "./dist/components/DragDrop.shared.d.ts",
+            "import": "./dist/components/DragDrop.shared.js"
         },
         "./DragSource": {
             "types": "./dist/components/DragSource.d.ts",
             "import": "./dist/components/DragSource.js"
         },
+        "./DragSource.shared": {
+            "types": "./dist/components/DragSource.shared.d.ts",
+            "import": "./dist/components/DragSource.shared.js"
+        },
         "./EmojiPicker": {
             "types": "./dist/components/EmojiPicker.d.ts",
             "import": "./dist/components/EmojiPicker.js"
+        },
+        "./EmojiPicker.shared": {
+            "types": "./dist/components/EmojiPicker.shared.d.ts",
+            "import": "./dist/components/EmojiPicker.shared.js"
         },
         "./DueText": {
             "types": "./dist/components/DueText.d.ts",
             "import": "./dist/components/DueText.js"
         },
+        "./DueText.shared": {
+            "types": "./dist/components/DueText.shared.d.ts",
+            "import": "./dist/components/DueText.shared.js"
+        },
         "./EditPreview": {
             "types": "./dist/components/EditPreview.d.ts",
             "import": "./dist/components/EditPreview.js"
         },
+        "./EditPreview.shared": {
+            "types": "./dist/components/EditPreview.shared.d.ts",
+            "import": "./dist/components/EditPreview.shared.js"
+        },
         "./Field": {
             "types": "./dist/components/Field.d.ts",
             "import": "./dist/components/Field.js"
+        },
+        "./Field.shared": {
+            "types": "./dist/components/Field.shared.d.ts",
+            "import": "./dist/components/Field.shared.js"
         },
         "./FieldGroup": {
             "types": "./dist/components/FieldGroup.d.ts",
@@ -296,21 +488,41 @@
             "types": "./dist/components/FileField.d.ts",
             "import": "./dist/components/FileField.js"
         },
+        "./FileField.shared": {
+            "types": "./dist/components/FileField.shared.d.ts",
+            "import": "./dist/components/FileField.shared.js"
+        },
         "./FileList": {
             "types": "./dist/components/FileList.d.ts",
             "import": "./dist/components/FileList.js"
+        },
+        "./FileList.shared": {
+            "types": "./dist/components/FileList.shared.d.ts",
+            "import": "./dist/components/FileList.shared.js"
         },
         "./FilePreview": {
             "types": "./dist/components/FilePreview.d.ts",
             "import": "./dist/components/FilePreview.js"
         },
+        "./FilePreview.shared": {
+            "types": "./dist/components/FilePreview.shared.d.ts",
+            "import": "./dist/components/FilePreview.shared.js"
+        },
         "./FilterBar": {
             "types": "./dist/components/FilterBar.d.ts",
             "import": "./dist/components/FilterBar.js"
         },
+        "./FilterBar.shared": {
+            "types": "./dist/components/FilterBar.shared.d.ts",
+            "import": "./dist/components/FilterBar.shared.js"
+        },
         "./FilterChip": {
             "types": "./dist/components/FilterChip.d.ts",
             "import": "./dist/components/FilterChip.js"
+        },
+        "./FilterChip.shared": {
+            "types": "./dist/components/FilterChip.shared.d.ts",
+            "import": "./dist/components/FilterChip.shared.js"
         },
         "./FormBar": {
             "types": "./dist/components/FormBar.d.ts",
@@ -336,45 +548,89 @@
             "types": "./dist/components/ImageAnnotations.d.ts",
             "import": "./dist/components/ImageAnnotations.js"
         },
+        "./ImageAnnotations.shared": {
+            "types": "./dist/components/ImageAnnotations.shared.d.ts",
+            "import": "./dist/components/ImageAnnotations.shared.js"
+        },
         "./DetectionOverlay": {
             "types": "./dist/components/DetectionOverlay.d.ts",
             "import": "./dist/components/DetectionOverlay.js"
+        },
+        "./DetectionOverlay.shared": {
+            "types": "./dist/components/DetectionOverlay.shared.d.ts",
+            "import": "./dist/components/DetectionOverlay.shared.js"
         },
         "./VideoFollow": {
             "types": "./dist/components/VideoFollow.d.ts",
             "import": "./dist/components/VideoFollow.js"
         },
+        "./VideoFollow.shared": {
+            "types": "./dist/components/VideoFollow.shared.d.ts",
+            "import": "./dist/components/VideoFollow.shared.js"
+        },
         "./CameraWall": {
             "types": "./dist/components/CameraWall.d.ts",
             "import": "./dist/components/CameraWall.js"
+        },
+        "./CameraWall.shared": {
+            "types": "./dist/components/CameraWall.shared.d.ts",
+            "import": "./dist/components/CameraWall.shared.js"
         },
         "./DetectionTimeline": {
             "types": "./dist/components/DetectionTimeline.d.ts",
             "import": "./dist/components/DetectionTimeline.js"
         },
+        "./DetectionTimeline.shared": {
+            "types": "./dist/components/DetectionTimeline.shared.d.ts",
+            "import": "./dist/components/DetectionTimeline.shared.js"
+        },
         "./DetectionGallery": {
             "types": "./dist/components/DetectionGallery.d.ts",
             "import": "./dist/components/DetectionGallery.js"
+        },
+        "./DetectionGallery.shared": {
+            "types": "./dist/components/DetectionGallery.shared.d.ts",
+            "import": "./dist/components/DetectionGallery.shared.js"
         },
         "./PictureZones": {
             "types": "./dist/components/PictureZones.d.ts",
             "import": "./dist/components/PictureZones.js"
         },
+        "./PictureZones.shared": {
+            "types": "./dist/components/PictureZones.shared.d.ts",
+            "import": "./dist/components/PictureZones.shared.js"
+        },
         "./CameraControl": {
             "types": "./dist/components/CameraControl.d.ts",
             "import": "./dist/components/CameraControl.js"
+        },
+        "./CameraControl.shared": {
+            "types": "./dist/components/CameraControl.shared.d.ts",
+            "import": "./dist/components/CameraControl.shared.js"
         },
         "./ColorField": {
             "types": "./dist/components/ColorField.d.ts",
             "import": "./dist/components/ColorField.js"
         },
+        "./ColorField.shared": {
+            "types": "./dist/components/ColorField.shared.d.ts",
+            "import": "./dist/components/ColorField.shared.js"
+        },
         "./TagsField": {
             "types": "./dist/components/TagsField.d.ts",
             "import": "./dist/components/TagsField.js"
         },
+        "./TagsField.shared": {
+            "types": "./dist/components/TagsField.shared.d.ts",
+            "import": "./dist/components/TagsField.shared.js"
+        },
         "./DepartureBoard": {
             "types": "./dist/components/DepartureBoard.d.ts",
             "import": "./dist/components/DepartureBoard.js"
+        },
+        "./DepartureBoard.shared": {
+            "types": "./dist/components/DepartureBoard.shared.d.ts",
+            "import": "./dist/components/DepartureBoard.shared.js"
         },
         "./LineBadge": {
             "types": "./dist/components/LineBadge.d.ts",
@@ -384,21 +640,41 @@
             "types": "./dist/components/ServiceNotice.d.ts",
             "import": "./dist/components/ServiceNotice.js"
         },
+        "./ServiceNotice.shared": {
+            "types": "./dist/components/ServiceNotice.shared.d.ts",
+            "import": "./dist/components/ServiceNotice.shared.js"
+        },
         "./Rating": {
             "types": "./dist/components/Rating.d.ts",
             "import": "./dist/components/Rating.js"
+        },
+        "./Rating.shared": {
+            "types": "./dist/components/Rating.shared.d.ts",
+            "import": "./dist/components/Rating.shared.js"
         },
         "./Tour": {
             "types": "./dist/components/Tour.d.ts",
             "import": "./dist/components/Tour.js"
         },
+        "./Tour.shared": {
+            "types": "./dist/components/Tour.shared.d.ts",
+            "import": "./dist/components/Tour.shared.js"
+        },
         "./NotificationInbox": {
             "types": "./dist/components/NotificationInbox.d.ts",
             "import": "./dist/components/NotificationInbox.js"
         },
+        "./NotificationInbox.shared": {
+            "types": "./dist/components/NotificationInbox.shared.d.ts",
+            "import": "./dist/components/NotificationInbox.shared.js"
+        },
         "./ImageLightbox": {
             "types": "./dist/components/ImageLightbox.d.ts",
             "import": "./dist/components/ImageLightbox.js"
+        },
+        "./ImageLightbox.shared": {
+            "types": "./dist/components/ImageLightbox.shared.d.ts",
+            "import": "./dist/components/ImageLightbox.shared.js"
         },
         "./InlineCode": {
             "types": "./dist/components/InlineCode.d.ts",
@@ -408,6 +684,10 @@
             "types": "./dist/components/InlineEdit.d.ts",
             "import": "./dist/components/InlineEdit.js"
         },
+        "./InlineEdit.shared": {
+            "types": "./dist/components/InlineEdit.shared.d.ts",
+            "import": "./dist/components/InlineEdit.shared.js"
+        },
         "./InlineField": {
             "types": "./dist/components/InlineField.d.ts",
             "import": "./dist/components/InlineField.js"
@@ -416,9 +696,17 @@
             "types": "./dist/components/Inspector.d.ts",
             "import": "./dist/components/Inspector.js"
         },
+        "./Inspector.shared": {
+            "types": "./dist/components/Inspector.shared.d.ts",
+            "import": "./dist/components/Inspector.shared.js"
+        },
         "./ErrorBoundary": {
             "types": "./dist/components/ErrorBoundary.d.ts",
             "import": "./dist/components/ErrorBoundary.js"
+        },
+        "./ErrorBoundary.shared": {
+            "types": "./dist/components/ErrorBoundary.shared.d.ts",
+            "import": "./dist/components/ErrorBoundary.shared.js"
         },
         "./ExampleList": {
             "types": "./dist/components/ExampleList.d.ts",
@@ -428,25 +716,49 @@
             "types": "./dist/components/FoldingRail.d.ts",
             "import": "./dist/components/FoldingRail.js"
         },
+        "./FoldingRail.shared": {
+            "types": "./dist/components/FoldingRail.shared.d.ts",
+            "import": "./dist/components/FoldingRail.shared.js"
+        },
         "./IssueMark": {
             "types": "./dist/components/IssueMark.d.ts",
             "import": "./dist/components/IssueMark.js"
+        },
+        "./IssueMark.shared": {
+            "types": "./dist/components/IssueMark.shared.d.ts",
+            "import": "./dist/components/IssueMark.shared.js"
         },
         "./IssueMarks": {
             "types": "./dist/components/IssueMarks.d.ts",
             "import": "./dist/components/IssueMarks.js"
         },
+        "./IssueMarks.shared": {
+            "types": "./dist/components/IssueMarks.shared.d.ts",
+            "import": "./dist/components/IssueMarks.shared.js"
+        },
         "./ItemCard": {
             "types": "./dist/components/ItemCard.d.ts",
             "import": "./dist/components/ItemCard.js"
+        },
+        "./ItemCard.shared": {
+            "types": "./dist/components/ItemCard.shared.d.ts",
+            "import": "./dist/components/ItemCard.shared.js"
         },
         "./ItemHeading": {
             "types": "./dist/components/ItemHeading.d.ts",
             "import": "./dist/components/ItemHeading.js"
         },
+        "./ItemHeading.shared": {
+            "types": "./dist/components/ItemHeading.shared.d.ts",
+            "import": "./dist/components/ItemHeading.shared.js"
+        },
         "./JsonTree": {
             "types": "./dist/components/JsonTree.d.ts",
             "import": "./dist/components/JsonTree.js"
+        },
+        "./JsonTree.shared": {
+            "types": "./dist/components/JsonTree.shared.d.ts",
+            "import": "./dist/components/JsonTree.shared.js"
         },
         "./json-schema": {
             "types": "./dist/components/json-schema.d.ts",
@@ -464,9 +776,17 @@
             "types": "./dist/components/Letter.d.ts",
             "import": "./dist/components/Letter.js"
         },
+        "./Letter.shared": {
+            "types": "./dist/components/Letter.shared.d.ts",
+            "import": "./dist/components/Letter.shared.js"
+        },
         "./Link": {
             "types": "./dist/components/Link.d.ts",
             "import": "./dist/components/Link.js"
+        },
+        "./Link.shared": {
+            "types": "./dist/components/Link.shared.d.ts",
+            "import": "./dist/components/Link.shared.js"
         },
         "./ListRow": {
             "types": "./dist/components/ListRow.d.ts",
@@ -480,6 +800,10 @@
             "types": "./dist/components/Loading.d.ts",
             "import": "./dist/components/Loading.js"
         },
+        "./Loading.shared": {
+            "types": "./dist/components/Loading.shared.d.ts",
+            "import": "./dist/components/Loading.shared.js"
+        },
         "./LocaleProvider": {
             "types": "./dist/components/LocaleProvider.d.ts",
             "import": "./dist/components/LocaleProvider.js"
@@ -488,21 +812,41 @@
             "types": "./dist/components/LogView.d.ts",
             "import": "./dist/components/LogView.js"
         },
+        "./LogView.shared": {
+            "types": "./dist/components/LogView.shared.d.ts",
+            "import": "./dist/components/LogView.shared.js"
+        },
         "./Markdown": {
             "types": "./dist/components/Markdown.d.ts",
             "import": "./dist/components/Markdown.js"
+        },
+        "./Markdown.shared": {
+            "types": "./dist/components/Markdown.shared.d.ts",
+            "import": "./dist/components/Markdown.shared.js"
         },
         "./MermaidDiagram": {
             "types": "./dist/components/MermaidDiagram.d.ts",
             "import": "./dist/components/MermaidDiagram.js"
         },
+        "./MermaidDiagram.shared": {
+            "types": "./dist/components/MermaidDiagram.shared.d.ts",
+            "import": "./dist/components/MermaidDiagram.shared.js"
+        },
         "./MessageComposer": {
             "types": "./dist/components/MessageComposer.d.ts",
             "import": "./dist/components/MessageComposer.js"
         },
+        "./MessageComposer.shared": {
+            "types": "./dist/components/MessageComposer.shared.d.ts",
+            "import": "./dist/components/MessageComposer.shared.js"
+        },
         "./MessageRow": {
             "types": "./dist/components/MessageRow.d.ts",
             "import": "./dist/components/MessageRow.js"
+        },
+        "./MessageRow.shared": {
+            "types": "./dist/components/MessageRow.shared.d.ts",
+            "import": "./dist/components/MessageRow.shared.js"
         },
         "./MetaLine": {
             "types": "./dist/components/MetaLine.d.ts",
@@ -512,21 +856,41 @@
             "types": "./dist/components/NavBar.d.ts",
             "import": "./dist/components/NavBar.js"
         },
+        "./NavBar.shared": {
+            "types": "./dist/components/NavBar.shared.d.ts",
+            "import": "./dist/components/NavBar.shared.js"
+        },
         "./NumberField": {
             "types": "./dist/components/NumberField.d.ts",
             "import": "./dist/components/NumberField.js"
+        },
+        "./NumberField.shared": {
+            "types": "./dist/components/NumberField.shared.d.ts",
+            "import": "./dist/components/NumberField.shared.js"
         },
         "./PageHeader": {
             "types": "./dist/components/PageHeader.d.ts",
             "import": "./dist/components/PageHeader.js"
         },
+        "./PageHeader.shared": {
+            "types": "./dist/components/PageHeader.shared.d.ts",
+            "import": "./dist/components/PageHeader.shared.js"
+        },
         "./NotFound": {
             "types": "./dist/components/NotFound.d.ts",
             "import": "./dist/components/NotFound.js"
         },
+        "./NotFound.shared": {
+            "types": "./dist/components/NotFound.shared.d.ts",
+            "import": "./dist/components/NotFound.shared.js"
+        },
         "./PageState": {
             "types": "./dist/components/PageState.d.ts",
             "import": "./dist/components/PageState.js"
+        },
+        "./PageState.shared": {
+            "types": "./dist/components/PageState.shared.d.ts",
+            "import": "./dist/components/PageState.shared.js"
         },
         "./PaneHeader": {
             "types": "./dist/components/PaneHeader.d.ts",
@@ -536,17 +900,33 @@
             "types": "./dist/components/PeopleFilter.d.ts",
             "import": "./dist/components/PeopleFilter.js"
         },
+        "./PeopleFilter.shared": {
+            "types": "./dist/components/PeopleFilter.shared.d.ts",
+            "import": "./dist/components/PeopleFilter.shared.js"
+        },
         "./PeriodPicker": {
             "types": "./dist/components/PeriodPicker.d.ts",
             "import": "./dist/components/PeriodPicker.js"
+        },
+        "./PeriodPicker.shared": {
+            "types": "./dist/components/PeriodPicker.shared.d.ts",
+            "import": "./dist/components/PeriodPicker.shared.js"
         },
         "./PermissionMatrix": {
             "types": "./dist/components/PermissionMatrix.d.ts",
             "import": "./dist/components/PermissionMatrix.js"
         },
+        "./PermissionMatrix.shared": {
+            "types": "./dist/components/PermissionMatrix.shared.d.ts",
+            "import": "./dist/components/PermissionMatrix.shared.js"
+        },
         "./PersonAvatar": {
             "types": "./dist/components/PersonAvatar.d.ts",
             "import": "./dist/components/PersonAvatar.js"
+        },
+        "./PersonAvatar.shared": {
+            "types": "./dist/components/PersonAvatar.shared.d.ts",
+            "import": "./dist/components/PersonAvatar.shared.js"
         },
         "./PersonRow": {
             "types": "./dist/components/PersonRow.d.ts",
@@ -556,9 +936,17 @@
             "types": "./dist/components/PointMenu.d.ts",
             "import": "./dist/components/PointMenu.js"
         },
+        "./PointMenu.shared": {
+            "types": "./dist/components/PointMenu.shared.d.ts",
+            "import": "./dist/components/PointMenu.shared.js"
+        },
         "./Problem": {
             "types": "./dist/components/Problem.d.ts",
             "import": "./dist/components/Problem.js"
+        },
+        "./Problem.shared": {
+            "types": "./dist/components/Problem.shared.d.ts",
+            "import": "./dist/components/Problem.shared.js"
         },
         "./ProfileRow": {
             "types": "./dist/components/ProfileRow.d.ts",
@@ -568,6 +956,10 @@
             "types": "./dist/components/PromptDialog.d.ts",
             "import": "./dist/components/PromptDialog.js"
         },
+        "./PromptDialog.shared": {
+            "types": "./dist/components/PromptDialog.shared.d.ts",
+            "import": "./dist/components/PromptDialog.shared.js"
+        },
         "./ProseText": {
             "types": "./dist/components/ProseText.d.ts",
             "import": "./dist/components/ProseText.js"
@@ -576,9 +968,17 @@
             "types": "./dist/components/QuickAdd.d.ts",
             "import": "./dist/components/QuickAdd.js"
         },
+        "./QuickAdd.shared": {
+            "types": "./dist/components/QuickAdd.shared.d.ts",
+            "import": "./dist/components/QuickAdd.shared.js"
+        },
         "./Rail": {
             "types": "./dist/components/Rail.d.ts",
             "import": "./dist/components/Rail.js"
+        },
+        "./Rail.shared": {
+            "types": "./dist/components/Rail.shared.d.ts",
+            "import": "./dist/components/Rail.shared.js"
         },
         "./RailDrops": {
             "types": "./dist/components/RailDrops.d.ts",
@@ -588,9 +988,17 @@
             "types": "./dist/components/ReactionBar.d.ts",
             "import": "./dist/components/ReactionBar.js"
         },
+        "./ReactionBar.shared": {
+            "types": "./dist/components/ReactionBar.shared.d.ts",
+            "import": "./dist/components/ReactionBar.shared.js"
+        },
         "./RelativeTime": {
             "types": "./dist/components/RelativeTime.d.ts",
             "import": "./dist/components/RelativeTime.js"
+        },
+        "./RelativeTime.shared": {
+            "types": "./dist/components/RelativeTime.shared.d.ts",
+            "import": "./dist/components/RelativeTime.shared.js"
         },
         "./ResizeHandle": {
             "types": "./dist/components/ResizeHandle.d.ts",
@@ -600,33 +1008,65 @@
             "types": "./dist/components/SaveBar.d.ts",
             "import": "./dist/components/SaveBar.js"
         },
+        "./SaveBar.shared": {
+            "types": "./dist/components/SaveBar.shared.d.ts",
+            "import": "./dist/components/SaveBar.shared.js"
+        },
         "./SavedViews": {
             "types": "./dist/components/SavedViews.d.ts",
             "import": "./dist/components/SavedViews.js"
+        },
+        "./SavedViews.shared": {
+            "types": "./dist/components/SavedViews.shared.d.ts",
+            "import": "./dist/components/SavedViews.shared.js"
         },
         "./SchemeToggle": {
             "types": "./dist/components/SchemeToggle.d.ts",
             "import": "./dist/components/SchemeToggle.js"
         },
+        "./SchemeToggle.shared": {
+            "types": "./dist/components/SchemeToggle.shared.d.ts",
+            "import": "./dist/components/SchemeToggle.shared.js"
+        },
         "./Search": {
             "types": "./dist/components/Search.d.ts",
             "import": "./dist/components/Search.js"
+        },
+        "./Search.shared": {
+            "types": "./dist/components/Search.shared.d.ts",
+            "import": "./dist/components/Search.shared.js"
         },
         "./SearchField": {
             "types": "./dist/components/SearchField.d.ts",
             "import": "./dist/components/SearchField.js"
         },
+        "./SearchField.shared": {
+            "types": "./dist/components/SearchField.shared.d.ts",
+            "import": "./dist/components/SearchField.shared.js"
+        },
         "./SearchResults": {
             "types": "./dist/components/SearchResults.d.ts",
             "import": "./dist/components/SearchResults.js"
+        },
+        "./SearchResults.shared": {
+            "types": "./dist/components/SearchResults.shared.d.ts",
+            "import": "./dist/components/SearchResults.shared.js"
         },
         "./SecretField": {
             "types": "./dist/components/SecretField.d.ts",
             "import": "./dist/components/SecretField.js"
         },
+        "./SecretField.shared": {
+            "types": "./dist/components/SecretField.shared.d.ts",
+            "import": "./dist/components/SecretField.shared.js"
+        },
         "./SecretReveal": {
             "types": "./dist/components/SecretReveal.d.ts",
             "import": "./dist/components/SecretReveal.js"
+        },
+        "./SecretReveal.shared": {
+            "types": "./dist/components/SecretReveal.shared.d.ts",
+            "import": "./dist/components/SecretReveal.shared.js"
         },
         "./Section": {
             "types": "./dist/components/Section.d.ts",
@@ -644,9 +1084,17 @@
             "types": "./dist/components/SelectionBar.d.ts",
             "import": "./dist/components/SelectionBar.js"
         },
+        "./SelectionBar.shared": {
+            "types": "./dist/components/SelectionBar.shared.d.ts",
+            "import": "./dist/components/SelectionBar.shared.js"
+        },
         "./ServerMenu": {
             "types": "./dist/components/ServerMenu.d.ts",
             "import": "./dist/components/ServerMenu.js"
+        },
+        "./ServerMenu.shared": {
+            "types": "./dist/components/ServerMenu.shared.d.ts",
+            "import": "./dist/components/ServerMenu.shared.js"
         },
         "./SettingRow": {
             "types": "./dist/components/SettingRow.d.ts",
@@ -656,29 +1104,57 @@
             "types": "./dist/components/SettingsDialog.d.ts",
             "import": "./dist/components/SettingsDialog.js"
         },
+        "./SettingsDialog.shared": {
+            "types": "./dist/components/SettingsDialog.shared.d.ts",
+            "import": "./dist/components/SettingsDialog.shared.js"
+        },
         "./Shell": {
             "types": "./dist/components/Shell.d.ts",
             "import": "./dist/components/Shell.js"
+        },
+        "./Shell.shared": {
+            "types": "./dist/components/Shell.shared.d.ts",
+            "import": "./dist/components/Shell.shared.js"
         },
         "./ShortcutsDialog": {
             "types": "./dist/components/ShortcutsDialog.d.ts",
             "import": "./dist/components/ShortcutsDialog.js"
         },
+        "./ShortcutsDialog.shared": {
+            "types": "./dist/components/ShortcutsDialog.shared.d.ts",
+            "import": "./dist/components/ShortcutsDialog.shared.js"
+        },
         "./ShowMore": {
             "types": "./dist/components/ShowMore.d.ts",
             "import": "./dist/components/ShowMore.js"
+        },
+        "./ShowMore.shared": {
+            "types": "./dist/components/ShowMore.shared.d.ts",
+            "import": "./dist/components/ShowMore.shared.js"
         },
         "./SidePanel": {
             "types": "./dist/components/SidePanel.d.ts",
             "import": "./dist/components/SidePanel.js"
         },
+        "./SidePanel.shared": {
+            "types": "./dist/components/SidePanel.shared.d.ts",
+            "import": "./dist/components/SidePanel.shared.js"
+        },
         "./SignIn": {
             "types": "./dist/components/SignIn.d.ts",
             "import": "./dist/components/SignIn.js"
         },
+        "./SignIn.shared": {
+            "types": "./dist/components/SignIn.shared.d.ts",
+            "import": "./dist/components/SignIn.shared.js"
+        },
         "./SignInArt": {
             "types": "./dist/components/SignInArt.d.ts",
             "import": "./dist/components/SignInArt.js"
+        },
+        "./SignInArt.shared": {
+            "types": "./dist/components/SignInArt.shared.d.ts",
+            "import": "./dist/components/SignInArt.shared.js"
         },
         "./SliderField": {
             "types": "./dist/components/SliderField.d.ts",
@@ -692,17 +1168,33 @@
             "types": "./dist/components/SplitButton.d.ts",
             "import": "./dist/components/SplitButton.js"
         },
+        "./SplitButton.shared": {
+            "types": "./dist/components/SplitButton.shared.d.ts",
+            "import": "./dist/components/SplitButton.shared.js"
+        },
         "./SplitPane": {
             "types": "./dist/components/SplitPane.d.ts",
             "import": "./dist/components/SplitPane.js"
+        },
+        "./SplitPane.shared": {
+            "types": "./dist/components/SplitPane.shared.d.ts",
+            "import": "./dist/components/SplitPane.shared.js"
         },
         "./Sortable": {
             "types": "./dist/components/Sortable.d.ts",
             "import": "./dist/components/Sortable.js"
         },
+        "./Sortable.shared": {
+            "types": "./dist/components/Sortable.shared.d.ts",
+            "import": "./dist/components/Sortable.shared.js"
+        },
         "./StarButton": {
             "types": "./dist/components/StarButton.d.ts",
             "import": "./dist/components/StarButton.js"
+        },
+        "./StarButton.shared": {
+            "types": "./dist/components/StarButton.shared.d.ts",
+            "import": "./dist/components/StarButton.shared.js"
         },
         "./Stat": {
             "types": "./dist/components/Stat.d.ts",
@@ -724,13 +1216,25 @@
             "types": "./dist/components/StatusWall.d.ts",
             "import": "./dist/components/StatusWall.js"
         },
+        "./StatusWall.shared": {
+            "types": "./dist/components/StatusWall.shared.d.ts",
+            "import": "./dist/components/StatusWall.shared.js"
+        },
         "./StepIndicator": {
             "types": "./dist/components/StepIndicator.d.ts",
             "import": "./dist/components/StepIndicator.js"
         },
+        "./StepIndicator.shared": {
+            "types": "./dist/components/StepIndicator.shared.d.ts",
+            "import": "./dist/components/StepIndicator.shared.js"
+        },
         "./SubNav": {
             "types": "./dist/components/SubNav.d.ts",
             "import": "./dist/components/SubNav.js"
+        },
+        "./SubNav.shared": {
+            "types": "./dist/components/SubNav.shared.d.ts",
+            "import": "./dist/components/SubNav.shared.js"
         },
         "./SwitchField": {
             "types": "./dist/components/SwitchField.d.ts",
@@ -740,6 +1244,10 @@
             "types": "./dist/components/TableOfContents.d.ts",
             "import": "./dist/components/TableOfContents.js"
         },
+        "./TableOfContents.shared": {
+            "types": "./dist/components/TableOfContents.shared.d.ts",
+            "import": "./dist/components/TableOfContents.shared.js"
+        },
         "./table-editing": {
             "types": "./dist/components/table-editing.d.ts",
             "import": "./dist/components/table-editing.js"
@@ -747,6 +1255,10 @@
         "./TagChips": {
             "types": "./dist/components/TagChips.d.ts",
             "import": "./dist/components/TagChips.js"
+        },
+        "./TagChips.shared": {
+            "types": "./dist/components/TagChips.shared.d.ts",
+            "import": "./dist/components/TagChips.shared.js"
         },
         "./TextField": {
             "types": "./dist/components/TextField.d.ts",
@@ -756,21 +1268,41 @@
             "types": "./dist/components/TextLink.d.ts",
             "import": "./dist/components/TextLink.js"
         },
+        "./TextLink.shared": {
+            "types": "./dist/components/TextLink.shared.d.ts",
+            "import": "./dist/components/TextLink.shared.js"
+        },
         "./ThemePicker": {
             "types": "./dist/components/ThemePicker.d.ts",
             "import": "./dist/components/ThemePicker.js"
+        },
+        "./ThemePicker.shared": {
+            "types": "./dist/components/ThemePicker.shared.d.ts",
+            "import": "./dist/components/ThemePicker.shared.js"
         },
         "./ThemeCards": {
             "types": "./dist/components/ThemeCards.d.ts",
             "import": "./dist/components/ThemeCards.js"
         },
+        "./ThemeCards.shared": {
+            "types": "./dist/components/ThemeCards.shared.d.ts",
+            "import": "./dist/components/ThemeCards.shared.js"
+        },
         "./SchemeChoice": {
             "types": "./dist/components/SchemeChoice.d.ts",
             "import": "./dist/components/SchemeChoice.js"
         },
+        "./SchemeChoice.shared": {
+            "types": "./dist/components/SchemeChoice.shared.d.ts",
+            "import": "./dist/components/SchemeChoice.shared.js"
+        },
         "./TimeField": {
             "types": "./dist/components/TimeField.d.ts",
             "import": "./dist/components/TimeField.js"
+        },
+        "./TimeField.shared": {
+            "types": "./dist/components/TimeField.shared.d.ts",
+            "import": "./dist/components/TimeField.shared.js"
         },
         "./Timeline": {
             "types": "./dist/components/Timeline.d.ts",
@@ -780,25 +1312,49 @@
             "types": "./dist/components/Toolbar.d.ts",
             "import": "./dist/components/Toolbar.js"
         },
+        "./Toolbar.shared": {
+            "types": "./dist/components/Toolbar.shared.d.ts",
+            "import": "./dist/components/Toolbar.shared.js"
+        },
         "./ToolCall": {
             "types": "./dist/components/ToolCall.d.ts",
             "import": "./dist/components/ToolCall.js"
+        },
+        "./ToolCall.shared": {
+            "types": "./dist/components/ToolCall.shared.d.ts",
+            "import": "./dist/components/ToolCall.shared.js"
         },
         "./TopBar": {
             "types": "./dist/components/TopBar.d.ts",
             "import": "./dist/components/TopBar.js"
         },
+        "./TopBar.shared": {
+            "types": "./dist/components/TopBar.shared.d.ts",
+            "import": "./dist/components/TopBar.shared.js"
+        },
         "./Tree": {
             "types": "./dist/components/Tree.d.ts",
             "import": "./dist/components/Tree.js"
+        },
+        "./Tree.shared": {
+            "types": "./dist/components/Tree.shared.d.ts",
+            "import": "./dist/components/Tree.shared.js"
         },
         "./TreeSelect": {
             "types": "./dist/components/TreeSelect.d.ts",
             "import": "./dist/components/TreeSelect.js"
         },
+        "./TreeSelect.shared": {
+            "types": "./dist/components/TreeSelect.shared.d.ts",
+            "import": "./dist/components/TreeSelect.shared.js"
+        },
         "./TypedConfirmDialog": {
             "types": "./dist/components/TypedConfirmDialog.d.ts",
             "import": "./dist/components/TypedConfirmDialog.js"
+        },
+        "./TypedConfirmDialog.shared": {
+            "types": "./dist/components/TypedConfirmDialog.shared.d.ts",
+            "import": "./dist/components/TypedConfirmDialog.shared.js"
         },
         "./Unfoldable": {
             "types": "./dist/components/Unfoldable.d.ts",
@@ -808,33 +1364,65 @@
             "types": "./dist/components/UnsavedChanges.d.ts",
             "import": "./dist/components/UnsavedChanges.js"
         },
+        "./UnsavedChanges.shared": {
+            "types": "./dist/components/UnsavedChanges.shared.d.ts",
+            "import": "./dist/components/UnsavedChanges.shared.js"
+        },
         "./UploadTray": {
             "types": "./dist/components/UploadTray.d.ts",
             "import": "./dist/components/UploadTray.js"
+        },
+        "./UploadTray.shared": {
+            "types": "./dist/components/UploadTray.shared.d.ts",
+            "import": "./dist/components/UploadTray.shared.js"
         },
         "./ClipTimeline": {
             "types": "./dist/components/ClipTimeline.d.ts",
             "import": "./dist/components/ClipTimeline.js"
         },
+        "./ClipTimeline.shared": {
+            "types": "./dist/components/ClipTimeline.shared.d.ts",
+            "import": "./dist/components/ClipTimeline.shared.js"
+        },
         "./Freshness": {
             "types": "./dist/components/Freshness.d.ts",
             "import": "./dist/components/Freshness.js"
+        },
+        "./Freshness.shared": {
+            "types": "./dist/components/Freshness.shared.d.ts",
+            "import": "./dist/components/Freshness.shared.js"
         },
         "./PlaybackTimeline": {
             "types": "./dist/components/PlaybackTimeline.d.ts",
             "import": "./dist/components/PlaybackTimeline.js"
         },
+        "./PlaybackTimeline.shared": {
+            "types": "./dist/components/PlaybackTimeline.shared.d.ts",
+            "import": "./dist/components/PlaybackTimeline.shared.js"
+        },
         "./RunTimeline": {
             "types": "./dist/components/RunTimeline.d.ts",
             "import": "./dist/components/RunTimeline.js"
+        },
+        "./RunTimeline.shared": {
+            "types": "./dist/components/RunTimeline.shared.d.ts",
+            "import": "./dist/components/RunTimeline.shared.js"
         },
         "./TaskCard": {
             "types": "./dist/components/TaskCard.d.ts",
             "import": "./dist/components/TaskCard.js"
         },
+        "./TaskCard.shared": {
+            "types": "./dist/components/TaskCard.shared.d.ts",
+            "import": "./dist/components/TaskCard.shared.js"
+        },
         "./TrackCard": {
             "types": "./dist/components/TrackCard.d.ts",
             "import": "./dist/components/TrackCard.js"
+        },
+        "./TrackCard.shared": {
+            "types": "./dist/components/TrackCard.shared.d.ts",
+            "import": "./dist/components/TrackCard.shared.js"
         },
         "./TrackGlyph": {
             "types": "./dist/components/TrackGlyph.d.ts",
@@ -844,41 +1432,81 @@
             "types": "./dist/components/TrackRoster.d.ts",
             "import": "./dist/components/TrackRoster.js"
         },
+        "./TrackRoster.shared": {
+            "types": "./dist/components/TrackRoster.shared.d.ts",
+            "import": "./dist/components/TrackRoster.shared.js"
+        },
         "./UptimeBar": {
             "types": "./dist/components/UptimeBar.d.ts",
             "import": "./dist/components/UptimeBar.js"
+        },
+        "./UptimeBar.shared": {
+            "types": "./dist/components/UptimeBar.shared.d.ts",
+            "import": "./dist/components/UptimeBar.shared.js"
         },
         "./UsageLine": {
             "types": "./dist/components/UsageLine.d.ts",
             "import": "./dist/components/UsageLine.js"
         },
+        "./UsageLine.shared": {
+            "types": "./dist/components/UsageLine.shared.d.ts",
+            "import": "./dist/components/UsageLine.shared.js"
+        },
         "./WindowedPane": {
             "types": "./dist/components/WindowedPane.d.ts",
             "import": "./dist/components/WindowedPane.js"
+        },
+        "./WindowedPane.shared": {
+            "types": "./dist/components/WindowedPane.shared.d.ts",
+            "import": "./dist/components/WindowedPane.shared.js"
         },
         "./YesNoField": {
             "types": "./dist/components/YesNoField.d.ts",
             "import": "./dist/components/YesNoField.js"
         },
+        "./YesNoField.shared": {
+            "types": "./dist/components/YesNoField.shared.d.ts",
+            "import": "./dist/components/YesNoField.shared.js"
+        },
         "./board/Board": {
             "types": "./dist/components/board/Board.d.ts",
             "import": "./dist/components/board/Board.js"
+        },
+        "./board/Board.shared": {
+            "types": "./dist/components/board/Board.shared.d.ts",
+            "import": "./dist/components/board/Board.shared.js"
         },
         "./board/BoardCard": {
             "types": "./dist/components/board/BoardCard.d.ts",
             "import": "./dist/components/board/BoardCard.js"
         },
+        "./board/BoardCard.shared": {
+            "types": "./dist/components/board/BoardCard.shared.d.ts",
+            "import": "./dist/components/board/BoardCard.shared.js"
+        },
         "./board/BoardItemPanel": {
             "types": "./dist/components/board/BoardItemPanel.d.ts",
             "import": "./dist/components/board/BoardItemPanel.js"
+        },
+        "./board/BoardItemPanel.shared": {
+            "types": "./dist/components/board/BoardItemPanel.shared.d.ts",
+            "import": "./dist/components/board/BoardItemPanel.shared.js"
         },
         "./board/BoardColumn": {
             "types": "./dist/components/board/BoardColumn.d.ts",
             "import": "./dist/components/board/BoardColumn.js"
         },
+        "./board/BoardColumn.shared": {
+            "types": "./dist/components/board/BoardColumn.shared.d.ts",
+            "import": "./dist/components/board/BoardColumn.shared.js"
+        },
         "./calendar/Agenda": {
             "types": "./dist/components/calendar/Agenda.d.ts",
             "import": "./dist/components/calendar/Agenda.js"
+        },
+        "./calendar/Agenda.shared": {
+            "types": "./dist/components/calendar/Agenda.shared.d.ts",
+            "import": "./dist/components/calendar/Agenda.shared.js"
         },
         "./calendar/DayAgenda": {
             "types": "./dist/components/calendar/DayAgenda.d.ts",
@@ -888,9 +1516,17 @@
             "types": "./dist/components/calendar/DayStrip.d.ts",
             "import": "./dist/components/calendar/DayStrip.js"
         },
+        "./calendar/DayStrip.shared": {
+            "types": "./dist/components/calendar/DayStrip.shared.d.ts",
+            "import": "./dist/components/calendar/DayStrip.shared.js"
+        },
         "./calendar/EventDetails": {
             "types": "./dist/components/calendar/EventDetails.d.ts",
             "import": "./dist/components/calendar/EventDetails.js"
+        },
+        "./calendar/EventDetails.shared": {
+            "types": "./dist/components/calendar/EventDetails.shared.d.ts",
+            "import": "./dist/components/calendar/EventDetails.shared.js"
         },
         "./calendar/EventPopover": {
             "types": "./dist/components/calendar/EventPopover.d.ts",
@@ -908,6 +1544,10 @@
             "types": "./dist/components/calendar/RepeatField.d.ts",
             "import": "./dist/components/calendar/RepeatField.js"
         },
+        "./calendar/RepeatField.shared": {
+            "types": "./dist/components/calendar/RepeatField.shared.d.ts",
+            "import": "./dist/components/calendar/RepeatField.shared.js"
+        },
         "./calendar/repeat": {
             "types": "./dist/components/calendar/repeat.d.ts",
             "import": "./dist/components/calendar/repeat.js"
@@ -916,13 +1556,25 @@
             "types": "./dist/components/calendar/SeriesScopeDialog.d.ts",
             "import": "./dist/components/calendar/SeriesScopeDialog.js"
         },
+        "./calendar/SeriesScopeDialog.shared": {
+            "types": "./dist/components/calendar/SeriesScopeDialog.shared.d.ts",
+            "import": "./dist/components/calendar/SeriesScopeDialog.shared.js"
+        },
         "./calendar/MiniMonth": {
             "types": "./dist/components/calendar/MiniMonth.d.ts",
             "import": "./dist/components/calendar/MiniMonth.js"
         },
+        "./calendar/MiniMonth.shared": {
+            "types": "./dist/components/calendar/MiniMonth.shared.d.ts",
+            "import": "./dist/components/calendar/MiniMonth.shared.js"
+        },
         "./calendar/MonthGrid": {
             "types": "./dist/components/calendar/MonthGrid.d.ts",
             "import": "./dist/components/calendar/MonthGrid.js"
+        },
+        "./calendar/MonthGrid.shared": {
+            "types": "./dist/components/calendar/MonthGrid.shared.d.ts",
+            "import": "./dist/components/calendar/MonthGrid.shared.js"
         },
         "./calendar/WeekGrid": {
             "types": "./dist/components/calendar/WeekGrid.d.ts",
@@ -936,17 +1588,33 @@
             "types": "./dist/components/dashboard/DashboardGrid.d.ts",
             "import": "./dist/components/dashboard/DashboardGrid.js"
         },
+        "./dashboard/DashboardGrid.shared": {
+            "types": "./dist/components/dashboard/DashboardGrid.shared.d.ts",
+            "import": "./dist/components/dashboard/DashboardGrid.shared.js"
+        },
         "./dashboard/DashboardArrange": {
             "types": "./dist/components/dashboard/DashboardArrange.d.ts",
             "import": "./dist/components/dashboard/DashboardArrange.js"
+        },
+        "./dashboard/DashboardArrange.shared": {
+            "types": "./dist/components/dashboard/DashboardArrange.shared.d.ts",
+            "import": "./dist/components/dashboard/DashboardArrange.shared.js"
         },
         "./dashboard/DashboardEdit": {
             "types": "./dist/components/dashboard/DashboardEdit.d.ts",
             "import": "./dist/components/dashboard/DashboardEdit.js"
         },
+        "./dashboard/DashboardEdit.shared": {
+            "types": "./dist/components/dashboard/DashboardEdit.shared.d.ts",
+            "import": "./dist/components/dashboard/DashboardEdit.shared.js"
+        },
         "./dashboard/DashboardRow": {
             "types": "./dist/components/dashboard/DashboardRow.d.ts",
             "import": "./dist/components/dashboard/DashboardRow.js"
+        },
+        "./dashboard/DashboardRow.shared": {
+            "types": "./dist/components/dashboard/DashboardRow.shared.d.ts",
+            "import": "./dist/components/dashboard/DashboardRow.shared.js"
         },
         "./dashboard/panel-tools": {
             "types": "./dist/components/dashboard/panel-tools.d.ts",
@@ -956,13 +1624,25 @@
             "types": "./dist/components/dashboard/ScoreTable.d.ts",
             "import": "./dist/components/dashboard/ScoreTable.js"
         },
+        "./dashboard/ScoreTable.shared": {
+            "types": "./dist/components/dashboard/ScoreTable.shared.d.ts",
+            "import": "./dist/components/dashboard/ScoreTable.shared.js"
+        },
         "./dashboard/StatPanel": {
             "types": "./dist/components/dashboard/StatPanel.d.ts",
             "import": "./dist/components/dashboard/StatPanel.js"
         },
+        "./dashboard/StatPanel.shared": {
+            "types": "./dist/components/dashboard/StatPanel.shared.d.ts",
+            "import": "./dist/components/dashboard/StatPanel.shared.js"
+        },
         "./dashboard/ThresholdLegend": {
             "types": "./dist/components/dashboard/ThresholdLegend.d.ts",
             "import": "./dist/components/dashboard/ThresholdLegend.js"
+        },
+        "./dashboard/ThresholdLegend.shared": {
+            "types": "./dist/components/dashboard/ThresholdLegend.shared.d.ts",
+            "import": "./dist/components/dashboard/ThresholdLegend.shared.js"
         },
         "./dashboard/thresholds": {
             "types": "./dist/components/dashboard/thresholds.d.ts",
@@ -972,6 +1652,10 @@
             "types": "./dist/components/dashboard/TimeRange.d.ts",
             "import": "./dist/components/dashboard/TimeRange.js"
         },
+        "./dashboard/TimeRange.shared": {
+            "types": "./dist/components/dashboard/TimeRange.shared.d.ts",
+            "import": "./dist/components/dashboard/TimeRange.shared.js"
+        },
         "./dashboard/VariablesBar": {
             "types": "./dist/components/dashboard/VariablesBar.d.ts",
             "import": "./dist/components/dashboard/VariablesBar.js"
@@ -979,6 +1663,10 @@
         "./media/AudioPlayer": {
             "types": "./dist/components/media/AudioPlayer.d.ts",
             "import": "./dist/components/media/AudioPlayer.js"
+        },
+        "./media/AudioPlayer.shared": {
+            "types": "./dist/components/media/AudioPlayer.shared.d.ts",
+            "import": "./dist/components/media/AudioPlayer.shared.js"
         },
         "./media/captions": {
             "types": "./dist/components/media/captions.d.ts",
@@ -988,6 +1676,10 @@
             "types": "./dist/components/media/MediaControls.d.ts",
             "import": "./dist/components/media/MediaControls.js"
         },
+        "./media/MediaControls.shared": {
+            "types": "./dist/components/media/MediaControls.shared.d.ts",
+            "import": "./dist/components/media/MediaControls.shared.js"
+        },
         "./media/MediaSlider": {
             "types": "./dist/components/media/MediaSlider.d.ts",
             "import": "./dist/components/media/MediaSlider.js"
@@ -995,6 +1687,10 @@
         "./media/one-sound": {
             "types": "./dist/components/media/one-sound.d.ts",
             "import": "./dist/components/media/one-sound.js"
+        },
+        "./media/one-sound.shared": {
+            "types": "./dist/components/media/one-sound.shared.d.ts",
+            "import": "./dist/components/media/one-sound.shared.js"
         },
         "./media/sound": {
             "types": "./dist/components/media/sound.d.ts",
@@ -1004,9 +1700,17 @@
             "types": "./dist/components/media/SoundVisualizer.d.ts",
             "import": "./dist/components/media/SoundVisualizer.js"
         },
+        "./media/SoundVisualizer.shared": {
+            "types": "./dist/components/media/SoundVisualizer.shared.d.ts",
+            "import": "./dist/components/media/SoundVisualizer.shared.js"
+        },
         "./media/SpeakButton": {
             "types": "./dist/components/media/SpeakButton.d.ts",
             "import": "./dist/components/media/SpeakButton.js"
+        },
+        "./media/SpeakButton.shared": {
+            "types": "./dist/components/media/SpeakButton.shared.d.ts",
+            "import": "./dist/components/media/SpeakButton.shared.js"
         },
         "./media/time": {
             "types": "./dist/components/media/time.d.ts",
@@ -1020,13 +1724,25 @@
             "types": "./dist/components/media/video-picture.d.ts",
             "import": "./dist/components/media/video-picture.js"
         },
+        "./media/video-picture.shared": {
+            "types": "./dist/components/media/video-picture.shared.d.ts",
+            "import": "./dist/components/media/video-picture.shared.js"
+        },
         "./media/video-stats": {
             "types": "./dist/components/media/video-stats.d.ts",
             "import": "./dist/components/media/video-stats.js"
         },
+        "./media/video-stats.shared": {
+            "types": "./dist/components/media/video-stats.shared.d.ts",
+            "import": "./dist/components/media/video-stats.shared.js"
+        },
         "./media/VideoPlayer": {
             "types": "./dist/components/media/VideoPlayer.d.ts",
             "import": "./dist/components/media/VideoPlayer.js"
+        },
+        "./media/VideoPlayer.shared": {
+            "types": "./dist/components/media/VideoPlayer.shared.d.ts",
+            "import": "./dist/components/media/VideoPlayer.shared.js"
         },
         "./media/visualizer-mark": {
             "types": "./dist/components/media/visualizer-mark.d.ts",
@@ -1040,6 +1756,10 @@
             "types": "./dist/components/schema/IOCard.d.ts",
             "import": "./dist/components/schema/IOCard.js"
         },
+        "./schema/IOCard.shared": {
+            "types": "./dist/components/schema/IOCard.shared.d.ts",
+            "import": "./dist/components/schema/IOCard.shared.js"
+        },
         "./schema/issues": {
             "types": "./dist/components/schema/issues.d.ts",
             "import": "./dist/components/schema/issues.js"
@@ -1052,9 +1772,17 @@
             "types": "./dist/components/schema/SchemaForm.d.ts",
             "import": "./dist/components/schema/SchemaForm.js"
         },
+        "./schema/SchemaForm.shared": {
+            "types": "./dist/components/schema/SchemaForm.shared.d.ts",
+            "import": "./dist/components/schema/SchemaForm.shared.js"
+        },
         "./schema/SchemaView": {
             "types": "./dist/components/schema/SchemaView.d.ts",
             "import": "./dist/components/schema/SchemaView.js"
+        },
+        "./schema/SchemaView.shared": {
+            "types": "./dist/components/schema/SchemaView.shared.d.ts",
+            "import": "./dist/components/schema/SchemaView.shared.js"
         },
         "./schema/validate": {
             "types": "./dist/components/schema/validate.d.ts",
@@ -1088,13 +1816,25 @@
             "types": "./dist/components/ui/badge.d.ts",
             "import": "./dist/components/ui/badge.js"
         },
+        "./primitives/badge.shared": {
+            "types": "./dist/components/ui/badge.shared.d.ts",
+            "import": "./dist/components/ui/badge.shared.js"
+        },
         "./primitives/bar-visualizer": {
             "types": "./dist/components/ui/bar-visualizer.d.ts",
             "import": "./dist/components/ui/bar-visualizer.js"
         },
+        "./primitives/bar-visualizer.shared": {
+            "types": "./dist/components/ui/bar-visualizer.shared.d.ts",
+            "import": "./dist/components/ui/bar-visualizer.shared.js"
+        },
         "./primitives/breadcrumb": {
             "types": "./dist/components/ui/breadcrumb.d.ts",
             "import": "./dist/components/ui/breadcrumb.js"
+        },
+        "./primitives/breadcrumb.shared": {
+            "types": "./dist/components/ui/breadcrumb.shared.d.ts",
+            "import": "./dist/components/ui/breadcrumb.shared.js"
         },
         "./primitives/bubble": {
             "types": "./dist/components/ui/bubble.d.ts",
@@ -1104,9 +1844,17 @@
             "types": "./dist/components/ui/button.d.ts",
             "import": "./dist/components/ui/button.js"
         },
+        "./primitives/button.shared": {
+            "types": "./dist/components/ui/button.shared.d.ts",
+            "import": "./dist/components/ui/button.shared.js"
+        },
         "./primitives/button-group": {
             "types": "./dist/components/ui/button-group.d.ts",
             "import": "./dist/components/ui/button-group.js"
+        },
+        "./primitives/button-group.shared": {
+            "types": "./dist/components/ui/button-group.shared.d.ts",
+            "import": "./dist/components/ui/button-group.shared.js"
         },
         "./primitives/calendar": {
             "types": "./dist/components/ui/calendar.d.ts",
@@ -1120,6 +1868,10 @@
             "types": "./dist/components/ui/carousel.d.ts",
             "import": "./dist/components/ui/carousel.js"
         },
+        "./primitives/carousel.shared": {
+            "types": "./dist/components/ui/carousel.shared.d.ts",
+            "import": "./dist/components/ui/carousel.shared.js"
+        },
         "./primitives/checkbox": {
             "types": "./dist/components/ui/checkbox.d.ts",
             "import": "./dist/components/ui/checkbox.js"
@@ -1127,6 +1879,10 @@
         "./primitives/code-block": {
             "types": "./dist/components/ui/code-block.d.ts",
             "import": "./dist/components/ui/code-block.js"
+        },
+        "./primitives/code-block.shared": {
+            "types": "./dist/components/ui/code-block.shared.d.ts",
+            "import": "./dist/components/ui/code-block.shared.js"
         },
         "./primitives/collapsible": {
             "types": "./dist/components/ui/collapsible.d.ts",
@@ -1148,6 +1904,10 @@
             "types": "./dist/components/ui/dialog.d.ts",
             "import": "./dist/components/ui/dialog.js"
         },
+        "./primitives/dialog.shared": {
+            "types": "./dist/components/ui/dialog.shared.d.ts",
+            "import": "./dist/components/ui/dialog.shared.js"
+        },
         "./primitives/direction": {
             "types": "./dist/components/ui/direction.d.ts",
             "import": "./dist/components/ui/direction.js"
@@ -1159,6 +1919,10 @@
         "./primitives/dropdown-menu": {
             "types": "./dist/components/ui/dropdown-menu.d.ts",
             "import": "./dist/components/ui/dropdown-menu.js"
+        },
+        "./primitives/dropdown-menu.shared": {
+            "types": "./dist/components/ui/dropdown-menu.shared.d.ts",
+            "import": "./dist/components/ui/dropdown-menu.shared.js"
         },
         "./primitives/empty": {
             "types": "./dist/components/ui/empty.d.ts",
@@ -1200,6 +1964,10 @@
             "types": "./dist/components/ui/marker.d.ts",
             "import": "./dist/components/ui/marker.js"
         },
+        "./primitives/marker.shared": {
+            "types": "./dist/components/ui/marker.shared.d.ts",
+            "import": "./dist/components/ui/marker.shared.js"
+        },
         "./primitives/menubar": {
             "types": "./dist/components/ui/menubar.d.ts",
             "import": "./dist/components/ui/menubar.js"
@@ -1208,6 +1976,10 @@
             "types": "./dist/components/ui/meter.d.ts",
             "import": "./dist/components/ui/meter.js"
         },
+        "./primitives/meter.shared": {
+            "types": "./dist/components/ui/meter.shared.d.ts",
+            "import": "./dist/components/ui/meter.shared.js"
+        },
         "./primitives/message": {
             "types": "./dist/components/ui/message.d.ts",
             "import": "./dist/components/ui/message.js"
@@ -1215,6 +1987,10 @@
         "./primitives/message-scroller": {
             "types": "./dist/components/ui/message-scroller.d.ts",
             "import": "./dist/components/ui/message-scroller.js"
+        },
+        "./primitives/message-scroller.shared": {
+            "types": "./dist/components/ui/message-scroller.shared.d.ts",
+            "import": "./dist/components/ui/message-scroller.shared.js"
         },
         "./primitives/native-select": {
             "types": "./dist/components/ui/native-select.d.ts",
@@ -1228,6 +2004,10 @@
             "types": "./dist/components/ui/pagination.d.ts",
             "import": "./dist/components/ui/pagination.js"
         },
+        "./primitives/pagination.shared": {
+            "types": "./dist/components/ui/pagination.shared.d.ts",
+            "import": "./dist/components/ui/pagination.shared.js"
+        },
         "./primitives/popover": {
             "types": "./dist/components/ui/popover.d.ts",
             "import": "./dist/components/ui/popover.js"
@@ -1240,9 +2020,17 @@
             "types": "./dist/components/ui/progress-ring.d.ts",
             "import": "./dist/components/ui/progress-ring.js"
         },
+        "./primitives/progress-ring.shared": {
+            "types": "./dist/components/ui/progress-ring.shared.d.ts",
+            "import": "./dist/components/ui/progress-ring.shared.js"
+        },
         "./primitives/questionnaire": {
             "types": "./dist/components/ui/questionnaire.d.ts",
             "import": "./dist/components/ui/questionnaire.js"
+        },
+        "./primitives/questionnaire.shared": {
+            "types": "./dist/components/ui/questionnaire.shared.d.ts",
+            "import": "./dist/components/ui/questionnaire.shared.js"
         },
         "./primitives/radio-group": {
             "types": "./dist/components/ui/radio-group.d.ts",
@@ -1268,9 +2056,17 @@
             "types": "./dist/components/ui/sheet.d.ts",
             "import": "./dist/components/ui/sheet.js"
         },
+        "./primitives/sheet.shared": {
+            "types": "./dist/components/ui/sheet.shared.d.ts",
+            "import": "./dist/components/ui/sheet.shared.js"
+        },
         "./primitives/sidebar": {
             "types": "./dist/components/ui/sidebar.d.ts",
             "import": "./dist/components/ui/sidebar.js"
+        },
+        "./primitives/sidebar.shared": {
+            "types": "./dist/components/ui/sidebar.shared.d.ts",
+            "import": "./dist/components/ui/sidebar.shared.js"
         },
         "./primitives/skeleton": {
             "types": "./dist/components/ui/skeleton.d.ts",
@@ -1284,6 +2080,10 @@
             "types": "./dist/components/ui/spinner.d.ts",
             "import": "./dist/components/ui/spinner.js"
         },
+        "./primitives/spinner.shared": {
+            "types": "./dist/components/ui/spinner.shared.d.ts",
+            "import": "./dist/components/ui/spinner.shared.js"
+        },
         "./primitives/switch": {
             "types": "./dist/components/ui/switch.d.ts",
             "import": "./dist/components/ui/switch.js"
@@ -1296,6 +2096,10 @@
             "types": "./dist/components/ui/tabs.d.ts",
             "import": "./dist/components/ui/tabs.js"
         },
+        "./primitives/tabs.shared": {
+            "types": "./dist/components/ui/tabs.shared.d.ts",
+            "import": "./dist/components/ui/tabs.shared.js"
+        },
         "./primitives/textarea": {
             "types": "./dist/components/ui/textarea.d.ts",
             "import": "./dist/components/ui/textarea.js"
@@ -1303,6 +2107,10 @@
         "./primitives/toast": {
             "types": "./dist/components/ui/toast.d.ts",
             "import": "./dist/components/ui/toast.js"
+        },
+        "./primitives/toast.shared": {
+            "types": "./dist/components/ui/toast.shared.d.ts",
+            "import": "./dist/components/ui/toast.shared.js"
         },
         "./primitives/toggle": {
             "types": "./dist/components/ui/toggle.d.ts",
@@ -1316,6 +2124,10 @@
             "types": "./dist/components/ui/tooltip.d.ts",
             "import": "./dist/components/ui/tooltip.js"
         },
+        "./primitives/tooltip.shared": {
+            "types": "./dist/components/ui/tooltip.shared.d.ts",
+            "import": "./dist/components/ui/tooltip.shared.js"
+        },
         "./primitives/trace": {
             "types": "./dist/components/ui/trace.d.ts",
             "import": "./dist/components/ui/trace.js"
@@ -1323,6 +2135,10 @@
         "./primitives/waveform": {
             "types": "./dist/components/ui/waveform.d.ts",
             "import": "./dist/components/ui/waveform.js"
+        },
+        "./primitives/waveform.shared": {
+            "types": "./dist/components/ui/waveform.shared.d.ts",
+            "import": "./dist/components/ui/waveform.shared.js"
         },
         "./hooks/use-appearance": {
             "types": "./dist/hooks/use-appearance.d.ts",
@@ -1340,6 +2156,10 @@
             "types": "./dist/hooks/use-clock.d.ts",
             "import": "./dist/hooks/use-clock.js"
         },
+        "./hooks/use-clock.shared": {
+            "types": "./dist/hooks/use-clock.shared.d.ts",
+            "import": "./dist/hooks/use-clock.shared.js"
+        },
         "./hooks/use-commands": {
             "types": "./dist/hooks/use-commands.d.ts",
             "import": "./dist/hooks/use-commands.js"
@@ -1347,6 +2167,10 @@
         "./hooks/use-copy": {
             "types": "./dist/hooks/use-copy.d.ts",
             "import": "./dist/hooks/use-copy.js"
+        },
+        "./hooks/use-copy.shared": {
+            "types": "./dist/hooks/use-copy.shared.d.ts",
+            "import": "./dist/hooks/use-copy.shared.js"
         },
         "./hooks/use-dark": {
             "types": "./dist/hooks/use-dark.d.ts",
@@ -1356,6 +2180,10 @@
             "types": "./dist/hooks/use-dictation.d.ts",
             "import": "./dist/hooks/use-dictation.js"
         },
+        "./hooks/use-dictation.shared": {
+            "types": "./dist/hooks/use-dictation.shared.d.ts",
+            "import": "./dist/hooks/use-dictation.shared.js"
+        },
         "./hooks/use-highlighted-code": {
             "types": "./dist/hooks/use-highlighted-code.d.ts",
             "import": "./dist/hooks/use-highlighted-code.js"
@@ -1364,6 +2192,10 @@
             "types": "./dist/hooks/use-mobile.d.ts",
             "import": "./dist/hooks/use-mobile.js"
         },
+        "./hooks/use-mobile.shared": {
+            "types": "./dist/hooks/use-mobile.shared.d.ts",
+            "import": "./dist/hooks/use-mobile.shared.js"
+        },
         "./hooks/use-overlay": {
             "types": "./dist/hooks/use-overlay.d.ts",
             "import": "./dist/hooks/use-overlay.js"
@@ -1371,6 +2203,10 @@
         "./hooks/use-overlay-route": {
             "types": "./dist/hooks/use-overlay-route.d.ts",
             "import": "./dist/hooks/use-overlay-route.js"
+        },
+        "./hooks/use-overlay-route.shared": {
+            "types": "./dist/hooks/use-overlay-route.shared.d.ts",
+            "import": "./dist/hooks/use-overlay-route.shared.js"
         },
         "./hooks/use-palette-shortcut": {
             "types": "./dist/hooks/use-palette-shortcut.d.ts",
@@ -1387,6 +2223,10 @@
         "./hooks/use-refresh": {
             "types": "./dist/hooks/use-refresh.d.ts",
             "import": "./dist/hooks/use-refresh.js"
+        },
+        "./hooks/use-refresh.shared": {
+            "types": "./dist/hooks/use-refresh.shared.d.ts",
+            "import": "./dist/hooks/use-refresh.shared.js"
         },
         "./hooks/use-repeated": {
             "types": "./dist/hooks/use-repeated.d.ts",
@@ -1412,9 +2252,17 @@
             "types": "./dist/hooks/use-store.d.ts",
             "import": "./dist/hooks/use-store.js"
         },
+        "./hooks/use-store.shared": {
+            "types": "./dist/hooks/use-store.shared.d.ts",
+            "import": "./dist/hooks/use-store.shared.js"
+        },
         "./hooks/use-stored": {
             "types": "./dist/hooks/use-stored.d.ts",
             "import": "./dist/hooks/use-stored.js"
+        },
+        "./hooks/use-stored.shared": {
+            "types": "./dist/hooks/use-stored.shared.d.ts",
+            "import": "./dist/hooks/use-stored.shared.js"
         },
         "./hooks/use-submit": {
             "types": "./dist/hooks/use-submit.d.ts",
@@ -1427,6 +2275,10 @@
         "./hooks/use-uploads": {
             "types": "./dist/hooks/use-uploads.d.ts",
             "import": "./dist/hooks/use-uploads.js"
+        },
+        "./hooks/use-uploads.shared": {
+            "types": "./dist/hooks/use-uploads.shared.d.ts",
+            "import": "./dist/hooks/use-uploads.shared.js"
         },
         "./lib/ansi": {
             "types": "./dist/lib/ansi.d.ts",
@@ -1460,6 +2312,10 @@
             "types": "./dist/lib/desktop.d.ts",
             "import": "./dist/lib/desktop.js"
         },
+        "./lib/desktop.shared": {
+            "types": "./dist/lib/desktop.shared.d.ts",
+            "import": "./dist/lib/desktop.shared.js"
+        },
         "./lib/download": {
             "types": "./dist/lib/download.d.ts",
             "import": "./dist/lib/download.js"
@@ -1471,6 +2327,10 @@
         "./lib/fullscreen": {
             "types": "./dist/lib/fullscreen.d.ts",
             "import": "./dist/lib/fullscreen.js"
+        },
+        "./lib/fullscreen.shared": {
+            "types": "./dist/lib/fullscreen.shared.d.ts",
+            "import": "./dist/lib/fullscreen.shared.js"
         },
         "./lib/highlighter": {
             "types": "./dist/lib/highlighter.d.ts",

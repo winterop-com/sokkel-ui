@@ -1,10 +1,15 @@
+'use client'
+
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { DialogShell } from './DialogShell'
 import { ProblemLine } from './ProseText'
 import { SecretField } from './SecretField'
 import { TextField } from './TextField'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { PROMPT_DIALOG_PART } from './PromptDialog.shared'
+
+export { PROMPT_DIALOG_PART, PROMPT_DIALOG_WORDS } from './PromptDialog.shared'
 
 /** The words a prompt dialog says. */
 export interface PromptDialogWords {
@@ -17,17 +22,6 @@ export interface PromptDialogWords {
     /** Said when `onSubmit` fails with nothing to say of its own. */
     failed: string
 }
-
-export const PROMPT_DIALOG_WORDS: PromptDialogWords = {
-    submit: 'Submit',
-    submitting: 'Submitting',
-    cancel: 'Cancel',
-    empty: 'Fill in the field first.',
-    failed: 'Could not submit. Try again.',
-}
-
-/** Where a catalog holds a prompt dialog's words. */
-export const PROMPT_DIALOG_PART: WordsPart<PromptDialogWords> = { id: 'promptDialog', words: PROMPT_DIALOG_WORDS }
 
 export interface PromptDialogProps {
     open: boolean

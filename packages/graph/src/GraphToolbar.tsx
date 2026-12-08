@@ -1,12 +1,16 @@
+'use client'
+
 import { CircleAlert, CircleCheck, Network, Redo2, Scan, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import { Children, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Kbd } from '@winterop-com/sokkel-ui/primitives/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useGraphControls } from './context'
-import { writeCount } from '@winterop-com/sokkel-ui/lib/numbers'
+import { GRAPH_TOOLBAR_PART } from './GraphToolbar.shared'
+
+export { GRAPH_TOOLBAR_MESSAGES, GRAPH_TOOLBAR_PART, GRAPH_TOOLBAR_WORDS } from './GraphToolbar.shared'
 
 /** The words a graph toolbar says. */
 export interface GraphToolbarWords {
@@ -31,28 +35,6 @@ function shortcut(redo: boolean): string {
     if (mac) return redo ? 'Shift+Cmd+Z' : 'Cmd+Z'
     return redo ? 'Shift+Ctrl+Z' : 'Ctrl+Z'
 }
-
-export const GRAPH_TOOLBAR_WORDS: GraphToolbarWords = {
-    label: 'Graph tools',
-    undo: 'Undo',
-    redo: 'Redo',
-    layout: 'Tidy up the layout',
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    fit: 'Fit the graph',
-    issues: (count) => `${writeCount(count)} to fix`,
-    clean: 'No problems',
-}
-
-/** Where a catalog holds a graph toolbar's words, and the arguments its phrases name. */
-export const GRAPH_TOOLBAR_PART: WordsPart<GraphToolbarWords> = {
-    id: 'graphToolbar',
-    words: GRAPH_TOOLBAR_WORDS,
-    args: { issues: 'count' },
-}
-
-/** A graph toolbar's phrases as ICU messages in English, for the catalog. */
-export const GRAPH_TOOLBAR_MESSAGES: WordMessages<GraphToolbarWords> = { issues: '{count} to fix' }
 
 const BUTTON =
     'flex size-7 shrink-0 items-center justify-center rounded-chip text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-solid focus-visible:-outline-offset-focus focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5'

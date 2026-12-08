@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * What `DataTable` draws its rows' drag with, loaded the first time a table with `onReorder` or a
  * `dragKind` is drawn: the rows dragged on the engine by their grips, and where a row lands among
@@ -6,25 +8,16 @@
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { createContext, useContext, useId, useRef, type ReactElement, type ReactNode } from 'react'
 
-import { DragDrop, dragData, dragPoint, useDragItem, useDropTarget, type DragHandleProps } from './DragDrop'
+import { DragDrop, useDragItem, useDropTarget, type DragHandleProps } from './DragDrop'
+import { dragData, dragPoint } from './DragDrop.shared'
+import { rowLanding } from './table-reorder.shared'
+
+export { rowLanding } from './table-reorder.shared'
 
 /** Where a dragged row would land: before or after the row with `key`. */
 export interface RowDropAt {
     key: string
     part: 'before' | 'after'
-}
-
-/**
- * The place among `keys` a row lands at once it is taken out of its own, dropped before or after
- * the row `over`; undefined where it lands where it was.
- */
-export function rowLanding(keys: readonly string[], moved: string, at: RowDropAt): { from: number; to: number } | undefined {
-    const from = keys.indexOf(moved)
-    const others = keys.filter((key) => key !== moved)
-    const over = others.indexOf(at.key)
-    if (from === -1 || over === -1) return undefined
-    const to = over + (at.part === 'after' ? 1 : 0)
-    return to === from ? undefined : { from, to }
 }
 
 interface Layer {

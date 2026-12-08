@@ -1,16 +1,22 @@
+'use client'
+
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { Plus, Settings2, StretchHorizontal, X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
 import { moveItem, stepTo } from '../../lib/reorder'
-import { DragDrop, DragGrip, dragData, dragPoint, fromKeyboard, useDragItem, useDragging, useDropTarget, withKeys } from '../DragDrop'
+import { DragDrop, DragGrip, useDragItem, useDragging, useDropTarget } from '../DragDrop'
+import { dragData, dragPoint, fromKeyboard, withKeys } from '../DragDrop.shared'
 import { IconButton } from '../IconButton'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
-import { DashboardGrid, SPAN, type PanelSpan } from './DashboardGrid'
+import { DashboardGrid, type PanelSpan } from './DashboardGrid'
+import { SPAN } from './DashboardGrid.shared'
 import { PanelToolsProvider } from './panel-tools'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
-import { writeCount } from '../../lib/numbers'
+import { useWords } from '../../lib/words'
+import { DASHBOARD_ARRANGE_PART, arrangedIndex } from './DashboardArrange.shared'
+
+export { DASHBOARD_ARRANGE_MESSAGES, DASHBOARD_ARRANGE_PART, DASHBOARD_ARRANGE_WORDS, arrangedIndex } from './DashboardArrange.shared'
 
 /** One panel's place in an arranged dashboard: its key and how wide it is. The order of the list is the order drawn. */
 export interface DashboardLayoutItem {
@@ -48,35 +54,6 @@ export interface DashboardArrangeWords {
     moved: (panel: string, place: number, count: number) => string
 }
 
-export const DASHBOARD_ARRANGE_WORDS: DashboardArrangeWords = {
-    move: (panel) => `Move ${panel}`,
-    size: (panel) => `Size of ${panel}`,
-    remove: (panel) => `Remove ${panel}`,
-    configure: (panel) => `Configure ${panel}`,
-    spans: { sixth: 'Sixth', quarter: 'Quarter', third: 'Third', half: 'Half', 'two-thirds': 'Two thirds', full: 'Full width' },
-    palette: 'Widgets',
-    add: (widget) => `Add ${widget}`,
-    end: 'Drop here to add at the end',
-    moved: (panel, place, count) => `${panel} moved to ${writeCount(place)} of ${writeCount(count)}`,
-}
-
-/** Where a catalog holds a dashboard arrangement's words, and the arguments its phrases name. */
-export const DASHBOARD_ARRANGE_PART: WordsPart<DashboardArrangeWords> = {
-    id: 'dashboardArrange',
-    words: DASHBOARD_ARRANGE_WORDS,
-    args: { move: 'panel', size: 'panel', remove: 'panel', configure: 'panel', add: 'widget', moved: 'panel place count' },
-}
-
-/** A dashboard arrangement's phrases as ICU messages in English, for the catalog. */
-export const DASHBOARD_ARRANGE_MESSAGES: WordMessages<DashboardArrangeWords> = {
-    move: 'Move {panel}',
-    size: 'Size of {panel}',
-    remove: 'Remove {panel}',
-    configure: 'Configure {panel}',
-    add: 'Add {widget}',
-    moved: '{panel} moved to {place} of {count}',
-}
-
 const ALL_SPANS: readonly PanelSpan[] = ['sixth', 'quarter', 'third', 'half', 'two-thirds', 'full']
 
 /** Where a drag would land: before or after a panel, or at the end. */
@@ -88,24 +65,6 @@ interface Aim {
 
 /** What a panel or a widget hands the drag about itself. */
 type Carried = { panel: string } | { widget: DashboardWidget } | { end: true }
-
-/**
- * Where a thing lands among `ids` once dropped before or after the panel `over`, or at the end for
- * null: its place in the list with the moved panel taken out (`moved`), or in the whole list for a
- * new one. Undefined where a panel lands where it was.
- */
-export function arrangedIndex(
-    ids: readonly string[],
-    moved: string | null,
-    over: string | null,
-    part: 'before' | 'after',
-): number | undefined {
-    const others = moved === null ? ids : ids.filter((id) => id !== moved)
-    const at = over === null ? others.length : others.indexOf(over) + (part === 'after' ? 1 : 0)
-    if (over !== null && others.indexOf(over) === -1) return undefined
-    if (moved !== null && ids.indexOf(moved) === at) return undefined
-    return at
-}
 
 export interface DashboardArrangeProps<T extends DashboardLayoutItem> {
     /** The panels in their order, each with its width. */

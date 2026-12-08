@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { pivot } from '../data'
-import { SERIES_ORDER, tokenColor } from '../look'
+import { SERIES_ORDER, tokenColor } from '../look.shared'
 import { niceCeil } from '../stats'
 import { fieldsOf, wordsOf, type ChartSpec, type ChartStep } from './spec'
 

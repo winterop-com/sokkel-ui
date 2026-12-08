@@ -4,7 +4,8 @@ import * as React from 'react'
 import { cn } from '../../lib/cn'
 import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from 'react-day-picker'
 
-import { Button, buttonVariants } from './button'
+import { Button } from './button'
+import { buttonVariants } from './button.shared'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react'
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker> & {

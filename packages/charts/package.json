@@ -28,13 +28,25 @@
             "types": "./dist/Chart.d.ts",
             "import": "./dist/Chart.js"
         },
+        "./Chart.shared": {
+            "types": "./dist/Chart.shared.d.ts",
+            "import": "./dist/Chart.shared.js"
+        },
         "./chart-legend": {
             "types": "./dist/chart-legend.d.ts",
             "import": "./dist/chart-legend.js"
         },
+        "./chart-legend.shared": {
+            "types": "./dist/chart-legend.shared.d.ts",
+            "import": "./dist/chart-legend.shared.js"
+        },
         "./ChartFrame": {
             "types": "./dist/ChartFrame.d.ts",
             "import": "./dist/ChartFrame.js"
+        },
+        "./ChartFrame.shared": {
+            "types": "./dist/ChartFrame.shared.d.ts",
+            "import": "./dist/ChartFrame.shared.js"
         },
         "./ChartGrid": {
             "types": "./dist/ChartGrid.d.ts",
@@ -43,6 +55,10 @@
         "./ChartLegend": {
             "types": "./dist/ChartLegend.d.ts",
             "import": "./dist/ChartLegend.js"
+        },
+        "./ChartLegend.shared": {
+            "types": "./dist/ChartLegend.shared.d.ts",
+            "import": "./dist/ChartLegend.shared.js"
         },
         "./data": {
             "types": "./dist/data.d.ts",
@@ -87,6 +103,10 @@
         "./dashboard/series": {
             "types": "./dist/dashboard/series.d.ts",
             "import": "./dist/dashboard/series.js"
+        },
+        "./dashboard/series.shared": {
+            "types": "./dist/dashboard/series.shared.d.ts",
+            "import": "./dist/dashboard/series.shared.js"
         },
         "./dashboard/TimeSeriesPanel": {
             "types": "./dist/dashboard/TimeSeriesPanel.d.ts",

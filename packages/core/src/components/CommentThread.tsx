@@ -1,15 +1,27 @@
+'use client'
+
 import { MoreHorizontal, Pin, SmilePlus, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import type { KindColor } from '../lib/kind'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { IconButton } from './IconButton'
 import { PersonAvatar } from './PersonAvatar'
-import { ReactionChips, ReactionPopover, mineOf, type ChatReaction, type ReactionBarProps } from './ReactionBar'
+import { ReactionChips, ReactionPopover, type ChatReaction, type ReactionBarProps } from './ReactionBar'
+import { mineOf } from './ReactionBar.shared'
 import { Button } from './ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Textarea } from './ui/textarea'
+import { COMMENT_COMPOSER_PART, COMMENT_THREAD_PART } from './CommentThread.shared'
+
+export {
+    COMMENT_COMPOSER_PART,
+    COMMENT_COMPOSER_WORDS,
+    COMMENT_THREAD_MESSAGES,
+    COMMENT_THREAD_PART,
+    COMMENT_THREAD_WORDS,
+} from './CommentThread.shared'
 
 /** One comment under a post or a video, and the replies to it, nested to any depth. */
 export interface ThreadComment {
@@ -53,42 +65,11 @@ export interface CommentThreadWords {
     hideReplies: string
 }
 
-export const COMMENT_THREAD_WORDS: CommentThreadWords = {
-    like: 'Like',
-    dislike: 'Dislike',
-    react: 'Add a reaction',
-    reply: 'Reply',
-    actions: 'Comment actions',
-    creator: 'creator',
-    pinned: (by) => (by === undefined ? 'Pinned' : `Pinned by ${by}`),
-    edited: '(edited)',
-    replies: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'reply' : 'replies'}`,
-    hideReplies: 'Hide replies',
-}
-
-/** Where a catalog holds a comment thread's words, and the arguments its phrases name. */
-export const COMMENT_THREAD_PART: WordsPart<CommentThreadWords> = {
-    id: 'commentThread',
-    words: COMMENT_THREAD_WORDS,
-    args: { pinned: 'by', replies: 'count' },
-}
-
-/** A comment thread's phrases as ICU messages in English, for the catalog. */
-export const COMMENT_THREAD_MESSAGES: WordMessages<CommentThreadWords> = {
-    pinned: '{by, select, undefined {Pinned} other {Pinned by {by}}}',
-    replies: '{count, plural, one {# reply} other {# replies}}',
-}
-
 export interface CommentComposerWords {
     placeholder: string
     submit: string
     cancel: string
 }
-
-export const COMMENT_COMPOSER_WORDS: CommentComposerWords = { placeholder: 'Add a comment', submit: 'Comment', cancel: 'Cancel' }
-
-/** Where a catalog holds a comment thread's composer's words. */
-export const COMMENT_COMPOSER_PART: WordsPart<CommentComposerWords> = { id: 'commentComposer', words: COMMENT_COMPOSER_WORDS }
 
 export interface CommentComposerProps {
     /** Who is writing, drawn as their picture. */

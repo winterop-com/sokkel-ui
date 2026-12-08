@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { CalendarClock, Files, Folder, Play, Server, Workflow } from 'lucide-react'
@@ -258,8 +258,15 @@ vi.mock('../packages/maps/src/color', () => ({
 const ROOT = join(__dirname, '..')
 const CORE = join(ROOT, 'packages', 'core', 'src')
 
+/** A module's text, with the plain values its `'use client'` module keeps in the `.shared` module beside it. */
+function withShared(file: string): string {
+    const shared = ['.ts', '.tsx'].map((ext) => file.replace(/\.tsx?$/, `.shared${ext}`)).find((path) => existsSync(path))
+    const text = readFileSync(file, 'utf8')
+    return shared === undefined ? text : `${text}\n${readFileSync(shared, 'utf8')}`
+}
+
 function source(path: string): string {
-    return readFileSync(join(CORE, path), 'utf8')
+    return withShared(join(CORE, path))
 }
 
 /** The look every popup wears (`lib/popup`), laid under the popup's own classes. */
@@ -6199,7 +6206,7 @@ const STAT_PANEL = source('components/dashboard/StatPanel.tsx')
 const THRESHOLD_LEGEND = source('components/dashboard/ThresholdLegend.tsx')
 const LOADERS = source('components/Loading.tsx')
 const CHARTS = join(ROOT, 'packages', 'charts', 'src')
-const chartSource = (path: string) => readFileSync(join(CHARTS, path), 'utf8')
+const chartSource = (path: string) => withShared(join(CHARTS, path))
 const CHART_LOOK = chartSource('look.ts')
 const CHART_THEME = chartSource('theme.ts')
 const CHART_AXES = chartSource('kinds/axes.ts')
@@ -10247,7 +10254,7 @@ const drawMap = (part: ReactElement, then?: (fake: FakeMap) => void) =>
         return parse(box.innerHTML)
     })
 
-const MAPS_SOURCE = (path: string) => readFileSync(join(ROOT, 'packages', 'maps', 'src', path), 'utf8')
+const MAPS_SOURCE = (path: string) => withShared(join(ROOT, 'packages', 'maps', 'src', path))
 /** The values of a union type a map module exports. */
 const mapUnion = (path: string, name: string) =>
     [...(new RegExp(`export type ${name} = ([^\\n]+)`).exec(MAPS_SOURCE(path))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])

@@ -1,20 +1,20 @@
+'use client'
+
 import { AudioLines, MicVocal, Minimize2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useThemeName } from '@winterop-com/sokkel-ui/hooks/use-theme-name'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '@winterop-com/sokkel-ui/lib/fullscreen'
+import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '@winterop-com/sokkel-ui/lib/fullscreen.shared'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { PHONE, type MediaBarLayout } from './bar-growth'
 import {
     Cover,
-    drawVisualizer,
     Extras,
     RepeatButton,
     ScreenWords,
     Scrub,
-    kindOf,
     ShuffleButton,
     Speed,
     Steps,
@@ -22,6 +22,7 @@ import {
     type Deck,
     type MediaVisualizerOption,
 } from './MediaBarParts'
+import { drawVisualizer, kindOf } from './MediaBarParts.shared'
 import { TransportButton } from '@winterop-com/sokkel-ui/media/MediaControls'
 import { SOUND_KINDS, type SoundKind } from '@winterop-com/sokkel-ui/media/sound'
 

@@ -1,9 +1,14 @@
+'use client'
+
 import { ArrowUpRight } from 'lucide-react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { CopyButton } from './CopyButton'
 import { Link } from './Link'
+import { API_LINK_PART } from './ApiLink.shared'
+
+export { API_LINK_PART, API_LINK_WORDS } from './ApiLink.shared'
 
 export interface ApiLinkWords {
     copy: string
@@ -11,11 +16,6 @@ export interface ApiLinkWords {
     /** Said after the path to a screen reader when the chip opens the address. */
     opens: string
 }
-
-export const API_LINK_WORDS: ApiLinkWords = { copy: 'Copy the request', copied: 'Copied', opens: 'opens in a new tab' }
-
-/** Where a catalog holds an API link's words. */
-export const API_LINK_PART: WordsPart<ApiLinkWords> = { id: 'apiLink', words: API_LINK_WORDS }
 
 /** The ink a method is written in: reads quiet, writes in the warning ink, deletes in the critical. */
 function methodTone(method: string): string {

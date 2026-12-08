@@ -1,9 +1,14 @@
+'use client'
+
 import { Check } from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 
 import { DialogShell } from './DialogShell'
 import { Input } from './ui/input'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { TYPED_CONFIRM_PART } from './TypedConfirmDialog.shared'
+
+export { TYPED_CONFIRM_MESSAGES, TYPED_CONFIRM_PART, TYPED_CONFIRM_WORDS } from './TypedConfirmDialog.shared'
 
 export interface TypedConfirmWords {
     /** The line above the input, with the code to type drawn in the code face. */
@@ -12,22 +17,6 @@ export interface TypedConfirmWords {
     why: string
     cancel: string
 }
-
-export const TYPED_CONFIRM_WORDS: TypedConfirmWords = {
-    prompt: (code) => <>Type {code} to confirm.</>,
-    why: 'Type the code to confirm.',
-    cancel: 'Cancel',
-}
-
-/** Where a catalog holds a typed confirm dialog's words. */
-export const TYPED_CONFIRM_PART: WordsPart<TypedConfirmWords> = {
-    id: 'typedConfirm',
-    words: TYPED_CONFIRM_WORDS,
-    args: { prompt: 'code' },
-}
-
-/** A typed confirm dialog's phrases as ICU messages in English, for the catalog. */
-export const TYPED_CONFIRM_MESSAGES: WordMessages<TypedConfirmWords> = { prompt: 'Type {code} to confirm.' }
 
 export interface TypedConfirmDialogProps {
     open: boolean

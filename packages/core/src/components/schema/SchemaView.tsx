@@ -1,9 +1,14 @@
+'use client'
+
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { cn } from '../../lib/cn'
 import { childSchema, constraints, literal, resolve, SCHEMA_RULE_PART, typeLabel, type JsonSchema, type SchemaRuleWords } from './read'
+import { SCHEMA_VIEW_PART } from './SchemaView.shared'
+
+export { SCHEMA_VIEW_PART, SCHEMA_VIEW_WORDS } from './SchemaView.shared'
 
 export interface SchemaViewWords {
     required: string
@@ -20,20 +25,6 @@ export interface SchemaViewWords {
 
 /** A schema view's words with its rules' words in full, as its fields take them. */
 type ViewWords = SchemaViewWords & { rules: SchemaRuleWords }
-
-export const SCHEMA_VIEW_WORDS: SchemaViewWords = {
-    required: 'required',
-    optional: 'optional',
-    default: 'default',
-    values: 'values',
-    constant: 'always',
-    readOnly: 'read only',
-    deprecated: 'deprecated',
-    empty: 'No fields.',
-}
-
-/** Where a catalog holds a schema view's words. */
-export const SCHEMA_VIEW_PART: WordsPart<SchemaViewWords> = { id: 'schemaView', words: SCHEMA_VIEW_WORDS }
 
 function Field({
     name,

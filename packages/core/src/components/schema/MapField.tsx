@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * `SchemaForm`'s key/value table for an object of any keys whose values are each one scalar, such
  * as headers, query parameters or environment variables.
@@ -12,49 +14,15 @@ import { Input } from '../ui/input'
 import { fieldSchema, types, valueAt, type Path } from './issues'
 import type { JsonSchema } from './read'
 import type { SchemaFormState } from './SchemaForm'
+import { nextRowId, objectOf, repeatedKeys, rowsOf } from './MapField.shared'
+
+export { objectOf, repeatedKeys, rowsOf } from './MapField.shared'
 
 /** One row of a map: its key as typed and its value. */
 export interface MapRow {
     id: number
     key: string
     value: unknown
-}
-
-let lastId = 0
-
-/** The rows of a map's value, one per key in its order. */
-export function rowsOf(value: unknown): MapRow[] {
-    const entries = value !== null && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : []
-    return entries.map(([key, one]) => ({ id: (lastId += 1), key, value: one }))
-}
-
-/** The ids of the rows whose key an earlier row already has. */
-export function repeatedKeys(rows: readonly MapRow[]): Set<number> {
-    const seen = new Set<string>()
-    const out = new Set<number>()
-    for (const row of rows) {
-        if (row.key === '') continue
-        if (seen.has(row.key)) out.add(row.id)
-        seen.add(row.key)
-    }
-    return out
-}
-
-/**
- * The map's value from its rows: a row without a key, or with a key an earlier row has, is left
- * out; a row without a value takes `blank` (an empty string for a map of text), else is left out.
- */
-export function objectOf(rows: readonly MapRow[], blank?: unknown): Record<string, unknown> {
-    const seen = new Set<string>()
-    const entries: [string, unknown][] = []
-    for (const row of rows) {
-        const value = row.value ?? blank
-        if (row.key === '' || seen.has(row.key) || value === undefined) continue
-        seen.add(row.key)
-        entries.push([row.key, value])
-    }
-    // Built from entries, so a key such as `constructor` or `__proto__` is a key of the map like any other.
-    return Object.fromEntries(entries)
 }
 
 /** What a row holds before it is given a value: '' for text, its default or false for a switch, else nothing. */
@@ -109,7 +77,7 @@ export function MapField({ form, path, at, label, readOnly, head, control }: Map
     const base = form.id(path)
     return (
         <>
-            {head(readOnly ? undefined : () => update([...rows, { id: (lastId += 1), key: '', value: undefined }]))}
+            {head(readOnly ? undefined : () => update([...rows, { id: nextRowId(), key: '', value: undefined }]))}
             {rows.length > 0 && (
                 <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-center gap-x-1.5 gap-y-2">
                     <span className="text-help text-muted-foreground">{form.words.key}</span>

@@ -1,9 +1,14 @@
+'use client'
+
 import { Meter as MeterPrimitive } from '@base-ui/react/meter'
 import { createContext, useContext } from 'react'
 
 import { cn } from '../../lib/cn'
-import { formatPercent } from '../../lib/percent'
+import { formatPercent } from '../../lib/percent.shared'
 import { useLocale } from '../../lib/words'
+import { meterTone } from './meter.shared'
+
+export { meterTone } from './meter.shared'
 
 /** How a meter's value stands against its bounds: under `low`, between, or past `high`, or none without them. */
 export type MeterTone = 'good' | 'warning' | 'critical' | 'none'
@@ -20,14 +25,6 @@ export type MeterProps = MeterPrimitive.Root.Props & {
     high?: number
     /** Which end is good; the low end by default, so a fuller bar reads worse. */
     optimum?: MeterOptimum
-}
-
-/** The tone a value takes between its bounds, the good end set by `optimum`. */
-export function meterTone(value: number, low: number | undefined, high: number | undefined, optimum: MeterOptimum = 'low'): MeterTone {
-    if (low === undefined && high === undefined) return 'none'
-    const [good, bad] = optimum === 'low' ? [low ?? high ?? 0, high ?? low ?? 0] : [high ?? low ?? 0, low ?? high ?? 0]
-    if (optimum === 'low') return value <= good ? 'good' : value <= bad ? 'warning' : 'critical'
-    return value >= good ? 'good' : value >= bad ? 'warning' : 'critical'
 }
 
 /** Each tone's fill. */

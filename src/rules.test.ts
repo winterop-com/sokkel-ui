@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -135,7 +135,7 @@ const RULES: Rule[] = [
         in: DRAWN,
         skipLine: picture,
         except: {
-            'packages/charts/src/look.ts': 'the gray a chart falls back to when a canvas cannot resolve a token',
+            'packages/charts/src/look.shared.ts': 'the gray a chart falls back to when a canvas cannot resolve a token',
             'src/stories/fixtures/photos.ts': 'pictures drawn as SVG data',
             'src/stories/fixtures/portraits.ts': 'portraits drawn as SVG data',
         },
@@ -340,7 +340,8 @@ describe("the core's styles.css", () => {
             }
         }
         const undrawn = SOURCES[CORE]
-            .filter((path) => code(path) && path.startsWith(`${ui}/`) && !drawn.has(path))
+            // A primitive's `.shared` module goes with the primitive.
+            .filter((path) => code(path) && path.startsWith(`${ui}/`) && !drawn.has(path) && !/\.shared\.tsx?$/.test(path))
             .map((path) => relative(ui, path))
             .filter((name) => !(name in KEPT))
             .sort()
@@ -484,11 +485,156 @@ describe('the optional peers', () => {
         const names = (module: string, name: string) => name === module || (name.endsWith('/*') && module.startsWith(name.slice(0, -1)))
         const unlisted: string[] = []
         for (const [module, peers] of reached) {
-            const listed = rows.filter((row) => row.uses.some((name) => names(module, name)))
+            // A `.shared` module is named by the module whose plain values it holds.
+            const listed = rows.filter((row) => row.uses.some((name) => names(module.replace(/\.shared$/, ''), name)))
             for (const peer of peers) if (!listed.some((row) => row.installs.has(peer))) unlisted.push(`${module}: ${peer}`)
         }
         expect(reached.get('CodeEditor')?.has('@codemirror/view')).toBe(true)
         expect(unlisted, unlisted.join('\n')).toEqual([])
+    })
+})
+
+describe("'use client'", () => {
+    /** The packages' modules, tests and stories left out. */
+    const MODULES = Object.values(SOURCES)
+        .flat()
+        .filter((path) => !/\.(test|stories)\.tsx?$/.test(path) && !path.endsWith('.d.ts'))
+    /** A module's code without its comments, so a hook named in a doc comment is not a call. */
+    const code = (path: string) =>
+        text(path)
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1')
+    const directive = (path: string) => text(path).startsWith("'use client'\n")
+    const isHook = (name: string) => /^use[A-Z0-9]/.test(name)
+    const isComponent = (name: string) => /^[A-Z]/.test(name) && /[a-z]/.test(name)
+    /** Plain values a client module may keep, each with the reason a server never needs it. */
+    const CLIENT_VALUES: Record<string, string> = {
+        'core:components/ui/deferred-menu menu': "Base UI's menu parts, loaded on first use, which only a client draws",
+        'core:components/ui/deferred-menu contextMenu': "Base UI's context menu parts, loaded on first use, which only a client draws",
+        'core:components/markdown-view MARKDOWN_COMPONENTS': 'the components `Markdown` draws each node with',
+        'core:components/table-editing tableEditing':
+            "a `DataTable`'s editable cells, with their handlers, which only a client table takes",
+    }
+    const clientValue = (path: string, name: string) => {
+        const [, pkg, module] = /\/packages\/([^/]+)\/src\/(.+)\.tsx?$/.exec(path) ?? []
+        return `${pkg}:${module} ${name}` in CLIENT_VALUES
+    }
+
+    /** What makes a module run only in a client: a hook it calls, a context it makes, a class component, or a function it hands a prop. */
+    function clientOnly(path: string): string | undefined {
+        const source = code(path)
+        const hook = /(?<![\w$.])(use[A-Z0-9]\w*)\s*[(<]|\bReact\.(use\w*)\s*\(/.exec(source)
+        if (hook) return `calls ${hook[1] ?? hook[2]}`
+        if (/import\s*\{[^}]*\buse\b[^}]*\}\s*from\s*'react'/.test(source) && /(?<![\w$.])use\s*\(/.test(source)) return 'calls use'
+        if (/\bcreateContext\s*[(<]/.test(source)) return 'makes a context'
+        if (/\bclass\s+\w+\s+extends\s+(?:React\.)?(?:Pure)?Component\b/.test(source)) return 'is a class component'
+        if (
+            path.endsWith('.tsx') &&
+            /\s[\w-]+=\{\s*(?:async\s+)?(?:function\b|(?:\((?:[^()]|\([^()]*\))*\)|[\w$]+)\s*(?::\s*[^=]+?)?=>)/.test(source)
+        )
+            return 'hands a prop a function'
+        return undefined
+    }
+
+    /** Where a package's import lands: a module of the packages, by its path, or undefined. */
+    function resolveSpec(from: string, spec: string): string | undefined {
+        const packages = join(ROOT, 'packages')
+        let base: string | undefined
+        if (spec.startsWith('.')) base = resolve(dirname(from), spec)
+        else if (spec.startsWith('@winterop-com/sokkel-ui/')) {
+            const rest = spec.slice('@winterop-com/sokkel-ui/'.length)
+            base = rest.startsWith('primitives/')
+                ? join(packages, 'core/src/components/ui', rest.slice('primitives/'.length))
+                : /^(hooks|lib)\//.test(rest)
+                  ? join(packages, 'core/src', rest)
+                  : join(packages, 'core/src/components', rest)
+        } else {
+            const addon = /^@winterop-com\/sokkel-ui-([a-z0-9]+)\/(.+)$/.exec(spec)
+            if (addon) base = join(packages, addon[1], 'src', addon[2])
+        }
+        if (base === undefined) return undefined
+        return [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`].find((path) => existsSync(path))
+    }
+
+    /** The names a statement's braces list, without those marked `type`, each as exported. */
+    const listed = (names: string) =>
+        names
+            .split(',')
+            .map((name) => name.trim())
+            .filter((name) => name !== '' && !name.startsWith('type '))
+            .map((name) => name.split(/\s+as\s+/).pop() as string)
+
+    /** Modules that read as client code but are not client modules, each with the reason. */
+    const NOT_CLIENT: Record<string, string> = {
+        'packages/media/src/track-window.ts':
+            'makes the windowed list with the React it is handed and imports nothing; `TrackList`, a client module, loads it',
+    }
+
+    it('starts every module that runs only in a client with the directive', () => {
+        const missing = MODULES.flatMap((path) => {
+            const why = relative(ROOT, path) in NOT_CLIENT ? undefined : clientOnly(path)
+            return why !== undefined && !directive(path) ? [`${relative(ROOT, path)} ${why}`] : []
+        })
+        expect(missing, missing.join('\n')).toEqual([])
+    })
+
+    it('keep a plain value of a client module in the `.shared` module beside it, for a server to import', () => {
+        const wrong: string[] = []
+        for (const path of MODULES.filter(directive)) {
+            const source = code(path)
+            const own = `./${basename(path).replace(/\.tsx?$/, '')}.shared`
+            const say = (name: string, how: string) => {
+                if (!clientValue(path, name)) wrong.push(`${relative(ROOT, path)} ${how} ${name}`)
+            }
+            for (const [, name] of source.matchAll(/^export\s+(?:async\s+)?function\s+(\w+)/gm))
+                if (!isHook(name) && !isComponent(name)) say(name, 'defines')
+            for (const [, name, init] of source.matchAll(/^export\s+(?:const|let|var)\s+(\w+)[^=]*=\s*([^\n]*)/gm)) {
+                const context = /^(?:React\.)?createContext\b/.test(init)
+                const component =
+                    /^(?:\(|async\b|function\b|(?:React\.)?(?:forwardRef|memo|lazy)\b|Object\.assign\(|[A-Z]\w*(?:\.[A-Z]\w*)+\s*$)/.test(
+                        init,
+                    )
+                if (!isHook(name) && !context && !(isComponent(name) && component)) say(name, 'defines')
+            }
+            for (const [, name] of source.matchAll(
+                /^export\s+(?:abstract\s+)?class\s+(\w+)\b(?!\s+extends\s+(?:React\.)?(?:Pure)?Component\b)/gm,
+            ))
+                say(name, 'defines')
+            for (const [, name] of source.matchAll(/^export\s+(?:const\s+)?enum\s+(\w+)/gm)) say(name, 'defines')
+            if (/^export\s+(?:default\b|\*)/m.test(source)) wrong.push(`${relative(ROOT, path)} exports a default or a star`)
+            for (const [, names, spec] of source.matchAll(/^export\s+\{([^}]*)\}(?:\s*from\s*'([^']+)')?/gm))
+                for (const name of listed(names))
+                    if (!isHook(name) && !isComponent(name) && spec !== own)
+                        say(name, spec === undefined ? 'exports' : `takes from ${spec}`)
+        }
+        expect(wrong, wrong.join('\n')).toEqual([])
+    })
+
+    it('never import a plain value from a client module into a module a server runs', () => {
+        const wrong: string[] = []
+        for (const path of MODULES.filter((module) => !directive(module))) {
+            for (const [, clause, spec] of code(path).matchAll(/^(?:import|export)\s+(?!type\b)([^'";]*?)\s*from\s*'([^']+)'/gm)) {
+                const target = resolveSpec(path, spec)
+                if (target === undefined || !directive(target)) continue
+                const named = /\{([^}]*)\}/.exec(clause)
+                const plain =
+                    named === null
+                        ? []
+                        : listed(named[1]).filter((name) => !isHook(name) && !isComponent(name) && !clientValue(target, name))
+                if (/^\*|\*\s+as\b|^\w+\s*(?:,|$)/.test(clause.trim())) plain.push('its default or every name')
+                if (plain.length > 0) wrong.push(`${relative(ROOT, path)} takes ${plain.join(', ')} from the client module ${spec}`)
+            }
+        }
+        expect(wrong, wrong.join('\n')).toEqual([])
+    })
+
+    it('give every `.shared` module the client module beside it, and no directive', () => {
+        const wrong = MODULES.filter((path) => /\.shared\.tsx?$/.test(path)).flatMap((path) => {
+            const client = ['.ts', '.tsx'].map((ext) => path.replace(/\.shared\.tsx?$/, ext)).find((near) => existsSync(near))
+            if (directive(path)) return [`${relative(ROOT, path)} starts with 'use client'`]
+            return client !== undefined && directive(client) ? [] : [`${relative(ROOT, path)} has no client module beside it`]
+        })
+        expect(wrong, wrong.join('\n')).toEqual([])
     })
 })
 

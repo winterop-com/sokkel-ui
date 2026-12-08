@@ -1,9 +1,10 @@
+'use client'
+
 import { Ellipsis } from 'lucide-react'
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { SplitButton, type SplitButtonItem } from './SplitButton'
-import { fitCount } from './TagChips'
 import { Button } from './ui/button'
 import {
     DropdownMenu,
@@ -14,7 +15,10 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { TOOLBAR_PART, said, toolbarEntries, toolbarSplit } from './Toolbar.shared'
+
+export { TOOLBAR_PART, TOOLBAR_WORDS, toolbarEntries, toolbarSplit } from './Toolbar.shared'
 
 /** A tool that moves into the More menu when the toolbar has no room for it. */
 export interface ToolbarItem {
@@ -64,31 +68,8 @@ export interface ToolbarWords {
     moreWays: string
 }
 
-export const TOOLBAR_WORDS: ToolbarWords = {
-    more: 'More',
-    moreWays: 'More ways',
-}
-
-/** Where a catalog holds a toolbar's words. */
-export const TOOLBAR_PART: WordsPart<ToolbarWords> = { id: 'toolbar', words: TOOLBAR_WORDS }
-
 /** The gap between the tools that move into More, in pixels; `gap-2` below. */
 const ITEM_GAP = 8
-
-/**
- * The tools the row has room for, in order, and the rest for More: as many as fit `room` with the
- * gap between each two, keeping room for More whenever any are left out.
- */
-export function toolbarSplit<T>(
-    items: readonly T[],
-    widths: readonly number[],
-    room: number,
-    gap: number,
-    moreWidth: number,
-): { inline: T[]; overflow: T[] } {
-    const count = fitCount(widths.slice(0, items.length), room, gap, moreWidth)
-    return { inline: items.slice(0, count), overflow: items.slice(count) }
-}
 
 /** One entry in More, as a tool or one of its related ways is listed there. */
 export interface ToolbarEntry {
@@ -105,38 +86,6 @@ export interface ToolbarEntry {
     pressed?: boolean
     /** Set in to line up with its tool's label: a related way without an icon under a tool with one. */
     inset: boolean
-}
-
-/** A reason that says something, as `reason` props are read across the library. */
-function said(reason: ReactNode): boolean {
-    return reason !== undefined && reason !== null && reason !== false
-}
-
-/** What More lists for a tool: its own entry, then its related ways in order, all shut with it. */
-export function toolbarEntries(item: ToolbarItem): ToolbarEntry[] {
-    const shut = said(item.reason) || item.disabled === true
-    const own: ToolbarEntry = {
-        key: item.id,
-        label: item.label,
-        icon: item.icon,
-        note: said(item.reason) ? item.reason : undefined,
-        onSelect: item.onSelect,
-        shut,
-        destructive: item.destructive === true,
-        pressed: item.pressed,
-        inset: false,
-    }
-    const ways = (item.more ?? []).map((way, index): ToolbarEntry => ({
-        key: `${item.id}-${String(index)}`,
-        label: way.label,
-        icon: way.icon,
-        note: way.description,
-        onSelect: way.onSelect,
-        shut: shut || way.disabled === true,
-        destructive: way.destructive === true,
-        inset: item.icon !== undefined && way.icon === undefined,
-    }))
-    return [own, ...ways]
 }
 
 /** How the plain buttons in the row look: bare, or framed as a page header's actions are. */

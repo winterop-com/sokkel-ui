@@ -1,8 +1,13 @@
+'use client'
+
 import { X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { DOCUMENT_TABS_PART } from './DocumentTabs.shared'
+
+export { DOCUMENT_TABS_MESSAGES, DOCUMENT_TABS_PART, DOCUMENT_TABS_WORDS } from './DocumentTabs.shared'
 
 /** One open document: a note, a file, a query. */
 export interface DocumentTab {
@@ -23,20 +28,6 @@ export interface DocumentTabsWords {
     close: (label: string) => string
     /** The dot of a tab with changes not saved yet. */
     unsaved: string
-}
-
-export const DOCUMENT_TABS_WORDS: DocumentTabsWords = {
-    label: 'Open documents',
-    close: (label) => `Close ${label}`,
-    unsaved: 'Not saved yet',
-}
-
-/** Where a catalog holds a row of document tabs' words, and the arguments its phrases name. */
-export const DOCUMENT_TABS_PART: WordsPart<DocumentTabsWords> = { id: 'documentTabs', words: DOCUMENT_TABS_WORDS, args: { close: 'label' } }
-
-/** A row of document tabs' phrases as ICU messages in English, for the catalog. */
-export const DOCUMENT_TABS_MESSAGES: WordMessages<DocumentTabsWords> = {
-    close: 'Close {label}',
 }
 
 export interface DocumentTabsProps {

@@ -1,12 +1,17 @@
+'use client'
+
 import { Search } from 'lucide-react'
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { BlockRow } from './BlockPalette'
 import { groupBlocks, type BlockGroup, type PipelineBlock } from './blocks'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { Input } from '@winterop-com/sokkel-ui/primitives/input'
+import { BLOCK_PICKER_PART } from './BlockPicker.shared'
+
+export { BLOCK_PICKER_PART, BLOCK_PICKER_WORDS } from './BlockPicker.shared'
 
 /** The words a block picker says. */
 export interface BlockPickerWords {
@@ -23,17 +28,6 @@ export interface BlockPickerWords {
     /** What it says while the blocks are still being read. */
     loading: string
 }
-
-export const BLOCK_PICKER_WORDS: BlockPickerWords = {
-    search: 'Find a block',
-    list: 'Blocks',
-    none: 'No block matches',
-    nothing: 'No block fits here',
-    loading: 'Reading the blocks',
-}
-
-/** Where a catalog holds a block picker's words. */
-export const BLOCK_PICKER_PART: WordsPart<BlockPickerWords> = { id: 'blockPicker', words: BLOCK_PICKER_WORDS }
 
 const WIDTH = { md: 'w-64', lg: 'w-80', xl: 'w-96' } as const
 

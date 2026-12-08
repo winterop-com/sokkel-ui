@@ -1,7 +1,11 @@
+'use client'
+
 import { SortableGrip, SortableGroup, SortableItem } from '@winterop-com/sokkel-ui/Sortable'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { TrackList, type Track, type TrackListProps, type TrackListWords, type TrackRowProps } from './TrackList'
-import { writeCount } from '@winterop-com/sokkel-ui/lib/numbers'
+import { REORDERABLE_TRACK_LIST_PART } from './ReorderableTrackList.shared'
+
+export { REORDERABLE_TRACK_LIST_MESSAGES, REORDERABLE_TRACK_LIST_PART, REORDERABLE_TRACK_LIST_WORDS } from './ReorderableTrackList.shared'
 
 export type { Track } from './TrackList'
 
@@ -11,24 +15,6 @@ export interface ReorderableTrackListWords extends TrackListWords {
     move: (title: string) => string
     /** Said to a screen reader once a row is moved from the keyboard, with its new place counted from 1. */
     moved: (title: string, place: number, count: number) => string
-}
-
-export const REORDERABLE_TRACK_LIST_WORDS: Pick<ReorderableTrackListWords, 'move' | 'moved'> = {
-    move: (title) => `Move ${title}`,
-    moved: (title, place, count) => `${title} moved to ${writeCount(place)} of ${writeCount(count)}`,
-}
-
-/** Where a catalog holds a reorderable track list's own words, and the arguments its phrases name. */
-export const REORDERABLE_TRACK_LIST_PART: WordsPart<Pick<ReorderableTrackListWords, 'move' | 'moved'>> = {
-    id: 'reorderableTrackList',
-    words: REORDERABLE_TRACK_LIST_WORDS,
-    args: { move: 'title', moved: 'title place count' },
-}
-
-/** A reorderable track list's phrases as ICU messages in English, for the catalog. */
-export const REORDERABLE_TRACK_LIST_MESSAGES: WordMessages<Pick<ReorderableTrackListWords, 'move' | 'moved'>> = {
-    move: 'Move {title}',
-    moved: '{title} moved to {place} of {count}',
 }
 
 export interface ReorderableTrackListProps extends Omit<TrackListProps, 'words' | 'row' | 'windowed'> {

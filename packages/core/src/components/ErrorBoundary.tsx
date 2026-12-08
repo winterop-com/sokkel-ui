@@ -1,7 +1,12 @@
+'use client'
+
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 import { PageState, type PageStateHeadingLevel } from './PageState'
-import { LocaleContext, type LocaleState, type WordsPart } from '../lib/words'
+import { LocaleContext, type LocaleState } from '../lib/words'
+import { ERROR_BOUNDARY_PART, ERROR_BOUNDARY_WORDS } from './ErrorBoundary.shared'
+
+export { ERROR_BOUNDARY_PART, ERROR_BOUNDARY_WORDS } from './ErrorBoundary.shared'
 
 /** What a caught failure says. */
 export interface ErrorBoundaryWords {
@@ -10,15 +15,6 @@ export interface ErrorBoundaryWords {
     /** The button that draws the content again. */
     retry: string
 }
-
-/** A caught failure's own words in English. */
-export const ERROR_BOUNDARY_WORDS: ErrorBoundaryWords = {
-    heading: 'This page could not be drawn',
-    retry: 'Try again',
-}
-
-/** Where a catalog holds a caught failure's words. */
-export const ERROR_BOUNDARY_PART: WordsPart<ErrorBoundaryWords> = { id: 'errorBoundary', words: ERROR_BOUNDARY_WORDS }
 
 export interface ErrorBoundaryProps {
     children: ReactNode

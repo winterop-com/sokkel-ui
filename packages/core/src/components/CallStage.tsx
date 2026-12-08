@@ -1,18 +1,18 @@
+'use client'
+
 import { Children, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Columns } from './Layout'
+import { CALL_STAGE_PART } from './CallStage.shared'
+
+export { CALL_STAGE_PART, CALL_STAGE_WORDS } from './CallStage.shared'
 
 export interface CallStageWords {
     /** The filled stage's name, said when it takes focus to scroll its tiles. */
     label: string
 }
-
-export const CALL_STAGE_WORDS: CallStageWords = { label: 'People on the call' }
-
-/** Where a catalog holds a call stage's words. */
-export const CALL_STAGE_PART: WordsPart<CallStageWords> = { id: 'callStage', words: CALL_STAGE_WORDS }
 
 export interface CallStageProps {
     /** The people on the call, a `CallTile` each, in the order they stand. */

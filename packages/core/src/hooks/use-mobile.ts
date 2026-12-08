@@ -1,26 +1,14 @@
+'use client'
+
 import { useMemo, useSyncExternalStore } from 'react'
+import { MOBILE_QUERY, mediaStore } from './use-mobile.shared'
 
-import { BREAKPOINTS } from '../lib/breakpoints'
-
-/** The window narrower than the `md` breakpoint (`breakpoint-md`, 768): a phone, or a foldable folded. */
-export const MOBILE_QUERY = `(max-width: ${String(BREAKPOINTS.md - 1)}px)`
+export { MOBILE_QUERY, mediaStore } from './use-mobile.shared'
 
 /** A media query as a store: its answer now, and a way to hear it change that returns the way to stop. */
 export interface MediaStore {
     matches: () => boolean
     subscribe: (change: () => void) => () => void
-}
-
-/** A media query of the window as a store, for `useSyncExternalStore`. */
-export function mediaStore(media: string): MediaStore {
-    return {
-        matches: () => window.matchMedia(media).matches,
-        subscribe: (change) => {
-            const query = window.matchMedia(media)
-            query.addEventListener('change', change)
-            return () => query.removeEventListener('change', change)
-        },
-    }
 }
 
 /**

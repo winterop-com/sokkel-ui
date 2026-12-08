@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext, useLayoutEffect, useRef, type RefObject } from 'react'
 
 import { ShellScroller } from '../components/shell-context'

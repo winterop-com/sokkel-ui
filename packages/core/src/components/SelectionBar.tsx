@@ -1,8 +1,13 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Button } from './ui/button'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SELECTION_BAR_PART } from './SelectionBar.shared'
+
+export { SELECTION_BAR_MESSAGES, SELECTION_BAR_PART, SELECTION_BAR_WORDS } from './SelectionBar.shared'
 
 export interface SelectionBarWords {
     /** How many are selected. */
@@ -12,22 +17,6 @@ export interface SelectionBarWords {
     /** The bar's accessible name. */
     label: string
 }
-
-export const SELECTION_BAR_WORDS: SelectionBarWords = {
-    selected: (count) => `${count.toLocaleString('en-US')} selected`,
-    clear: 'Clear',
-    label: 'Selection',
-}
-
-/** Where a catalog holds a selection bar's words, and the arguments its phrases name. */
-export const SELECTION_BAR_PART: WordsPart<SelectionBarWords> = {
-    id: 'selectionBar',
-    words: SELECTION_BAR_WORDS,
-    args: { selected: 'count' },
-}
-
-/** A selection bar's phrases as ICU messages in English, for the catalog. */
-export const SELECTION_BAR_MESSAGES: WordMessages<SelectionBarWords> = { selected: '{count, number} selected' }
 
 export interface SelectionBarProps {
     count: number

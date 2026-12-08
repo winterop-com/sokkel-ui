@@ -1,32 +1,19 @@
+'use client'
+
 import { Star } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { RATING_PART } from './Rating.shared'
+
+export { RATING_MESSAGES, RATING_PART, RATING_WORDS } from './Rating.shared'
 
 export interface RatingWords {
     /** A star as a choice, by its count and the most there are. */
     star: (count: number, total: number) => string
     /** A rating shown, not chosen, by its stars and the most there are. */
     rated: (stars: string, total: number) => string
-}
-
-export const RATING_WORDS: RatingWords = {
-    star: (count, total) => `${count.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} ${count === 1 ? 'star' : 'stars'}`,
-    rated: (stars, total) => `Rated ${stars} of ${total.toLocaleString('en-US')}`,
-}
-
-/** Where a catalog holds a rating's words, and the arguments its phrases name. */
-export const RATING_PART: WordsPart<RatingWords> = {
-    id: 'rating',
-    words: RATING_WORDS,
-    args: { star: 'count total', rated: 'stars total' },
-}
-
-/** A rating's phrases as ICU messages in English, for the catalog. */
-export const RATING_MESSAGES: WordMessages<RatingWords> = {
-    star: '{count, plural, one {# of {total} star} other {# of {total} stars}}',
-    rated: 'Rated {stars} of {total}',
 }
 
 export interface RatingProps {

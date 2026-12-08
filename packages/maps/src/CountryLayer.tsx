@@ -1,8 +1,13 @@
+'use client'
+
 import type { FeatureCollection } from 'geojson'
 import { useMemo } from 'react'
 
 import { BoundaryLayer, type BoundaryLayerProps } from './BoundaryLayer'
 import { useWorld } from './world'
+import { VALUE, countryFeatures } from './CountryLayer.shared'
+
+export { countryFeatures } from './CountryLayer.shared'
 
 export interface CountryLayerProps extends Omit<BoundaryLayerProps, 'data' | 'value' | 'idProperty'> {
     /** Each country's value by its code, `NOR` or `BRA`, as the geometry's feature ids name it. */
@@ -14,23 +19,6 @@ export interface CountryLayerProps extends Omit<BoundaryLayerProps, 'data' | 'va
     data?: FeatureCollection
     /** Countries with no value drawn hatched as having none (`no-data`), or left out so the basemap shows (`hidden`). */
     unvalued?: 'no-data' | 'hidden'
-}
-
-/** The property a country's value is kept under, for the scale. */
-const VALUE = '__value'
-
-/** The countries the layer draws, each with its value: every country, or only those with one. */
-export function countryFeatures(
-    world: FeatureCollection,
-    values: Readonly<Record<string, number | string | null | undefined>>,
-    unvalued: 'no-data' | 'hidden',
-): FeatureCollection {
-    const features = world.features.flatMap((feature) => {
-        const value = feature.id === undefined ? undefined : values[String(feature.id)]
-        if (unvalued === 'hidden' && (value === undefined || value === null)) return []
-        return [{ ...feature, properties: { ...feature.properties, [VALUE]: value } }]
-    })
-    return { type: 'FeatureCollection', features }
 }
 
 /**

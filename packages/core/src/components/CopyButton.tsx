@@ -1,22 +1,22 @@
+'use client'
+
 import { Check, Copy } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { useCopy } from '../hooks/use-copy'
 import { Button } from './ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { COPY_BUTTON_PART } from './CopyButton.shared'
+
+export { COPY_BUTTON_PART, COPY_BUTTON_WORDS } from './CopyButton.shared'
 
 /** The words a copy button says: its name, and its name for a moment after a press. */
 export interface CopyButtonWords {
     copy: string
     copied: string
 }
-
-export const COPY_BUTTON_WORDS: CopyButtonWords = { copy: 'Copy', copied: 'Copied' }
-
-/** Where a catalog holds a copy button's words. */
-export const COPY_BUTTON_PART: WordsPart<CopyButtonWords> = { id: 'copyButton', words: COPY_BUTTON_WORDS }
 
 export interface CopyButtonProps {
     value: string

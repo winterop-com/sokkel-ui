@@ -1,3 +1,5 @@
+'use client'
+
 import { CircleAlertIcon } from 'lucide-react'
 import type { CSSProperties, Dispatch, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, RefObject, SetStateAction } from 'react'
 

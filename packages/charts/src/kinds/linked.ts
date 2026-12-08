@@ -1,4 +1,5 @@
-import { tooltipMarkup, type ChartLook } from '../look'
+import { type ChartLook } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { farCorners, fading, tickWriter } from './axes'
 import { shaped } from './legend-series'
 import { panelLayout, panelZoom, PANEL_RIGHT, sharedLabels, widestTick } from './panels'

@@ -3,13 +3,14 @@
 import * as React from 'react'
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 
 import { Button } from './button'
 import { Spinner } from './spinner'
 import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon } from 'lucide-react'
+import { TOAST_PART, toast } from './toast.shared'
 
-const toast = ToastPrimitive.createToastManager()
+export { TOAST_PART, TOAST_WORDS, createToastManager, toast } from './toast.shared'
 
 export type ToastProviderProps = ToastPrimitive.Provider.Props
 
@@ -108,11 +109,6 @@ export interface ToastWords {
     close: string
 }
 
-export const TOAST_WORDS: ToastWords = { close: 'Close toast' }
-
-/** Where a catalog holds a toast's words. */
-export const TOAST_PART: WordsPart<ToastWords> = { id: 'toast', words: TOAST_WORDS }
-
 export type ToastCloseProps = ToastPrimitive.Close.Props
 
 function ToastClose({ className, children, render = <Button variant="ghost" size="sm" square />, ...props }: ToastCloseProps) {
@@ -204,8 +200,6 @@ function Toaster({ children, toastManager = toast, ...props }: ToasterProps) {
         </ToastProvider>
     )
 }
-
-const createToastManager = ToastPrimitive.createToastManager
 const useToastManager = ToastPrimitive.useToastManager
 
 export {
@@ -219,7 +213,5 @@ export {
     ToastProvider,
     ToastTitle,
     ToastViewport,
-    createToastManager,
-    toast,
     useToastManager,
 }

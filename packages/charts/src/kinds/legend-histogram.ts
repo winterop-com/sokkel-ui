@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { asShares, distinct, labelOf, numberOf } from '../data'
-import { SERIES_ORDER } from '../look'
+import { SERIES_ORDER } from '../look.shared'
 import { binCounts, binsFor, edgeDecimals, type Bins } from '../stats'
 import { legendColor, unitAt, wordsOf, type ChartSpec } from './spec'
 

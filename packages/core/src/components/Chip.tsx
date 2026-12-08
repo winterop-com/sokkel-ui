@@ -1,11 +1,16 @@
+'use client'
+
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react'
 import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { KIND_CHIP, type KindColor } from '../lib/kind'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Link } from './Link'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLinkItem, DropdownMenuTrigger } from './ui/dropdown-menu'
+import { CHIP_PART } from './Chip.shared'
+
+export { CHIP_PART, CHIP_WORDS } from './Chip.shared'
 
 /**
  * A chip's tone: neutral, a semantic color drawn as a faint wash with its own ink, `outline`, a
@@ -68,11 +73,6 @@ export interface ChipWords {
     /** Read after an external link chip's words, for a screen reader. */
     newTab: string
 }
-
-export const CHIP_WORDS: ChipWords = { remove: 'Remove', newTab: 'opens in a new tab' }
-
-/** Where a catalog holds a chip's words. */
-export const CHIP_PART: WordsPart<ChipWords> = { id: 'chip', words: CHIP_WORDS }
 
 /** The chip's words as text, for a name that says them; empty when they are not plain text. */
 function textOf(children: ReactNode): string {

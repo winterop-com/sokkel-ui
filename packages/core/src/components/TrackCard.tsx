@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -9,11 +11,14 @@ import {
     type TrackKind,
     type TrackNameWords,
 } from '../lib/tracks'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Chip, type ChipTone } from './Chip'
 import { Dot } from './Dot'
 import { Freshness, type FreshnessThresholds, type FreshnessTime, type FreshnessWords } from './Freshness'
 import { TrackGlyph } from './TrackGlyph'
+import { TRACK_CARD_PART } from './TrackCard.shared'
+
+export { TRACK_CARD_MESSAGES, TRACK_CARD_PART, TRACK_CARD_WORDS } from './TrackCard.shared'
 
 export type { TrackAffiliation, TrackKind } from '../lib/tracks'
 
@@ -23,22 +28,6 @@ export type TrackState = string | { label: string; tone?: ChipTone }
 export interface TrackCardWords {
     /** The affiliation chip's name when it opens a menu, given the affiliation's name. */
     changeAffiliation: (affiliation: string) => string
-}
-
-export const TRACK_CARD_WORDS: TrackCardWords = {
-    changeAffiliation: (affiliation) => `Affiliation: ${affiliation}. Change`,
-}
-
-/** Where a catalog holds a track card's words, and the arguments its phrases name. */
-export const TRACK_CARD_PART: WordsPart<TrackCardWords> = {
-    id: 'trackCard',
-    words: TRACK_CARD_WORDS,
-    args: { changeAffiliation: 'affiliation' },
-}
-
-/** A track card's phrases as ICU messages in English, for the catalog. */
-export const TRACK_CARD_MESSAGES: WordMessages<TrackCardWords> = {
-    changeAffiliation: 'Affiliation: {affiliation}. Change',
 }
 
 export interface TrackCardProps {

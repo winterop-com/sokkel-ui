@@ -1,8 +1,12 @@
+'use client'
+
 import { useCallback, useRef, useSyncExternalStore } from 'react'
 
 import type { Store } from '../lib/stored'
 
-export { createStore, type Store } from '../lib/stored'
+export { createStore } from './use-store.shared'
+
+export { type Store } from '../lib/stored'
 
 /** A store's value in a component, drawn again whenever it changes. */
 export function useStore<V>(store: Store<V>): V {

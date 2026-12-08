@@ -1,10 +1,15 @@
+'use client'
+
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Slider } from '@winterop-com/sokkel-ui/primitives/slider'
+import { PERIOD_SLIDER_PART } from './PeriodSlider.shared'
+
+export { PERIOD_SLIDER_PART, PERIOD_SLIDER_WORDS } from './PeriodSlider.shared'
 
 /** One step of a period slider: what it answers with and what it is called. */
 export interface Period {
@@ -18,11 +23,6 @@ export interface PeriodSliderWords {
     play: string
     pause: string
 }
-
-export const PERIOD_SLIDER_WORDS: PeriodSliderWords = { previous: 'Previous period', next: 'Next period', play: 'Play', pause: 'Pause' }
-
-/** Where a catalog holds a period slider's words. */
-export const PERIOD_SLIDER_PART: WordsPart<PeriodSliderWords> = { id: 'periodSlider', words: PERIOD_SLIDER_WORDS }
 
 export interface PeriodSliderProps {
     /** What the periods are of, such as "Rainfall"; it names the slider for a screen reader. */

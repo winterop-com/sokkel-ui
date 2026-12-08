@@ -1,10 +1,15 @@
+'use client'
+
 import type { CSSProperties, PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
 import type { DetectionSpan } from '../lib/detections'
 import { TRACK_COLORS } from '../lib/tracks'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { formatTime } from './media/time'
+import { DETECTION_TIMELINE_PART } from './DetectionTimeline.shared'
+
+export { DETECTION_TIMELINE_MESSAGES, DETECTION_TIMELINE_PART, DETECTION_TIMELINE_WORDS } from './DetectionTimeline.shared'
 
 export type { DetectionSpan }
 
@@ -21,24 +26,6 @@ export interface DetectionTimelineWords {
     alerts: string
     /** A span as a button that seeks to it, by what it is and when it starts. */
     seek: (name: string, time: string) => string
-}
-
-export const DETECTION_TIMELINE_WORDS: DetectionTimelineWords = {
-    timeline: 'Detections over time',
-    alerts: 'Alerts',
-    seek: (name, time) => `Go to ${name} at ${time}`,
-}
-
-/** Where a catalog holds a detection timeline's words, and the arguments its phrases name. */
-export const DETECTION_TIMELINE_PART: WordsPart<DetectionTimelineWords> = {
-    id: 'detectionTimeline',
-    words: DETECTION_TIMELINE_WORDS,
-    args: { seek: 'name time' },
-}
-
-/** A detection timeline's phrases as ICU messages in English, for the catalog. */
-export const DETECTION_TIMELINE_MESSAGES: WordMessages<DetectionTimelineWords> = {
-    seek: 'Go to {name} at {time}',
 }
 
 export interface DetectionTimelineProps {

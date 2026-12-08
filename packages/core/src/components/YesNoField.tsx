@@ -1,13 +1,19 @@
+'use client'
+
 import { Eraser } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Field, FIELD_PART, FIELD_WORDS, type FieldWords } from './Field'
-import { worst, type Issue } from './IssueMark'
+import { Field, type FieldWords } from './Field'
+import { type Issue } from './IssueMark'
+import { worst } from './IssueMark.shared'
 import { Segmented } from './Segmented'
 import { Button } from './ui/button'
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { YES_NO_FIELD_PART } from './YesNoField.shared'
+
+export { YES_NO_FIELD_PART, YES_NO_FIELD_WORDS } from './YesNoField.shared'
 
 /** The words a yes or no field says. */
 export interface YesNoFieldWords extends FieldWords {
@@ -18,11 +24,6 @@ export interface YesNoFieldWords extends FieldWords {
     /** Said beside the choice while it is unanswered. */
     unanswered: string
 }
-
-export const YES_NO_FIELD_WORDS: YesNoFieldWords = { yes: 'Yes', no: 'No', clear: 'Clear', unanswered: 'Not answered', ...FIELD_WORDS }
-
-/** Where a catalog holds a yes-no field's words. */
-export const YES_NO_FIELD_PART: WordsPart<YesNoFieldWords> = { id: 'yesNoField', words: YES_NO_FIELD_WORDS, from: [FIELD_PART] }
 
 export interface YesNoFieldProps {
     id: string

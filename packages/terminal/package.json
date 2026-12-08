@@ -28,9 +28,17 @@
             "types": "./dist/Terminal.d.ts",
             "import": "./dist/Terminal.js"
         },
+        "./Terminal.shared": {
+            "types": "./dist/Terminal.shared.d.ts",
+            "import": "./dist/Terminal.shared.js"
+        },
         "./TerminalView": {
             "types": "./dist/TerminalView.d.ts",
             "import": "./dist/TerminalView.js"
+        },
+        "./TerminalView.shared": {
+            "types": "./dist/TerminalView.shared.d.ts",
+            "import": "./dist/TerminalView.shared.js"
         }
     },
     "publishConfig": {

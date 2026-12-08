@@ -1,9 +1,14 @@
+'use client'
+
 import { useEffect, useRef, type ReactNode } from 'react'
 
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 import { sessionWrite, type SessionWritten, type TerminalEntry } from './session'
-import { TERMINAL_VIEW_PART, TERMINAL_VIEW_WORDS, TerminalView, type TerminalHandle } from './TerminalView'
+import { TerminalView, type TerminalHandle } from './TerminalView'
+import { TERMINAL_PART } from './Terminal.shared'
+
+export { TERMINAL_MESSAGES, TERMINAL_PART, TERMINAL_WORDS } from './Terminal.shared'
 
 export type { TerminalEntry } from './session'
 
@@ -14,22 +19,6 @@ export interface TerminalWords {
     latest: string
     exited: (code: number) => string
 }
-
-export const TERMINAL_WORDS: TerminalWords = {
-    ...TERMINAL_VIEW_WORDS,
-    exited: (code) => `exited with ${code}`,
-}
-
-/** Where a catalog holds a terminal's words, and the arguments its phrases name; the view's are the view's own. */
-export const TERMINAL_PART: WordsPart<TerminalWords> = {
-    id: 'terminal',
-    words: TERMINAL_WORDS,
-    args: { exited: 'code' },
-    from: [TERMINAL_VIEW_PART],
-}
-
-/** A terminal's phrases as ICU messages in English, for the catalog. */
-export const TERMINAL_MESSAGES: WordMessages<TerminalWords> = { exited: 'exited with {code}' }
 
 // xterm draws no cursor until the terminal is focused, typed into or switches screens, so showing it
 // also switches to the normal screen, where a read-only terminal already is.

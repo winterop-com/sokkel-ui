@@ -1,3 +1,5 @@
+'use client'
+
 import { Play, Volume2 } from 'lucide-react'
 import * as React from 'react'
 import { Fragment, lazy, memo, Suspense, useRef, useState, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react'
@@ -6,8 +8,11 @@ import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { Link } from '@winterop-com/sokkel-ui/Link'
 import { formatRemaining, formatTime } from '@winterop-com/sokkel-ui/media/time'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useFollow } from './use-follow'
+import { TRACK_LIST_PART, TRACK_WINDOW_FROM } from './TrackList.shared'
+
+export { TRACK_LIST_MESSAGES, TRACK_LIST_PART, TRACK_LIST_WORDS, TRACK_WINDOW_FROM } from './TrackList.shared'
 
 /** One row of a track list. */
 export interface Track {
@@ -35,29 +40,10 @@ export interface TrackListWords {
     disc: (disc: number) => string
 }
 
-export const TRACK_LIST_WORDS: TrackListWords = {
-    play: (title) => `Play ${title}`,
-    playing: 'Now playing',
-    disc: (disc) => `Disc ${String(disc)}`,
-}
-
-/** Where a catalog holds a track list's words, and the arguments its phrases name. */
-export const TRACK_LIST_PART: WordsPart<TrackListWords> = {
-    id: 'trackList',
-    words: TRACK_LIST_WORDS,
-    args: { play: 'title', disc: 'disc' },
-}
-
-/** A track list's phrases as ICU messages in English, for the catalog. */
-export const TRACK_LIST_MESSAGES: WordMessages<TrackListWords> = { play: 'Play {title}', disc: 'Disc {disc}' }
-
 /** Whether the tracks lie on more than one disc, a track without one being on the first. */
 function manyDiscs(tracks: readonly Track[]): boolean {
     return new Set(tracks.map((track) => track.disc ?? 1)).size > 1
 }
-
-/** A list longer than this draws only the rows in view, and a few around them, unless `windowed` says otherwise. */
-export const TRACK_WINDOW_FROM = 200
 
 /** What the current row shows of how far it has played: the time left in place of its length, or a line along its foot. */
 export type TrackProgress = 'left' | 'bar'

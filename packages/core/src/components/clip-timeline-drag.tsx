@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * What `ClipTimeline` moves and trims its clips with, loaded the first time one is drawn with
  * `onClipsChange` or `onDrop`: each clip and each of its edges as a thing on the drag engine, and
@@ -7,7 +9,8 @@ import type { DragEndEvent, DragMoveEvent, DragOverEvent } from '@dnd-kit/core'
 import { getEventCoordinates } from '@dnd-kit/utilities'
 import type { ReactNode } from 'react'
 
-import { DragDrop, dragData, dragPoint, fromKeyboard, useDragItem, useDropTarget, type DragData, type DragHandleProps } from './DragDrop'
+import { DragDrop, useDragItem, useDropTarget, type DragData, type DragHandleProps } from './DragDrop'
+import { dragData, dragPoint, fromKeyboard } from './DragDrop.shared'
 
 const KIND = 'clip-timeline'
 

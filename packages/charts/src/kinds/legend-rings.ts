@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { aggregate, aggregateAt, distinct, labelOf, numberOf } from '../data'
-import { SERIES_ORDER } from '../look'
+import { SERIES_ORDER } from '../look.shared'
 import { fieldsOf, legendColor, wordsOf, type ChartSpec } from './spec'
 
 /** One ring's figure, named by its field or its series. */

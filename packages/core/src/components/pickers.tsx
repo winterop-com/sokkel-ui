@@ -1,8 +1,10 @@
+'use client'
+
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
 import { cn } from '../lib/cn'
 import { formatTime, type TimeFormat } from '../lib/dates'
-import { FRAME_BUTTON } from './entry'
+import { FRAME_BUTTON } from './entry.shared'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 
 /** Whether a picker is open: on its own from `defaultOpen`, or held from outside by `open` with `onOpenChange`. */

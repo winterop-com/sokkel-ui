@@ -1,10 +1,15 @@
+'use client'
+
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
 import { DataTable, type DataColumn } from '../DataTable'
 import { formatValue, thresholdColor, tokenVar, type Threshold } from './thresholds'
-import { useLocale, useWords, type WordsPart } from '../../lib/words'
+import { useLocale, useWords } from '../../lib/words'
+import { SCORE_PART } from './ScoreTable.shared'
+
+export { SCORE_PART, SCORE_WORDS } from './ScoreTable.shared'
 
 /** One column of a scorecard: a period or a measure, with its own scale and writing when it differs from the table's. */
 export interface ScoreColumn {
@@ -34,11 +39,6 @@ export interface ScoreWords {
     down: string
     same: string
 }
-
-export const SCORE_WORDS: ScoreWords = { name: 'Name', noData: 'No data', up: 'Up', down: 'Down', same: 'No change' }
-
-/** Where a catalog holds a score table's words. */
-export const SCORE_PART: WordsPart<ScoreWords> = { id: 'score', words: SCORE_WORDS }
 
 export interface ScoreTableProps {
     columns: readonly ScoreColumn[]

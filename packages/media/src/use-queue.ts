@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, useState } from 'react'
 
 import { RESTART_AFTER } from './chapters'

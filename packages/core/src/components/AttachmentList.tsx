@@ -1,9 +1,12 @@
+'use client'
+
 import { AudioLines, Download, FileText, Film, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import type { DragData } from './DragDrop'
-import { DRAG_GROUP, DragSource, DragSourceGrip, GRIP_ON_HOVER } from './DragSource'
+import { DragSource, DragSourceGrip } from './DragSource'
+import { DRAG_GROUP, GRIP_ON_HOVER } from './DragSource.shared'
 import { AudioPlayer } from './media/AudioPlayer'
 import { VideoPlayer, type VideoPlayerWords } from './media/VideoPlayer'
 import { ProgressRing } from './ui/progress-ring'
@@ -17,7 +20,10 @@ import {
     AttachmentTitle,
     AttachmentTrigger,
 } from './ui/attachment'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { ATTACHMENT_LIST_PART } from './AttachmentList.shared'
+
+export { ATTACHMENT_LIST_MESSAGES, ATTACHMENT_LIST_PART, ATTACHMENT_LIST_WORDS } from './AttachmentList.shared'
 
 /** One file in an attachment list. */
 export interface AttachmentFile {
@@ -61,32 +67,6 @@ export interface AttachmentListWords {
     open: (name: string) => string
     /** The download button's accessible name, with `onDownload`. */
     download: (name: string) => string
-}
-
-export const ATTACHMENT_LIST_WORDS: AttachmentListWords = {
-    remove: (name) => `Remove ${name}`,
-    cancel: (name) => `Cancel upload ${name}`,
-    player: {},
-    uploading: 'Uploading',
-    drag: (name) => `Drag ${name}`,
-    open: (name) => `Open ${name}`,
-    download: (name) => `Download ${name}`,
-}
-
-/** Where a catalog holds an attachment list's words, and the arguments its phrases name; its players' are the video player's own. */
-export const ATTACHMENT_LIST_PART: WordsPart<AttachmentListWords> = {
-    id: 'attachmentList',
-    words: ATTACHMENT_LIST_WORDS,
-    args: { remove: 'name', cancel: 'name', drag: 'name', open: 'name', download: 'name' },
-}
-
-/** An attachment list's phrases as ICU messages in English, for the catalog. */
-export const ATTACHMENT_LIST_MESSAGES: WordMessages<AttachmentListWords> = {
-    remove: 'Remove {name}',
-    cancel: 'Cancel upload {name}',
-    drag: 'Drag {name}',
-    open: 'Open {name}',
-    download: 'Download {name}',
 }
 
 /** A file's drag with a small card at the pointer, unless its data says otherwise. */

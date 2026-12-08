@@ -1,5 +1,5 @@
 import { aggregateAt, extent } from '../data'
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { byDay, calendarRange } from '../shapes'
 import { written, measureName, type ChartBuilder } from './spec'
 

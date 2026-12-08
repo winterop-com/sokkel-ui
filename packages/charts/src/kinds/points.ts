@@ -1,5 +1,5 @@
 import { distinct, extent, labelOf, numberOf } from '../data'
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { tickWriter, valueLabels } from './axes'
 import { written, colorOf, wordsOf, type ChartBuilder } from './spec'
 

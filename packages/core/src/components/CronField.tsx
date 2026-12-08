@@ -1,12 +1,16 @@
+'use client'
+
 import { useId, useState, type HTMLAttributes } from 'react'
 
 import { cn } from '../lib/cn'
 import { CRON_PART, describeCron, knownZone, nextRuns, parseCron, zonedTime, zoneOffset } from '../lib/cron'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
-import { FIELD_PART, FIELD_WORDS, type FieldWords, type RequiredMark } from './Field'
+import { useWords } from '../lib/words'
+import { type FieldWords, type RequiredMark } from './Field'
 import { ISSUE_EDGE, IssueMark } from './IssueMark'
 import { Input } from './ui/input'
-import { writeCount } from '../lib/numbers'
+import { CRON_FIELD_PART } from './CronField.shared'
+
+export { CRON_FIELD_MESSAGES, CRON_FIELD_PART, CRON_FIELD_WORDS } from './CronField.shared'
 
 export interface CronFieldWords extends FieldWords {
     label: string
@@ -24,30 +28,6 @@ export interface CronFieldWords extends FieldWords {
     /** Said of a required field left empty, once it has been left. */
     missing: string
 }
-
-export const CRON_FIELD_WORDS: CronFieldWords = {
-    label: 'Schedule',
-    invalid: 'Not a cron expression',
-    invalidDetail: 'Five fields: minute, hour, day of the month, month, weekday. As in 0 2 * * 1-5.',
-    next: (count) => `Next ${writeCount(count)} runs`,
-    zone: 'UTC',
-    never: 'Never runs',
-    checking: 'Checking',
-    paused: 'Paused, so no runs are coming',
-    missing: 'Enter a schedule',
-    ...FIELD_WORDS,
-}
-
-/** Where a catalog holds a cron field's words, and the arguments its phrases name. */
-export const CRON_FIELD_PART: WordsPart<CronFieldWords> = {
-    id: 'cronField',
-    words: CRON_FIELD_WORDS,
-    args: { next: 'count' },
-    from: [FIELD_PART],
-}
-
-/** A cron field's phrases as ICU messages in English, for the catalog. */
-export const CRON_FIELD_MESSAGES: WordMessages<CronFieldWords> = { next: 'Next {count} runs' }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const pad = (number: number) => String(number).padStart(2, '0')

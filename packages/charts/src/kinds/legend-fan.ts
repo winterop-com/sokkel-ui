@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { distinct, pivot } from '../data'
-import { SERIES_ORDER, tokenColor } from '../look'
+import { SERIES_ORDER, tokenColor } from '../look.shared'
 import { fieldsOf, legendColor, paletteToken, wordsOf, type ChartBand, type ChartSpec } from './spec'
 
 type Figures = (number | null)[]

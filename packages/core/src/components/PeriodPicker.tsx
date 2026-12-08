@@ -1,12 +1,10 @@
+'use client'
+
 import { useContext, useEffect, useMemo, useState } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import {
-    PERIOD_ISSUE_PART,
-    PERIOD_ISSUE_WORDS,
-    PERIOD_LABEL_PART,
-    PERIOD_LABEL_WORDS,
     PERIOD_TYPES,
     parsePeriod,
     periodIssue,
@@ -15,10 +13,13 @@ import {
     type PeriodLabelWords,
     type PeriodType,
 } from '../lib/periods'
-import { ISSUE_EDGE, ISSUE_PART, ISSUE_WORDS, IssueMark, type IssueWords } from './IssueMark'
+import { ISSUE_EDGE, IssueMark, type IssueWords } from './IssueMark'
 import { FieldTone } from './field-rows'
 import { Input } from './ui/input'
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from './ui/select'
+import { PERIOD_PICKER_PART } from './PeriodPicker.shared'
+
+export { PERIOD_PICKER_PART, PERIOD_PICKER_WORDS } from './PeriodPicker.shared'
 
 export type { Period, PeriodType } from '../lib/periods'
 
@@ -30,22 +31,6 @@ export interface PeriodPickerWords extends PeriodIssueWords, PeriodLabelWords, I
     typed: string
     /** What the trigger says before a period is chosen. */
     placeholder: string
-}
-
-export const PERIOD_PICKER_WORDS: PeriodPickerWords = {
-    ...PERIOD_ISSUE_WORDS,
-    ...PERIOD_LABEL_WORDS,
-    ...ISSUE_WORDS,
-    other: 'Other period',
-    typed: 'Period id',
-    placeholder: 'Choose a period',
-}
-
-/** Where a catalog holds a period picker's words. */
-export const PERIOD_PICKER_PART: WordsPart<PeriodPickerWords> = {
-    id: 'periodPicker',
-    words: PERIOD_PICKER_WORDS,
-    from: [PERIOD_ISSUE_PART, PERIOD_LABEL_PART, ISSUE_PART],
 }
 
 /** The list's value for its last row, which no period id can be. */

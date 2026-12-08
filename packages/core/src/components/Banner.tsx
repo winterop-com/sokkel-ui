@@ -1,9 +1,14 @@
+'use client'
+
 import { IconButton } from './IconButton'
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { BANNER_PART } from './Banner.shared'
+
+export { BANNER_PART, BANNER_WORDS } from './Banner.shared'
 
 export type BannerTone = 'critical' | 'warning' | 'info' | 'good'
 
@@ -20,13 +25,6 @@ const ICON: Record<BannerTone, typeof Info> = { critical: CircleAlert, warning: 
 export interface BannerWords {
     dismiss: string
 }
-
-export const BANNER_WORDS: BannerWords = {
-    dismiss: 'Dismiss',
-}
-
-/** Where a catalog holds a banner's words. */
-export const BANNER_PART: WordsPart<BannerWords> = { id: 'banner', words: BANNER_WORDS }
 
 export interface BannerProps {
     tone?: BannerTone

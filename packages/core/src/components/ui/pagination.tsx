@@ -1,10 +1,15 @@
+'use client'
+
 import * as React from 'react'
 import { cn } from '../../lib/cn'
 
 import { Link } from '../Link'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { Button } from './button'
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
+import { PAGINATION_PART } from './pagination.shared'
+
+export { PAGINATION_PART, PAGINATION_WORDS } from './pagination.shared'
 
 /** The words pagination says: its landmark's name, its steps' words and names, and the gap's name. */
 export interface PaginationWords {
@@ -15,18 +20,6 @@ export interface PaginationWords {
     nextLabel: string
     more: string
 }
-
-export const PAGINATION_WORDS: PaginationWords = {
-    label: 'Pagination',
-    previous: 'Previous',
-    previousLabel: 'Go to the previous page',
-    next: 'Next',
-    nextLabel: 'Go to the next page',
-    more: 'More pages',
-}
-
-/** Where a catalog holds pagination's words. */
-export const PAGINATION_PART: WordsPart<PaginationWords> = { id: 'pagination', words: PAGINATION_WORDS }
 
 export type PaginationProps = React.ComponentProps<'nav'>
 

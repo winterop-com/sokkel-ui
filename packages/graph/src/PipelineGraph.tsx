@@ -1,10 +1,16 @@
+'use client'
+
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react'
 
 import type { Issue } from '@winterop-com/sokkel-ui/IssueMark'
-import { fitDirection, GraphCanvas, wrapFor, type GraphEditing, type GraphViewProps } from './GraphCanvas'
+import { GraphCanvas, type GraphEditing, type GraphViewProps } from './GraphCanvas'
+import { fitDirection, wrapFor } from './GraphCanvas.shared'
 import type { GraphNodeData } from './GraphNode'
 import { FIT_MIN_ZOOM } from './layout'
-import { useNodeGraph, type GraphItem, type GraphLink } from './use-node-graph'
+import { useNodeGraph, type GraphItem } from './use-node-graph'
+import { stepLinks } from './PipelineGraph.shared'
+
+export { stepLinks } from './PipelineGraph.shared'
 
 /**
  * One step of a pipeline: its code, an optional name and kind, and the codes of the steps it needs,
@@ -32,11 +38,6 @@ export interface PipelineStep extends Pick<
     icon?: ComponentType<{ className?: string }>
     /** What is wrong with the step, marked on its box. */
     issues?: readonly Issue[]
-}
-
-/** The edges of a set of steps: one from every step a step needs, to it. */
-export function stepLinks(steps: readonly PipelineStep[]): GraphLink[] {
-    return steps.flatMap((step) => step.needs.map((need) => ({ source: need, target: step.code })))
 }
 
 export type PipelineGraphProps = Omit<GraphViewProps, 'selected'> & {

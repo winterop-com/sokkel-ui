@@ -1,6 +1,8 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { toggleChosen, type SearchChosen, type SearchFacet, type SearchGroup, type SearchResult } from '../lib/search'
 import { GroupLabel } from './GroupLabel'
@@ -10,6 +12,9 @@ import { SearchField } from './SearchField'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
 import { Spinner } from './ui/spinner'
+import { SEARCH_RESULTS_PART } from './SearchResults.shared'
+
+export { SEARCH_RESULTS_MESSAGES, SEARCH_RESULTS_PART, SEARCH_RESULTS_WORDS } from './SearchResults.shared'
 
 export type { SearchChosen, SearchFacet, SearchFacetValue } from '../lib/search'
 
@@ -24,30 +29,6 @@ export interface SearchResultsWords {
     empty: (query: string) => string
     failed: string
     clear: string
-}
-
-export const SEARCH_RESULTS_WORDS: SearchResultsWords = {
-    placeholder: 'Search',
-    count: (total) => (total === 1 ? '1 result' : `${total.toLocaleString('en-US')} results`),
-    facets: 'Filters',
-    more: 'More',
-    loading: 'Searching',
-    empty: (query) => `Nothing matches “${query}”.`,
-    failed: 'The search did not answer.',
-    clear: 'Clear the search',
-}
-
-/** Where a catalog holds search results's words, and the arguments its phrases name. */
-export const SEARCH_RESULTS_PART: WordsPart<SearchResultsWords> = {
-    id: 'searchResults',
-    words: SEARCH_RESULTS_WORDS,
-    args: { count: 'total', empty: 'query' },
-}
-
-/** Search results's phrases as ICU messages in English, for the catalog. */
-export const SEARCH_RESULTS_MESSAGES: WordMessages<SearchResultsWords> = {
-    count: '{total, plural, one {# result} other {# results}}',
-    empty: 'Nothing matches “{query}”.',
 }
 
 /**

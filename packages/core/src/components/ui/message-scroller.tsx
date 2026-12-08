@@ -1,15 +1,16 @@
+'use client'
+
 import * as React from 'react'
-import {
-    MessageScroller as MessageScrollerPrimitive,
-    useMessageScroller,
-    useMessageScrollerScrollable,
-    useMessageScrollerVisibility,
-} from '@shadcn/react/message-scroller'
+import { MessageScroller as MessageScrollerPrimitive } from '@shadcn/react/message-scroller'
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 
 import { Button } from './button'
 import { ArrowDownIcon } from 'lucide-react'
+import { MESSAGE_SCROLLER_PART } from './message-scroller.shared'
+
+export { MESSAGE_SCROLLER_PART, MESSAGE_SCROLLER_WORDS } from './message-scroller.shared'
+export { useMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility } from '@shadcn/react/message-scroller'
 
 export type MessageScrollerProviderProps = React.ComponentProps<typeof MessageScrollerPrimitive.Provider>
 
@@ -75,11 +76,6 @@ export interface MessageScrollerWords {
     toStart: string
 }
 
-export const MESSAGE_SCROLLER_WORDS: MessageScrollerWords = { toEnd: 'Scroll to end', toStart: 'Scroll to start' }
-
-/** Where a catalog holds a message scroller's words. */
-export const MESSAGE_SCROLLER_PART: WordsPart<MessageScrollerWords> = { id: 'messageScroller', words: MESSAGE_SCROLLER_WORDS }
-
 export type MessageScrollerButtonProps = React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
     Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>
 
@@ -124,7 +120,4 @@ export {
     MessageScrollerContent,
     MessageScrollerItem,
     MessageScrollerButton,
-    useMessageScroller,
-    useMessageScrollerScrollable,
-    useMessageScrollerVisibility,
 }

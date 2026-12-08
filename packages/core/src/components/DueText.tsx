@@ -1,10 +1,12 @@
-import { differenceInCalendarDays } from 'date-fns'
+'use client'
 import { TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { writeDay } from '../lib/dates'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { DUE_TEXT_PART, dueState } from './DueText.shared'
+
+export { DUE_TEXT_MESSAGES, DUE_TEXT_PART, DUE_TEXT_WORDS, dueState } from './DueText.shared'
 
 /** Where a date falls against today: passed, near, or later. */
 export type DueState = 'overdue' | 'near' | 'later'
@@ -16,33 +18,6 @@ export interface DueTextWords {
     title: (date: Date, state: DueState) => string | undefined
     /** What it says when there is no date. */
     none: string
-}
-
-export const DUE_TEXT_WORDS: DueTextWords = {
-    date: (date) => writeDay(date, { month: 'short', day: 'numeric' }),
-    title: (date, state) =>
-        `${state === 'overdue' ? 'Overdue, was due' : 'Due'} ${writeDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}`,
-    none: 'None',
-}
-
-/** Where a catalog holds a due date's words, and the arguments its phrases name. */
-export const DUE_TEXT_PART: WordsPart<DueTextWords> = {
-    id: 'dueText',
-    words: DUE_TEXT_WORDS,
-    args: { date: 'date now', title: 'date state' },
-}
-
-/** A due date's phrases as ICU messages in English, for the catalog. */
-export const DUE_TEXT_MESSAGES: WordMessages<DueTextWords> = {
-    date: '{date, date, ::MMMd}',
-    title: '{state, select, overdue {Overdue, was due {date, date, ::EEEEMMMMd}} other {Due {date, date, ::EEEEMMMMd}}}',
-}
-
-/** Where `date` falls against `now`: before today is overdue, today up to `nearDays` ahead is near. */
-export function dueState(date: Date, now: Date, nearDays = 0): DueState {
-    const days = differenceInCalendarDays(date, now)
-    if (days < 0) return 'overdue'
-    return days <= nearDays ? 'near' : 'later'
 }
 
 export interface DueTextProps {

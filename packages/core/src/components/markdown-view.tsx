@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronRight, CircleAlert, Info, Lightbulb, MessageSquareWarning, TriangleAlert, type LucideIcon } from 'lucide-react'
 import {
     Children,
@@ -15,14 +17,13 @@ import {
 } from 'react'
 import ReactMarkdown, { defaultUrlTransform, type Components, type Options, type UrlTransform } from 'react-markdown'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import {
     BLOCK_CONTAINERS,
     cleanTree,
     nodesOf,
     parseTree,
-    splitFrontmatter,
     treeText,
     type CalloutKind,
     type MarkdownNode,
@@ -36,15 +37,28 @@ import { highlightMark } from './Highlight'
 import { Link } from './Link'
 import type { CodeBlockWords } from './ui/code-block'
 import type { MermaidDiagramWords } from './MermaidDiagram'
+import {
+    type HtmlEngine,
+    MARKDOWN_PART,
+    MARKDOWN_WORDS,
+    headingId,
+    loadedHtml,
+    linkAllowed,
+    loadHtml,
+    text,
+    uniqueIds,
+} from './markdown-view.shared'
 
-/** The text inside a node, through any wrapping elements. */
-function text(node: ReactNode): string {
-    if (node === null || node === undefined || typeof node === 'boolean') return ''
-    if (typeof node === 'string' || typeof node === 'number') return String(node)
-    if (Array.isArray(node)) return node.map(text).join('')
-    if (typeof node === 'object' && 'props' in node) return text((node as { props?: { children?: ReactNode } }).props?.children)
-    return ''
-}
+export {
+    MARKDOWN_PART,
+    MARKDOWN_WORDS,
+    headingId,
+    linkAllowed,
+    loadHtml,
+    markdownHeadings,
+    markdownSection,
+    splitFrontmatter,
+} from './markdown-view.shared'
 
 /** The language a fence names, from its `language-*` class, and the fence's text. */
 function fence(children: ReactNode): { language: string; value: string } {
@@ -56,15 +70,6 @@ function fence(children: ReactNode): { language: string; value: string } {
     return { language: /language-([\w-]+)/.exec(className)?.[1] ?? 'text', value: text(children).replace(/\n$/, '') }
 }
 
-/** The id a heading is given under `anchors`: its text lowercased, spaces as dashes, punctuation dropped. */
-export function headingId(text: string): string {
-    return text
-        .toLowerCase()
-        .trim()
-        .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, '')
-        .replace(/\s+/g, '-')
-}
-
 /** One heading of a markdown text: its level, its text, and the id `anchors` gives it. */
 export interface MarkdownHeading {
     id: string
@@ -72,195 +77,7 @@ export interface MarkdownHeading {
     level: number
 }
 
-/**
- * Gives each heading id once: the first heading of a text keeps it, and each later one with the
- * same text takes `-1`, `-2` and so on after it, as GitHub numbers them.
- */
-function uniqueIds(): (id: string) => string {
-    const taken = new Map<string, number>()
-    return (id) => {
-        let out = id
-        while (taken.has(out)) {
-            const count = (taken.get(id) ?? 0) + 1
-            taken.set(id, count)
-            out = `${id}-${String(count)}`
-        }
-        taken.set(out, 0)
-        return out
-    }
-}
-
-export { splitFrontmatter }
 export type { CalloutKind, MarkdownNode, MarkdownTree }
-
-/** A setext heading's underline: `===` under a level 1 heading, `---` under a level 2 one. */
-const SETEXT = /^ {0,3}(=+|-+)\s*$/
-
-/**
- * A line written as a `#` heading: its level and its text without the closing `#`s, or null. Read
- * by hand rather than by one pattern, so a long line takes time in step with its length.
- */
-function atxHeading(line: string): { level: number; text: string } | null {
-    const open = /^ {0,3}(#{1,6})\s/.exec(line)
-    if (open === null) return null
-    const rest = line.slice(open[0].length)
-    const body = rest.trimStart()
-    let text = body === '' ? rest.slice(-1) : body
-    let end = text.trimEnd().length
-    while (end > 0 && text[end - 1] === '#') end -= 1
-    end = text.slice(0, end).trimEnd().length
-    text = text.slice(0, Math.max(end, 1))
-    return text === '' || /[\n\r\u2028\u2029]/.test(text) ? null : { level: open[1].length, text }
-}
-
-/** The text with each `[words](address)` link written as its words alone. */
-function linkWords(text: string): string {
-    let out = ''
-    let at = 0
-    let close = -1
-    let end = -1
-    for (let open = text.indexOf('['); open >= 0; open = text.indexOf('[', open + 1)) {
-        if (open < at) continue
-        if (close <= open) close = text.indexOf(']', open + 1)
-        if (close < 0) break
-        if (text[close + 1] !== '(') continue
-        if (end <= close) end = text.indexOf(')', close + 2)
-        if (end < 0) break
-        out += text.slice(at, open) + text.slice(open + 1, close)
-        at = end + 1
-    }
-    return out + text.slice(at)
-}
-
-/** How the words of headings are read: as `Markdown` with `links` reads them, math left as written. */
-const HEADING_RULES = {
-    normalizeMath: false,
-    frontmatter: false,
-    wikiLinks: true,
-    tags: true,
-    partMarker: 'part',
-    positions: false,
-} as const
-
-/** Longer heading words than this are read by hand rather than parsed, so a heading takes time in step with its length. */
-const HEADING_WORDS = 1000
-
-/** A heading found by the line scan: the line it starts on, its level, and its words as written. */
-interface ScannedHeading {
-    line: number
-    level: number
-    words: string
-    /** Underlined rather than written with `#`. */
-    setext: boolean
-}
-
-/**
- * The headings of a text by its lines, outside fenced code and frontmatter: those written with `#`
- * and those underlined with `===` or `---`. Read by hand, so the time is in step with the text's length.
- */
-function scanHeadings(content: string): { lines: string[]; headings: ScannedHeading[]; definitions: string[] } {
-    const lines = content.split('\n')
-    // The lines the frontmatter takes, its fences with it.
-    const taken = content.length - splitFrontmatter(content).body.length
-    const skip = content.slice(0, taken).split('\n').length - 1
-    const headings: ScannedHeading[] = []
-    // The footnote and link definitions a heading's words may name, each line held to its first thousand characters.
-    const definitions: string[] = []
-    let fenced = false
-    for (let index = skip; index < lines.length; index += 1) {
-        const line = lines[index]
-        if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
-        if (fenced) continue
-        if (/^ {0,3}\[[^\]\n]+\]:/.test(line.slice(0, HEADING_WORDS))) definitions.push(line.slice(0, HEADING_WORDS))
-        const atx = atxHeading(line)
-        const under = SETEXT.exec(lines[index + 1] ?? '')
-        const before = index === skip ? '' : lines[index - 1]
-        // A setext heading is one line of text after a blank one, never a list item or a quote.
-        const setext =
-            atx === null &&
-            under !== null &&
-            line.trim() !== '' &&
-            before.trim() === '' &&
-            !/^\s*([-*+>]|\d+[.)])(\s|$)/.test(line) &&
-            !/^ {0,3}(<|\[[^\]\n]+\]:)/.test(line)
-        if (atx === null && !setext) continue
-        headings.push({
-            line: index,
-            level: atx === null ? (under?.[1].startsWith('=') === true ? 1 : 2) : atx.level,
-            words: atx === null ? line.trim() : atx.text,
-            setext: atx === null,
-        })
-    }
-    return { lines, headings, definitions }
-}
-
-/**
- * The words each heading shows, as `Markdown` draws them: all read in one parse with the text's
- * footnote and link definitions, each heading's
- * words held to `HEADING_WORDS` (a longer one read by hand: its links as their words, marks left out).
- */
-function headingWords(headings: readonly ScannedHeading[], definitions: readonly string[]): string[] {
-    const short = headings.map((heading) => heading.words.length <= HEADING_WORDS)
-    const written = (heading: ScannedHeading) => (heading.setext ? `${heading.words}\n---` : `# ${heading.words}`)
-    const text = [...headings.map((heading, index) => (short[index] ? written(heading) : '# x')), ...definitions].join('\n\n')
-    const read = parseTree(text, HEADING_RULES).children.filter((node) => node.type === 'heading')
-    return headings.map((heading, index) =>
-        short[index] && read[index] !== undefined
-            ? treeText(read[index]).trim()
-            : linkWords(heading.words)
-                  .replace(/[`*_~]/g, '')
-                  .trim(),
-    )
-}
-
-/**
- * The headings of a markdown text, or of its tree, at the given levels, in order, outside code and
- * frontmatter: written with `#` or underlined with `===` or `---`. Each has the words it shows and the
- * id `anchors` gives it, a repeated heading numbered after the first. A text is read as `Markdown` reads
- * it with `links`, so a `[[link]]` in a heading is the words it shows.
- */
-export function markdownHeadings(content: string | MarkdownTree, levels: readonly number[] = [2, 3]): MarkdownHeading[] {
-    const unique = uniqueIds()
-    if (typeof content !== 'string') {
-        const out: MarkdownHeading[] = []
-        for (const { node } of nodesOf(content as unknown as MarkdownNode)) {
-            if (node.type !== 'heading') continue
-            const label = treeText(node).trim()
-            const id = unique(headingId(label))
-            const level = Number(node.depth)
-            if (levels.includes(level)) out.push({ id, label, level })
-        }
-        return out
-    }
-    const { headings, definitions } = scanHeadings(content)
-    const words = headingWords(headings, definitions)
-    return headings.flatMap((heading, index) => {
-        const id = unique(headingId(words[index]))
-        return levels.includes(heading.level) ? [{ id, label: words[index], level: heading.level }] : []
-    })
-}
-
-/**
- * The text under one heading of a markdown text, named by its words or by the id `anchors` gives it
- * (`-1` and on for a repeated one): the heading and what follows, up to the next heading at its level
- * or above, outside code and frontmatter. Undefined when no heading has that name. For a
- * `![[Note#Heading]]` embed drawn by `links.embed`.
- */
-export function markdownSection(content: string, heading: string): string | undefined {
-    const { lines, headings, definitions } = scanHeadings(content)
-    const words = headingWords(headings, definitions)
-    const unique = uniqueIds()
-    const ids = words.map((one) => unique(headingId(one)))
-    const wanted = heading.trim().toLowerCase()
-    const start = headings.findIndex((_, index) => words[index].toLowerCase() === wanted || ids[index] === wanted)
-    if (start < 0) return undefined
-    const level = headings[start].level
-    const next = headings.find((one, index) => index > start && one.level <= level)
-    return lines
-        .slice(headings[start].line, next === undefined ? lines.length : next.line)
-        .join('\n')
-        .trimEnd()
-}
 
 /** The words markdown says: each callout's title, and the words of its code blocks and diagrams. */
 export interface MarkdownWords extends Record<CalloutKind, string> {
@@ -269,19 +86,6 @@ export interface MarkdownWords extends Record<CalloutKind, string> {
     /** The words of each diagram. */
     diagram: Partial<MermaidDiagramWords>
 }
-
-export const MARKDOWN_WORDS: MarkdownWords = {
-    note: 'Note',
-    tip: 'Tip',
-    important: 'Important',
-    warning: 'Warning',
-    caution: 'Caution',
-    code: {},
-    diagram: {},
-}
-
-/** Where a catalog holds rendered markdown's words. */
-export const MARKDOWN_PART: WordsPart<MarkdownWords> = { id: 'markdown', words: MARKDOWN_WORDS }
 
 const CALLOUTS: Record<CalloutKind, { icon: LucideIcon; frame: string; ink: string }> = {
     note: { icon: Info, frame: 'border-info/45 bg-info/8', ink: 'text-info-ink' },
@@ -488,39 +292,6 @@ function rehypeDocument(anchors: boolean) {
         }
         visit(tree)
     }
-}
-
-/** The schemes a link may have when `linkSchemes` is not given: those react-markdown keeps, relative links among them. */
-const DEFAULT_SCHEMES: readonly string[] = ['http', 'https', 'irc', 'ircs', 'mailto', 'xmpp', 'relative']
-
-/** Schemes that run code or carry a document of their own where they open; a link to one is never live. */
-const NEVER = new Set(['javascript', 'vbscript', 'data'])
-
-/**
- * The scheme a link's address names, lowercased, read as a browser reads it once it has dropped
- * spaces and control characters: `relative` for a path, a query or a fragment, and `//` for an
- * address that starts with two slashes and takes only the page's scheme.
- */
-function schemeOf(href: string): string {
-    // oxlint-disable-next-line no-control-regex -- a browser skips these before it reads the scheme.
-    const bare = href.replace(/[\u0000-\u0020\u007f]/g, '')
-    if (/^[/\\]{2}/.test(bare)) return '//'
-    const match = /^([a-z][a-z\d+.-]*):/i.exec(bare)
-    return match === null ? 'relative' : match[1].toLowerCase()
-}
-
-/**
- * Whether a link with this address is drawn live under `linkSchemes`: its scheme is listed, or it is
- * relative and `relative` is listed. Without a list, react-markdown's safe schemes and relative links
- * are. An empty address, and a `javascript:`, `vbscript:` or `data:` one, never is; an address that
- * starts with `//` is only without a list.
- */
-export function linkAllowed(href: string, schemes?: readonly string[]): boolean {
-    if (href.trim() === '') return false
-    const scheme = schemeOf(href)
-    if (NEVER.has(scheme)) return false
-    if (scheme === '//') return schemes === undefined
-    return (schemes ?? DEFAULT_SCHEMES).some((listed) => listed.toLowerCase() === scheme)
 }
 
 /** Whether a press on a link is a plain one: the main button, no modifier key. Any other is the browser's (a new tab, a download). */
@@ -769,40 +540,15 @@ function rehypeHighlight(words: string) {
     }
 }
 
-/** What `allowHtml` reads and cleans raw HTML with, loaded the first time a text allows it. */
-type HtmlEngine = typeof import('../lib/markdown-html')
-
-let html: Promise<HtmlEngine> | undefined
-let htmlReady: HtmlEngine | undefined
-
-/**
- * Loads what `allowHtml` reads raw HTML with (rehype-raw and rehype-sanitize), once, and resolves
- * when it is ready. A text with `allowHtml` loads it itself and draws its words without the tags
- * until then; an app that knows such a text is coming can call it ahead, so it draws whole at once.
- */
-export function loadHtml(): Promise<void> {
-    html ??= import('../lib/markdown-html').then(
-        (module) => {
-            htmlReady = module
-            return module
-        },
-        (error: unknown) => {
-            html = undefined
-            throw error
-        },
-    )
-    return html.then(() => undefined)
-}
-
 /** The HTML engine once a text has allowed HTML, loaded on the first such text and shared by the rest. */
 function useHtmlEngine(needed: boolean): HtmlEngine | undefined {
-    const [loaded, setLoaded] = useState<HtmlEngine | undefined>(htmlReady)
+    const [loaded, setLoaded] = useState<HtmlEngine | undefined>(loadedHtml())
     useEffect(() => {
         if (!needed || loaded !== undefined) return
         let live = true
         loadHtml().then(
             () => {
-                if (live) setLoaded(htmlReady)
+                if (live) setLoaded(loadedHtml())
             },
             () => undefined,
         )
@@ -810,7 +556,7 @@ function useHtmlEngine(needed: boolean): HtmlEngine | undefined {
             live = false
         }
     }, [needed, loaded])
-    return needed ? (loaded ?? htmlReady) : undefined
+    return needed ? (loaded ?? loadedHtml()) : undefined
 }
 
 /** The math engine `Markdown` draws formulas with, handed to the view so this module never names it. */

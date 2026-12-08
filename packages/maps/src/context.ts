@@ -1,3 +1,5 @@
+'use client'
+
 import type { Feature } from 'geojson'
 import type { Map as MapLibreMap, MapGeoJSONFeature } from 'maplibre-gl'
 import { createContext, useContext } from 'react'
@@ -5,11 +7,10 @@ import { createContext, useContext } from 'react'
 import type { Bounds, LngLat } from './geometry'
 import type { LabelRegistry } from './layer'
 
+export { ID_PROPERTY } from './context.shared'
+
 /** A corner of the map, where controls, legends and other overlays stack. */
 export type MapCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
-
-/** The feature property a layer stores each feature's id under, for feature state and hits. */
-export const ID_PROPERTY = '__id'
 
 /** What a layer tells the map about itself: what to query for hits, and what it draws. */
 export interface MapLayerEntry {

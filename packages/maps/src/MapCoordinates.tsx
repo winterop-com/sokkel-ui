@@ -1,11 +1,16 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useLocale, useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useMapContext, type MapCorner } from './context'
-import { distance, formatCoordinates, roundScale, UNIT_SYMBOLS, type CoordinateFormat, type DistanceUnit } from './geodesy'
+import { distance, formatCoordinates, type CoordinateFormat, type DistanceUnit } from './geodesy'
 import type { LngLat } from './geometry'
+import { MAP_COORDINATES_PART, scaleBar } from './MapCoordinates.shared'
+
+export { MAP_COORDINATES_PART, MAP_COORDINATES_WORDS, scaleBar } from './MapCoordinates.shared'
 
 /** The words a coordinate readout says. */
 export interface MapCoordinatesWords {
@@ -20,38 +25,10 @@ export interface MapCoordinatesWords {
     west: string
 }
 
-export const MAP_COORDINATES_WORDS: MapCoordinatesWords = {
-    label: 'Cursor position',
-    offscreen: 'Offscreen',
-    north: 'N',
-    south: 'S',
-    east: 'E',
-    west: 'W',
-}
-
-/** Where a catalog holds a coordinate readout's words. */
-export const MAP_COORDINATES_PART: WordsPart<MapCoordinatesWords> = { id: 'mapCoordinates', words: MAP_COORDINATES_WORDS }
-
-/** The longest a scale bar is drawn, in pixels. */
-const SCALE_WIDTH = 96
-
 /** A scale bar's round length for a map at a zoom: its width in pixels and what it says. */
 export interface ScaleBar {
     width: number
     text: string
-}
-
-/**
- * The scale bar for a map whose `meters` span `pixels` across its middle: the longest round length
- * that fits in `maxWidth` pixels, written in the unit, or in meters below a kilometer.
- */
-export function scaleBar(meters: number, pixels: number, unit: DistanceUnit, locale = 'en-US', maxWidth = SCALE_WIDTH): ScaleBar | null {
-    if (!(meters > 0) || !(pixels > 0)) return null
-    const perPixel = meters / pixels
-    const round = roundScale(perPixel * maxWidth, unit)
-    if (round.meters === 0) return null
-    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(round.value)
-    return { width: Math.round(round.meters / perPixel), text: `${number} ${round.small ? 'm' : UNIT_SYMBOLS[unit]}` }
 }
 
 export interface MapCoordinatesProps {

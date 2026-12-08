@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { compactWritten, endsStack, farCorners, tickWriter } from './axes'
 import { shaped } from './legend-series'
 import {

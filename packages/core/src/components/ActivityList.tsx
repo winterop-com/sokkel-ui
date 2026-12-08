@@ -1,12 +1,16 @@
+'use client'
+
 import { Bell } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Count } from './Count'
-import { writeCount } from '../lib/numbers'
+import { ACTIVITY_PART } from './ActivityList.shared'
+
+export { ACTIVITY_MESSAGES, ACTIVITY_PART, ACTIVITY_WORDS } from './ActivityList.shared'
 
 /** One thing that happened: what, when, how it reads, and the one way to act on it. */
 export interface ActivityItem {
@@ -30,20 +34,6 @@ export interface ActivityWords {
     /** The bell's name, with the count of unread items. */
     bell: (unread: number) => string
 }
-
-export const ACTIVITY_WORDS: ActivityWords = {
-    title: 'Activity',
-    markAllRead: 'Mark all read',
-    empty: 'Nothing new.',
-    unread: 'unread',
-    bell: (unread) => (unread > 0 ? `Activity, ${writeCount(unread)} unread` : 'Activity'),
-}
-
-/** Where a catalog holds an activity list's words, and the arguments its phrases name. */
-export const ACTIVITY_PART: WordsPart<ActivityWords> = { id: 'activity', words: ACTIVITY_WORDS, args: { bell: 'unread' } }
-
-/** An activity list's phrases as ICU messages in English, for the catalog. */
-export const ACTIVITY_MESSAGES: WordMessages<ActivityWords> = { bell: '{unread, plural, =0 {Activity} other {Activity, {unread} unread}}' }
 
 const INK: Record<NonNullable<ActivityItem['tone']>, string> = {
     critical: 'text-critical-ink',

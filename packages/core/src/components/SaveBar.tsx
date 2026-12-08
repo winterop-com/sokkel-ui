@@ -1,27 +1,17 @@
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+'use client'
+
+import { useWords } from '../lib/words'
 import { FormBar } from './FormBar'
 import { Button } from './ui/button'
+import { SAVE_BAR_PART } from './SaveBar.shared'
+
+export { SAVE_BAR_MESSAGES, SAVE_BAR_PART, SAVE_BAR_WORDS } from './SaveBar.shared'
 
 export interface SaveBarWords {
     unsaved: (count: number) => string
     discard: string
     save: string
     saving: string
-}
-
-export const SAVE_BAR_WORDS: SaveBarWords = {
-    unsaved: (count) => (count === 1 ? '1 unsaved change' : `${count.toLocaleString('en-US')} unsaved changes`),
-    discard: 'Discard',
-    save: 'Save',
-    saving: 'Saving',
-}
-
-/** Where a catalog holds a save bar's words, and the arguments its phrases name. */
-export const SAVE_BAR_PART: WordsPart<SaveBarWords> = { id: 'saveBar', words: SAVE_BAR_WORDS, args: { unsaved: 'count' } }
-
-/** A save bar's phrases as ICU messages in English, for the catalog. */
-export const SAVE_BAR_MESSAGES: WordMessages<SaveBarWords> = {
-    unsaved: '{count, plural, one {# unsaved change} other {# unsaved changes}}',
 }
 
 export interface SaveBarProps {

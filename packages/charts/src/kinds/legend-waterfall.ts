@@ -1,5 +1,5 @@
 import type { LegendItem } from '../ChartLegend'
-import { tokenColor } from '../look'
+import { tokenColor } from '../look.shared'
 import { runningTotals } from '../stats'
 import { shaped } from './legend-series'
 import { wordsOf, type ChartSpec } from './spec'

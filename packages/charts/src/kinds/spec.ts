@@ -3,7 +3,8 @@ import type { EChartsCoreOption } from 'echarts/core'
 import { RUN_STATUS_MAP, STATUS_CSS, type StatusMap } from '@winterop-com/sokkel-ui/lib/status'
 
 import { formatNumber, type Aggregate, type Row } from '../data'
-import { tokenColor, type ChartLook } from '../look'
+import { type ChartLook } from '../look'
+import { tokenColor } from '../look.shared'
 import { CHART_WORDS, type ChartWords } from './words'
 
 export { CHART_PART, CHART_WORDS, type ChartWords } from './words'

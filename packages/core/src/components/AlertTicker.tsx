@@ -1,9 +1,14 @@
+'use client'
+
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Dot } from './Dot'
+import { ALERT_TICKER_PART, alertTickerNext, alertTickerShown } from './AlertTicker.shared'
+
+export { ALERT_TICKER_MESSAGES, ALERT_TICKER_PART, ALERT_TICKER_WORDS, alertTickerNext, alertTickerShown } from './AlertTicker.shared'
 
 /** How loud an alert is: something broke, something to watch, something recovered, news, or background. */
 export type AlertTickerTone = 'critical' | 'warning' | 'good' | 'info' | 'quiet'
@@ -28,23 +33,6 @@ export interface AlertTickerWords {
     position: (index: number, count: number) => string
 }
 
-export const ALERT_TICKER_WORDS: AlertTickerWords = {
-    empty: 'No alerts',
-    position: (index, count) => `${index.toLocaleString('en-US')} of ${count.toLocaleString('en-US')}`,
-}
-
-/** Where a catalog holds an alert ticker's words, and the arguments its phrases name. */
-export const ALERT_TICKER_PART: WordsPart<AlertTickerWords> = {
-    id: 'alertTicker',
-    words: ALERT_TICKER_WORDS,
-    args: { position: 'index count' },
-}
-
-/** An alert ticker's phrases as ICU messages in English, for the catalog. */
-export const ALERT_TICKER_MESSAGES: WordMessages<AlertTickerWords> = {
-    position: '{index, number} of {count, number}',
-}
-
 /** Each tone's dot as a CSS color. */
 const DOT: Record<AlertTickerTone, string> = {
     critical: 'var(--critical)',
@@ -52,19 +40,6 @@ const DOT: Record<AlertTickerTone, string> = {
     good: 'var(--good)',
     info: 'var(--info)',
     quiet: 'var(--faint)',
-}
-
-/** The item a ticker of `count` items shows at an index: the index itself, the last item when it is past the end, none (-1) when there are no items. */
-export function alertTickerShown(index: number, count: number): number {
-    if (count <= 0) return -1
-    if (!Number.isFinite(index)) return 0
-    return Math.min(Math.max(Math.trunc(index), 0), count - 1)
-}
-
-/** The item after the one shown, the first again after the last. */
-export function alertTickerNext(index: number, count: number): number {
-    if (count <= 0) return -1
-    return (alertTickerShown(index, count) + 1) % count
 }
 
 export interface AlertTickerProps {

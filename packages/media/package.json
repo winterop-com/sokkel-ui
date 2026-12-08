@@ -28,6 +28,10 @@
             "types": "./dist/Artwork.d.ts",
             "import": "./dist/Artwork.js"
         },
+        "./Artwork.shared": {
+            "types": "./dist/Artwork.shared.d.ts",
+            "import": "./dist/Artwork.shared.js"
+        },
         "./ChapterList": {
             "types": "./dist/ChapterList.d.ts",
             "import": "./dist/ChapterList.js"
@@ -36,6 +40,10 @@
             "types": "./dist/ChannelRow.d.ts",
             "import": "./dist/ChannelRow.js"
         },
+        "./ChannelRow.shared": {
+            "types": "./dist/ChannelRow.shared.d.ts",
+            "import": "./dist/ChannelRow.shared.js"
+        },
         "./chapters": {
             "types": "./dist/chapters.d.ts",
             "import": "./dist/chapters.js"
@@ -43,6 +51,10 @@
         "./DraggableTrackList": {
             "types": "./dist/DraggableTrackList.d.ts",
             "import": "./dist/DraggableTrackList.js"
+        },
+        "./DraggableTrackList.shared": {
+            "types": "./dist/DraggableTrackList.shared.d.ts",
+            "import": "./dist/DraggableTrackList.shared.js"
         },
         "./hls-source": {
             "types": "./dist/hls-source.d.ts",
@@ -56,13 +68,25 @@
             "types": "./dist/Lyrics.d.ts",
             "import": "./dist/Lyrics.js"
         },
+        "./Lyrics.shared": {
+            "types": "./dist/Lyrics.shared.d.ts",
+            "import": "./dist/Lyrics.shared.js"
+        },
         "./MediaActions": {
             "types": "./dist/MediaActions.d.ts",
             "import": "./dist/MediaActions.js"
         },
+        "./MediaActions.shared": {
+            "types": "./dist/MediaActions.shared.d.ts",
+            "import": "./dist/MediaActions.shared.js"
+        },
         "./MediaBar": {
             "types": "./dist/MediaBar.d.ts",
             "import": "./dist/MediaBar.js"
+        },
+        "./MediaBar.shared": {
+            "types": "./dist/MediaBar.shared.d.ts",
+            "import": "./dist/MediaBar.shared.js"
         },
         "./MediaBarLayouts": {
             "types": "./dist/MediaBarLayouts.d.ts",
@@ -72,9 +96,17 @@
             "types": "./dist/MediaBarParts.d.ts",
             "import": "./dist/MediaBarParts.js"
         },
+        "./MediaBarParts.shared": {
+            "types": "./dist/MediaBarParts.shared.d.ts",
+            "import": "./dist/MediaBarParts.shared.js"
+        },
         "./MediaCard": {
             "types": "./dist/MediaCard.d.ts",
             "import": "./dist/MediaCard.js"
+        },
+        "./MediaCard.shared": {
+            "types": "./dist/MediaCard.shared.d.ts",
+            "import": "./dist/MediaCard.shared.js"
         },
         "./MediaFullscreen": {
             "types": "./dist/MediaFullscreen.d.ts",
@@ -88,9 +120,17 @@
             "types": "./dist/ReorderableTrackList.d.ts",
             "import": "./dist/ReorderableTrackList.js"
         },
+        "./ReorderableTrackList.shared": {
+            "types": "./dist/ReorderableTrackList.shared.d.ts",
+            "import": "./dist/ReorderableTrackList.shared.js"
+        },
         "./SleepTimer": {
             "types": "./dist/SleepTimer.d.ts",
             "import": "./dist/SleepTimer.js"
+        },
+        "./SleepTimer.shared": {
+            "types": "./dist/SleepTimer.shared.d.ts",
+            "import": "./dist/SleepTimer.shared.js"
         },
         "./timeline": {
             "types": "./dist/timeline.d.ts",
@@ -100,17 +140,33 @@
             "types": "./dist/TrackList.d.ts",
             "import": "./dist/TrackList.js"
         },
+        "./TrackList.shared": {
+            "types": "./dist/TrackList.shared.d.ts",
+            "import": "./dist/TrackList.shared.js"
+        },
         "./Transcript": {
             "types": "./dist/Transcript.d.ts",
             "import": "./dist/Transcript.js"
+        },
+        "./Transcript.shared": {
+            "types": "./dist/Transcript.shared.d.ts",
+            "import": "./dist/Transcript.shared.js"
         },
         "./UpNext": {
             "types": "./dist/UpNext.d.ts",
             "import": "./dist/UpNext.js"
         },
+        "./UpNext.shared": {
+            "types": "./dist/UpNext.shared.d.ts",
+            "import": "./dist/UpNext.shared.js"
+        },
         "./use-frame-position": {
             "types": "./dist/use-frame-position.d.ts",
             "import": "./dist/use-frame-position.js"
+        },
+        "./use-frame-position.shared": {
+            "types": "./dist/use-frame-position.shared.d.ts",
+            "import": "./dist/use-frame-position.shared.js"
         },
         "./use-media-session": {
             "types": "./dist/use-media-session.d.ts",
@@ -123,6 +179,10 @@
         "./VideoStatsOverlay": {
             "types": "./dist/VideoStatsOverlay.d.ts",
             "import": "./dist/VideoStatsOverlay.js"
+        },
+        "./VideoStatsOverlay.shared": {
+            "types": "./dist/VideoStatsOverlay.shared.d.ts",
+            "import": "./dist/VideoStatsOverlay.shared.js"
         },
         "./WatchLayout": {
             "types": "./dist/WatchLayout.d.ts",

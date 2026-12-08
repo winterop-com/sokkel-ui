@@ -1,20 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+'use client'
 
-/**
- * Writes text to the clipboard and resolves whether it landed. A page with no clipboard (one served
- * over plain http from a host other than localhost has none), a write that throws and a refused
- * write all resolve false.
- */
-export async function writeClipboard(text: string): Promise<boolean> {
-    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard
-    if (clipboard?.writeText === undefined) return false
-    try {
-        await clipboard.writeText(text)
-        return true
-    } catch {
-        return false
-    }
-}
+import { useCallback, useEffect, useState } from 'react'
+import { writeClipboard } from './use-copy.shared'
+
+export { writeClipboard } from './use-copy.shared'
 
 /**
  * Copies text to the clipboard and says so for a moment: `copied` turns true when a write lands

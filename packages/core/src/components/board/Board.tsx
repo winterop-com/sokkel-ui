@@ -1,3 +1,5 @@
+'use client'
+
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { ChevronRight } from 'lucide-react'
 import {
@@ -13,19 +15,20 @@ import {
 } from 'react'
 
 import { cn } from '../../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
-import {
-    DragDrop,
-    DragGrip,
-    dragData,
-    joinHandlers,
-    dragPoint,
-    useDragItem,
-    useDropTarget,
-    type DragData,
-    type DragGripProps,
-    type DragHandleProps,
-} from '../DragDrop'
+import { useWords } from '../../lib/words'
+import { DragDrop, DragGrip, useDragItem, useDropTarget, type DragData, type DragGripProps, type DragHandleProps } from '../DragDrop'
+import { dragData, joinHandlers, dragPoint } from '../DragDrop.shared'
+import { BOARD_GRIP_PART, BOARD_LANE_PART, columnLanding, landingBefore } from './Board.shared'
+
+export {
+    BOARD_GRIP_MESSAGES,
+    BOARD_GRIP_PART,
+    BOARD_GRIP_WORDS,
+    BOARD_LANE_PART,
+    BOARD_LANE_WORDS,
+    columnLanding,
+    landingBefore,
+} from './Board.shared'
 
 /** A card dropped somewhere: which card, the zone it left and the zone it lands in, and where. */
 export interface BoardMove {
@@ -88,37 +91,6 @@ export function useBoardColumnKind(): string | null {
 interface Place {
     card?: string
     zone: string
-}
-
-/**
- * Where a card held over another lands: before it, or before the card after it once it is past the
- * other's middle. `others` are the zone's cards in order without the one held.
- */
-export function landingBefore(others: readonly string[], over: string, below: boolean): string | null {
-    if (!below) return over
-    const at = others.indexOf(over)
-    return at === -1 ? null : (others[at + 1] ?? null)
-}
-
-/**
- * Where a column dragged beside another lands, as places among the columns in their order; undefined
- * where it would land where it was, or would cross a locked column, which keeps its place.
- */
-export function columnLanding(
-    order: readonly string[],
-    locked: readonly string[],
-    moved: string,
-    at: string,
-    side: 'before' | 'after',
-): { from: number; to: number } | undefined {
-    const from = order.indexOf(moved)
-    const others = order.filter((id) => id !== moved)
-    const beside = others.indexOf(at)
-    if (from === -1 || beside === -1 || locked.includes(moved)) return undefined
-    const to = beside + (side === 'after' ? 1 : 0)
-    if (to === from) return undefined
-    const crossed = from < to ? order.slice(from + 1, to + 1) : order.slice(to, from)
-    return crossed.some((id) => locked.includes(id)) ? undefined : { from, to }
 }
 
 export interface BoardProps {
@@ -423,14 +395,6 @@ export interface BoardGripWords {
     move: (card: string) => string
 }
 
-export const BOARD_GRIP_WORDS: BoardGripWords = { move: (card) => `Move ${card}` }
-
-/** Where a catalog holds a board grip's words, and the arguments its phrases name. */
-export const BOARD_GRIP_PART: WordsPart<BoardGripWords> = { id: 'boardGrip', words: BOARD_GRIP_WORDS, args: { move: 'card' } }
-
-/** A board grip's phrases as ICU messages in English, for the catalog. */
-export const BOARD_GRIP_MESSAGES: WordMessages<BoardGripWords> = { move: 'Move {card}' }
-
 /** The grip of the `BoardItem` it is drawn in: what a keyboard picks the card up by. */
 export function BoardGrip({ label, move, ...props }: BoardGripProps) {
     const words = useWords(BOARD_GRIP_PART)
@@ -444,14 +408,6 @@ export interface BoardLaneWords {
     collapse: string
     expand: string
 }
-
-export const BOARD_LANE_WORDS: BoardLaneWords = {
-    collapse: 'Fold the lane',
-    expand: 'Unfold the lane',
-}
-
-/** Where a catalog holds a board lane's words. */
-export const BOARD_LANE_PART: WordsPart<BoardLaneWords> = { id: 'boardLane', words: BOARD_LANE_WORDS }
 
 export interface BoardLaneProps {
     title: ReactNode

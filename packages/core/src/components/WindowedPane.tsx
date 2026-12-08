@@ -1,13 +1,18 @@
+'use client'
+
 import { Maximize2, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { enterFullscreen, exitFullscreen } from '../lib/fullscreen'
+import { enterFullscreen, exitFullscreen } from '../lib/fullscreen.shared'
 import { IconButton } from './IconButton'
 import { Surface } from './Section'
 import { SplitPane } from './SplitPane'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { WINDOWED_PANE_PART } from './WindowedPane.shared'
+
+export { WINDOWED_PANE_PART, WINDOWED_PANE_WORDS } from './WindowedPane.shared'
 
 export interface WindowedPaneWords {
     /** The expand button's label. */
@@ -17,15 +22,6 @@ export interface WindowedPaneWords {
     /** Said in the pane's place while its content is in the window. */
     away: string
 }
-
-export const WINDOWED_PANE_WORDS: WindowedPaneWords = {
-    expand: 'Expand',
-    close: 'Close',
-    away: 'Shown in a window.',
-}
-
-/** Where a catalog holds a windowed pane's words. */
-export const WINDOWED_PANE_PART: WordsPart<WindowedPaneWords> = { id: 'windowedPane', words: WINDOWED_PANE_WORDS }
 
 interface Windowed {
     /** Whether the content is drawn in the window now. */

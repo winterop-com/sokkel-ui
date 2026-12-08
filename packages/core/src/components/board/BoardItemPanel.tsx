@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { CheckboxField } from '../CheckboxField'
@@ -7,8 +9,16 @@ import { PanelSection } from '../SidePanel'
 import { Timeline, type TimelineEvent } from '../Timeline'
 import { Badge } from '../ui/badge'
 import { Progress } from '../ui/progress'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
-import { writeCount } from '../../lib/numbers'
+import { useWords } from '../../lib/words'
+import { BOARD_CHECKLIST_PART, BOARD_ITEM_PANEL_PART } from './BoardItemPanel.shared'
+
+export {
+    BOARD_CHECKLIST_MESSAGES,
+    BOARD_CHECKLIST_PART,
+    BOARD_CHECKLIST_WORDS,
+    BOARD_ITEM_PANEL_PART,
+    BOARD_ITEM_PANEL_WORDS,
+} from './BoardItemPanel.shared'
 
 /** One step of a work item's checklist and whether it is done. */
 export interface ChecklistStep {
@@ -21,21 +31,6 @@ export interface BoardChecklistWords {
     title: (done: number, total: number) => string
     progress: string
 }
-
-export const BOARD_CHECKLIST_WORDS: BoardChecklistWords = {
-    title: (done, total) => `Checklist ${writeCount(done)}/${writeCount(total)}`,
-    progress: 'Checklist done',
-}
-
-/** Where a catalog holds a board item's checklist's words, and the arguments its phrases name. */
-export const BOARD_CHECKLIST_PART: WordsPart<BoardChecklistWords> = {
-    id: 'boardChecklist',
-    words: BOARD_CHECKLIST_WORDS,
-    args: { title: 'done total' },
-}
-
-/** A board item's checklist's phrases as ICU messages in English, for the catalog. */
-export const BOARD_CHECKLIST_MESSAGES: WordMessages<BoardChecklistWords> = { title: 'Checklist {done}/{total}' }
 
 export interface BoardChecklistProps {
     steps: readonly ChecklistStep[]
@@ -78,18 +73,6 @@ export interface BoardItemPanelWords {
     fields: string
     activity: string
     checklist: Partial<BoardChecklistWords>
-}
-
-export const BOARD_ITEM_PANEL_WORDS: Omit<BoardItemPanelWords, 'checklist'> = {
-    description: 'Description',
-    fields: 'Fields',
-    activity: 'Activity',
-}
-
-/** Where a catalog holds a board item panel's words. */
-export const BOARD_ITEM_PANEL_PART: WordsPart<Omit<BoardItemPanelWords, 'checklist'>> = {
-    id: 'boardItemPanel',
-    words: BOARD_ITEM_PANEL_WORDS,
 }
 
 export interface BoardItemPanelProps {

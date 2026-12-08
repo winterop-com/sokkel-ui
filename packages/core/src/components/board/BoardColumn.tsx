@@ -1,11 +1,15 @@
+'use client'
+
 import { useId, type ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { DragGrip, useDragItem, useDropTarget, type DragHandleProps } from '../DragDrop'
-import { DRAG_GROUP, GRIP_ON_HOVER } from '../DragSource'
+import { DRAG_GROUP, GRIP_ON_HOVER } from '../DragSource.shared'
 import { BoardDrop, useBoardColumnDrag, useBoardColumnKind } from './Board'
-import { writeCount } from '../../lib/numbers'
+import { BOARD_COLUMN_PART } from './BoardColumn.shared'
+
+export { BOARD_COLUMN_MESSAGES, BOARD_COLUMN_PART, BOARD_COLUMN_WORDS } from './BoardColumn.shared'
 
 export interface BoardColumnWords {
     /** What the count says when a limit is set, as a tooltip. */
@@ -14,26 +18,6 @@ export interface BoardColumnWords {
     over: (past: number, limit: number) => string
     /** The grip's name, on a board that moves its columns. */
     move: (column: string) => string
-}
-
-export const BOARD_COLUMN_WORDS: BoardColumnWords = {
-    limit: (count, limit) => `${writeCount(count)} of a limit of ${writeCount(limit)}`,
-    over: (past, limit) => `${writeCount(past)} over the limit of ${writeCount(limit)}`,
-    move: (column) => `Move ${column}`,
-}
-
-/** Where a catalog holds a board column's words, and the arguments its phrases name. */
-export const BOARD_COLUMN_PART: WordsPart<BoardColumnWords> = {
-    id: 'boardColumn',
-    words: BOARD_COLUMN_WORDS,
-    args: { limit: 'count limit', over: 'past limit', move: 'column' },
-}
-
-/** A board column's phrases as ICU messages in English, for the catalog. */
-export const BOARD_COLUMN_MESSAGES: WordMessages<BoardColumnWords> = {
-    limit: '{count} of a limit of {limit}',
-    over: '{past} over the limit of {limit}',
-    move: 'Move {column}',
 }
 
 export interface BoardColumnHeadProps {

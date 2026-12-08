@@ -1,13 +1,18 @@
+'use client'
+
 import { Paperclip, Star } from 'lucide-react'
 
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import type { DragData } from './DragDrop'
-import { DRAG_GROUP, DragSource, DragSourceGrip, GRIP_ON_HOVER } from './DragSource'
+import { DragSource, DragSourceGrip } from './DragSource'
+import { DRAG_GROUP, GRIP_ON_HOVER } from './DragSource.shared'
 import { Checkbox } from './ui/checkbox'
 import { Highlight } from './Highlight'
 import { literalRanges } from '../lib/search'
-import { writeCount } from '../lib/numbers'
+import { MESSAGE_ROW_PART, excerpt } from './MessageRow.shared'
+
+export { MESSAGE_ROW_MESSAGES, MESSAGE_ROW_PART, MESSAGE_ROW_WORDS, excerpt } from './MessageRow.shared'
 
 /** How much room a row takes: `comfortable` gives the text a line of its own; `compact` sets everything on one line. */
 export type MessageRowDensity = 'comfortable' | 'compact'
@@ -28,30 +33,6 @@ export interface MessageRowWords {
     thread: (count: number) => string
     /** The grip's name, with `drag`: what the keyboard picks the message up by. */
     drag: (subject: string) => string
-}
-
-export const MESSAGE_ROW_WORDS: MessageRowWords = {
-    select: (from) => `Select the message from ${from}`,
-    star: 'Star',
-    unstar: 'Remove the star',
-    unread: 'Unread',
-    attachment: 'Has attachments',
-    thread: (count) => `${writeCount(count)} messages`,
-    drag: (subject) => `Drag ${subject}`,
-}
-
-/** Where a catalog holds a message row's words, and the arguments its phrases name. */
-export const MESSAGE_ROW_PART: WordsPart<MessageRowWords> = {
-    id: 'messageRow',
-    words: MESSAGE_ROW_WORDS,
-    args: { select: 'from', thread: 'count', drag: 'subject' },
-}
-
-/** A message row's phrases as ICU messages in English, for the catalog. */
-export const MESSAGE_ROW_MESSAGES: WordMessages<MessageRowWords> = {
-    select: 'Select the message from {from}',
-    thread: '{count} messages',
-    drag: 'Drag {subject}',
 }
 
 export interface MessageRowProps {
@@ -321,14 +302,6 @@ function RowBody({
             </button>
         </>
     )
-}
-
-/** The text from a few words before the first match on, so a match deep in a long text stays in view. */
-export function excerpt(text: string, term?: string, lead = 24): string {
-    const at = term === undefined || term.trim() === '' ? -1 : text.toLowerCase().indexOf(term.trim().toLowerCase())
-    if (at <= lead) return text
-    const space = text.lastIndexOf(' ', at - lead)
-    return `…${text.slice(space === -1 ? at - lead : space + 1)}`
 }
 
 /** The text with every case-blind occurrence of the term marked. */

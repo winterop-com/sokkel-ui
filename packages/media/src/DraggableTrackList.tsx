@@ -1,9 +1,14 @@
+'use client'
+
 import { createContext, useContext, useId, useMemo } from 'react'
 
 import { DragDrop, DragGrip, useDragItem, type DragData, type DragHandleProps } from '@winterop-com/sokkel-ui/DragDrop'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { TrackList, type Track, type TrackListProps, type TrackListWords, type TrackRowProps } from './TrackList'
+import { DRAGGABLE_TRACK_LIST_PART } from './DraggableTrackList.shared'
+
+export { DRAGGABLE_TRACK_LIST_MESSAGES, DRAGGABLE_TRACK_LIST_PART, DRAGGABLE_TRACK_LIST_WORDS } from './DraggableTrackList.shared'
 
 export type { Track } from './TrackList'
 
@@ -12,18 +17,6 @@ export interface DraggableTrackListWords extends TrackListWords {
     /** The grip's name: what a drag from it, or from the keyboard, carries. */
     drag: (title: string) => string
 }
-
-export const DRAGGABLE_TRACK_LIST_WORDS: Pick<DraggableTrackListWords, 'drag'> = { drag: (title) => `Drag ${title}` }
-
-/** Where a catalog holds a draggable track list's own words, and the arguments its phrases name. */
-export const DRAGGABLE_TRACK_LIST_PART: WordsPart<Pick<DraggableTrackListWords, 'drag'>> = {
-    id: 'draggableTrackList',
-    words: DRAGGABLE_TRACK_LIST_WORDS,
-    args: { drag: 'title' },
-}
-
-/** A draggable track list's phrases as ICU messages in English, for the catalog. */
-export const DRAGGABLE_TRACK_LIST_MESSAGES: WordMessages<Pick<DraggableTrackListWords, 'drag'>> = { drag: 'Drag {title}' }
 
 export interface DraggableTrackListProps extends Omit<TrackListProps, 'words' | 'row'> {
     /**

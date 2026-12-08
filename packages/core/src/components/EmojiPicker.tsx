@@ -1,9 +1,11 @@
+'use client'
+
 import { Apple, Car, Clock, Flag, Hand, Heart, Lightbulb, PawPrint, Smile, Volleyball, type LucideIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 
 import { useStored } from '../hooks/use-stored'
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import {
     EMOJI_GROUPS,
     inTone,
@@ -18,8 +20,11 @@ import { Pending } from './Loading'
 import { SearchField } from './SearchField'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverTrigger, type PopoverContentProps } from './ui/popover'
+import { EMOJI_PICKER_PART } from './EmojiPicker.shared'
 
-export { loadEmojiData, searchEmoji, EMOJI_GROUPS, type EmojiData, type EmojiGroup, type EmojiItem, type SkinTone } from './emoji-data'
+export { EMOJI_PICKER_PART, EMOJI_PICKER_WORDS, loadEmojiData, searchEmoji, EMOJI_GROUPS } from './EmojiPicker.shared'
+
+export { type EmojiData, type EmojiGroup, type EmojiItem, type SkinTone } from './emoji-data'
 
 /** A place in the picker's grid: Recent, or a group of the full list. */
 export type EmojiSection = 'recent' | EmojiGroup
@@ -48,35 +53,6 @@ export interface EmojiPickerWords {
     /** The picker's own name, as a popover says it. */
     label: string
 }
-
-export const EMOJI_PICKER_WORDS: EmojiPickerWords = {
-    search: 'Search',
-    searchLabel: 'Search emoji',
-    groups: {
-        recent: 'Recent',
-        smileys: 'Smileys and emotion',
-        people: 'People and body',
-        animals: 'Animals and nature',
-        food: 'Food and drink',
-        activities: 'Activities',
-        travel: 'Travel and places',
-        objects: 'Objects',
-        symbols: 'Symbols',
-        flags: 'Flags',
-    },
-    results: 'Search results',
-    empty: 'No emoji found',
-    loading: 'Loading emoji',
-    failed: 'The emoji could not be loaded',
-    retry: 'Try again',
-    skinTone: 'Skin tone',
-    tones: ['Default', 'Light', 'Medium-light', 'Medium', 'Medium-dark', 'Dark'],
-    tabs: 'Emoji groups',
-    label: 'Emoji',
-}
-
-/** Where a catalog holds an emoji picker's words: `emojiPicker.groups.recent`, `emojiPicker.tones.0`. */
-export const EMOJI_PICKER_PART: WordsPart<EmojiPickerWords> = { id: 'emojiPicker', words: EMOJI_PICKER_WORDS }
 
 const ICONS: Record<EmojiSection, LucideIcon> = {
     recent: Clock,

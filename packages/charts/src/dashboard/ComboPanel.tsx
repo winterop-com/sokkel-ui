@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
@@ -5,8 +7,10 @@ import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../C
 import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
 import type { ChartAxis, ChartSpec } from '../kinds'
-import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { legendItems, seriesSpec, type PanelSeries, usePanelFields, type PanelWords, PANEL_CHART_PART } from './series'
+import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
+import { type PanelSeries, usePanelFields, type PanelWords } from './series'
+import { legendItems, seriesSpec, PANEL_CHART_PART } from './series.shared'
 import { formatValue } from '@winterop-com/sokkel-ui/dashboard/thresholds'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 

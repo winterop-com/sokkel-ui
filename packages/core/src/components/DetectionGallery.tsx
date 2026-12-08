@@ -1,11 +1,16 @@
+'use client'
+
 import { useRef } from 'react'
 
 import { cn } from '../lib/cn'
 import { cropAround, cropBackground, type DetectionBox } from '../lib/detections'
 import { usePercent } from '../lib/percent'
 import { TRACK_COLORS, type TrackAffiliation } from '../lib/tracks'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Columns } from './Layout'
+import { DETECTION_GALLERY_PART } from './DetectionGallery.shared'
+
+export { DETECTION_GALLERY_MESSAGES, DETECTION_GALLERY_PART, DETECTION_GALLERY_WORDS } from './DetectionGallery.shared'
 
 /** One time something was seen: where, when, and a frame to show it by. */
 export interface Sighting {
@@ -34,22 +39,6 @@ export interface Sighting {
 export interface DetectionGalleryWords {
     /** A sighting as a button, by what it is and when. */
     open: (name: string, when: string) => string
-}
-
-export const DETECTION_GALLERY_WORDS: DetectionGalleryWords = {
-    open: (name, when) => `Go to ${name} at ${when}`,
-}
-
-/** Where a catalog holds a detection gallery's words, and the arguments its phrases name. */
-export const DETECTION_GALLERY_PART: WordsPart<DetectionGalleryWords> = {
-    id: 'detectionGallery',
-    words: DETECTION_GALLERY_WORDS,
-    args: { open: 'name when' },
-}
-
-/** A detection gallery's phrases as ICU messages in English, for the catalog. */
-export const DETECTION_GALLERY_MESSAGES: WordMessages<DetectionGalleryWords> = {
-    open: 'Go to {name} at {when}',
 }
 
 export interface DetectionGalleryProps {

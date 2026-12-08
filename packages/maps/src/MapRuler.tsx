@@ -1,15 +1,18 @@
-import type { Feature, FeatureCollection } from 'geojson'
+'use client'
 import { Ruler } from 'lucide-react'
 import type { GeoJSONSource } from 'maplibre-gl'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { useLocale, useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { resolveColors } from './color'
 import { useMapContext, type MapCorner } from './context'
 import { ControlButton } from './control'
-import { bearing, distance, formatBearing, formatDistance, greatCircle, type DistanceUnit } from './geodesy'
+import { formatBearing, formatDistance, greatCircle, type DistanceUnit } from './geodesy'
 import type { LngLat } from './geometry'
+import { MAP_RULER_PART, measure, rulerShape } from './MapRuler.shared'
+
+export { MAP_RULER_MESSAGES, MAP_RULER_PART, MAP_RULER_WORDS, measure, rulerShape } from './MapRuler.shared'
 
 /** The words a ruler says. */
 export interface MapRulerWords {
@@ -19,48 +22,12 @@ export interface MapRulerWords {
     measured: (distance: string, bearing: string) => string
 }
 
-export const MAP_RULER_WORDS: MapRulerWords = {
-    measure: 'Measure a distance',
-    measured: (distance, bearing) => `${distance} · ${bearing}`,
-}
-
-/** Where a catalog holds a ruler's words, and the arguments its phrases name. */
-export const MAP_RULER_PART: WordsPart<MapRulerWords> = {
-    id: 'mapRuler',
-    words: MAP_RULER_WORDS,
-    args: { measured: 'distance bearing' },
-}
-
-/** A ruler's phrases as ICU messages in English, for the catalog. */
-export const MAP_RULER_MESSAGES: WordMessages<MapRulerWords> = {
-    measured: '{distance} · {bearing}',
-}
-
 /** What a ruler measured: its two ends, the distance between them in meters and the bearing from the first. */
 export interface Measurement {
     from: LngLat
     to: LngLat
     meters: number
     bearing: number
-}
-
-/** The measurement between two points. */
-export function measure(from: LngLat, to: LngLat): Measurement {
-    return { from, to, meters: distance(from, to), bearing: bearing(from, to) }
-}
-
-/** The ruler's line along the great circle, and its two ends as points. */
-export function rulerShape(from: LngLat, to: LngLat | null): FeatureCollection {
-    const ends: Feature[] = [from, ...(to === null ? [] : [to])].map((at) => ({
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'Point', coordinates: at },
-    }))
-    if (to === null) return { type: 'FeatureCollection', features: ends }
-    return {
-        type: 'FeatureCollection',
-        features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: greatCircle(from, to, 48) } }, ...ends],
-    }
 }
 
 export interface MapRulerProps {

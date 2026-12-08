@@ -1,12 +1,16 @@
+'use client'
+
 import { Play } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useClamped } from '@winterop-com/sokkel-ui/hooks/use-clamped'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Artwork } from './Artwork'
-import { writeCount } from '@winterop-com/sokkel-ui/lib/numbers'
+import { UP_NEXT_PART } from './UpNext.shared'
+
+export { UP_NEXT_MESSAGES, UP_NEXT_PART, UP_NEXT_WORDS } from './UpNext.shared'
 
 /** The words the part says, each with an English default. */
 export interface UpNextWords {
@@ -17,19 +21,6 @@ export interface UpNextWords {
     /** Says how long until it plays by itself. */
     playingIn: (seconds: number) => string
 }
-
-export const UP_NEXT_WORDS: UpNextWords = {
-    heading: 'Up next',
-    playNow: 'Play now',
-    cancel: 'Cancel',
-    playingIn: (seconds) => `Playing in ${writeCount(seconds)} s`,
-}
-
-/** Where a catalog holds an up-next card's words, and the arguments its phrases name. */
-export const UP_NEXT_PART: WordsPart<UpNextWords> = { id: 'upNext', words: UP_NEXT_WORDS, args: { playingIn: 'seconds' } }
-
-/** An up-next card's phrases as ICU messages in English, for the catalog. */
-export const UP_NEXT_MESSAGES: WordMessages<UpNextWords> = { playingIn: 'Playing in {seconds} s' }
 
 /** A control drawn over the picture, light on dark in either scheme, as the player's own are. */
 const ON_PICTURE =

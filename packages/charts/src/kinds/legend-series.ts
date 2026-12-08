@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { asShares, distinct, pivot } from '../data'
-import { SERIES_ORDER, tokenColor } from '../look'
+import { SERIES_ORDER, tokenColor } from '../look.shared'
 import { legendColor, wordsOf, type ChartSpec } from './spec'
 
 /** The rows as categories and series, as shares when the spec stacks them to 100%. */

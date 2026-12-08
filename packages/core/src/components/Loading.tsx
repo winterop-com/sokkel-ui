@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Every loading look the library draws, one for each kind of wait:
  * - `LoadingBar`, a thin bar along an edge, filled when the progress is known and sliding when not;
@@ -10,9 +12,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
+import { LOADING_PART } from './Loading.shared'
+
+export { LOADING_PART, LOADING_WORDS } from './Loading.shared'
 
 /** The words the loading parts say to a screen reader, each overridden by a part's own `label`. */
 export interface LoadingWords {
@@ -21,11 +26,6 @@ export interface LoadingWords {
     /** `PageProgress`'s name. */
     page: string
 }
-
-export const LOADING_WORDS: LoadingWords = { label: 'Loading', page: 'Loading the page' }
-
-/** Where a catalog holds the loading parts' words. */
-export const LOADING_PART: WordsPart<LoadingWords> = { id: 'loading', words: LOADING_WORDS }
 
 /** Whether a wait has lasted `delay` milliseconds; false again as soon as it is over. */
 export function useLongWait(waiting: boolean, delay: number): boolean {

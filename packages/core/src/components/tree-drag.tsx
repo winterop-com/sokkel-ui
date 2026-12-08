@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * The tree's drag layer, which `Tree` loads the first time it is drawn with `onMove` or `onDrop`:
  * its rows dragged on the engine, and the places they and other parts' things land.
@@ -5,14 +7,9 @@
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { createContext, useContext, useId, useRef, type ReactElement, type ReactNode } from 'react'
 
-import { DragDrop, dragData, dragPoint, useDragItem, useDropTarget, type DragData } from './DragDrop'
+import { DragDrop, useDragItem, useDropTarget, type DragData } from './DragDrop'
+import { dragData, dragPoint } from './DragDrop.shared'
 import {
-    canMoveTo,
-    isBranch,
-    treePlace,
-    treeTarget,
-    treeTopTarget,
-    dropPart,
     type TreeDropPart,
     type TreeLoads,
     type TreeNode,
@@ -21,6 +18,7 @@ import {
     type TreeRowDragProps,
     type TreeTarget,
 } from './Tree'
+import { canMoveTo, isBranch, treePlace, treeTarget, treeTopTarget, dropPart } from './Tree.shared'
 
 /** Where a drag would land, for the tree to draw: a row and its part, or the top level's end (`id` null). */
 export interface TreeDropAt {

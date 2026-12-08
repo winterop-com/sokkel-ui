@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 
 /** The theme `<html>` names in `data-theme`, or `tidevann`, the base theme, without one. */

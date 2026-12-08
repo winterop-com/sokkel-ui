@@ -1,10 +1,15 @@
+'use client'
+
 import { Scan, ZoomIn, ZoomOut } from 'lucide-react'
 import { Children, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useGraphControls, type GraphControls } from './context'
+import { GRAPH_VIEW_PART } from './GraphViewButtons.shared'
+
+export { GRAPH_VIEW_PART, GRAPH_VIEW_WORDS } from './GraphViewButtons.shared'
 
 /** The words the view's buttons say. */
 export interface GraphViewWords {
@@ -18,15 +23,6 @@ export interface GraphViewWords {
     /** What the fit button's tooltip says in place of its name. */
     fitHint?: string
 }
-
-export const GRAPH_VIEW_WORDS: GraphViewWords = {
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    fit: 'Fit the graph',
-}
-
-/** Where a catalog holds a graph's view buttons' words. */
-export const GRAPH_VIEW_PART: WordsPart<GraphViewWords> = { id: 'graphView', words: GRAPH_VIEW_WORDS }
 
 const BUTTON =
     'flex size-7 shrink-0 items-center justify-center text-muted-foreground max-md:size-finger outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-solid focus-visible:-outline-offset-focus focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5'

@@ -1,3 +1,5 @@
+'use client'
+
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import type { LucideIcon } from 'lucide-react'
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -8,7 +10,10 @@ import { ResizeHandle } from './ResizeHandle'
 import { ShellDesktop, ShellPanelStrip } from './shell-context'
 import { GroupLabel } from './GroupLabel'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SIDE_PANEL_PART } from './SidePanel.shared'
+
+export { SIDE_PANEL_PART, SIDE_PANEL_WORDS } from './SidePanel.shared'
 
 /** One tab of a side panel. */
 export interface SidePanelTab {
@@ -26,11 +31,6 @@ export interface SidePanelTab {
 export interface SidePanelWords {
     resize: string
 }
-
-export const SIDE_PANEL_WORDS: SidePanelWords = { resize: 'Resize the side panel' }
-
-/** Where a catalog holds a side panel's words. */
-export const SIDE_PANEL_PART: WordsPart<SidePanelWords> = { id: 'sidePanel', words: SIDE_PANEL_WORDS }
 
 export interface SidePanelProps {
     tabs: SidePanelTab[]

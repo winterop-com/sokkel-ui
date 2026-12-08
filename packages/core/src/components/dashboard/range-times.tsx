@@ -1,3 +1,5 @@
+'use client'
+
 import { TimeField } from '../TimeField'
 
 export interface RangeTimesProps {

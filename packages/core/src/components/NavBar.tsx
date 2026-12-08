@@ -1,11 +1,16 @@
+'use client'
+
 import { Menu as MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
 import type { ReactNode } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { POPUP } from '../lib/popup'
 import { Link } from './Link'
+import { NAV_BAR_PART } from './NavBar.shared'
+
+export { NAV_BAR_PART, NAV_BAR_WORDS } from './NavBar.shared'
 
 /** One place the navbar leads to. */
 export interface NavLink {
@@ -20,14 +25,6 @@ export interface NavBarWords {
     menu: string
     navigation: string
 }
-
-export const NAV_BAR_WORDS: NavBarWords = {
-    menu: 'Open the navigation',
-    navigation: 'Main',
-}
-
-/** Where a catalog holds a navigation bar's words. */
-export const NAV_BAR_PART: WordsPart<NavBarWords> = { id: 'navBar', words: NAV_BAR_WORDS }
 
 export interface NavBarProps {
     mark: ReactNode

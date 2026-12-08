@@ -28,9 +28,17 @@
             "types": "./dist/BlockPalette.d.ts",
             "import": "./dist/BlockPalette.js"
         },
+        "./BlockPalette.shared": {
+            "types": "./dist/BlockPalette.shared.d.ts",
+            "import": "./dist/BlockPalette.shared.js"
+        },
         "./BlockPicker": {
             "types": "./dist/BlockPicker.d.ts",
             "import": "./dist/BlockPicker.js"
+        },
+        "./BlockPicker.shared": {
+            "types": "./dist/BlockPicker.shared.d.ts",
+            "import": "./dist/BlockPicker.shared.js"
         },
         "./blocks": {
             "types": "./dist/blocks.d.ts",
@@ -48,6 +56,10 @@
             "types": "./dist/GraphCanvas.d.ts",
             "import": "./dist/GraphCanvas.js"
         },
+        "./GraphCanvas.shared": {
+            "types": "./dist/GraphCanvas.shared.d.ts",
+            "import": "./dist/GraphCanvas.shared.js"
+        },
         "./GraphEdge": {
             "types": "./dist/GraphEdge.d.ts",
             "import": "./dist/GraphEdge.js"
@@ -56,21 +68,41 @@
             "types": "./dist/GraphNode.d.ts",
             "import": "./dist/GraphNode.js"
         },
+        "./GraphNode.shared": {
+            "types": "./dist/GraphNode.shared.d.ts",
+            "import": "./dist/GraphNode.shared.js"
+        },
         "./GraphOverlay": {
             "types": "./dist/GraphOverlay.d.ts",
             "import": "./dist/GraphOverlay.js"
+        },
+        "./GraphOverlay.shared": {
+            "types": "./dist/GraphOverlay.shared.d.ts",
+            "import": "./dist/GraphOverlay.shared.js"
         },
         "./GraphToolbar": {
             "types": "./dist/GraphToolbar.d.ts",
             "import": "./dist/GraphToolbar.js"
         },
+        "./GraphToolbar.shared": {
+            "types": "./dist/GraphToolbar.shared.d.ts",
+            "import": "./dist/GraphToolbar.shared.js"
+        },
         "./GraphViewButtons": {
             "types": "./dist/GraphViewButtons.d.ts",
             "import": "./dist/GraphViewButtons.js"
         },
+        "./GraphViewButtons.shared": {
+            "types": "./dist/GraphViewButtons.shared.d.ts",
+            "import": "./dist/GraphViewButtons.shared.js"
+        },
         "./GraphLayoutMenu": {
             "types": "./dist/GraphLayoutMenu.d.ts",
             "import": "./dist/GraphLayoutMenu.js"
+        },
+        "./GraphLayoutMenu.shared": {
+            "types": "./dist/GraphLayoutMenu.shared.d.ts",
+            "import": "./dist/GraphLayoutMenu.shared.js"
         },
         "./layout": {
             "types": "./dist/layout.d.ts",
@@ -80,21 +112,41 @@
             "types": "./dist/measure.d.ts",
             "import": "./dist/measure.js"
         },
+        "./measure.shared": {
+            "types": "./dist/measure.shared.d.ts",
+            "import": "./dist/measure.shared.js"
+        },
         "./MiniGraph": {
             "types": "./dist/MiniGraph.d.ts",
             "import": "./dist/MiniGraph.js"
+        },
+        "./MiniGraph.shared": {
+            "types": "./dist/MiniGraph.shared.d.ts",
+            "import": "./dist/MiniGraph.shared.js"
         },
         "./NetworkGraph": {
             "types": "./dist/NetworkGraph.d.ts",
             "import": "./dist/NetworkGraph.js"
         },
+        "./NetworkGraph.shared": {
+            "types": "./dist/NetworkGraph.shared.d.ts",
+            "import": "./dist/NetworkGraph.shared.js"
+        },
         "./PipelineGraph": {
             "types": "./dist/PipelineGraph.d.ts",
             "import": "./dist/PipelineGraph.js"
         },
+        "./PipelineGraph.shared": {
+            "types": "./dist/PipelineGraph.shared.d.ts",
+            "import": "./dist/PipelineGraph.shared.js"
+        },
         "./RunGraph": {
             "types": "./dist/RunGraph.d.ts",
             "import": "./dist/RunGraph.js"
+        },
+        "./RunGraph.shared": {
+            "types": "./dist/RunGraph.shared.d.ts",
+            "import": "./dist/RunGraph.shared.js"
         },
         "./StateMachine": {
             "types": "./dist/StateMachine.d.ts",
@@ -103,6 +155,10 @@
         "./use-graph-history": {
             "types": "./dist/use-graph-history.d.ts",
             "import": "./dist/use-graph-history.js"
+        },
+        "./use-graph-history.shared": {
+            "types": "./dist/use-graph-history.shared.d.ts",
+            "import": "./dist/use-graph-history.shared.js"
         },
         "./use-node-graph": {
             "types": "./dist/use-node-graph.d.ts",

@@ -1,12 +1,17 @@
+'use client'
+
 import { Slider as SliderPrimitive } from '@base-ui/react/slider'
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
 import { fromHsv, readColor, toHsv, type Hsv } from '../lib/color-value'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { TypedField, type EntryFieldProps } from './entry'
-import { FIELD_PART, FIELD_WORDS, type FieldWords } from './Field'
+import { type FieldWords } from './Field'
 import { Picker, useOpen } from './pickers'
+import { COLOR_FIELD_PART, COLOR_PICKER_PART } from './ColorField.shared'
+
+export { COLOR_FIELD_PART, COLOR_FIELD_WORDS, COLOR_PICKER_MESSAGES, COLOR_PICKER_PART, COLOR_PICKER_WORDS } from './ColorField.shared'
 
 export type { EntryFieldProps } from './entry'
 
@@ -23,25 +28,6 @@ export interface ColorPickerWords {
     areaValue: (saturation: number, brightness: number) => string
     hue: string
     swatches: string
-}
-
-export const COLOR_PICKER_WORDS: ColorPickerWords = {
-    area: 'Saturation and brightness',
-    areaValue: (saturation, brightness) => `Saturation ${String(saturation)}%, brightness ${String(brightness)}%`,
-    hue: 'Hue',
-    swatches: 'Swatches',
-}
-
-/** Where a catalog holds a color picker's words, and the arguments its phrases name. */
-export const COLOR_PICKER_PART: WordsPart<ColorPickerWords> = {
-    id: 'colorPicker',
-    words: COLOR_PICKER_WORDS,
-    args: { areaValue: 'saturation brightness' },
-}
-
-/** A color picker's phrases as ICU messages in English, for the catalog. */
-export const COLOR_PICKER_MESSAGES: WordMessages<ColorPickerWords> = {
-    areaValue: 'Saturation {saturation}%, brightness {brightness}%',
 }
 
 export interface ColorPickerProps {
@@ -194,23 +180,6 @@ export interface ColorFieldWords extends FieldWords, ColorPickerWords {
     pick: string
     /** The button that empties the field. */
     clear: string
-}
-
-export const COLOR_FIELD_WORDS: ColorFieldWords = {
-    ...FIELD_WORDS,
-    ...COLOR_PICKER_WORDS,
-    unreadable: 'Enter a color',
-    example: 'Write six hex digits after #, or rgb(r, g, b).',
-    pick: 'Choose a color',
-    clear: 'Clear',
-}
-
-/** Where a catalog holds a color field's words. */
-export const COLOR_FIELD_PART: WordsPart<ColorFieldWords> = {
-    id: 'colorField',
-    words: COLOR_FIELD_WORDS,
-    args: { areaValue: 'saturation brightness' },
-    from: [FIELD_PART, COLOR_PICKER_PART],
 }
 
 export interface ColorFieldProps extends Omit<EntryFieldProps<string>, 'min' | 'max'> {

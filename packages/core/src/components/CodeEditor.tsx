@@ -1,3 +1,5 @@
+'use client'
+
 import {
     autocompletion,
     completionKeymap,
@@ -12,20 +14,14 @@ import { yaml } from '@codemirror/lang-yaml'
 import {
     bracketMatching,
     codeFolding,
-    foldAll,
-    foldCode,
     foldGutter,
-    foldKeymap,
     HighlightStyle,
     indentOnInput,
     LanguageSupport,
-    StreamLanguage,
     syntaxHighlighting,
     type StreamParser,
-    unfoldAll,
-    unfoldCode,
 } from '@codemirror/language'
-import { diagnosticCount, forEachDiagnostic, linter, lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint'
+import { diagnosticCount, linter, lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint'
 import { openSearchPanel, search as searchPanel, searchKeymap, SearchQuery, setSearchQuery } from '@codemirror/search'
 import { Compartment, EditorState, Prec, RangeSetBuilder, StateEffect, StateField, type Extension } from '@codemirror/state'
 import {
@@ -39,7 +35,6 @@ import {
     lineNumbers,
     placeholder as placeholderText,
     type DecorationSet,
-    type KeyBinding as EditorKey,
 } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
@@ -49,9 +44,9 @@ import { createRoot } from 'react-dom/client'
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { isApple } from '../lib/keys'
-import { onPluginsChange, pluginLanguage, pluginLanguageForMediaType, type PluginLanguageNames } from '../lib/plugins'
-import { wikiLinksIn, type WikiLink } from '../lib/wiki-links'
-import { useWords, type WordsPart } from '../lib/words'
+import { onPluginsChange, pluginLanguage, type PluginLanguageNames } from '../lib/plugins'
+import { type WikiLink } from '../lib/wiki-links'
+import { useWords } from '../lib/words'
 import { bracketColors as colorBrackets, indentGuides as drawGuides } from './code/guides'
 import { jq } from './code/jq'
 import { markdown } from './code/markdown'
@@ -67,14 +62,50 @@ import {
     type PathDiagnostic,
     type SchemaLanguage,
 } from './code/schema'
-import { sharedLink, type SharedDocument } from './code/shared'
-import { editedHere, fromValue, sameLanguage, sameMarks, sameWords, useSteady } from './code/steady'
+import { type SharedDocument } from './code/shared'
+import { sharedLink } from './code/shared.shared'
+import { useSteady } from './code/steady'
+import { editedHere, fromValue, sameLanguage, sameMarks, sameWords } from './code/steady.shared'
 import { loadedValidate, loadValidate } from './schema/checker'
 import type { JsonSchema } from './schema/read'
+import {
+    CODE_EDITOR_PART,
+    FOLD_KEYS,
+    LARGE_DOCUMENT,
+    type LazyLanguage,
+    codeProblems,
+    codeReadOnly,
+    defineLanguage,
+    followField,
+    isLazy,
+    linkCompletions,
+    loadCodeLanguage,
+    loaded,
+    toCompletion,
+    wikiLinkAt,
+} from './CodeEditor.shared'
+
+export {
+    CODE_EDITOR_PART,
+    CODE_EDITOR_WORDS,
+    FOLD_KEYS,
+    LARGE_DOCUMENT,
+    codeProblems,
+    codeReadOnly,
+    defineLanguage,
+    languageForMediaType,
+    linkCompletions,
+    loadCodeLanguage,
+    wikiLinkAt,
+    SCHEMA_MESSAGES,
+    SCHEMA_PART,
+    SCHEMA_WORDS,
+    sayIssue,
+    createSharedDocument,
+} from './CodeEditor.shared'
 
 export type { CodeSchemaWords } from './code/schema'
-export { SCHEMA_MESSAGES, SCHEMA_PART, SCHEMA_WORDS, sayIssue } from './code/schema'
-export { createSharedDocument, useControlledDocument, useSharedDocument, useSharedText, type SharedDocument } from './code/shared'
+export { useControlledDocument, useSharedDocument, useSharedText, type SharedDocument } from './code/shared'
 
 /** The languages the editor carries itself. */
 type BuiltInLanguage = 'json' | 'yaml' | 'jq' | 'markdown' | 'sql' | 'shell' | 'jinja' | 'text'
@@ -129,27 +160,6 @@ export interface CodeProblem {
     path?: readonly (string | number)[]
 }
 
-/** The diagnostics a state holds (the schema's findings and the marks with a message) as problems, in the document's order. */
-export function codeProblems(state: EditorState): CodeProblem[] {
-    const found: CodeProblem[] = []
-    forEachDiagnostic(state, (diagnostic, from, to) => {
-        const start = state.doc.lineAt(from)
-        const end = state.doc.lineAt(to)
-        found.push({
-            line: start.number,
-            column: from - start.from + 1,
-            endLine: end.number,
-            endColumn: to - end.from + 1,
-            from,
-            to,
-            tone: diagnostic.severity === 'error' || diagnostic.severity === 'warning' ? diagnostic.severity : 'info',
-            message: diagnostic.message,
-            ...((diagnostic as PathDiagnostic).path === undefined ? {} : { path: (diagnostic as PathDiagnostic).path }),
-        })
-    })
-    return found.sort((a, b) => a.from - b.from || a.to - b.to)
-}
-
 /** A word the editor offers while typing. */
 export interface CodeCompletion {
     label: string
@@ -198,58 +208,12 @@ const DRAFT_2020 = 'https://json-schema.org/draft/2020-12/schema'
 /** A key binding's handler, given the document. */
 export type CodeKeyHandler = (value: string) => void
 
-/** A language built from a stream parser, to pass as `language`. */
-export function defineLanguage<State>(spec: StreamParser<State> & { name: string }): LanguageSupport {
-    return new LanguageSupport(StreamLanguage.define(spec))
-}
-
 const NAMED: Record<Exclude<BuiltInLanguage, LazyLanguage>, () => Extension> = {
     json: () => json(),
     yaml: () => yaml(),
     jq: () => jq(),
     markdown: () => markdown(),
     text: () => [],
-}
-
-type LazyLanguage = 'sql' | 'shell' | 'jinja'
-
-/** The languages loaded the first time an editor shows one, so an app that never does carries none of them. */
-const LAZY: Record<LazyLanguage, () => Promise<Extension>> = {
-    sql: () => import('@codemirror/lang-sql').then((module) => module.sql()),
-    shell: () => import('@codemirror/legacy-modes/mode/shell').then((module) => new LanguageSupport(StreamLanguage.define(module.shell))),
-    jinja: () => import('@codemirror/legacy-modes/mode/jinja2').then((module) => new LanguageSupport(StreamLanguage.define(module.jinja2))),
-}
-
-const loaded = new Map<LazyLanguage, Extension>()
-
-const isLazy = (language: CodeLanguage): language is LazyLanguage => typeof language === 'string' && language in LAZY
-
-/** Loads a language the editor carries by name but not at start; the others are there already. */
-export async function loadCodeLanguage(language: CodeLanguageName): Promise<void> {
-    if (!isLazy(language) || loaded.has(language)) return
-    loaded.set(language, await LAZY[language]())
-}
-
-const MEDIA_TYPES: [RegExp, CodeLanguageName][] = [
-    [/^application\/(?:[\w.-]+\+)?json$/, 'json'],
-    [/^(?:application|text)\/(?:x-)?(?:[\w.-]+\+)?yaml$/, 'yaml'],
-    [/^application\/jq$/, 'jq'],
-    [/^text\/(?:x-)?markdown$/, 'markdown'],
-    [/^(?:application|text)\/(?:x-)?sql$/, 'sql'],
-    [/^(?:text\/x-shellscript|application\/x-sh|text\/x-sh)$/, 'shell'],
-    [/^text\/(?:x-)?jinja2?$/, 'jinja'],
-]
-
-/**
- * The language a media type is written in, such as a JSON Schema's `contentMediaType`: an installed
- * plugin's language by the media types it names, JSON and YAML with any `+json` or `+yaml` suffix,
- * jq, markdown, SQL, shell and Jinja; anything else is text.
- */
-export function languageForMediaType(mediaType: string | null | undefined): CodeLanguageName {
-    const type = mediaType?.split(';')[0].trim().toLowerCase() ?? ''
-    const installed = pluginLanguageForMediaType(type)
-    if (installed !== undefined) return installed as CodeLanguageName
-    return MEDIA_TYPES.find(([pattern]) => pattern.test(type))?.[1] ?? 'text'
 }
 
 const built = new WeakMap<CodeLanguageSpec, LanguageSupport>()
@@ -259,13 +223,6 @@ export interface CodeEditorWords {
     /** Read to a screen reader on the editable text: how to leave an editor whose Tab indents. */
     leave: string
 }
-
-export const CODE_EDITOR_WORDS: CodeEditorWords = {
-    leave: 'Tab indents. Press Escape, then Tab, to move on.',
-}
-
-/** Where a catalog holds a code editor's own words. */
-export const CODE_EDITOR_PART: WordsPart<CodeEditorWords> = { id: 'codeEditor', words: CODE_EDITOR_WORDS }
 
 /** The editable text's name for a screen reader, its id for a form's label, and what describes it. */
 function contentAttributes(label: string, id: string | undefined, describedBy: string | undefined): Extension {
@@ -493,29 +450,6 @@ const SIZES = {
     lg: EditorView.theme({ '&': { fontSize: 'var(--text-base)' }, '.cm-scroller': { lineHeight: 'var(--text-base--line-height)' } }),
 }
 
-/**
- * Folding's keys: Mod-. folds the block at the caret and Mod-Shift-. unfolds it, Mod-Alt-. folds
- * every block and Mod-Alt-Shift-. unfolds them, keys any layout types without Alt. CodeMirror's
- * own bracket keys (Ctrl-Shift-[ and ], Ctrl-Alt-[ and ]) stay as the second keys.
- */
-export const FOLD_KEYS: readonly EditorKey[] = [
-    { key: 'Mod-.', run: foldCode },
-    { key: 'Mod-Shift-.', run: unfoldCode },
-    { key: 'Mod-Alt-.', run: foldAll },
-    { key: 'Mod-Alt-Shift-.', run: unfoldAll },
-    ...foldKeymap,
-]
-
-/** A document past this many characters drops folding, bracket colors and indent guides, which walk the whole of it. */
-export const LARGE_DOCUMENT = 1_000_000
-
-/** Read-only and not editable; still focusable, so a click or Tab puts the caret in and its line is shaded. */
-export const codeReadOnly = (readOnly: boolean) => [
-    EditorState.readOnly.of(readOnly),
-    EditorView.editable.of(!readOnly),
-    readOnly ? EditorView.contentAttributes.of({ tabindex: '0' }) : [],
-]
-
 const NO_MARKS: readonly CodeMark[] = []
 
 /** Keeps a one-line editor to one line: a line break typed or pasted becomes a space. */
@@ -624,50 +558,11 @@ function wordAt(state: EditorState, pos: number): { from: number; to: number; te
     return { from: line.from + start, to: line.from + end, text: line.text.slice(start, end) }
 }
 
-function toCompletion(item: CodeCompletion): Completion {
-    return { label: item.label, detail: item.detail, info: item.docs, type: item.kind, apply: item.apply }
-}
-
 /** The names a `[[link]]` completes from: a list, or a function of what is typed after the brackets. */
 export type CodeLinks = readonly CodeCompletion[] | ((query: string) => readonly CodeCompletion[] | Promise<readonly CodeCompletion[]>)
 
-/**
- * The names offered as a `[[link]]` is typed, from the brackets on, matched against what follows
- * them. The one chosen is put in with the closing `]]`, unless they follow already.
- */
-export async function linkCompletions(context: CompletionContext, links: CodeLinks): Promise<CompletionResult | null> {
-    const typed = context.matchBefore(/\[\[[^[\]\n]*/)
-    if (typed === null) return null
-    const query = typed.text.slice(2)
-    const list = typeof links === 'function' ? await links(query) : links
-    const closed = context.state.sliceDoc(context.pos, context.pos + 2) === ']]'
-    return {
-        from: typed.from + 2,
-        options: list.map((item) => ({ ...toCompletion(item), apply: `${item.apply ?? item.label}${closed ? '' : ']]'}` })),
-        validFor: /^[^[\]\n]*$/,
-    }
-}
-
-/** The `[[links]]` of a document outside its code, each marked so a held Mod key can show it is followed by a click. */
-const followField = StateField.define<{ links: readonly WikiLink[]; set: DecorationSet }>({
-    create: (state) => linkMarks(state.doc.toString()),
-    update: (value, transaction) => (transaction.docChanged ? linkMarks(transaction.newDoc.toString()) : value),
-    provide: (field) => EditorView.decorations.from(field, (value) => value.set),
-})
-
-function linkMarks(text: string): { links: readonly WikiLink[]; set: DecorationSet } {
-    const links = wikiLinksIn(text)
-    const mark = Decoration.mark({ class: 'cm-wikiLink' })
-    return { links, set: Decoration.set(links.map((link) => mark.range(link.from, link.to))) }
-}
-
 /** Whether the follow key is held: ⌘ on an Apple device, Ctrl elsewhere, as CodeMirror's Mod reads. */
 const followKey = (event: MouseEvent | KeyboardEvent) => (isApple() ? event.metaKey : event.ctrlKey)
-
-/** The `[[link]]` under a position in the document, if any. */
-export function wikiLinkAt(state: EditorState, pos: number): WikiLink | undefined {
-    return state.field(followField, false)?.links.find((link) => link.from <= pos && pos < link.to)
-}
 
 /**
  * Follows a `[[link]]` on a click with Mod held (⌘ on a Mac, Ctrl elsewhere), the links underlined

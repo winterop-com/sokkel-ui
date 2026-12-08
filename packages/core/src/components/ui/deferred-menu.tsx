@@ -20,8 +20,15 @@ import {
     type Ref,
     type RefObject,
 } from 'react'
+import { standInOpens } from './deferred-menu.shared'
+
+export { standInOpens } from './deferred-menu.shared'
 
 type MenuParts = (typeof import('./menu-engine'))['Menu']
+
+/** Base UI's menu handed down by a part that has it at once, such as a menu bar, whose menus are then never stand-ins. */
+export const menuPartsAtOnce = createContext<MenuParts | undefined>(undefined)
+
 type ContextMenuParts = (typeof import('./context-menu-engine'))['ContextMenu']
 
 /** Parts fetched once and shared by every menu after: undefined until they arrive, a failed fetch tried again on the next ask. */
@@ -60,9 +67,6 @@ function fetched<T>(fetch: () => Promise<T>): Fetched<T> {
 // Pure, so an app that draws no context menu bundles no context menu.
 const menuParts = /* @__PURE__ */ fetched(() => import('./menu-engine').then((module) => module.Menu))
 const contextMenuParts = /* @__PURE__ */ fetched(() => import('./context-menu-engine').then((module) => module.ContextMenu))
-
-/** Base UI's menu handed down by a part that has it at once, such as a menu bar, whose menus are then never stand-ins. */
-export const menuPartsAtOnce = createContext<MenuParts | undefined>(undefined)
 
 const nothing = () => undefined
 
@@ -185,14 +189,6 @@ function MenuTriggerStandIn({
             props,
         ),
     })
-}
-
-/**
- * Whether a key pressed on a menu's stand-in trigger opens the menu: the arrows always, and Enter or
- * Space when the trigger is not a native button, whose own click carries them otherwise.
- */
-export function standInOpens(key: string, nativeButton: boolean): boolean {
-    return key === 'ArrowDown' || key === 'ArrowUp' || (!nativeButton && (key === 'Enter' || key === ' '))
 }
 
 /**

@@ -8,18 +8,16 @@ import { Button } from './button'
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 import { CheckIcon, CopyIcon } from 'lucide-react'
 import { useCopy } from '../../hooks/use-copy'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
+import { CODE_BLOCK_PART } from './code-block.shared'
+
+export { CODE_BLOCK_PART, CODE_BLOCK_WORDS } from './code-block.shared'
 
 /** The words of a code block's copy button: its name, and its name for a moment after a press. */
 export interface CodeBlockWords {
     copy: string
     copied: string
 }
-
-export const CODE_BLOCK_WORDS: CodeBlockWords = { copy: 'Copy', copied: 'Copied' }
-
-/** Where a catalog holds a code block's words. */
-export const CODE_BLOCK_PART: WordsPart<CodeBlockWords> = { id: 'codeBlock', words: CODE_BLOCK_WORDS }
 
 // The editor's ground is laid as an image over the variant's own ground, so it washes it rather than replacing it.
 const codeBlockVariants = cva(

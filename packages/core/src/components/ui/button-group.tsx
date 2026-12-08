@@ -1,26 +1,14 @@
+'use client'
+
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { type VariantProps } from 'class-variance-authority'
 import { cn } from '../../lib/cn'
 
 import { Separator } from './separator'
+import { buttonGroupVariants } from './button-group.shared'
 
-const buttonGroupVariants = cva(
-    "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-control [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
-    {
-        variants: {
-            orientation: {
-                horizontal:
-                    '*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-control! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0',
-                vertical:
-                    'flex-col *:data-slot:justify-start *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-control! [&>[data-slot][data-square]]:justify-center [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0',
-            },
-        },
-        defaultVariants: {
-            orientation: 'horizontal',
-        },
-    },
-)
+export { buttonGroupVariants } from './button-group.shared'
 
 export type ButtonGroupProps = React.ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>
 
@@ -73,4 +61,4 @@ function ButtonGroupSeparator({ className, orientation = 'vertical', ...props }:
     )
 }
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants }
+export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText }

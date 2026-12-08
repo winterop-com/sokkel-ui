@@ -1,7 +1,12 @@
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+'use client'
+
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
-import { buttonVariants } from './ui/button'
+import { buttonVariants } from './ui/button.shared'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader } from './ui/empty'
+import { NOT_FOUND_PART } from './NotFound.shared'
+
+export { NOT_FOUND_MESSAGES, NOT_FOUND_PART, NOT_FOUND_WORDS } from './NotFound.shared'
 
 /** What a not-found page says. */
 export interface NotFoundWords {
@@ -11,18 +16,6 @@ export interface NotFoundWords {
     /** The link back to the app's first page. */
     home: string
 }
-
-export const NOT_FOUND_WORDS: NotFoundWords = {
-    title: 'Nothing at this address',
-    detail: (address) => `There is no page at ${address}.`,
-    home: 'Go home',
-}
-
-/** Where a catalog holds a not-found page's words, and the arguments its phrases name. */
-export const NOT_FOUND_PART: WordsPart<NotFoundWords> = { id: 'notFound', words: NOT_FOUND_WORDS, args: { detail: 'address' } }
-
-/** A not-found page's phrases as ICU messages in English, for the catalog. */
-export const NOT_FOUND_MESSAGES: WordMessages<NotFoundWords> = { detail: 'There is no page at {address}.' }
 
 export interface NotFoundProps {
     /** The address that leads nowhere, as the reader sees it; the location's hash (`#/jobs/gone`) by default. */

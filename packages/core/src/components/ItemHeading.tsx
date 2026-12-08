@@ -1,8 +1,13 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { useClamped } from '../hooks/use-clamped'
 import { cn } from '../lib/cn'
 import { TITLE_LINES, type TitleLines } from '../lib/title-lines'
+import { codeBreaks, identityOf } from './ItemHeading.shared'
+
+export { codeBreaks, identityOf } from './ItemHeading.shared'
 
 /** What a thing's heading says: its name, else its code, and the code beside or under it only when the name is not it. */
 export interface Identity {
@@ -11,17 +16,6 @@ export interface Identity {
     code?: string
     /** The heading is the code, so it is drawn in the code face. */
     codeIsHeading: boolean
-}
-
-/** A code with a place to wrap after each of its own breaks (`-`, `.`, `_`, `/`, `:`), so a long one wraps there rather than mid-word. */
-export function codeBreaks(code: string): ReactNode[] {
-    return code.split(/(?<=[-._/:])/).flatMap((part, index) => (index === 0 ? [part] : [<wbr key={index} />, part]))
-}
-
-/** A thing's heading and the code shown apart from it: the name where there is one, else the code, the code shown once. */
-export function identityOf(name: ReactNode, code: string | undefined): Identity {
-    const codeIsHeading = code !== undefined && (name === undefined || name === null || name === code)
-    return codeIsHeading ? { heading: code, codeIsHeading } : { heading: name, code, codeIsHeading }
 }
 
 export interface ItemHeadingProps {

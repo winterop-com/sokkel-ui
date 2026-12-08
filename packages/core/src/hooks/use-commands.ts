@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useEffect, useId, useMemo, useState, type DependencyList } from 'react'
 
 import type { PaletteGroup } from '../components/CommandPalette'

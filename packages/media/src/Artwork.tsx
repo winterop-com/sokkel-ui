@@ -1,10 +1,12 @@
+'use client'
+
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { ARTWORK_HUES, COVER_INKS, coverFor, coverShapes, drawCover, type ArtworkCover, type ArtworkMotif } from './cover-seed'
-import type { MediaSessionDrawing } from './media-session'
+import { ARTWORK_HUES, COVER_INKS, coverFor, coverShapes, type ArtworkCover, type ArtworkMotif } from './cover-seed'
 
-export { ARTWORK_HUES, ARTWORK_MOTIFS, coverFor, seedHash } from './cover-seed'
+export { coverArtwork, ARTWORK_HUES, ARTWORK_MOTIFS, coverFor, seedHash } from './Artwork.shared'
+
 export type { ArtworkCover, ArtworkHue, ArtworkMotif } from './cover-seed'
 export type { MediaSessionDrawing } from './media-session'
 
@@ -93,43 +95,4 @@ function Motif({ motif, width }: { motif: ArtworkMotif; width: number }) {
             <path key={index} d={d} fill="none" stroke={COVER_INKS[ink]} strokeWidth={stroke} strokeLinecap="round" opacity={opacity} />
         ),
     )
-}
-
-/**
- * A drawn cover as the operating system's media session takes artwork (`useMediaSession`): drawn on
- * a canvas at each size it asks for, in the hues the page's theme gives the tokens as it is drawn,
- * keyed by the cover so the same cover is not told again.
- */
-export function coverArtwork(cover: ArtworkCover): MediaSessionDrawing {
-    return {
-        key: `cover:${cover.motif}:${cover.from}:${cover.to}`,
-        draw: (context, size) => {
-            withPaint((paint) => {
-                drawCover(context, cover, size, paint)
-            })
-        },
-    }
-}
-
-/**
- * Runs `draw` with a function that turns a token into the color the page resolves it to, read from
- * an element put in the page for as long as it runs, so the theme on the root applies.
- */
-function withPaint(draw: (paint: (token: string) => string) => void) {
-    const probe = document.createElement('span')
-    probe.hidden = true
-    document.body.append(probe)
-    const seen = new Map<string, string>()
-    try {
-        draw((token) => {
-            const known = seen.get(token)
-            if (known !== undefined) return known
-            probe.style.color = token
-            const color = getComputedStyle(probe).color
-            seen.set(token, color)
-            return color
-        })
-    } finally {
-        probe.remove()
-    }
 }

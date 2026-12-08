@@ -1,4 +1,5 @@
-import { tooltipMarkup, type TooltipRow } from '../look'
+import { type TooltipRow } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { farCorners, tickWriter } from './axes'
 import { candleShape, rose, type Candle } from './legend-candles'
 import { tones } from './legend-waterfall'

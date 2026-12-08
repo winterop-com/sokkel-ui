@@ -1,9 +1,14 @@
+'use client'
+
 import { useRef } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { formatTime } from '@winterop-com/sokkel-ui/media/time'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useFollow } from './use-follow'
+import { TRANSCRIPT_PART, transcriptLineAt } from './Transcript.shared'
+
+export { TRANSCRIPT_MESSAGES, TRANSCRIPT_PART, TRANSCRIPT_WORDS, transcriptLineAt } from './Transcript.shared'
 
 /** One line of a transcript: what was said, from the second it starts, and who said it. */
 export interface TranscriptLine {
@@ -22,28 +27,6 @@ export interface TranscriptWords {
     none: string
     /** A line's name for a screen reader, given its time as written and its words. */
     seek: (time: string, text: string) => string
-}
-
-export const TRANSCRIPT_WORDS: TranscriptWords = {
-    label: 'Transcript',
-    none: 'No transcript',
-    seek: (time, text) => `Play from ${time}: ${text}`,
-}
-
-/** Where a catalog holds a transcript's words, and the arguments its phrases name. */
-export const TRANSCRIPT_PART: WordsPart<TranscriptWords> = { id: 'transcript', words: TRANSCRIPT_WORDS, args: { seek: 'time text' } }
-
-/** A transcript's phrases as ICU messages in English, for the catalog. */
-export const TRANSCRIPT_MESSAGES: WordMessages<TranscriptWords> = { seek: 'Play from {time}: {text}' }
-
-/** The line being said at `position`: the last one started by then, or -1 before the first. */
-export function transcriptLineAt(lines: readonly TranscriptLine[], position: number): number {
-    let found = -1
-    for (let index = 0; index < lines.length; index += 1) {
-        if (lines[index].start > position) break
-        found = index
-    }
-    return found
 }
 
 export interface TranscriptProps {

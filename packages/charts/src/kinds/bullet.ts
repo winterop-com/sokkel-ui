@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { valueTicks } from './axes'
 import { bandColors, bandName, bulletFigures } from './legend-bullet'
 import { written, categoryLabels, categoryText, wordsOf, type ChartBuilder } from './spec'

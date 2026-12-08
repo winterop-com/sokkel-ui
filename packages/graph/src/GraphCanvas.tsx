@@ -1,3 +1,5 @@
+'use client'
+
 import '@xyflow/react/dist/base.css'
 
 import {
@@ -13,7 +15,6 @@ import {
     type Edge,
     type EdgeTypes,
     type Node,
-    type NodeChange,
     type NodeChangeset,
     type NodeTypes,
     type ReactFlowInstance,
@@ -24,9 +25,10 @@ import { CircleAlert } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 
 import { useIsMobile } from '@winterop-com/sokkel-ui/hooks/use-mobile'
-import { PointMenu, menuPoint, type PointMenuItem } from '@winterop-com/sokkel-ui/PointMenu'
+import { PointMenu, type PointMenuItem } from '@winterop-com/sokkel-ui/PointMenu'
+import { menuPoint } from '@winterop-com/sokkel-ui/PointMenu.shared'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { GRAPH_DRAG_TYPE } from './blocks'
 import {
     GraphBendContext,
@@ -45,7 +47,6 @@ import {
     EDGE_BEND,
     FIT_MAX_ZOOM,
     FIT_MIN_ZOOM,
-    FIT_PADDING,
     FIT_PADDING_SIDE,
     FITTED_GROUND,
     fitLeast,
@@ -53,8 +54,6 @@ import {
     GRAPH_WHEEL_STEP_MS,
     MAX_ZOOM,
     MIN_ZOOM,
-    NARROW_FIT_MIN_ZOOM,
-    NARROW_GRAPH,
     startOfOverflow,
     steppedZoom,
     wheelZoomFactor,
@@ -63,7 +62,21 @@ import {
     type GraphPoint,
 } from './layout'
 import type { GraphSizing } from './use-node-graph'
-import { GRAPH_VIEW_PART, GRAPH_VIEW_WORDS, GraphViewButtons, type GraphViewWords } from './GraphViewButtons'
+import { GraphViewButtons, type GraphViewWords } from './GraphViewButtons'
+import { GRAPH_PART, answeredDrops, boxInView, edgeClickAlone, edgesWhileDragged, graphMenu, pickedNode } from './GraphCanvas.shared'
+
+export {
+    GRAPH_PART,
+    GRAPH_WORDS,
+    answeredDrops,
+    boxInView,
+    edgeClickAlone,
+    edgesWhileDragged,
+    fitDirection,
+    graphMenu,
+    pickedNode,
+    wrapFor,
+} from './GraphCanvas.shared'
 
 export type { GraphBox, GraphControls } from './context'
 
@@ -90,18 +103,6 @@ export interface GraphWords extends GraphViewWords {
     insert: string
 }
 
-export const GRAPH_WORDS: GraphWords = {
-    label: 'Graph',
-    ...GRAPH_VIEW_WORDS,
-    empty: 'Nothing to show',
-    select: 'Press enter or space to select it.',
-    append: 'Add a step after this one',
-    insert: 'Add a step here',
-}
-
-/** Where a catalog holds a graph's words; its view buttons' are those buttons' own. */
-export const GRAPH_PART: WordsPart<GraphWords> = { id: 'graph', words: GRAPH_WORDS, from: [GRAPH_VIEW_PART] }
-
 /** A point a gesture ended at: on the screen, and in the graph's own coordinates. */
 export interface GraphPointer {
     clientX: number
@@ -118,13 +119,6 @@ export interface GraphMenu {
 
 /** What a canvas's menu gives for a right click: the rows alone, a menu with its head, or null for none. */
 export type GraphMenuItems = GraphMenu | readonly PointMenuItem[] | null
-
-/** The rows and head a canvas's menu was given, or null for an empty one. */
-export function graphMenu(given: GraphMenuItems): GraphMenu | null {
-    if (given === null) return null
-    const menu: GraphMenu = 'items' in given ? given : { items: given }
-    return menu.items.length === 0 ? null : menu
-}
 
 /**
  * The menus a canvas opens at a right click (or the menu key on a chosen box), on any canvas, editable
@@ -175,45 +169,6 @@ export interface GraphEditing {
 
 /** How long after a resize a new placement counts as the graph laid out anew for it. */
 const RELAYOUT_AFTER_RESIZE_MS = 1000
-
-/** Whether a box, in the graph's own pixels, is wholly in a canvas of this size under this view. */
-export function boxInView(
-    box: { x: number; y: number; width: number; height: number },
-    view: { x: number; y: number; zoom: number },
-    canvas: { width: number; height: number },
-): boolean {
-    const left = box.x * view.zoom + view.x
-    const top = box.y * view.zoom + view.y
-    return left >= 0 && top >= 0 && left + box.width * view.zoom <= canvas.width && top + box.height * view.zoom <= canvas.height
-}
-
-/** How finely a canvas's room is told apart for wrapping, so a resize lays the graph out again only past a step. */
-const ROOM_STEP = 48
-
-/**
- * What a view wraps a graph running right by: `wrapWidth` alone, or with `toCanvas` the canvas's
- * room too, in the graph's own pixels at the least zoom a fit goes to: across at `leastZoom` (on a
- * narrow canvas with `narrowFit`, the narrow fit's floor), since a fit goes under it only for height,
- * and down at the lower of it and `tallFit`. A graph that fits there stays whole. A canvas as tall
- * as its drawing, `fitted`, gives no height to wrap by.
- */
-export function wrapFor(
-    wrapWidth: number | undefined,
-    toCanvas: boolean | undefined,
-    canvas: { width: number; height: number } | undefined,
-    leastZoom: number = FIT_MIN_ZOOM,
-    { tallFit = leastZoom, narrowFit = true }: { tallFit?: number; narrowFit?: boolean } = {},
-): Pick<GraphLayoutStyle, 'wrapWidth' | 'wrapRoom'> {
-    if (toCanvas !== true || canvas === undefined || canvas.width <= 0) return { wrapWidth }
-    const across = narrowFit && canvas.width < NARROW_GRAPH ? Math.min(leastZoom, NARROW_FIT_MIN_ZOOM) : leastZoom
-    const room = (length: number, zoom: number) => Math.floor((length * (1 - 2 * FIT_PADDING)) / zoom / ROOM_STEP) * ROOM_STEP
-    return { wrapWidth, wrapRoom: { width: room(canvas.width, across), height: room(canvas.height, Math.min(leastZoom, tallFit)) } }
-}
-
-/** The direction a flow is laid out in for the width its canvas has: down when narrow, else right. */
-export function fitDirection(width: number | undefined): GraphDirection {
-    return width !== undefined && width > 0 && width < NARROW_GRAPH ? 'down' : 'right'
-}
 
 /**
  * What every ready-made graph view takes besides its data: the choice, the direction and frame, how
@@ -331,53 +286,6 @@ function drawingBounds(flow: ReactFlowInstance): { x: number; y: number; width: 
     const nodes = flow.getNodesBounds(flow.getNodes())
     const points = edgePoints(flow.getEdges())
     return boundsOf([nodes, ...points.map((point) => ({ ...point, width: 0, height: 0 }))])
-}
-
-/**
- * The node a batch of React Flow's changes chooses, or undefined when it chooses none. A batch that
- * only lets a node go, such as React Flow's own Escape on a focused node, is not reported: the choice
- * is let go of by a press on the ground, so an Escape meant for the window around the canvas keeps it.
- */
-export function pickedNode(changes: readonly NodeChange[]): string | undefined {
-    for (const change of changes) if (change.type === 'select' && change.selected) return change.id
-    return undefined
-}
-
-/**
- * Whether a click on an edge makes it the only choice, letting go of the chosen nodes so a delete
- * removes the edge alone: it does unless the key that adds to a choice is held where several may be chosen.
- */
-export function edgeClickAlone(event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }, multiple: boolean): boolean {
-    return !(multiple && (event.shiftKey || event.metaKey || event.ctrlKey))
-}
-
-/**
- * The edges with the route elk drew dropped from each one whose end is being dragged, so it follows
- * the box as a line between their handles rather than staying where the box was.
- */
-export function edgesWhileDragged<E extends Edge>(edges: readonly E[], dragged: Readonly<Record<string, unknown>>): E[] {
-    return edges.map((edge) => {
-        if (dragged[edge.source] === undefined && dragged[edge.target] === undefined) return edge
-        const data = edge.data as { points?: unknown; labelAt?: unknown } | undefined
-        if (data?.points === undefined && data?.labelAt === undefined) return edge
-        const { points: _points, labelAt: _labelAt, ...rest } = data
-        return { ...edge, data: rest }
-    })
-}
-
-/**
- * The boxes let go whose drop the app has answered: each is gone from `nodes` or stands somewhere
- * other than where it stood when it was let go. `waiting` holds that earlier place by node id.
- */
-export function answeredDrops(
-    nodes: readonly { id: string; position: { x: number; y: number } }[],
-    waiting: Readonly<Record<string, { x: number; y: number }>>,
-): string[] {
-    const at = new Map(nodes.map((node) => [node.id, node.position]))
-    return Object.keys(waiting).filter((id) => {
-        const now = at.get(id)
-        return now === undefined || now.x !== waiting[id].x || now.y !== waiting[id].y
-    })
 }
 
 /** How long a box let go stays where it was dropped when the app does not move it, as when the app refuses the move. */

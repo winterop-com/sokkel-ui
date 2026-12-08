@@ -1,15 +1,18 @@
+'use client'
+
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
-import { describedBy, Field, type FieldWords, type RequiredMark } from './Field'
-import { worst, type Issue } from './IssueMark'
+import { Field, type FieldWords, type RequiredMark } from './Field'
+import { describedBy } from './Field.shared'
+import { type Issue } from './IssueMark'
+import { worst } from './IssueMark.shared'
 import { Input } from './ui/input'
+import { FRAME_BUTTON } from './entry.shared'
 
-/** A small button inside a typed field's frame: the picker, a clear, a step. */
-export const FRAME_BUTTON =
-    'flex size-(--density-control-xs) shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-disabled data-popup-open:bg-hover'
+export { FRAME_BUTTON } from './entry.shared'
 
 /** What a typed field holds: the value it stands for, and the text in its input. */
 export interface Entry<V> {

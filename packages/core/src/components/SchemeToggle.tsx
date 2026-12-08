@@ -1,23 +1,20 @@
+'use client'
+
 import { Moon, Sun } from 'lucide-react'
 
 import { useScheme } from '../hooks/use-scheme'
 import type { ResolvedScheme, Scheme } from '../lib/appearance'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { IconButton } from './IconButton'
+import { SCHEME_TOGGLE_PART } from './SchemeToggle.shared'
+
+export { SCHEME_TOGGLE_PART, SCHEME_TOGGLE_WORDS } from './SchemeToggle.shared'
 
 /** The words a scheme toggle says. */
 export interface SchemeToggleWords {
     toLight: string
     toDark: string
 }
-
-export const SCHEME_TOGGLE_WORDS: SchemeToggleWords = {
-    toLight: 'Switch to light',
-    toDark: 'Switch to dark',
-}
-
-/** Where a catalog holds a scheme toggle's words. */
-export const SCHEME_TOGGLE_PART: WordsPart<SchemeToggleWords> = { id: 'schemeToggle', words: SCHEME_TOGGLE_WORDS }
 
 export interface SchemeToggleProps {
     /** The scheme shown, when the app holds it; left out, the toggle follows `useScheme`. */

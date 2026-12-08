@@ -1,10 +1,15 @@
+'use client'
+
 import * as React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import { cn } from '../../lib/cn'
 
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { Button } from './button'
 import { XIcon } from 'lucide-react'
+import { SHEET_PART } from './sheet.shared'
+
+export { SHEET_PART, SHEET_WORDS } from './sheet.shared'
 
 export type SheetProps = SheetPrimitive.Root.Props
 
@@ -56,11 +61,6 @@ export type SheetContentProps = SheetPrimitive.Popup.Props & {
 export interface SheetWords {
     close: string
 }
-
-export const SHEET_WORDS: SheetWords = { close: 'Close' }
-
-/** Where a catalog holds a sheet's words. */
-export const SHEET_PART: WordsPart<SheetWords> = { id: 'sheet', words: SHEET_WORDS }
 
 function SheetContent({
     className,

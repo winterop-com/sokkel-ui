@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 import { motionReduced, systemReducedMotion } from '@winterop-com/sokkel-ui/lib/appearance'

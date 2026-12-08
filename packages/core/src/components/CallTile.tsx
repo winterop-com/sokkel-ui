@@ -1,10 +1,15 @@
+'use client'
+
 import { Hand, MicOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import type { KindColor } from '../lib/kind'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { PersonAvatar } from './PersonAvatar'
+import { CALL_TILE_PART } from './CallTile.shared'
+
+export { CALL_TILE_PART, CALL_TILE_WORDS } from './CallTile.shared'
 
 export interface CallTileWords {
     /** The muted mark's name, beside the person's name. */
@@ -14,11 +19,6 @@ export interface CallTileWords {
     /** The ring's name while they speak. */
     speaking: string
 }
-
-export const CALL_TILE_WORDS: CallTileWords = { muted: 'Muted', handRaised: 'Hand raised', speaking: 'Speaking' }
-
-/** Where a catalog holds a call tile's words. */
-export const CALL_TILE_PART: WordsPart<CallTileWords> = { id: 'callTile', words: CALL_TILE_WORDS }
 
 /**
  * The person's picture in a tile: 16 percent of the tile's width (28 of its height, at 16:9), never

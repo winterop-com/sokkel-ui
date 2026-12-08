@@ -1,12 +1,17 @@
+'use client'
+
 import { ShieldAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Code } from './Code'
-import { digest } from './ToolCall'
+import { digest } from './ToolCall.shared'
 import { Button } from './ui/button'
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceLine, TraceTitle } from './ui/trace'
+import { CONFIRM_PART } from './ConfirmCard.shared'
+
+export { CONFIRM_PART, CONFIRM_WORDS } from './ConfirmCard.shared'
 
 export type ConfirmState = 'pending' | 'approved' | 'denied' | 'expired'
 
@@ -28,19 +33,6 @@ export interface ConfirmWords {
     /** The control that opens the call, when `details` folds it away. */
     details: string
 }
-
-export const CONFIRM_WORDS: ConfirmWords = {
-    approve: 'Approve',
-    deny: 'Deny',
-    approved: 'Approved',
-    denied: 'Denied',
-    expired: 'Denied: no answer in time',
-    heading: 'Approval required',
-    details: 'View change',
-}
-
-/** Where a catalog holds a confirm card's words. */
-export const CONFIRM_PART: WordsPart<ConfirmWords> = { id: 'confirm', words: CONFIRM_WORDS }
 
 const FRAME: Record<ConfirmAppearance, { pending: string; settled: string }> = {
     warning: {

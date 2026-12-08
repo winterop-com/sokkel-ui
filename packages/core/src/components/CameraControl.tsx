@@ -1,3 +1,5 @@
+'use client'
+
 import {
     ArrowDown,
     ArrowDownLeft,
@@ -14,8 +16,11 @@ import {
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Button } from './ui/button'
+import { CAMERA_CONTROL_PART } from './CameraControl.shared'
+
+export { CAMERA_CONTROL_PART, CAMERA_CONTROL_WORDS } from './CameraControl.shared'
 
 /** Where a camera turns: -1, 0 or 1 across (left to right) and down the picture (up to down). */
 export interface CameraMove {
@@ -47,25 +52,6 @@ export interface CameraControlWords {
     /** The presets' group. */
     presets: string
 }
-
-export const CAMERA_CONTROL_WORDS: CameraControlWords = {
-    pad: 'Pan and tilt',
-    up: 'Tilt up',
-    down: 'Tilt down',
-    left: 'Pan left',
-    right: 'Pan right',
-    upLeft: 'Up and left',
-    upRight: 'Up and right',
-    downLeft: 'Down and left',
-    downRight: 'Down and right',
-    home: 'Home',
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    presets: 'Presets',
-}
-
-/** Where a catalog holds a camera control's words. */
-export const CAMERA_CONTROL_PART: WordsPart<CameraControlWords> = { id: 'cameraControl', words: CAMERA_CONTROL_WORDS }
 
 export interface CameraControlProps {
     /** Called with a direction while one is held, and `null` once it is let go: the camera turns for as long as it is held. */

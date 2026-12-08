@@ -804,7 +804,7 @@ describe('the kinds apart', () => {
             const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1])
             // A legend reads the shaping it shares, never a builder or the registry of every kind.
             for (const imported of imports)
-                expect(imported).toMatch(/^(\.\.\/(ChartLegend|data|look|shapes|stats)|\.\/(spec|legend-[a-z]+))$/)
+                expect(imported).toMatch(/^(\.\.\/(ChartLegend|data|look|shapes|stats)(\.shared)?|\.\/(spec|legend-[a-z]+))$/)
         }
         expect(files.size).toBeGreaterThan(5)
     })

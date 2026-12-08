@@ -1,11 +1,16 @@
+'use client'
+
 import { Bell, BellOff } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Count } from './Count'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from './ui/popover'
+import { NOTIFICATION_INBOX_PART } from './NotificationInbox.shared'
+
+export { NOTIFICATION_INBOX_MESSAGES, NOTIFICATION_INBOX_PART, NOTIFICATION_INBOX_WORDS } from './NotificationInbox.shared'
 
 /** How a notice stands out: a neutral one, or one in a status tone. */
 export type NoticeTone = 'neutral' | 'good' | 'warning' | 'critical'
@@ -33,26 +38,6 @@ export interface NotificationInboxWords {
     empty: string
     /** Said to a screen reader of a notice not read yet. */
     unread: string
-}
-
-export const NOTIFICATION_INBOX_WORDS: NotificationInboxWords = {
-    bell: (count) => (count === 0 ? 'Notifications' : `Notifications, ${count.toLocaleString('en-US')} unread`),
-    title: 'Notifications',
-    markAllRead: 'Mark all as read',
-    empty: 'You are all caught up',
-    unread: 'Unread',
-}
-
-/** Where a catalog holds a notification inbox's words, and the arguments its phrases name. */
-export const NOTIFICATION_INBOX_PART: WordsPart<NotificationInboxWords> = {
-    id: 'notificationInbox',
-    words: NOTIFICATION_INBOX_WORDS,
-    args: { bell: 'count' },
-}
-
-/** A notification inbox's phrases as ICU messages in English, for the catalog. */
-export const NOTIFICATION_INBOX_MESSAGES: WordMessages<NotificationInboxWords> = {
-    bell: '{count, plural, =0 {Notifications} other {Notifications, # unread}}',
 }
 
 export interface NotificationInboxProps {

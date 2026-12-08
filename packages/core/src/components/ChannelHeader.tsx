@@ -1,13 +1,18 @@
+'use client'
+
 import { IconButton } from './IconButton'
 import { ChevronDown, Hash, Lock, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { ChatFace, type ChatPerson } from './ChatMessage'
 import { PersonAvatar, PresenceDot, type Presence } from './PersonAvatar'
 import { Button } from './ui/button'
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs'
+import { CHANNEL_HEADER_PART } from './ChannelHeader.shared'
+
+export { CHANNEL_HEADER_MESSAGES, CHANNEL_HEADER_PART, CHANNEL_HEADER_WORDS } from './ChannelHeader.shared'
 
 /** An icon button at the end of the header: pinned messages, search, more. */
 export interface ChannelHeaderAction {
@@ -35,28 +40,6 @@ export interface ChannelHeaderWords {
     details: (name: string) => string
     presence: Record<Presence, string>
     tabs: string
-}
-
-export const CHANNEL_HEADER_WORDS: ChannelHeaderWords = {
-    channel: 'Channel',
-    private: 'Private channel',
-    members: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'member' : 'members'}`,
-    details: (name) => `Details for ${name}`,
-    presence: { active: 'Active', away: 'Away', offline: 'Offline' },
-    tabs: 'Views',
-}
-
-/** Where a catalog holds a channel header's words, and the arguments its phrases name. */
-export const CHANNEL_HEADER_PART: WordsPart<ChannelHeaderWords> = {
-    id: 'channelHeader',
-    words: CHANNEL_HEADER_WORDS,
-    args: { members: 'count', details: 'name' },
-}
-
-/** A channel header's phrases as ICU messages in English, for the catalog. */
-export const CHANNEL_HEADER_MESSAGES: WordMessages<ChannelHeaderWords> = {
-    members: '{count, plural, one {# member} other {# members}}',
-    details: 'Details for {name}',
 }
 
 export interface ChannelHeaderProps {

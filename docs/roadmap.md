@@ -673,10 +673,12 @@ Should:
   no word to translate (`filterBar.number` and `date`, `fileField.either`, `cron.sentence`, and
   `schemaForm.say`, which says through `schemaIssue.*`). Still to do: right-to-left (logical sides,
   below).
-- **`'use client'`** on the components that use hooks. The directive covers a whole module, and
-  223 such modules also export plain values (866 of them: 397 `*_WORDS` and `*_PART`, 4
-  `*Variants`, the rest constants and helpers), which server code then cannot read; those move
-  into server-safe modules first (2026-11-28, #851).
+- **`'use client'`, done (2026-12-08).** Every module that calls a hook, makes a context, is a class
+  component or hands a prop a function starts with the directive (409), and the build fails one that
+  loses it. Their plain values (about 1,070 exports from 298 modules: words, parts, messages,
+  variants, constants and helpers) live in `<module>.shared` beside them, which the client module
+  re-exports, so client import paths are unchanged and a server reads them from the `.shared` path.
+  `src/rules.test.ts` holds it.
 - **Logical sides** (start and end, not left and right) and a right-to-left story, if wanted.
 
 ## Later

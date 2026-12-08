@@ -3,9 +3,12 @@
 import type { HTMLAttributes } from 'react'
 
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { SoundVisualizer, type SoundSource } from '../media/SoundVisualizer'
 import { VOICE_RANGE } from '../media/sound'
+import { BAR_VISUALIZER_PART } from './bar-visualizer.shared'
+
+export { BAR_VISUALIZER_PART, BAR_VISUALIZER_WORDS } from './bar-visualizer.shared'
 
 /** Where a voice exchange stands: the bars listen while someone speaks or is heard, and rest otherwise. */
 export type AgentState = 'connecting' | 'initializing' | 'listening' | 'speaking' | 'thinking'
@@ -35,11 +38,6 @@ const RESTING: readonly (AgentState | undefined)[] = ['connecting', 'initializin
 export interface BarVisualizerWords {
     label: string
 }
-
-export const BAR_VISUALIZER_WORDS: BarVisualizerWords = { label: 'Voice level' }
-
-/** Where a catalog holds the words a voice level says. */
-export const BAR_VISUALIZER_PART: WordsPart<BarVisualizerWords> = { id: 'barVisualizer', words: BAR_VISUALIZER_WORDS }
 
 /**
  * The level bars a voice input draws while it listens, in a muted well by default. Drawn by

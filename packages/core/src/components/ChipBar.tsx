@@ -1,10 +1,15 @@
+'use client'
+
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { IconButton } from './IconButton'
 import { Button } from './ui/button'
+import { CHIP_BAR_PART } from './ChipBar.shared'
+
+export { CHIP_BAR_PART, CHIP_BAR_WORDS } from './ChipBar.shared'
 
 /** One chip in a `ChipBar`. */
 export interface Chip<T extends string = string> {
@@ -17,11 +22,6 @@ export interface ChipBarWords {
     back: string
     forward: string
 }
-
-export const CHIP_BAR_WORDS: ChipBarWords = { back: 'Scroll back', forward: 'Scroll forward' }
-
-/** Where a catalog holds a chip bar's words. */
-export const CHIP_BAR_PART: WordsPart<ChipBarWords> = { id: 'chipBar', words: CHIP_BAR_WORDS }
 
 export interface ChipBarProps<T extends string = string> {
     /** The row's accessible name. */

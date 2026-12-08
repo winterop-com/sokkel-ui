@@ -1,8 +1,13 @@
+'use client'
+
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { type VariantProps } from 'class-variance-authority'
 import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '../../lib/utils'
+import { tabsListVariants } from './tabs.shared'
+
+export { tabsListVariants } from './tabs.shared'
 
 export type TabsProps = TabsPrimitive.Root.Props
 
@@ -16,21 +21,6 @@ function Tabs({ className, orientation = 'horizontal', ...props }: TabsProps) {
         />
     )
 }
-
-const tabsListVariants = cva(
-    'group/tabs-list inline-flex w-fit max-w-full items-center justify-center rounded-control p-0.75 text-muted-foreground group-data-horizontal/tabs:h-(--density-control) group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none max-md:group-data-horizontal/tabs:h-auto',
-    {
-        variants: {
-            variant: {
-                default: 'bg-muted',
-                line: 'gap-1 bg-transparent',
-            },
-        },
-        defaultVariants: {
-            variant: 'default',
-        },
-    },
-)
 
 export type TabsListProps = TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>
 
@@ -111,4 +101,4 @@ function TabsContent({ className, ...props }: TabsContentProps) {
     return <TabsPrimitive.Panel data-slot="tabs-content" className={cn('flex-1 text-sm outline-none', className)} {...props} />
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }
+export { Tabs, TabsList, TabsTrigger, TabsContent }

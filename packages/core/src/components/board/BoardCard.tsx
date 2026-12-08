@@ -1,3 +1,5 @@
+'use client'
+
 import { CalendarDays, ListChecks, MessageSquare, MoreHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -5,13 +7,14 @@ import { useClamped } from '../../hooks/use-clamped'
 import { cn } from '../../lib/cn'
 import { KIND_WASH, kindOf, type KindColor } from '../../lib/kind'
 import { TITLE_LINES, type TitleLines } from '../../lib/title-lines'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { DueText } from '../DueText'
 import { PersonAvatar } from '../PersonAvatar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { BoardGrip, BoardItem } from './Board'
-import { writeDay } from '../../lib/dates'
-import { writeCount } from '../../lib/numbers'
+import { BOARD_CARD_PART } from './BoardCard.shared'
+
+export { BOARD_CARD_MESSAGES, BOARD_CARD_PART, BOARD_CARD_WORDS } from './BoardCard.shared'
 
 /** A label on a card: its name, and the color it wears, which follows from the name by default. */
 export interface BoardLabelSpec {
@@ -47,34 +50,6 @@ export interface BoardCardWords {
     assignee: (name: string) => string
     /** The grip's name, what the keyboard picks the card up by. */
     move: (card: string) => string
-}
-
-export const BOARD_CARD_WORDS: BoardCardWords = {
-    menu: 'More actions',
-    due: (date) => writeDay(date, { month: 'short', day: 'numeric' }),
-    dueTitle: (date, overdue) =>
-        `${overdue ? 'Overdue, was due' : 'Due'} ${writeDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}`,
-    comments: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'comment' : 'comments'}`,
-    checklist: (done, total) => `${writeCount(done)} of ${writeCount(total)} checklist items done`,
-    assignee: (name) => `Assigned to ${name}`,
-    move: (card) => `Move ${card}`,
-}
-
-/** Where a catalog holds a board card's words, and the arguments its phrases name. */
-export const BOARD_CARD_PART: WordsPart<BoardCardWords> = {
-    id: 'boardCard',
-    words: BOARD_CARD_WORDS,
-    args: { due: 'date', dueTitle: 'date overdue', comments: 'count', checklist: 'done total', assignee: 'name', move: 'card' },
-}
-
-/** A board card's phrases as ICU messages in English, for the catalog. */
-export const BOARD_CARD_MESSAGES: WordMessages<BoardCardWords> = {
-    due: '{date, date, ::MMMd}',
-    dueTitle: '{overdue, select, true {Overdue, was due {date, date, ::EEEEMMMMd}} other {Due {date, date, ::EEEEMMMMd}}}',
-    comments: '{count, plural, one {# comment} other {# comments}}',
-    checklist: '{done} of {total} checklist items done',
-    assignee: 'Assigned to {name}',
-    move: 'Move {card}',
 }
 
 export interface BoardCardProps {

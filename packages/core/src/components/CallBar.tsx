@@ -1,10 +1,12 @@
+'use client'
+
 import { ChevronUp, Ellipsis, Hand, Mic, MicOff, PhoneOff, ScreenShare, SmilePlus, Video, VideoOff } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
 
 import { useShortcuts, type KeyBinding } from '../hooks/use-shortcuts'
 import { cn } from '../lib/cn'
 import { isApple, keyLabels, type KeyChord } from '../lib/keys'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { ReactionBar, type QuickReaction, type ReactionBarWords, type ReactionPickerOptions } from './ReactionBar'
 import { Button } from './ui/button'
 import {
@@ -24,6 +26,9 @@ import {
 } from './ui/dropdown-menu'
 import { Kbd } from './ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { CALL_BAR_PART, CALL_BAR_SHORTCUTS } from './CallBar.shared'
+
+export { CALL_BAR_PART, CALL_BAR_SHORTCUTS, CALL_BAR_WORDS } from './CallBar.shared'
 
 /** One input or output a call can use: a microphone, a camera, a speaker. */
 export interface CallDevice {
@@ -62,12 +67,6 @@ export interface CallBarShortcuts {
     camera?: KeyChord | false
 }
 
-/** ⌘D (Ctrl D) for the microphone and ⌘E (Ctrl E) for the camera. */
-export const CALL_BAR_SHORTCUTS: Required<CallBarShortcuts> = {
-    microphone: { key: 'd', mod: true },
-    camera: { key: 'e', mod: true },
-}
-
 /** The words a call bar says. */
 export interface CallBarWords {
     /** The bar's name. */
@@ -96,30 +95,6 @@ export interface CallBarWords {
     /** The reaction bar's words. */
     reactionBar: Partial<ReactionBarWords>
 }
-
-export const CALL_BAR_WORDS: CallBarWords = {
-    label: 'Call controls',
-    mute: 'Mute',
-    unmute: 'Unmute',
-    microphoneDevices: 'Microphone settings',
-    cameraOff: 'Turn off camera',
-    cameraOn: 'Turn on camera',
-    cameraDevices: 'Camera settings',
-    microphone: 'Microphone',
-    camera: 'Camera',
-    share: 'Share screen',
-    reactions: 'Reactions',
-    raiseHand: 'Raise hand',
-    more: 'More options',
-    leave: 'Leave',
-    shortcutGroup: 'Call',
-    shortcutMicrophone: 'Mute or unmute',
-    shortcutCamera: 'Turn the camera on or off',
-    reactionBar: {},
-}
-
-/** Where a catalog holds a call bar's words; its reaction bar's are that bar's own. */
-export const CALL_BAR_PART: WordsPart<CallBarWords> = { id: 'callBar', words: CALL_BAR_WORDS }
 
 export interface CallBarProps {
     /** Whether the microphone is muted, drawn in the critical tone. */

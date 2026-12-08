@@ -1,6 +1,11 @@
-import { useWords, type WordsPart } from '../lib/words'
+'use client'
+
+import { useWords } from '../lib/words'
 import type { Scheme } from '../lib/appearance'
 import { Segmented } from './Segmented'
+import { SCHEMES_OFFERED, SCHEME_CHOICE_PART } from './SchemeChoice.shared'
+
+export { SCHEMES_OFFERED, SCHEME_CHOICE_PART, SCHEME_CHOICE_WORDS } from './SchemeChoice.shared'
 
 export type { Scheme } from '../lib/appearance'
 
@@ -11,14 +16,6 @@ export interface SchemeChoiceWords {
     light: string
     dark: string
 }
-
-export const SCHEME_CHOICE_WORDS: SchemeChoiceWords = { scheme: 'Scheme', system: 'System', light: 'Light', dark: 'Dark' }
-
-/** Where a catalog holds a scheme choice's words. */
-export const SCHEME_CHOICE_PART: WordsPart<SchemeChoiceWords> = { id: 'schemeChoice', words: SCHEME_CHOICE_WORDS }
-
-/** The schemes in the order offered when not given: the default, following the device, first. */
-export const SCHEMES_OFFERED: readonly Scheme[] = ['system', 'light', 'dark']
 
 export interface SchemeChoiceProps {
     value: Scheme

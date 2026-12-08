@@ -1,9 +1,15 @@
+'use client'
+
 import { Minus, Plus } from 'lucide-react'
 
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { readNumber, stepNumber, writeNumber } from '../lib/numbers'
-import { FRAME_BUTTON, TypedField, type EntryFieldProps } from './entry'
-import { FIELD_PART, FIELD_WORDS, type FieldWords } from './Field'
+import { TypedField, type EntryFieldProps } from './entry'
+import { FRAME_BUTTON } from './entry.shared'
+import { type FieldWords } from './Field'
+import { NUMBER_FIELD_PART } from './NumberField.shared'
+
+export { NUMBER_FIELD_MESSAGES, NUMBER_FIELD_PART, NUMBER_FIELD_WORDS } from './NumberField.shared'
 
 export type { EntryFieldProps } from './entry'
 
@@ -25,34 +31,6 @@ export interface NumberFieldWords extends FieldWords {
     increase: string
     /** The button that steps the value down. */
     decrease: string
-}
-
-export const NUMBER_FIELD_WORDS: NumberFieldWords = {
-    ...FIELD_WORDS,
-    unreadable: 'Enter a number',
-    whole: 'Enter a whole number',
-    example: (sample) => `As in ${sample}.`,
-    under: (min) => `Enter ${min} or more`,
-    over: (max) => `Enter ${max} or less`,
-    use: (bound) => `Use ${bound}`,
-    increase: 'Increase',
-    decrease: 'Decrease',
-}
-
-/** Where a catalog holds a number field's words, and the arguments its phrases name. */
-export const NUMBER_FIELD_PART: WordsPart<NumberFieldWords> = {
-    id: 'numberField',
-    words: NUMBER_FIELD_WORDS,
-    args: { example: 'sample', under: 'min', over: 'max', use: 'bound' },
-    from: [FIELD_PART],
-}
-
-/** A number field's phrases as ICU messages in English, for the catalog. */
-export const NUMBER_FIELD_MESSAGES: WordMessages<NumberFieldWords> = {
-    example: 'As in {sample}.',
-    under: 'Enter {min} or more',
-    over: 'Enter {max} or less',
-    use: 'Use {bound}',
 }
 
 export interface NumberFieldProps extends EntryFieldProps<number> {

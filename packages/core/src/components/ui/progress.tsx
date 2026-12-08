@@ -4,7 +4,7 @@ import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { createContext, useContext } from 'react'
 
 import { cn } from '../../lib/cn'
-import { formatPercent } from '../../lib/percent'
+import { formatPercent } from '../../lib/percent.shared'
 import { useLocale } from '../../lib/words'
 
 /** What the value says when the app gives no `format`: the share as `formatPercent` writes it, as `DownloadButton` says it. */

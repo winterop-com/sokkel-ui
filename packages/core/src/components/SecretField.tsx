@@ -1,15 +1,22 @@
+'use client'
+
 import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type HTMLInputAutoCompleteAttribute, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
-import { FRAME_BUTTON } from './entry'
-import { describedBy, Field, FIELD_PART, FIELD_WORDS, type FieldWords, type RequiredMark } from './Field'
-import { worst, type Issue } from './IssueMark'
+import { FRAME_BUTTON } from './entry.shared'
+import { Field, type FieldWords, type RequiredMark } from './Field'
+import { describedBy } from './Field.shared'
+import { type Issue } from './IssueMark'
+import { worst } from './IssueMark.shared'
 import { RelativeTime } from './RelativeTime'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SECRET_FIELD_PART } from './SecretField.shared'
+
+export { SECRET_FIELD_MESSAGES, SECRET_FIELD_PART, SECRET_FIELD_WORDS } from './SecretField.shared'
 
 /** The words a secret field says. */
 export interface SecretFieldWords extends FieldWords {
@@ -24,28 +31,6 @@ export interface SecretFieldWords extends FieldWords {
     show: string
     hide: string
 }
-
-export const SECRET_FIELD_WORDS: SecretFieldWords = {
-    ...FIELD_WORDS,
-    set: 'Set',
-    setWhen: (when) => <>Set {when}</>,
-    replace: 'Replace',
-    replaceLabel: (label) => `Replace ${label}`,
-    cancel: 'Cancel',
-    show: 'Show',
-    hide: 'Hide',
-}
-
-/** Where a catalog holds a secret field's words. */
-export const SECRET_FIELD_PART: WordsPart<SecretFieldWords> = {
-    id: 'secretField',
-    words: SECRET_FIELD_WORDS,
-    from: [FIELD_PART],
-    args: { setWhen: 'when', replaceLabel: 'label' },
-}
-
-/** A secret field's phrases as ICU messages in English, for the catalog. */
-export const SECRET_FIELD_MESSAGES: WordMessages<SecretFieldWords> = { setWhen: 'Set {when}', replaceLabel: 'Replace {label}' }
 
 /** A label as it reads mid-sentence: one that opens on a capitalized word is lowercased there; "API token" stays as it is. */
 function midSentence(label: string): string {

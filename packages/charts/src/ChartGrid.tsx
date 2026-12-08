@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type ComponentProps, type Ref } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 
@@ -7,7 +9,8 @@ import { distinct, labelOf } from './data'
 import { EChart, type ChartHandle } from './EChart'
 import { useFrameData } from './frame-data'
 import type { ChartKind, ChartSpec } from './kinds'
-import { SERIES_ORDER, type ChartLook } from './look'
+import { type ChartLook } from './look'
+import { SERIES_ORDER } from './look.shared'
 import { buildShared } from './scales'
 import { readsHidden } from './kinds/load'
 import { useBuilder } from './use-builder'

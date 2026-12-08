@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { ringFigures } from './legend-rings'
 import { written, colorOf, type ChartBuilder } from './spec'
 

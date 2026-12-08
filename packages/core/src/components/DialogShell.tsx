@@ -1,11 +1,17 @@
+'use client'
+
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 
-import { closing, useBusyRelease } from '../hooks/use-busy-release'
+import { useBusyRelease } from '../hooks/use-busy-release'
+import { closing } from '../hooks/use-busy-release.shared'
 import { BUSY_RELEASE } from '../lib/durations'
 import { Button } from './ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { DIALOG_SHELL_PART, NESTED, SHEET, shellParts } from './DialogShell.shared'
+
+export { DIALOG_SHELL_PART, DIALOG_SHELL_WORDS, NESTED, SHEET, shellParts } from './DialogShell.shared'
 
 /** A dialog's width from `md` up, where it stands as a box; below `md` it is a full-screen sheet. */
 const WIDTHS = {
@@ -24,10 +30,6 @@ const FIT_WIDTHS: Record<keyof typeof WIDTHS, string> = {
     xl: 'max-md:max-w-[min(56rem,calc(100%-2rem))]',
     full: '',
 }
-
-/** Below `md` a sheet fills the screen: square corners, and no edge or shadow, as nothing lies around it. */
-export const SHEET =
-    'max-md:top-0 max-md:left-0 max-md:h-svh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0 max-md:shadow-none'
 
 /** The one verb a dialog confirms with. */
 export interface DialogConfirm {
@@ -59,37 +61,12 @@ export interface DialogShellWords {
     stopWaiting: string
 }
 
-/** A dialog's own words in English; a dialog with words of its own starts from these. */
-export const DIALOG_SHELL_WORDS: DialogShellWords = { cancel: 'Cancel', back: 'Back', close: 'Close', stopWaiting: 'Stop waiting' }
-
-/** Where a catalog holds a dialog's words. */
-export const DIALOG_SHELL_PART: WordsPart<DialogShellWords> = { id: 'dialogShell', words: DIALOG_SHELL_WORDS }
-
-/** Dims a dialog while another is open on top of it. */
-export const NESTED =
-    'data-nested-dialog-open:after:pointer-events-none data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:rounded-[inherit] data-nested-dialog-open:after:bg-shade/40'
-
 /** What the dialog focuses first when it opens: the first field in its body, ahead of the header. */
 const FIELD = [
     'input:not([disabled]):not([type=hidden]):not([type=file]):not([aria-hidden=true]):not([tabindex="-1"])',
     'textarea:not([disabled])',
     'select:not([disabled])',
 ].join(', ')
-
-/** Which of the frame's parts a dialog draws, from what it was given. */
-export function shellParts({
-    confirm,
-    actions,
-    footer,
-    dismissible = true,
-}: Pick<DialogShellProps, 'confirm' | 'actions' | 'footer' | 'dismissible'>): { close: boolean; footer: boolean; cancel: boolean } {
-    const confirms = confirm !== undefined
-    return {
-        close: !confirms && dismissible,
-        footer: confirms || actions !== undefined || footer !== undefined,
-        cancel: confirms && dismissible,
-    }
-}
 
 export interface DialogShellProps {
     open: boolean

@@ -1,3 +1,5 @@
+'use client'
+
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import type { Feature } from 'geojson'
 import { X } from 'lucide-react'
@@ -5,10 +7,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { useMapContext } from './context'
 import { anchorOf, type LngLat } from './geometry'
+import { MAP_POPUP_PART } from './MapPopup.shared'
+
+export { MAP_POPUP_PART, MAP_POPUP_WORDS } from './MapPopup.shared'
 
 /** One line of a popup: a name, its value, and the color the value is drawn in on the map. */
 export interface MapPopupRow {
@@ -36,11 +41,6 @@ interface Placement {
 export interface MapPopupWords {
     close: string
 }
-
-export const MAP_POPUP_WORDS: MapPopupWords = { close: 'Close' }
-
-/** Where a catalog holds a map popup's words. */
-export const MAP_POPUP_PART: WordsPart<MapPopupWords> = { id: 'mapPopup', words: MAP_POPUP_WORDS }
 
 export interface MapPopupProps {
     /** The feature the card points at, from a point's position or inside a polygon. */

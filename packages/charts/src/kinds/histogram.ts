@@ -1,5 +1,5 @@
 import { formatNumber } from '../data'
-import { tooltipMarkup, withAlpha } from '../look'
+import { tooltipMarkup, withAlpha } from '../look.shared'
 import { binned } from './legend-histogram'
 import { colorOf, type ChartBuilder } from './spec'
 
