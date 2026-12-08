@@ -1,18 +1,20 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { useContext, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 
+import { useScrub } from '../hooks/use-scrub'
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { Field, type FieldWords, type RequiredMark } from './Field'
 import { describedBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
+import { PropertyRowScrub } from './property-row-scrub'
 import { Input } from './ui/input'
-import { FRAME_BUTTON } from './entry.shared'
+import { FRAME_BUTTON, FRAME_SIZES, type FieldSize } from './entry.shared'
 
-export { FRAME_BUTTON } from './entry.shared'
+export { FRAME_BUTTON, FRAME_SIZES, type FieldSize } from './entry.shared'
 
 /** What a typed field holds: the value it stands for, and the text in its input. */
 export interface Entry<V> {
@@ -185,6 +187,13 @@ export interface TypedFieldProps<V extends string | number> extends EntryFieldPr
     onKeyDown?: (event: KeyboardEvent<HTMLInputElement>, entry: Entry<V>) => void
     /** The input focused or the frame pointed at, such as to fetch what a picker needs. */
     onReach?: () => void
+    /** The frame's height and text: `md` a form's, `sm` and `xs` for a dense row such as an inspector's. */
+    size?: FieldSize
+    /**
+     * A drag sideways on the label scrubs the value, a number, by `step` a pixel (a tenth with
+     * Shift), within the bounds; drawn `bare` in a `PropertyRow`, the row's label is the handle.
+     */
+    scrub?: { step: number }
 }
 
 /**
@@ -233,6 +242,8 @@ export function TypedField<V extends string | number>({
     end,
     onKeyDown,
     onReach,
+    size = 'md',
+    scrub,
 }: TypedFieldProps<V>) {
     const frame = useRef<HTMLDivElement>(null)
     const under = (at: V) => min !== undefined && before(at, min)
@@ -256,6 +267,21 @@ export function TypedField<V extends string | number>({
     ]
     const tone = worst(issues)
     const editable = disabled !== true && readOnly !== true
+    const handle = useScrub({
+        value: typeof entry.value === 'number' ? entry.value : null,
+        step: scrub?.step,
+        min: typeof min === 'number' ? min : undefined,
+        max: typeof max === 'number' ? max : undefined,
+        onScrub: (next) => entry.set(next as V),
+        disabled: scrub === undefined || !editable,
+    })
+    const handToRow = useContext(PropertyRowScrub)
+    const viaRow = bare && handToRow !== null
+    useEffect(() => {
+        if (!viaRow || handToRow === null) return
+        handToRow(handle)
+        return () => handToRow(undefined)
+    }, [viaRow, handToRow, handle])
     const clearable = clear !== undefined && !required && editable && entry.text !== ''
     const ending = editable ? end?.(entry, frame) : undefined
     const buttons = (clearable || (ending !== undefined && ending !== null && ending !== false)) && (
@@ -287,10 +313,11 @@ export function TypedField<V extends string | number>({
                 event.currentTarget.querySelector('input')?.focus()
             }}
             className={cn(
-                'flex h-(--density-control) w-full min-w-0 cursor-text items-center gap-1 rounded-control border border-input bg-field px-2.5 text-base transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring max-md:min-h-finger md:text-sm',
+                'flex w-full min-w-0 cursor-text items-center rounded-control border border-input bg-field text-base transition-colors focus-within:border-ring focus-within:ring-1 focus-within:ring-ring',
+                FRAME_SIZES[size],
                 disabled === true && 'cursor-not-allowed bg-input/50 opacity-disabled',
                 tone !== null && ISSUE_WITHIN_EDGE[tone],
-                buttons !== false && 'pr-1',
+                buttons !== false && (size === 'xs' ? 'pr-0.5' : 'pr-1'),
                 bare && className,
             )}
         >
@@ -334,6 +361,7 @@ export function TypedField<V extends string | number>({
             fallback={fallback}
             required={required}
             requiredMark={requiredMark}
+            scrub={handle}
             issues={issues}
             words={fieldWords}
             issueOpen={issueOpen}

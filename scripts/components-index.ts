@@ -58,6 +58,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/field-rows':
             'the gap `Columns` with `fields` hands each `Field` so a row of fields lines up, and the tone a control draws its own edge in',
         'components/inline-edit-parts': 'the editors `InlineEdit` and the cells `tableEditing` edits share',
+        'components/property-row-scrub': "where a bare field hands a `PropertyRow` its scrub handle, so the row's label scrubs it",
         'components/panel-strip':
             "the strip of a `SidePanel`'s tabs `Shell` draws on a phone with `panelStrip` and the types the context names",
         'components/panel-strip.shared': SHARED,
@@ -375,6 +376,7 @@ const CORE_AREAS: Record<string, string> = {
     NumberField: 'Forms and inputs',
     PeopleFilter: 'Forms and inputs',
     PermissionMatrix: 'Forms and inputs',
+    PropertyRow: 'Forms and inputs',
     RepeatedGroup: 'Forms and inputs',
     SaveBar: 'Forms and inputs',
     SavedViews: 'Forms and inputs',
@@ -389,6 +391,7 @@ const CORE_AREAS: Record<string, string> = {
     ChipBar: 'Forms and inputs',
     SettingRow: 'Forms and inputs',
     SliderField: 'Forms and inputs',
+    VectorField: 'Forms and inputs',
     SwitchField: 'Forms and inputs',
     TextField: 'Forms and inputs',
     TimeField: 'Forms and inputs',

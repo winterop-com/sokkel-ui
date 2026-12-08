@@ -5,7 +5,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useWords } from '../lib/words'
 import { readNumber, stepNumber, writeNumber } from '../lib/numbers'
 import { TypedField, type EntryFieldProps } from './entry'
-import { FRAME_BUTTON } from './entry.shared'
+import { FRAME_BUTTON, type FieldSize } from './entry.shared'
 import { type FieldWords } from './Field'
 import { NUMBER_FIELD_PART } from './NumberField.shared'
 
@@ -48,6 +48,13 @@ export interface NumberFieldProps extends EntryFieldProps<number> {
     format?: (value: number) => string
     /** Reads what is typed, or gives null for text that is not a number; it reads what `format` writes. */
     parse?: (text: string) => number | null
+    /**
+     * Dragging the label sideways changes the number: a `step` a pixel, a tenth of one with Shift,
+     * kept within `min` and `max`. Drawn `bare` in a `PropertyRow`, the row's label is the handle.
+     */
+    scrub?: boolean
+    /** The frame's height and text: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    size?: FieldSize
     words?: Partial<NumberFieldWords>
 }
 
@@ -59,7 +66,8 @@ export interface NumberFieldProps extends EntryFieldProps<number> {
  *
  * The up and down arrows step the value by `step`, ten steps with Shift or Page Up and Page Down,
  * kept within the bounds; `stepper` adds buttons that do the same, which keep the focus in the
- * input.
+ * input. `scrub` makes the label a handle: a drag sideways moves the value a step a pixel, a tenth
+ * of a step with Shift, as an inspector's numbers move. `size` draws it small for a dense row.
  */
 export function NumberField({
     step = 1,
@@ -67,6 +75,8 @@ export function NumberField({
     stepper = false,
     format = writeNumber,
     parse = readNumber,
+    scrub = false,
+    size = 'md',
     words: said,
     ...field
 }: NumberFieldProps) {
@@ -78,6 +88,8 @@ export function NumberField({
         <TypedField
             inputMode={integer && (min ?? 0) >= 0 ? 'numeric' : 'decimal'}
             {...field}
+            size={size}
+            scrub={scrub ? { step } : undefined}
             read={(text) => {
                 const number = parse(text)
                 return number === null || (integer && !Number.isInteger(number)) ? null : number

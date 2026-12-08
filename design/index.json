@@ -313,7 +313,11 @@
                 "track-hostile": "ansi-red",
                 "track-neutral": "ansi-green",
                 "track-unknown": "ansi-yellow",
-                "track-pending": "ansi-bright-black"
+                "track-pending": "ansi-bright-black",
+                "axis-x": "ansi-red",
+                "axis-y": "ansi-green",
+                "axis-z": "ansi-blue",
+                "axis-w": "ansi-magenta"
             }
         },
         "none": "NO_COLOR set: no color at all, only bold, reverse and underline. Every state is carried by its words and its glyphs (glyphs.json): a state's word beside its dot, the sort arrows, the check, the issue mark (principle 22). A chart's series, which carry no word of their own on the plot, take a shade each by their order (glyphs.json, shades, from the darkest), their legend swatches drawn in it, so the legend stays the key (parts/chart's cells, C36).",
@@ -427,6 +431,10 @@
         {"id": "line-badge", "file": "parts/line-badge.json", "status": "preview"},
         {"id": "departure-board", "file": "parts/departure-board.json", "status": "preview"},
         {"id": "service-notice", "file": "parts/service-notice.json", "status": "preview"},
+        {"id": "property-row", "file": "parts/property-row.json", "status": "preview"},
+        {"id": "vector-field", "file": "parts/vector-field.json", "status": "preview"},
+        {"id": "number-field", "file": "parts/number-field.json", "status": "preview"},
+        {"id": "slider-field", "file": "parts/slider-field.json", "status": "preview"},
         {"id": "zone-layer", "file": "parts/zone-layer.json", "status": "stable"},
         {"id": "letter", "file": "parts/letter.json", "status": "stable"},
         {"id": "detail-pane", "file": "parts/detail-pane.json", "status": "stable"},

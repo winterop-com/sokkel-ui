@@ -2,6 +2,8 @@
 
 import { useContext, type ReactNode } from 'react'
 
+import { SCRUB_HANDLE } from '../hooks/use-scrub.shared'
+import { type ScrubHandleProps } from '../hooks/use-scrub'
 import { cn } from '../lib/cn'
 import { FIELD_EDGE } from '../lib/issue-edge'
 import { useWords } from '../lib/words'
@@ -55,6 +57,8 @@ export interface FieldProps {
     mono?: boolean
     /** The hint is the setting's key, as a document or a command line writes it: drawn in the code face, never translated. */
     keyHint?: boolean
+    /** The label is a handle a drag sideways scrubs the control's number with, from `useScrub`. */
+    scrub?: ScrubHandleProps
     children: ReactNode
     className?: string
     words?: Partial<FieldWords>
@@ -111,6 +115,7 @@ export function Field({
     note,
     mono = false,
     keyHint = false,
+    scrub,
     children,
     className,
     words: given,
@@ -154,7 +159,12 @@ export function Field({
             style={lined ? { gridRow: 'span 4', gridTemplateRows: 'subgrid', rowGap: 0, paddingBottom: rows } : undefined}
         >
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <Label htmlFor={id} className={cn('text-foreground', mono && 'font-mono')} onClick={() => focusUnlabelable(id)}>
+                <Label
+                    htmlFor={id}
+                    {...scrub}
+                    className={cn('text-foreground', mono && 'font-mono', scrub !== undefined && SCRUB_HANDLE)}
+                    onClick={() => focusUnlabelable(id)}
+                >
                     {label}
                     {required === true && requiredMark === 'star' && (
                         <>

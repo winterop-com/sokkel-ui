@@ -2451,6 +2451,30 @@
         "./lib/words": {
             "types": "./dist/lib/words.d.ts",
             "import": "./dist/lib/words.js"
+        },
+        "./PropertyRow": {
+            "types": "./dist/components/PropertyRow.d.ts",
+            "import": "./dist/components/PropertyRow.js"
+        },
+        "./PropertyRow.shared": {
+            "types": "./dist/components/PropertyRow.shared.d.ts",
+            "import": "./dist/components/PropertyRow.shared.js"
+        },
+        "./VectorField": {
+            "types": "./dist/components/VectorField.d.ts",
+            "import": "./dist/components/VectorField.js"
+        },
+        "./VectorField.shared": {
+            "types": "./dist/components/VectorField.shared.d.ts",
+            "import": "./dist/components/VectorField.shared.js"
+        },
+        "./hooks/use-scrub": {
+            "types": "./dist/hooks/use-scrub.d.ts",
+            "import": "./dist/hooks/use-scrub.js"
+        },
+        "./hooks/use-scrub.shared": {
+            "types": "./dist/hooks/use-scrub.shared.d.ts",
+            "import": "./dist/hooks/use-scrub.shared.js"
         }
     },
     "publishConfig": {
