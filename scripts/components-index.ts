@@ -15,7 +15,7 @@ const STORIES = join(ROOT, 'src', 'stories')
 const STORYBOOK = 'https://winterop-com.github.io/sokkel-ui/'
 
 /** The add-ons that each carry one engine, and media, the music and video app parts. */
-export const ENGINE_ADDONS = ['charts', 'maps', 'graph', 'terminal', 'media'] as const
+export const ENGINE_ADDONS = ['charts', 'maps', 'graph', 'terminal', 'scene', 'media'] as const
 /** The add-ons that each hold one domain's parts; a new domain package is one more name here. */
 export const DOMAIN_ADDONS = ['fhir', 'dhis2', 'tracking'] as const
 /** Every add-on: each stands on the core alone. */
@@ -245,6 +245,10 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         look: "the terminal's colors and type, read from the tokens",
         'look.shared': SHARED,
         session: "the text of `Terminal`'s entries; `TerminalEntry` is exported by `Terminal`",
+    },
+    scene: {
+        context: 'what a `SceneCanvas` shares with the bars over it: its tool, space, view and camera',
+        engine: 'three.js and the scene drawn on it, loaded the first time a canvas is drawn; `loadSceneEngine` in `SceneCanvas` fetches it ahead',
     },
     media: {
         'bar-growth': "the player bar's layout sizes and how it grows; `MediaBarLayout` is exported by `MediaBar`",
@@ -544,6 +548,7 @@ const FOLDER_AREAS: Record<string, string> = {
     'maps:': 'Maps',
     'graph:': 'Graph',
     'terminal:': 'Terminal',
+    'scene:': 'Scene',
     'media:': 'Media',
 }
 

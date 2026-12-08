@@ -569,8 +569,10 @@ to `plan.md` when it ships.
   console parts (`PropertyRow`, `VectorField`, scrubbing numbers, an editable slider, a color with
   alpha, `ComponentSection`, `ReferenceField`, `SwatchPicker`, `AssetGrid`, Tree and LogView
   options, and `SchemaForm`'s inline layout). Round 2: the workspace frame (`PaneTabs`,
-  `DockLayout`, the top bar's center, a shell with no rail). Round 3: a `scene` engine add-on on
-  three.js and `examples/scene-editor`, built once every part it uses has landed.
+  `DockLayout`, the top bar's center, a shell with no rail). Round 3, in progress: the `scene`
+  engine add-on on three.js has landed (`SceneCanvas`, `ViewportOverlay`, `AxisGizmo`,
+  `TransformTools`, `TransformSpace`); `examples/scene-editor` is next, built once every part it uses
+  has landed.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial
@@ -714,7 +716,7 @@ Should:
 - Accessibility audits, axe gates in CI and contrast scoring.
 - Checking or tuning the desktop shells on Windows.
 - A second engine for a job that already has one: ECharts draws every chart, maplibre every map,
-  React Flow every interactive graph, xterm.js every terminal, hls.js every HTTP live stream, Mermaid every diagram written as text, KaTeX every formula,
+  React Flow every interactive graph, xterm.js every terminal, three.js every 3D scene, hls.js every HTTP live stream, Mermaid every diagram written as text, KaTeX every formula,
   dnd-kit every drag and drop.
   Sparklines are plain SVG.
 - Copy-in distribution. Apps install the package; nothing is vendored.

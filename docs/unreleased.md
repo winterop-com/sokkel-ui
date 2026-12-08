@@ -14,6 +14,33 @@ release and empties it.
 
 ## Added
 
+- `@winterop-com/sokkel-ui-scene` (new engine add-on, on three.js 0.187, which it carries as a
+  dependency and loads the first time a canvas is drawn; `loadSceneEngine` fetches it ahead). Import
+  its `styles.css` after the core's. three.js now draws every 3D scene.
+    - `SceneCanvas` (`/SceneCanvas`): a 3D viewport. `objects` (`SceneObject`: `id`, `name`, `kind`
+      of `box`, `sphere`, `cylinder`, `cone`, `plane`, `torus`, `mesh` with `mesh`, or `group` with
+      `children`; `position`, `rotation` in degrees, `scale`, `color` as any CSS color) kept in step
+      by id; `selected`, `defaultSelected` and `onSelectedChange` (a click picks, a click on nothing
+      clears); `tool`, `defaultTool` and `onToolChange`; `space`, `defaultSpace` and `onSpaceChange`;
+      `view`, `defaultView` and `onViewChange`; `snap` with `snapSteps`; `onTransformChange(id,
+      transform)` on every frame of a handle drag and `onTransformCommit(id, transform)` once at its
+      end; `defaultCamera`; `playing` with `onFrame(seconds)`; `grid`; a `ref` with `frame()`. With
+      focus, Q, W, E and R pick the tool, F frames the selection and Esc drops it. Without WebGL it
+      says so in place of the scene. Its words are `sceneCanvas.*`.
+    - `ViewportOverlay` (`/ViewportOverlay`): pieces pinned to a corner or an edge of the viewport,
+      `placement` (`top-left`, `top`, `top-right`, `right`, `bottom-right`, `bottom`,
+      `bottom-left`, `left`), drawn as a floating bar with `bar`, a toolbar with `label`;
+      `placeViewportOverlay` is its placement.
+    - `AxisGizmo` (`/AxisGizmo`): the axes turned as the camera is, `view`, `defaultView` and
+      `onViewChange` (pressing an end looks down that axis), `orientation`, `hideLabel`, `size`
+      (`sm`, `md`). Its words are `axisGizmo.*`.
+    - `TransformTools` (`/TransformTools`): select, move, rotate, scale and rect, `value`,
+      `defaultValue` and `onValueChange`, `tools`, `orientation`, `size`. Its words are
+      `transformTools.*`.
+    - `TransformSpace` (`/TransformSpace`): world or local, `value`, `defaultValue` and
+      `onValueChange`. Its words are `transformSpace.*`.
+    - Inside a `SceneCanvas`, the gizmo, the tools and the space switch follow the canvas's view,
+      camera, tool and space when given no value of their own.
 - `PaneTabs` (new, `@winterop-com/sokkel-ui/PaneTabs`): a pane's own tab strip in small capitals,
   for any side of a workspace. `tabs` (`PaneTab`: `id`, `label`, `icon?`, `closable?`, `content?`);
   `value`, `defaultValue` and `onValueChange`; `onAdd` draws an add button, `menu` a more button with
