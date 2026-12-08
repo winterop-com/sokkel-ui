@@ -1,0 +1,222 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "schema-form",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e16439e"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "512295a",
+            "note": "SchemaForm draws the grid layout's fields and issue marks; no inline layout and no built-in widgets yet."
+        },
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+    },
+    "summary": "A form drawn from a JSON Schema: a field for each property in the schema's order, labeled by its title (or its key in mono), its description as help, checked against the schema as it is filled in, each issue said by a colored edge and a mark at the end of its input. Strings, numbers, choices, switches, nested objects, lists, records, sets of choices, maps of scalars and choices of scalar types each get a control; anything else is edited as JSON. Some fields take a built-in widget the schema picks (a vector, a color, a slider, a reference). It lays its fields out as a form's grid, or as an inspector's compact rows.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/schema/SchemaForm.tsx",
+            "packages/core/src/components/schema/SchemaForm.shared.ts",
+            "packages/core/src/components/schema/MapField.tsx",
+            "packages/core/src/components/schema/issues.ts"
+        ]
+    },
+    "anatomy": {
+        "form": "The form: an optional banner for what is wrong with the value as a whole (one that cannot be checked), then the fields; 16 between them in the grid layout, 8 in the inline one.",
+        "marks": "With marks: a strip along the scroll area's edge marking where each issue sits (parts' issue marks), named words.marks.",
+        "grid": "layout grid: the fields in rows 16 apart, in two columns 20 apart once the form is 512 wide (a container query), one below. Numbers, choices, switches, dates, short text and the widgets take one column; the rest span both.",
+        "field": "In the grid: a field's label (its title, else its key in mono, the key beside a title that does not already say it), its required mark (a star, or words.required), its help, and its control with its issue mark; with fallbacks, words.fallback under it.",
+        "label": "A field's label: its title in foreground, or its key in mono; the key beside it in mono, muted-foreground, where the title does not already say it.",
+        "help": "A field's description under its label, in text.xs muted-foreground; in the rows it is said on hover over the label instead.",
+        "rows": "layout inline: the fields as a property group of property rows (parts/property-row), each the field's name in the label column (its description said on hover) and its control at the small size beside it: inputs and selects density.control-sm tall in text.xs, numbers scrubbed by dragging their label.",
+        "section": "layout inline: a nested object as a component section (parts/component-section), its title the object's, open at the start, its fields as rows inside it. In the grid a nested object is a box with a 1 wide border edge, corners radius-surface, 12 in, its title as a legend.",
+        "block": "Lists, records, sets of choices, maps and long text or JSON keep their own blocks in either layout: a head with the label, the list's issue mark and Add, and an item per row with Move up, Move down and Remove.",
+        "more": "With fold: the fields neither required nor set at the start behind one ghost button, words.more with their count, words.fewer once open; it opens by itself when one of them has an issue to show.",
+        "widget": "A built-in widget in a field's place: a vector field (parts/vector-field), a color field (parts/color-field, with its alpha), an editable slider field (parts/slider-field) or a reference field (parts/reference-field), at md in the grid and sm in the rows."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "form": {
+            "type": "node",
+            "does": "The form's state, from useSchemaForm: the schema, the value, what has been left and submitted, and the issues."
+        },
+        "layout": {
+            "values": ["grid", "inline"],
+            "default": "grid",
+            "does": "grid lays the fields out as a form's rows, short ones two to a row once it is wide enough; inline draws them as an inspector's compact rows, each nested object a component section."
+        },
+        "marks": {
+            "type": "boolean",
+            "default": true,
+            "does": "The strip along the scroll area's edge that marks where each issue sits."
+        },
+        "field": {
+            "type": "callback",
+            "does": "An app's own control for any field, or its parts (control, below, note), or nothing for the form's own; it comes before every built-in control and widget. The form keeps the label, the help and the issue mark around it."
+        },
+        "requiredMark": {
+            "values": ["star", "word"],
+            "default": "star",
+            "does": "How a required field is marked: a star in its label, or words.required after it."
+        },
+        "fallbacks": {
+            "type": "boolean",
+            "default": false,
+            "does": "Says a field's schema default under it (words.fallback), as what applies when it is left empty."
+        },
+        "fold": {
+            "type": "boolean",
+            "default": false,
+            "does": "Puts the fields neither required nor set at the start behind one disclosure (words.more)."
+        },
+        "references": {
+            "type": "rows",
+            "does": "The things a reference widget can point at ({ id, label, kind? }), narrowed to its x-accept kinds."
+        },
+        "loadReferences": {
+            "type": "callback",
+            "does": "Answers a reference widget's search in place of references, as the reference field's loadOptions does."
+        },
+        "renderReferenceIcon": {
+            "type": "callback",
+            "does": "A reference's icon, before its name in a reference widget."
+        },
+        "widgets": {
+            "type": "text",
+            "context": "the field's schema",
+            "does": "The built-in widget a field takes, by its schema. A list of two to four numbers whose minItems and maxItems are the same is a vector field, its axes xy, xyz or xyzw, starting at zeros. A string of format color is a color field, carrying its alpha (#rrggbbaa) when x-alpha is true or, without x-alpha, when its pattern takes eight hex digits. A number with minimum, maximum and x-widget slider is an editable slider field, stepping by multipleOf (else 1 for an integer, a hundredth of the span otherwise). A string with x-widget reference is a reference field that holds the id of what it points at, taking the kinds x-accept names (one kind or a list). x-widget (vector, color, slider or reference) picks a widget the schema fits; any other x-widget keeps the form's own control. The field option comes before all of them."
+        }
+    },
+    "sizes": {
+        "row": {
+            "height": "density.control-sm",
+            "text": "text.xs",
+            "note": "The inline layout's controls; the grid's are each control's md."
+        }
+    },
+    "layout": {
+        "gridRowGap": 16,
+        "gridColumnGap": 20,
+        "twoColumnsFrom": 512,
+        "formGap": 16,
+        "inlineFormGap": 8,
+        "objectPad": 12
+    },
+    "states": {
+        "rest": {"means": "Every field with what it holds, no issue shown yet."},
+        "checking": {
+            "means": "The schema checker is loading: the form takes input, and its issues show once it is there."
+        },
+        "invalid": {
+            "means": "A field with an issue that stops the submit, shown once the field has been left with a value or the form submitted: its edge in critical and the issue mark at its end.",
+            "reached": "a value the schema refuses"
+        },
+        "warning": {
+            "means": "A field with a warning only: its edge and mark in warning.",
+            "reached": "a value the schema warns of"
+        }
+    },
+    "pieces": {
+        "section": {"rest": {"edge": "border"}},
+        "label": {"rest": {"ink": "foreground"}},
+        "help": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [],
+    "words": {
+        "use": "Use {fix}",
+        "add": "Add",
+        "remove": "Remove",
+        "choose": "Choose",
+        "none": "None",
+        "notJson": "Not valid JSON",
+        "item": "Item {place}",
+        "itemAction": "{action}: {item}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "first": "Already first",
+        "last": "Already last",
+        "required": "required",
+        "fallback": "Default is {value}",
+        "default": "default",
+        "key": "Key",
+        "value": "Value",
+        "mapKey": "{field} key {row}",
+        "mapValue": "{field} value {row}",
+        "removeEntry": "Remove {field} {key}",
+        "removeRow": "Remove {field} row {row}",
+        "useDefault": "Default ({value})",
+        "repeatedKey": "Each key only once",
+        "more": {"one": "{count} more field", "other": "{count} more fields"},
+        "fewer": "Fewer fields",
+        "marks": "Issues in this form"
+    },
+    "messages": {
+        "use": {
+            "id": "schemaForm.use",
+            "en": "{fix, select, undefined {Use the list without the extras} other {Use {fix}}}"
+        },
+        "add": {"id": "schemaForm.add", "en": "Add"},
+        "remove": {"id": "schemaForm.remove", "en": "Remove"},
+        "choose": {"id": "schemaForm.choose", "en": "Choose"},
+        "none": {"id": "schemaForm.none", "en": "None"},
+        "notJson": {"id": "schemaForm.notJson", "en": "Not valid JSON"},
+        "item": {"id": "schemaForm.item", "en": "Item {place, number}"},
+        "itemAction": {"id": "schemaForm.itemAction", "en": "{action}: {item}"},
+        "moveUp": {"id": "schemaForm.moveUp", "en": "Move up"},
+        "moveDown": {"id": "schemaForm.moveDown", "en": "Move down"},
+        "first": {"id": "schemaForm.first", "en": "Already first"},
+        "last": {"id": "schemaForm.last", "en": "Already last"},
+        "required": {"id": "schemaForm.required", "en": "required"},
+        "fallback": {"id": "schemaForm.fallback", "en": "Default is {value}"},
+        "default": {"id": "schemaForm.default", "en": "default"},
+        "key": {"id": "schemaForm.key", "en": "Key"},
+        "value": {"id": "schemaForm.value", "en": "Value"},
+        "mapKey": {"id": "schemaForm.mapKey", "en": "{field} key {row}"},
+        "mapValue": {"id": "schemaForm.mapValue", "en": "{field} value {row}"},
+        "removeEntry": {"id": "schemaForm.removeEntry", "en": "Remove {field} {key}"},
+        "removeRow": {"id": "schemaForm.removeRow", "en": "Remove {field} row {row}"},
+        "useDefault": {"id": "schemaForm.useDefault", "en": "Default ({value})"},
+        "repeatedKey": {"id": "schemaForm.repeatedKey", "en": "Each key only once"},
+        "more": {"id": "schemaForm.more", "en": "{count, plural, one {# more field} other {# more fields}}"},
+        "fewer": {"id": "schemaForm.fewer", "en": "Fewer fields"},
+        "marks": {"id": "schemaForm.marks", "en": "Issues in this form"}
+    },
+    "samples": {
+        "use": [{"with": {"fix": "30s"}, "says": "Use 30s"}],
+        "item": [{"with": {"place": 2}, "says": "Item 2"}, {"with": {"place": 1200}, "says": "Item 1,200"}],
+        "itemAction": [{"with": {"action": "Move up", "item": "Item 2"}, "says": "Move up: Item 2"}],
+        "fallback": [{"with": {"value": "3"}, "says": "Default is 3"}],
+        "mapKey": [{"with": {"field": "Headers", "row": 2}, "says": "Headers key 2"}],
+        "mapValue": [{"with": {"field": "Headers", "row": 2}, "says": "Headers value 2"}],
+        "removeEntry": [{"with": {"field": "Headers", "key": "accept"}, "says": "Remove Headers accept"}],
+        "removeRow": [{"with": {"field": "Headers", "row": 2}, "says": "Remove Headers row 2"}],
+        "useDefault": [{"with": {"value": "normal"}, "says": "Default (normal)"}],
+        "more": [
+            {"with": {"count": 0}, "says": "0 more fields"},
+            {"with": {"count": 1}, "says": "1 more field"},
+            {"with": {"count": 1200}, "says": "1,200 more fields"}
+        ]
+    },
+    "appText": {"form": "The schema's titles, descriptions and values."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The checker is ajv, loaded when the first form is drawn; a page with a Content Security Policy needs 'unsafe-eval' for it.",
+            "words.say and words.issues say each schema issue; words.secret and words.count reach the secret fields and the issue count; the issue mark's words are its own (issueMark.*)."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "no inline layout and no built-in widgets",
+            "spec": "layout inline, and the vector, color, slider and reference widgets.",
+            "today": "As of 512295a: the grid layout only; a format color string and a fixed list of numbers are edited as text and as a list."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part."
+        }
+    ]
+}

@@ -477,7 +477,8 @@
         {"id": "asset-grid", "file": "parts/asset-grid.json", "status": "preview"},
         {"id": "component-section", "file": "parts/component-section.json", "status": "preview"},
         {"id": "swatch-picker", "file": "parts/swatch-picker.json", "status": "preview"},
-        {"id": "reference-field", "file": "parts/reference-field.json", "status": "preview"}
+        {"id": "reference-field", "file": "parts/reference-field.json", "status": "preview"},
+        {"id": "schema-form", "file": "parts/schema-form.json", "status": "preview"}
     ],
     "patterns": [
         {"id": "shell", "file": "patterns/shell.json", "status": "stable"},

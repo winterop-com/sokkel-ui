@@ -9,10 +9,19 @@ import { Fill, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { LogView } from '@winterop-com/sokkel-ui/LogView'
 import { PaneTabs, type PaneTab } from '@winterop-com/sokkel-ui/PaneTabs'
 import { PanelSection } from '@winterop-com/sokkel-ui/SidePanel'
+import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { Tree } from '@winterop-com/sokkel-ui/Tree'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
-import { SCENE_ASSETS, SCENE_CONSOLE, SCENE_NODES, SCENE_SETTINGS, SCENE_TWEAKS } from '../fixtures/editorScene'
+import {
+    PLAY_CONSOLE,
+    PROJECT_FOLDERS,
+    SCENE_ASSETS,
+    SCENE_CONSOLE,
+    SCENE_NODES,
+    SCENE_SETTINGS,
+    SCENE_TWEAKS,
+} from '../fixtures/editorScene'
 
 /**
  * A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one over
@@ -157,3 +166,74 @@ function BottomDock() {
 
 /** `Dock`'s tabs form: Project and Console in a pane's tab strip at the bottom, with the dock's fold control. */
 export const InDock: StoryObj = { name: 'In a dock', render: () => <BottomDock /> }
+
+/**
+ * A project's folders beside the assets of the one chosen, and the console of a scene at play, in a
+ * dock's tabs at the bottom of the content.
+ */
+function ProjectAndConsole() {
+    const [open, setOpen] = useState(true)
+    const [folder, setFolder] = useState<string[]>(['harbor'])
+    const [lines, setLines] = useState(PLAY_CONSOLE)
+    return (
+        <TooltipProvider>
+            <Stack gap="none" className="h-svh bg-background text-foreground">
+                <Fill />
+                <Dock
+                    open={open}
+                    onOpenChange={setOpen}
+                    defaultValue="project"
+                    defaultSize={320}
+                    menu={MENU}
+                    tabs={[
+                        {
+                            id: 'project',
+                            label: 'Project',
+                            content: (
+                                <SplitPane
+                                    defaultShare={0.25}
+                                    minShare={0.15}
+                                    maxShare={0.5}
+                                    narrow="second"
+                                    first={
+                                        <Tree
+                                            label="Folders"
+                                            nodes={PROJECT_FOLDERS}
+                                            selected={folder}
+                                            onSelectedChange={setFolder}
+                                            defaultExpanded={['assets', 'harbor']}
+                                        />
+                                    }
+                                    second={<AssetGrid label="Harbor" items={SCENE_ASSETS} defaultView="grid" />}
+                                />
+                            ),
+                        },
+                        {
+                            id: 'console',
+                            label: 'Console',
+                            content: (
+                                <LogView
+                                    lines={lines}
+                                    numbered={false}
+                                    framed={false}
+                                    defaultLevels={['info', 'warning', 'error']}
+                                    defaultCollapse
+                                    defaultQuery=""
+                                    filter
+                                    onClear={() => setLines([])}
+                                />
+                            ),
+                        },
+                    ]}
+                />
+            </Stack>
+        </TooltipProvider>
+    )
+}
+
+/**
+ * Project and Console in a dock's tabs: the folder tree beside the harbor's assets, which switch
+ * between tiles and a list; and the console with its level toggles and counts, repeats folded with
+ * a count, a filter that hides the lines that miss it, and Clear.
+ */
+export const ProjectConsole: StoryObj = { name: 'Project and console', render: () => <ProjectAndConsole /> }
