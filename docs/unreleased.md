@@ -40,7 +40,6 @@ release and empties it.
   and `sky`, each with its icon and color.
 - `Segmented`: a `Segment` takes an `icon` before its label, and `iconOnly` draws the icon alone,
   the label still naming it to a screen reader and in a tooltip.
-||||||| parent of e3ac118d (feat: ComponentSection, SwatchPicker, ReferenceField and Composer context)
 - `ComponentSection` (in `Inspector`): a foldable inspector section for one component of a thing,
   with `title`, `icon`, `open`/`defaultOpen`/`onOpenChange`, `enabled`/`defaultEnabled`/
   `onEnabledChange` (a box in the header; off mutes the title and dims the body) and `menu`
