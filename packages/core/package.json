@@ -920,6 +920,14 @@
             "types": "./dist/components/PaneHeader.d.ts",
             "import": "./dist/components/PaneHeader.js"
         },
+        "./DockLayout": {
+            "types": "./dist/components/DockLayout.d.ts",
+            "import": "./dist/components/DockLayout.js"
+        },
+        "./DockLayout.shared": {
+            "types": "./dist/components/DockLayout.shared.d.ts",
+            "import": "./dist/components/DockLayout.shared.js"
+        },
         "./PaneTabs": {
             "types": "./dist/components/PaneTabs.d.ts",
             "import": "./dist/components/PaneTabs.js"

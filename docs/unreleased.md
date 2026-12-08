@@ -22,6 +22,19 @@ release and empties it.
   and tooltips toward the workspace's middle; `size` (`xs`, `sm`, `md`). Tabs with `content` draw it
   as their tabpanel; without, `panelId` and `paneTabId` compose the strip with the app's own panel.
   Its words are `paneTabs.add`, `paneTabs.menu` and `paneTabs.close`.
+- `DockLayout` (new, `@winterop-com/sokkel-ui/DockLayout`): an editor's workspace, panes on the
+  left, the right and the bottom around the documents (`children`), each a `PaneTabs` strip of
+  `panels` (`DockPanel`: `id`, `title`, `icon?`, `content`). A pane folds to a strip of its panels'
+  icons at its edge; a tab drags onto another pane's tabs, or onto an empty pane's edge while
+  dragging (dnd-kit, with Space or Enter on the shown tab and the arrows from the keyboard); a double
+  click on a tab maximizes its pane, Escape or the restore button gives the room back; a pane's edge
+  resizes it (`ResizeHandle`); a closed panel comes back through the add button; the pane menu does
+  every move without dragging. The layout is plain JSON (`DockLayoutValue`) held with `value`,
+  `defaultValue` and `onValueChange`, or remembered under `id` through `lib/stored`;
+  `dockLayoutReduce` takes the same steps. On a phone the side panes fold to their edges and open
+  over the documents. Its words are `dockLayout.*`.
+- `PaneTabs`: `addMenu`, dropdown menu items the add button opens in place of calling `onAdd`, and
+  `renderTab(tab, drawn)`, which draws each tab in a wrapper of the app's, such as one that drags.
 - `SidePanel`: `side` (`right`, the default, or `left`, its edge and resize edge at its right); `onAdd`, `menu` and `onRemove` from `PaneTabs`, and `closable`
   on a `SidePanelTab`. A panel with an add or a menu heads even one tab as tabs.
 - `Dock`: a tabs form, `tabs` with `value`, `defaultValue` and `onValueChange`, and `onAdd`,

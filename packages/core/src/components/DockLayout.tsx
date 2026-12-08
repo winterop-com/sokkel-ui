@@ -1,0 +1,746 @@
+'use client'
+
+import type { DragEndEvent } from '@dnd-kit/core'
+import {
+    Maximize2,
+    Minimize2,
+    PanelBottomClose,
+    PanelBottomOpen,
+    PanelLeftClose,
+    PanelLeftOpen,
+    PanelRightClose,
+    PanelRightOpen,
+    type LucideIcon,
+} from 'lucide-react'
+import {
+    useCallback,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    type ReactElement,
+    type ReactNode,
+} from 'react'
+
+import { useIsMobile } from '../hooks/use-mobile'
+import { cn } from '../lib/cn'
+import { readStored, subscribeStored, writeStored } from '../lib/stored'
+import { useWords } from '../lib/words'
+import { DragDrop, useDragItem, useDropTarget, type DragData } from './DragDrop'
+import { dragData, fromKeyboard } from './DragDrop.shared'
+import { PaneTabs, type PaneSide } from './PaneTabs'
+import { ResizeHandle } from './ResizeHandle'
+import { Button } from './ui/button'
+import { DropdownMenuItem, DropdownMenuSeparator } from './ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import {
+    DOCK_LAYOUT_PART,
+    DOCK_PANE_MIN,
+    DOCK_PANE_SIZE,
+    DOCK_SIDES,
+    dockLayout,
+    dockLayoutKey,
+    dockLayoutReduce,
+    parseDockLayout,
+} from './DockLayout.shared'
+
+export {
+    DOCK_LAYOUT_MESSAGES,
+    DOCK_LAYOUT_PART,
+    DOCK_LAYOUT_WORDS,
+    DOCK_PANE_MIN,
+    DOCK_PANE_SIZE,
+    DOCK_SIDES,
+    dockLayout,
+    dockLayoutKey,
+    dockLayoutReduce,
+    dockPlace,
+    isDockLayout,
+    parseDockLayout,
+} from './DockLayout.shared'
+
+/** A side of the workspace a pane stands on. */
+export type DockSide = PaneSide
+
+/** One panel a dock layout can hold: its tab's title and icon, and what it shows. */
+export interface DockPanel {
+    id: string
+    title: string
+    /** Stands for the panel in a folded pane's strip, and on its tab when the titles do not fit. */
+    icon?: LucideIcon
+    content: ReactNode
+}
+
+/** One pane of a layout: its panels in order, the shown one, its size and whether it is folded. */
+export interface DockPane {
+    /** The panels' ids, in the order of their tabs. */
+    panels: string[]
+    /** The shown panel, or null while the pane is empty. */
+    active: string | null
+    /** A side pane's width, or the bottom pane's height, in pixels. */
+    size: number
+    /** Whether the pane is folded to a strip at its edge. */
+    folded: boolean
+}
+
+/** A layout, plain JSON an app can keep: its three panes, the maximized one, and the closed panels. */
+export interface DockLayoutValue {
+    left: DockPane
+    right: DockPane
+    bottom: DockPane
+    /** The pane given the whole workspace, or null. */
+    maximized: DockSide | null
+    /** The closed panels, which the add button brings back. */
+    closed: string[]
+}
+
+/** A layout as an app gives it: any pane or field left out takes its default. */
+export type DockLayoutInput = { [S in DockSide]?: Partial<DockPane> } & { maximized?: DockSide | null; closed?: string[] }
+
+/** One change a person makes to a layout, for `dockLayoutReduce`. */
+export type DockAction =
+    | { type: 'show'; panel: string }
+    | { type: 'move'; panel: string; to: DockSide; at?: number }
+    | { type: 'reopen'; panel: string; to: DockSide; at?: number }
+    | { type: 'fold'; side: DockSide; folded?: boolean }
+    | { type: 'open'; side: DockSide; panel?: string }
+    | { type: 'maximize'; side: DockSide | null }
+    | { type: 'close'; panel: string }
+    | { type: 'resize'; side: DockSide; size: number }
+
+/** The words a dock layout says. */
+export interface DockLayoutWords {
+    /** The left pane's name, for its tabs and its strip. */
+    left: string
+    right: string
+    bottom: string
+    /** A folded pane's open button. */
+    openLeft: string
+    openRight: string
+    openBottom: string
+    /** The fold button and the pane menu's entry. */
+    fold: string
+    maximize: string
+    /** Ends maximizing: the button that stands for fold meanwhile, and the menu's entry. */
+    restore: string
+    moveLeft: (panel: string) => string
+    moveRight: (panel: string) => string
+    moveBottom: (panel: string) => string
+    close: (panel: string) => string
+    /** The add button, which lists the closed panels. */
+    reopen: string
+    /** The add button's list while no panel is closed. */
+    noneClosed: string
+    /** An empty pane's edge while a tab is dragged. */
+    drop: string
+    /** A pane's resize edge. */
+    resize: string
+}
+
+export interface DockLayoutProps {
+    /** Every panel the layout can hold, in any pane or closed. */
+    panels: readonly DockPanel[]
+    /** The layout, held from outside with `onValueChange`. */
+    value?: DockLayoutInput
+    /** The layout at the start when `value` is not given and nothing is remembered under `id`; every panel in the left pane without it. */
+    defaultValue?: DockLayoutInput
+    /** Hears every change of the layout, whoever made it, made whole. */
+    onValueChange?: (value: DockLayoutValue) => void
+    /** Remembers the layout under this name in the browser's storage, so it outlasts a reload; unused while `value` holds it. */
+    id?: string
+    /** The documents: what the panes stand around. */
+    children?: ReactNode
+    className?: string
+    words?: Partial<DockLayoutWords>
+}
+
+/** The layout a dock holds itself: kept in storage under `id` when it has one, in state otherwise. */
+function useOwnLayout(id: string | undefined): [DockLayoutInput | undefined, (layout: DockLayoutValue) => void] {
+    const key = id === undefined ? null : dockLayoutKey(id)
+    const subscribe = useCallback((listener: () => void) => (key === null ? () => undefined : subscribeStored(key, listener)), [key])
+    const raw = useSyncExternalStore(
+        subscribe,
+        () => (key === null ? null : readStored(key)),
+        () => null,
+    )
+    const [own, setOwn] = useState<DockLayoutInput | undefined>(undefined)
+    const kept = useMemo(() => parseDockLayout(raw), [raw])
+    const set = (layout: DockLayoutValue) => {
+        if (key === null) setOwn(layout)
+        else writeStored(key, JSON.stringify(layout))
+    }
+    return [key === null ? own : kept, set]
+}
+
+/** The layout's own size in pixels, measured as it is drawn and again whenever it resizes. */
+function useRoom() {
+    const root = useRef<HTMLDivElement>(null)
+    const [room, setRoom] = useState({ width: 0, height: 0 })
+    useLayoutEffect(() => {
+        const element = root.current
+        if (element === null) return
+        const measure = () => {
+            const width = element.clientWidth
+            const height = element.clientHeight
+            setRoom((previous) => (previous.width === width && previous.height === height ? previous : { width, height }))
+        }
+        measure()
+        if (typeof ResizeObserver === 'undefined') return
+        const observer = new ResizeObserver(measure)
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [])
+    return { root, room }
+}
+
+const FOLD_ICON: Record<DockSide, LucideIcon> = { left: PanelLeftClose, right: PanelRightClose, bottom: PanelBottomClose }
+const OPEN_ICON: Record<DockSide, LucideIcon> = { left: PanelLeftOpen, right: PanelRightOpen, bottom: PanelBottomOpen }
+
+/** What a dragged tab carries, and what a place it lands on stands for. */
+interface Carried {
+    panel?: string
+    side?: DockSide
+    /** The place among the pane's panels a drop lands at; the end without it. */
+    at?: number
+}
+
+/** A side pane's least room left to the documents, in pixels, as its width is held to the layout's. */
+const DOCUMENTS_MIN = 160
+
+/**
+ * An editor's workspace: panes on the left, the right and the bottom around the documents
+ * (`children`), each a `PaneTabs` strip of `panels`. A person folds a pane to a strip of its tabs'
+ * icons at its edge, and a press on one opens the pane at that tab; drags a tab onto another
+ * pane's tabs, or onto an empty pane's edge, which shows while a tab is dragged; double-clicks a tab
+ * to give its pane the whole workspace, and Escape or the restore button gives it back; drags a
+ * pane's edge to resize it; and closes a panel, which the add button brings back. The pane menu
+ * does every move without dragging: to another side, fold, maximize and close.
+ *
+ * The layout is plain JSON (`DockLayoutValue`): which panel is in which pane and in what order, each
+ * pane's shown panel, size and folded state, the maximized pane and the closed panels. Left to
+ * itself the layout holds its own from `defaultValue`, and with an `id` remembers it in the
+ * browser's storage; `value` with `onValueChange` holds it from outside, and `dockLayoutReduce`
+ * takes the same steps the person does.
+ *
+ * Tabs drag through the library's drag engine: a press that moves drags, a finger holds still
+ * first, and on a shown tab Space or Enter picks it up for the arrows to carry to another pane.
+ *
+ * On a phone the side panes stand folded at their edges, whatever the layout says, and one opens
+ * over the documents, so the page never scrolls sideways; Escape or a press beside it folds it again.
+ */
+export function DockLayout({ panels, value, defaultValue, onValueChange, id, children, className, words: given }: DockLayoutProps) {
+    const words = useWords(DOCK_LAYOUT_PART, given)
+    const held = value !== undefined
+    const [own, setOwn] = useOwnLayout(held ? undefined : id)
+    const ids = useMemo(() => panels.map((panel) => panel.id), [panels])
+    const layout = useMemo(() => dockLayout(held ? value : (own ?? defaultValue), ids), [held, value, own, defaultValue, ids])
+    const byId = useMemo(() => new Map(panels.map((panel) => [panel.id, panel])), [panels])
+    const latest = useRef(layout)
+    latest.current = layout
+    const dispatch = (action: DockAction) => {
+        const next = dockLayoutReduce(latest.current, action)
+        if (next === latest.current) return
+        latest.current = next
+        if (!held) setOwn(next)
+        onValueChange?.(next)
+    }
+
+    const phone = useIsMobile()
+    const [over, setOver] = useState<DockSide | null>(null)
+    const [dragging, setDragging] = useState(false)
+    const { root, room } = useRoom()
+    const scope = useId()
+    const kind = `dock-layout${scope}`
+    const maximized = layout.maximized
+
+    // On a phone a side pane is a strip, and the one opened stands over the documents.
+    const overlaid = phone && over !== null && maximized === null && layout[over].panels.length > 0 ? over : null
+    const foldedNow = (side: DockSide) => (phone && side !== 'bottom' ? overlaid !== side : layout[side].folded)
+
+    const fold = (side: DockSide) => {
+        if (phone && side !== 'bottom' && maximized !== side) setOver(null)
+        else dispatch({ type: 'fold', side })
+    }
+    const open = (side: DockSide, panel?: string) => {
+        if (phone && side !== 'bottom') {
+            if (panel !== undefined) dispatch({ type: 'show', panel })
+            setOver(side)
+        } else dispatch({ type: 'open', side, panel })
+    }
+    const maximize = (side: DockSide | null) => {
+        setOver(null)
+        dispatch({ type: 'maximize', side })
+    }
+
+    // Escape restores a maximized pane, or folds a pane open over the documents, wherever the focus is.
+    const restoring = overlaid !== null || maximized !== null
+    const escape = useRef<() => void>(() => undefined)
+    escape.current = () => {
+        if (overlaid !== null) setOver(null)
+        else if (maximized !== null) maximize(null)
+    }
+    useEffect(() => {
+        if (!restoring || dragging) return
+        const onKey = (event: globalThis.KeyboardEvent) => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return
+            if (event.target instanceof Element && event.target.closest('[role="menu"], [role="dialog"]') !== null) return
+            escape.current()
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [restoring, dragging])
+
+    // A pane is held to the room the layout has, so the documents keep theirs.
+    const mostOf = (side: DockSide) =>
+        Math.max(DOCK_PANE_MIN[side], side === 'bottom' ? room.height - DOCUMENTS_MIN : room.width / 2 - DOCUMENTS_MIN / 2)
+    const sizeOf = (side: DockSide) => (room.width === 0 ? layout[side].size : Math.min(layout[side].size, mostOf(side)))
+
+    const edge = (side: DockSide): ReactNode => {
+        const pane = layout[side]
+        const fill = maximized === side
+        if (maximized !== null && !fill) return null
+        if (pane.panels.length === 0) return dragging ? <DropEdge side={side} kind={kind} label={words.drop} /> : null
+        const strip =
+            !fill && foldedNow(side) ? (
+                <FoldedStrip
+                    side={side}
+                    kind={kind}
+                    pane={pane}
+                    byId={byId}
+                    name={words[side]}
+                    openLabel={side === 'left' ? words.openLeft : side === 'right' ? words.openRight : words.openBottom}
+                    onOpen={(panel) => open(side, panel)}
+                />
+            ) : null
+        if (strip !== null && !(phone && overlaid === side)) return strip
+        const drawn = (
+            <Pane
+                key={side}
+                side={side}
+                kind={kind}
+                layout={layout}
+                byId={byId}
+                words={words}
+                fill={fill}
+                overlay={overlaid === side}
+                size={fill ? undefined : overlaid === side ? Math.min(layout[side].size, room.width - 48) : sizeOf(side)}
+                most={mostOf(side)}
+                phone={phone}
+                dispatch={dispatch}
+                onFold={() => fold(side)}
+                onMaximize={maximize}
+            />
+        )
+        return strip === null ? (
+            drawn
+        ) : (
+            <>
+                {strip}
+                <div aria-hidden data-slot="dock-layout-scrim" className="absolute inset-0 z-20" onPointerDown={() => setOver(null)} />
+                {drawn}
+            </>
+        )
+    }
+
+    // A tab picked up from the keyboard hands the focus to the layout while it is carried, so the
+    // arrows carry it rather than move along its tablist, and takes it back once it lands.
+    const refocus = (event: DragEndEvent) => {
+        const panel = (dragData(event.active)?.value as Carried | undefined)?.panel
+        if (!fromKeyboard(event) || panel === undefined) return
+        requestAnimationFrame(() =>
+            root.current
+                ?.querySelector<HTMLElement>(`[data-slot="dock-layout-tab"][data-panel="${CSS.escape(panel)}"] [role="tab"]`)
+                ?.focus(),
+        )
+    }
+    const onDragEnd = (event: DragEndEvent) => {
+        setDragging(false)
+        refocus(event)
+        const drag = dragData(event.active)
+        const target = dragData(event.over)
+        if (drag?.kind !== kind || target?.kind !== kind) return
+        const panel = (drag.value as Carried).panel
+        const to = target.value as Carried
+        if (panel === undefined || to.side === undefined || to.panel === panel) return
+        if (phone && to.side !== 'bottom') setOver(to.side)
+        dispatch({ type: 'move', panel, to: to.side, at: to.at })
+    }
+
+    return (
+        <DragDrop
+            onDragStart={(event) => {
+                if (dragData(event.active)?.kind !== kind) return
+                setDragging(true)
+                if (fromKeyboard(event)) root.current?.focus({ preventScroll: true })
+            }}
+            onDragEnd={onDragEnd}
+            onDragCancel={(event) => {
+                setDragging(false)
+                refocus(event)
+            }}
+        >
+            <div
+                ref={root}
+                data-slot="dock-layout"
+                data-maximized={maximized ?? undefined}
+                tabIndex={-1}
+                className={cn('relative flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background outline-none', className)}
+            >
+                {edge('left')}
+                <div className={cn('flex min-h-0 min-w-0 flex-col', maximized === null || maximized === 'bottom' ? 'flex-1' : 'hidden')}>
+                    <div
+                        data-slot="dock-layout-documents"
+                        className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-auto', maximized !== null && 'hidden')}
+                    >
+                        {children}
+                    </div>
+                    {edge('bottom')}
+                </div>
+                {edge('right')}
+            </div>
+        </DragDrop>
+    )
+}
+
+interface PaneProps {
+    side: DockSide
+    kind: string
+    layout: DockLayoutValue
+    byId: Map<string, DockPanel>
+    words: DockLayoutWords
+    /** Whether the pane is maximized, filling the workspace. */
+    fill: boolean
+    /** Whether the pane stands over the documents, as a phone opens a side pane. */
+    overlay: boolean
+    size: number | undefined
+    /** The most size the pane's edge drags it to. */
+    most: number
+    phone: boolean
+    dispatch: (action: DockAction) => void
+    onFold: () => void
+    onMaximize: (side: DockSide | null) => void
+}
+
+/** One open pane: its tab strip with the add, menu and fold or restore buttons, the shown panel, and its resize edge. */
+function Pane({ side, kind, layout, byId, words, fill, overlay, size, most, phone, dispatch, onFold, onMaximize }: PaneProps) {
+    const pane = layout[side]
+    const element = useRef<HTMLElement | null>(null)
+    const target = useDropTarget({ id: `${kind}:pane:${side}`, data: { kind, label: words[side], value: { side } satisfies Carried } })
+    const active = pane.active === null ? undefined : byId.get(pane.active)
+    const title = active?.title ?? ''
+    const others = DOCK_SIDES.filter((other) => other !== side)
+    const move = { left: words.moveLeft, right: words.moveRight, bottom: words.moveBottom }
+    const FoldIcon = FOLD_ICON[side]
+    const menu = (
+        <>
+            {fill ? (
+                <DropdownMenuItem onClick={() => onMaximize(null)}>
+                    <Minimize2 aria-hidden />
+                    {words.restore}
+                </DropdownMenuItem>
+            ) : (
+                <>
+                    <DropdownMenuItem onClick={onFold}>
+                        <FoldIcon aria-hidden />
+                        {words.fold}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onMaximize(side)}>
+                        <Maximize2 aria-hidden />
+                        {words.maximize}
+                    </DropdownMenuItem>
+                </>
+            )}
+            {active !== undefined && (
+                <>
+                    <DropdownMenuSeparator />
+                    {others.map((other) => (
+                        <DropdownMenuItem key={other} onClick={() => dispatch({ type: 'move', panel: active.id, to: other })}>
+                            {move[other](title)}
+                        </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => dispatch({ type: 'close', panel: active.id })}>{words.close(title)}</DropdownMenuItem>
+                </>
+            )}
+        </>
+    )
+    const addMenu =
+        layout.closed.length === 0 ? (
+            <DropdownMenuItem disabled>{words.noneClosed}</DropdownMenuItem>
+        ) : (
+            layout.closed.map((id) => (
+                <DropdownMenuItem key={id} onClick={() => dispatch({ type: 'reopen', panel: id, to: side })}>
+                    {byId.get(id)?.title ?? id}
+                </DropdownMenuItem>
+            ))
+        )
+    const end = fill ? (
+        <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            square
+            aria-label={words.restore}
+            title={words.restore}
+            aria-pressed
+            className="text-muted-foreground"
+            onClick={() => onMaximize(null)}
+        >
+            <Minimize2 aria-hidden />
+        </Button>
+    ) : (
+        <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            square
+            aria-label={words.fold}
+            title={words.fold}
+            className="text-muted-foreground"
+            onClick={onFold}
+        >
+            <FoldIcon aria-hidden />
+        </Button>
+    )
+    const tabs = pane.panels.flatMap((id) => {
+        const panel = byId.get(id)
+        return panel === undefined ? [] : [{ id, label: panel.title, icon: panel.icon, content: panel.content }]
+    })
+    const box = (
+        <section
+            ref={(node) => {
+                element.current = node
+                target.ref(node)
+            }}
+            data-slot="dock-layout-pane"
+            data-side={side}
+            data-drop-over={target.over ? '' : undefined}
+            aria-label={words[side]}
+            style={size === undefined ? undefined : side === 'bottom' ? { height: size } : { width: size }}
+            className={cn(
+                'relative flex min-h-0 min-w-0 flex-col bg-sidebar',
+                fill ? 'flex-1' : 'shrink-0',
+                !fill &&
+                    (side === 'left' ? 'border-e border-border' : side === 'right' ? 'border-s border-border' : 'border-t border-border'),
+                overlay && cn('absolute inset-y-0 z-30 shadow-pop', side === 'left' ? 'start-0' : 'end-0'),
+                target.over && 'bg-hover outline-2 -outline-offset-2 outline-ring outline-solid',
+            )}
+        >
+            <PaneTabs
+                tabs={tabs}
+                value={pane.active ?? undefined}
+                onValueChange={(panel) => dispatch({ type: 'show', panel })}
+                addMenu={addMenu}
+                menu={menu}
+                end={end}
+                side={side}
+                size="sm"
+                label={words[side]}
+                words={{ add: words.reopen }}
+                className="min-h-0 flex-1"
+                renderTab={(tab, drawn) => (
+                    <DockTab
+                        kind={kind}
+                        side={side}
+                        panel={tab.id}
+                        title={tab.label}
+                        at={pane.panels.indexOf(tab.id)}
+                        shown={tab.id === pane.active}
+                        onMaximize={() => onMaximize(fill ? null : side)}
+                    >
+                        {drawn}
+                    </DockTab>
+                )}
+            />
+        </section>
+    )
+    // The pane keeps one shape as it is maximized and restored, so its tabs keep their state and the focus.
+    const handle =
+        fill || overlay || size === undefined || phone ? null : (
+            <ResizeHandle
+                target={element}
+                size={size}
+                onSize={(next) => dispatch({ type: 'resize', side, size: next })}
+                reset={DOCK_PANE_SIZE[side]}
+                min={DOCK_PANE_MIN[side]}
+                max={most}
+                axis={side === 'bottom' ? 'y' : 'x'}
+                grows={side === 'left' ? 1 : -1}
+                label={words.resize}
+            />
+        )
+    return (
+        <>
+            {side !== 'left' && handle}
+            {box}
+            {side === 'left' && handle}
+        </>
+    )
+}
+
+interface DockTabProps {
+    kind: string
+    side: DockSide
+    panel: string
+    title: string
+    /** The tab's place in its pane, where a tab dropped on it lands. */
+    at: number
+    shown: boolean
+    onMaximize: () => void
+    children: ReactElement
+}
+
+/** A pane's tab as a thing that drags and a place a dragged tab lands before. */
+function DockTab({ kind, side, panel, title, at, shown, onMaximize, children }: DockTabProps) {
+    const item = useDragItem({
+        id: `${kind}:panel:${panel}`,
+        data: { kind, label: title, compact: true, value: { panel } satisfies Carried },
+    })
+    const target = useDropTarget({ id: `${kind}:tab:${panel}`, data: { kind, label: title, value: { side, at, panel } satisfies Carried } })
+    // The handle's own ref is left out: the tab inside, not this wrapper, has the focus a key starts from.
+    const { ref: _activator, onKeyDown, ...handle } = item.handle
+    return (
+        <span
+            ref={(node) => {
+                item.ref(node)
+                target.ref(node)
+            }}
+            data-slot="dock-layout-tab"
+            data-panel={panel}
+            data-dragging={item.dragging || undefined}
+            {...handle}
+            role={undefined}
+            tabIndex={undefined}
+            aria-pressed={undefined}
+            aria-disabled={undefined}
+            // Heard before the tab's own keys: Space or Enter shows a tab, and on the shown one picks it up.
+            onKeyDownCapture={(event) => {
+                if (!shown && (event.key === 'Enter' || event.key === ' ')) return
+                onKeyDown?.(event)
+            }}
+            onDoubleClick={onMaximize}
+            className={cn('relative flex shrink-0 items-stretch', item.dragging && 'opacity-50')}
+        >
+            {children}
+            {target.over && <span aria-hidden data-slot="dock-layout-insert" className="absolute inset-y-1 start-0 w-0.5 bg-primary" />}
+        </span>
+    )
+}
+
+interface FoldedStripProps {
+    side: DockSide
+    kind: string
+    pane: DockPane
+    byId: Map<string, DockPanel>
+    name: string
+    openLabel: string
+    onOpen: (panel?: string) => void
+}
+
+/** A folded pane: its open button and a button for each of its panels, at its edge. */
+function FoldedStrip({ side, kind, pane, byId, name, openLabel, onOpen }: FoldedStripProps) {
+    const target = useDropTarget({ id: `${kind}:pane:${side}`, data: { kind, label: name, value: { side } satisfies Carried } })
+    const across = side === 'bottom'
+    const OpenIcon = OPEN_ICON[side]
+    return (
+        <div
+            ref={target.ref}
+            role="toolbar"
+            aria-label={name}
+            aria-orientation={across ? 'horizontal' : 'vertical'}
+            data-slot="dock-layout-strip"
+            data-side={side}
+            data-drop-over={target.over ? '' : undefined}
+            className={cn(
+                'flex shrink-0 items-center gap-0.5 bg-sidebar p-1',
+                across ? 'flex-row border-t border-border' : 'flex-col',
+                side === 'left' && 'border-e border-border',
+                side === 'right' && 'border-s border-border',
+                target.over && 'bg-hover outline-2 -outline-offset-2 outline-ring outline-solid',
+            )}
+        >
+            <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                square
+                aria-label={openLabel}
+                title={openLabel}
+                className="text-muted-foreground"
+                onClick={() => onOpen()}
+            >
+                <OpenIcon aria-hidden />
+            </Button>
+            {pane.panels.map((id) => {
+                const panel = byId.get(id)
+                return panel === undefined ? null : <StripTab key={id} kind={kind} side={side} panel={panel} onOpen={() => onOpen(id)} />
+            })}
+        </div>
+    )
+}
+
+/** One panel in a folded pane's strip: its icon, or its title on its side, that opens the pane at it and drags. */
+function StripTab({ kind, side, panel, onOpen }: { kind: string; side: DockSide; panel: DockPanel; onOpen: () => void }) {
+    const data: DragData = { kind, label: panel.title, compact: true, value: { panel: panel.id } satisfies Carried }
+    const item = useDragItem({ id: `${kind}:panel:${panel.id}`, data })
+    // A strip's button drags by pointer and touch only: from the keyboard it opens the pane, whose tabs and menu move it.
+    const pointerOnly = { onPointerDown: item.handle.onPointerDown, onTouchStart: item.handle.onTouchStart }
+    const Icon = panel.icon
+    const button = (
+        <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            square={Icon !== undefined}
+            aria-label={Icon === undefined ? undefined : panel.title}
+            className={cn(
+                'text-muted-foreground',
+                Icon === undefined && side !== 'bottom' && 'h-auto px-0 py-2 text-2xs font-medium tracking-wide uppercase',
+                Icon === undefined && side === 'left' && 'rotate-180',
+                item.dragging && 'opacity-50',
+            )}
+            style={Icon === undefined && side !== 'bottom' ? { writingMode: 'vertical-rl' } : undefined}
+            {...pointerOnly}
+            ref={(node: HTMLElement | null) => {
+                item.ref(node)
+            }}
+            onClick={onOpen}
+        >
+            {Icon === undefined ? panel.title : <Icon aria-hidden />}
+        </Button>
+    )
+    if (Icon === undefined) return button
+    return (
+        <Tooltip>
+            <TooltipTrigger render={button} />
+            <TooltipContent side={side === 'left' ? 'right' : side === 'right' ? 'left' : 'top'}>{panel.title}</TooltipContent>
+        </Tooltip>
+    )
+}
+
+/** An empty pane's edge, shown while a tab is dragged, where it can be dropped to start that pane again. */
+function DropEdge({ side, kind, label }: { side: DockSide; kind: string; label: string }) {
+    const target = useDropTarget({ id: `${kind}:pane:${side}`, data: { kind, label, value: { side } satisfies Carried } })
+    const across = side === 'bottom'
+    return (
+        <div
+            ref={target.ref}
+            data-slot="dock-layout-edge"
+            data-side={side}
+            data-drop-over={target.over ? '' : undefined}
+            className={cn(
+                'flex shrink-0 items-center justify-center bg-sidebar text-2xs text-faint',
+                across ? 'h-8 border-t border-border' : 'w-8',
+                side === 'left' && 'border-e border-border',
+                side === 'right' && 'border-s border-border',
+                target.over && 'bg-hover outline-2 -outline-offset-2 outline-ring outline-solid',
+            )}
+            style={across ? undefined : { writingMode: 'vertical-rl' }}
+        >
+            {label}
+        </div>
+    )
+}

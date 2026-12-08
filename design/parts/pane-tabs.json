@@ -16,7 +16,8 @@
             "packages/core/src/components/SidePanel.tsx (the panel's tabbed head)",
             "packages/core/src/components/Dock.tsx (the dock's tabs form)",
             "src/stories/patterns/PaneTabs.stories.tsx (Patterns/Pane tabs: Tabs, Add and close, Sizes, In a dock)",
-            "src/stories/patterns/Shell.stories.tsx (Patterns/Shell: Editor frame)"
+            "src/stories/patterns/Shell.stories.tsx (Patterns/Shell: Editor frame)",
+            "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: each pane's strip)"
         ]
     },
     "anatomy": {
@@ -25,7 +26,7 @@
         "tab": "One tab: its label on one line in the size's text, at 450, uppercase and tracked wide; as its icon, the icon at 16. The shown tab carries the line.",
         "line": "Under the shown tab: 2 tall in primary along the strip's bottom edge, 6 in from each side of the tab.",
         "close": "On a closable tab, with onRemove: a 16 square button 4 from the tab's end, the x at 12, named by the close word; the tab keeps 24 at its end for it. Out of the tab order: Delete or Backspace on the tab does the same.",
-        "end": "At the strip's end, 2 apart: the add button (onAdd), the more button (menu), then the app's end controls.",
+        "end": "At the strip's end, 2 apart: the add button (onAdd, or a menu of addMenu), the more button (menu), then the app's end controls.",
         "add": "A ghost square button with the plus icon, named by the add word.",
         "more": "A ghost square button with the more icon, named by the menu word; it opens the pane's menu (parts/dropdown-menu), up from a bottom pane and down from a side one, aligned to the strip's start on a left pane and its end otherwise.",
         "panel": "With tabs that carry content: the shown tab's content under the strip, filling the rest and scrolling, the tabpanel labelled by the shown tab. Without, the app draws the panel and names it with panelId; every tab controls it."
@@ -43,6 +44,10 @@
         },
         "onValueChange": {"type": "callback", "does": "Hears every change of the shown tab, whoever made it."},
         "onAdd": {"type": "callback", "does": "Draws the add button, which calls it."},
+        "addMenu": {
+            "type": "node",
+            "does": "Dropdown menu items behind the add button, which opens them (up from a bottom pane, down from a side one) in place of calling onAdd, such as the closed panels a person may bring back."
+        },
         "onRemove": {
             "type": "callback",
             "does": "Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it."
@@ -66,6 +71,10 @@
             "does": "The strip's step on the size scale: its height, the tabs' text and padding, and the end's buttons."
         },
         "label": {"type": "text", "does": "The tablist's name, for a screen reader."},
+        "renderTab": {
+            "type": "callback",
+            "does": "Draws each tab in what it returns, given the tab and its drawn element (the tab and its close button), such as a wrapper that makes it drag; dock-layout's tabs drag through it."
+        },
         "panelId": {
             "type": "text",
             "does": "The id of a panel the app draws the shown tab's content in, when the tabs carry none: every tab controls it, and the app labels it by the shown tab, whose id paneTabId(panelId, id) gives."
