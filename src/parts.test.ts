@@ -1008,6 +1008,7 @@ function variantKeys(text: string, group: string): string[] {
 /** The sources whose named types a prop may take its values from. */
 const SOURCES_FOR_TYPES = [
     source('components/shell-context.ts'),
+    source('components/PaneTabs.tsx'),
     source('components/TopBar.tsx'),
     source('components/Field.tsx'),
     source('components/Rail.tsx'),
@@ -2370,6 +2371,8 @@ const TOP_BAR_ADAPTER: Adapter = {
             panelToggleRoom: () => numberIn(shellSource, /!stripping && 'pr-(\d+)'/, 'step'),
             trafficLights: () =>
                 /lights && 'ps-\(--spacing-traffic-lights\)/.test(source('components/AppBar.tsx')) ? 'spacing-traffic-lights' : undefined,
+            centerGap: () => numberIn(TOP_BAR, /data-slot="top-bar-center"[^>]*\bgap-(\d+(?:\.\d+)?)\b/, 'step'),
+            centerWrapGap: () => numberIn(TOP_BAR, /gap-y-(\d+)[^"]*max-md:py-\1[^"]*md:grid/, 'step'),
             // The phone query stands one px under the md breakpoint, which tokens.json defines for both the classes and the script.
             phoneBelow: () =>
                 /MOBILE_QUERY = `\(max-width: \$\{String\(BREAKPOINTS\.md - 1\)\}px\)`/.test(source('hooks/use-mobile.ts')) &&
@@ -7656,6 +7659,10 @@ const SIDE_PANEL_ADAPTER: Adapter = {
                 ? true
                 : "the tabs are not Base UI's tablist, which moves focus without showing a tab and wraps",
         'Enter, Space (a tab has focus)': () => (sidePanelPieces().tab?.tag === 'button' ? true : 'a tab is not a native button'),
+        'Delete, Backspace (a closable tab has focus)': () =>
+            /<PaneTabs[\s\S]*?onRemove=\{onRemove\}/.test(SIDE_PANEL) && /closable/.test(SIDE_PANEL)
+                ? true
+                : "the panel's tabs do not hand their closable tabs and onRemove to PaneTabs, which closes on Delete and Backspace",
         'ArrowLeft, ArrowRight, Home, End, Enter (the edge has focus)': () =>
             /<ResizeHandle[\s\S]*?onReset=\{held\.reset\}[\s\S]*?grows=\{left \? 1 : -1\}/.test(SIDE_PANEL) &&
             handleKeys() &&
