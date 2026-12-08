@@ -1,0 +1,245 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "dock-layout",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "ab946a8"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "An editor's workspace: panes on the left, the right and the bottom around the documents, each a pane-tabs strip of panels. A person folds a pane to a strip of its panels' icons at its edge, drags a tab onto another pane or onto an empty pane's edge, double-clicks a tab to give its pane the whole workspace until Escape, drags a pane's edge to resize it, and closes a panel and brings it back through the add button; the pane menu does every move without dragging. The layout is plain data the app may hold or the part may remember by id. Floating windows and splitting a pane into new panes are not part of it.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/DockLayout.tsx (DockLayout, DockLayoutProps, DockPanel, DockPane, DockLayoutValue, DockLayoutInput, DockAction, DockSide)",
+            "packages/core/src/components/DockLayout.shared.ts (DOCK_LAYOUT_WORDS, dockLayout, dockLayoutReduce, dockPlace, DOCK_PANE_SIZE, DOCK_PANE_MIN)",
+            "packages/core/src/components/PaneTabs.tsx (each pane's strip, its addMenu and renderTab)",
+            "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: Panes, Folded, Maximized, Closed, Held, Editor workspace)"
+        ]
+    },
+    "anatomy": {
+        "workspace": "Fills the box it is given and never scrolls: the left pane, then a column of the documents over the bottom pane, then the right pane. It stands on background.",
+        "documents": "The app's children, between the side panes and over the bottom pane, taking the rest of the room and scrolling what does not fit; kept mounted while a pane is maximized.",
+        "pane": "An open pane: a pane-tabs strip (parts/pane-tabs, size sm, its side) over the shown panel's content, on sidebar, with a 1px rule in border on its edge toward the documents. A side pane is its size wide, the bottom pane its size tall, each held so the documents keep at least 160.",
+        "end": "At the strip's end, from pane-tabs: the add button, which opens a menu of the closed panels (the noneClosed word, disabled, when none is), the more button with the pane menu, and the fold button (restore while the pane is maximized).",
+        "menu": "The pane menu (parts/dropdown-menu): fold and maximize (restore while maximized), a separator, a move entry for each other side naming the shown panel, a separator, and close naming it.",
+        "edge": "Between an open pane and the documents (parts/resize-handle): drags the pane's size between its least and the room the documents leave, moves by the arrows and goes back to the side's default on a double click or Enter. Not drawn while the pane is maximized or on a phone.",
+        "strip": "A folded pane: a toolbar at its edge, 4 in, on sidebar with the pane's rule, holding the open button, then a button for each panel, its icon with its title in a tooltip toward the documents, or its title in small capitals on its side where it has no icon. A side strip stands up, the bottom one across.",
+        "stripButton": "One of a strip's buttons: parts/button's xs, ghost, square with the panel's icon, or as tall as its title in small capitals on its side. A press opens the pane at the panel; it drags as the panel's tab does, by pointer or finger.",
+        "dropEdge": "While a tab is dragged, a pane with no panels shows as an edge 32 wide (32 tall at the bottom) on sidebar, saying the drop word in faint on its side, where a tab can be dropped to start the pane again. Nothing is drawn for an empty pane otherwise.",
+        "insert": "While a dragged tab is over a tab, a 2 wide line in primary at that tab's start, 4 in from its top and bottom, where it lands.",
+        "overlay": "On a phone, the side pane opened from its strip, standing over the documents from its edge at its size, up to 48 short of the workspace's width, with the pop shadow; the strip stays beside it, and a press beside it folds it again."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "panels": {
+            "type": "rows",
+            "does": "Every panel the layout can hold: { id, title, icon?, content }. The title names its tab, its strip button and its menu entries; the icon stands for it in a folded strip and on its tab when the titles do not fit."
+        },
+        "value": {
+            "type": "rows",
+            "does": "The layout, held from outside with onValueChange: { left, right, bottom, maximized, closed }, each pane { panels, active, size, folded }. Any pane or field left out takes its default; panels it does not name join the left pane's end."
+        },
+        "defaultValue": {
+            "type": "rows",
+            "does": "The layout at the start when value is not given and nothing is remembered under id; every panel in the left pane without it."
+        },
+        "onValueChange": {"type": "callback", "does": "Hears every change of the layout, whoever made it, made whole."},
+        "id": {
+            "type": "text",
+            "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id), so it outlasts a reload and follows another tab; unused while value holds it."
+        },
+        "children": {"type": "node", "does": "The documents the panes stand around."},
+        "words": {"type": "node", "does": "The words below, each with its English default."}
+    },
+    "layout": {
+        "paneLeft": {
+            "value": 280,
+            "note": "A left pane's width when the layout gives none, and where a double click on its edge returns it."
+        },
+        "paneRight": {"value": 300, "note": "A right pane's width by default."},
+        "paneBottom": {"value": 200, "note": "The bottom pane's height by default."},
+        "sideMin": {"value": 160, "note": "The least width a side pane drags to."},
+        "bottomMin": {"value": 80, "note": "The least height the bottom pane drags to."},
+        "documentsMin": {
+            "value": 160,
+            "note": "The room a pane leaves the documents: a side pane is held to half the workspace's width less 80, the bottom pane to its height less 160."
+        },
+        "stripInset": {
+            "value": 4,
+            "note": "A folded strip's padding; its buttons are parts/button's xs, ghost, square, 2 apart."
+        },
+        "dropEdge": {"value": 32, "note": "An empty pane's edge while a tab is dragged."},
+        "insertWidth": {"value": 2, "note": "The line where a dragged tab lands."},
+        "overlayGap": {"value": 48, "note": "How far short of the workspace's width an overlaid pane stops at most."}
+    },
+    "breakpoints": {
+        "phone": {
+            "width": "below breakpoint-md",
+            "formFactors": ["phone 360, 390, 430", "foldable 344"],
+            "does": [
+                "The side panes stand as their strips whatever the layout's folded says, and the layout keeps its own value: a press on a strip's button opens the pane over the documents at that panel (anatomy overlay), and its fold button, Escape or a press beside it folds it again.",
+                "No pane draws a resize edge; the bottom pane stays in the column at its size.",
+                "So the page never scrolls sideways at 344 or 390."
+            ]
+        }
+    },
+    "states": {
+        "rest": {"means": "The panes open at their sizes around the documents."},
+        "folded": {
+            "means": "A pane folded to its strip at its edge.",
+            "reached": "the fold button, the pane menu's fold, folded in the layout"
+        },
+        "maximized": {
+            "means": "One pane given the whole workspace: the other panes and the documents are hidden (the documents kept mounted), and the fold button stands as restore, pressed.",
+            "reached": "a double click on a tab, the pane menu's maximize, maximized in the layout"
+        },
+        "dragging": {
+            "means": "A tab is being dragged: a copy of its title follows the pointer on a card, the tab itself is drawn at half opacity, and every empty pane shows its drop edge.",
+            "reached": "a press that moves on a tab or a strip button, a finger held still on one, Space or Enter on the shown tab"
+        },
+        "dropOver": {
+            "means": "A dragged tab is over a pane, a strip or a drop edge, which it would join at its end: the place takes hover with a 2 wide ring inside it in ring.",
+            "reached": "dragging over it"
+        },
+        "insertOver": {
+            "means": "A dragged tab is over a tab: the insert line shows at that tab's start.",
+            "reached": "dragging over a tab"
+        },
+        "overlay": {
+            "means": "On a phone, a side pane open over the documents.",
+            "reached": "a press on a side strip's button, below breakpoint-md"
+        }
+    },
+    "pieces": {
+        "workspace": {"rest": {"ground": "background"}},
+        "pane": {
+            "rest": {"ground": "sidebar", "rule": "border", "note": "1 wide on its edge toward the documents."},
+            "dropOver": {"ground": "hover", "ring": {"color": "ring", "width": 2, "inset": "all"}}
+        },
+        "strip": {
+            "rest": {"ground": "sidebar", "rule": "border", "note": "1 wide on its edge toward the documents."},
+            "dropOver": {"ground": "hover", "ring": {"color": "ring", "width": 2, "inset": "all"}}
+        },
+        "stripButton": {
+            "rest": {
+                "ink": "muted-foreground",
+                "note": "parts/button's ghost variant; a title without an icon in text.2xs at 500, uppercase and tracked wide."
+            }
+        },
+        "dropEdge": {
+            "rest": {
+                "ground": "sidebar",
+                "ink": "faint",
+                "text": "text.2xs",
+                "rule": "border",
+                "note": "Drawn only while a tab is dragged."
+            },
+            "dropOver": {"ground": "hover", "ring": {"color": "ring", "width": 2, "inset": "all"}}
+        },
+        "insert": {"rest": {"ground": "primary", "note": "Drawn only while a dragged tab is over a tab."}},
+        "overlay": {
+            "rest": {"ground": "sidebar", "note": "With the pop shadow, over the documents; drawn only on a phone."}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Escape"],
+            "does": "Gives the room back from a maximized pane, wherever the focus is outside a menu or a dialog.",
+            "when": "a pane is maximized"
+        },
+        {
+            "keys": ["Escape"],
+            "does": "Folds a side pane open over the documents again.",
+            "when": "a side pane is open over the documents"
+        },
+        {
+            "keys": ["Space", "Enter"],
+            "does": "Picks the tab up to move it, the focus going to the workspace while it is carried; on a tab not shown they show it, as pane-tabs does.",
+            "when": "the shown tab has focus"
+        },
+        {
+            "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+            "does": "Carries the tab to the nearest tab, pane, strip or drop edge that way.",
+            "when": "a tab is picked up"
+        },
+        {
+            "keys": ["Space", "Enter"],
+            "does": "Lets the tab go where it is, before the tab it is over or at the end of the pane, and gives the focus back to it.",
+            "when": "a tab is picked up"
+        },
+        {"keys": ["Escape"], "does": "Puts the tab back.", "when": "a tab is picked up"},
+        {
+            "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter"],
+            "does": "Resizes the pane 16 a press, to its least or its most, or back to its default (parts/resize-handle).",
+            "when": "a pane's edge has focus"
+        }
+    ],
+    "words": {
+        "left": "Left pane",
+        "right": "Right pane",
+        "bottom": "Bottom pane",
+        "openLeft": "Open the left pane",
+        "openRight": "Open the right pane",
+        "openBottom": "Open the bottom pane",
+        "fold": "Fold",
+        "maximize": "Maximize",
+        "restore": "Restore",
+        "moveLeft": "Move {panel} to the left",
+        "moveRight": "Move {panel} to the right",
+        "moveBottom": "Move {panel} to the bottom",
+        "close": "Close {panel}",
+        "reopen": "Reopen a panel",
+        "noneClosed": "No closed panels",
+        "drop": "Drop here",
+        "resize": "Resize the pane"
+    },
+    "messages": {
+        "left": {"id": "dockLayout.left", "en": "Left pane"},
+        "right": {"id": "dockLayout.right", "en": "Right pane"},
+        "bottom": {"id": "dockLayout.bottom", "en": "Bottom pane"},
+        "openLeft": {"id": "dockLayout.openLeft", "en": "Open the left pane"},
+        "openRight": {"id": "dockLayout.openRight", "en": "Open the right pane"},
+        "openBottom": {"id": "dockLayout.openBottom", "en": "Open the bottom pane"},
+        "fold": {"id": "dockLayout.fold", "en": "Fold"},
+        "maximize": {"id": "dockLayout.maximize", "en": "Maximize"},
+        "restore": {"id": "dockLayout.restore", "en": "Restore"},
+        "moveLeft": {"id": "dockLayout.moveLeft", "en": "Move {panel} to the left"},
+        "moveRight": {"id": "dockLayout.moveRight", "en": "Move {panel} to the right"},
+        "moveBottom": {"id": "dockLayout.moveBottom", "en": "Move {panel} to the bottom"},
+        "close": {"id": "dockLayout.close", "en": "Close {panel}"},
+        "reopen": {"id": "dockLayout.reopen", "en": "Reopen a panel"},
+        "noneClosed": {"id": "dockLayout.noneClosed", "en": "No closed panels"},
+        "drop": {"id": "dockLayout.drop", "en": "Drop here"},
+        "resize": {"id": "dockLayout.resize", "en": "Resize the pane"}
+    },
+    "samples": {
+        "moveLeft": [{"with": {"panel": "Console"}, "says": "Move Console to the left"}],
+        "moveRight": [{"with": {"panel": "Console"}, "says": "Move Console to the right"}],
+        "moveBottom": [{"with": {"panel": "Inspector"}, "says": "Move Inspector to the bottom"}],
+        "close": [{"with": {"panel": "Scene"}, "says": "Close Scene"}]
+    },
+    "appText": {"panels": "Each panel's title, its icon and its content.", "children": "The documents."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Tabs drag on the library's drag engine (DragDrop, dnd-kit): each tab is a thing that drags and a place that takes one, drawn through PaneTabs' renderTab; each pane, strip and drop edge is a place too, the smallest under the pointer winning.",
+            "Resizing uses ResizeHandle on each pane, as every other panel's edge does, rather than nested resizable panel groups: the panes are boxes of their own size around a flexible middle, so each needs one edge.",
+            "dockLayoutReduce is the layout's steps as a pure function (show, move, reopen, fold, open, maximize, close, resize), which an app may take itself; dockLayout makes a given layout whole for the panels it has.",
+            "While a tab is carried from the keyboard the focus rests on the workspace, since Base UI's tablist would otherwise take the arrows."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 512295a: no such part; it is to wrap egui_dock in these words and tokens."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part."
+        }
+    ]
+}

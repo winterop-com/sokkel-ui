@@ -2,7 +2,7 @@
 
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { MoreHorizontal, Plus, X, type LucideIcon } from 'lucide-react'
-import { useId, useLayoutEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Fragment, useId, useLayoutEffect, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
@@ -57,6 +57,8 @@ export interface PaneTabsProps {
     onValueChange?: (id: string) => void
     /** Draws the add button at the strip's end, which calls it. */
     onAdd?: () => void
+    /** Dropdown menu items behind the add button, which opens them in place of calling `onAdd`, such as the panels a person may bring back. */
+    addMenu?: ReactNode
     /** Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it. */
     onRemove?: (id: string) => void
     /** Dropdown menu items for the whole pane, behind the more button at the strip's end. */
@@ -68,6 +70,11 @@ export interface PaneTabsProps {
     size?: PaneTabsSize
     /** The name of the tab list, for a screen reader. */
     label?: string
+    /**
+     * Draws each tab in what it returns, given the tab and its drawn element (the tab and its close
+     * button), such as a wrapper that lets it be dragged; the element must be in what it returns.
+     */
+    renderTab?: (tab: PaneTab, drawn: ReactElement) => ReactNode
     /**
      * The id of a panel the app draws the shown tab's content in, when the tabs carry no `content`:
      * every tab controls it, and the app labels it by the shown tab, whose id is `paneTabId(panelId, id)`.
@@ -89,7 +96,8 @@ const TAB_CLASS =
 
 /**
  * A pane's own tab strip, on any side of a workspace: its tabs in small capitals, the shown one in
- * the foreground over a line in the primary ink, then at the strip's end an add button (`onAdd`), a
+ * the foreground over a line in the primary ink, then at the strip's end an add button (`onAdd`, or a
+ * menu of `addMenu`), a
  * more button with the pane's `menu`, and `end`. Left to itself it holds the shown tab, starting at
  * `defaultValue` or the first; `value` with `onValueChange` holds it from outside.
  *
@@ -114,12 +122,14 @@ export function PaneTabs({
     defaultValue,
     onValueChange,
     onAdd,
+    addMenu,
     onRemove,
     menu,
     end,
     side = 'left',
     size = 'md',
     label,
+    renderTab,
     panelId,
     className,
     words: given,
@@ -207,7 +217,7 @@ export function PaneTabs({
                             ) : (
                                 <TabsPrimitive.Tab {...props}>{face}</TabsPrimitive.Tab>
                             )
-                        return (
+                        const element = (
                             <span
                                 key={tab.id}
                                 data-tab={tab.id}
@@ -233,24 +243,47 @@ export function PaneTabs({
                                 )}
                             </span>
                         )
+                        return renderTab === undefined ? element : <Fragment key={tab.id}>{renderTab(tab, element)}</Fragment>
                     })}
                 </TabsPrimitive.List>
             </div>
-            {(onAdd !== undefined || menu !== undefined || end !== undefined) && (
+            {(onAdd !== undefined || addMenu !== undefined || menu !== undefined || end !== undefined) && (
                 <div className="flex shrink-0 items-center gap-0.5">
-                    {onAdd !== undefined && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size={sized.button}
-                            square
-                            aria-label={words.add}
-                            title={words.add}
-                            className="text-muted-foreground"
-                            onClick={onAdd}
-                        >
-                            <Plus aria-hidden />
-                        </Button>
+                    {addMenu !== undefined ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size={sized.button}
+                                        square
+                                        aria-label={words.add}
+                                        title={words.add}
+                                        className="text-muted-foreground"
+                                    />
+                                }
+                            >
+                                <Plus aria-hidden />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent side={opens} align={side === 'left' ? 'start' : 'end'} className="w-44">
+                                {addMenu}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : (
+                        onAdd !== undefined && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size={sized.button}
+                                square
+                                aria-label={words.add}
+                                title={words.add}
+                                className="text-muted-foreground"
+                                onClick={onAdd}
+                            >
+                                <Plus aria-hidden />
+                            </Button>
+                        )
                     )}
                     {menu !== undefined && (
                         <DropdownMenu>
