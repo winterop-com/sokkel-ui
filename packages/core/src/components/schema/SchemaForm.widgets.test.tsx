@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from 'react-dom/server'
+import type { ReactElement } from 'react'
+import { prerenderToNodeStream } from 'react-dom/static'
 import { describe, expect, it } from 'vitest'
 
 import type { JsonSchema } from './read'
@@ -98,9 +99,17 @@ function Form({ layout, field }: { layout?: SchemaFormLayout; field?: SchemaFiel
     )
 }
 
+/** The markup once every lazy widget has loaded. */
+async function drawn(element: ReactElement): Promise<string> {
+    const { prelude } = await prerenderToNodeStream(element)
+    let html = ''
+    for await (const chunk of prelude) html += String(chunk)
+    return html
+}
+
 describe('SchemaForm widgets', () => {
-    it('draws each widget the schema picks', () => {
-        const html = renderToStaticMarkup(<Form />)
+    it('draws each widget the schema picks', async () => {
+        const html = await drawn(<Form />)
         expect(html).toContain('data-slot="vector-field"')
         expect(html).toContain('data-slot="slider-field"')
         expect(html).toContain('data-slot="reference-field"')
@@ -108,17 +117,17 @@ describe('SchemaForm widgets', () => {
         expect(html).toContain('value="#ffd166"')
     })
 
-    it('draws property rows and a component section in the inline layout', () => {
-        const grid = renderToStaticMarkup(<Form />)
+    it('draws property rows and a component section in the inline layout', async () => {
+        const grid = await drawn(<Form />)
         expect(grid).not.toContain('data-slot="property-row"')
-        const inline = renderToStaticMarkup(<Form layout="inline" />)
+        const inline = await drawn(<Form layout="inline" />)
         expect(inline).toContain('data-slot="property-group"')
         expect(inline.match(/data-slot="property-row"/g)?.length).toBe(5)
         expect(inline).toContain('data-slot="component-section"')
     })
 
-    it('lets the field renderer override a widget', () => {
-        const html = renderToStaticMarkup(
+    it('lets the field renderer override a widget', async () => {
+        const html = await drawn(
             <Form layout="inline" field={({ path }) => (path.join('.') === 'beam.color' ? <output>custom</output> : undefined)} />,
         )
         expect(html).toContain('<output>custom</output>')

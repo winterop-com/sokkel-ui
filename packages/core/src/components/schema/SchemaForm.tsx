@@ -2,17 +2,13 @@
 
 import { IconButton } from '../IconButton'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, createContext, lazy, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
 import { useLocale, useWords, type WordsPart } from '../../lib/words'
 import { Banner } from '../Banner'
-import { ColorField } from '../ColorField'
-import { ComponentSection } from '../Inspector'
 import { PropertyGroup, PropertyRow } from '../PropertyRow'
-import { ReferenceField, type AsyncLoad, type Reference } from '../ReferenceField'
-import { SliderField } from '../SliderField'
-import { VectorField } from '../VectorField'
+import type { AsyncLoad, Reference } from '../ReferenceField'
 import { Field, type RequiredMark } from '../Field'
 import { IssueMarks } from '../IssueMarks'
 import {
@@ -88,6 +84,13 @@ export {
 } from './SchemaForm.shared'
 
 export type { AsyncLoad, Reference } from '../ReferenceField'
+
+// The widgets and the inline layout's sections load the first time a form draws one, so a form without them carries none of their code.
+const ColorField = lazy(() => import('../ColorField').then((module) => ({ default: module.ColorField })))
+const ComponentSection = lazy(() => import('../Inspector').then((module) => ({ default: module.ComponentSection })))
+const ReferenceField = lazy(() => import('../ReferenceField').then((module) => ({ default: module.ReferenceField })))
+const SliderField = lazy(() => import('../SliderField').then((module) => ({ default: module.SliderField })))
+const VectorField = lazy(() => import('../VectorField').then((module) => ({ default: module.VectorField })))
 
 /** What a server said about a value it refused, at the path it concerns. */
 export interface ServerIssue {
@@ -985,17 +988,21 @@ function Control({
     const widget = widgetOf(at, form.schema)
     if (widget !== undefined)
         return (
-            <WidgetControl
-                form={form}
-                path={path}
-                at={at}
-                widget={widget}
-                label={label ?? name ?? ''}
-                value={value}
-                set={set}
-                required={required}
-                placeholder={placeholder}
-            />
+            <Suspense
+                fallback={<div className={look.layout === 'inline' ? 'min-h-(--density-control-sm)' : 'min-h-(--density-control)'} />}
+            >
+                <WidgetControl
+                    form={form}
+                    path={path}
+                    at={at}
+                    widget={widget}
+                    label={label ?? name ?? ''}
+                    value={value}
+                    set={set}
+                    required={required}
+                    placeholder={placeholder}
+                />
+            </Suspense>
         )
     const small = look.layout === 'inline'
     const common = {
@@ -1362,9 +1369,11 @@ function Property({
 
     if (kind === 'object' && inline)
         return (
-            <ComponentSection title={<Title label={label} mono={mono} required={required} />}>
-                <Fields form={form} path={path} schema={locked ? lock(at) : at} />
-            </ComponentSection>
+            <Suspense fallback={null}>
+                <ComponentSection title={<Title label={label} mono={mono} required={required} />}>
+                    <Fields form={form} path={path} schema={locked ? lock(at) : at} />
+                </ComponentSection>
+            </Suspense>
         )
 
     if (kind === 'object')
