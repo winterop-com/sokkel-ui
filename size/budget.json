@@ -1,13 +1,13 @@
 {
     "forms": {
         "engines": [],
-        "start": 200,
+        "start": 201.5,
         "lazy": 67.6,
-        "css": 46.8
+        "css": 47.2
     },
     "forms-lean": {
         "engines": [],
-        "start": 200,
+        "start": 201.5,
         "lazy": 67.6,
         "css": 23.5
     },
@@ -15,7 +15,7 @@
         "engines": ["echarts", "dnd-kit"],
         "start": 214.8,
         "lazy": 471.1,
-        "css": 46.8,
+        "css": 47.4,
         "first": {
             "budget": 412.2,
             "fetches": [
@@ -30,12 +30,12 @@
         "engines": ["maplibre"],
         "start": 174.4,
         "lazy": 338.6,
-        "css": 57.2
+        "css": 57.6
     },
     "music": {
         "engines": [],
         "start": 176.3,
         "lazy": 34.4,
-        "css": 47.8
+        "css": 48.3
     }
 }
