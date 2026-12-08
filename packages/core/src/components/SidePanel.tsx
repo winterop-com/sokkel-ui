@@ -185,7 +185,8 @@ export function SidePanel({
                 ref={panel}
                 aria-labelledby={titled ? titleId : undefined}
                 className={cn(
-                    'flex h-full shrink-0 flex-col border-border-strong bg-sidebar text-sidebar-foreground',
+                    // Never wider than its container, so a narrow window does not scroll sideways under it.
+                    'flex h-full max-w-full shrink-0 flex-col border-border-strong bg-sidebar text-sidebar-foreground',
                     left ? 'border-r' : 'border-l',
                     sheet && 'w-full border-x-0',
                     className,

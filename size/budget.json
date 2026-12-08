@@ -3,7 +3,7 @@
         "engines": [],
         "start": 200,
         "lazy": 67.6,
-        "css": 46.5
+        "css": 46.8
     },
     "forms-lean": {
         "engines": [],
@@ -28,9 +28,9 @@
     },
     "map": {
         "engines": ["maplibre"],
-        "start": 174.0,
+        "start": 174.4,
         "lazy": 338.6,
-        "css": 57.0
+        "css": 57.2
     },
     "music": {
         "engines": [],
