@@ -40,3 +40,22 @@ release and empties it.
   and `sky`, each with its icon and color.
 - `Segmented`: a `Segment` takes an `icon` before its label, and `iconOnly` draws the icon alone,
   the label still naming it to a screen reader and in a tooltip.
+||||||| parent of e3ac118d (feat: ComponentSection, SwatchPicker, ReferenceField and Composer context)
+- `ComponentSection` (in `Inspector`): a foldable inspector section for one component of a thing,
+  with `title`, `icon`, `open`/`defaultOpen`/`onOpenChange`, `enabled`/`defaultEnabled`/
+  `onEnabledChange` (a box in the header; off mutes the title and dims the body) and `menu`
+  (`DataAction[]`, as a tree row's `actions`). Words `componentSection.menu` and
+  `componentSection.enabled`. `InspectorSection` is unchanged.
+- `SwatchPicker`: one of a few pictures to choose, as a radio group of image tiles with the chosen
+  one ringed: `value`/`defaultValue`/`onValueChange`, `options` (`{ value, label, image }`, the image
+  a URL or a node), `size` (`sm`, `md`, `lg`), `label` and `disabled`. `BasemapGallery` (maps) now
+  draws one, with its props and looks unchanged; its arrow keys now move between the basemaps.
+- `ReferenceField`: points at one object or asset, with its icon and name, a clear button and a
+  pick button that opens a search list (`AsyncSelect`): `value`/`defaultValue`/`onValueChange`
+  (`Reference | null`), `accept` (kinds), `options` or `loadOptions`, `renderIcon`, `label`,
+  `disabled` and `invalid`. Inside a `DragDrop` it takes a dropped thing that carries an `id` in its
+  `value` or `value.row` (`referenceOf`), of a kind it accepts. Words `referenceField.*`.
+- `AsyncSelect`: `pickButton` draws the closed one-value select as an icon button, for a part that
+  shows the value itself, and `anchor` opens the list under another element.
+- `Composer`: `context` (`{ id, label, icon? }[]`), chips over the text for what the message is
+  about, removable with `onRemoveContext(id)`; and `note`, a short line under the field.

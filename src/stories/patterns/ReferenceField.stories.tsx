@@ -1,0 +1,122 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { AudioLines, Box, FileCode, Image } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { Chip } from '@winterop-com/sokkel-ui/Chip'
+import { DragDrop } from '@winterop-com/sokkel-ui/DragDrop'
+import { DragSource, DragSourceGrip } from '@winterop-com/sokkel-ui/DragSource'
+import { InlineField } from '@winterop-com/sokkel-ui/InlineField'
+import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { ReferenceField, type Reference } from '@winterop-com/sokkel-ui/ReferenceField'
+
+/**
+ * A field that points at one object or asset of a scene: its icon and name, a button that clears
+ * it, a pick button that opens a search list, and a drop of an asset dragged onto it. Each story
+ * answers from a fixed list, so it renders the same every time.
+ */
+const meta: Meta = { title: 'Patterns/Reference field', parameters: { frame: 'column' } }
+export default meta
+
+const ASSETS: Reference[] = [
+    { id: 'beam-cookie', label: 'beam_cookie', kind: 'texture' },
+    { id: 'wood-albedo', label: 'wood_albedo', kind: 'texture' },
+    { id: 'foghorn', label: 'foghorn', kind: 'audio' },
+    { id: 'gulls', label: 'gulls', kind: 'audio' },
+    { id: 'beam', label: 'beam.lua', kind: 'script' },
+    { id: 'skiff', label: 'Skiff', kind: 'prefab' },
+    { id: 'trawler', label: 'Trawler', kind: 'prefab' },
+    { id: 'buoy', label: 'Buoy', kind: 'prefab' },
+]
+
+const ICONS: Record<string, ReactNode> = {
+    texture: <Image aria-hidden />,
+    audio: <AudioLines aria-hidden />,
+    script: <FileCode aria-hidden />,
+    prefab: <Box aria-hidden />,
+}
+
+const iconOf = (reference: Reference) => (reference.kind === undefined ? undefined : ICONS[reference.kind])
+
+/** Points at nothing yet: the pick button opens the textures to choose from. */
+export const Empty: StoryObj = {
+    render: () => (
+        <InlineField id="cookie-empty" label="Cookie" size="sm">
+            <ReferenceField id="cookie-empty" accept={['texture']} options={ASSETS} renderIcon={iconOf} />
+        </InlineField>
+    ),
+}
+
+/** Points at a texture: its icon and name, a button that clears it, and the pick button. */
+export const Chosen: StoryObj = {
+    render: () => (
+        <InlineField id="cookie-chosen" label="Cookie" size="sm">
+            <ReferenceField id="cookie-chosen" accept={['texture']} options={ASSETS} defaultValue={ASSETS[0]} renderIcon={iconOf} />
+        </InlineField>
+    ),
+}
+
+/** The things to point at come from a search the app answers, a page at a time, here from the fixed list. */
+export const Search: StoryObj = {
+    render: () => (
+        <InlineField id="target-search" label="Target" size="sm">
+            <ReferenceField
+                id="target-search"
+                accept={['prefab']}
+                loadOptions={(query) => Promise.resolve(ASSETS.filter((asset) => asset.label.toLowerCase().includes(query.toLowerCase())))}
+                defaultValue={ASSETS[6]}
+                renderIcon={iconOf}
+            />
+        </InlineField>
+    ),
+}
+
+/** An asset that drags by a press anywhere on it, or from the keyboard by its grip. */
+function Asset({ asset }: { asset: Reference }) {
+    return (
+        <DragSource drag={{ kind: 'asset', label: asset.label, value: { row: asset }, compact: true }}>
+            {(source) => (
+                <li ref={source.ref} {...source.press}>
+                    <Row gap="3xs">
+                        <DragSourceGrip source={source} label={`Drag ${asset.label}`} size="xs" />
+                        <Chip tone="outline" icon={iconOf(asset)}>
+                            {asset.label}
+                        </Chip>
+                    </Row>
+                </li>
+            )}
+        </DragSource>
+    )
+}
+
+/**
+ * Inside a `DragDrop`, a field takes an asset dropped on it: drag `wood_albedo` onto the cookie or
+ * `gulls` onto the clip. A field takes only the kinds it accepts, so a sound passes over the cookie
+ * without marking it.
+ */
+export const Drop: StoryObj = {
+    render: () => (
+        <DragDrop>
+            <Stack gap="lg">
+                <Row as="ul" wrap>
+                    {ASSETS.slice(0, 5).map((asset) => (
+                        <Asset key={asset.id} asset={asset} />
+                    ))}
+                </Row>
+                <Stack gap="sm">
+                    <InlineField id="cookie-drop" label="Cookie" size="sm">
+                        <ReferenceField
+                            id="cookie-drop"
+                            accept={['texture']}
+                            options={ASSETS}
+                            defaultValue={ASSETS[0]}
+                            renderIcon={iconOf}
+                        />
+                    </InlineField>
+                    <InlineField id="clip-drop" label="Clip" size="sm">
+                        <ReferenceField id="clip-drop" accept={['audio']} options={ASSETS} renderIcon={iconOf} />
+                    </InlineField>
+                </Stack>
+            </Stack>
+        </DragDrop>
+    ),
+}

@@ -112,6 +112,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/channel-order':
             'what `ChannelList` puts a section in order with, loaded the first time a list with a section that has `onMove` is drawn',
         'components/drag-source-layer': 'what `DragSource` drags with, loaded the first time one is drawn with a `drag`',
+        'components/reference-field-drop': 'what `ReferenceField` takes drops with, loaded the first time one is drawn',
         'components/tree-drag': "the tree's drag layer, loaded the first time a `Tree` with `onMove` or `onDrop` is drawn",
         'components/table-memory':
             "what `DataTable` keeps its rows' place with under its `scrollKey`, loaded the first time a table with one is drawn",
@@ -353,6 +354,8 @@ const CORE_AREAS: Record<string, string> = {
     PeriodPicker: 'Forms and inputs',
     YesNoField: 'Forms and inputs',
     AsyncSelect: 'Forms and inputs',
+    ReferenceField: 'Forms and inputs',
+    SwatchPicker: 'Forms and inputs',
     CapabilityPicker: 'Forms and inputs',
     CheckboxField: 'Forms and inputs',
     ChoiceList: 'Forms and inputs',

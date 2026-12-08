@@ -1,17 +1,23 @@
 'use client'
 
-import { MoreHorizontal, X } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { ChevronRight, MoreHorizontal, X } from 'lucide-react'
+import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
 import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { CopyButton } from './CopyButton'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { ResizeHandle } from './ResizeHandle'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
-import { INSPECTOR_PART } from './Inspector.shared'
+import type { DataAction } from './DataTable'
+import { Button } from './ui/button'
+import { Checkbox } from './ui/checkbox'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu'
+import { COMPONENT_SECTION_PART, INSPECTOR_PART } from './Inspector.shared'
 
-export { INSPECTOR_PART, INSPECTOR_WORDS } from './Inspector.shared'
+export { COMPONENT_SECTION_PART, COMPONENT_SECTION_WORDS, INSPECTOR_PART, INSPECTOR_WORDS } from './Inspector.shared'
+
+export type { DataAction } from './DataTable'
 
 /** The words an inspector says. */
 export interface InspectorWords {
@@ -167,5 +173,145 @@ export function InspectorSection({ title, children }: InspectorSectionProps) {
             <h3 className="text-xs leading-4 font-semibold text-foreground">{title}</h3>
             {children}
         </section>
+    )
+}
+
+/** The words a component section says. */
+export interface ComponentSectionWords {
+    /** The header's more button, which opens `menu`. */
+    menu: string
+    /** The box that turns the component on and off. */
+    enabled: string
+}
+
+export interface ComponentSectionProps {
+    title: ReactNode
+    /** The component's icon, before its title. */
+    icon?: ReactNode
+    /** Whether the body shows, held from outside with `onOpenChange`. */
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+    /**
+     * Whether the component is on, held from outside with `onEnabledChange`. Given either, the header
+     * draws a box that turns it on and off; off dims the body.
+     */
+    enabled?: boolean
+    defaultEnabled?: boolean
+    onEnabledChange?: (enabled: boolean) => void
+    /** What the header's more button offers, as a tree row's `actions` do. */
+    menu?: readonly DataAction[]
+    className?: string
+    words?: Partial<ComponentSectionWords>
+    children: ReactNode
+}
+
+/** A header press that lands on a control in it (the box, the menu) is that control's, never a fold. */
+function onControl(event: MouseEvent): boolean {
+    return event.target instanceof Element && event.target.closest('button, [role="checkbox"], input, a') !== null
+}
+
+/**
+ * One component of the thing an inspector shows, such as a light or an audio source: a header with a
+ * chevron that folds the body, the component's icon and title, and its more menu. A press anywhere
+ * on the header folds it, save on the box and the menu. With `enabled` or `defaultEnabled` the header
+ * draws a box that turns the component on and off; while it is off the title is muted and the body
+ * dimmed, still there to edit. The body holds the component's rows, such as `PropertyRow`s.
+ */
+export function ComponentSection({
+    title,
+    icon,
+    open,
+    defaultOpen = true,
+    onOpenChange,
+    enabled,
+    defaultEnabled,
+    onEnabledChange,
+    menu,
+    className,
+    words: given,
+    children,
+}: ComponentSectionProps) {
+    const words = useWords(COMPONENT_SECTION_PART, given)
+    const titleId = useId()
+    const [ownOpen, setOwnOpen] = useState(defaultOpen)
+    const [ownEnabled, setOwnEnabled] = useState(defaultEnabled ?? true)
+    const shown = open ?? ownOpen
+    const toggles = enabled !== undefined || defaultEnabled !== undefined
+    const on = !toggles || (enabled ?? ownEnabled)
+    const fold = (next: boolean) => {
+        if (open === undefined) setOwnOpen(next)
+        onOpenChange?.(next)
+    }
+    const turn = (next: boolean) => {
+        if (enabled === undefined) setOwnEnabled(next)
+        onEnabledChange?.(next)
+    }
+    return (
+        <Collapsible
+            open={shown}
+            onOpenChange={fold}
+            data-slot="component-section"
+            data-enabled={on}
+            className={cn('flex flex-col border-b border-border', className)}
+        >
+            <div
+                onClick={(event) => {
+                    if (!onControl(event)) fold(!shown)
+                }}
+                className="flex h-(--density-control) cursor-default items-center gap-1.5 bg-panel-ground pr-1 pl-1 select-none"
+            >
+                <CollapsibleTrigger
+                    aria-labelledby={titleId}
+                    className="group/fold flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                    <ChevronRight
+                        className="size-3.5 transition-transform duration-fast group-data-panel-open/fold:rotate-90"
+                        aria-hidden
+                    />
+                </CollapsibleTrigger>
+                {toggles && <Checkbox checked={on} onCheckedChange={turn} aria-label={words.enabled} />}
+                {icon !== undefined && (
+                    <span aria-hidden className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-3.5">
+                        {icon}
+                    </span>
+                )}
+                <span
+                    id={titleId}
+                    className={cn('min-w-0 flex-1 truncate text-xs font-medium', on ? 'text-foreground' : 'text-muted-foreground')}
+                >
+                    {title}
+                </span>
+                {menu !== undefined && menu.length > 0 && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger
+                            render={<Button variant="ghost" size="xs" square aria-label={words.menu} title={words.menu} />}
+                        >
+                            <MoreHorizontal aria-hidden />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                            {menu.map((action) =>
+                                'separator' in action ? (
+                                    <DropdownMenuSeparator key={action.id} />
+                                ) : (
+                                    <DropdownMenuItem
+                                        key={action.id}
+                                        variant={action.destructive === true ? 'destructive' : 'default'}
+                                        disabled={action.disabled}
+                                        onClick={action.onSelect}
+                                    >
+                                        {action.icon}
+                                        {action.label}
+                                    </DropdownMenuItem>
+                                ),
+                            )}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
+            </div>
+            <CollapsibleContent className={cn('flex flex-col gap-1 px-2 pt-1.5 pb-2', !on && 'opacity-disabled')}>
+                {children}
+            </CollapsibleContent>
+        </Collapsible>
     )
 }

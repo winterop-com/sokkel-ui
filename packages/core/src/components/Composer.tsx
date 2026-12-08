@@ -10,6 +10,7 @@ import { useWords } from '../lib/words'
 import { useDictation, type Dictation, type DictationOptions } from '../hooks/use-dictation'
 import { insertTranscript } from '../hooks/use-dictation.shared'
 import { useFileDrop } from '../hooks/use-file-drop'
+import { Chip as ContextChip } from './Chip'
 import { DialogShell } from './DialogShell'
 import { FileInput, useComposerText } from './composer-core'
 import { MentionList, type ComposerMentions, type MentionWords } from './Mentions'
@@ -55,6 +56,14 @@ export interface ComposerAttachment {
     waveform?: readonly number[]
     /** A recording's length in seconds, shown before it has loaded. */
     duration?: number
+}
+
+/** A thing the message is about, such as the object chosen or a file open: a chip over the text. */
+export interface ComposerContext {
+    id: string
+    label: string
+    /** Its icon, before its label. */
+    icon?: ReactNode
 }
 
 /** The words dictation says in the composer. */
@@ -269,6 +278,12 @@ export interface ComposerProps {
     onRemove?: (id: string) => void
     /** Stops a file's upload and drops it; a file still uploading cannot be taken off without it. */
     onCancel?: (id: string) => void
+    /** What the message is about, such as the object chosen or a file open: chips over the text. */
+    context?: readonly ComposerContext[]
+    /** Takes a context chip away; without it the chips have no remove button. */
+    onRemoveContext?: (id: string) => void
+    /** A short line under the composer, such as where its changes apply. */
+    note?: ReactNode
     /** Controls beside attach, such as a model picker or a toggle; their buttons, toggles and selects are drawn round. */
     tools?: ReactNode
     disabled?: boolean
@@ -318,6 +333,10 @@ export interface ComposerProps {
  * them. `mentions.onMentionedChange` hears the ids the text mentions; `mentionsIn` from `lib/mentions` reads
  * them from a text the app holds.
  *
+ * `context` puts chips over the text for what the message is about, such as the object chosen,
+ * each with a remove button given `onRemoveContext`; `note` is a short quiet line under the
+ * composer, such as where its changes apply.
+ *
  * `layout="inline"` draws it on one line, a pill, while the text (or the placeholder, while there
  * is none) fits there beside the controls; it opens into the stacked box once the text wraps or
  * breaks a line, or files, dictation or a failure show, and closes back when the text fits again.
@@ -332,6 +351,9 @@ export function Composer({
     onAttach,
     onRemove,
     onCancel,
+    context = [],
+    onRemoveContext,
+    note,
     tools,
     disabled = false,
     accept,
@@ -400,8 +422,8 @@ export function Composer({
     const over = drop.over
     const inline = layout === 'inline'
     const failed = offered && dictation.state === 'error' && dictation.problem !== undefined
-    // What opens an inline composer whatever the text: files, dictation and its failure.
-    const held = attachments.length > 0 || hearing || failed
+    // What opens an inline composer whatever the text: files, context, a note, dictation and its failure.
+    const held = attachments.length > 0 || context.length > 0 || note != null || hearing || failed
     const ruler = useRef<HTMLSpanElement>(null)
     const [long, setLong] = useState(false)
     const longNow = useRef(long)
@@ -583,6 +605,24 @@ export function Composer({
                     {words.drop}
                 </div>
             )}
+            {context.length > 0 && (
+                <ul className={cn('flex flex-wrap gap-1', inline ? 'order-first basis-full px-1.5 pt-1.5' : 'px-3 pt-3')}>
+                    {context.map((item) => (
+                        <li key={item.id} className="flex max-w-full min-w-0">
+                            <ContextChip
+                                size="sm"
+                                tone="info"
+                                icon={item.icon}
+                                title={item.label}
+                                onRemove={onRemoveContext === undefined ? undefined : () => onRemoveContext(item.id)}
+                                words={{ remove: `${words.remove} ${item.label}` }}
+                            >
+                                {item.label}
+                            </ContextChip>
+                        </li>
+                    ))}
+                </ul>
+            )}
             {attachments.length > 0 && (
                 <ul className={cn('flex flex-wrap gap-2', inline ? 'order-first basis-full px-1.5 pt-1.5' : 'px-3 pt-3')}>
                     {attachments.map((attachment) => {
@@ -636,6 +676,11 @@ export function Composer({
                     {attach}
                     {controls}
                 </div>
+            )}
+            {note != null && (
+                <p className={cn('min-w-0 text-xs text-muted-foreground', inline ? 'basis-full px-1.5 pb-0.5' : '-mt-0.5 px-3 pb-2.5')}>
+                    {note}
+                </p>
             )}
             {playing?.url !== undefined && (
                 <DialogShell

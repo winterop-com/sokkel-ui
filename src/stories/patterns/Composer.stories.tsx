@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Lightbulb } from 'lucide-react'
+import { Box, FileCode, Lightbulb } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import {
     Composer,
     type ComposerAttachment,
+    type ComposerContext,
     type ComposerDictation,
     type ComposerLayout,
     type ComposerMentions,
@@ -152,6 +153,42 @@ export const Inline: StoryObj = {
                 layout="inline"
                 tools={<InlineTools />}
             />
+        </Ground>
+    ),
+}
+
+const SCENE_CONTEXT: ComposerContext[] = [
+    { id: 'lighthouse', label: 'Lighthouse', icon: <Box aria-hidden /> },
+    { id: 'beam', label: 'beam.lua', icon: <FileCode aria-hidden /> },
+]
+
+function WithContext({ layout }: { layout?: ComposerLayout }) {
+    const [value, setValue] = useState('')
+    const [context, setContext] = useState(SCENE_CONTEXT)
+    return (
+        <Composer
+            value={value}
+            onValueChange={setValue}
+            onSend={() => setValue('')}
+            context={context}
+            onRemoveContext={(id) => setContext((current) => current.filter((item) => item.id !== id))}
+            note="Changes apply to the open scene."
+            layout={layout}
+            words={{ placeholder: 'Ask about the scene' }}
+        />
+    )
+}
+
+/**
+ * What the message is about, as chips over the text: the object chosen and the script open, each
+ * removable. A note under the composer says where its changes apply. Stacked, then inline, where
+ * the chips open the pill into the box.
+ */
+export const Context: StoryObj = {
+    render: () => (
+        <Ground>
+            <WithContext />
+            <WithContext layout="inline" />
         </Ground>
     ),
 }

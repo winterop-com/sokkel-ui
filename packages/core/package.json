@@ -29,6 +29,14 @@
             "types": "./dist/components/PlainMarkdown.d.ts",
             "import": "./dist/components/PlainMarkdown.js"
         },
+        "./ReferenceField": {
+            "types": "./dist/components/ReferenceField.d.ts",
+            "import": "./dist/components/ReferenceField.js"
+        },
+        "./ReferenceField.shared": {
+            "types": "./dist/components/ReferenceField.shared.d.ts",
+            "import": "./dist/components/ReferenceField.shared.js"
+        },
         "./RepeatedDrag": {
             "types": "./dist/components/RepeatedDrag.d.ts",
             "import": "./dist/components/RepeatedDrag.js"
@@ -567,6 +575,14 @@
         "./DetectionOverlay.shared": {
             "types": "./dist/components/DetectionOverlay.shared.d.ts",
             "import": "./dist/components/DetectionOverlay.shared.js"
+        },
+        "./SwatchPicker": {
+            "types": "./dist/components/SwatchPicker.d.ts",
+            "import": "./dist/components/SwatchPicker.js"
+        },
+        "./SwatchPicker.shared": {
+            "types": "./dist/components/SwatchPicker.shared.d.ts",
+            "import": "./dist/components/SwatchPicker.shared.js"
         },
         "./VideoFollow": {
             "types": "./dist/components/VideoFollow.d.ts",
