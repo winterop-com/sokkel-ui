@@ -377,7 +377,7 @@ describe('choosing several', () => {
                 label="Scene"
                 nodes={scene}
                 selectionMode="multiple"
-                checkboxes={false}
+                selectionBehavior="replace"
                 selected={selected}
                 onSelectedChange={(ids) => {
                     heard.push(ids)
@@ -430,7 +430,7 @@ describe('choosing several', () => {
                 label="Scene"
                 nodes={scene}
                 selectionMode="multiple"
-                checkboxes={false}
+                selectionBehavior="replace"
                 selected={selected}
                 onSelectedChange={(ids) => {
                     heard.push(ids)
@@ -496,6 +496,24 @@ describe('row toggles', () => {
         expect(rowOf(at, 'sun')?.querySelector('[data-slot="tree-toggle"]')?.getAttribute('aria-pressed')).toBe('false')
         await click(toggle ?? null)
         expect(onValueChange).toHaveBeenCalledWith(scene[2], false)
+        expect(onSelectedChange).not.toHaveBeenCalled()
+    })
+
+    it("puts the focused row's toggles in the tab order, and a key on one does not choose the row", async () => {
+        const onSelectedChange = vi.fn()
+        const at = await mount(
+            <Tree
+                label="Scene"
+                nodes={scene}
+                onSelectedChange={onSelectedChange}
+                rowToggles={[{ id: 'hidden', icon: EyeOff, label: 'Hide', value: () => false, onValueChange: vi.fn() }]}
+            />,
+        )
+        const toggleOf = (id: string) => rowOf(at, id)?.querySelector<HTMLElement>('[data-slot="tree-toggle"]')
+        await act(async () => rowOf(at, 'water')?.focus())
+        expect(toggleOf('water')?.tabIndex).toBe(0)
+        expect(toggleOf('sun')?.tabIndex).toBe(-1)
+        await act(async () => toggleOf('water')?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })))
         expect(onSelectedChange).not.toHaveBeenCalled()
     })
 })

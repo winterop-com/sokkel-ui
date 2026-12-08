@@ -418,7 +418,7 @@ function Hierarchy() {
                         label="Hierarchy"
                         nodes={nodes}
                         selectionMode="multiple"
-                        checkboxes={false}
+                        selectionBehavior="replace"
                         selected={selected}
                         onSelectedChange={setSelected}
                         onRename={(id, name) => setNodes((now) => renamed(now, id, name))}
@@ -578,7 +578,7 @@ export const Searched: StoryObj = { name: 'Searched', render: () => <LazyPicker 
  */
 export const Files: StoryObj = { name: 'File tree', render: () => <FileTree /> }
 /**
- * A scene's hierarchy, choosing as an editor does (`checkboxes={false}`): a press chooses a row
+ * A scene's hierarchy, choosing as an editor does (`selectionBehavior="replace"`): a press chooses a row
  * alone, Cmd (Ctrl) adds one, Shift (with a press or the arrows) chooses the run. A double-click or
  * F2 renames a row in place. Each row's hide and lock toggles show on hover and stay while set. Beside
  * it, the same choice in a tree with checkboxes, where a press flips its row.

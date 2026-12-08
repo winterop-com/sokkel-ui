@@ -22,13 +22,13 @@ release and empties it.
   selection `Tree` and `AssetGrid` share, for an app's own lists.
 - `Tree`: in `selectionMode="multiple"`, Shift with a press or the up and down arrows chooses the run
   from the last row pressed, in the order shown, and Cmd (Ctrl) adds or takes away one row; Space
-  does so from the keyboard. `checkboxes={false}` draws no boxes and makes a plain press or Enter
-  choose its row alone, as an editor's hierarchy does; with boxes, the default, a plain press still
-  flips its row, so `TreeSelect` and every tree today keep their behavior. `onRename(id, name)`
+  does so from the keyboard. `selectionBehavior="replace"` draws no boxes and makes a plain press or
+  Enter choose its row alone, as an editor's hierarchy does; with `"toggle"`, the default, each row
+  keeps its box and a plain press still flips its row, so `TreeSelect` and every tree today keep their behavior. `onRename(id, name)`
   renames a row in place, by a double-click or F2 (Enter keeps, Escape drops; new word
   `tree.rename`). `rowToggles` (`TreeRowToggle`: `id`, `icon`, `iconOff?`, `label`, `value(node)`,
   `onValueChange(node, value)`) puts toggles such as show and lock at each row's end, shown on hover
-  and kept in view while set.
+  and kept in view while set; Tab from the focused row reaches them, and Space or Enter flips one.
 - `LogView`: a bar over the log for a console. `levels`, `defaultLevels` and `onLevelsChange` pick
   the levels shown, with a toggle and its count for each; `filter` makes `query` hide the lines that
   miss it, and `defaultQuery` and `onQueryChange` put the search field in the bar; `collapse`,

@@ -491,15 +491,19 @@ export interface TreeProps {
     selected?: readonly string[]
     onSelectedChange?: (ids: string[]) => void
     /**
-     * In `multiple` mode, whether each row draws a checkbox, and a plain press adds or takes away its
-     * row as the box does (the default). Off, rows chosen take the single mode's wash, and a plain
-     * press chooses its row alone. Either way Shift chooses the run from the last row pressed, in the
-     * order shown, and Cmd (Ctrl) adds or takes away one row.
+     * How a plain press chooses in `multiple` mode. `toggle` (the default) draws a checkbox on each
+     * row, and a press adds or takes away its row as the box does. `replace` draws no boxes, rows
+     * chosen take the single mode's wash, and a press or Enter chooses its row alone, as an editor's
+     * hierarchy does. Either way Shift chooses the run from the last row pressed, in the order shown,
+     * and Cmd (Ctrl) adds or takes away one row.
      */
-    checkboxes?: boolean
+    selectionBehavior?: 'toggle' | 'replace'
     /** Lets a row be renamed in place, by a double-click or F2: Enter keeps the new name, Escape drops it. */
     onRename?: (id: string, name: string) => void
-    /** Toggles at each row's end, such as show and lock, shown on hover and kept in view while set. */
+    /**
+     * Toggles at each row's end, such as show and lock, shown on hover and kept in view while set.
+     * Tab from the focused row reaches its toggles, Space or Enter flips one, and Shift+Tab goes back.
+     */
     rowToggles?: readonly TreeRowToggle[]
     query?: string
     defaultExpanded?: readonly string[]
@@ -578,11 +582,12 @@ export interface TreeProps {
  * `selectionMode` is `single` (choose one row), `multiple` (several), or `none`. In `multiple` mode,
  * Shift with a press or the up and down arrows chooses the run from the last row pressed, in the
  * order shown, and Cmd (Ctrl) with a press adds or takes away one row; Space does so from the keyboard.
- * Each row draws a checkbox and a plain press flips it, unless `checkboxes={false}`, where a plain
- * press or Enter chooses the row alone, as an editor's hierarchy does.
+ * Each row draws a checkbox and a plain press flips it, unless `selectionBehavior="replace"`, where a
+ * plain press or Enter chooses the row alone, as an editor's hierarchy does.
  *
  * `onRename` lets a row be renamed in place, by a double-click or F2, and `rowToggles` puts toggles
- * such as show and lock at each row's end, in view on hover and while set.
+ * such as show and lock at each row's end, in view on hover and while set; Tab from the focused row
+ * reaches them.
  *
  * For a hierarchy too large to hand over at once, a node marked `hasChildren` without `children`
  * loads them through `loadChildren` when it is first opened, with a loading row under it meanwhile
@@ -619,7 +624,7 @@ export function Tree({
     selectionMode = 'single',
     selected = NO_IDS,
     onSelectedChange,
-    checkboxes = true,
+    selectionBehavior = 'toggle',
     onRename,
     rowToggles,
     query = '',
@@ -895,7 +900,7 @@ export function Tree({
 
     // The row a Shift press counts its run from.
     const anchor = useRef<string | null>(null)
-    const boxed = selectionMode === 'multiple' && checkboxes
+    const boxed = selectionMode === 'multiple' && selectionBehavior === 'toggle'
     /** Chooses a row by a press: with checkboxes a plain press flips its box, Shift adds the run to the choice. */
     const pick = (row: TreeRow, press: RangePress) => {
         const id = row.node.id
@@ -1121,7 +1126,8 @@ export function Tree({
                                     variant="ghost"
                                     size="xs"
                                     square
-                                    tabIndex={-1}
+                                    // In the tab order after the focused row only, as the tree's one stop leads on to them.
+                                    tabIndex={row === tabbed ? 0 : -1}
                                     aria-label={toggle.label}
                                     aria-pressed={on}
                                     data-slot="tree-toggle"
