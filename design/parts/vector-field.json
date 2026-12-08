@@ -1,0 +1,114 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "vector-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+    },
+    "summary": "Two, three or four numbers in one row, as an inspector writes a position, a rotation or a scale: each axis a number field behind a tag in its axis color, which a drag sideways scrubs.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/VectorField.tsx",
+            "packages/core/src/components/VectorField.shared.ts",
+            "packages/core/src/hooks/use-scrub.ts",
+            "packages/core/src/hooks/use-scrub.shared.ts",
+            "packages/core/src/components/NumberField.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "A group named by the label: a grid of as many equal columns as axes, 4 apart, filling its container's width.",
+        "tag": "Before each axis's field, as tall as it: a block 16 wide in the axis's color (axis-x, axis-y, axis-z, axis-w), its start corners rounded by radius-control, the axis's letter centered in text.2xs semibold in the code face, in on-fill. It is the axis's scrub handle: the cursor a sideways arrow, the page still scrolling up and down under a finger. Hidden from a screen reader, which hears each field's own name.",
+        "field": "The axis's number, a number field (parts/text-field's frame) drawn bare at the vector's size, its start edge squared and without a border against the tag. Named by the label and the axis's word (Position X), its input's id the vector's id for the first axis and the id with -y, -z or -w for the others."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {"type": "rows", "does": "One number for each axis."},
+        "defaultValue": {
+            "type": "rows",
+            "does": "The numbers it starts with when value is not given; zeros by default."
+        },
+        "onValueChange": {
+            "type": "callback",
+            "does": "Called with every axis's number each time one changes, typed, stepped or scrubbed."
+        },
+        "axes": {"values": ["xy", "xyz", "xyzw"], "default": "xyz", "does": "Two, three or four axes."},
+        "step": {
+            "type": "number",
+            "default": 0.1,
+            "does": "How far an arrow key moves an axis, and a drag on its tag a pixel; a tenth of it with Shift on the tag, ten with Shift on the keys."
+        },
+        "precision": {
+            "type": "number",
+            "does": "How many decimals each number is written with; as typed when not given."
+        },
+        "size": {
+            "values": ["xs", "sm", "md"],
+            "default": "md",
+            "does": "The fields' height and text: md in a form, sm and xs in a dense row such as a property row's."
+        },
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "Nothing can be changed: the fields are disabled and the tags fade to disabled-opacity and no longer scrub."
+        },
+        "readOnly": {
+            "type": "boolean",
+            "default": false,
+            "does": "The numbers can be read and copied, not changed; the tags do not scrub."
+        }
+    },
+    "sizes": {
+        "xs": {"height": "density.control-xs", "text": "text.xs"},
+        "sm": {"height": "density.control-sm", "text": "text.xs"},
+        "md": {"height": "density.control", "text": "text.sm"}
+    },
+    "layout": {"gap": 4, "tagWidth": 16, "scrubSlop": 3},
+    "states": {
+        "rest": {"means": "Each axis's number behind its tag."},
+        "scrubbing": {
+            "means": "A drag on a tag under way: each pixel sideways moves that axis a step, a tenth of one with Shift; it starts once the pointer has moved 3 pixels.",
+            "reached": "pressing a tag and moving sideways"
+        },
+        "emptied": {
+            "means": "An axis's text emptied: its number is kept, and written again once the field is left.",
+            "reached": "deleting an axis's text"
+        },
+        "disabled": {
+            "means": "Nothing can be changed: the fields are disabled, the tags faded and no longer scrubbing.",
+            "reached": "disabled",
+            "effect": {"opacity": "disabled-opacity", "focusable": false, "cursor": "not-allowed"}
+        }
+    },
+    "variants": {
+        "x": {"rest": {"ground": "axis-x", "ink": "on-fill"}},
+        "y": {"rest": {"ground": "axis-y", "ink": "on-fill"}},
+        "z": {"rest": {"ground": "axis-z", "ink": "on-fill"}},
+        "w": {"rest": {"ground": "axis-w", "ink": "on-fill"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["ArrowUp", "ArrowDown"],
+            "does": "Steps the axis up or down by step; ten steps with Shift.",
+            "when": "an axis's field has focus"
+        },
+        {
+            "keys": ["PageUp", "PageDown"],
+            "does": "Steps the axis up or down ten steps.",
+            "when": "an axis's field has focus"
+        },
+        {"keys": ["Tab"], "does": "Moves from one axis's field to the next."}
+    ],
+    "words": {"x": "X", "y": "Y", "z": "Z", "w": "W"},
+    "messages": {
+        "x": {"id": "vectorField.x", "en": "X"},
+        "y": {"id": "vectorField.y", "en": "Y"},
+        "z": {"id": "vectorField.z", "en": "Z"},
+        "w": {"id": "vectorField.w", "en": "W"}
+    },
+    "appText": {"label": "What the vector is: Position, Rotation, Scale."},
+    "drift": []
+}

@@ -141,6 +141,8 @@ import { PICTURE_ZONES_WORDS, PictureZones, type PictureZone, type PictureZonesP
 import { CAMERA_CONTROL_WORDS, CameraControl, type CameraControlProps, type CameraMove } from '@winterop-com/sokkel-ui/CameraControl'
 import { COLOR_FIELD_WORDS, COLOR_PICKER_WORDS, ColorField, ColorPicker } from '@winterop-com/sokkel-ui/ColorField'
 import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
+import { NUMBER_FIELD_WORDS } from '@winterop-com/sokkel-ui/NumberField.shared'
+import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
 import { PROPERTY_LABEL_WIDTH, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorField'
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
@@ -12617,6 +12619,104 @@ const PROPERTY_ROW_ADAPTER: Adapter = {
     },
 }
 
+// Number field
+
+const NUMBER_FIELD = source('components/NumberField.tsx')
+
+/** A number field drawn in the page at 5, a key pressed in its input, and the last number it told. */
+const numberAfter = (key: string, shiftKey = false): number | null | undefined => {
+    let told: number | null | undefined
+    live(
+        createElement(NumberField, { id: 'n', label: 'Count', defaultValue: 5, onValueChange: (value: number | null) => (told = value) }),
+        (box) => {
+            const input = box.querySelector('input')
+            act(() => {
+                input?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }))
+            })
+        },
+    )
+    return told
+}
+
+const NUMBER_FIELD_ADAPTER: Adapter = {
+    wordObjects: { NUMBER_FIELD_WORDS },
+    complete: ['NUMBER_FIELD_WORDS'],
+    words: {
+        required: 'NUMBER_FIELD_WORDS.required',
+        issueCritical: 'NUMBER_FIELD_WORDS.issueCritical',
+        issueWarning: 'NUMBER_FIELD_WORDS.issueWarning',
+        errors: [
+            'IssueCount.errors',
+            (_: never, fill) => draw(IssueCount, { critical: Number(fill.count), list: [] })[0]?.attrs['aria-label'] ?? '',
+        ],
+        warnings: [
+            'IssueCount.warnings',
+            (_: never, fill) => draw(IssueCount, { critical: 0, warning: Number(fill.count), list: [] })[0]?.attrs['aria-label'] ?? '',
+        ],
+        unreadable: 'NUMBER_FIELD_WORDS.unreadable',
+        whole: 'NUMBER_FIELD_WORDS.whole',
+        example: ['NUMBER_FIELD_WORDS.example', (said: (sample: string) => string, fill) => said(String(fill.sample))],
+        under: ['NUMBER_FIELD_WORDS.under', (said: (min: string) => string, fill) => said(String(fill.min))],
+        over: ['NUMBER_FIELD_WORDS.over', (said: (max: string) => string, fill) => said(String(fill.max))],
+        use: ['NUMBER_FIELD_WORDS.use', (said: (bound: string) => string, fill) => said(String(fill.bound))],
+        increase: 'NUMBER_FIELD_WORDS.increase',
+        decrease: 'NUMBER_FIELD_WORDS.decrease',
+    },
+    options: { size: FIELD_SIZES },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'ArrowUp, ArrowDown (the input has focus)': () => {
+            const up = numberAfter('ArrowUp', true)
+            return up === 15 ? true : `ArrowUp with Shift told ${String(up)}`
+        },
+        'PageUp, PageDown (the input has focus)': () => {
+            const down = numberAfter('PageDown')
+            return down === -5 ? true : `PageDown told ${String(down)}`
+        },
+        // The input is native; the stepper's buttons are out of the tab order.
+        Tab: () => (/tabIndex=\{-1\}/.test(NUMBER_FIELD) ? true : 'the stepper is in the tab order'),
+    },
+    more: () => [
+        check('options.step.default', '1', /step = (\d+)/.exec(NUMBER_FIELD)?.[1]),
+        check('options.size.default', 'md', /size = '(\w+)'/.exec(NUMBER_FIELD)?.[1]),
+        check('layout.scrubSlop', '3', /SCRUB_SLOP = (\d+)/.exec(source('hooks/use-scrub.shared.ts'))?.[1]),
+    ],
+}
+
+// Slider field
+
+const SLIDER_FIELD = source('components/SliderField.tsx')
+
+const SLIDER_FIELD_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: { size: FIELD_SIZES },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the slider field states no effects'),
+    keys: {
+        // Base UI's slider takes these on its thumb.
+        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (the thumb has focus)': () => true,
+        'PageUp, PageDown (the thumb has focus)': () => true,
+        'Home, End (the thumb has focus)': () => true,
+        'ArrowUp, ArrowDown (the number box has focus)': () =>
+            live(
+                createElement(SliderField, { id: 's', label: 'Gain', value: 4, max: 10, editable: true, onValueChange: () => {} }),
+                (box) => box.querySelector('input#s-value') !== null,
+            )
+                ? true
+                : 'no number box with editable',
+        Tab: () => true,
+    },
+    more: () => [
+        check('options.size.default', 'md', /size = '(\w+)'/.exec(SLIDER_FIELD)?.[1]),
+        check('layout.sliderMinWidth (min-w-20)', 'true', String(SLIDER_FIELD.includes('min-w-20'))),
+    ],
+}
+
 // Vector field
 
 const VECTOR_FIELD = source('components/VectorField.tsx')
@@ -14648,6 +14748,8 @@ const ADAPTERS: Record<string, Adapter> = {
     'asset-grid': ASSET_GRID_ADAPTER,
     'property-row': PROPERTY_ROW_ADAPTER,
     'vector-field': VECTOR_FIELD_ADAPTER,
+    'number-field': NUMBER_FIELD_ADAPTER,
+    'slider-field': SLIDER_FIELD_ADAPTER,
     tour: TOUR_ADAPTER,
     'notification-inbox': NOTIFICATION_INBOX_ADAPTER,
     'task-card': TASK_CARD_ADAPTER,

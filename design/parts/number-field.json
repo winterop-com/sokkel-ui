@@ -1,0 +1,232 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "number-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+    },
+    "summary": "A number typed in, written in one format with its unit before or after it, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/NumberField.tsx",
+            "packages/core/src/components/NumberField.shared.ts",
+            "packages/core/src/components/entry.tsx",
+            "packages/core/src/components/entry.shared.ts",
+            "packages/core/src/lib/numbers.ts",
+            "packages/core/src/hooks/use-scrub.ts",
+            "packages/core/src/hooks/use-scrub.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "field": "parts/text-field's frame around the control: the label with its hint and required mark, the description, the help and the fallback under it, and the issue mark with its popover. Drawn bare, the control alone, named by the label.",
+        "label": "The field's label. With scrub it is the scrub handle: the cursor a sideways arrow, the page still scrolling up and down under a finger; drawn bare in a property row, the row's label is the handle instead (parts/property-row).",
+        "control": "The frame: the prefix, the input, the suffix, then the frame's buttons at its end; focusing anywhere in it but a button focuses the input.",
+        "input": "The number written by format, in tabular figures; a number keyboard (numeric for whole numbers not below 0, decimal otherwise) on a phone.",
+        "prefix": "Text before the number, such as a currency, in muted-foreground, never selected.",
+        "suffix": "Text after the number, such as its unit, in muted-foreground, never selected.",
+        "stepper": "With stepper and while the field can be changed: two frame buttons, a minus named words.decrease and a plus named words.increase, that step the value and keep the focus in the input; each shut at its bound. Never in the tab order."
+    },
+    "standsOn": {"default": "background", "control": "background", "stepper": "field"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {
+            "type": "number",
+            "does": "The number, or null for none; held from outside with onValueChange, or started at defaultValue.",
+            "sokkel-ui": "value, defaultValue, onValueChange"
+        },
+        "min": {
+            "type": "number",
+            "does": "The lowest number allowed: one under it is kept and said, with an action that puts in the bound. Steps and scrubs stop at it."
+        },
+        "max": {"type": "number", "does": "The highest number allowed, as min is the lowest."},
+        "step": {
+            "type": "number",
+            "default": 1,
+            "does": "How far an arrow key, the stepper and a pixel of scrub move the number; the steps fall on a grid from min, or from 0."
+        },
+        "integer": {
+            "type": "boolean",
+            "default": false,
+            "does": "Only whole numbers: a fraction typed is said with words.whole and not taken."
+        },
+        "stepper": {"type": "boolean", "default": false, "does": "The minus and plus buttons at the frame's end."},
+        "prefix": {"type": "text", "does": "Text before the number, such as $."},
+        "suffix": {"type": "text", "does": "Text after the number, such as ms, % or kr."},
+        "format": {
+            "type": "text",
+            "does": "How the number is written: plain digits with a point by default; localeNumber gives a locale's marks and groups. parse reads what it writes."
+        },
+        "scrub": {
+            "type": "boolean",
+            "default": false,
+            "does": "Dragging the label sideways changes the number: one step a pixel to the right, back to the left, a tenth of a step while Shift is held, on the step grid and kept within min and max (a drag to the end reaches the bound). The drag starts once the pointer has moved 3 pixels, so a click on the label still focuses the input; the click that ends a drag does nothing. Off while disabled or readOnly."
+        },
+        "size": {
+            "values": ["xs", "sm", "md"],
+            "default": "md",
+            "does": "The frame's height, inset and text: md in a form, sm and xs in a dense row such as an inspector's."
+        },
+        "placeholder": {"type": "text", "does": "The input's placeholder."},
+        "required": {"type": "boolean", "default": false, "does": "Marks the label (parts/text-field)."},
+        "bare": {
+            "type": "boolean",
+            "default": false,
+            "does": "The control alone, for a form, a table cell or a property row that draws its own label: the label names the input, and what the field finds wrong itself goes only to onIssueChange."
+        },
+        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used: faded, no buttons, no scrub."},
+        "readOnly": {
+            "type": "boolean",
+            "default": false,
+            "does": "Shows the number with no buttons and no scrub; focusable and selectable."
+        }
+    },
+    "sizes": {
+        "md": {
+            "height": "density.control",
+            "padX": 10,
+            "gap": 4,
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger",
+            "text": "text.sm",
+            "note": "The text 16 below 768 and text.sm from it, so a phone does not zoom the page on focus; the end padding 4 while it holds buttons."
+        },
+        "sm": {
+            "height": "density.control-sm",
+            "padX": 8,
+            "gap": 4,
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger",
+            "text": "text.xs",
+            "note": "The text 16 below 768, text.xs from it; the end padding 4 while it holds buttons."
+        },
+        "xs": {
+            "height": "density.control-xs",
+            "padX": 6,
+            "gap": 2,
+            "radius": "radius-control",
+            "text": "text.xs",
+            "note": "No finger height on a phone; the text 16 below 768, text.xs from it; the end padding 2 while it holds buttons, which shrink to 16 square."
+        },
+        "frameButton": {
+            "height": "density.control-xs",
+            "width": "density.control-xs",
+            "icon": 14,
+            "radius": "radius-sm",
+            "note": "The stepper's buttons: control-xs square, 16 square at size xs."
+        }
+    },
+    "layout": {"scrubSlop": 3},
+    "states": {
+        "rest": {"means": "Empty with its placeholder, or holding a number written in the field's format."},
+        "hover": {
+            "means": "The pointer over a stepper button: washed hover, its icon in foreground.",
+            "reached": "pointer over"
+        },
+        "focus": {
+            "means": "Focus anywhere in the frame: the ring edge and a 1px ring.",
+            "reached": "Tab, or a press anywhere in the frame",
+            "on": "any",
+            "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
+        },
+        "scrubbing": {
+            "means": "A drag on the label under way, the number following it.",
+            "reached": "pressing the label of a field with scrub and moving sideways"
+        },
+        "disabled": {
+            "means": "Cannot be used: faded, no buttons, no scrub, the cursor not-allowed.",
+            "reached": "disabled",
+            "effect": {"piece": "control", "opacity": "disabled-opacity", "cursor": "not-allowed"}
+        },
+        "invalid": {
+            "means": "The worst issue is critical: text that is not a number (once the field is left), a fraction in an integer field, a number outside the bounds, or the app's error. The edge alone at rest.",
+            "reached": "an unreadable number left, a number out of bounds, error, or a critical issue"
+        },
+        "invalid+focus": {
+            "means": "An invalid field with focus: the critical edge.",
+            "reached": "focus in an invalid field"
+        }
+    },
+    "pieces": {
+        "control": {
+            "rest": {
+                "ground": "field",
+                "edge": "input",
+                "ink": "inherit",
+                "radius": "radius-control",
+                "note": "The page's ink."
+            },
+            "focus": {"edge": "ring"},
+            "disabled": {"ground": "input/50", "opacity": "disabled-opacity"},
+            "invalid": {"edge": "critical/80"},
+            "invalid+focus": {"edge": "critical"}
+        },
+        "prefix": {"rest": {"ink": "muted-foreground"}},
+        "suffix": {"rest": {"ink": "muted-foreground"}},
+        "stepper": {
+            "rest": {"ink": "muted-foreground", "radius": "radius-sm"},
+            "hover": {"ground": "hover", "ink": "foreground"}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["ArrowUp", "ArrowDown"],
+            "does": "Steps the number up or down by step, ten steps with Shift, kept within the bounds; no number starts from 0.",
+            "when": "the input has focus"
+        },
+        {
+            "keys": ["PageUp", "PageDown"],
+            "does": "Steps the number up or down ten steps.",
+            "when": "the input has focus"
+        },
+        {
+            "keys": ["Tab"],
+            "does": "Focuses the input, then the issue mark when there is one; the stepper is never in the tab order."
+        }
+    ],
+    "words": {
+        "required": "required",
+        "issueCritical": "Error: ",
+        "issueWarning": "Warning: ",
+        "errors": {"one": "{count} error", "other": "{count} errors"},
+        "warnings": {"one": "{count} warning", "other": "{count} warnings"},
+        "unreadable": "Enter a number",
+        "whole": "Enter a whole number",
+        "example": "As in {sample}.",
+        "under": "Enter {min} or more",
+        "over": "Enter {max} or less",
+        "use": "Use {bound}",
+        "increase": "Increase",
+        "decrease": "Decrease"
+    },
+    "messages": {
+        "required": {"id": "field.required", "en": "required"},
+        "issueCritical": {"id": "issue.issueCritical", "en": "Error: "},
+        "issueWarning": {"id": "issue.issueWarning", "en": "Warning: "},
+        "errors": {"id": "issueCount.errors", "en": "{count, plural, one {# error} other {# errors}}"},
+        "warnings": {"id": "issueCount.warnings", "en": "{count, plural, one {# warning} other {# warnings}}"},
+        "unreadable": {"id": "numberField.unreadable", "en": "Enter a number"},
+        "whole": {"id": "numberField.whole", "en": "Enter a whole number"},
+        "example": {"id": "numberField.example", "en": "As in {sample}."},
+        "under": {"id": "numberField.under", "en": "Enter {min} or more"},
+        "over": {"id": "numberField.over", "en": "Enter {max} or less"},
+        "use": {"id": "numberField.use", "en": "Use {bound}"},
+        "increase": {"id": "numberField.increase", "en": "Increase"},
+        "decrease": {"id": "numberField.decrease", "en": "Decrease"}
+    },
+    "samples": {
+        "errors": [{"with": {"count": 1}, "says": "1 error"}, {"with": {"count": 3}, "says": "3 errors"}],
+        "warnings": [{"with": {"count": 1}, "says": "1 warning"}, {"with": {"count": 3}, "says": "3 warnings"}],
+        "example": [{"with": {"sample": "1250.5"}, "says": "As in 1250.5."}],
+        "under": [{"with": {"min": "1"}, "says": "Enter 1 or more"}],
+        "over": [{"with": {"max": "3600"}, "says": "Enter 3600 or less"}],
+        "use": [{"with": {"bound": "3600"}, "says": "Use 3600"}]
+    },
+    "appText": {
+        "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
+        "error": "Why the app refuses the value."
+    },
+    "drift": []
+}
