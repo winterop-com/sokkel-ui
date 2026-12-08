@@ -132,10 +132,20 @@ for (const story of stories) {
         test.setTimeout(story.tags?.includes('slow') ? 8 * 60_000 : 3 * 60_000)
         await routeTiles(page, false)
         const thrown: string[] = []
-        page.on('pageerror', (error) => thrown.push(error.message))
+        // Leaving a page for the next width cancels what it still loads, such as the theme gallery's
+        // frames, and a frame whose fetch is cancelled throws "Failed to fetch" before the next page
+        // commits. That is the leaving, not the story: errors count only from the new page's commit on.
+        let leaving = false
+        page.on('pageerror', (error) => {
+            if (!leaving) thrown.push(error.message)
+        })
+        page.on('framenavigated', (frame) => {
+            if (frame === page.mainFrame()) leaving = false
+        })
         const over: string[] = []
         for (const [name, width] of Object.entries(WIDTHS)) {
             await page.setViewportSize({ width, height: 900 })
+            leaving = true
             await page.goto(`/iframe.html?id=${story.id}&viewMode=story&globals=theme:dark`)
             await settled(page, { videos: false })
             const wide = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))

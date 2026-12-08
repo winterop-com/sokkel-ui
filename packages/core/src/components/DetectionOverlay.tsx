@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 
 import { cn } from '../lib/cn'
 import { detectionAt, detectionTrail, type Detection, type DetectionBox, type DetectionSample } from '../lib/detections'
-import { formatPercent } from '../lib/percent'
+import { usePercent } from '../lib/percent'
 import { TRACK_COLORS } from '../lib/tracks'
 import { useWords, type WordsPart } from '../lib/words'
 import { useVideoPicture, useVideoTime } from './media/video-picture'
@@ -45,7 +45,7 @@ export interface DetectionOverlayProps {
     look?: DetectionLook
     /** Each tag also says the detection's id after its label. */
     ids?: boolean
-    /** How a confidence is written; a whole percent by default. */
+    /** How a confidence is written; a whole percent in the locale by default. */
     format?: (value: number) => string
     /** The id of the detection drawn as selected; the rest step back. */
     selected?: string
@@ -76,13 +76,14 @@ export function DetectionOverlay({
     trail = 0,
     look = 'box',
     ids = false,
-    format = formatPercent,
+    format: givenFormat,
     selected,
     onSelect,
     words: given,
     className,
 }: DetectionOverlayProps) {
     const words = useWords(DETECTION_OVERLAY_PART, given)
+    const format = usePercent(givenFormat)
     const video = useVideoPicture()
     const played = useVideoTime(time === undefined ? video : null)
     const now = (time ?? played) + offset
