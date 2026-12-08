@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AudioLines, Box, FileCode, Image } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { AssetGrid, type AssetItem } from '@winterop-com/sokkel-ui/AssetGrid'
 import { Chip } from '@winterop-com/sokkel-ui/Chip'
 import { DragDrop } from '@winterop-com/sokkel-ui/DragDrop'
 import { DragSource, DragSourceGrip } from '@winterop-com/sokkel-ui/DragSource'
+import { FileTypeIcon, type FileKind } from '@winterop-com/sokkel-ui/FileList'
 import { InlineField } from '@winterop-com/sokkel-ui/InlineField'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { ReferenceField, type Reference } from '@winterop-com/sokkel-ui/ReferenceField'
@@ -114,6 +116,46 @@ export const Drop: StoryObj = {
                     </InlineField>
                     <InlineField id="clip-drop" label="Clip" size="sm">
                         <ReferenceField id="clip-drop" accept={['audio']} options={ASSETS} renderIcon={iconOf} />
+                    </InlineField>
+                </Stack>
+            </Stack>
+        </DragDrop>
+    ),
+}
+
+const HARBOR_ASSETS: AssetItem[] = [
+    { id: 'foghorn', name: 'foghorn', kind: 'audio' },
+    { id: 'gulls', name: 'gulls', kind: 'audio' },
+    { id: 'beam', name: 'beam.lua', kind: 'script' },
+    { id: 'skiff', name: 'Skiff', kind: 'prefab' },
+    { id: 'trawler', name: 'Trawler', kind: 'prefab' },
+    { id: 'planks', name: 'Planks', kind: 'material' },
+]
+
+const kindIcon = (reference: Reference) => <FileTypeIcon kind={(reference.kind ?? 'other') as FileKind} />
+
+/**
+ * A tile of an asset grid dropped onto a field: drag `gulls` onto the clip or `Skiff` onto the
+ * target. The grid's tiles carry their asset as their row, which the field reads; each field takes
+ * only its own kind.
+ */
+export const FromAssetGrid: StoryObj = {
+    name: 'From an asset grid',
+    render: () => (
+        <DragDrop>
+            <Stack gap="lg">
+                <AssetGrid label="Harbor" items={HARBOR_ASSETS} draggable tileSize={76} />
+                <Stack gap="sm">
+                    <InlineField id="clip-grid" label="Clip" size="sm">
+                        <ReferenceField
+                            id="clip-grid"
+                            accept={['audio']}
+                            defaultValue={{ id: 'foghorn', label: 'foghorn', kind: 'audio' }}
+                            renderIcon={kindIcon}
+                        />
+                    </InlineField>
+                    <InlineField id="target-grid" label="Target" size="sm">
+                        <ReferenceField id="target-grid" accept={['prefab']} renderIcon={kindIcon} />
                     </InlineField>
                 </Stack>
             </Stack>
