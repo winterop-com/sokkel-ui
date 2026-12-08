@@ -2,7 +2,7 @@ import { useRef } from 'react'
 
 import { cn } from '../lib/cn'
 import { cropAround, cropBackground, type DetectionBox } from '../lib/detections'
-import { formatPercent } from '../lib/percent'
+import { usePercent } from '../lib/percent'
 import { TRACK_COLORS, type TrackAffiliation } from '../lib/tracks'
 import { useWords, type WordMessages, type WordsPart } from '../lib/words'
 import { Columns } from './Layout'
@@ -58,7 +58,7 @@ export interface DetectionGalleryProps {
     selected?: string
     /** Makes each tile a button that picks its sighting, such as to seek the player to it. */
     onSelect?: (id: string) => void
-    /** How a confidence is written; a whole percent by default. */
+    /** How a confidence is written; a whole percent in the locale by default. */
     format?: (value: number) => string
     /** The narrowest a tile gets before the gallery takes a column away. */
     min?: 'xs' | 'sm' | 'md'
@@ -77,12 +77,13 @@ export function DetectionGallery({
     sightings,
     selected,
     onSelect,
-    format = formatPercent,
+    format: givenFormat,
     min = 'xs',
     words: given,
     className,
 }: DetectionGalleryProps) {
     const words = useWords(DETECTION_GALLERY_PART, given)
+    const format = usePercent(givenFormat)
     return (
         <Columns count="fill" min={min} gap="sm" className={className}>
             {sightings.map((sighting) => (

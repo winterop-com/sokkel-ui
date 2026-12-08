@@ -665,7 +665,8 @@ Should:
   primitives' fixed strings (Close, the spinner, pagination, the carousel, the breadcrumb, the
   sidebar), the English props defaulted outside `words`, the schema form's issues and the schema
   view's rules; the phrases that formatted rather than said take their values worked out and have
-  messages, their dates through the locale. Left in English on purpose: `typeLabel` (a schema's
+  messages, their dates through the locale, and the shares the parts write as a percent (a meter,
+  a progress bar, a bar list, a detection's confidence) through the locale too. Left in English on purpose: `typeLabel` (a schema's
   type in JSON Schema's own names, in the code face), the jq functions' notes (the language's
   reference), key caps (Esc, Ctrl), emoji names (the emoji data's), diagnostics an app logs (a
   video's stall, a source's failure), and the phrases that only write a value in the locale, with
