@@ -63,6 +63,12 @@ export interface TopBarProps {
      */
     shortcut?: string
     actions?: ReactNode
+    /**
+     * What stands in the bar's middle, such as play controls or a mode switch: centered on the bar
+     * whatever its start and end hold, which is the window's center where the bar spans it. Below
+     * `md` it wraps to a row of its own under them, centered.
+     */
+    center?: ReactNode
     words?: Partial<TopBarWords>
 }
 
@@ -99,6 +105,7 @@ export function TopBar({
     search: field,
     shortcut: shortcutGiven,
     actions,
+    center,
     words: given,
 }: TopBarProps) {
     const words = useWords(TOP_BAR_PART, given)
@@ -108,8 +115,8 @@ export function TopBar({
     const shellPalette = useContext(ShellPalette)
     const search = palette ? (onSearch ?? shellPalette) : undefined
     const shortcut = shortcutGiven ?? (shellPalette === undefined ? undefined : shortcutLabel('k'))
-    return (
-        <div className="flex h-full min-w-0 flex-1 items-center gap-3">
+    const start = (
+        <>
             {mark !== undefined && (
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
                     {mark}
@@ -156,6 +163,10 @@ export function TopBar({
                 </nav>
             )}
             {trail.length === 0 && <div className="flex-1" />}
+        </>
+    )
+    const end = (
+        <>
             {search !== undefined && (
                 <button
                     type="button"
@@ -178,6 +189,27 @@ export function TopBar({
                 </button>
             )}
             {actions !== undefined && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
+        </>
+    )
+    if (center === undefined || center === null || center === false)
+        return (
+            <div className="flex h-full min-w-0 flex-1 items-center gap-3">
+                {start}
+                {end}
+            </div>
+        )
+    // From md three columns, the outer two of one share, so the middle stands at the bar's center;
+    // below it the middle wraps to a row of its own under the start and the end.
+    return (
+        <div className="flex h-full min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 max-md:py-1 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-1 items-center gap-3">{start}</div>
+            <div
+                data-slot="top-bar-center"
+                className="flex shrink-0 items-center justify-center gap-1.5 max-md:order-last max-md:basis-full"
+            >
+                {center}
+            </div>
+            <div className="flex min-w-0 items-center justify-end gap-3">{end}</div>
         </div>
     )
 }

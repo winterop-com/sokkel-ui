@@ -31,7 +31,7 @@ export function AppBar({ children, className, desktop, ...bar }: AppBarProps) {
             style={trafficLightsStyle(desktop)}
             onMouseDown={windowPressHandler(desktop)}
             className={cn(
-                'relative flex h-shell-top shrink-0 items-center gap-2 border-b border-border-strong bg-sidebar px-3',
+                'relative flex h-shell-top shrink-0 items-center gap-2 border-b border-border-strong bg-sidebar px-3 max-md:has-[[data-slot=top-bar-center]]:h-auto max-md:has-[[data-slot=top-bar-center]]:min-h-shell-top',
                 lights && 'ps-(--spacing-traffic-lights)',
                 className,
             )}

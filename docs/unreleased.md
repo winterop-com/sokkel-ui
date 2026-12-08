@@ -7,9 +7,31 @@ release and empties it.
 
 - `FileKind` gains six values, `material`, `audio`, `script`, `scene`, `prefab` and `sky`: an
   app's exhaustive `Record<FileKind, ...>` or `switch` over it needs them.
+- `RailMode` gains `none`: an app's exhaustive `switch` over it needs it.
+- `SidePanel`'s tabs are drawn as `PaneTabs`: small capitals with a line under the shown tab, in
+  place of filled pills. Its props are as before. Its header keeps room at its end for the shell's
+  panel toggle only when it stands in `Shell`'s `panel`, where the toggle is.
 
 ## Added
 
+- `PaneTabs` (new, `@winterop-com/sokkel-ui/PaneTabs`): a pane's own tab strip in small capitals,
+  for any side of a workspace. `tabs` (`PaneTab`: `id`, `label`, `icon?`, `closable?`, `content?`);
+  `value`, `defaultValue` and `onValueChange`; `onAdd` draws an add button, `menu` a more button with
+  the pane's menu, `end` the app's own controls after them; `onRemove(id)` closes a closable tab from
+  its button, a middle click, Delete or Backspace; `side` (`left`, `right`, `bottom`) opens the menu
+  and tooltips toward the workspace's middle; `size` (`xs`, `sm`, `md`). Tabs with `content` draw it
+  as their tabpanel; without, `panelId` and `paneTabId` compose the strip with the app's own panel.
+  Its words are `paneTabs.add`, `paneTabs.menu` and `paneTabs.close`.
+- `SidePanel`: `side` (`right`, the default, or `left`, its edge and resize edge at its right); `onAdd`, `menu` and `onRemove` from `PaneTabs`, and `closable`
+  on a `SidePanelTab`. A panel with an add or a menu heads even one tab as tabs.
+- `Dock`: a tabs form, `tabs` with `value`, `defaultValue` and `onValueChange`, and `onAdd`,
+  `onRemove` and `menu`, drawn as `PaneTabs` at the bottom with the tools and the fold control at the
+  strip's end. `title` and `children` are now optional; the title form is as before.
+- `TopBar`: `center`, a slot centered on the bar whatever its start and end hold (the window's center
+  where the bar spans it), for play controls or a mode switch; below `md` it wraps to a row of its
+  own under them, and `Shell`'s and `AppBar`'s bar grows to hold it.
+- `Shell`: `railMode="none"` draws no rail and no menu button at any width, for a frame with no
+  places to go, such as an editor's.
 - `AssetGrid` and `AssetTile` (new, `@winterop-com/sokkel-ui/AssetGrid`): a project's assets as
   tiles or as a `DataTable` list. `items` (`id`, `name`, `kind`, `thumbnail?`); `selected`,
   `defaultSelected` and `onSelectedChange`, a press choosing a tile alone, Cmd (Ctrl) adding one and
