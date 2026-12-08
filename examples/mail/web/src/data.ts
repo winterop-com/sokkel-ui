@@ -198,6 +198,12 @@ const KIND_NAMES: Record<FileKind, string> = {
     code: 'Code',
     pdf: 'PDF',
     archive: 'Archive',
+    material: 'Material',
+    audio: 'Audio',
+    script: 'Script',
+    scene: 'Scene',
+    prefab: 'Prefab',
+    sky: 'Sky',
     other: 'File',
 }
 

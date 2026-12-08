@@ -1,16 +1,27 @@
 'use client'
 
-import { ArrowDown } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowDown, Bug, CircleX, Info, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { literalRanges } from '../lib/search'
 import { Highlight } from './Highlight'
 import { TextLink } from './TextLink'
-import { LOG_VIEW_PART } from './LogView.shared'
+import { SearchField } from './SearchField'
+import { Button } from './ui/button'
+import { LOG_LEVELS, LOG_VIEW_PART, levelCounts, shownLines } from './LogView.shared'
 
-export { LOG_VIEW_PART, LOG_VIEW_WORDS } from './LogView.shared'
+export {
+    LOG_LEVELS,
+    LOG_VIEW_MESSAGES,
+    LOG_VIEW_PART,
+    LOG_VIEW_WORDS,
+    levelCounts,
+    shownLines,
+    type LogLineFilter,
+    type ShownLogLine,
+} from './LogView.shared'
 
 export type LogLevel = 'debug' | 'info' | 'warning' | 'error'
 
@@ -37,12 +48,37 @@ const LEVEL: Record<LogLevel, string> = {
     error: 'text-terminal-critical',
 }
 
+/** A bar toggle while it is on. */
+const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground'
+
+/** A level toggle's icon and ink. */
+const LEVEL_TOGGLE: Record<LogLevel, { icon: LucideIcon; ink: string }> = {
+    debug: { icon: Bug, ink: 'text-muted-foreground' },
+    info: { icon: Info, ink: 'text-info-ink' },
+    warning: { icon: TriangleAlert, ink: 'text-warning-ink' },
+    error: { icon: CircleX, ink: 'text-critical-ink' },
+}
+
 /** The words a log says, each with an English default. */
 export interface LogViewWords {
     /** Said while the log has no lines. */
     empty: string
     /** The button that scrolls back to the newest line once the reader has scrolled away from it. */
     jump: string
+    /** The bar's button that empties the log, with `onClear`. */
+    clear: string
+    /** The bar's toggle that folds repeated lines into one. */
+    collapse: string
+    /** The bar's search field, its hint and its name. */
+    filter: string
+    /** Said while the log has lines but the levels and the filter leave none. */
+    noMatch: string
+    /** What the level toggles are, as a group, for a screen reader. */
+    levels: string
+    /** Each level's toggle, before its count. */
+    level: Record<LogLevel, string>
+    /** A folded line's count, for a screen reader: how many times it was written. */
+    repeated: (count: number) => string
 }
 
 /** A line's extras as written: `key=value` pairs joined by spaces. */
@@ -58,7 +94,28 @@ export interface LogViewProps {
     lines: readonly LogLine[]
     follow?: boolean
     wrap?: boolean
+    /** The search: its matches are marked, and with `filter` the lines that miss it are hidden. Held from outside with `onQueryChange`. */
     query?: string
+    /** The search the log starts with when `query` is not given. */
+    defaultQuery?: string
+    /** Hears the search as it is typed in the bar's field, which shows given this or `defaultQuery`. */
+    onQueryChange?: (query: string) => void
+    /** Hides the lines whose text misses `query`, in place of marking the matches among every line. */
+    filter?: boolean
+    /** The levels shown, every one by default; a line of another is hidden. Held from outside with `onLevelsChange`. */
+    levels?: readonly LogLevel[]
+    /** The levels shown at the start when `levels` is not given. */
+    defaultLevels?: readonly LogLevel[]
+    /** Hears the levels shown as a toggle turns one on or off; the toggles, each with its count, show given this or `defaultLevels`. */
+    onLevelsChange?: (levels: LogLevel[]) => void
+    /** Folds every repeat of a line (its level, source, item and text) into its first, with a count. Held from outside with `onCollapseChange`. */
+    collapse?: boolean
+    /** Whether repeats start folded when `collapse` is not given. */
+    defaultCollapse?: boolean
+    /** Hears the bar's Collapse toggle, which shows given this or `defaultCollapse`. */
+    onCollapseChange?: (collapse: boolean) => void
+    /** Empties the log from a Clear button in the bar: the app drops its lines. */
+    onClear?: () => void
     numbered?: boolean
     /** Rounds the log's corners; off for a log set edge to edge. */
     framed?: boolean
@@ -84,12 +141,27 @@ export interface LogViewProps {
  * following log the reader scrolls up from shows `words.jump`, which brings the newest line back;
  * `onFollowChange` tells the app as it is left and caught up. A line's `item` marks the text, and its
  * `fields` follow it in muted ink. Every line keeps the columns any line has, so they stay aligned.
+ *
+ * As a console, a bar over the log holds what the app lets the reader change: a Clear button
+ * (`onClear`), a Collapse toggle that folds repeats into one line with a count (`collapse`), a
+ * search field (`query`) that with `filter` hides the lines that miss it, and a toggle for each level
+ * with how many lines it holds (`levels`). Each shows once its handler or its `default` is given.
  */
 export function LogView({
     lines,
     follow = false,
     wrap = false,
-    query = '',
+    query: heldQuery,
+    defaultQuery,
+    onQueryChange,
+    filter = false,
+    levels: heldLevels,
+    defaultLevels,
+    onLevelsChange,
+    collapse: heldCollapse,
+    defaultCollapse,
+    onCollapseChange,
+    onClear,
     numbered = true,
     framed = true,
     onSource,
@@ -99,6 +171,35 @@ export function LogView({
     words: given,
 }: LogViewProps) {
     const words = useWords(LOG_VIEW_PART, given)
+    const [ownQuery, setOwnQuery] = useState(defaultQuery ?? '')
+    const query = heldQuery ?? ownQuery
+    const changeQuery = (next: string) => {
+        if (heldQuery === undefined) setOwnQuery(next)
+        onQueryChange?.(next)
+    }
+    const [ownLevels, setOwnLevels] = useState<readonly LogLevel[]>(defaultLevels ?? LOG_LEVELS)
+    const levels = heldLevels ?? ownLevels
+    const toggleLevel = (level: LogLevel, on: boolean) => {
+        const next = LOG_LEVELS.filter((each) => (each === level ? on : levels.includes(each)))
+        if (heldLevels === undefined) setOwnLevels(next)
+        onLevelsChange?.(next)
+    }
+    const [ownCollapse, setOwnCollapse] = useState(defaultCollapse ?? false)
+    const collapse = heldCollapse ?? ownCollapse
+    const changeCollapse = (next: boolean) => {
+        if (heldCollapse === undefined) setOwnCollapse(next)
+        onCollapseChange?.(next)
+    }
+    const shown = useMemo(() => shownLines(lines, { levels, query, filter, collapse }), [lines, levels, query, filter, collapse])
+    const counts = useMemo(() => levelCounts(lines), [lines])
+    const bar = {
+        clear: onClear !== undefined,
+        collapse: onCollapseChange !== undefined || defaultCollapse !== undefined,
+        search: onQueryChange !== undefined || defaultQuery !== undefined,
+        levels: onLevelsChange !== undefined || defaultLevels !== undefined,
+    }
+    // Debug lines are rare in a console: their toggle shows only while there are some, or while it hides them.
+    const toggled = LOG_LEVELS.filter((level) => level !== 'debug' || counts.debug > 0 || !levels.includes('debug'))
     const scroller = useRef<HTMLDivElement>(null)
     const pinned = useRef(true)
     const [away, setAway] = useState(false)
@@ -116,7 +217,7 @@ export function LogView({
             }
         }
         if (follow && pinned.current) element.scrollTop = element.scrollHeight
-    }, [follow, lines])
+    }, [follow, shown])
     const columns = {
         at: lines.some((line) => line.at !== undefined),
         level: lines.some((line) => line.level !== undefined),
@@ -132,6 +233,58 @@ export function LogView({
     }
     return (
         <div className={cn('relative flex min-h-0 flex-col', className)}>
+            {(bar.clear || bar.collapse || bar.search || bar.levels) && (
+                <div data-slot="log-bar" className={cn('flex flex-wrap items-center gap-1.5 pb-1.5', !framed && 'px-2 pt-1.5')}>
+                    {bar.clear && (
+                        <Button variant="outline" size="xs" onClick={onClear}>
+                            {words.clear}
+                        </Button>
+                    )}
+                    {bar.collapse && (
+                        <Button
+                            variant="outline"
+                            size="xs"
+                            aria-pressed={collapse}
+                            onClick={() => changeCollapse(!collapse)}
+                            className={PRESSED}
+                        >
+                            {words.collapse}
+                        </Button>
+                    )}
+                    <span className="flex-1" />
+                    {bar.search && (
+                        <SearchField
+                            value={query}
+                            onValueChange={changeQuery}
+                            placeholder={words.filter}
+                            shortcut={false}
+                            className="h-(--density-control-sm) w-44 max-w-full text-xs"
+                        />
+                    )}
+                    {bar.levels && (
+                        <div role="group" aria-label={words.levels} className="flex items-center gap-0.5">
+                            {toggled.map((level) => {
+                                const { icon: Icon, ink } = LEVEL_TOGGLE[level]
+                                return (
+                                    <Button
+                                        key={level}
+                                        variant="ghost"
+                                        size="xs"
+                                        data-level={level}
+                                        aria-pressed={levels.includes(level)}
+                                        onClick={() => toggleLevel(level, !levels.includes(level))}
+                                        className={cn('gap-1 px-1.5 tabular-nums', PRESSED)}
+                                    >
+                                        <Icon aria-hidden className={cn(levels.includes(level) ? ink : 'text-faint')} />
+                                        <span className="sr-only">{words.level[level]}</span>
+                                        {counts[level].toLocaleString()}
+                                    </Button>
+                                )
+                            })}
+                        </div>
+                    )}
+                </div>
+            )}
             <div
                 ref={scroller}
                 tabIndex={0}
@@ -152,10 +305,11 @@ export function LogView({
                 )}
             >
                 {lines.length === 0 && <div className="px-3 text-terminal-muted">{empty ?? words.empty}</div>}
+                {lines.length > 0 && shown.length === 0 && <div className="px-3 text-terminal-muted">{words.noMatch}</div>}
                 {/* Wrapped in a narrow log, each line's time, level and source fold onto a line of their own over its text. */}
                 <table className={cn('border-separate border-spacing-0', wrap ? 'w-full @max-lg:block' : 'min-w-full')}>
                     <tbody className={cn(wrap && '@max-lg:block')}>
-                        {lines.map((line, index) => (
+                        {shown.map(({ line, index, count }) => (
                             <tr
                                 key={index}
                                 data-slot="log-line"
@@ -218,6 +372,16 @@ export function LogView({
                                     {line.fields !== undefined && (
                                         <span data-slot="log-fields" className="ml-2 text-terminal-faint">
                                             {fieldsText(line.fields)}
+                                        </span>
+                                    )}
+                                    {count > 1 && (
+                                        <span
+                                            data-slot="log-count"
+                                            role="img"
+                                            aria-label={words.repeated(count)}
+                                            className="ml-2 rounded-full bg-terminal-bar px-1.5 text-terminal-muted tabular-nums"
+                                        >
+                                            {count.toLocaleString()}
                                         </span>
                                     )}
                                 </td>

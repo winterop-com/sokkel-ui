@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { LogView, type LogLine } from './LogView'
+import { LogView, levelCounts, shownLines, type LogLine } from './LogView'
 
 const LINES: LogLine[] = [
     { level: 'info', source: 'fetch', text: 'read 2,184 rows' },
@@ -57,5 +57,76 @@ describe('LogView', () => {
         const html = renderToStaticMarkup(<LogView lines={lines} onSource={() => undefined} />)
         expect(html.match(/data-slot="log-source"/g)).toHaveLength(3)
         expect(html.match(/<button type="button"[^>]*>(run|fetch)<\/button>/g)).toEqual([expect.stringContaining('>fetch<')])
+    })
+})
+
+const CONSOLE: LogLine[] = [
+    { at: '19:30:00', level: 'info', text: 'Scene "Pier scene" loaded in 412 ms' },
+    { at: '19:30:02', level: 'warning', text: 'Buoy green: mesh has no collider' },
+    { at: '19:30:04', level: 'info', text: 'Audio: foghorn queued' },
+    { at: '19:30:04', level: 'info', text: 'Audio: foghorn queued' },
+    { at: '19:30:05', level: 'warning', text: 'buoy_bob.lua:14 amplitude above 2.0 is clamped' },
+    { at: '19:30:06', level: 'error', text: 'Trawler: missing material "Rust 2"' },
+    { at: '19:30:08', level: 'info', text: 'Audio: foghorn queued' },
+]
+
+describe('shownLines', () => {
+    it('shows every line, each counted once, with nothing to pick them', () => {
+        expect(shownLines(CONSOLE).map((each) => [each.index, each.count])).toEqual(CONSOLE.map((_, index) => [index, 1]))
+    })
+
+    it('folds every repeat into its first with collapse, wherever it comes', () => {
+        const shown = shownLines(CONSOLE, { collapse: true })
+        expect(shown.map((each) => each.index)).toEqual([0, 1, 2, 4, 5])
+        expect(shown.find((each) => each.index === 2)?.count).toBe(3)
+    })
+
+    it('hides the levels turned off, but never a line with no level', () => {
+        const shown = shownLines([...CONSOLE, { text: 'plain' }], { levels: ['error'] })
+        expect(shown.map((each) => each.line.text)).toEqual(['Trawler: missing material "Rust 2"', 'plain'])
+    })
+
+    it('hides the lines that miss the query only with filter, case aside', () => {
+        expect(shownLines(CONSOLE, { query: 'BUOY' })).toHaveLength(CONSOLE.length)
+        expect(shownLines(CONSOLE, { query: 'BUOY', filter: true }).map((each) => each.index)).toEqual([1, 4])
+    })
+
+    it('counts the lines at each level', () => {
+        expect(levelCounts(CONSOLE)).toEqual({ debug: 0, info: 4, warning: 2, error: 1 })
+    })
+})
+
+describe('LogView bar', () => {
+    it('draws no bar without anything for it to change', () => {
+        expect(renderToStaticMarkup(<LogView lines={CONSOLE} />)).not.toContain('data-slot="log-bar"')
+    })
+
+    it('draws Clear, Collapse, the filter and the level toggles with their counts', () => {
+        const html = renderToStaticMarkup(
+            <LogView
+                lines={CONSOLE}
+                onClear={() => undefined}
+                defaultCollapse
+                defaultQuery=""
+                filter
+                defaultLevels={['info', 'warning', 'error']}
+            />,
+        )
+        expect(html).toContain('data-slot="log-bar"')
+        expect(html).toContain('>Clear</button>')
+        expect(html).toContain('Collapse')
+        expect(html).toContain('placeholder="Filter"')
+        expect(html).toMatch(/data-level="error"[^>]*>.*Errors<\/span>1</)
+        // No debug lines, but debug hidden: its toggle stays, to show it again.
+        expect(html).toContain('data-level="debug" aria-pressed="false"')
+        // No debug lines and debug shown: its toggle stays out of the bar.
+        expect(renderToStaticMarkup(<LogView lines={CONSOLE} onLevelsChange={() => undefined} />)).not.toContain('data-level="debug"')
+        // Folded, the foghorn line is drawn once with its count.
+        expect(html.match(/Audio: foghorn queued/g)).toHaveLength(1)
+        expect(html).toContain('aria-label="3 times"')
+    })
+
+    it('says that no line matches once the levels leave none', () => {
+        expect(renderToStaticMarkup(<LogView lines={CONSOLE} levels={['debug']} />)).toContain('No lines match.')
     })
 })

@@ -35,7 +35,7 @@ function index(
     return out
 }
 
-export interface TreeSelectWords extends Omit<TreeWords, 'moved' | 'topLevel' | 'actions'> {
+export interface TreeSelectWords extends Omit<TreeWords, 'moved' | 'topLevel' | 'actions' | 'rename'> {
     placeholder: string
     search: string
     clear: string

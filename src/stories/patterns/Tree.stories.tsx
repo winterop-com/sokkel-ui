@@ -1,6 +1,24 @@
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { FileText, Folder, FolderOpen, FolderPlus, Pencil, Trash2 } from 'lucide-react'
+import {
+    Box,
+    Boxes,
+    Camera,
+    Eye,
+    EyeOff,
+    FileText,
+    Folder,
+    FolderOpen,
+    FolderPlus,
+    Lamp,
+    Lock,
+    LockOpen,
+    Package,
+    Pencil,
+    Sun,
+    Trash2,
+    Waves,
+} from 'lucide-react'
 import { useState } from 'react'
 
 import { Field } from '@winterop-com/sokkel-ui/Field'
@@ -332,6 +350,116 @@ function Large() {
     )
 }
 
+/** A scene's objects, as an editor's hierarchy lists them. */
+const SCENE: TreeNode[] = [
+    {
+        id: 'pier-scene',
+        label: 'Pier scene',
+        icon: Boxes,
+        children: [
+            { id: 'camera', label: 'Main camera', icon: Camera },
+            { id: 'sun', label: 'Sun light', icon: Sun },
+            { id: 'water', label: 'Water', icon: Waves },
+            {
+                id: 'pier',
+                label: 'Pier',
+                icon: Box,
+                children: [
+                    { id: 'planks', label: 'Planks', icon: Box },
+                    { id: 'bollards', label: 'Bollards', icon: Box },
+                ],
+            },
+            { id: 'lighthouse', label: 'Lighthouse', icon: Box, children: [{ id: 'lamp', label: 'Lamp', icon: Lamp }] },
+            {
+                id: 'buoys',
+                label: 'Buoys',
+                icon: Box,
+                children: [
+                    { id: 'buoy-red', label: 'Buoy red', icon: Box },
+                    { id: 'buoy-green', label: 'Buoy green', icon: Box },
+                ],
+            },
+            {
+                id: 'boats',
+                label: 'Boats',
+                icon: Box,
+                children: [
+                    { id: 'skiff', label: 'Skiff', icon: Package },
+                    { id: 'trawler', label: 'Trawler', icon: Package },
+                ],
+            },
+        ],
+    },
+]
+
+/** The scene's nodes with one renamed, wherever it sits. */
+function renamed(nodes: readonly TreeNode[], id: string, label: string): TreeNode[] {
+    return nodes.map((node) =>
+        node.id === id ? { ...node, label } : node.children === undefined ? node : { ...node, children: renamed(node.children, id, label) },
+    )
+}
+
+function Hierarchy() {
+    const [nodes, setNodes] = useState(SCENE)
+    const [selected, setSelected] = useState<string[]>(['lighthouse'])
+    const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set(['buoy-green']))
+    const [locked, setLocked] = useState<ReadonlySet<string>>(new Set(['trawler']))
+    const flip = (set: ReadonlySet<string>, id: string, on: boolean) => {
+        const next = new Set(set)
+        if (on) next.add(id)
+        else next.delete(id)
+        return next
+    }
+    return (
+        <Columns count={2} min="md" align="start" className="mx-auto max-w-3xl">
+            <Section title="Hierarchy" meta={`${selected.length} selected`} flush>
+                <div className="p-1">
+                    <Tree
+                        label="Hierarchy"
+                        nodes={nodes}
+                        selectionMode="multiple"
+                        selectionBehavior="replace"
+                        selected={selected}
+                        onSelectedChange={setSelected}
+                        onRename={(id, name) => setNodes((now) => renamed(now, id, name))}
+                        rowToggles={[
+                            {
+                                id: 'hidden',
+                                icon: EyeOff,
+                                iconOff: Eye,
+                                label: 'Hide',
+                                value: (node) => hidden.has(node.id),
+                                onValueChange: (node, on) => setHidden((now) => flip(now, node.id, on)),
+                            },
+                            {
+                                id: 'locked',
+                                icon: Lock,
+                                iconOff: LockOpen,
+                                label: 'Lock',
+                                value: (node) => locked.has(node.id),
+                                onValueChange: (node, on) => setLocked((now) => flip(now, node.id, on)),
+                            },
+                        ]}
+                        defaultExpanded={['pier-scene', 'lighthouse', 'buoys', 'boats']}
+                    />
+                </div>
+            </Section>
+            <Section title="Choose several with checkboxes" meta={`${selected.length}`} flush>
+                <div className="p-1">
+                    <Tree
+                        label="Hierarchy"
+                        nodes={nodes}
+                        selectionMode="multiple"
+                        selected={selected}
+                        onSelectedChange={setSelected}
+                        defaultExpanded={['pier-scene', 'lighthouse']}
+                    />
+                </div>
+            </Section>
+        </Columns>
+    )
+}
+
 /** A survey's three hundred sheets, named alike up to their numbers. */
 const SHEETS: TreeNode[] = [
     {
@@ -449,6 +577,20 @@ export const Searched: StoryObj = { name: 'Searched', render: () => <LazyPicker 
  * a closed one opens it, and dragged beside a top-level row it moves to the top.
  */
 export const Files: StoryObj = { name: 'File tree', render: () => <FileTree /> }
+/**
+ * A scene's hierarchy, choosing as an editor does (`selectionBehavior="replace"`): a press chooses a row
+ * alone, Cmd (Ctrl) adds one, Shift (with a press or the arrows) chooses the run. A double-click or
+ * F2 renames a row in place. Each row's hide and lock toggles show on hover and stay while set. Beside
+ * it, the same choice in a tree with checkboxes, where a press flips its row.
+ */
+export const SceneHierarchy: StoryObj = {
+    name: 'Hierarchy',
+    render: () => (
+        <TooltipProvider>
+            <Hierarchy />
+        </TooltipProvider>
+    ),
+}
 /**
  * Three hundred sheets named alike up to their numbers, in a rail's body, cut at the end: every row
  * reads the same, and hover gives the whole name. A search marks what it finds.

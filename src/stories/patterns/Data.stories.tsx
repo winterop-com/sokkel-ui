@@ -355,6 +355,37 @@ const ITEM_LOG: LogLine[] = [
     { at: '14:02:13.421', level: 'info', source: 'run', sourceLink: false, text: 'succeeded after 2.2s' },
 ]
 
+/** A scene editor's console, as a play session wrote it: repeats among the lines, and every level. */
+const CONSOLE: LogLine[] = [
+    { at: '19:30:00', level: 'info', text: 'Scene "Pier scene" loaded in 412 ms' },
+    { at: '19:30:01', level: 'info', text: 'Lighthouse: beam rate set to 12' },
+    { at: '19:30:02', level: 'warning', text: 'Buoy green: mesh has no collider' },
+    { at: '19:30:04', level: 'info', text: 'Audio: foghorn queued' },
+    { at: '19:30:04', level: 'info', text: 'Audio: foghorn queued' },
+    { at: '19:30:04', level: 'info', text: 'Audio: foghorn queued' },
+    { at: '19:30:05', level: 'warning', text: 'buoy_bob.lua:14 amplitude above 2.0 is clamped' },
+    { at: '19:30:06', level: 'error', text: 'Trawler: missing material "Rust 2"' },
+    { at: '19:30:08', level: 'info', text: 'Skiff: sail set to 0.6' },
+    { at: '19:30:09', level: 'warning', text: 'buoy_bob.lua:14 amplitude above 2.0 is clamped' },
+    { at: '19:30:12', level: 'info', text: 'Fog density 0.24' },
+]
+
+function Console() {
+    const [lines, setLines] = useState(CONSOLE)
+    return (
+        <LogView
+            lines={lines}
+            numbered={false}
+            onClear={() => setLines([])}
+            defaultCollapse
+            defaultQuery=""
+            filter
+            defaultLevels={['debug', 'info', 'warning', 'error']}
+            className="h-80"
+        />
+    )
+}
+
 function EmptyLogs() {
     return (
         <Ground>
@@ -473,6 +504,11 @@ export const LogSources: StoryObj = { name: 'Log sources', render: () => <Source
  * run's own lines keep their source plain while the steps' open their step.
  */
 export const LogFields: StoryObj = { name: 'Log fields', render: () => <LogView lines={ITEM_LOG} onSource={() => undefined} /> }
+/**
+ * A console: Clear empties it, Collapse folds the repeats into one line with a count, the filter
+ * hides the lines that miss it (`filter`), and each level's toggle, with its count, hides that level.
+ */
+export const LogConsole: StoryObj = { name: 'Console', render: () => <Console /> }
 /** A log with no lines: its own words first, then the app's `empty`, a run still waiting for a worker. */
 export const EmptyLog: StoryObj = { name: 'Empty log', render: () => <EmptyLogs /> }
 /** A failed run's payload as a JSON tree: values, a null, nested steps and labels. */

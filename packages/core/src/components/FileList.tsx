@@ -1,6 +1,22 @@
 'use client'
 
-import { File, FileArchive, FileBraces, FileCode, FileImage, FileSpreadsheet, FileText, Folder, type LucideIcon } from 'lucide-react'
+import {
+    Blend,
+    Boxes,
+    CloudSun,
+    File,
+    FileArchive,
+    FileBraces,
+    FileCode,
+    FileImage,
+    FileMusic,
+    FileSpreadsheet,
+    FileTerminal,
+    FileText,
+    Folder,
+    Package,
+    type LucideIcon,
+} from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -14,8 +30,27 @@ import { FILE_LIST_PART, formatSize } from './FileList.shared'
 
 export { FILE_LIST_MESSAGES, FILE_LIST_PART, FILE_LIST_WORDS, formatSize, sortFiles } from './FileList.shared'
 
-/** What a file is, which picks its icon and how it previews. */
-export type FileKind = 'folder' | 'image' | 'table' | 'json' | 'text' | 'code' | 'pdf' | 'archive' | 'other'
+/**
+ * What a file is, which picks its icon and how it previews. Beside documents, the asset kinds of a
+ * project such as a scene's: a `material`, an `audio` clip, a `script`, a `scene`, a `prefab` (an
+ * object kept to place again) and a `sky`.
+ */
+export type FileKind =
+    | 'folder'
+    | 'image'
+    | 'table'
+    | 'json'
+    | 'text'
+    | 'code'
+    | 'pdf'
+    | 'archive'
+    | 'material'
+    | 'audio'
+    | 'script'
+    | 'scene'
+    | 'prefab'
+    | 'sky'
+    | 'other'
 
 /** One file or folder in a listing. */
 export interface FileEntry {
@@ -132,6 +167,12 @@ const ICONS: Record<FileKind, { icon: LucideIcon; tone: string }> = {
     code: { icon: FileCode, tone: 'text-kind-teal-ink' },
     pdf: { icon: FileText, tone: 'text-critical-ink' },
     archive: { icon: FileArchive, tone: 'text-warning-ink' },
+    material: { icon: Blend, tone: 'text-kind-violet-ink' },
+    audio: { icon: FileMusic, tone: 'text-kind-jade-ink' },
+    script: { icon: FileTerminal, tone: 'text-kind-teal-ink' },
+    scene: { icon: Boxes, tone: 'text-primary-ink' },
+    prefab: { icon: Package, tone: 'text-warning-ink' },
+    sky: { icon: CloudSun, tone: 'text-info-ink' },
     other: { icon: File, tone: 'text-muted-foreground' },
 }
 

@@ -1,5 +1,7 @@
 'use client'
 
+import type { LucideIcon } from 'lucide-react'
+
 import { cn } from '../lib/cn'
 import { Dot } from './Dot'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
@@ -62,6 +64,10 @@ export interface Segment<T extends string> {
     count?: number
     /** A CSS color drawn as a dot before the label, such as `var(--status-failed)`: the state the option filters to. */
     dot?: string
+    /** An icon before the label, such as a kind an option filters to. */
+    icon?: LucideIcon
+    /** Draws the `icon` alone: the label still names the option, to a screen reader and in a tooltip. */
+    iconOnly?: boolean
 }
 
 export interface SegmentedProps<T extends string> {
@@ -94,7 +100,9 @@ export interface SegmentedProps<T extends string> {
  *
  * An option can be off on its own (`disabled`) with a `hint` saying why, shown on hover and focus.
  * An option that filters a list says how many it holds with `count`, and the state it filters to
- * with a `dot` in that state's color.
+ * with a `dot` in that state's color. An option takes an `icon` before its label, or drawn alone
+ * with `iconOnly`, where its label names it to a screen reader and in a tooltip; an icon-only option
+ * is as wide as its icon rather than taking a share.
  */
 export function Segmented<T extends string>({
     id,
@@ -125,11 +133,14 @@ export function Segmented<T extends string>({
             {options.map((option) => {
                 const chosen = option.value === value
                 const off = option.disabled === true
+                const bare = option.iconOnly === true && option.icon !== undefined
+                const hint = option.hint ?? (bare ? option.label : undefined)
                 const button = (
                     <button
                         key={option.value}
                         type="button"
                         aria-pressed={chosen}
+                        aria-label={bare ? option.label : undefined}
                         aria-disabled={off || undefined}
                         disabled={disabled}
                         className={cn(
@@ -140,7 +151,7 @@ export function Segmented<T extends string>({
                                       'min-h-finger px-3 py-1 text-sm last:odd:col-span-2 md:min-h-(--density-control-sm) md:py-0 md:whitespace-nowrap',
                                       fill ? 'md:flex-1 md:basis-0' : 'md:flex-1',
                                   )
-                                : cn('flex-1 px-2.5 text-xs whitespace-nowrap', LINE[variant]),
+                                : cn(bare ? 'flex-none px-1.5' : 'flex-1 px-2.5', 'text-xs whitespace-nowrap', LINE[variant]),
                             chosen ? CHOSEN[variant] : cn('text-muted-foreground', !disabled && !off && HOVER[variant]),
                             off && !chosen && 'text-faint',
                             (disabled || off) && 'cursor-not-allowed',
@@ -149,14 +160,14 @@ export function Segmented<T extends string>({
                             if (!off) onValueChange(option.value)
                         }}
                     >
-                        {size === 'md' ? <Face option={option} /> : <Widest options={options} shown={option} />}
+                        {size === 'md' || bare ? <Face option={option} /> : <Widest options={options} shown={option} />}
                     </button>
                 )
-                if (option.hint === undefined) return button
+                if (hint === undefined) return button
                 return (
                     <Tooltip key={option.value}>
                         <TooltipTrigger render={button} />
-                        <TooltipContent>{option.hint}</TooltipContent>
+                        <TooltipContent>{hint}</TooltipContent>
                     </Tooltip>
                 )
             })}
@@ -171,25 +182,30 @@ export function Segmented<T extends string>({
 function Widest<T extends string>({ options, shown }: { options: readonly Segment<T>[]; shown: Segment<T> }) {
     return (
         <span className="grid">
-            {options.map((other) => (
-                <span
-                    key={other.value}
-                    aria-hidden={other === shown ? undefined : true}
-                    className={cn('col-start-1 row-start-1', other !== shown && 'invisible')}
-                >
-                    <Face option={other} />
-                </span>
-            ))}
+            {options
+                .filter((other) => other === shown || other.iconOnly !== true || other.icon === undefined)
+                .map((other) => (
+                    <span
+                        key={other.value}
+                        aria-hidden={other === shown ? undefined : true}
+                        className={cn('col-start-1 row-start-1', other !== shown && 'invisible')}
+                    >
+                        <Face option={other} />
+                    </span>
+                ))}
         </span>
     )
 }
 
-/** An option's face: its dot, its label and its count. */
+/** An option's face: its dot, its icon, its label and its count; the icon alone with `iconOnly`. */
 function Face<T extends string>({ option }: { option: Segment<T> }) {
-    if (option.dot === undefined && option.count === undefined) return option.label
+    const Icon = option.icon
+    if (Icon !== undefined && option.iconOnly === true) return <Icon aria-hidden className="size-3.5 shrink-0" />
+    if (option.dot === undefined && option.count === undefined && Icon === undefined) return option.label
     return (
         <span className="inline-flex items-center justify-center gap-1.5">
             {option.dot !== undefined && <Dot color={option.dot} size="sm" />}
+            {Icon !== undefined && <Icon aria-hidden className="size-3.5 shrink-0" />}
             {option.label}
             {option.count !== undefined && <span className="font-mono font-normal tabular-nums opacity-70">{option.count}</span>}
         </span>
