@@ -178,6 +178,7 @@ import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/S
 import { Shell, SHELL_WORDS, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
+import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { ThemePicker, type ThemePickerProps } from '@winterop-com/sokkel-ui/ThemePicker'
@@ -7751,6 +7752,87 @@ const PANE_TABS_ADAPTER: Adapter = {
     },
 }
 
+// Dock layout
+
+const DOCK_LAYOUT = source('components/DockLayout.tsx')
+const DOCK_PANELS = [
+    { id: 'hierarchy', title: 'Hierarchy', content: 'Pier scene' },
+    { id: 'console', title: 'Console', content: 'Loaded' },
+]
+/** Whether a dock layout drawn with its bottom pane maximized gives the room back on Escape pressed on the page. */
+const dockRestores = () =>
+    liveWaiting(
+        createElement(DockLayout, {
+            panels: DOCK_PANELS,
+            defaultValue: { left: { panels: ['hierarchy'] }, bottom: { panels: ['console'] }, maximized: 'bottom' },
+        }),
+        async (box) => {
+            const root = () => box.querySelector('[data-slot="dock-layout"]')
+            const before = root()?.getAttribute('data-maximized')
+            await pressWaiting(document.body, 'Escape')
+            return `${String(before)} then ${String(root()?.getAttribute('data-maximized') ?? 'none')}`
+        },
+    )
+
+const DOCK_LAYOUT_ADAPTER: Adapter = {
+    wordObjects: { DOCK_LAYOUT_WORDS },
+    complete: ['DOCK_LAYOUT_WORDS'],
+    words: {
+        left: 'DOCK_LAYOUT_WORDS.left',
+        right: 'DOCK_LAYOUT_WORDS.right',
+        bottom: 'DOCK_LAYOUT_WORDS.bottom',
+        openLeft: 'DOCK_LAYOUT_WORDS.openLeft',
+        openRight: 'DOCK_LAYOUT_WORDS.openRight',
+        openBottom: 'DOCK_LAYOUT_WORDS.openBottom',
+        fold: 'DOCK_LAYOUT_WORDS.fold',
+        maximize: 'DOCK_LAYOUT_WORDS.maximize',
+        restore: 'DOCK_LAYOUT_WORDS.restore',
+        moveLeft: ['DOCK_LAYOUT_WORDS.moveLeft', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        moveRight: ['DOCK_LAYOUT_WORDS.moveRight', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        moveBottom: ['DOCK_LAYOUT_WORDS.moveBottom', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        close: ['DOCK_LAYOUT_WORDS.close', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        reopen: 'DOCK_LAYOUT_WORDS.reopen',
+        noneClosed: 'DOCK_LAYOUT_WORDS.noneClosed',
+        drop: 'DOCK_LAYOUT_WORDS.drop',
+        resize: 'DOCK_LAYOUT_WORDS.resize',
+    },
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Escape (a pane is maximized)': async () => {
+            const said = await dockRestores()
+            return said === 'bottom then none' ? true : `Escape on a maximized layout gave ${said}`
+        },
+        'Escape (a side pane is open over the documents)': () =>
+            /escape\.current = \(\) => \{\s*if \(overlaid !== null\) setOver\(null\)/.test(DOCK_LAYOUT)
+                ? true
+                : 'Escape does not fold a side pane open over the documents first',
+        'Space, Enter (the shown tab has focus)': () =>
+            /onKeyDownCapture=\{\(event\) => \{\s*if \(!shown && \(event\.key === 'Enter' \|\| event\.key === ' '\)\) return\s*onKeyDown\?\.\(event\)/.test(
+                DOCK_LAYOUT,
+            )
+                ? true
+                : "the shown tab does not hand Space and Enter to the drag engine's keyboard sensor before its tablist",
+        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a tab is picked up)': () =>
+            /if \(fromKeyboard\(event\)\) root\.current\?\.focus\(/.test(DOCK_LAYOUT) && /useDragItem\(/.test(DOCK_LAYOUT)
+                ? true
+                : 'a tab carried from the keyboard leaves the focus in its tablist, which takes the arrows',
+        'Space, Enter (a tab is picked up)': () =>
+            /dispatch\(\{ type: 'move', panel, to: to\.side, at: to\.at \}\)/.test(DOCK_LAYOUT) && /refocus\(event\)/.test(DOCK_LAYOUT)
+                ? true
+                : 'a dropped tab does not move to the place it is over, or does not take the focus back',
+        'Escape (a tab is picked up)': () =>
+            /onDragCancel=\{\(event\) => \{\s*setDragging\(false\)/.test(DOCK_LAYOUT) ? true : 'a cancelled drag is not heard',
+        "ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter (a pane's edge has focus)": () =>
+            /<ResizeHandle[\s\S]*?reset=\{DOCK_PANE_SIZE\[side\]\}[\s\S]*?axis=\{side === 'bottom' \? 'y' : 'x'\}/.test(DOCK_LAYOUT) &&
+            handleKeys()
+                ? true
+                : "a pane's edge is not a ResizeHandle that returns to the side's default",
+    },
+}
+
 // JSON tree
 
 const JSON_TREES = once(() => ({
@@ -14694,6 +14776,7 @@ const ADAPTERS: Record<string, Adapter> = {
     problem: PROBLEM_ADAPTER,
     'side-panel': SIDE_PANEL_ADAPTER,
     'pane-tabs': PANE_TABS_ADAPTER,
+    'dock-layout': DOCK_LAYOUT_ADAPTER,
     'json-tree': JSON_TREE_ADAPTER,
     'secret-field': SECRET_FIELD_ADAPTER,
     'yes-no-field': YES_NO_FIELD_ADAPTER,
