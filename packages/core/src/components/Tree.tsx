@@ -29,6 +29,7 @@ import { Highlight } from './Highlight'
 import { literalRanges } from '../lib/search'
 import { useClamped } from '../hooks/use-clamped'
 import { useWords } from '../lib/words'
+import { pressOf, rangeSelect, type RangePress } from '../lib/range-select'
 import {
     TREE_PART,
     canMoveTo,
@@ -132,6 +133,22 @@ export interface TreeWords {
     moved: (item: string, into: string, place: number, count: number) => string
     /** What `moved` calls the top level. */
     topLevel: string
+    /** The field a row's label becomes while it is renamed, for a screen reader. */
+    rename: (item: string) => string
+}
+
+/**
+ * A toggle at a row's end, such as show or lock in an editor's hierarchy: a quiet button with `icon`
+ * while the node's `value` is true (set) and `iconOff` (else `icon`) while it is false, named by
+ * `label`. It shows while the row is pointed at or has the focus, and stays in view while set.
+ */
+export interface TreeRowToggle {
+    id: string
+    icon: LucideIcon
+    iconOff?: LucideIcon
+    label: string
+    value: (node: TreeNode) => boolean
+    onValueChange: (node: TreeNode, value: boolean) => void
 }
 
 /** Where a row is held over another: before it, after it, or inside it (a branch only). */
@@ -429,6 +446,43 @@ function TreeLabel({ label, query, cut, trail }: { label: string; query: string;
 const ACTIONS_FADE =
     'in-[[role=treeitem]:is(:hover,:focus-visible,:has([data-popup-open]))]:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing)*12),transparent_calc(100%-var(--spacing)*7))]'
 
+/** Row toggles beside an actions button step left of it while it shows. */
+const TOGGLES_BESIDE_MENU = 'in-[[role=treeitem]:is(:hover,:focus-visible,:has([data-popup-open]))]:mr-6'
+
+/** A row's label as a field while it is renamed: its text chosen, Enter or leaving keeps it, Escape drops it. */
+function RenameField({ label, name, onDone }: { label: string; name: string; onDone: (name: string | null) => void }) {
+    const done = useRef(false)
+    const finish = (value: string | null) => {
+        if (done.current) return
+        done.current = true
+        onDone(value)
+    }
+    return (
+        <input
+            // The field takes the focus as it opens, as a rename does in a file manager.
+            autoFocus
+            data-no-drag
+            aria-label={name}
+            defaultValue={label}
+            onFocus={(event) => event.currentTarget.select()}
+            onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+                event.stopPropagation()
+                if (event.key === 'Enter') {
+                    event.preventDefault()
+                    finish(event.currentTarget.value)
+                } else if (event.key === 'Escape') {
+                    event.preventDefault()
+                    finish(null)
+                }
+            }}
+            onBlur={(event) => finish(event.currentTarget.value)}
+            className="h-6 min-w-0 flex-1 rounded-sm border border-primary bg-field px-1 text-sm outline-none"
+        />
+    )
+}
+
 type Found = { query: string; state: 'loading' | 'done' | 'failed'; trails: readonly TreeTrail[] }
 
 export interface TreeProps {
@@ -436,6 +490,17 @@ export interface TreeProps {
     selectionMode?: 'single' | 'multiple' | 'none'
     selected?: readonly string[]
     onSelectedChange?: (ids: string[]) => void
+    /**
+     * In `multiple` mode, whether each row draws a checkbox, and a plain press adds or takes away its
+     * row as the box does (the default). Off, rows chosen take the single mode's wash, and a plain
+     * press chooses its row alone. Either way Shift chooses the run from the last row pressed, in the
+     * order shown, and Cmd (Ctrl) adds or takes away one row.
+     */
+    checkboxes?: boolean
+    /** Lets a row be renamed in place, by a double-click or F2: Enter keeps the new name, Escape drops it. */
+    onRename?: (id: string, name: string) => void
+    /** Toggles at each row's end, such as show and lock, shown on hover and kept in view while set. */
+    rowToggles?: readonly TreeRowToggle[]
     query?: string
     defaultExpanded?: readonly string[]
     /** Brings the children of a node marked `hasChildren`; a rejection shows a row to try again. */
@@ -510,7 +575,14 @@ export interface TreeProps {
  * the visible rows, Right opens and Left closes or climbs to the parent, Enter or Space chooses.
  * While `query` is set, every match is shown under its ancestors with the match marked.
  *
- * `selectionMode` is `single` (choose one row), `multiple` (a checkbox per row), or `none`.
+ * `selectionMode` is `single` (choose one row), `multiple` (several), or `none`. In `multiple` mode,
+ * Shift with a press or the up and down arrows chooses the run from the last row pressed, in the
+ * order shown, and Cmd (Ctrl) with a press adds or takes away one row; Space does so from the keyboard.
+ * Each row draws a checkbox and a plain press flips it, unless `checkboxes={false}`, where a plain
+ * press or Enter chooses the row alone, as an editor's hierarchy does.
+ *
+ * `onRename` lets a row be renamed in place, by a double-click or F2, and `rowToggles` puts toggles
+ * such as show and lock at each row's end, in view on hover and while set.
  *
  * For a hierarchy too large to hand over at once, a node marked `hasChildren` without `children`
  * loads them through `loadChildren` when it is first opened, with a loading row under it meanwhile
@@ -547,6 +619,9 @@ export function Tree({
     selectionMode = 'single',
     selected = NO_IDS,
     onSelectedChange,
+    checkboxes = true,
+    onRename,
+    rowToggles,
     query = '',
     defaultExpanded = NO_IDS,
     loadChildren,
@@ -818,7 +893,48 @@ export function Tree({
         return true
     }
 
-    const choose = (row: TreeRow) => {
+    // The row a Shift press counts its run from.
+    const anchor = useRef<string | null>(null)
+    const boxed = selectionMode === 'multiple' && checkboxes
+    /** Chooses a row by a press: with checkboxes a plain press flips its box, Shift adds the run to the choice. */
+    const pick = (row: TreeRow, press: RangePress) => {
+        const id = row.node.id
+        if (selectionMode === 'none' || onSelectedChange === undefined) return
+        if (unavailable?.(row.node) !== undefined && !chosen.has(id)) return
+        if (selectionMode === 'single') {
+            onSelectedChange([id])
+            return
+        }
+        const order = items.map((each) => each.node.id)
+        const next = rangeSelect(
+            order,
+            { selected: [...selected], anchor: anchor.current },
+            id,
+            boxed ? { range: press.range, toggle: true } : press,
+        )
+        anchor.current = next.anchor
+        // A run passes over the rows that cannot be chosen.
+        const shut = new Set(items.filter((each) => unavailable?.(each.node) !== undefined).map((each) => each.node.id))
+        onSelectedChange(next.selected.filter((each) => !shut.has(each) || chosen.has(each)))
+    }
+    /** Moves the focus a row up or down with Shift, the run from the anchor following it. */
+    const extend = (from: TreeRow, to: TreeRow) => {
+        if (anchor.current === null || !items.some((each) => each.node.id === anchor.current)) anchor.current = from.node.id
+        move(to)
+        pick(to, { range: true })
+    }
+    const [renaming, setRenaming] = useState<string | null>(null)
+    const rename = (row: TreeRow) => {
+        if (onRename !== undefined && row.trail === undefined) setRenaming(row.node.id)
+    }
+    const renamed = (row: TreeRow, name: string | null) => {
+        setRenaming(null)
+        pendingFocus.current = row.node.id
+        const next = name?.trim() ?? ''
+        if (next !== '' && next !== row.node.label) onRename?.(row.node.id, next)
+    }
+
+    const choose = (row: TreeRow, press: RangePress = {}) => {
         const id = row.node.id
         if (row.trail !== undefined) {
             const trail = row.trail
@@ -827,10 +943,7 @@ export function Tree({
             setReveal(id)
         }
         if (openOnChoose && matches === null && row.trail === undefined && isBranch(row.node, loads) && !open.has(id)) toggle(id, true)
-        if (selectionMode === 'none' || onSelectedChange === undefined) return
-        if (unavailable?.(row.node) !== undefined && !chosen.has(id)) return
-        if (selectionMode === 'single') onSelectedChange([id])
-        else onSelectedChange(chosen.has(id) ? selected.filter((each) => each !== id) : [...selected, id])
+        pick(row, press)
     }
     const move = (row: TreeRow) => {
         setFocus(row.node.id)
@@ -917,11 +1030,21 @@ export function Tree({
                     setFocused(true)
                 }}
                 onBlur={() => setFocused(false)}
-                onClick={() => choose(row)}
+                onClick={(event) => {
+                    // A press on the row's checkbox flips it, as Cmd (Ctrl) does.
+                    const box = event.target instanceof Element && event.target.closest('[data-slot="tree-check"]') !== null
+                    choose(row, box ? { toggle: true } : pressOf(event))
+                }}
+                onDoubleClick={(event) => {
+                    if (event.target instanceof Element && event.target.closest('button, input') !== null) return
+                    rename(row)
+                }}
                 style={place === undefined ? indent : { ...indent, ...place }}
                 className={cn(
                     'group/row relative flex h-8 shrink-0 cursor-default items-center gap-1.5 rounded-md pr-2 outline-none select-none hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset',
-                    selectionMode === 'single' && isChosen && 'bg-primary/12 font-medium text-primary-ink hover:bg-primary/18',
+                    (selectionMode === 'single' || (selectionMode === 'multiple' && !boxed)) &&
+                        isChosen &&
+                        'bg-primary/12 font-medium text-primary-ink hover:bg-primary/18',
                     at === 'inside' && 'ring-2 ring-ring ring-inset',
                     dragProps['data-dragging'] === true && 'opacity-40',
                     shut !== undefined && !isChosen && 'text-muted-foreground',
@@ -954,24 +1077,30 @@ export function Tree({
                     <span className="size-5 shrink-0" aria-hidden />
                 )}
                 {Icon !== undefined && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-                {selectionMode === 'multiple' && (
-                    <Checkbox
-                        checked={isChosen}
-                        indeterminate={!isChosen && holding.has(row.node.id)}
-                        disabled={shut !== undefined && !isChosen}
-                        tabIndex={-1}
-                        aria-hidden
-                        className="pointer-events-none"
-                    />
+                {boxed && (
+                    <span data-slot="tree-check" className="flex shrink-0">
+                        <Checkbox
+                            checked={isChosen}
+                            indeterminate={!isChosen && holding.has(row.node.id)}
+                            disabled={shut !== undefined && !isChosen}
+                            tabIndex={-1}
+                            aria-hidden
+                            className="pointer-events-none"
+                        />
+                    </span>
                 )}
                 {/* With actions, the row's end fades out under the menu button while it shows, so the label keeps the whole width otherwise. */}
                 <span className={cn('flex min-w-0 flex-1 items-center gap-1.5', menu !== undefined && ACTIONS_FADE)}>
-                    <TreeLabel
-                        label={row.node.label}
-                        query={needle}
-                        cut={cut}
-                        trail={row.trail?.ancestors.map((ancestor) => ancestor.label).join(' / ')}
-                    />
+                    {renaming === row.node.id ? (
+                        <RenameField label={row.node.label} name={words.rename(row.node.label)} onDone={(name) => renamed(row, name)} />
+                    ) : (
+                        <TreeLabel
+                            label={row.node.label}
+                            query={needle}
+                            cut={cut}
+                            trail={row.trail?.ancestors.map((ancestor) => ancestor.label).join(' / ')}
+                        />
+                    )}
                     {shut !== undefined && (
                         <span title={shut} className="max-w-1/2 min-w-0 shrink truncate text-xs text-muted-foreground">
                             {shut}
@@ -981,6 +1110,38 @@ export function Tree({
                         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{row.node.meta}</span>
                     )}
                 </span>
+                {rowToggles !== undefined && rowToggles.length > 0 && row.trail === undefined && (
+                    <span data-no-drag className={cn('flex shrink-0 items-center', menu !== undefined && TOGGLES_BESIDE_MENU)}>
+                        {rowToggles.map((toggle) => {
+                            const on = toggle.value(row.node)
+                            const Glyph = on ? toggle.icon : (toggle.iconOff ?? toggle.icon)
+                            return (
+                                <Button
+                                    key={toggle.id}
+                                    variant="ghost"
+                                    size="xs"
+                                    square
+                                    tabIndex={-1}
+                                    aria-label={toggle.label}
+                                    aria-pressed={on}
+                                    data-slot="tree-toggle"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        toggle.onValueChange(row.node, !on)
+                                    }}
+                                    onDoubleClick={(event) => event.stopPropagation()}
+                                    className={cn(
+                                        'text-muted-foreground hover:text-foreground',
+                                        !on &&
+                                            'opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',
+                                    )}
+                                >
+                                    <Glyph aria-hidden />
+                                </Button>
+                            )
+                        })}
+                    </span>
+                )}
                 {menu !== undefined && (
                     <DropdownMenu>
                         <DropdownMenuTrigger
@@ -1052,7 +1213,11 @@ export function Tree({
                     if (event.altKey && event.key.startsWith('Arrow') && onMove !== undefined) {
                         const by = ({ ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'in', ArrowLeft: 'out' } as const)[event.key]
                         if (by === undefined || !keyMove(current, by)) return
-                    } else if (event.key === 'ArrowDown' && index < items.length - 1) move(items[index + 1])
+                    } else if (event.shiftKey && selectionMode === 'multiple' && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+                        const to = items[index + (event.key === 'ArrowDown' ? 1 : -1)]
+                        if (to !== undefined) extend(current, to)
+                    } else if (event.key === 'F2' && onRename !== undefined && current.trail === undefined) rename(current)
+                    else if (event.key === 'ArrowDown' && index < items.length - 1) move(items[index + 1])
                     else if (event.key === 'ArrowUp' && index > 0) move(items[index - 1])
                     else if (event.key === 'Home' && items.length > 0) move(items[0])
                     else if (event.key === 'End' && items.length > 0) move(items[items.length - 1])
@@ -1068,7 +1233,8 @@ export function Tree({
                     else if (event.key === 'ArrowLeft' && current.parent !== null) {
                         const parent = parentRow(current)
                         if (parent !== undefined) move(parent)
-                    } else if (event.key === 'Enter' || event.key === ' ') choose(current)
+                    } else if (event.key === ' ' && selectionMode === 'multiple') choose(current, { toggle: true })
+                    else if (event.key === 'Enter' || event.key === ' ') choose(current)
                     else return
                     event.preventDefault()
                 }}

@@ -120,6 +120,14 @@
             "types": "./dist/components/AppBar.d.ts",
             "import": "./dist/components/AppBar.js"
         },
+        "./AssetGrid": {
+            "types": "./dist/components/AssetGrid.d.ts",
+            "import": "./dist/components/AssetGrid.js"
+        },
+        "./AssetGrid.shared": {
+            "types": "./dist/components/AssetGrid.shared.d.ts",
+            "import": "./dist/components/AssetGrid.shared.js"
+        },
         "./AssistantReply": {
             "types": "./dist/components/AssistantReply.d.ts",
             "import": "./dist/components/AssistantReply.js"
@@ -2367,6 +2375,10 @@
         "./lib/plugins": {
             "types": "./dist/lib/plugins.d.ts",
             "import": "./dist/lib/plugins.js"
+        },
+        "./lib/range-select": {
+            "types": "./dist/lib/range-select.d.ts",
+            "import": "./dist/lib/range-select.js"
         },
         "./lib/reorder": {
             "types": "./dist/lib/reorder.d.ts",

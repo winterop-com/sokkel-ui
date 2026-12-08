@@ -14,13 +14,17 @@ export const TREE_WORDS: TreeWords = {
     emptyBranch: 'Empty',
     moved: (item, into, place, count) => `${item} moved to ${place.toLocaleString('en-US')} of ${count.toLocaleString('en-US')} in ${into}`,
     topLevel: 'the top level',
+    rename: (item) => `Rename ${item}`,
 }
 
 /** Where a catalog holds a tree's words, and the arguments its phrases name. */
-export const TREE_PART: WordsPart<TreeWords> = { id: 'tree', words: TREE_WORDS, args: { moved: 'item into place count' } }
+export const TREE_PART: WordsPart<TreeWords> = { id: 'tree', words: TREE_WORDS, args: { moved: 'item into place count', rename: 'item' } }
 
 /** A tree's phrases as ICU messages in English, for the catalog. */
-export const TREE_MESSAGES: WordMessages<TreeWords> = { moved: '{item} moved to {place, number} of {count, number} in {into}' }
+export const TREE_MESSAGES: WordMessages<TreeWords> = {
+    moved: '{item} moved to {place, number} of {count, number} in {into}',
+    rename: 'Rename {item}',
+}
 
 /** A node's children as far as they are known: given, loaded, or not yet. */
 export function childrenOf(node: TreeNode, loads: TreeLoads = NO_LOADS): readonly TreeNode[] | undefined {

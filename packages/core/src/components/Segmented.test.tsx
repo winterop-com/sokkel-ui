@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { Music } from 'lucide-react'
+
 import { Segmented, type SegmentedVariant } from './Segmented'
 
 const OPTIONS = [
@@ -31,5 +33,25 @@ describe('Segmented', () => {
             <Segmented label="Times in" size="md" value="utc" options={OPTIONS} onValueChange={() => undefined} />,
         )
         for (const option of buttons(html)) expect(option).toMatch(/[ "]min-h-finger[ "]/)
+    })
+
+    it('names an icon-only option by its label, and draws an icon before a label', () => {
+        const html = renderToStaticMarkup(
+            <Segmented
+                label="Kind"
+                value="all"
+                options={[
+                    { value: 'all', label: 'All' },
+                    { value: 'audio', label: 'Audio', icon: Music, iconOnly: true },
+                    { value: 'music', label: 'Music', icon: Music },
+                ]}
+                onValueChange={() => undefined}
+            />,
+        )
+        const [all, audio, music] = buttons(html)
+        expect(all).not.toContain('aria-label')
+        expect(audio).toContain('aria-label="Audio"')
+        expect(music).not.toContain('aria-label')
+        expect(html).toContain('>Music</span>')
     })
 })

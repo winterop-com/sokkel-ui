@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { EyeOff } from 'lucide-react'
 import { act, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -353,5 +354,148 @@ describe('a long label', () => {
     it('gives no tooltip to a label that fits', async () => {
         const at = await mount(<Tree nodes={series} label="Pages" />)
         expect(await tipOf(rowOf(at, 'a'))).toBeUndefined()
+    })
+})
+
+const scene: TreeNode[] = [
+    { id: 'camera', label: 'Main camera' },
+    { id: 'sun', label: 'Sun light' },
+    { id: 'water', label: 'Water' },
+    { id: 'lighthouse', label: 'Lighthouse' },
+    { id: 'buoys', label: 'Buoys' },
+]
+
+const click = (row: HTMLElement | null, init: MouseEventInit = {}) =>
+    act(async () => row?.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init })))
+
+describe('choosing several', () => {
+    it('chooses a row alone, adds one with Cmd and a run with Shift, without checkboxes', async () => {
+        const heard: string[][] = []
+        let selected: string[] = []
+        const draw = () => (
+            <Tree
+                label="Scene"
+                nodes={scene}
+                selectionMode="multiple"
+                checkboxes={false}
+                selected={selected}
+                onSelectedChange={(ids) => {
+                    heard.push(ids)
+                    selected = ids
+                }}
+            />
+        )
+        const at = await mount(draw())
+        expect(at.querySelector('[data-slot="tree-check"]')).toBeNull()
+        await click(rowOf(at, 'sun'))
+        await rerender(draw())
+        await click(rowOf(at, 'lighthouse'), { metaKey: true })
+        await rerender(draw())
+        await click(rowOf(at, 'buoys'), { shiftKey: true })
+        await rerender(draw())
+        await click(rowOf(at, 'camera'))
+        expect(heard).toEqual([['sun'], ['sun', 'lighthouse'], ['lighthouse', 'buoys'], ['camera']])
+    })
+
+    it('flips a row with a plain press while it draws checkboxes, and adds a run with Shift', async () => {
+        const heard: string[][] = []
+        let selected: string[] = ['camera']
+        const draw = () => (
+            <Tree
+                label="Scene"
+                nodes={scene}
+                selectionMode="multiple"
+                selected={selected}
+                onSelectedChange={(ids) => {
+                    heard.push(ids)
+                    selected = ids
+                }}
+            />
+        )
+        const at = await mount(draw())
+        await click(rowOf(at, 'water'))
+        await rerender(draw())
+        await click(rowOf(at, 'buoys'), { shiftKey: true })
+        expect(heard).toEqual([
+            ['camera', 'water'],
+            ['camera', 'water', 'lighthouse', 'buoys'],
+        ])
+    })
+
+    it('extends the run with Shift and the arrows', async () => {
+        const heard: string[][] = []
+        let selected: string[] = []
+        const draw = () => (
+            <Tree
+                label="Scene"
+                nodes={scene}
+                selectionMode="multiple"
+                checkboxes={false}
+                selected={selected}
+                onSelectedChange={(ids) => {
+                    heard.push(ids)
+                    selected = ids
+                }}
+            />
+        )
+        const at = await mount(draw())
+        await click(rowOf(at, 'sun'))
+        await rerender(draw())
+        const key = (target: HTMLElement | null) =>
+            act(async () => target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true })))
+        await act(async () => rowOf(at, 'sun')?.focus())
+        await key(rowOf(at, 'sun'))
+        await rerender(draw())
+        await key(rowOf(at, 'water'))
+        expect(heard.at(-1)).toEqual(['sun', 'water', 'lighthouse'])
+    })
+})
+
+describe('renaming a row', () => {
+    it('opens a field on a double-click; Enter keeps the name and Escape drops it', async () => {
+        const onRename = vi.fn()
+        const at = await mount(<Tree label="Scene" nodes={scene} onRename={onRename} />)
+        await act(async () => rowOf(at, 'water')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+        let field = at.querySelector<HTMLInputElement>('input[aria-label="Rename Water"]')
+        expect(field?.value).toBe('Water')
+        await act(async () => {
+            if (field !== null) field.value = 'Sea'
+            field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        })
+        expect(onRename).toHaveBeenCalledWith('water', 'Sea')
+        expect(at.querySelector('input')).toBeNull()
+
+        await act(async () => rowOf(at, 'sun')?.focus())
+        await act(async () => rowOf(at, 'sun')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true })))
+        field = at.querySelector<HTMLInputElement>('input[aria-label="Rename Sun light"]')
+        expect(field).not.toBeNull()
+        await act(async () => {
+            if (field !== null) field.value = 'Moon'
+            field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        })
+        expect(onRename).toHaveBeenCalledTimes(1)
+        expect(at.querySelector('input')).toBeNull()
+    })
+})
+
+describe('row toggles', () => {
+    it('presses a toggle without choosing the row, and marks it pressed while set', async () => {
+        const onSelectedChange = vi.fn()
+        const onValueChange = vi.fn()
+        const hidden = new Set(['water'])
+        const at = await mount(
+            <Tree
+                label="Scene"
+                nodes={scene}
+                onSelectedChange={onSelectedChange}
+                rowToggles={[{ id: 'hidden', icon: EyeOff, label: 'Hide', value: (node) => hidden.has(node.id), onValueChange }]}
+            />,
+        )
+        const toggle = rowOf(at, 'water')?.querySelector<HTMLElement>('[data-slot="tree-toggle"]')
+        expect(toggle?.getAttribute('aria-pressed')).toBe('true')
+        expect(rowOf(at, 'sun')?.querySelector('[data-slot="tree-toggle"]')?.getAttribute('aria-pressed')).toBe('false')
+        await click(toggle ?? null)
+        expect(onValueChange).toHaveBeenCalledWith(scene[2], false)
+        expect(onSelectedChange).not.toHaveBeenCalled()
     })
 })

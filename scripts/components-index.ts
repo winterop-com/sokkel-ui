@@ -500,6 +500,7 @@ const CORE_AREAS: Record<string, string> = {
     ToolCall: 'Chat and messaging',
     UsageLine: 'Chat and messaging',
     // Files and attachments.
+    AssetGrid: 'Files and attachments',
     AttachmentList: 'Files and attachments',
     FileList: 'Files and attachments',
     FilePreview: 'Files and attachments',

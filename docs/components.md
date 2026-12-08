@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 302 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 303 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -392,6 +392,7 @@ in (`geo`).
 
 | Component | Import | What it is | Story |
 | --- | --- | --- | --- |
+| **AssetGrid**, AssetTile | `@winterop-com/sokkel-ui/AssetGrid` | A project's assets, as tiles as many to a row as the box holds, or as a list. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-asset-grid--grid) |
 | **AttachmentList** | `@winterop-com/sokkel-ui/AttachmentList` | Files attached to a letter or a message, each an `Attachment` with its tile, name and detail, in a row that wraps onto more lines when it runs out of room, so every file stays in view. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-attachment-list--files) |
 | **FileList**, FileMarks, FileTypeIcon, FileTile, FileGrid | `@winterop-com/sokkel-ui/FileList` | A folder's contents as rows of a `DataTable` list: a checkbox, the name with its kind's icon, the size, when it changed, and who owns it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-navigation-tabs--variants) |
 | **FilePreview** | `@winterop-com/sokkel-ui/FilePreview` | What a file holds, drawn for its kind: an image whole on a checkered ground, a CSV as a small table of its first rows, JSON as a tree to open, and text or code highlighted, both up to 28rem tall and scrolling past it (or filling the container with `fill`). | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-files--list) |
@@ -424,7 +425,7 @@ in (`geo`).
 | Component | Import | What it is | Story |
 | --- | --- | --- | --- |
 | **DragDrop** | `@winterop-com/sokkel-ui/DragDrop` | Where things are dragged and dropped. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-drag-and-drop--list) |
-| **DragSource**, DragGrip, DragSourceGrip | `@winterop-com/sokkel-ui/DragSource` | A thing dragged to a target elsewhere on the page, such as a message onto a folder in the rail: it drags as a whole once a mouse moves a few pixels or a finger holds still a moment, and from the keyboard by its `DragSourceGrip`, the arrows carrying it to a target and Space or Enter dropping it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-attachment-list--files) (in AttachmentList) |
+| **DragSource**, DragGrip, DragSourceGrip | `@winterop-com/sokkel-ui/DragSource` | A thing dragged to a target elsewhere on the page, such as a message onto a folder in the rail: it drags as a whole once a mouse moves a few pixels or a finger holds still a moment, and from the keyboard by its `DragSourceGrip`, the arrows carrying it to a target and Space or Enter dropping it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-asset-grid--grid) (in AssetGrid) |
 | **RailDrops** | `@winterop-com/sokkel-ui/RailDrops` | One drag scope over a shell whose rail takes drops: a `DragDrop` the page's parts and the rail share, inside which a rail entry with a `drop` becomes a place things dragged from the page land on, such as a song onto a playlist. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-rail--strip) |
 | **RepeatedDrag** | `@winterop-com/sokkel-ui/RepeatedDrag` | One drag scope over a form whose repeated groups put their rows in order by drag: inside it, each row of a `RepeatedGroup` with `onMove`, `SchemaForm`'s lists among them, has a grip that drags it and moves it with the arrow keys. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-repeated-group--one-control) |
 | **SortableGroup**, SortableItem, SortableGrip, SortableList, SortableGrid | `@winterop-com/sokkel-ui/Sortable` | The order of a set of `SortableItem`s, the library's layer over the drag engine for anything put in order by hand. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-drag-and-drop--list) |

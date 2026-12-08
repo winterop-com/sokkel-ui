@@ -1,4 +1,4 @@
-import { Link2 } from 'lucide-react'
+import { Blend, CloudSun, FileMusic, FileTerminal, LayoutGrid, Link2, List, Package } from 'lucide-react'
 import { Field } from '@winterop-com/sokkel-ui/Field'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
@@ -214,6 +214,49 @@ function SegmentedCounts() {
     )
 }
 
+/** Icons before labels, and icons alone, each still named by its label: kind filters and a view switch. */
+function SegmentedIcons() {
+    const [kind, setKind] = useState('all')
+    const [view, setView] = useState<'grid' | 'list'>('grid')
+    const [shown, setShown] = useState<'materials' | 'scripts'>('materials')
+    return (
+        <Ground>
+            <Segmented
+                label="Kind"
+                value={kind}
+                onValueChange={setKind}
+                options={[
+                    { value: 'all', label: 'All' },
+                    { value: 'material', label: 'Materials', icon: Blend, iconOnly: true },
+                    { value: 'audio', label: 'Audio', icon: FileMusic, iconOnly: true },
+                    { value: 'script', label: 'Scripts', icon: FileTerminal, iconOnly: true },
+                    { value: 'prefab', label: 'Prefabs', icon: Package, iconOnly: true },
+                    { value: 'sky', label: 'Skies', icon: CloudSun, iconOnly: true },
+                ]}
+            />
+            <Segmented
+                label="View"
+                value={view}
+                onValueChange={setView}
+                options={[
+                    { value: 'grid', label: 'Grid', icon: LayoutGrid, iconOnly: true },
+                    { value: 'list', label: 'List', icon: List, iconOnly: true },
+                ]}
+            />
+            <Segmented
+                label="Show"
+                variant="tint"
+                value={shown}
+                onValueChange={setShown}
+                options={[
+                    { value: 'materials', label: 'Materials', icon: Blend },
+                    { value: 'scripts', label: 'Scripts', icon: FileTerminal },
+                ]}
+            />
+        </Ground>
+    )
+}
+
 const STEPS = [
     { value: 'all', label: 'All' },
     { value: 'fetch', label: 'Fetch' },
@@ -348,6 +391,8 @@ export const SegmentedChoice: StoryObj = { name: 'Segmented, natural width', ren
 export const SegmentedOffOptions: StoryObj = { name: 'Segmented, off options', render: () => <SegmentedOff /> }
 /** Options that filter a list: each says how many it holds, and a state's option wears that state's dot. */
 export const SegmentedCountsStory: StoryObj = { name: 'Segmented, counts', render: () => <SegmentedCounts /> }
+/** Kind filters drawn as icons alone, named by their labels; a view switch; and icons before labels. */
+export const SegmentedIconsStory: StoryObj = { name: 'Segmented, icons', render: () => <SegmentedIcons /> }
 /** Eight options in cards a third of the width: they wrap onto more lines rather than overflow, each line shared out evenly. */
 export const SegmentedWrap: StoryObj = { name: 'Segmented, wrapping', render: () => <SegmentedWrapping /> }
 /** Segmented as a form field, labeled by its Field: when a job notifies. */
