@@ -4,13 +4,17 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
+        "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "7313257",
             "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). Not yet: trailEnds ancestor and the back chevron."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "64f4b19",
+            "note": "Built as of 64f4b19 but the center slot (aa720e2)."
+        }
     },
     "summary": "The thin bar over the content: a search field at its start, the trail to the current screen, the button that opens the command palette, and the screen's actions at its end. On a phone the trail keeps its last crumb and the palette's button is an icon.",
     "sources": {
@@ -30,10 +34,11 @@
     },
     "anatomy": {
         "bar": "The strip over the content, as tall as the rail's head: the sidebar ground and a rule under it. Shell's header draws it around the top bar, and AppBar for a screen drawn without the shell.",
-        "menu": "The button at the bar's start that opens the rail as the shell's drawer: below 768, or at every width while the rail is hidden. The shell's, named by its words.menu; it looks like the rail's collapse control.",
+        "menu": "The button at the bar's start that opens the rail as the shell's drawer: below 768, or at every width while the rail is hidden; never with the shell's railMode none. The shell's, named by its words.menu; it looks like the rail's collapse control.",
         "mark": "The app's mark on a small tile before the rest, for a screen without the rail that carries it.",
         "search": "The app's search field at the bar's start, before the trail, so it stays in one place from screen to screen; / focuses it. Below 768 it gives way to the palette's button.",
         "trail": "The crumbs to the current screen, after the search field, taking the room left; named by words.trail.",
+        "center": "With center: the app's controls in the bar's middle, such as play controls or a mode switch, 6 apart. From 768 the bar is three columns, the outer two of one share and the middle as wide as its controls, so the middle stands at the bar's center whatever the start and the end hold (the window's center where the bar spans it, as with the shell's railMode none and no panel column); the start and the end cut short before they reach it. Below 768 it wraps to a row of its own under the start and the end, centered, and the bar grows to hold both rows (4 between them and 4 above and below), never overlapping.",
         "crumb": "One step of the trail: a link with href, else plain words; the current screen's crumb is marked as the page. A code crumb is in the code face.",
         "chevron": "Between crumbs, and after the last when the trail ends at an ancestor; not drawn below 768.",
         "backChevron": "Below 768, with the trail ending at an ancestor: a chevron pointing back before the last crumb, which is the way back.",
@@ -72,6 +77,10 @@
             "does": "The keys shown in the palette's button: given by an app that binds them itself, or the shell's Mod+K as the device writes it (shortcutLabel). Shown only when bound."
         },
         "actions": {"type": "node", "does": "The screen's actions, at the bar's end."},
+        "center": {
+            "type": "node",
+            "does": "Controls in the bar's middle, centered on the bar whatever its start and end hold; below 768 a row of their own under them. Without it the bar is drawn as before."
+        },
         "inShell": {
             "type": "boolean",
             "default": false,
@@ -81,8 +90,8 @@
         "menu": {
             "type": "boolean",
             "default": false,
-            "does": "The menu button at the bar's start, for the rail's drawer: below 768, or at every width while the shell's rail is hidden.",
-            "context": "Shell: md:hidden unless railMode is hidden"
+            "does": "The menu button at the bar's start, for the rail's drawer: below 768, or at every width while the shell's rail is hidden; not drawn with railMode none.",
+            "context": "Shell: md:hidden unless railMode is hidden; none with railMode none"
         },
         "panelToggle": {
             "type": "boolean",
@@ -152,6 +161,11 @@
         "phoneBelow": {
             "value": "breakpoint-md",
             "note": "The md breakpoint: below it the last crumb alone, the palette as an icon, the search field gone."
+        },
+        "centerGap": {"value": 6, "note": "Between the center's controls."},
+        "centerWrapGap": {
+            "value": 4,
+            "note": "Below 768, between the bar's first row and the center's row, and the bar's padding above and below them."
         }
     },
     "cells": {
@@ -287,6 +301,18 @@
             "what": "not built yet",
             "spec": "trailEnds ancestor: a chevron after the last crumb, and below 768 the back chevron before it.",
             "today": "As of 7313257 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "center",
+            "spec": "A center slot, centered on the bar from 768, wrapping below it.",
+            "today": "As of 7313257 the top bar takes a start and an end only."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "center",
+            "spec": "A center slot, centered on the bar, wrapping to a row of its own below md.",
+            "today": "As of 64f4b19 the top bar takes a start and an end only."
         }
     ]
 }
