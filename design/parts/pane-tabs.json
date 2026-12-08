@@ -1,0 +1,200 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "pane-tabs",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
+        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+    },
+    "summary": "A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one in the foreground over a line in the primary ink, then at the strip's end an add button, a more button with the pane's menu, and the app's own end controls. It holds which tab shows, and either draws the shown tab's content under it as their tabpanel or composes with a panel the app draws. side-panel heads its tabs with it, and dock's tabs form is it at the bottom.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/PaneTabs.tsx (PaneTabs, PaneTabsProps, PaneTab, PaneSide, PaneTabsSize)",
+            "packages/core/src/components/PaneTabs.shared.ts (PANE_TABS_WORDS, paneTabId)",
+            "packages/core/src/components/SidePanel.tsx (the panel's tabbed head)",
+            "packages/core/src/components/Dock.tsx (the dock's tabs form)",
+            "src/stories/patterns/PaneTabs.stories.tsx (Patterns/Pane tabs: Tabs, Add and close, Sizes, In a dock)",
+            "src/stories/patterns/Shell.stories.tsx (Patterns/Shell: Editor frame)"
+        ]
+    },
+    "anatomy": {
+        "strip": "The row of the tabs and the end, a size's height, a 1px rule in border under it, 4 in at its start and end. It sets no ground of its own: it stands on the pane's.",
+        "tabs": "The tablist, taking the strip's room before the end, the tabs 2 apart and the strip's full height. When the labels do not fit and every tab has an icon, each tab stands as its icon, named by its label, which its tooltip shows (opening toward the workspace's middle); otherwise the tabs keep their labels and scroll sideways with no scroll bar.",
+        "tab": "One tab: its label on one line in the size's text, at 450, uppercase and tracked wide; as its icon, the icon at 16. The shown tab carries the line.",
+        "line": "Under the shown tab: 2 tall in primary along the strip's bottom edge, 6 in from each side of the tab.",
+        "close": "On a closable tab, with onRemove: a 16 square button 4 from the tab's end, the x at 12, named by the close word; the tab keeps 24 at its end for it. Out of the tab order: Delete or Backspace on the tab does the same.",
+        "end": "At the strip's end, 2 apart: the add button (onAdd), the more button (menu), then the app's end controls.",
+        "add": "A ghost square button with the plus icon, named by the add word.",
+        "more": "A ghost square button with the more icon, named by the menu word; it opens the pane's menu (parts/dropdown-menu), up from a bottom pane and down from a side one, aligned to the strip's start on a left pane and its end otherwise.",
+        "panel": "With tabs that carry content: the shown tab's content under the strip, filling the rest and scrolling, the tabpanel labelled by the shown tab. Without, the app draws the panel and names it with panelId; every tab controls it."
+    },
+    "standsOn": {"default": "sidebar"},
+    "options": {
+        "tabs": {
+            "type": "rows",
+            "does": "The tabs in order: { id, label, icon?, closable?, content? }. The icon stands in for the label when the labels do not fit; closable draws the close button; content is what the tab shows."
+        },
+        "value": {"type": "text", "does": "The shown tab, held from outside with onValueChange."},
+        "defaultValue": {
+            "type": "text",
+            "does": "The tab shown at the start when value is not given; the first tab unless it says otherwise."
+        },
+        "onValueChange": {"type": "callback", "does": "Hears every change of the shown tab, whoever made it."},
+        "onAdd": {"type": "callback", "does": "Draws the add button, which calls it."},
+        "onRemove": {
+            "type": "callback",
+            "does": "Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it."
+        },
+        "menu": {
+            "type": "node",
+            "does": "Dropdown menu items for the whole pane, behind the more button; no more button without it."
+        },
+        "end": {
+            "type": "node",
+            "does": "Controls after the add and more buttons, outside the tabs' scrolling, such as a dock's fold control."
+        },
+        "side": {
+            "values": ["left", "right", "bottom"],
+            "default": "left",
+            "does": "Which side of the workspace the pane stands on: the menu and the icon tabs' tooltips open toward the workspace's middle, up from a bottom pane and down from a side one, and the menu aligns to the strip's start on a left pane and its end otherwise."
+        },
+        "size": {
+            "values": ["xs", "sm", "md"],
+            "default": "md",
+            "does": "The strip's step on the size scale: its height, the tabs' text and padding, and the end's buttons."
+        },
+        "label": {"type": "text", "does": "The tablist's name, for a screen reader."},
+        "panelId": {
+            "type": "text",
+            "does": "The id of a panel the app draws the shown tab's content in, when the tabs carry none: every tab controls it, and the app labels it by the shown tab, whose id paneTabId(panelId, id) gives."
+        }
+    },
+    "sizes": {
+        "xs": {
+            "height": 28,
+            "padX": 6,
+            "text": "text.2xs",
+            "icon": 16,
+            "note": "The strip's height and a tab's padding; the end's buttons are parts/button's xs, square."
+        },
+        "sm": {
+            "height": 32,
+            "padX": 8,
+            "text": "text.2xs",
+            "icon": 16,
+            "note": "The end's buttons are parts/button's xs, square."
+        },
+        "md": {
+            "height": 36,
+            "padX": 10,
+            "text": "text.xs",
+            "icon": 16,
+            "note": "The end's buttons are parts/button's sm, square."
+        }
+    },
+    "layout": {
+        "stripInset": {"value": 4, "note": "The strip's padding at its start and its end."},
+        "tabGap": {"value": 2, "note": "Between the tabs, and between the end's buttons."},
+        "lineHeight": {"value": 2, "note": "The shown tab's line."},
+        "lineInset": {"value": 6, "note": "How far in from each side of the tab the line stops."},
+        "closeSize": {
+            "value": 16,
+            "note": "The close button, 4 from the tab's end; the tab keeps 24 at its end for it."
+        }
+    },
+    "states": {
+        "rest": {"means": "A tab not shown."},
+        "hover": {"means": "The pointer over a tab not shown.", "reached": "pointer over"},
+        "selected": {
+            "means": "The shown tab: the foreground and the line.",
+            "reached": "a press, Enter or Space on a tab, value, defaultValue",
+            "sokkel-ui": "aria-selected"
+        },
+        "focus": {
+            "means": "Keyboard focus on a tab.",
+            "reached": "Tab, the arrows between the tabs",
+            "on": "keyboard",
+            "effect": {
+                "piece": "tab",
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            },
+            "sokkel-ui": "focus-visible: the button's own focus look, drawn inside the tab since the tab fills the strip's height."
+        },
+        "iconOnly": {
+            "means": "The labels do not fit the strip and every tab has an icon: each tab is its icon, with its label in a tooltip.",
+            "reached": "the strip narrower than its labels"
+        }
+    },
+    "pieces": {
+        "strip": {"rest": {"ground": "none", "rule": "border", "note": "1 wide under the strip."}},
+        "tab": {
+            "rest": {
+                "ground": "none",
+                "ink": "muted-foreground",
+                "text": "text.xs",
+                "weight": 450,
+                "note": "Uppercase, tracking wide; text.2xs at xs and sm."
+            },
+            "hover": {"ink": "foreground"},
+            "selected": {"ink": "foreground"},
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
+        },
+        "line": {"rest": {"ground": "primary", "note": "Drawn under the shown tab only."}},
+        "close": {
+            "rest": {"ink": "muted-foreground", "radius": "radius-sm"},
+            "hover": {"ground": "hover", "ink": "foreground"}
+        },
+        "add": {"rest": {"ink": "muted-foreground", "note": "parts/button's ghost variant, square."}},
+        "more": {"rest": {"ink": "muted-foreground", "note": "parts/button's ghost variant, square."}}
+    },
+    "keyboard": [
+        {
+            "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
+            "does": "Moves focus to the tab before or after, wrapping, or to the first or the last, without showing it.",
+            "when": "a tab has focus"
+        },
+        {"keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
+        {
+            "keys": ["Delete", "Backspace"],
+            "does": "Closes the focused tab (onRemove).",
+            "when": "a closable tab has focus"
+        }
+    ],
+    "words": {"add": "Add a tab", "menu": "More actions", "close": "Close {label}"},
+    "messages": {
+        "add": {"id": "paneTabs.add", "en": "Add a tab"},
+        "menu": {"id": "paneTabs.menu", "en": "More actions"},
+        "close": {"id": "paneTabs.close", "en": "Close {label}"}
+    },
+    "samples": {"close": [{"with": {"label": "Console"}, "says": "Close Console"}]},
+    "appText": {
+        "tabs": "Each tab's label, its icon and its content.",
+        "menu": "The pane's menu items.",
+        "label": "The tablist's name."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The tabs are Base UI's Tabs: a tablist with roving focus, activateOnFocus off and loopFocus on.",
+            "A closable tab and its close button stand in one wrapper, so the close button is not inside the tab's button; a middle click on the wrapper closes the tab.",
+            "className lays the strip out in its container (the root, a column, when the tabs carry content); side-panel sets the strip to its head's height."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 237b5f8: no such part; DocumentTabs is the closest, and a small-caps strip with actions is new there."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 248f24e: no such part."
+        }
+    ]
+}

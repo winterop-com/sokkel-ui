@@ -920,6 +920,14 @@
             "types": "./dist/components/PaneHeader.d.ts",
             "import": "./dist/components/PaneHeader.js"
         },
+        "./PaneTabs": {
+            "types": "./dist/components/PaneTabs.d.ts",
+            "import": "./dist/components/PaneTabs.js"
+        },
+        "./PaneTabs.shared": {
+            "types": "./dist/components/PaneTabs.shared.d.ts",
+            "import": "./dist/components/PaneTabs.shared.js"
+        },
         "./PeopleFilter": {
             "types": "./dist/components/PeopleFilter.d.ts",
             "import": "./dist/components/PeopleFilter.js"

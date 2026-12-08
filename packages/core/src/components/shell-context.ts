@@ -35,8 +35,11 @@ export const ShellShortcuts = createContext<(() => void) | undefined>(undefined)
 /** The shell's content, the one thing that scrolls there, for `useScrollMemory`; null outside a shell. */
 export const ShellScroller = createContext<HTMLElement | null>(null)
 
-/** How the shell draws its rail against what the app holds: narrowed to its icons, or hidden. */
-export type RailMode = 'collapsed' | 'hidden'
+/**
+ * How the shell draws its rail against what the app holds: narrowed to its icons, hidden behind the
+ * top bar's menu button, or none at all, with no menu button either, for a frame that has no places.
+ */
+export type RailMode = 'collapsed' | 'hidden' | 'none'
 
 /** The rail mode asked of the shell now, by a screen or by `Shell`'s `railMode`; undefined where nothing is asked. */
 export const ShellRailMode = createContext<RailMode | undefined>(undefined)
@@ -56,6 +59,9 @@ export const RailCollapsed = createContext<boolean | undefined>(undefined)
  * undefined outside a strip's foot.
  */
 export const RailStripFoot = createContext<'labels' | 'icons' | undefined>(undefined)
+
+/** Whether a side panel stands in the shell's `panel`, whose toggle stands in its header's corner; false elsewhere. */
+export const ShellPanelToggle = createContext(false)
 
 /** The shell's tab strip, for the side panel inside; undefined where the shell draws none. */
 export const ShellPanelStrip = createContext<PanelStrip | undefined>(undefined)

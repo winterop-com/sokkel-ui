@@ -1,14 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { LinkProvider } from '@winterop-com/sokkel-ui/Link'
-import { BookOpen, CalendarClock, FolderGit2, Play, Search, Server, Workflow } from 'lucide-react'
+import { BookOpen, CalendarClock, FolderGit2, Pause, Play, Search, Server, StepForward, Workflow } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
+import { AssetGrid } from '@winterop-com/sokkel-ui/AssetGrid'
 import { Banner } from '@winterop-com/sokkel-ui/Banner'
 import { DataTable, type DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
+import { Dock } from '@winterop-com/sokkel-ui/Dock'
 import { useIsMobile } from '@winterop-com/sokkel-ui/hooks/use-mobile'
-import { Fill, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { Fill, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { LogView } from '@winterop-com/sokkel-ui/LogView'
 import { VideoPlayer } from '@winterop-com/sokkel-ui/media/VideoPlayer'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
@@ -17,12 +20,13 @@ import { PaneHeader } from '@winterop-com/sokkel-ui/PaneHeader'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Search as SiteSearch, type SearchSource } from '@winterop-com/sokkel-ui/Search'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
-import { SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
+import { PanelSection, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { Page, Shell, ShellHead, ShellTop, useRailMode, useShellTrail, type RailMode } from '@winterop-com/sokkel-ui/Shell'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { Timeline, type TimelineEvent } from '@winterop-com/sokkel-ui/Timeline'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
+import { Tree } from '@winterop-com/sokkel-ui/Tree'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import {
     Command,
@@ -34,7 +38,10 @@ import {
     CommandList,
 } from '@winterop-com/sokkel-ui/primitives/command'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@winterop-com/sokkel-ui/primitives/resizable'
+import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
+import { LIGHTHOUSE_TRANSFORM, SCENE_ASSETS, SCENE_CONSOLE, SCENE_NODES, SCENE_SETTINGS, SCENE_TWEAKS } from '../fixtures/editorScene'
 import { routerLink } from '../fixtures/router'
 import { runPanelTabs } from '../fixtures/runPanel'
 import { JOBS, makeRuns, PROJECTS, startedAt, STEPS, type TableRun } from '../fixtures/tableRuns'
@@ -513,6 +520,157 @@ export const WorkPageStory: StoryObj = { name: 'Work page', render: () => <Frame
  * width, and the top bar's menu button opens the rail as a drawer at every width.
  */
 export const HiddenRail: StoryObj = { name: 'Hidden rail', render: () => <Frame work="hidden" /> }
+
+/** Play, pause and step for the top bar's center, the play button pressed while the scene plays. */
+function PlayControls() {
+    const [playing, setPlaying] = useState(false)
+    return (
+        <Row gap="2xs">
+            <IconButton label="Play" pressed={playing} side="bottom" onClick={() => setPlaying(true)}>
+                <Play />
+            </IconButton>
+            <IconButton label="Pause" side="bottom" onClick={() => setPlaying(false)}>
+                <Pause />
+            </IconButton>
+            <IconButton label="Step" side="bottom">
+                <StepForward />
+            </IconButton>
+        </Row>
+    )
+}
+
+const PANE_MENU = (
+    <>
+        <DropdownMenuItem>Fold the pane</DropdownMenuItem>
+        <DropdownMenuItem>Reset the layout</DropdownMenuItem>
+    </>
+)
+
+/** A scene editor's frame, built from the library's parts alone. */
+function EditorFrame() {
+    const [selected, setSelected] = useState<string[]>(['lighthouse'])
+    const [docked, setDocked] = useState(true)
+    return (
+        <TooltipProvider>
+            <Shell
+                rail={null}
+                railMode="none"
+                top={
+                    <TopBar
+                        mark={<TidevannMark />}
+                        trail={[{ label: 'harbor', href: '#' }, { label: 'Pier scene' }]}
+                        center={<PlayControls />}
+                        palette={false}
+                    />
+                }
+            >
+                <Row gap="none" align="stretch" className="h-full">
+                    <SidePanel
+                        side="left"
+                        defaultSize={320}
+                        defaultActive="hierarchy"
+                        onAdd={() => undefined}
+                        menu={PANE_MENU}
+                        tabs={[
+                            {
+                                id: 'chat',
+                                label: 'Chat',
+                                content: (
+                                    <PanelSection title="Chat">
+                                        <DescriptionList
+                                            size="sm"
+                                            items={[{ term: 'Asked', value: 'Make the beam sweep slower at night' }]}
+                                        />
+                                    </PanelSection>
+                                ),
+                            },
+                            {
+                                id: 'hierarchy',
+                                label: 'Hierarchy',
+                                content: (
+                                    <Tree
+                                        label="Hierarchy"
+                                        nodes={SCENE_NODES}
+                                        selectionMode="multiple"
+                                        selectionBehavior="replace"
+                                        selected={selected}
+                                        onSelectedChange={setSelected}
+                                        defaultExpanded={['pier-scene', 'lighthouse']}
+                                    />
+                                ),
+                            },
+                            {
+                                id: 'tweaks',
+                                label: 'Tweaks',
+                                content: (
+                                    <PanelSection title="Tweaks">
+                                        <DescriptionList size="sm" items={SCENE_TWEAKS} />
+                                    </PanelSection>
+                                ),
+                            },
+                        ]}
+                    />
+                    <Fill>
+                        <Stack gap="none" className="h-full">
+                            <Fill>
+                                <Empty>
+                                    <EmptyHeader>
+                                        <EmptyTitle>Viewport</EmptyTitle>
+                                        <EmptyDescription>The pier scene draws here.</EmptyDescription>
+                                    </EmptyHeader>
+                                </Empty>
+                            </Fill>
+                            <Dock
+                                open={docked}
+                                onOpenChange={setDocked}
+                                defaultSize={200}
+                                defaultValue="console"
+                                menu={PANE_MENU}
+                                tabs={[
+                                    { id: 'project', label: 'Project', content: <AssetGrid label="Assets" items={SCENE_ASSETS} /> },
+                                    { id: 'console', label: 'Console', content: <LogView lines={SCENE_CONSOLE} numbered={false} /> },
+                                ]}
+                            />
+                        </Stack>
+                    </Fill>
+                    <SidePanel
+                        side="right"
+                        defaultSize={320}
+                        menu={PANE_MENU}
+                        tabs={[
+                            {
+                                id: 'inspector',
+                                label: 'Inspector',
+                                content: (
+                                    <PanelSection title="Lighthouse">
+                                        <DescriptionList size="sm" items={LIGHTHOUSE_TRANSFORM} />
+                                    </PanelSection>
+                                ),
+                            },
+                            {
+                                id: 'scene',
+                                label: 'Scene',
+                                content: (
+                                    <PanelSection title="Pier scene">
+                                        <DescriptionList size="sm" items={SCENE_SETTINGS} />
+                                    </PanelSection>
+                                ),
+                            },
+                        ]}
+                    />
+                </Row>
+            </Shell>
+        </TooltipProvider>
+    )
+}
+
+/**
+ * A scene editor's frame: no rail and no menu button (`railMode="none"`), play controls in the top
+ * bar's `center`, a left panel with Chat, Hierarchy and Tweaks and a right one with Inspector and
+ * Scene, each a pane's tab strip with add or more buttons, and a dock with Project and Console tabs
+ * under the viewport.
+ */
+export const EditorFrameStory: StoryObj = { name: 'Editor frame', render: () => <EditorFrame /> }
 
 /**
  * A screen that states only its trail with `useShellTrail`: the run's screen puts its trail, ending

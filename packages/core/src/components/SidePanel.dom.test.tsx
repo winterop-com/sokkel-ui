@@ -24,13 +24,13 @@ beforeAll(() => {
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
         configurable: true,
         get(this: HTMLElement) {
-            return this.dataset.slot === 'side-panel-tabs' ? room : 0
+            return this.dataset.slot === 'pane-tabs-room' ? room : 0
         },
     })
     Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
         configurable: true,
         get(this: HTMLElement) {
-            return this.dataset.slot === 'side-panel-tabs-measure' ? needs : 0
+            return this.dataset.slot === 'pane-tabs-measure' ? needs : 0
         },
     })
 })

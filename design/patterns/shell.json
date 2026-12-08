@@ -4,14 +4,14 @@
     "kind": "pattern",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "218db47"},
+        "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ebf2a56",
             "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Not yet: the panel's sheet and strip, ? and G sequences."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "9c46e67",
             "note": "The frame on its runtime (app::run_shell): the rail with its drawer below md under the scrim, the top bar, the status line, the banner's slot, the side panel as a column level with the top bar from lg and a sheet below it, the panel toggle in the window's top-right corner (over the top bar's end while the panel is closed or a sheet, in the panel head's corner while it is an open column; a stop after the top bar's, Enter or Space; its name by message id in ShellWords; its glyph glyphs.json's panel-right, proposal c25), below md with panelStrip the panel's tabs in a strip at the window's foot under the status line in the toggle's place (each its icon over its label, the open tab on secondary; a tab raising the panel as a sheet across the window from the strip, switching it, or lowering it; one stop, the arrows along the tabs; cells.pieces.panelStrip, side-panel's panel and tab paints, proposal c26), the rail narrowed to its collapsed icons from lg up to xl (150 columns) while the panel is open as a column, its mark widening it again until the narrowing ends (proposal c26), full screen, the palette on Ctrl+K, settings over the page with its back stack, the account menu as principle 9 has it (Appearance opens Settings there, no scheme of its own; 9d2862c), the shortcuts dialog (?), the search (/), one focus through the frame and the page, a route change moving the focus to the page's first stop, a page taller than its view scrolling; below md the menu button a stop that opens the drawer, Tab kept inside the open drawer with the account a stop in it, Escape back to the menu button (7d37124, ab44f08); words by message id and the status vocabulary."
         }
@@ -31,7 +31,7 @@
         ]
     },
     "anatomy": {
-        "rail": "The app's places at the window's start: the rail (parts/rail). Below 768 it leaves the frame for the drawer.",
+        "rail": "The app's places at the window's start: the rail (parts/rail). Below 768 it leaves the frame for the drawer. With railMode none there is no rail, no drawer and no menu button.",
         "topBar": "Over the content: the top bar (parts/top-bar), as tall as the rail's head, so the two read as one strip across the window. Its rule ends at the rail's edge: the rail's head draws none, in the frame or in the drawer.",
         "banner": "Between the top bar and the content, not scrolling: a state that holds, such as the server not answering.",
         "content": "The one scroller. A thin track (contentScrollbar) that keeps its room whether or not it scrolls.",
@@ -40,7 +40,7 @@
         "pageHeader": "The page's head (parts/page-header): its title, what is known about it, and its actions. Held above the scroller with ShellHead. No trail: in the frame the page header states its trail for the top bar (trailInTop, its default there).",
         "page": "The page's content at the page inset, its sections (parts/section) a page gap apart.",
         "pageState": "What the page's read landed in, in the content's place: loading, failed, empty, or the content (parts/page-state).",
-        "panel": "An optional side panel (parts/side-panel): a column at the content's end from 1024, a sheet below it, or tabs in a strip at the foot. From 1024 up to 1280 the rail narrows to its icons while the panel is open, so the page keeps its room.",
+        "panel": "An optional side panel (parts/side-panel): a column at the content's end from 1024, a sheet below it, or tabs in a strip at the foot. From 1024 up to 1280 the rail narrows to its icons while the panel is open, so the page keeps its room. A side panel's head keeps room for the panel toggle only here; a panel placed in the page (a left one, or a second right one) keeps none.",
         "panelToggle": "A side panel's toggle in the window's top-right corner: over the top bar's end while the panel is closed or a sheet, in the panel header's corner while it is a column and open.",
         "panelStrip": "Below 768, with panelStrip, the side panel's tabs in a strip at the window's foot under the status line, in the panel toggle's place: a tab raises the panel as a sheet over the window, switches it, or lowers it. It wears side-panel's paints.",
         "foot": "The status line (parts/status-line), one row of fixed height, level with the rail's foot cell so the account and the status read as one bar. It draws the strip itself; the shell gives it the room and draws no strip of its own.",
@@ -59,9 +59,9 @@
             "sokkel-ui": "Shell rail"
         },
         "railMode": {
-            "values": ["app", "collapsed", "hidden"],
+            "values": ["app", "collapsed", "hidden", "none"],
             "default": "app",
-            "does": "A work page with list and detail panes asks for the rail narrowed or hidden while it is shown.",
+            "does": "A work page with list and detail panes asks for the rail narrowed or hidden while it is shown; hidden opens it as the drawer from the top bar's menu button at every width. none draws no rail, no drawer and no menu button at any width, for a frame with no places to go, such as an editor's.",
             "sokkel-ui": "railMode, useRailMode"
         },
         "top": {
@@ -304,6 +304,18 @@
             "what": "the sheet",
             "spec": "Below 1024 a sheet from the window's end, full height, the toggle over it.",
             "today": "As of 2236436, the sheet the toggle raises below lg stands under the top bar, the toggle over the bar's end above the scrim; the sheet the panel strip raises below md runs across the window from under the top bar to the strip."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "railMode none",
+            "spec": "railMode none: no rail, no drawer and no menu button at any width.",
+            "today": "As of ebf2a56 the shell has no rail mode none."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "railMode none",
+            "spec": "railMode none: no rail, no drawer and no menu button at any width.",
+            "today": "As of 9c46e67 the shell has no rail mode none."
         }
     ]
 }

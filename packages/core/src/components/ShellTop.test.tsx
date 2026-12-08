@@ -45,3 +45,21 @@ describe('ShellHead', () => {
         expect(html).toMatch(/<div class="[^"]*scroller-thin[^"]*"><\/div><main [^>]*><p>body<\/p><\/main>/)
     })
 })
+
+describe('Shell railMode', () => {
+    it('draws no rail and no menu button with none, and both with hidden', () => {
+        const none = renderToStaticMarkup(
+            <Shell rail={<nav>places</nav>} railMode="none" top={<span>top</span>}>
+                <p>body</p>
+            </Shell>,
+        )
+        expect(none).not.toContain('places')
+        expect(none).not.toContain('aria-label="Open the navigation"')
+        const hidden = renderToStaticMarkup(
+            <Shell rail={<nav>places</nav>} railMode="hidden" top={<span>top</span>}>
+                <p>body</p>
+            </Shell>,
+        )
+        expect(hidden).toContain('aria-label="Open the navigation"')
+    })
+})

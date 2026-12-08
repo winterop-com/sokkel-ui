@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Row } from '@winterop-com/sokkel-ui/Layout'
-import { SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
+import { PanelSection, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
+import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
+import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { runPanelTabs } from '../fixtures/runPanel'
 
 /**
@@ -51,3 +53,32 @@ export const SoleTab: StoryObj = {
         </Edge>
     ),
 }
+
+/**
+ * A panel on the window's left (`side="left"`), its resize edge at its right, with an add button and
+ * a more button holding the panel's menu at its header's end; the added tabs close.
+ */
+function LeftPanel() {
+    const [tabs, setTabs] = useState(runPanelTabs())
+    const add = () => {
+        const id = `notes-${String(tabs.length + 1)}`
+        setTabs([...tabs, { id, label: 'Notes', closable: true, content: <PanelSection title="Notes">nightly-export</PanelSection> }])
+    }
+    return (
+        <TooltipProvider>
+            <Row gap="none" align="stretch" className="h-svh bg-background text-foreground">
+                <SidePanel
+                    side="left"
+                    tabs={tabs}
+                    defaultActive="log"
+                    onAdd={add}
+                    onRemove={(id) => setTabs(tabs.filter((tab) => tab.id !== id))}
+                    menu={<DropdownMenuItem>Reset the panel</DropdownMenuItem>}
+                />
+            </Row>
+        </TooltipProvider>
+    )
+}
+
+/** A left panel with add and more buttons; added tabs close on their button, a middle click, Delete or Backspace. */
+export const Left: StoryObj = { render: () => <LeftPanel /> }
