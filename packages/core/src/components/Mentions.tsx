@@ -1,12 +1,14 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
+'use client'
 
-import type { WordsPart } from '../lib/words'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { cn } from '../lib/cn'
 import { composing } from '../lib/keys'
 import { POPUP } from '../lib/popup'
 import { handleOf, insertMention, matchPeople, mentionKey, mentionQuery, mentionsIn, type MentionPerson } from '../lib/mentions'
 import { PersonAvatar } from './PersonAvatar'
 import { Spinner } from './ui/spinner'
+
+export { MENTION_PART, MENTION_WORDS } from './Mentions.shared'
 
 export type { MentionPerson } from '../lib/mentions'
 
@@ -34,15 +36,6 @@ export interface MentionWords {
     /** Said while the app's search answers. */
     searching: string
 }
-
-export const MENTION_WORDS: MentionWords = {
-    label: 'People to mention',
-    empty: 'No one by that name',
-    searching: 'Searching',
-}
-
-/** Where a catalog holds the mention suggestions's words. */
-export const MENTION_PART: WordsPart<MentionWords> = { id: 'mention', words: MENTION_WORDS }
 
 /** The width of the suggestions, in pixels; `w-64` below. */
 const LIST_WIDTH = 256

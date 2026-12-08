@@ -1,5 +1,5 @@
 import { distinct, labelOf } from '../data'
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { flows } from '../shapes'
 import { stagesOf } from './legend-flows'
 import { written, colorOf, measureName, weightOf, type ChartBuilder } from './spec'

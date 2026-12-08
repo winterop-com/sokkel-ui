@@ -1,9 +1,14 @@
+'use client'
+
 import { Avatar } from '@base-ui/react/avatar'
 import { useState } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { KIND_WASH, kindOf, type KindColor } from '../lib/kind'
+import { PERSON_AVATAR_PART } from './PersonAvatar.shared'
+
+export { PERSON_AVATAR_PART, PERSON_AVATAR_WORDS } from './PersonAvatar.shared'
 
 /** Whether a person is around: here, away, or not signed in. */
 export type Presence = 'active' | 'away' | 'offline'
@@ -29,11 +34,6 @@ const PRESENCE: Record<Presence, string> = {
 export interface PersonAvatarWords {
     presence: Record<Presence, string>
 }
-
-export const PERSON_AVATAR_WORDS: PersonAvatarWords = { presence: { active: 'Active', away: 'Away', offline: 'Offline' } }
-
-/** Where a catalog holds a person's avatar's words. */
-export const PERSON_AVATAR_PART: WordsPart<PersonAvatarWords> = { id: 'personAvatar', words: PERSON_AVATAR_WORDS }
 
 export interface PresenceDotProps {
     presence: Presence

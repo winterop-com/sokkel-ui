@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { Fragment, useContext, type ReactNode } from 'react'
 
@@ -6,7 +8,10 @@ import { shortcutLabel } from '../lib/keys'
 import { Link } from './Link'
 import { ShellPalette, ShellTrail } from './shell-context'
 import { Kbd } from './ui/kbd'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { TOP_BAR_PART } from './TopBar.shared'
+
+export { TOP_BAR_PART, TOP_BAR_WORDS } from './TopBar.shared'
 
 /** One step of the trail to the current screen. */
 export interface Crumb {
@@ -73,12 +78,6 @@ export interface TopBarWords {
 /** A crumb that leads back up: quiet until the pointer is over it, and the button's own focus look on keyboard focus. */
 const CRUMB_LINK =
     'rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid'
-
-/** The top bar's own words in English; a bar with words of its own starts from these. */
-export const TOP_BAR_WORDS: TopBarWords = { search: 'Search', palette: 'Open the command palette', trail: 'Where you are' }
-
-/** Where a catalog holds a top bar's words. */
-export const TOP_BAR_PART: WordsPart<TopBarWords> = { id: 'topBar', words: TOP_BAR_WORDS }
 
 /**
  * What the shell's top bar holds: a search field and the trail to the current screen at the left,

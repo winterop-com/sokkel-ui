@@ -1,14 +1,19 @@
+'use client'
+
 import { CornerDownLeft } from 'lucide-react'
 import { useId, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Input } from '@winterop-com/sokkel-ui/primitives/input'
 import { useMapContext, type MapCorner } from './context'
 import { parseCoordinates } from './geodesy'
 import type { LngLat } from './geometry'
+import { MAP_GO_TO_PART } from './MapGoTo.shared'
+
+export { MAP_GO_TO_PART, MAP_GO_TO_WORDS } from './MapGoTo.shared'
 
 /** The words a go-to field says. */
 export interface MapGoToWords {
@@ -20,16 +25,6 @@ export interface MapGoToWords {
     /** Said under the field when what it holds is not a position. */
     invalid: string
 }
-
-export const MAP_GO_TO_WORDS: MapGoToWords = {
-    label: 'Go to coordinates',
-    placeholder: 'Lat, lon',
-    go: 'Go',
-    invalid: 'Write a position as latitude, longitude.',
-}
-
-/** Where a catalog holds a go-to field's words. */
-export const MAP_GO_TO_PART: WordsPart<MapGoToWords> = { id: 'mapGoTo', words: MAP_GO_TO_WORDS }
 
 export interface MapGoToProps {
     /** The corner it stands in; the top left by default. */

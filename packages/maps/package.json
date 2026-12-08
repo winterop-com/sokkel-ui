@@ -32,6 +32,10 @@
             "types": "./dist/BasemapSwitcher.d.ts",
             "import": "./dist/BasemapSwitcher.js"
         },
+        "./BasemapSwitcher.shared": {
+            "types": "./dist/BasemapSwitcher.shared.d.ts",
+            "import": "./dist/BasemapSwitcher.shared.js"
+        },
         "./BoundaryLayer": {
             "types": "./dist/BoundaryLayer.d.ts",
             "import": "./dist/BoundaryLayer.js"
@@ -40,9 +44,17 @@
             "types": "./dist/CountryLayer.d.ts",
             "import": "./dist/CountryLayer.js"
         },
+        "./CountryLayer.shared": {
+            "types": "./dist/CountryLayer.shared.d.ts",
+            "import": "./dist/CountryLayer.shared.js"
+        },
         "./CoverageLayer": {
             "types": "./dist/CoverageLayer.d.ts",
             "import": "./dist/CoverageLayer.js"
+        },
+        "./CoverageLayer.shared": {
+            "types": "./dist/CoverageLayer.shared.d.ts",
+            "import": "./dist/CoverageLayer.shared.js"
         },
         "./geodesy": {
             "types": "./dist/geodesy.d.ts",
@@ -52,6 +64,10 @@
             "types": "./dist/GeoJsonLayer.d.ts",
             "import": "./dist/GeoJsonLayer.js"
         },
+        "./GeoJsonLayer.shared": {
+            "types": "./dist/GeoJsonLayer.shared.d.ts",
+            "import": "./dist/GeoJsonLayer.shared.js"
+        },
         "./geometry": {
             "types": "./dist/geometry.d.ts",
             "import": "./dist/geometry.js"
@@ -60,53 +76,105 @@
             "types": "./dist/GridLayer.d.ts",
             "import": "./dist/GridLayer.js"
         },
+        "./GridLayer.shared": {
+            "types": "./dist/GridLayer.shared.d.ts",
+            "import": "./dist/GridLayer.shared.js"
+        },
         "./LinkLayer": {
             "types": "./dist/LinkLayer.d.ts",
             "import": "./dist/LinkLayer.js"
+        },
+        "./LinkLayer.shared": {
+            "types": "./dist/LinkLayer.shared.d.ts",
+            "import": "./dist/LinkLayer.shared.js"
         },
         "./MapCompass": {
             "types": "./dist/MapCompass.d.ts",
             "import": "./dist/MapCompass.js"
         },
+        "./MapCompass.shared": {
+            "types": "./dist/MapCompass.shared.d.ts",
+            "import": "./dist/MapCompass.shared.js"
+        },
         "./MapCoordinates": {
             "types": "./dist/MapCoordinates.d.ts",
             "import": "./dist/MapCoordinates.js"
+        },
+        "./MapCoordinates.shared": {
+            "types": "./dist/MapCoordinates.shared.d.ts",
+            "import": "./dist/MapCoordinates.shared.js"
         },
         "./MapFollow": {
             "types": "./dist/MapFollow.d.ts",
             "import": "./dist/MapFollow.js"
         },
+        "./MapFollow.shared": {
+            "types": "./dist/MapFollow.shared.d.ts",
+            "import": "./dist/MapFollow.shared.js"
+        },
         "./MapGoTo": {
             "types": "./dist/MapGoTo.d.ts",
             "import": "./dist/MapGoTo.js"
+        },
+        "./MapGoTo.shared": {
+            "types": "./dist/MapGoTo.shared.d.ts",
+            "import": "./dist/MapGoTo.shared.js"
         },
         "./MapLayerList": {
             "types": "./dist/MapLayerList.d.ts",
             "import": "./dist/MapLayerList.js"
         },
+        "./MapLayerList.shared": {
+            "types": "./dist/MapLayerList.shared.d.ts",
+            "import": "./dist/MapLayerList.shared.js"
+        },
         "./MapLegend": {
             "types": "./dist/MapLegend.d.ts",
             "import": "./dist/MapLegend.js"
+        },
+        "./MapLegend.shared": {
+            "types": "./dist/MapLegend.shared.d.ts",
+            "import": "./dist/MapLegend.shared.js"
         },
         "./MapPopup": {
             "types": "./dist/MapPopup.d.ts",
             "import": "./dist/MapPopup.js"
         },
+        "./MapPopup.shared": {
+            "types": "./dist/MapPopup.shared.d.ts",
+            "import": "./dist/MapPopup.shared.js"
+        },
         "./MapRuler": {
             "types": "./dist/MapRuler.d.ts",
             "import": "./dist/MapRuler.js"
+        },
+        "./MapRuler.shared": {
+            "types": "./dist/MapRuler.shared.d.ts",
+            "import": "./dist/MapRuler.shared.js"
         },
         "./MapView": {
             "types": "./dist/MapView.d.ts",
             "import": "./dist/MapView.js"
         },
+        "./MapView.shared": {
+            "types": "./dist/MapView.shared.d.ts",
+            "import": "./dist/MapView.shared.js"
+        },
         "./PeriodSlider": {
             "types": "./dist/PeriodSlider.d.ts",
             "import": "./dist/PeriodSlider.js"
         },
+        "./PeriodSlider.shared": {
+            "types": "./dist/PeriodSlider.shared.d.ts",
+            "import": "./dist/PeriodSlider.shared.js"
+        },
         "./PointLayer": {
             "types": "./dist/PointLayer.d.ts",
             "import": "./dist/PointLayer.js"
+        },
+        "./PointLayer.shared": {
+            "types": "./dist/PointLayer.shared.d.ts",
+            "import": "./dist/PointLayer.shared.js"
         },
         "./scale": {
             "types": "./dist/scale.d.ts",
@@ -120,6 +188,10 @@
             "types": "./dist/TrackLayer.d.ts",
             "import": "./dist/TrackLayer.js"
         },
+        "./TrackLayer.shared": {
+            "types": "./dist/TrackLayer.shared.d.ts",
+            "import": "./dist/TrackLayer.shared.js"
+        },
         "./vite": {
             "types": "./dist/vite.d.ts",
             "import": "./dist/vite.js"
@@ -128,9 +200,17 @@
             "types": "./dist/world.d.ts",
             "import": "./dist/world.js"
         },
+        "./world.shared": {
+            "types": "./dist/world.shared.d.ts",
+            "import": "./dist/world.shared.js"
+        },
         "./ZoneLayer": {
             "types": "./dist/ZoneLayer.d.ts",
             "import": "./dist/ZoneLayer.js"
+        },
+        "./ZoneLayer.shared": {
+            "types": "./dist/ZoneLayer.shared.d.ts",
+            "import": "./dist/ZoneLayer.shared.js"
         }
     },
     "publishConfig": {

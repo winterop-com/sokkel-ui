@@ -1,8 +1,10 @@
+'use client'
+
 import { Layers } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import {
     DropdownMenu,
@@ -15,16 +17,14 @@ import {
 } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import type { Basemap } from './basemap'
 import { useOptionalMapContext } from './context'
+import { BASEMAP_PART } from './BasemapSwitcher.shared'
+
+export { BASEMAP_PART, BASEMAP_WORDS } from './BasemapSwitcher.shared'
 
 /** The words a basemap choice says: `label` names the button, its menu and the gallery. */
 export interface BasemapWords {
     label: string
 }
-
-export const BASEMAP_WORDS: BasemapWords = { label: 'Basemap' }
-
-/** Where a catalog holds a basemap choice's words. */
-export const BASEMAP_PART: WordsPart<BasemapWords> = { id: 'basemap', words: BASEMAP_WORDS }
 
 export interface BasemapPreviewProps {
     basemap: Basemap

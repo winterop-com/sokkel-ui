@@ -1,12 +1,18 @@
+'use client'
+
 import { ChevronsUpDown, Search, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'
 import { INVALID_EDGE } from '../lib/issue-edge'
-import { Tree, treeHolding, type TreeLoad, type TreeNode, type TreeTrail, type TreeWords } from './Tree'
+import { Tree, type TreeLoad, type TreeNode, type TreeTrail, type TreeWords } from './Tree'
+import { treeHolding } from './Tree.shared'
 import { Input } from './ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { TREE_SELECT_PART } from './TreeSelect.shared'
+
+export { TREE_SELECT_MESSAGES, TREE_SELECT_PART, TREE_SELECT_WORDS } from './TreeSelect.shared'
 
 /**
  * Every node by id, with the labels of its ancestors, for the trigger to name a choice by its path:
@@ -35,26 +41,6 @@ export interface TreeSelectWords extends Omit<TreeWords, 'moved' | 'topLevel' | 
     clear: string
     selected: (count: number) => string
 }
-
-export const TREE_SELECT_WORDS: TreeSelectWords = {
-    placeholder: 'Choose',
-    search: 'Search',
-    clear: 'Clear',
-    empty: 'Nothing matches.',
-    emptyBranch: 'Empty',
-    selected: (count) => `${count.toLocaleString('en-US')} chosen`,
-    loading: 'Loading',
-    failed: 'This level did not load.',
-    retry: 'Try again',
-    searching: 'Searching',
-    searchFailed: 'The search did not answer.',
-}
-
-/** Where a catalog holds a tree select's words, and the arguments its phrases name. */
-export const TREE_SELECT_PART: WordsPart<TreeSelectWords> = { id: 'treeSelect', words: TREE_SELECT_WORDS, args: { selected: 'count' } }
-
-/** A tree select's phrases as ICU messages in English, for the catalog. */
-export const TREE_SELECT_MESSAGES: WordMessages<TreeSelectWords> = { selected: '{count, number} chosen' }
 
 export interface TreeSelectProps {
     id?: string

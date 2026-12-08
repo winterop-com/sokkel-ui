@@ -1,3 +1,5 @@
+'use client'
+
 import {
     BaseEdge,
     EdgeLabelRenderer,
@@ -18,6 +20,9 @@ import { KIND_FILL, kindOf, type KindColor } from '@winterop-com/sokkel-ui/lib/k
 import { useForceLayout } from './force'
 import { GraphCanvas, type GraphViewProps } from './GraphCanvas'
 import { layoutNetwork, NETWORK_EDGE, spiralLayout, type GraphShape, type LayoutNode, type PlacedGraph } from './layout'
+import { dotSize } from './NetworkGraph.shared'
+
+export { dotSize } from './NetworkGraph.shared'
 
 /** One thing in a network: a note, a person, a service. */
 export interface NetworkNode {
@@ -76,11 +81,6 @@ const NAME_GAP = 4
 
 /** How far a fit zooms out, so a network is seen whole even on a phone; its names are small marks anyway. */
 const NETWORK_FIT_ZOOM = 0.35
-
-/** A dot's size by how many links it has: more links, a larger dot. */
-export function dotSize(links: number): number {
-    return Math.round(8 + Math.min(14, Math.sqrt(links) * 4))
-}
 
 /** Which node the pointer rests on, told by each dot to the network around it. */
 const HoverContext = createContext<(id: string | null) => void>(() => undefined)

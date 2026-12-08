@@ -1,18 +1,21 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 
 import { GripVertical } from 'lucide-react'
 
-import { useLocale, useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { axisShare as share, tickLabeler, timelineMs, timelineTicks, type TimelineTime } from '../lib/time-axis'
 import { TimeGrid, TimeTicks } from './time-axis'
 import { Dot } from './Dot'
 import { useStatus } from './StatusProvider'
+import { RUN_TIMELINE_PART, formatShift } from './RunTimeline.shared'
+
+export { RUN_TIMELINE_MESSAGES, RUN_TIMELINE_PART, RUN_TIMELINE_WORDS, formatShift, timelineMs, timelineTicks } from './RunTimeline.shared'
 
 /** A time: an ISO 8601 text or milliseconds since the epoch. */
 export type RunTimelineTime = TimelineTime
-
-export { timelineMs, timelineTicks } from '../lib/time-axis'
 
 /** One run of a lane. */
 export interface RunTimelineRun {
@@ -61,29 +64,6 @@ export interface RunTimelineWords {
     shifted: (lane: string, amount: string) => string
 }
 
-export const RUN_TIMELINE_WORDS: RunTimelineWords = {
-    now: 'Now',
-    scheduled: 'Scheduled',
-    hint: "Drag the selected job's upcoming runs to shift them",
-    upcoming: (lane) => `Upcoming runs of ${lane}`,
-    by: (amount) => `Shift ${amount}`,
-    shifted: (lane, amount) => `Upcoming runs of ${lane} shifted ${amount}`,
-}
-
-/** Where a catalog holds a run timeline's words, and the arguments its phrases name. */
-export const RUN_TIMELINE_PART: WordsPart<RunTimelineWords> = {
-    id: 'runTimeline',
-    words: RUN_TIMELINE_WORDS,
-    args: { upcoming: 'lane', by: 'amount', shifted: 'lane amount' },
-}
-
-/** A run timeline's phrases as ICU messages in English, for the catalog. */
-export const RUN_TIMELINE_MESSAGES: WordMessages<RunTimelineWords> = {
-    upcoming: 'Upcoming runs of {lane}',
-    by: 'Shift {amount}',
-    shifted: 'Upcoming runs of {lane} shifted {amount}',
-}
-
 export interface RunTimelineProps {
     lanes: readonly RunTimelineLane[]
     /** Where the axis starts. */
@@ -113,27 +93,9 @@ export interface RunTimelineProps {
     className?: string
 }
 
-const MINUTE = 60_000
-
 /** The share of the axis a time stands at, as a CSS length. */
 function percent(value: number): string {
     return `${String(value * 100)}%`
-}
-
-/** A shift written short and signed: `+2h`, `-1d 6h`, `+45m`. */
-export function formatShift(ms: number): string {
-    const sign = ms < 0 ? '-' : '+'
-    let left = Math.round(Math.abs(ms) / MINUTE)
-    const days = Math.floor(left / (24 * 60))
-    left -= days * 24 * 60
-    const hours = Math.floor(left / 60)
-    const minutes = left - hours * 60
-    const parts = [
-        days > 0 ? `${String(days)}d` : '',
-        hours > 0 ? `${String(hours)}h` : '',
-        minutes > 0 ? `${String(minutes)}m` : '',
-    ].filter(Boolean)
-    return `${sign}${parts.length === 0 ? '0m' : parts.join(' ')}`
 }
 
 type DragLayer = typeof import('./run-timeline-drag')

@@ -1,10 +1,13 @@
+'use client'
+
 import { ChevronDown, CircleAlert, PlugZap, RefreshCw, ServerCrash } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import type { StatusColor, StatusMap } from '../lib/status'
 import { Dot } from './Dot'
-import { relativeTime, type RelativeTimeOptions } from './RelativeTime'
+import { type RelativeTimeOptions } from './RelativeTime'
+import { relativeTime } from './RelativeTime.shared'
 import { useStatus } from './StatusProvider'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -18,7 +21,10 @@ import {
     DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SERVER_MENU_PART } from './ServerMenu.shared'
+
+export { SERVER_MENU_MESSAGES, SERVER_MENU_PART, SERVER_MENU_WORDS } from './ServerMenu.shared'
 
 /**
  * Whether the server answers: it does, it does not, or the app is asking it now; or a state the app
@@ -38,21 +44,6 @@ export interface ServerMenuWords {
     /** The tooltip's line saying when the server was last asked, given how long ago in words. */
     checkedAt: (ago: string) => string
 }
-
-export const SERVER_MENU_WORDS: ServerMenuWords = {
-    up: 'Connected',
-    down: 'Not answering',
-    checking: 'Checking',
-    check: 'Check again',
-    label: 'Server',
-    checkedAt: (ago) => `Checked ${ago}`,
-}
-
-/** Where a catalog holds a server menu's words, and the arguments its phrases name. */
-export const SERVER_MENU_PART: WordsPart<ServerMenuWords> = { id: 'serverMenu', words: SERVER_MENU_WORDS, args: { checkedAt: 'ago' } }
-
-/** A server menu's phrases as ICU messages in English, for the catalog. */
-export const SERVER_MENU_MESSAGES: WordMessages<ServerMenuWords> = { checkedAt: 'Checked {ago}' }
 
 /** One thing the app checks on the server, such as a service it depends on. */
 export interface ServerCheck {

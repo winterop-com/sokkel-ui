@@ -1,9 +1,14 @@
+'use client'
+
 import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
 
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { cn } from '../../lib/cn'
 import { PlayButton, Position } from './MediaControls'
 import { useOneSound } from './one-sound'
+import { AUDIO_PLAYER_PART } from './AudioPlayer.shared'
+
+export { AUDIO_PLAYER_PART, AUDIO_PLAYER_WORDS } from './AudioPlayer.shared'
 
 /** The words the player says, each with an English default. */
 export interface AudioPlayerWords {
@@ -11,15 +16,6 @@ export interface AudioPlayerWords {
     pause: string
     seek: string
 }
-
-export const AUDIO_PLAYER_WORDS: AudioPlayerWords = {
-    play: 'Play',
-    pause: 'Pause',
-    seek: 'Seek',
-}
-
-/** Where a catalog holds an audio player's words. */
-export const AUDIO_PLAYER_PART: WordsPart<AudioPlayerWords> = { id: 'audioPlayer', words: AUDIO_PLAYER_WORDS }
 
 /** How the player sits: on whatever holds it, or in a quiet card of its own, as a clip in a message. */
 export type AudioPlayerVariant = 'plain' | 'card'

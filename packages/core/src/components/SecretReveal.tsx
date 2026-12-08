@@ -1,9 +1,14 @@
+'use client'
+
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { CopyButton } from './CopyButton'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SECRET_REVEAL_PART } from './SecretReveal.shared'
+
+export { SECRET_REVEAL_PART, SECRET_REVEAL_WORDS } from './SecretReveal.shared'
 
 export interface SecretRevealWords {
     /** The value's name when the label is not plain text. */
@@ -12,16 +17,6 @@ export interface SecretRevealWords {
     copy: string
     copied: string
 }
-
-export const SECRET_REVEAL_WORDS: SecretRevealWords = {
-    secret: 'Secret',
-    warning: 'Copy it now. It will not be shown again.',
-    copy: 'Copy',
-    copied: 'Copied',
-}
-
-/** Where a catalog holds a secret reveal's words. */
-export const SECRET_REVEAL_PART: WordsPart<SecretRevealWords> = { id: 'secretReveal', words: SECRET_REVEAL_WORDS }
 
 export interface SecretRevealProps {
     value: string

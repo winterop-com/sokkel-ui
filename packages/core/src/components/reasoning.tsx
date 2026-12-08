@@ -1,13 +1,13 @@
+'use client'
+
 import { Brain } from 'lucide-react'
 import { useState } from 'react'
 
 import { Markdown, type MarkdownWords } from './Markdown'
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceIcon, TraceLine, TraceTitle } from './ui/trace'
+import { wordCount } from './reasoning.shared'
 
-/** How many words a text holds, markdown marks and all. */
-export function wordCount(text: string): number {
-    return text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length
-}
+export { wordCount } from './reasoning.shared'
 
 /** The words the folded thinking says. */
 export interface ReasoningWords {

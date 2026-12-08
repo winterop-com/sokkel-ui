@@ -1,12 +1,16 @@
+'use client'
+
 import { addDays, isSameDay } from 'date-fns'
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
-import { writeDay } from '../../lib/dates'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { DayAgenda } from './DayAgenda'
 import { useOpenEvent } from './EventPopover'
 import { eventsOn, type CalendarEvent, type CalendarWords } from './events'
+import { AGENDA_PART } from './Agenda.shared'
+
+export { AGENDA_MESSAGES, AGENDA_PART, AGENDA_WORDS } from './Agenda.shared'
 
 export interface AgendaWords {
     /** A day's head. */
@@ -16,19 +20,6 @@ export interface AgendaWords {
     /** Said when none of the days has anything on it. */
     empty: string
 }
-
-export const AGENDA_WORDS: AgendaWords = {
-    day: (date) => writeDay(date, { weekday: 'long', month: 'long', day: 'numeric' }),
-    today: 'Today',
-    tomorrow: 'Tomorrow',
-    empty: 'Nothing scheduled',
-}
-
-/** Where a catalog holds an agenda's words, and the arguments its phrases name. */
-export const AGENDA_PART: WordsPart<AgendaWords> = { id: 'agenda', words: AGENDA_WORDS, args: { day: 'date' } }
-
-/** An agenda's phrases as ICU messages in English, for the catalog. */
-export const AGENDA_MESSAGES: WordMessages<AgendaWords> = { day: '{date, date, ::EEEEMMMMd}' }
 
 export interface AgendaProps<E extends CalendarEvent> {
     /** The days it lists, in order. */

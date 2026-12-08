@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
@@ -6,7 +8,7 @@ import { cn } from '../../lib/cn'
 
 import { useIsMobile } from '../../hooks/use-mobile'
 import { useShortcuts } from '../../hooks/use-shortcuts'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { Button } from './button'
 import { Input } from './input'
 import { Separator } from './separator'
@@ -14,6 +16,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Skeleton } from './skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 import { PanelLeftIcon } from 'lucide-react'
+import { SIDEBAR_PART } from './sidebar.shared'
+
+export { SIDEBAR_PART, SIDEBAR_WORDS } from './sidebar.shared'
 
 const SIDEBAR_WIDTH = '16rem'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
@@ -47,11 +52,6 @@ export interface SidebarWords {
     title: string
     description: string
 }
-
-export const SIDEBAR_WORDS: SidebarWords = { toggle: 'Toggle sidebar', title: 'Sidebar', description: 'Displays the mobile sidebar.' }
-
-/** Where a catalog holds a sidebar's words. */
-export const SIDEBAR_PART: WordsPart<SidebarWords> = { id: 'sidebar', words: SIDEBAR_WORDS }
 
 export type SidebarProviderProps = React.ComponentProps<'div'> & {
     defaultOpen?: boolean

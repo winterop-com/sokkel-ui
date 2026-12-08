@@ -1,9 +1,9 @@
-import { useRef, useState, type DragEvent } from 'react'
+'use client'
 
-/** Whether a drag carries files from the desktop, rather than text or an element of the page. */
-export function carriesFiles(event: DragEvent): boolean {
-    return [...event.dataTransfer.types].includes('Files')
-}
+import { useRef, useState, type DragEvent } from 'react'
+import { carriesFiles } from './use-file-drop.shared'
+
+export { carriesFiles } from './use-file-drop.shared'
 
 /** The handlers an element that takes dropped files spreads on itself. */
 export interface FileDropHandlers {

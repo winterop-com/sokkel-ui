@@ -1,14 +1,19 @@
+'use client'
+
 import { CornerDownLeft, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { composing } from '../lib/keys'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { failureOf } from '../lib/edit'
-import { ISSUE_PART, ISSUE_WORDS, IssueMark, type IssueWords } from './IssueMark'
+import { IssueMark, type IssueWords } from './IssueMark'
 import { Input } from './ui/input'
 import { Spinner } from './ui/spinner'
+import { QUICK_ADD_PART } from './QuickAdd.shared'
+
+export { QUICK_ADD_PART, QUICK_ADD_WORDS } from './QuickAdd.shared'
 
 /** The words a quick add says, in English unless an app passes its own. */
 export interface QuickAddWords extends IssueWords {
@@ -21,11 +26,6 @@ export interface QuickAddWords extends IssueWords {
     /** What the empty field shows, unless `placeholder` gives it. */
     placeholder: string
 }
-
-export const QUICK_ADD_WORDS: QuickAddWords = { add: 'Add', adding: 'Adding', failed: 'Could not add', placeholder: 'Add', ...ISSUE_WORDS }
-
-/** Where a catalog holds a quick add's words. */
-export const QUICK_ADD_PART: WordsPart<QuickAddWords> = { id: 'quickAdd', words: QUICK_ADD_WORDS, from: [ISSUE_PART] }
 
 export interface QuickAddProps {
     /**

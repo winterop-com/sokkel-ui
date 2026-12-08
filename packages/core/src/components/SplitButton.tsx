@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronDown } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 
@@ -13,7 +15,10 @@ import {
     DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SPLIT_BUTTON_PART } from './SplitButton.shared'
+
+export { SPLIT_BUTTON_PART, SPLIT_BUTTON_WORDS } from './SplitButton.shared'
 
 /** One other way to do the action, in the split button's menu. */
 export interface SplitButtonItem {
@@ -37,11 +42,6 @@ export interface SplitButtonWords {
     /** What the chevron's tooltip says on hover and focus: how its menu's choices differ. */
     moreHint?: string
 }
-
-export const SPLIT_BUTTON_WORDS: SplitButtonWords = { more: 'More ways' }
-
-/** Where a catalog holds a split button's words. */
-export const SPLIT_BUTTON_PART: WordsPart<SplitButtonWords> = { id: 'splitButton', words: SPLIT_BUTTON_WORDS }
 
 /** The icon button's size beside each text size, so both halves stand the same height. */
 /** The line between the halves of a filled button, its own ground mixed with its ink. */

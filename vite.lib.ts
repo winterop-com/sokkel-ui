@@ -86,6 +86,25 @@ function sourceLists(src: string, name: (module: string) => string): Plugin {
 }
 
 /**
+ * Fails the build when a module that starts with `'use client'` comes out without it: an app's server
+ * would then run a client module as its own. Rolldown keeps the directive at the top of a preserved
+ * module; this holds it to that.
+ */
+function keepClientDirective(src: string): Plugin {
+    return {
+        name: 'keep-client-directive',
+        generateBundle(_, bundle) {
+            for (const out of Object.values(bundle)) {
+                const id = out.type === 'chunk' ? out.facadeModuleId : null
+                if (out.type !== 'chunk' || id === null || !id.startsWith(src)) continue
+                if (!readFileSync(id, 'utf8').startsWith("'use client'")) continue
+                if (!/^["']use client["'];?\n/.test(out.code)) this.error(`${out.fileName} lost its 'use client' directive`)
+            }
+        },
+    }
+}
+
+/**
  * The library build of the package at `root`: every module of the folders given, under its `src`, is
  * its own file in `dist`, so an app pulls in only what it imports. Every bare import, the core package's
  * included, stays an import. Every module also gets its list of sources (see `sourceLists`), named
@@ -99,7 +118,7 @@ export function library(
     const src = join(root, 'src')
     return defineConfig({
         root,
-        plugins: [react(), sourceLists(src, sources)],
+        plugins: [react(), sourceLists(src, sources), keepClientDirective(src)],
         build: {
             outDir: 'dist',
             emptyOutDir: true,

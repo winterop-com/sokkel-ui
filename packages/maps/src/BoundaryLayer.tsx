@@ -1,3 +1,5 @@
+'use client'
+
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import type { GeoJSONSource, LayerSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl'
 import { useEffect, useMemo, useRef } from 'react'
@@ -6,17 +8,8 @@ import { labelAnchor } from './basemap'
 import { resolveColors } from './color'
 import { useMapContext } from './context'
 import { anchorOf, areaOf, autoTolerance, simplifyGeometry } from './geometry'
-import {
-    CLASS_PROPERTY,
-    classColor,
-    hatchImage,
-    prepareData,
-    readValue,
-    setPaint,
-    state,
-    useGeoJsonLayer,
-    type FeatureAccessor,
-} from './layer'
+import { useGeoJsonLayer, type FeatureAccessor } from './layer'
+import { CLASS_PROPERTY, classColor, hatchImage, prepareData, readValue, setPaint, state } from './layer.shared'
 import {
     AREA_COLOR,
     AREA_FILL,

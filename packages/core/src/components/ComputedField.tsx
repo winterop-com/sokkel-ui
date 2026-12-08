@@ -1,10 +1,16 @@
+'use client'
+
 import { Calculator } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
-import { describedBy, Field } from './Field'
+import { useWords } from '../lib/words'
+import { Field } from './Field'
+import { describedBy } from './Field.shared'
 import { Input } from './ui/input'
+import { COMPUTED_FIELD_PART } from './ComputedField.shared'
+
+export { COMPUTED_FIELD_PART, COMPUTED_FIELD_WORDS } from './ComputedField.shared'
 
 /** The words a computed field says. */
 export interface ComputedFieldWords {
@@ -13,14 +19,6 @@ export interface ComputedFieldWords {
     /** The note beside the label saying the answer is worked out, not typed. */
     computed: string
 }
-
-export const COMPUTED_FIELD_WORDS: ComputedFieldWords = {
-    pending: 'Worked out once the answers it reads are given',
-    computed: 'worked out',
-}
-
-/** Where a catalog holds a computed field's words. */
-export const COMPUTED_FIELD_PART: WordsPart<ComputedFieldWords> = { id: 'computedField', words: COMPUTED_FIELD_WORDS }
 
 export interface ComputedFieldProps {
     id: string

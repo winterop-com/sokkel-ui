@@ -1,3 +1,5 @@
+'use client'
+
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -5,7 +7,10 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import type { KindColor } from '@winterop-com/sokkel-ui/lib/kind'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { ProfileRow } from '@winterop-com/sokkel-ui/ProfileRow'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
+import { CHANNEL_ROW_PART } from './ChannelRow.shared'
+
+export { CHANNEL_ROW_MESSAGES, CHANNEL_ROW_PART, CHANNEL_ROW_WORDS } from './ChannelRow.shared'
 
 /** The words the row says, each with an English default. */
 export interface ChannelRowWords {
@@ -13,22 +18,6 @@ export interface ChannelRowWords {
     following: string
     /** The line under the name: `48.2K followers`. */
     followers: (count: number) => string
-}
-
-const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-
-export const CHANNEL_ROW_WORDS: ChannelRowWords = {
-    follow: 'Follow',
-    following: 'Following',
-    followers: (count) => `${short.format(count)} ${count === 1 ? 'follower' : 'followers'}`,
-}
-
-/** Where a catalog holds a channel row's words, and the arguments its phrases name. */
-export const CHANNEL_ROW_PART: WordsPart<ChannelRowWords> = { id: 'channelRow', words: CHANNEL_ROW_WORDS, args: { followers: 'count' } }
-
-/** A channel row's phrases as ICU messages in English, for the catalog. */
-export const CHANNEL_ROW_MESSAGES: WordMessages<ChannelRowWords> = {
-    followers: '{count, number, ::compact-short .#} {count, plural, =1 {follower} other {followers}}',
 }
 
 export interface ChannelRowProps {

@@ -1,7 +1,10 @@
+'use client'
+
 import { ArrowRight, SearchIcon, type LucideIcon } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { letsGo, useBusyRelease } from '../hooks/use-busy-release'
+import { useBusyRelease } from '../hooks/use-busy-release'
+import { letsGo } from '../hooks/use-busy-release.shared'
 import { useSearch } from '../hooks/use-search'
 import { useShortcuts } from '../hooks/use-shortcuts'
 import { activeRow, filterCommands, mergeCommands, runCommand, termScore } from '../lib/commands'
@@ -9,11 +12,11 @@ import { BUSY_RELEASE } from '../lib/durations'
 import { keyLabels } from '../lib/keys'
 import { cn } from '../lib/utils'
 import { searchWait, type SearchGroup, type SearchResult, type SearchSource } from '../lib/search'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { ProblemLine } from './ProseText'
 import { SearchResultBody, type SearchDetailTone } from './Search'
 import { Button } from './ui/button'
-import { commandScore } from './ui/cmdk'
+import { commandScore } from './ui/cmdk.shared'
 import { Kbd, KbdGroup } from './ui/kbd'
 import { Spinner } from './ui/spinner'
 
@@ -29,6 +32,15 @@ import {
     CommandSeparator,
     CommandShortcut,
 } from './ui/command'
+import { COMMAND_PALETTE_PART, PALETTE_SEARCH_PART } from './CommandPalette.shared'
+
+export {
+    COMMAND_PALETTE_PART,
+    COMMAND_PALETTE_WORDS,
+    PALETTE_SEARCH_MESSAGES,
+    PALETTE_SEARCH_PART,
+    PALETTE_SEARCH_WORDS,
+} from './CommandPalette.shared'
 
 /** One thing the palette can do: go somewhere, run an action, open a record. */
 export interface PaletteCommand {
@@ -162,27 +174,6 @@ export interface PaletteSearchWords {
     seeAll: (query: string) => string
 }
 
-/** The palette search's own words in English; a search with words of its own starts from these. */
-export const PALETTE_SEARCH_WORDS: PaletteSearchWords = {
-    searching: 'Searching',
-    failed: () => 'The search did not answer.',
-    retry: 'Retry',
-    seeAll: (query) => `See all results for “${query}”`,
-}
-
-/** Where a catalog holds a command palette's search's words, and the arguments its phrases name. */
-export const PALETTE_SEARCH_PART: WordsPart<PaletteSearchWords> = {
-    id: 'paletteSearch',
-    words: PALETTE_SEARCH_WORDS,
-    args: { failed: '', seeAll: 'query' },
-}
-
-/** A command palette's search's phrases as ICU messages in English, for the catalog. */
-export const PALETTE_SEARCH_MESSAGES: WordMessages<PaletteSearchWords> = {
-    failed: 'The search did not answer.',
-    seeAll: 'See all results for “{query}”',
-}
-
 /**
  * How the palette matches its commands to what is typed. `fuzzy` finds a command by the letters
  * typed in their order, best match first. `terms` wants every word typed in the command's label,
@@ -214,23 +205,6 @@ export interface CommandPaletteWords {
     /** The row that closes the palette once a command has run past `busyRelease`, letting it settle on its own. */
     stopWaiting: string
 }
-
-/** The palette's own words in English; a palette with words of its own starts from these. */
-export const COMMAND_PALETTE_WORDS: CommandPaletteWords = {
-    placeholder: 'Search or run a command',
-    empty: 'No command matches.',
-    title: 'Command palette',
-    close: 'Close',
-    open: 'Open',
-    palette: 'Command palette',
-    sequence: 'then',
-    running: 'Running',
-    refused: 'The command did not run.',
-    stopWaiting: 'Stop waiting',
-}
-
-/** Where a catalog holds a command palette's words. */
-export const COMMAND_PALETTE_PART: WordsPart<CommandPaletteWords> = { id: 'commandPalette', words: COMMAND_PALETTE_WORDS }
 
 /** The strip along the palette's foot: the app's mark and name at its start, the keys at its end. */
 export interface PaletteFoot {

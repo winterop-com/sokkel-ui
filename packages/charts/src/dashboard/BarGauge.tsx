@@ -2,9 +2,10 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { ChartFrame, type ChartFrameWords } from '../ChartFrame'
-import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
 import { shareOn } from '../stats'
-import { valueWriter } from './series'
+import { valueWriter } from './series.shared'
 import { thresholdColor, tokenVar, type Threshold } from '@winterop-com/sokkel-ui/dashboard/thresholds'
 
 /** One bar of a bar gauge. */

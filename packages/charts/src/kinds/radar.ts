@@ -1,6 +1,6 @@
 import { extent } from '../data'
 import type { ChartLook } from '../look'
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { niceCeil } from '../stats'
 import { shaped } from './legend-series'
 import { written, colorOf, isDashed, type ChartBuilder } from './spec'

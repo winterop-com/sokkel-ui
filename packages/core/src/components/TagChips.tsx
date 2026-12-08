@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronDown } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 
@@ -5,8 +7,10 @@ import { cn } from '../lib/cn'
 import { Chip, type ChipTone } from './Chip'
 import { useTableCell } from './table-cell'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { writeCount } from '../lib/numbers'
-import { useLocale, useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
+import { TAG_CHIPS_PART, fitCount } from './TagChips.shared'
+
+export { TAG_CHIPS_MESSAGES, TAG_CHIPS_PART, TAG_CHIPS_WORDS, fitCount } from './TagChips.shared'
 
 export interface TagChipsWords {
     /** The chip that stands for the tags left out, given how many. */
@@ -17,40 +21,8 @@ export interface TagChipsWords {
     rest: (count: number, tags: string) => string
 }
 
-export const TAG_CHIPS_WORDS: TagChipsWords = {
-    more: (count) => `+${count.toLocaleString('en-US')}`,
-    rest: (count, tags) => `${writeCount(count)} more: ${tags}`,
-}
-
-/** Where a catalog holds a row of tag chips' words, and the arguments its phrases name. */
-export const TAG_CHIPS_PART: WordsPart<TagChipsWords> = {
-    id: 'tagChips',
-    words: TAG_CHIPS_WORDS,
-    args: { more: 'count', rest: 'count tags' },
-}
-
-/** A row of tag chips' phrases as ICU messages in English, for the catalog. */
-export const TAG_CHIPS_MESSAGES: WordMessages<TagChipsWords> = { more: '+{count, number}', rest: '{count} more: {tags}' }
-
 const RING =
     'rounded-chip outline-none focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid'
-
-/**
- * How many chips of these widths fit a room, the gap between each two, with room kept for the
- * chip that counts the rest whenever some are left out.
- */
-export function fitCount(widths: readonly number[], room: number, gap: number, moreWidth: number): number {
-    const all = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, widths.length - 1)
-    if (all <= room) return widths.length
-    let used = moreWidth
-    let count = 0
-    for (const width of widths) {
-        if (used + gap + width > room) break
-        used += gap + width
-        count += 1
-    }
-    return count
-}
 
 /** The gap between chips, in pixels; `gap-1` below. */
 const GAP = 4

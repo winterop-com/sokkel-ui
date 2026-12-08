@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { area, line } from './categories'
 import { edgeAxis, valueTicks } from './axes'
 import { spreadOf } from './legend-range'

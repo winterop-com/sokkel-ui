@@ -1,9 +1,14 @@
+'use client'
+
 import { Check, Pencil, RotateCcw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { Button } from '../ui/button'
 import type { DashboardLayoutItem } from './DashboardArrange'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
+import { DASHBOARD_EDIT_PART } from './DashboardEdit.shared'
+
+export { DASHBOARD_EDIT_PART, DASHBOARD_EDIT_WORDS } from './DashboardEdit.shared'
 
 /** The words a dashboard's edit buttons say, each with an English default. */
 export interface DashboardEditWords {
@@ -14,17 +19,6 @@ export interface DashboardEditWords {
     /** Why Reset is shut while the layout is already the default. */
     isDefault: string
 }
-
-export const DASHBOARD_EDIT_WORDS: DashboardEditWords = {
-    edit: 'Edit',
-    done: 'Done',
-    cancel: 'Cancel',
-    reset: 'Reset',
-    isDefault: 'The dashboard is as it comes.',
-}
-
-/** Where a catalog holds the words of a dashboard's edit controls. */
-export const DASHBOARD_EDIT_PART: WordsPart<DashboardEditWords> = { id: 'dashboardEdit', words: DASHBOARD_EDIT_WORDS }
 
 export interface DashboardEditOptions<T extends DashboardLayoutItem> {
     /** The layout as kept. */

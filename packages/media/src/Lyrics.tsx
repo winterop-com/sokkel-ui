@@ -1,9 +1,14 @@
+'use client'
+
 import { useMemo, useRef } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { lyricLineAt, parseLyrics, type LyricLine, type ParsedLyrics } from './lrc'
 import { useFollow } from './use-follow'
+import { LYRICS_PART } from './Lyrics.shared'
+
+export { LYRICS_PART, LYRICS_WORDS } from './Lyrics.shared'
 
 /** The words the lyrics say, each with an English default. */
 export interface LyricsWords {
@@ -12,11 +17,6 @@ export interface LyricsWords {
     /** What stands in for lyrics with no lines. */
     none: string
 }
-
-export const LYRICS_WORDS: LyricsWords = { label: 'Lyrics', none: 'No lyrics' }
-
-/** Where a catalog holds the lyrics' words. */
-export const LYRICS_PART: WordsPart<LyricsWords> = { id: 'lyrics', words: LYRICS_WORDS }
 
 export interface LyricsProps {
     lyrics: string | ParsedLyrics

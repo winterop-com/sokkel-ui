@@ -1,13 +1,17 @@
+'use client'
+
 import { useMemo } from 'react'
 
 import { useRegisteredShortcuts } from '../hooks/use-shortcuts'
 import { shortcutGroups, type ShortcutGroup } from '../lib/shortcut-groups'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
 import { Kbd, KbdGroup } from './ui/kbd'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SHORTCUTS_DIALOG_PART } from './ShortcutsDialog.shared'
+
+export { SHORTCUTS_DIALOG_PART, SHORTCUTS_DIALOG_WORDS, applePlatform } from './ShortcutsDialog.shared'
 
 export type { Shortcut, ShortcutGroup } from '../lib/shortcut-groups'
-export { applePlatform } from '../lib/keys'
 
 /** The words the shortcuts dialog says. */
 export interface ShortcutsDialogWords {
@@ -18,15 +22,6 @@ export interface ShortcutsDialogWords {
     /** The word between the keys of a sequence; "then" when absent. */
     sequence?: string
 }
-
-export const SHORTCUTS_DIALOG_WORDS: ShortcutsDialogWords = {
-    title: 'Keyboard shortcuts',
-    general: 'General',
-    sequence: 'then',
-}
-
-/** Where a catalog holds a shortcuts dialog's words. */
-export const SHORTCUTS_DIALOG_PART: WordsPart<ShortcutsDialogWords> = { id: 'shortcutsDialog', words: SHORTCUTS_DIALOG_WORDS }
 
 const NONE: readonly ShortcutGroup[] = []
 

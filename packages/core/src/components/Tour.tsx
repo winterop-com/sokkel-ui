@@ -1,9 +1,14 @@
+'use client'
+
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from './ui/popover'
+import { TOUR_PART } from './Tour.shared'
+
+export { TOUR_MESSAGES, TOUR_PART, TOUR_WORDS } from './Tour.shared'
 
 /** One stop of a tour: the part of the page it points at, and what it says about it. */
 export interface TourStep {
@@ -22,22 +27,6 @@ export interface TourWords {
     next: string
     done: string
     skip: string
-}
-
-export const TOUR_WORDS: TourWords = {
-    progress: (step, steps) => `${step.toLocaleString('en-US')} of ${steps.toLocaleString('en-US')}`,
-    back: 'Back',
-    next: 'Next',
-    done: 'Done',
-    skip: 'Skip tour',
-}
-
-/** Where a catalog holds a tour's words, and the arguments its phrases name. */
-export const TOUR_PART: WordsPart<TourWords> = { id: 'tour', words: TOUR_WORDS, args: { progress: 'step steps' } }
-
-/** A tour's phrases as ICU messages in English, for the catalog. */
-export const TOUR_MESSAGES: WordMessages<TourWords> = {
-    progress: '{step, number} of {steps, number}',
 }
 
 export interface TourProps {

@@ -76,8 +76,21 @@ release and empties it.
   `sayRepeat(words, rule, first, locale)` saying a whole rule in a repeat field's words;
   `SCHEMA_FORM_WORDS.use(fix)` and `fallback(value)`, given the value as text, and
   `removeEntry(field, key)`, with the new `removeRow(field, row)` for a row that has no key yet.
+- React Server Components: every module that uses hooks (or makes a context, or hands a prop a
+  function) now starts with `'use client'`, 407 in all. Its plain values (the `*_WORDS`, `*_PART`
+  and `*_MESSAGES`, the `*Variants`, constants and helpers) moved into a server-safe module beside
+  it, `<module>.shared`, which the client module re-exports, so every import path keeps working in a
+  client. Code a server runs reads a plain value from the `.shared` path, since through
+  `'use client'` it gets a client reference, not the value: `BANNER_WORDS` from
+  `@winterop-com/sokkel-ui/Banner.shared`, `buttonVariants` from
+  `@winterop-com/sokkel-ui/primitives/button.shared`, `CHART_WORDS` from
+  `@winterop-com/sokkel-ui-charts/kinds` as before (a module without the directive keeps its path).
+  An app without a server renderer changes nothing.
 
 ## Added
+
+- `<module>.shared` entry points, one beside each public client module that has plain values (271):
+  its `*_WORDS`, `*_PART`, constants and helpers, importable from a server component.
 
 - `Rail`: `labels={false}` on `variant="strip"` draws the strip at the collapsed rail's size, for an
   icon strip beside a sidebar of the app's own: a 32 tile, each entry the collapsed rail's icon tile

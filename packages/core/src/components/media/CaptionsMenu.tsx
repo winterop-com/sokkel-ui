@@ -1,3 +1,5 @@
+'use client'
+
 import { Captions } from 'lucide-react'
 import type { RefObject } from 'react'
 
@@ -24,7 +26,7 @@ import {
     type CaptionEdge,
     type CaptionStyle,
 } from './captions'
-import { toneButton } from './MediaControls'
+import { toneButton } from './MediaControls.shared'
 
 /** The words the captions menu says, each with an English default in `VideoPlayer`'s words. */
 export interface CaptionsMenuWords {

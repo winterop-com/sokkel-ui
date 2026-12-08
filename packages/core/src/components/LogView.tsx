@@ -1,11 +1,16 @@
+'use client'
+
 import { ArrowDown } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { literalRanges } from '../lib/search'
 import { Highlight } from './Highlight'
 import { TextLink } from './TextLink'
+import { LOG_VIEW_PART } from './LogView.shared'
+
+export { LOG_VIEW_PART, LOG_VIEW_WORDS } from './LogView.shared'
 
 export type LogLevel = 'debug' | 'info' | 'warning' | 'error'
 
@@ -39,11 +44,6 @@ export interface LogViewWords {
     /** The button that scrolls back to the newest line once the reader has scrolled away from it. */
     jump: string
 }
-
-export const LOG_VIEW_WORDS: LogViewWords = { empty: 'Nothing logged yet.', jump: 'Jump to newest' }
-
-/** Where a catalog holds a log view's words. */
-export const LOG_VIEW_PART: WordsPart<LogViewWords> = { id: 'logView', words: LOG_VIEW_WORDS }
 
 /** A line's extras as written: `key=value` pairs joined by spaces. */
 function fieldsText(fields: NonNullable<LogLine['fields']>): string {

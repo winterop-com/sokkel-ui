@@ -1,3 +1,5 @@
+'use client'
+
 import { Avatar } from '@base-ui/react/avatar'
 import { ChevronsUpDown, Keyboard, LogIn, LogOut, Palette, Settings, User, type LucideIcon } from 'lucide-react'
 import { useContext } from 'react'
@@ -5,10 +7,13 @@ import { useContext } from 'react'
 import { ShortcutRegistry, useShortcuts } from '../hooks/use-shortcuts'
 import { cn } from '../lib/cn'
 import { POPUP } from '../lib/popup'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { RailCollapsed, RailStripFoot, ShellDrawer, ShellShortcuts } from './shell-context'
 import { menu as Menu } from './ui/deferred-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { ACCOUNT_MENU_PART } from './AccountMenu.shared'
+
+export { ACCOUNT_MENU_PART, ACCOUNT_MENU_WORDS } from './AccountMenu.shared'
 
 /** A row an app adds to the account menu: its words, its icon and what choosing it does. */
 export interface AccountMenuRow {
@@ -273,15 +278,3 @@ export interface AccountMenuWords {
     signIn: string
     account: string
 }
-
-export const ACCOUNT_MENU_WORDS: AccountMenuWords = {
-    settings: 'Settings',
-    appearance: 'Appearance',
-    shortcuts: 'Keyboard shortcuts',
-    signOut: 'Sign out',
-    signIn: 'Sign in',
-    account: 'Account',
-}
-
-/** Where a catalog holds an account menu's words. */
-export const ACCOUNT_MENU_PART: WordsPart<AccountMenuWords> = { id: 'accountMenu', words: ACCOUNT_MENU_WORDS }

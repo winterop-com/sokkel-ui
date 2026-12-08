@@ -1,3 +1,5 @@
+'use client'
+
 import { useSyncExternalStore } from 'react'
 
 import { motionReduced, REDUCED_MOTION_QUERY, systemReducedMotion } from '../lib/appearance'

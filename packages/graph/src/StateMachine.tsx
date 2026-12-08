@@ -1,7 +1,10 @@
+'use client'
+
 import type { NodeTypes } from '@xyflow/react'
 import { useMemo, useState } from 'react'
 
-import { GraphCanvas, wrapFor, type GraphViewProps } from './GraphCanvas'
+import { GraphCanvas, type GraphViewProps } from './GraphCanvas'
+import { wrapFor } from './GraphCanvas.shared'
 import { GraphHandles } from './GraphNode'
 import { FIT_MIN_ZOOM } from './layout'
 import { useNodeGraph, type GraphItem, type GraphLink } from './use-node-graph'

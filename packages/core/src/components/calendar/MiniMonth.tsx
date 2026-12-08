@@ -1,10 +1,14 @@
+'use client'
+
 import { addMonths, isSameDay, isSameMonth, isWithinInterval, startOfDay } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { cn } from '../../lib/cn'
-import { writeDay } from '../../lib/dates'
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
-import { monthDays } from './MonthGrid'
+import { useWords } from '../../lib/words'
+import { monthDays } from './MonthGrid.shared'
+import { MINI_MONTH_PART } from './MiniMonth.shared'
+
+export { MINI_MONTH_MESSAGES, MINI_MONTH_PART, MINI_MONTH_WORDS } from './MiniMonth.shared'
 
 export interface MiniMonthWords {
     previous: string
@@ -17,30 +21,6 @@ export interface MiniMonthWords {
     dayNumber: (date: Date) => string
     /** A day's full name, for a screen reader. */
     day: (date: Date) => string
-}
-
-export const MINI_MONTH_WORDS: MiniMonthWords = {
-    previous: 'Previous month',
-    next: 'Next month',
-    title: (month) => writeDay(month, { month: 'long', year: 'numeric' }),
-    weekday: (date) => writeDay(date, { weekday: 'narrow' }),
-    dayNumber: (date) => writeDay(date, { day: 'numeric' }),
-    day: (date) => writeDay(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
-}
-
-/** Where a catalog holds a small month's words, and the arguments its phrases name. */
-export const MINI_MONTH_PART: WordsPart<MiniMonthWords> = {
-    id: 'miniMonth',
-    words: MINI_MONTH_WORDS,
-    args: { title: 'month', weekday: 'date', dayNumber: 'date', day: 'date' },
-}
-
-/** A small month's phrases as ICU messages in English, for the catalog. */
-export const MINI_MONTH_MESSAGES: WordMessages<MiniMonthWords> = {
-    title: '{month, date, ::MMMMyyyy}',
-    weekday: '{date, date, ::EEEEE}',
-    dayNumber: '{date, date, ::d}',
-    day: '{date, date, ::EEEEMMMMdyyyy}',
 }
 
 export interface MiniMonthProps {

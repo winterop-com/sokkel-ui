@@ -1,5 +1,10 @@
+'use client'
+
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
+import { PROGRESS_RING_PART } from './progress-ring.shared'
+
+export { PROGRESS_RING_PART, PROGRESS_RING_WORDS } from './progress-ring.shared'
 
 export interface ProgressRingProps {
     value: number
@@ -11,11 +16,6 @@ export interface ProgressRingProps {
 export interface ProgressRingWords {
     label: string
 }
-
-export const PROGRESS_RING_WORDS: ProgressRingWords = { label: 'Progress' }
-
-/** Where a catalog holds the words a progress ring says. */
-export const PROGRESS_RING_PART: WordsPart<ProgressRingWords> = { id: 'progressRing', words: PROGRESS_RING_WORDS }
 
 /**
  * How far a piece of work has come, drawn as a ring that fills clockwise from the top: an upload,

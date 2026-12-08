@@ -1,3 +1,5 @@
+'use client'
+
 import '@xterm/xterm/css/xterm.css'
 
 import { FitAddon } from '@xterm/addon-fit'
@@ -8,10 +10,14 @@ import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type 
 
 import { useCopy } from '@winterop-com/sokkel-ui/hooks/use-copy'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 import { hasBox, linkHandler } from './host'
-import { readTerminalLook, useLookKey, type TerminalLook } from './look'
+import { useLookKey, type TerminalLook } from './look'
+import { readTerminalLook } from './look.shared'
+import { TERMINAL_VIEW_PART } from './TerminalView.shared'
+
+export { TERMINAL_VIEW_PART, TERMINAL_VIEW_WORDS } from './TerminalView.shared'
 
 /** A terminal's size in character cells. */
 export interface TerminalSize {
@@ -43,11 +49,6 @@ export interface TerminalViewWords {
     clear: string
     latest: string
 }
-
-export const TERMINAL_VIEW_WORDS: TerminalViewWords = { copy: 'Copy', copied: 'Copied', clear: 'Clear', latest: 'Jump to latest' }
-
-/** Where a catalog holds a terminal view's words. */
-export const TERMINAL_VIEW_PART: WordsPart<TerminalViewWords> = { id: 'terminalView', words: TERMINAL_VIEW_WORDS }
 
 export interface TerminalViewProps {
     ref?: Ref<TerminalHandle>

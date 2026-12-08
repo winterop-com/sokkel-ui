@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * What `RunTimeline` shifts a lane's upcoming runs with, loaded the first time one is drawn with
  * `onShift`: the runs as one thing on the drag engine, carried sideways along the lane.
@@ -6,7 +8,8 @@ import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { getEventCoordinates } from '@dnd-kit/utilities'
 import type { ReactNode } from 'react'
 
-import { DragDrop, dragData, dragPoint, fromKeyboard, useDragItem, type DragHandleProps } from './DragDrop'
+import { DragDrop, useDragItem, type DragHandleProps } from './DragDrop'
+import { dragData, dragPoint, fromKeyboard } from './DragDrop.shared'
 
 const KIND = 'run-timeline-shift'
 

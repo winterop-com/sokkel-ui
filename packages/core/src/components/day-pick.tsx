@@ -1,13 +1,14 @@
+'use client'
+
 import { lazy, Suspense } from 'react'
 
 import { dateOf, isoDate } from '../lib/dates'
 import { Spinner } from './ui/spinner'
+import { loadCalendar } from './day-pick.shared'
 
-/** The calendar and its date library, fetched when a date field is first pointed at, focused or opened. */
-const loadCalendar = () => import('./ui/calendar')
+export { prefetchCalendar } from './day-pick.shared'
+
 const Calendar = lazy(() => loadCalendar().then((module) => ({ default: module.Calendar })))
-/** Fetches the calendar ahead, so it is there when the picker opens. */
-export const prefetchCalendar = () => void loadCalendar()
 
 export interface DayPickProps {
     /** The chosen day, as `YYYY-MM-DD`. */

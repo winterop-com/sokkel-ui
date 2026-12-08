@@ -1,13 +1,17 @@
+'use client'
+
 import { Lock } from 'lucide-react'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { TABLE_HEAD_TEXT } from '../lib/table'
 import { DataTable, type DataColumn } from './DataTable'
 import { Checkbox } from './ui/checkbox'
 import { NativeSelect, NativeSelectOption } from './ui/native-select'
-import { writeCount } from '../lib/numbers'
+import { PERMISSION_MATRIX_PART, has } from './PermissionMatrix.shared'
+
+export { PERMISSION_MATRIX_MESSAGES, PERMISSION_MATRIX_PART, PERMISSION_MATRIX_WORDS, countChanges } from './PermissionMatrix.shared'
 
 /** One role, a column of the matrix. A locked role is built in, and its column is read-only. */
 export interface MatrixRole {
@@ -47,40 +51,6 @@ export interface PermissionMatrixWords {
     changed: string
     toggle: (permission: string, role: string) => string
     held: (granted: number, total: number) => string
-}
-
-export const PERMISSION_MATRIX_WORDS: PermissionMatrixWords = {
-    permission: 'Permission',
-    role: 'Role',
-    builtIn: 'Built in, read-only',
-    changed: 'Changed',
-    toggle: (permission, role) => `${permission} for ${role}`,
-    held: (granted, total) => `${writeCount(granted)} of ${writeCount(total)}`,
-}
-
-/** Where a catalog holds a permission matrix's words, and the arguments its phrases name. */
-export const PERMISSION_MATRIX_PART: WordsPart<PermissionMatrixWords> = {
-    id: 'permissionMatrix',
-    words: PERMISSION_MATRIX_WORDS,
-    args: { toggle: 'permission role', held: 'granted total' },
-}
-
-/** A permission matrix's phrases as ICU messages in English, for the catalog. */
-export const PERMISSION_MATRIX_MESSAGES: WordMessages<PermissionMatrixWords> = {
-    toggle: '{permission} for {role}',
-    held: '{granted} of {total}',
-}
-
-const has = (grants: Grants | undefined, role: string, permission: string) => grants?.[role]?.includes(permission) === true
-
-/** How many cells differ between two sets of grants, over the given roles and groups. */
-export function countChanges(value: Grants, saved: Grants, roles: readonly MatrixRole[], groups: readonly MatrixGroup[]): number {
-    let count = 0
-    for (const role of roles)
-        for (const group of groups)
-            for (const permission of group.permissions)
-                if (has(value, role.id, permission.id) !== has(saved, role.id, permission.id)) count += 1
-    return count
 }
 
 export interface PermissionMatrixProps {

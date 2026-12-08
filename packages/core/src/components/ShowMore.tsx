@@ -1,17 +1,17 @@
+'use client'
+
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SHOW_MORE_PART } from './ShowMore.shared'
+
+export { SHOW_MORE_PART, SHOW_MORE_WORDS } from './ShowMore.shared'
 
 export interface ShowMoreWords {
     more: string
     less: string
 }
-
-export const SHOW_MORE_WORDS: ShowMoreWords = { more: 'Show more', less: 'Show less' }
-
-/** Where a catalog holds a show-more button's words. */
-export const SHOW_MORE_PART: WordsPart<ShowMoreWords> = { id: 'showMore', words: SHOW_MORE_WORDS }
 
 export interface ShowMoreProps {
     /** How many lines show while it is folded. */

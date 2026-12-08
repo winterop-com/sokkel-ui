@@ -1,10 +1,15 @@
+'use client'
+
 import { Search, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from './ui/command'
 import { Input } from './ui/input'
+import { CAPABILITY_PICKER_PART } from './CapabilityPicker.shared'
+
+export { CAPABILITY_PICKER_PART, CAPABILITY_PICKER_WORDS } from './CapabilityPicker.shared'
 
 /** One thing to pick: addressed by its code, titled by its name, and what it can do. */
 export interface PickerItem {
@@ -30,17 +35,6 @@ export interface CapabilityPickerWords {
     clear: string
     other: string
 }
-
-export const CAPABILITY_PICKER_WORDS: CapabilityPickerWords = {
-    search: 'Search',
-    filters: 'Filter by what it can do',
-    empty: 'Nothing matches.',
-    clear: 'Clear the filters',
-    other: 'Other',
-}
-
-/** Where a catalog holds a capability picker's words. */
-export const CAPABILITY_PICKER_PART: WordsPart<CapabilityPickerWords> = { id: 'capabilityPicker', words: CAPABILITY_PICKER_WORDS }
 
 /** Whether an item has every chosen capability and matches the query in its code, name or description. */
 function matches(item: PickerItem, chosen: ReadonlySet<string>, query: string): boolean {

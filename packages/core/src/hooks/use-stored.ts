@@ -1,8 +1,12 @@
+'use client'
+
 import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
 
 import { parseStored, readStored, storedKey, subscribeStored, writeStored, type StoredOptions } from '../lib/stored'
 
-export { createStore, setStoredPrefix, type Store, type StoredOptions } from '../lib/stored'
+export { createStore, setStoredPrefix } from './use-stored.shared'
+
+export { type Store, type StoredOptions } from '../lib/stored'
 
 /**
  * State kept in `localStorage` as JSON under `key`, so it outlasts a reload: a panel's width, a

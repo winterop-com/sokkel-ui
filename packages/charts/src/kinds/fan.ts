@@ -1,4 +1,5 @@
-import { tooltipMarkup, type ChartLook, type TooltipRow } from '../look'
+import { type ChartLook, type TooltipRow } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { edgeAxis, markRoom, markSeries, valueLabels } from './axes'
 import { fanShape, partNames, type Fan } from './legend-fan'
 import { written, categoryText, colorOf, wordsOf, type ChartBuilder, type ChartSpec } from './spec'

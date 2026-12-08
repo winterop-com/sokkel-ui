@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowDownRight, ArrowUpRight, Info, MoreHorizontal, RotateCw } from 'lucide-react'
 import { useId, type CSSProperties, type ReactNode } from 'react'
 
@@ -8,17 +10,13 @@ import { LoadingOverlay } from '../Loading'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { PanelTools } from './panel-tools'
-import {
-    PANEL_STATE_PART,
-    PANEL_STATE_WORDS,
-    SPAN,
-    StaleMark,
-    type PanelSpan,
-    type PanelStateProps,
-    type PanelStateWords,
-} from './DashboardGrid'
+import { StaleMark, type PanelSpan, type PanelStateProps, type PanelStateWords } from './DashboardGrid'
+import { SPAN } from './DashboardGrid.shared'
 import { formatValue, thresholdColor, tokenVar, type Threshold } from './thresholds'
-import { useLocale, useWords, type WordsPart } from '../../lib/words'
+import { useLocale, useWords } from '../../lib/words'
+import { STAT_PANEL_PART } from './StatPanel.shared'
+
+export { STAT_PANEL_PART, STAT_PANEL_WORDS } from './StatPanel.shared'
 
 export interface StatWords {
     noData: string
@@ -28,22 +26,6 @@ export interface StatWords {
     loading: string
     /** Written before the target's value. */
     target: string
-}
-
-export const STAT_PANEL_WORDS: StatWords & PanelStateWords = {
-    noData: 'No data',
-    info: 'About this panel',
-    menu: 'Panel actions',
-    loading: 'Loading',
-    target: 'Target',
-    ...PANEL_STATE_WORDS,
-}
-
-/** Where a catalog holds a stat panel's words. */
-export const STAT_PANEL_PART: WordsPart<StatWords & PanelStateWords> = {
-    id: 'statPanel',
-    words: STAT_PANEL_WORDS,
-    from: [PANEL_STATE_PART],
 }
 
 /** How far a reading has come toward its target: a track with the reading filled in and a tick at the target. */

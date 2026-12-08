@@ -1,21 +1,12 @@
+'use client'
+
 import { useState, type ClipboardEvent, type KeyboardEvent, type RefObject, type SyntheticEvent } from 'react'
 
 import { composing, touchTyping } from '../lib/keys'
 import { useMentions, type ComposerMentions, type MentionWords } from './Mentions'
+import { pastedFiles, pastesText } from './composer-core.shared'
 
-/** The files a paste carries, such as a screenshot or files copied from the desktop. */
-export function pastedFiles(data: DataTransfer): File[] {
-    if (data.items === undefined) return [...(data.files ?? [])]
-    return [...data.items]
-        .filter((item) => item.kind === 'file')
-        .map((item) => item.getAsFile())
-        .filter((file): file is File => file !== null)
-}
-
-/** Whether a paste carries text of its own beside any files. */
-export function pastesText(data: DataTransfer): boolean {
-    return [...data.types].includes('text/plain')
-}
+export { pastedFiles, pastesText } from './composer-core.shared'
 
 export interface FileInputProps {
     ref: RefObject<HTMLInputElement | null>

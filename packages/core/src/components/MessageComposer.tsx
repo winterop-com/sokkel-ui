@@ -1,3 +1,5 @@
+'use client'
+
 import {
     AtSign,
     Bold,
@@ -21,17 +23,18 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useFileDrop } from '../hooks/use-file-drop'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { returnFocusOnKeyboard } from '../lib/focus'
 import { AttachmentList, type AttachmentListWords } from './AttachmentList'
 import { EmojiPickerPopover, type EmojiPickerPopoverProps } from './EmojiPicker'
-import { formatSize } from './FileList'
+import { formatSize } from './FileList.shared'
 import { Markdown, type MarkdownWords } from './Markdown'
 import { FileInput, useComposerText } from './composer-core'
-import { MENTION_PART, MentionList, type ComposerMentions, type MentionWords } from './Mentions'
+import { MentionList, type ComposerMentions, type MentionWords } from './Mentions'
+import { MENTION_PART } from './Mentions.shared'
 import { Segmented } from './Segmented'
-import { fitCount } from './TagChips'
+import { fitCount } from './TagChips.shared'
 import { Checkbox } from './ui/checkbox'
 import { Textarea } from './ui/textarea'
 import {
@@ -46,6 +49,9 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import { CODE_LANGUAGES, MESSAGE_COMPOSER_PART } from './MessageComposer.shared'
+
+export { CODE_LANGUAGES, MESSAGE_COMPOSER_PART, MESSAGE_COMPOSER_WORDS } from './MessageComposer.shared'
 
 export type { ComposerMentions, MentionPerson, MentionSearch, MentionWords } from './Mentions'
 
@@ -67,28 +73,6 @@ export interface MessageSchedule {
     label: string
     detail?: string
 }
-
-/**
- * The languages the shared highlighter colors, in the order the code block menu lists them, with
- * mermaid, which a sent message draws as a diagram.
- */
-export const CODE_LANGUAGES: readonly CodeLanguage[] = [
-    { id: 'json', label: 'JSON' },
-    { id: 'yaml', label: 'YAML' },
-    { id: 'sql', label: 'SQL' },
-    { id: 'jq', label: 'jq' },
-    { id: 'bash', label: 'Shell' },
-    { id: 'typescript', label: 'TypeScript' },
-    { id: 'python', label: 'Python' },
-    { id: 'mermaid', label: 'Mermaid' },
-    { id: 'javascript', label: 'JavaScript' },
-    { id: 'tsx', label: 'TSX' },
-    { id: 'jsx', label: 'JSX' },
-    { id: 'html', label: 'HTML' },
-    { id: 'css', label: 'CSS' },
-    { id: 'markdown', label: 'Markdown' },
-    { id: 'diff', label: 'Diff' },
-]
 
 export interface MessageComposerWords {
     placeholder: string
@@ -122,40 +106,6 @@ export interface MessageComposerWords {
     /** The words of the files held to send, such as each one's remove button. */
     attachments?: Partial<AttachmentListWords>
 }
-
-export const MESSAGE_COMPOSER_WORDS: MessageComposerWords = {
-    placeholder: 'Message',
-    send: 'Send',
-    sendLater: 'Schedule for later',
-    customTime: 'Custom time',
-    alsoSend: 'Also send to',
-    attach: 'Attach',
-    formatting: 'Show or hide formatting',
-    emoji: 'Emoji',
-    mention: 'Mention someone',
-    more: 'More',
-    moreFormatting: 'More formatting',
-    mode: 'Write or preview',
-    write: 'Write',
-    preview: 'Preview',
-    nothingToPreview: 'Nothing to preview',
-    codeLanguage: 'Language',
-    plainText: 'Plain text',
-    format: {
-        bold: 'Bold',
-        italic: 'Italic',
-        underline: 'Underline',
-        strike: 'Strikethrough',
-        link: 'Link',
-        ordered: 'Numbered list',
-        bullets: 'Bulleted list',
-        code: 'Code',
-        codeBlock: 'Code block',
-    },
-}
-
-/** Where a catalog holds a message composer's words. */
-export const MESSAGE_COMPOSER_PART: WordsPart<MessageComposerWords> = { id: 'messageComposer', words: MESSAGE_COMPOSER_WORDS }
 
 const GROUPS: { id: string; formats: [MessageFormat, LucideIcon][] }[] = [
     {

@@ -1,6 +1,6 @@
 import type { LegendItem } from '../ChartLegend'
 import { distinct, labelOf, numberOf, type Row } from '../data'
-import { SERIES_ORDER, tokenColor } from '../look'
+import { SERIES_ORDER, tokenColor } from '../look.shared'
 import { tones } from './legend-waterfall'
 import { legendColor, wordsOf, type ChartSpec } from './spec'
 

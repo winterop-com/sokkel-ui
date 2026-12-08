@@ -1,8 +1,13 @@
+'use client'
+
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
 import { formatPercent } from '../lib/percent'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { IMAGE_ANNOTATIONS_PART } from './ImageAnnotations.shared'
+
+export { IMAGE_ANNOTATIONS_PART, IMAGE_ANNOTATIONS_WORDS } from './ImageAnnotations.shared'
 
 /**
  * A box over an image, in shares of the image's size from its top left corner: `x` and `w` of its
@@ -32,13 +37,6 @@ export interface ImageAnnotationsWords {
     /** Said to a screen reader on a picture that draws, with `onDraw`. */
     draw: string
 }
-
-export const IMAGE_ANNOTATIONS_WORDS: ImageAnnotationsWords = {
-    draw: 'Drag on the picture to draw a box.',
-}
-
-/** Where a catalog holds the annotations' words. */
-export const IMAGE_ANNOTATIONS_PART: WordsPart<ImageAnnotationsWords> = { id: 'imageAnnotations', words: IMAGE_ANNOTATIONS_WORDS }
 
 /** The smallest a drawn box is in pixels each way; a press or a smaller drag draws nothing. */
 const LEAST_DRAWN = 6

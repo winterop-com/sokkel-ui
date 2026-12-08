@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * The words a part says, as the app's `LocaleProvider` gives them: each part's English words under
  * its own id, translated from the provider's catalog, with the words an instance is given on top.

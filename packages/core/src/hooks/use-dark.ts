@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 
 /** Whether the document wears its dark scheme, following the `.dark` class on `<html>` as it changes. */

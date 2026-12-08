@@ -1,9 +1,15 @@
+'use client'
+
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Chip } from './Chip'
-import { describedBy, Field, FIELD_PART, FIELD_WORDS, type FieldProps, type FieldWords } from './Field'
+import { Field, type FieldProps, type FieldWords } from './Field'
+import { describedBy } from './Field.shared'
+import { TAGS_FIELD_PART } from './TagsField.shared'
+
+export { TAGS_FIELD_MESSAGES, TAGS_FIELD_PART, TAGS_FIELD_WORDS } from './TagsField.shared'
 
 export interface TagsFieldWords extends FieldWords {
     /** A tag's remove button, by the tag. */
@@ -14,29 +20,6 @@ export interface TagsFieldWords extends FieldWords {
     full: (count: number) => string
     /** The list of suggestions under the input. */
     suggestions: string
-}
-
-export const TAGS_FIELD_WORDS: TagsFieldWords = {
-    ...FIELD_WORDS,
-    remove: (tag) => `Remove ${tag}`,
-    duplicate: (tag) => `${tag} is in already`,
-    full: (count) => (count === 1 ? 'Up to 1 tag' : `Up to ${count.toLocaleString('en-US')} tags`),
-    suggestions: 'Suggestions',
-}
-
-/** Where a catalog holds a tags field's words, and the arguments its phrases name. */
-export const TAGS_FIELD_PART: WordsPart<TagsFieldWords> = {
-    id: 'tagsField',
-    words: TAGS_FIELD_WORDS,
-    args: { remove: 'tag', duplicate: 'tag', full: 'count' },
-    from: [FIELD_PART],
-}
-
-/** A tags field's phrases as ICU messages in English, for the catalog. */
-export const TAGS_FIELD_MESSAGES: WordMessages<TagsFieldWords> = {
-    remove: 'Remove {tag}',
-    duplicate: '{tag} is in already',
-    full: 'Up to {count, plural, one {# tag} other {# tags}}',
 }
 
 export interface TagsFieldProps extends Omit<FieldProps, 'children' | 'words'> {

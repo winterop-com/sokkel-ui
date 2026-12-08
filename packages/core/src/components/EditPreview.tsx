@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -5,7 +7,10 @@ import { PaneHeader } from './PaneHeader'
 import { Segmented } from './Segmented'
 import { SplitPane, useSplitPane } from './SplitPane'
 import { Toolbar } from './Toolbar'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { EDIT_PREVIEW_PART } from './EditPreview.shared'
+
+export { EDIT_PREVIEW_PART, EDIT_PREVIEW_WORDS } from './EditPreview.shared'
 
 export type EditPreviewPane = 'edit' | 'preview'
 
@@ -22,16 +27,6 @@ export interface EditPreviewWords {
     /** The edge between the panes, which drags to resize them. */
     resize: string
 }
-
-export const EDIT_PREVIEW_WORDS: EditPreviewWords = {
-    edit: 'Edit',
-    preview: 'Preview',
-    switch: 'Show',
-    resize: 'Resize the editor and its preview',
-}
-
-/** Where a catalog holds an editor and preview's words. */
-export const EDIT_PREVIEW_PART: WordsPart<EditPreviewWords> = { id: 'editPreview', words: EDIT_PREVIEW_WORDS }
 
 export interface EditPreviewProps {
     /** The editor, which fills its pane edge to edge. */

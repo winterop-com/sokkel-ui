@@ -1,9 +1,14 @@
+'use client'
+
 import { ArrowUpRight } from 'lucide-react'
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Link } from './Link'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { TEXT_LINK_PART } from './TextLink.shared'
+
+export { TEXT_LINK_PART, TEXT_LINK_WORDS } from './TextLink.shared'
 
 /**
  * How a link sits among what is around it: `default` in the primary ink, underlined on hover;
@@ -20,13 +25,6 @@ export interface TextLinkWords {
     /** Read after an external link's text, for a screen reader. */
     newTab: string
 }
-
-export const TEXT_LINK_WORDS: TextLinkWords = {
-    newTab: 'opens in a new tab',
-}
-
-/** Where a catalog holds a text link's words. */
-export const TEXT_LINK_PART: WordsPart<TextLinkWords> = { id: 'textLink', words: TEXT_LINK_WORDS }
 
 const VARIANT: Record<TextLinkVariant, string> = {
     default: 'text-primary-ink hover:underline',

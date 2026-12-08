@@ -1,3 +1,5 @@
+'use client'
+
 import { XIcon } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 
@@ -6,18 +8,16 @@ import { cn } from '../lib/cn'
 import { IconButton } from './IconButton'
 import { ResizeHandle } from './ResizeHandle'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { DETAIL_SHEET_PART } from './DetailSheet.shared'
+
+export { DETAIL_SHEET_PART, DETAIL_SHEET_WORDS } from './DetailSheet.shared'
 
 /** The words a detail sheet says. */
 export interface DetailSheetWords {
     close: string
     resize: string
 }
-
-export const DETAIL_SHEET_WORDS: DetailSheetWords = { close: 'Close', resize: 'Resize the sheet' }
-
-/** Where a catalog holds a detail sheet's words. */
-export const DETAIL_SHEET_PART: WordsPart<DetailSheetWords> = { id: 'detailSheet', words: DETAIL_SHEET_WORDS }
 
 /** The share of the window a sheet may be dragged to when no `maxSize` is given. */
 const MOST = 0.92

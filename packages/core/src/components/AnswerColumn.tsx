@@ -1,8 +1,10 @@
+'use client'
+
 import { RotateCcw, Square, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { CopyButton } from './CopyButton'
 import { IconButton } from './IconButton'
 import { Markdown, type MarkdownWords } from './Markdown'
@@ -11,6 +13,9 @@ import { Problem } from './Problem'
 import { Reasoning } from './reasoning'
 import { StatusChip, type Status } from './StatusChip'
 import { UsageLine, type UsageLineProps, type UsageLineWords } from './UsageLine'
+import { ANSWER_COLUMN_PART } from './AnswerColumn.shared'
+
+export { ANSWER_COLUMN_MESSAGES, ANSWER_COLUMN_PART, ANSWER_COLUMN_WORDS } from './AnswerColumn.shared'
 
 /** Where a model's answer is: asked and not yet begun, being written, written, stopped part way, or failed. */
 export type AnswerState = 'waiting' | 'streaming' | 'done' | 'stopped' | 'failed'
@@ -33,37 +38,6 @@ export interface AnswerColumnWords extends Record<AnswerState, string> {
     thoughtFor: (words: number) => string
     usage: Partial<UsageLineWords>
     markdown: Partial<MarkdownWords>
-}
-
-export const ANSWER_COLUMN_WORDS: AnswerColumnWords = {
-    waiting: 'waiting',
-    streaming: 'streaming',
-    done: 'done',
-    stopped: 'stopped',
-    failed: 'failed',
-    first: 'Waiting for the first token',
-    copy: 'Copy the answer',
-    copied: 'Copied',
-    again: 'Run again',
-    stop: 'Stop',
-    remove: 'Remove',
-    failedTitle: 'The model could not answer',
-    thinking: 'Thinking',
-    thoughtFor: (count) => `Thought for ${count.toLocaleString('en-US')} ${count === 1 ? 'word' : 'words'}`,
-    usage: {},
-    markdown: {},
-}
-
-/** Where a catalog holds an answer column's words, and the arguments its phrases name. */
-export const ANSWER_COLUMN_PART: WordsPart<AnswerColumnWords> = {
-    id: 'answerColumn',
-    words: ANSWER_COLUMN_WORDS,
-    args: { thoughtFor: 'count' },
-}
-
-/** An answer column's phrases as ICU messages in English, for the catalog. */
-export const ANSWER_COLUMN_MESSAGES: WordMessages<AnswerColumnWords> = {
-    thoughtFor: '{count, plural, one {Thought for # word} other {Thought for # words}}',
 }
 
 /** Each state's chip, in the run states' colors. */

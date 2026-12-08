@@ -1,3 +1,5 @@
+'use client'
+
 import { SlidersHorizontal } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 
@@ -11,9 +13,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { GraphToolbarButton } from './GraphToolbar'
 import type { GraphDirection, GraphRouting, GraphSpacing } from './layout'
+import { GRAPH_LAYOUT_MENU_PART } from './GraphLayoutMenu.shared'
+
+export { GRAPH_LAYOUT_MENU_PART, GRAPH_LAYOUT_MENU_WORDS } from './GraphLayoutMenu.shared'
 
 /** How a reader has chosen to lay a graph out. */
 export interface GraphLayoutChoice {
@@ -38,24 +43,6 @@ export interface GraphLayoutMenuWords {
     normal: string
     roomy: string
 }
-
-export const GRAPH_LAYOUT_MENU_WORDS: GraphLayoutMenuWords = {
-    label: 'Layout',
-    direction: 'Direction',
-    right: 'Left to right',
-    down: 'Top to bottom',
-    routing: 'Edges',
-    orthogonal: 'Right angles',
-    polyline: 'Straight',
-    splines: 'Curves',
-    spacing: 'Spacing',
-    compact: 'Compact',
-    normal: 'Normal',
-    roomy: 'Roomy',
-}
-
-/** Where a catalog holds a graph layout menu's words. */
-export const GRAPH_LAYOUT_MENU_PART: WordsPart<GraphLayoutMenuWords> = { id: 'graphLayoutMenu', words: GRAPH_LAYOUT_MENU_WORDS }
 
 const DIRECTIONS: readonly GraphDirection[] = ['right', 'down']
 const ROUTINGS: readonly GraphRouting[] = ['orthogonal', 'polyline', 'splines']

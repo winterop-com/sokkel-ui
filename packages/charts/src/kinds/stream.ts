@@ -1,5 +1,5 @@
 import { pivot } from '../data'
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { dayOf } from '../shapes'
 import { written, colorOf, type ChartBuilder } from './spec'
 

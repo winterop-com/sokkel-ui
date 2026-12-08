@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, type ComponentType, type ReactNode } from 'react'
 
 import type { RailDrop, RailGroup } from './Rail'

@@ -1,4 +1,9 @@
+'use client'
+
 import { createContext, useContext } from 'react'
+import { NO_CELL } from './table-cell.shared'
+
+export { NO_CELL } from './table-cell.shared'
 
 /** What a cell can know of the table it is drawn in. */
 export interface TableCell {
@@ -13,8 +18,6 @@ export interface TableCell {
      */
     columnWidth: number
 }
-
-export const NO_CELL: TableCell = { width: 0, stacked: false, columnWidth: 0 }
 export const TableCellContext = createContext<TableCell>(NO_CELL)
 
 /**

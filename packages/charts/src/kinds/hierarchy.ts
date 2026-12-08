@@ -1,5 +1,6 @@
 import { labelOf } from '../data'
-import { tooltipMarkup, type ChartLook } from '../look'
+import { type ChartLook } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { nest, type TreeNode } from '../shapes'
 import { pathOf, topOf } from './legend-tree'
 import { written, colorOf, measureName, weightOf, type ChartBuilder, type ChartSpec } from './spec'

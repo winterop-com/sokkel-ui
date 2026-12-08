@@ -1,3 +1,5 @@
+'use client'
+
 import { cn } from '../lib/cn'
 import { Dot } from './Dot'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'

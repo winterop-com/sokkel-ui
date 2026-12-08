@@ -1,8 +1,13 @@
+'use client'
+
 import { useState } from 'react'
 
-import { useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { ChoiceList } from '../ChoiceList'
 import { DialogShell } from '../DialogShell'
+import { SERIES_SCOPE_DIALOG_PART } from './SeriesScopeDialog.shared'
+
+export { SERIES_SCOPE_DIALOG_MESSAGES, SERIES_SCOPE_DIALOG_PART, SERIES_SCOPE_DIALOG_WORDS } from './SeriesScopeDialog.shared'
 
 /** Which of a repeating event's times a change reaches: the one, it and those after it, or every one. */
 export type SeriesScope = 'this' | 'following' | 'all'
@@ -19,28 +24,6 @@ export interface SeriesScopeDialogWords {
     all: string
     change: string
     delete: string
-}
-
-export const SERIES_SCOPE_DIALOG_WORDS: SeriesScopeDialogWords = {
-    title: (action, event) => (action === 'delete' ? `Delete ${event}?` : `Change ${event}?`),
-    question: 'It repeats. Which of its events?',
-    this: 'This event',
-    following: 'This and the following events',
-    all: 'All events',
-    change: 'Save',
-    delete: 'Delete',
-}
-
-/** Where a catalog holds a series scope dialog's words, and the arguments its phrases name. */
-export const SERIES_SCOPE_DIALOG_PART: WordsPart<SeriesScopeDialogWords> = {
-    id: 'seriesScopeDialog',
-    words: SERIES_SCOPE_DIALOG_WORDS,
-    args: { title: 'action event' },
-}
-
-/** A series scope dialog's phrases as ICU messages in English, for the catalog. */
-export const SERIES_SCOPE_DIALOG_MESSAGES: WordMessages<SeriesScopeDialogWords> = {
-    title: '{action, select, delete {Delete {event}?} other {Change {event}?}}',
 }
 
 const SCOPES: readonly SeriesScope[] = ['this', 'following', 'all']

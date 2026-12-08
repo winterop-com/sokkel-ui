@@ -1,3 +1,5 @@
+'use client'
+
 import { Ellipsis, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
@@ -12,8 +14,11 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
-import { fitCount } from '@winterop-com/sokkel-ui/TagChips'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { fitCount } from '@winterop-com/sokkel-ui/TagChips.shared'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
+import { MEDIA_ACTIONS_PART } from './MediaActions.shared'
+
+export { MEDIA_ACTIONS_MESSAGES, MEDIA_ACTIONS_PART, MEDIA_ACTIONS_WORDS } from './MediaActions.shared'
 
 /** What the viewer thinks of what plays: liked, disliked, or neither. */
 export type MediaRating = 'like' | 'dislike' | null
@@ -42,21 +47,6 @@ export interface MediaActionsWords {
     /** The like count as the like button writes it: `4.1K`. */
     count: (count: number) => string
 }
-
-const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-
-export const MEDIA_ACTIONS_WORDS: MediaActionsWords = {
-    like: 'Like',
-    dislike: 'Dislike',
-    more: 'More',
-    count: (count) => short.format(count),
-}
-
-/** Where a catalog holds a media item's actions' words, and the arguments its phrases name. */
-export const MEDIA_ACTIONS_PART: WordsPart<MediaActionsWords> = { id: 'mediaActions', words: MEDIA_ACTIONS_WORDS, args: { count: 'count' } }
-
-/** A media item's actions' phrases as ICU messages in English, for the catalog. */
-export const MEDIA_ACTIONS_MESSAGES: WordMessages<MediaActionsWords> = { count: '{count, number, ::compact-short .#}' }
 
 /** The gap between the buttons, in pixels: `gap-2` below. */
 const GAP = 8

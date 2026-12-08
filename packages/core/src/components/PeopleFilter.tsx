@@ -1,31 +1,17 @@
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+'use client'
+
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import type { KindColor } from '../lib/kind'
 import { PersonAvatar } from './PersonAvatar'
+import { PEOPLE_FILTER_PART } from './PeopleFilter.shared'
+
+export { PEOPLE_FILTER_MESSAGES, PEOPLE_FILTER_PART, PEOPLE_FILTER_WORDS } from './PeopleFilter.shared'
 
 export interface PeopleFilterWords {
     label: string
     show: (name: string) => string
     stop: (name: string) => string
-}
-
-export const PEOPLE_FILTER_WORDS: PeopleFilterWords = {
-    label: 'People',
-    show: (name) => `Show ${name}'s items`,
-    stop: (name) => `Stop showing only ${name}'s items`,
-}
-
-/** Where a catalog holds a people filter's words, and the arguments its phrases name. */
-export const PEOPLE_FILTER_PART: WordsPart<PeopleFilterWords> = {
-    id: 'peopleFilter',
-    words: PEOPLE_FILTER_WORDS,
-    args: { show: 'name', stop: 'name' },
-}
-
-/** A people filter's phrases as ICU messages in English, for the catalog. */
-export const PEOPLE_FILTER_MESSAGES: WordMessages<PeopleFilterWords> = {
-    show: "Show {name}'s items",
-    stop: "Stop showing only {name}'s items",
 }
 
 export interface PeopleFilterProps {

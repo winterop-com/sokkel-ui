@@ -1,12 +1,16 @@
+'use client'
+
 import { Check, ChevronDown, CircleAlert, CloudUpload, RotateCw, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { useFileDrop } from '../hooks/use-file-drop'
 import { cn } from '../lib/cn'
 import { checkFiles, type CheckedRefusal, type UploadOptions } from '../lib/uploads'
-import { formatSize } from './FileList'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
-import { writeCount } from '../lib/numbers'
+import { formatSize } from './FileList.shared'
+import { useWords } from '../lib/words'
+import { DROP_ZONE_PART, UPLOAD_TRAY_PART } from './UploadTray.shared'
+
+export { DROP_ZONE_PART, DROP_ZONE_WORDS, UPLOAD_TRAY_MESSAGES, UPLOAD_TRAY_PART, UPLOAD_TRAY_WORDS } from './UploadTray.shared'
 
 /** One file on its way up. */
 export interface Upload {
@@ -30,33 +34,6 @@ export interface UploadTrayWords {
     close: string
     fold: string
     unfold: string
-}
-
-export const UPLOAD_TRAY_WORDS: UploadTrayWords = {
-    uploading: (count) => `Uploading ${count.toLocaleString('en-US')} ${count === 1 ? 'file' : 'files'}`,
-    finished: (done, failed) =>
-        failed === 0
-            ? `${writeCount(done)} ${done === 1 ? 'upload' : 'uploads'} done`
-            : `${writeCount(done)} done, ${writeCount(failed)} failed`,
-    done: 'Done',
-    retry: 'Retry',
-    cancel: 'Cancel the upload',
-    close: 'Close',
-    fold: 'Fold the uploads',
-    unfold: 'Unfold the uploads',
-}
-
-/** Where a catalog holds an upload tray's words, and the arguments its phrases name. */
-export const UPLOAD_TRAY_PART: WordsPart<UploadTrayWords> = {
-    id: 'uploadTray',
-    words: UPLOAD_TRAY_WORDS,
-    args: { uploading: 'count', finished: 'done failed' },
-}
-
-/** An upload tray's phrases as ICU messages in English, for the catalog. */
-export const UPLOAD_TRAY_MESSAGES: WordMessages<UploadTrayWords> = {
-    uploading: 'Uploading {count, plural, one {# file} other {# files}}',
-    finished: '{failed, plural, =0 {{done, plural, one {# upload done} other {# uploads done}}} other {{done} done, {failed} failed}}',
 }
 
 function Row({
@@ -241,11 +218,6 @@ export interface DropZoneWords {
     title: string
     detail: string
 }
-
-export const DROP_ZONE_WORDS: DropZoneWords = { title: 'Drop to upload', detail: 'The files go into this folder.' }
-
-/** Where a catalog holds a drop zone's words. */
-export const DROP_ZONE_PART: WordsPart<DropZoneWords> = { id: 'dropZone', words: DROP_ZONE_WORDS }
 
 export interface DropZoneProps extends Pick<UploadOptions, 'accept' | 'maxSize' | 'maxFiles'> {
     /** The files dropped, those that break `accept`, `maxSize` or `maxFiles` sorted out by `checkFiles` into `refused`, each with why. */

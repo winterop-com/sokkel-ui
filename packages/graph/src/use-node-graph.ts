@@ -1,8 +1,11 @@
+'use client'
+
 import type { Edge, Node } from '@xyflow/react'
 import { useMemo } from 'react'
 
 import type { GraphEdgeData } from './GraphEdge'
-import { graphNodeSize, type GraphNodeData } from './GraphNode'
+import { type GraphNodeData } from './GraphNode'
+import { graphNodeSize } from './GraphNode.shared'
 import type { GraphDirection, GraphLayoutStyle, GraphShape } from './layout'
 import { useMeasure } from './measure'
 import { useGraphLayout } from './use-graph-layout'

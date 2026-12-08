@@ -1,8 +1,10 @@
+'use client'
+
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { useReducedMotion } from '../../hooks/use-reduced-motion'
 import { cn } from '../../lib/cn'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import {
     MUSIC_RANGE,
     areaPoints,
@@ -37,6 +39,9 @@ import {
 } from './sound'
 import { clampDelay, createDelay, outputDelay } from './sound-delay'
 import { isAnalyser, isStream, soundGraph, sounding, type SoundSource, type SoundTap } from './sound-source'
+import { SOUND_VISUALIZER_PART } from './SoundVisualizer.shared'
+
+export { SOUND_VISUALIZER_PART, SOUND_VISUALIZER_WORDS } from './SoundVisualizer.shared'
 
 export type { SoundAlign, SoundEffect, SoundFrame, SoundKind, SoundRamp, SoundRampBy, SoundRampName, SoundRange } from './sound'
 export type { SoundSource } from './sound-source'
@@ -113,11 +118,6 @@ export interface SoundVisualizerProps {
 export interface SoundVisualizerWords {
     label: string
 }
-
-export const SOUND_VISUALIZER_WORDS: SoundVisualizerWords = { label: 'Sound' }
-
-/** Where a catalog holds the words a sound visualizer says. */
-export const SOUND_VISUALIZER_PART: WordsPart<SoundVisualizerWords> = { id: 'soundVisualizer', words: SOUND_VISUALIZER_WORDS }
 
 /**
  * A live picture of what is playing, read from a media element or a stream through Web Audio and

@@ -1,26 +1,25 @@
+'use client'
+
 import { IconButton } from '../IconButton'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
-import { writeCount } from '../../lib/numbers'
-import { useLocale, useWords, type WordMessages, type WordsPart } from '../../lib/words'
+import { useLocale, useWords, type WordsPart } from '../../lib/words'
 import { Banner } from '../Banner'
 import { Field, type RequiredMark } from '../Field'
 import { IssueMarks } from '../IssueMarks'
 import {
     ISSUE_EDGE,
-    ISSUE_PART,
-    ISSUE_WORDS,
     IssueCount,
     IssueMark,
-    worst,
     type Issue,
     type IssueAction,
     type IssueCountWords,
     type IssueEntry,
     type IssueWords,
 } from '../IssueMark'
+import { worst } from '../IssueMark.shared'
 import { NumberField } from '../NumberField'
 import { RepeatedGroup } from '../RepeatedGroup'
 import { SecretField, type SecretFieldWords } from '../SecretField'
@@ -33,7 +32,7 @@ import { Switch } from '../ui/switch'
 import { Textarea } from '../ui/textarea'
 import { MapField } from './MapField'
 import { childSchema, literal, resolve, type JsonSchema } from './read'
-import { loadedSay, loadedValidate, loadValidate } from './checker'
+import { loadedValidate, loadValidate } from './checker'
 import {
     fieldSchema,
     given,
@@ -51,9 +50,19 @@ import {
     type Path,
     type SchemaIssue,
     SCHEMA_ISSUE_PART,
-    SCHEMA_ISSUE_WORDS,
     type SchemaIssueWords,
 } from './issues'
+import { SCHEMA_FORM_PART, SCHEMA_FORM_WORDS, blankItem, initialValue, sayIn, unsetChoice } from './SchemaForm.shared'
+
+export {
+    SCHEMA_FORM_MESSAGES,
+    SCHEMA_FORM_PART,
+    SCHEMA_FORM_WORDS,
+    blankItem,
+    initialValue,
+    loadSchemaChecks,
+    unsetChoice,
+} from './SchemaForm.shared'
 
 /** What a server said about a value it refused, at the path it concerns. */
 export interface ServerIssue {
@@ -128,86 +137,6 @@ export interface SchemaFormWords extends IssueWords {
     count?: Partial<IssueCountWords>
 }
 
-/**
- * An issue in issue words, by `./issue-words` once the checker has loaded with it; until then only
- * the issues known without it are said: text that does not read as a number, and a checker that
- * cannot be fetched.
- */
-function sayIn(words: SchemaIssueWords, issue: SchemaIssue, schema: JsonSchema): { text: string; detail?: string } {
-    const later = loadedSay()
-    if (later !== undefined) return later(issue, schema, words)
-    if (issue.kind === 'unchecked') return { text: words.unchecked, detail: issue.reason }
-    return { text: issue.kind === 'type' && issue.expected === 'integer' ? words.wholeNumber : words.number }
-}
-
-/** An issue in English. */
-const say = (issue: SchemaIssue, schema: JsonSchema) => sayIn(SCHEMA_ISSUE_WORDS, issue, schema)
-
-export const SCHEMA_FORM_WORDS: SchemaFormWords = {
-    say,
-    use: (fix) => (fix === undefined ? 'Use the list without the extras' : `Use ${fix}`),
-    add: 'Add',
-    remove: 'Remove',
-    choose: 'Choose',
-    none: 'None',
-    notJson: 'Not valid JSON',
-    item: (place) => `Item ${writeCount(place)}`,
-    itemAction: (action, item) => `${action}: ${item}`,
-    moveUp: 'Move up',
-    moveDown: 'Move down',
-    first: 'Already first',
-    last: 'Already last',
-    required: 'required',
-    fallback: (value) => `Default is ${value}`,
-    default: 'default',
-    key: 'Key',
-    value: 'Value',
-    mapKey: (field, row) => `${field} key ${String(row)}`,
-    mapValue: (field, row) => `${field} value ${String(row)}`,
-    removeEntry: (field, key) => `Remove ${field} ${key}`,
-    removeRow: (field, row) => `Remove ${field} row ${writeCount(row)}`,
-    useDefault: (value) => `Default (${value})`,
-    repeatedKey: 'Each key only once',
-    more: (count) => `${count.toLocaleString('en-US')} more ${count === 1 ? 'field' : 'fields'}`,
-    fewer: 'Fewer fields',
-    marks: 'Issues in this form',
-    ...ISSUE_WORDS,
-}
-
-/** Where a catalog holds a schema form's words, and the arguments its phrases name. */
-export const SCHEMA_FORM_PART: WordsPart<SchemaFormWords> = {
-    id: 'schemaForm',
-    words: SCHEMA_FORM_WORDS,
-    args: {
-        use: 'fix',
-        item: 'place',
-        itemAction: 'action item',
-        fallback: 'value',
-        mapKey: 'field row',
-        mapValue: 'field row',
-        removeEntry: 'field key',
-        removeRow: 'field row',
-        useDefault: 'value',
-        more: 'count',
-    },
-    from: [ISSUE_PART],
-}
-
-/** A schema form's phrases as ICU messages in English, for the catalog. */
-export const SCHEMA_FORM_MESSAGES: WordMessages<SchemaFormWords> = {
-    say: null,
-    use: '{fix, select, undefined {Use the list without the extras} other {Use {fix}}}',
-    item: 'Item {place, number}',
-    itemAction: '{action}: {item}',
-    fallback: 'Default is {value}',
-    mapKey: '{field} key {row}',
-    mapValue: '{field} value {row}',
-    removeEntry: 'Remove {field} {key}',
-    removeRow: 'Remove {field} row {row}',
-    useDefault: 'Default ({value})',
-    more: '{count, plural, one {# more field} other {# more fields}}',
-}
-
 /** The form's words in each locale an app has drawn it in: its English counts in that locale's figures, under the same ids. */
 const LOCALE_PARTS = new Map<string, WordsPart<SchemaFormWords>>()
 
@@ -228,43 +157,6 @@ function schemaFormPart(locale: string): WordsPart<SchemaFormWords> {
         LOCALE_PARTS.set(locale, part)
     }
     return part
-}
-
-/**
- * A form's value with every nested object in place, and the schema defaults a field cannot show
- * itself: an object's or a list's, and a required field's. An optional field with a plain default
- * is left unset and shows the default as what applies. A required boolean without a default, and
- * a list's boolean item, starts as false, as its switch reads.
- */
-export function initialValue(schema: JsonSchema, root: JsonSchema = schema, keep = true): unknown {
-    const at = fieldSchema(schema, root)
-    if (at.default !== undefined && (keep || (at.default !== null && typeof at.default === 'object'))) return structuredClone(at.default)
-    if (at.const !== undefined) return at.const
-    if (at.properties !== undefined) {
-        const entries: [string, unknown][] = []
-        for (const [key, child] of Object.entries(at.properties)) {
-            const value = initialValue(child, root, at.required?.includes(key))
-            if (value !== undefined) entries.push([key, value])
-        }
-        return Object.fromEntries(entries)
-    }
-    const main = types(at).main
-    if (main[0] === 'array') return []
-    // A required switch reads off, so it starts as false rather than unset.
-    if (keep && main.length === 1 && main[0] === 'boolean' && at.enum === undefined) return false
-    return undefined
-}
-
-/**
- * What a list's new or emptied item holds: its initial value, else '' for a plain string, so a list
- * never holds undefined where a string goes. A number or a choice without a default stays unset.
- */
-export function blankItem(items: JsonSchema, root: JsonSchema): unknown {
-    const start = initialValue(items, root)
-    if (start !== undefined) return start
-    const at = fieldSchema(items, root)
-    const main = types(at).main
-    return main.length === 1 && main[0] === 'string' && at.enum === undefined && scalarUnion(at, root) === undefined ? '' : undefined
 }
 
 /** The value with every empty string in a list read as unset, so an empty item is checked as one with nothing in it. */
@@ -307,15 +199,6 @@ function shifted(at: string, moves: readonly Move[]): string | null {
 
 const NONE: readonly ServerIssue[] = []
 const NO_SECRETS: readonly SealedSecret[] = []
-
-/**
- * Loads the schema checker (ajv) once, and resolves when it is ready. `useSchemaForm` calls it
- * itself when a form is first drawn; an app that knows a form is coming can call it ahead, so the
- * first one checks at once.
- */
-export function loadSchemaChecks(): Promise<void> {
-    return loadValidate().then(() => undefined)
-}
 
 /**
  * What the schema finds wrong with the value: undefined while the checker loads, and one
@@ -807,16 +690,6 @@ function shownDefault(at: JsonSchema, value: unknown): unknown {
 function showsDefault(at: JsonSchema, kind: Kind, value: unknown): boolean {
     if (shownDefault(at, value) === undefined || at.writeOnly === true) return false
     return kind === 'enum' || kind === 'number' || kind === 'longtext' || kind === 'scalars' || kind === 'text'
-}
-
-/**
- * The words of a select's empty choice, which unsets the field: named by the default it then shows
- * on an optional field with one, else None where unset is allowed, else undefined for no such choice.
- */
-export function unsetChoice(at: JsonSchema, required: boolean, words: Pick<SchemaFormWords, 'none' | 'useDefault'>): string | undefined {
-    const fallback = at.default === null ? undefined : at.default
-    if (fallback !== undefined && !required) return words.useDefault(typeof fallback === 'string' ? fallback : literal(fallback))
-    return types(at).nullable || at.default === undefined ? words.none : undefined
 }
 
 /** What an app's own control for a schema field is given: where it is, what it holds, and how to change it. */

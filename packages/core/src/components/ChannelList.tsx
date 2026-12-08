@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronDown, Hash, Lock, Plus } from 'lucide-react'
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
@@ -7,14 +9,16 @@ import type { ChannelOrderPress } from './channel-order'
 import { DragPartsContext } from './drag-parts'
 import type { RailDrop } from './Rail'
 import type { KindColor } from '../lib/kind'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Count } from './Count'
 import { Link } from './Link'
 import { PersonAvatar, PresenceDot, type Presence } from './PersonAvatar'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { ResizeHandle } from './ResizeHandle'
 import { SearchField } from './SearchField'
-import { writeCount } from '../lib/numbers'
+import { CHANNEL_LIST_PART } from './ChannelList.shared'
+
+export { CHANNEL_LIST_MESSAGES, CHANNEL_LIST_PART, CHANNEL_LIST_WORDS } from './ChannelList.shared'
 
 export type { Presence } from './PersonAvatar'
 
@@ -82,33 +86,6 @@ export interface ChannelListWords {
     resize: string
     /** Said once an entry is moved from the keyboard, its new place counted from 1. */
     moved: (entry: string, place: number, count: number) => string
-}
-
-export const CHANNEL_LIST_WORDS: ChannelListWords = {
-    add: (section) => `Add to ${section}`,
-    collapse: (section) => `Show or hide ${section}`,
-    mentions: (count) => `${count.toLocaleString('en-US')} mention${count === 1 ? '' : 's'}`,
-    presence: { active: 'Active', away: 'Away', offline: 'Offline' },
-    find: 'Find a conversation',
-    clear: 'Clear the search',
-    nothing: 'No conversation matches.',
-    resize: 'Resize the conversation list',
-    moved: (entry, place, count) => `${entry} moved to ${writeCount(place)} of ${writeCount(count)}`,
-}
-
-/** Where a catalog holds a channel list's words, and the arguments its phrases name. */
-export const CHANNEL_LIST_PART: WordsPart<ChannelListWords> = {
-    id: 'channelList',
-    words: CHANNEL_LIST_WORDS,
-    args: { add: 'section', collapse: 'section', mentions: 'count', moved: 'entry place count' },
-}
-
-/** A channel list's phrases as ICU messages in English, for the catalog. */
-export const CHANNEL_LIST_MESSAGES: WordMessages<ChannelListWords> = {
-    add: 'Add to {section}',
-    collapse: 'Show or hide {section}',
-    mentions: '{count, plural, one {# mention} other {# mentions}}',
-    moved: '{entry} moved to {place} of {count}',
 }
 
 const ROW =

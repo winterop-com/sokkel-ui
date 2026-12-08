@@ -1,7 +1,9 @@
+'use client'
+
 import { ArrowRight, RotateCw } from 'lucide-react'
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { useSearch } from '../hooks/use-search'
 import { cn } from '../lib/cn'
 import { composing } from '../lib/keys'
@@ -12,6 +14,9 @@ import { SearchField } from './SearchField'
 import { ShellPaletteOpen } from './shell-context'
 import { Popover, PopoverContent } from './ui/popover'
 import { Spinner } from './ui/spinner'
+import { SEARCH_PART } from './Search.shared'
+
+export { SEARCH_MESSAGES, SEARCH_PART, SEARCH_WORDS } from './Search.shared'
 
 export type { SearchGroup, SearchResult, SearchSource } from '../lib/search'
 
@@ -31,33 +36,6 @@ export interface SearchWords {
     /** The way to the results page for the query. */
     seeAll: (query: string) => string
     clear: string
-}
-
-export const SEARCH_WORDS: SearchWords = {
-    placeholder: 'Search',
-    results: 'Results',
-    searching: 'Searching',
-    empty: (query) => `Nothing matches “${query}”.`,
-    failed: () => 'The search did not answer.',
-    retry: 'Retry',
-    tooShort: (minQuery) => `Type ${String(minQuery)} characters or more to search.`,
-    seeAll: (query) => `See all results for “${query}”`,
-    clear: 'Clear the search',
-}
-
-/** Where a catalog holds a search's words, and the arguments its phrases name. */
-export const SEARCH_PART: WordsPart<SearchWords> = {
-    id: 'search',
-    words: SEARCH_WORDS,
-    args: { empty: 'query', failed: '', tooShort: 'minQuery', seeAll: 'query' },
-}
-
-/** A search's phrases as ICU messages in English, for the catalog. */
-export const SEARCH_MESSAGES: WordMessages<SearchWords> = {
-    empty: 'Nothing matches “{query}”.',
-    failed: 'The search did not answer.',
-    tooShort: 'Type {minQuery} characters or more to search.',
-    seeAll: 'See all results for “{query}”',
 }
 
 /** A row of the list a person can choose: a result, Retry, or the way to the results page, highlighted as every list of choices is. */

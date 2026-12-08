@@ -1,4 +1,4 @@
-import { formatSize } from '../components/FileList'
+import { formatSize } from '../components/FileList.shared'
 import type { WordMessages, WordsPart } from './words'
 import { writeCount } from './numbers'
 

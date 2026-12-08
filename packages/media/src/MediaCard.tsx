@@ -1,15 +1,21 @@
+'use client'
+
 import { MoreHorizontal, Play, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import type { DragData } from '@winterop-com/sokkel-ui/DragDrop'
-import { DRAG_GROUP, DragSource, DragSourceGrip, GRIP_ON_HOVER } from '@winterop-com/sokkel-ui/DragSource'
+import { DragSource, DragSourceGrip } from '@winterop-com/sokkel-ui/DragSource'
+import { DRAG_GROUP, GRIP_ON_HOVER } from '@winterop-com/sokkel-ui/DragSource.shared'
 import { Link } from '@winterop-com/sokkel-ui/Link'
 import { useClamped } from '@winterop-com/sokkel-ui/hooks/use-clamped'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { TITLE_LINES, type TitleLines } from '@winterop-com/sokkel-ui/lib/title-lines'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Artwork } from './Artwork'
+import { MEDIA_CARD_PART } from './MediaCard.shared'
+
+export { MEDIA_CARD_MESSAGES, MEDIA_CARD_PART, MEDIA_CARD_WORDS } from './MediaCard.shared'
 
 export interface MediaCardWords {
     play: string
@@ -19,24 +25,6 @@ export interface MediaCardWords {
     /** The grip's name, with `drag`: what the keyboard picks the card up by. */
     drag: (title: string) => string
 }
-
-export const MEDIA_CARD_WORDS: MediaCardWords = {
-    play: 'Play',
-    playing: 'Now playing',
-    menu: 'More actions',
-    watched: (percent) => `${String(percent)}% watched`,
-    drag: (title) => `Drag ${title}`,
-}
-
-/** Where a catalog holds a media card's words, and the arguments its phrases name. */
-export const MEDIA_CARD_PART: WordsPart<MediaCardWords> = {
-    id: 'mediaCard',
-    words: MEDIA_CARD_WORDS,
-    args: { watched: 'percent', drag: 'title' },
-}
-
-/** A media card's phrases as ICU messages in English, for the catalog. */
-export const MEDIA_CARD_MESSAGES: WordMessages<MediaCardWords> = { watched: '{percent}% watched', drag: 'Drag {title}' }
 
 export interface MediaCardProps {
     title: string

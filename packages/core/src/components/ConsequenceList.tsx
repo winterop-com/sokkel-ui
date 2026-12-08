@@ -1,7 +1,12 @@
+'use client'
+
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useLocale, useWords, type WordsPart } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
+import { CONSEQUENCE_LIST_PART } from './ConsequenceList.shared'
+
+export { CONSEQUENCE_LIST_PART, CONSEQUENCE_LIST_WORDS } from './ConsequenceList.shared'
 
 /** One kind of thing an action takes with it: 12 runs, 3 schedules. */
 export interface Consequence {
@@ -19,11 +24,6 @@ export interface ConsequenceListWords {
     /** The heading over what an action changes, moves or keeps, or the facts of it (room freed, files removed), with `tone` `neutral`. */
     changed: string
 }
-
-export const CONSEQUENCE_LIST_WORDS: ConsequenceListWords = { heading: 'Also deleted', changed: 'What this changes' }
-
-/** Where a catalog holds a consequence list's words. */
-export const CONSEQUENCE_LIST_PART: WordsPart<ConsequenceListWords> = { id: 'consequenceList', words: CONSEQUENCE_LIST_WORDS }
 
 /** Other props, `data-*`, `aria-*` and `className` among them, go to the root. */
 export interface ConsequenceListProps extends Omit<ComponentProps<'div'>, 'children'> {

@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 
 /** How far a collapsed panel's edge is pulled before the pull counts as a drag that expands it. */

@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useState, type Ref } from 'react'
 
 import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
@@ -9,6 +11,9 @@ import { CHART_PART } from './kinds/words'
 import type { ChartLook } from './look'
 import { readsHidden } from './kinds/load'
 import { useBuilder } from './use-builder'
+import { sameSpec } from './Chart.shared'
+
+export { sameSpec } from './Chart.shared'
 
 export type ChartProps = ChartSpec & {
     kind: ChartKind
@@ -39,35 +44,6 @@ export function Chart({ kind, label, hidden, hovered, handle, windowed: _windowe
     const option = useMemo(() => (build === undefined ? null : (look: ChartLook) => build(kept, look, reads)), [build, kept, reads])
     return (
         <EChart option={option} label={label} hidden={hidden} hovered={hovered} handle={handle} animate={animate} className={className} />
-    )
-}
-
-/** Whether a value is a list or a record written as a literal, whose entries say what it holds. */
-function isPlain(value: unknown): value is Record<string, unknown> {
-    if (typeof value !== 'object' || value === null) return false
-    if (Array.isArray(value)) return true
-    const prototype = Object.getPrototypeOf(value)
-    return prototype === Object.prototype || prototype === null
-}
-
-/** Whether two values are the same, or lists or records of the same entries at any depth, such as `steps` or `fieldNames` written inline. */
-function sameField(a: unknown, b: unknown): boolean {
-    if (Object.is(a, b)) return true
-    if (!isPlain(a) || !isPlain(b) || Array.isArray(a) !== Array.isArray(b)) return false
-    const keys = Object.keys(a)
-    return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && sameField(a[key], b[key]))
-}
-
-/**
- * Whether two specs hold the same value in every field: the rows by identity, and a field holding
- * a list or a record (`y`, `fieldNames`, `colors`, `steps`) by its entries at any depth, so one written inline does not
- * build the chart again on every draw.
- */
-export function sameSpec(a: ChartSpec, b: ChartSpec): boolean {
-    const keys = Object.keys(a) as (keyof ChartSpec)[]
-    return (
-        keys.length === Object.keys(b).length &&
-        keys.every((key) => (key === 'rows' ? Object.is(a[key], b[key]) : sameField(a[key], b[key])))
     )
 }
 

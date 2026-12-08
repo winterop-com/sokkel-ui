@@ -1,3 +1,5 @@
+'use client'
+
 import { CalendarClock } from 'lucide-react'
 
 import {
@@ -12,10 +14,14 @@ import {
     type TimeFormat,
 } from '../lib/dates'
 import { TypedField, type EntryFieldProps } from './entry'
-import { FIELD_PART, FIELD_WORDS, type FieldWords } from './Field'
-import { DayPick, prefetchCalendar } from './day-pick'
+import { type FieldWords } from './Field'
+import { DayPick } from './day-pick'
+import { prefetchCalendar } from './day-pick.shared'
 import { Picker, TimeList, useOpen } from './pickers'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { DATE_TIME_FIELD_PART } from './DateTimeField.shared'
+
+export { DATE_TIME_FIELD_MESSAGES, DATE_TIME_FIELD_PART, DATE_TIME_FIELD_WORDS } from './DateTimeField.shared'
 
 export type { EntryFieldProps } from './entry'
 
@@ -39,35 +45,6 @@ export interface DateTimeFieldWords extends FieldWords {
     clear: string
     /** The 12-hour clock's words for before and after noon. */
     periods: readonly [string, string]
-}
-
-export const DATE_TIME_FIELD_WORDS: DateTimeFieldWords = {
-    ...FIELD_WORDS,
-    unreadable: 'Enter a date and time',
-    example: (sample) => `As in ${sample}.`,
-    under: (min) => `Enter ${min} or later`,
-    over: (max) => `Enter ${max} or earlier`,
-    use: (bound) => `Use ${bound}`,
-    pick: 'Choose a date and time',
-    times: 'Times',
-    clear: 'Clear',
-    periods: ['AM', 'PM'],
-}
-
-/** Where a catalog holds a date and time field's words, and the arguments its phrases name. */
-export const DATE_TIME_FIELD_PART: WordsPart<DateTimeFieldWords> = {
-    id: 'dateTimeField',
-    words: DATE_TIME_FIELD_WORDS,
-    args: { example: 'sample', under: 'min', over: 'max', use: 'bound' },
-    from: [FIELD_PART],
-}
-
-/** A date and time field's phrases as ICU messages in English, for the catalog. */
-export const DATE_TIME_FIELD_MESSAGES: WordMessages<DateTimeFieldWords> = {
-    example: 'As in {sample}.',
-    under: 'Enter {min} or later',
-    over: 'Enter {max} or earlier',
-    use: 'Use {bound}',
 }
 
 export interface DateTimeFieldProps extends EntryFieldProps<string> {

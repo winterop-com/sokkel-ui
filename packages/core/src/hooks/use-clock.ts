@@ -1,13 +1,9 @@
+'use client'
+
 import { useCallback, useSyncExternalStore } from 'react'
+import { type Clock, clocks } from './use-clock.shared'
 
-/** A clock every part that reads the time as often shares: one timer however many are drawn. */
-interface Clock {
-    now: Date
-    listeners: Set<() => void>
-    timer?: ReturnType<typeof setInterval>
-}
-
-const clocks = new Map<number, Clock>()
+export { runningClocks } from './use-clock.shared'
 
 function clockFor(period: number): Clock {
     let clock = clocks.get(period)
@@ -34,13 +30,6 @@ function subscribe(period: number, listener: () => void): () => void {
         clearInterval(clock.timer)
         clock.timer = undefined
     }
-}
-
-/** How many timers run now, one per period something reads; for a test. */
-export function runningClocks(): number {
-    let count = 0
-    for (const clock of clocks.values()) if (clock.timer !== undefined) count += 1
-    return count
 }
 
 /**

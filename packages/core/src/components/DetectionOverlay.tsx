@@ -1,11 +1,16 @@
+'use client'
+
 import type { CSSProperties } from 'react'
 
 import { cn } from '../lib/cn'
 import { detectionAt, detectionTrail, type Detection, type DetectionBox, type DetectionSample } from '../lib/detections'
 import { formatPercent } from '../lib/percent'
 import { TRACK_COLORS } from '../lib/tracks'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { useVideoPicture, useVideoTime } from './media/video-picture'
+import { DETECTION_OVERLAY_PART } from './DetectionOverlay.shared'
+
+export { DETECTION_OVERLAY_PART, DETECTION_OVERLAY_WORDS } from './DetectionOverlay.shared'
 
 export type { Detection, DetectionSample }
 
@@ -21,11 +26,6 @@ export interface DetectionOverlayWords {
     /** A detection's name when it has no label. */
     detection: string
 }
-
-export const DETECTION_OVERLAY_WORDS: DetectionOverlayWords = { detections: 'Detections', detection: 'Detection' }
-
-/** Where a catalog holds a detection overlay's words. */
-export const DETECTION_OVERLAY_PART: WordsPart<DetectionOverlayWords> = { id: 'detectionOverlay', words: DETECTION_OVERLAY_WORDS }
 
 export interface DetectionOverlayProps {
     detections: readonly Detection[]

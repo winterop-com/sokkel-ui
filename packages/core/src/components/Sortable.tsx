@@ -1,3 +1,5 @@
+'use client'
+
 import { rectSortingStrategy, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
@@ -18,18 +20,12 @@ import {
 
 import { cn } from '../lib/cn'
 import { stepTo } from '../lib/reorder'
-import {
-    DragDrop,
-    DragGrip,
-    joinHandlers,
-    useDragDrop,
-    useDragging,
-    withKeys,
-    type DragData,
-    type DragGripProps,
-    type DragHandleProps,
-} from './DragDrop'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { DragDrop, DragGrip, useDragDrop, useDragging, type DragData, type DragGripProps, type DragHandleProps } from './DragDrop'
+import { joinHandlers, withKeys } from './DragDrop.shared'
+import { useWords } from '../lib/words'
+import { SORTABLE_PART, sortableStep } from './Sortable.shared'
+
+export { SORTABLE_MESSAGES, SORTABLE_PART, SORTABLE_WORDS, sortableStep } from './Sortable.shared'
 
 /** The words a sortable group says, each with an English default. */
 export interface SortableWords {
@@ -39,36 +35,8 @@ export interface SortableWords {
     moved: (item: string, place: number, count: number) => string
 }
 
-export const SORTABLE_WORDS: SortableWords = {
-    move: (item) => `Move ${item}`,
-    moved: (item, place, count) => `${item} moved to ${place.toLocaleString('en-US')} of ${count.toLocaleString('en-US')}`,
-}
-
-/** Where a catalog holds a sortable list's words, and the arguments its phrases name. */
-export const SORTABLE_PART: WordsPart<SortableWords> = {
-    id: 'sortable',
-    words: SORTABLE_WORDS,
-    args: { move: 'item', moved: 'item place count' },
-}
-
-/** A sortable list's phrases as ICU messages in English, for the catalog. */
-export const SORTABLE_MESSAGES: WordMessages<SortableWords> = {
-    move: 'Move {item}',
-    moved: '{item} moved to {place, number} of {count, number}',
-}
-
 /** How items move aside as one is dragged: down a list, or across and down a grid. */
 export type SortableLayout = 'list' | 'grid'
-
-/**
- * Where a key moves the focused item: back (-1) on ArrowUp, and on ArrowLeft in a grid; on (1) on
- * ArrowDown, and on ArrowRight in a grid; nowhere (0) on any other key.
- */
-export function sortableStep(key: string, layout: SortableLayout): -1 | 0 | 1 {
-    if (key === 'ArrowUp' || (layout === 'grid' && key === 'ArrowLeft')) return -1
-    if (key === 'ArrowDown' || (layout === 'grid' && key === 'ArrowRight')) return 1
-    return 0
-}
 
 interface Group {
     scope: string

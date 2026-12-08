@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -5,8 +7,10 @@ import { Code } from './Code'
 import { DataTable, type DataColumn } from './DataTable'
 import { FileTypeIcon, type FileKind } from './FileList'
 import { JsonTree } from './JsonTree'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
-import { writeCount } from '../lib/numbers'
+import { useWords } from '../lib/words'
+import { FILE_PREVIEW_PART, parseCsv } from './FilePreview.shared'
+
+export { FILE_PREVIEW_MESSAGES, FILE_PREVIEW_PART, FILE_PREVIEW_WORDS, parseCsv } from './FilePreview.shared'
 
 export type { FileKind } from './FileList'
 
@@ -19,62 +23,6 @@ export interface FilePreviewWords {
     none: string
     /** Said over a file longer than `maxLength`, of which only the start is shown. */
     cut: string
-}
-
-export const FILE_PREVIEW_WORDS: FilePreviewWords = {
-    rows: (shown, total, all) =>
-        all ? `${writeCount(total)} ${total === 1 ? 'row' : 'rows'}` : `First ${writeCount(shown)} of ${writeCount(total)} rows`,
-    firstRows: (shown) => `First ${writeCount(shown)} rows`,
-    unreadable: 'This JSON does not parse; its text is shown.',
-    none: 'No preview for this kind of file.',
-    cut: 'Only the start of this file is shown.',
-}
-
-/** Where a catalog holds a file preview's words, and the arguments its phrases name. */
-export const FILE_PREVIEW_PART: WordsPart<FilePreviewWords> = {
-    id: 'filePreview',
-    words: FILE_PREVIEW_WORDS,
-    args: { rows: 'shown total all', firstRows: 'shown' },
-}
-
-/** A file preview's phrases as ICU messages in English, for the catalog. */
-export const FILE_PREVIEW_MESSAGES: WordMessages<FilePreviewWords> = {
-    rows: '{all, select, true {{total, plural, one {# row} other {# rows}}} other {First {shown} of {total} rows}}',
-    firstRows: 'First {shown} rows',
-}
-
-/** The cells of a CSV text: commas split, double quotes hold commas and doubled quotes. With `limit`, it stops after that many rows. */
-export function parseCsv(text: string, limit = Infinity): string[][] {
-    const rows: string[][] = []
-    let row: string[] = []
-    let cell = ''
-    let quoted = false
-    for (let i = 0; i < text.length; i += 1) {
-        const char = text[i]
-        if (quoted) {
-            if (char === '"' && text[i + 1] === '"') {
-                cell += '"'
-                i += 1
-            } else if (char === '"') quoted = false
-            else cell += char
-        } else if (char === '"') quoted = true
-        else if (char === ',') {
-            row.push(cell)
-            cell = ''
-        } else if (char === '\n' || char === '\r') {
-            if (char === '\r' && text[i + 1] === '\n') i += 1
-            row.push(cell)
-            rows.push(row)
-            row = []
-            cell = ''
-            if (rows.length >= limit) return rows
-        } else cell += char
-    }
-    if (cell !== '' || row.length > 0) {
-        row.push(cell)
-        rows.push(row)
-    }
-    return rows
 }
 
 const NUMBER = /^-?[\d.,]+$/

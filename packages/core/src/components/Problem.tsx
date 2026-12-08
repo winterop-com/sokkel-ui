@@ -1,10 +1,15 @@
+'use client'
+
 import { CircleAlert, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { ProseText } from './ProseText'
 import { Unfoldable } from './Unfoldable'
+import { PROBLEM_PART } from './Problem.shared'
+
+export { PROBLEM_PART, PROBLEM_WORDS } from './Problem.shared'
 
 export { ProblemLine, type ProblemLineProps } from './ProseText'
 
@@ -12,13 +17,6 @@ export { ProblemLine, type ProblemLineProps } from './ProseText'
 export interface ProblemWords {
     technical: string
 }
-
-export const PROBLEM_WORDS: ProblemWords = {
-    technical: 'Technical details',
-}
-
-/** Where a catalog holds a problem's words. */
-export const PROBLEM_PART: WordsPart<ProblemWords> = { id: 'problem', words: PROBLEM_WORDS }
 
 export interface ProblemProps {
     title: ReactNode

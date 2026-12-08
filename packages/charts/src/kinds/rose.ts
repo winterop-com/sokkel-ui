@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { shaped } from './legend-series'
 import { written, categoryLabels, categoryText, colorOf, isFigure, type ChartBuilder } from './spec'
 

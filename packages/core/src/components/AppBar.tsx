@@ -1,7 +1,10 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { trafficLightsStyle, useTrafficLights, windowPressHandler, type DesktopWindow } from '../lib/desktop'
+import { useTrafficLights, type DesktopWindow } from '../lib/desktop'
+import { trafficLightsStyle, windowPressHandler } from '../lib/desktop.shared'
 import { useDesktopFullscreen } from '../lib/fullscreen'
 import { TopBar, type TopBarProps } from './TopBar'
 

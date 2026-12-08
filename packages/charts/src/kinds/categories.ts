@@ -1,5 +1,6 @@
 import { extent } from '../data'
-import { tokenColor, tooltipMarkup, type ChartLook } from '../look'
+import { type ChartLook } from '../look'
+import { tokenColor, tooltipMarkup } from '../look.shared'
 import { categoryAxis, edgeAxis, endsStack, fading, farCorners, markRoom, markSeries, reachTargets, tickWriter, valueLabels } from './axes'
 import { shaped } from './legend-series'
 import {

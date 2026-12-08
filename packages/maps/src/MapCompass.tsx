@@ -1,28 +1,21 @@
+'use client'
+
 import { Navigation2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useMapContext, type MapCorner } from './context'
 import { ControlButton } from './control'
 import { formatBearing } from './geodesy'
+import { MAP_COMPASS_PART } from './MapCompass.shared'
+
+export { MAP_COMPASS_MESSAGES, MAP_COMPASS_PART, MAP_COMPASS_WORDS } from './MapCompass.shared'
 
 /** The words a compass says. */
 export interface MapCompassWords {
     /** The button's name: what a press does, and the bearing the map is turned to. */
     resetNorth: (bearing: string) => string
-}
-
-export const MAP_COMPASS_WORDS: MapCompassWords = {
-    resetNorth: (bearing) => `Reset to north (bearing ${bearing})`,
-}
-
-/** Where a catalog holds a compass's words, and the arguments its phrases name. */
-export const MAP_COMPASS_PART: WordsPart<MapCompassWords> = { id: 'mapCompass', words: MAP_COMPASS_WORDS, args: { resetNorth: 'bearing' } }
-
-/** A compass's phrases as ICU messages in English, for the catalog. */
-export const MAP_COMPASS_MESSAGES: WordMessages<MapCompassWords> = {
-    resetNorth: 'Reset to north (bearing {bearing})',
 }
 
 export interface MapCompassProps {

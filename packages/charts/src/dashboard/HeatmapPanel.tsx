@@ -1,11 +1,15 @@
+'use client'
+
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import { Chart } from '../Chart'
 import type { ChartSpec } from '../kinds'
-import { SPAN, type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { CATEGORY, FIGURE, heatmapRows, panelFormat, SERIES, usePanelFields, type PanelWords, PANEL_CHART_PART } from './series'
+import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
+import { usePanelFields, type PanelWords } from './series'
+import { CATEGORY, FIGURE, heatmapRows, panelFormat, SERIES, PANEL_CHART_PART } from './series.shared'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 /** One heatmap cell: the x index, the y index and its value. */

@@ -1,5 +1,5 @@
 import type { LegendItem } from '../ChartLegend'
-import { SERIES_ORDER } from '../look'
+import { SERIES_ORDER } from '../look.shared'
 import { spread } from '../shapes'
 import { legendColor, type ChartSpec } from './spec'
 

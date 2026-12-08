@@ -1,10 +1,15 @@
+'use client'
+
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useRef, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { ResizeHandle } from './ResizeHandle'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { DOCK_PART } from './Dock.shared'
+
+export { DOCK_PART, DOCK_WORDS } from './Dock.shared'
 
 /** The words a dock says. */
 export interface DockWords {
@@ -12,15 +17,6 @@ export interface DockWords {
     unfold: string
     resize: string
 }
-
-export const DOCK_WORDS: DockWords = {
-    fold: 'Fold the panel',
-    unfold: 'Unfold the panel',
-    resize: 'Resize the panel',
-}
-
-/** Where a catalog holds a dock's words. */
-export const DOCK_PART: WordsPart<DockWords> = { id: 'dock', words: DOCK_WORDS }
 
 export interface DockProps extends Omit<ComponentProps<'section'>, 'title' | 'children' | 'ref' | 'style'> {
     title: ReactNode

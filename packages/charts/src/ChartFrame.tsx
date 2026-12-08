@@ -1,19 +1,24 @@
+'use client'
+
 import { Download, Info, Maximize2, MoreHorizontal } from 'lucide-react'
 import { Suspense, lazy, memo, useState, type ReactNode, type RefObject } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { download } from '@winterop-com/sokkel-ui/lib/download'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { LoadingOverlay } from '@winterop-com/sokkel-ui/Loading'
-import { WINDOWED_PANE_PART, WINDOWED_PANE_WORDS, WindowedPane, useWindowedPane } from '@winterop-com/sokkel-ui/WindowedPane'
+import { WindowedPane, useWindowedPane } from '@winterop-com/sokkel-ui/WindowedPane'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useLegendEntries, type LegendEntries } from './chart-legend'
 import { ChartLegend, type LegendStat, type LegendWords } from './ChartLegend'
 import type { ChartHandle } from './EChart'
 import { FrameDataContext, type FrameData } from './frame-data'
-import { PANEL_STATE_PART, PANEL_STATE_WORDS, PanelFailure, StaleMark } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { PanelFailure, StaleMark } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { PanelTools, usePanelTools } from '@winterop-com/sokkel-ui/dashboard/panel-tools'
+import { CHART_FRAME_PART } from './ChartFrame.shared'
+
+export { CHART_FRAME_PART, CHART_FRAME_WORDS } from './ChartFrame.shared'
 
 /** What the frame hands its chart: the legend's state, the handle the chart fills for export, and where it is drawn. */
 export interface ChartState {
@@ -47,27 +52,6 @@ export interface ChartFrameWords {
     /** The button that brings the chart back from its rows. */
     chart: string
     legend?: Partial<LegendWords>
-}
-
-export const CHART_FRAME_WORDS: ChartFrameWords = {
-    info: 'About this panel',
-    export: 'Export',
-    svg: 'Export as SVG',
-    png: 'Export as PNG',
-    ...WINDOWED_PANE_WORDS,
-    menu: 'Panel actions',
-    empty: 'No data for this range.',
-    loading: 'Loading',
-    data: 'Data',
-    chart: 'Chart',
-    ...PANEL_STATE_WORDS,
-}
-
-/** Where a catalog holds a chart frame's words; its window's and its panel state's are those parts' own. */
-export const CHART_FRAME_PART: WordsPart<ChartFrameWords> = {
-    id: 'chartFrame',
-    words: CHART_FRAME_WORDS,
-    from: [WINDOWED_PANE_PART, PANEL_STATE_PART],
 }
 
 const ChartDataTable = lazy(() => import('./ChartDataTable').then((module) => ({ default: module.ChartDataTable })))

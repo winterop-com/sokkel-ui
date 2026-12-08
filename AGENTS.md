@@ -133,6 +133,11 @@ and ask before acting.
     - Size: one scale, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, with `md` the part's ordinary
       size; never `default`, and a button drawn square for an icon alone says so with `square`, not
       with a size of its own (`size="sm" square`, never `icon-sm`).
+- A module that calls a hook, makes a context, is a class component or hands a prop a function starts
+  with `'use client'`, so the packages work in React Server Components. Such a module defines only
+  components, hooks and contexts: its plain values (words, parts, variants, constants, helpers) go in
+  `<module>.shared` beside it, which it re-exports, and a module without the directive imports them
+  from there. `src/rules.test.ts` holds it.
 - Words a component says are props with English defaults, so an app can translate them.
 - Words follow their context. An action or a search in a page or section drops the noun the page
   already names: on Roles the button is "New" and the field "Search", not "New role" and "Search

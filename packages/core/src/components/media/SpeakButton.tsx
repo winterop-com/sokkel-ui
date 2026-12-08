@@ -1,24 +1,22 @@
+'use client'
+
 import { CircleAlert, Square, Volume2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { IconButton } from '../IconButton'
 import { Button } from '../ui/button'
 import { Spinner } from '../ui/spinner'
 import { useOneSound } from './one-sound'
+import { SPEAK_BUTTON_PART, speakPress } from './SpeakButton.shared'
+
+export { SPEAK_BUTTON_PART, SPEAK_BUTTON_WORDS, speakPress } from './SpeakButton.shared'
 
 /** Where a read-aloud stands: waiting, fetching its audio, playing it, or failed. */
 export type SpeakState = 'idle' | 'loading' | 'playing' | 'error'
 
 /** What a press does: fetch the audio and play it, play the audio kept, stop it playing, or stop the fetch. */
 export type SpeakPress = 'load' | 'play' | 'stop' | 'cancel'
-
-/** What a press does in `state`, with the audio fetched before or not; after a failure it fetches again. */
-export function speakPress(state: SpeakState, kept: boolean): SpeakPress {
-    if (state === 'loading') return 'cancel'
-    if (state === 'playing') return 'stop'
-    return kept && state !== 'error' ? 'play' : 'load'
-}
 
 /** The audio `load` answers with: an address to play from, or the audio itself. */
 export type SpeakAudio = string | Blob
@@ -36,17 +34,6 @@ export interface SpeakButtonWords {
     /** Its text after a failure, when labeled; a press fetches the audio again. */
     retry: string
 }
-
-export const SPEAK_BUTTON_WORDS: SpeakButtonWords = {
-    speak: 'Read aloud',
-    loading: 'Loading the audio',
-    stop: 'Stop',
-    failed: 'The audio could not be played',
-    retry: 'Try again',
-}
-
-/** Where a catalog holds a speak button's words. */
-export const SPEAK_BUTTON_PART: WordsPart<SpeakButtonWords> = { id: 'speakButton', words: SPEAK_BUTTON_WORDS }
 
 export interface SpeakButtonProps {
     /**

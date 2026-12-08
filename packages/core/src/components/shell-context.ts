@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useEffect, useId, useLayoutEffect } from 'react'
 
 import type { DesktopWindow } from '../lib/desktop'

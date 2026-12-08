@@ -1,3 +1,5 @@
+'use client'
+
 import { Dialog } from '@base-ui/react/dialog'
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
@@ -7,8 +9,21 @@ import { cn } from '../lib/cn'
 import { IconButton } from './IconButton'
 import { ImageAnnotations, type ImageBox } from './ImageAnnotations'
 import { Button } from './ui/button'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
-import { writeCount } from '../lib/numbers'
+import { useWords } from '../lib/words'
+import { IMAGE_LIGHTBOX_PART, actualZoom, clampPan, clampZoom, fitScale, maxZoom, onImage, zoomAt } from './ImageLightbox.shared'
+
+export {
+    IMAGE_LIGHTBOX_MESSAGES,
+    IMAGE_LIGHTBOX_PART,
+    IMAGE_LIGHTBOX_WORDS,
+    actualZoom,
+    clampPan,
+    clampZoom,
+    fitScale,
+    maxZoom,
+    onImage,
+    zoomAt,
+} from './ImageLightbox.shared'
 
 /** The words an image lightbox says. */
 export interface ImageLightboxWords {
@@ -24,30 +39,6 @@ export interface ImageLightboxWords {
     actual: string
     /** Where the image shown sits among them, counting from 1: "3 of 12". */
     count: (index: number, total: number) => string
-}
-
-export const IMAGE_LIGHTBOX_WORDS: ImageLightboxWords = {
-    open: 'Open the image full screen',
-    close: 'Close',
-    previous: 'Previous image',
-    next: 'Next image',
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    fit: 'Fit to screen',
-    actual: 'Actual size',
-    count: (index, total) => `${writeCount(index)} of ${writeCount(total)}`,
-}
-
-/** Where a catalog holds an image lightbox's words, and the arguments its phrases name. */
-export const IMAGE_LIGHTBOX_PART: WordsPart<ImageLightboxWords> = {
-    id: 'imageLightbox',
-    words: IMAGE_LIGHTBOX_WORDS,
-    args: { count: 'index total' },
-}
-
-/** An image lightbox's phrases as ICU messages in English, for the catalog. */
-export const IMAGE_LIGHTBOX_MESSAGES: WordMessages<ImageLightboxWords> = {
-    count: '{index} of {total}',
 }
 
 /** One image a lightbox moves between. */
@@ -70,57 +61,12 @@ export interface Point {
 
 /** The room kept between the image and the stage's edges when it fits, in pixels. */
 const MARGIN = 24
-/** How far the zoom goes past the fit: this many times, or twice the image's own pixels when that is more. */
-const ZOOM_REACH = 4
 /** Each zoom button's step. */
 const ZOOM_STEP = 1.5
 /** How far a press may move before it counts as a drag rather than a press, in pixels. */
 const SLOP = 6
 /** How far a swipe of the whole image must go to move to the next one, in pixels. */
 const SWIPE = 60
-
-/** The share of its own size an image is drawn at to fit `room`, never larger than its own pixels. */
-export function fitScale(image: Size, room: Size): number {
-    if (image.width <= 0 || image.height <= 0) return 1
-    return Math.max(0, Math.min(1, room.width / image.width, room.height / image.height))
-}
-
-/** The most the zoom goes to, as a multiple of the fit: `ZOOM_REACH`, or twice the image's own pixels when that is more. */
-export function maxZoom(fit: number): number {
-    return fit > 0 ? Math.max(ZOOM_REACH, 2 / fit) : ZOOM_REACH
-}
-
-/** A zoom held between the fit (1) and `max`. */
-export function clampZoom(zoom: number, max: number): number {
-    if (!Number.isFinite(zoom)) return 1
-    return Math.min(Math.max(1, max), Math.max(1, zoom))
-}
-
-/**
- * A pan held so the zoomed image never leaves a gap at an edge it overflows: centered on an axis
- * where it is smaller than the stage, and no further than its overflow on one where it is larger.
- * `drawn` is the image's size at the fit, `zoom` how far it is zoomed past that.
- */
-export function clampPan(pan: Point, drawn: Size, zoom: number, stage: Size): Point {
-    const spareX = Math.max(0, (drawn.width * zoom - stage.width) / 2)
-    const spareY = Math.max(0, (drawn.height * zoom - stage.height) / 2)
-    // Adding zero turns a negative zero into zero.
-    return {
-        x: Math.min(spareX, Math.max(-spareX, pan.x)) + 0,
-        y: Math.min(spareY, Math.max(-spareY, pan.y)) + 0,
-    }
-}
-
-/** The pan that keeps the point under `at`, measured from the stage's middle, in place as the zoom goes from `from` to `to`. */
-export function zoomAt(pan: Point, at: Point, from: number, to: number): Point {
-    const ratio = to / from
-    return { x: at.x - (at.x - pan.x) * ratio, y: at.y - (at.y - pan.y) * ratio }
-}
-
-/** The zoom a double press goes to from the fit: the image's own pixels, or twice the fit for an image already shown at its own size. */
-export function actualZoom(fit: number): number {
-    return fit > 0 && 1 / fit > 1.01 ? 1 / fit : 2
-}
 
 interface View {
     zoom: number
@@ -139,12 +85,6 @@ interface Gesture {
     moved: boolean
     /** Whether the first press landed on the image rather than the ground around it. */
     onImage: boolean
-}
-
-/** Whether a point, measured from the stage's middle, lies on the image as the view draws it. */
-export function onImage(at: Point, drawn: Size | undefined, view: { zoom: number; pan: Point }): boolean {
-    if (drawn === undefined) return true
-    return Math.abs(at.x - view.pan.x) <= (drawn.width * view.zoom) / 2 && Math.abs(at.y - view.pan.y) <= (drawn.height * view.zoom) / 2
 }
 
 function distance(a: Point, b: Point): number {

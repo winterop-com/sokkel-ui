@@ -1,10 +1,15 @@
+'use client'
+
 import { Search, X } from 'lucide-react'
 import { useRef, type AriaAttributes, type ComponentProps, type Ref } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { useShortcuts } from '../hooks/use-shortcuts'
 import { cn } from '../lib/cn'
 import { Input } from './ui/input'
+import { SEARCH_FIELD_PART } from './SearchField.shared'
+
+export { SEARCH_FIELD_PART, SEARCH_FIELD_WORDS } from './SearchField.shared'
 
 /** The words a search field says. */
 export interface SearchFieldWords {
@@ -12,14 +17,6 @@ export interface SearchFieldWords {
     /** What the empty field shows, unless `placeholder` gives it. */
     placeholder: string
 }
-
-export const SEARCH_FIELD_WORDS: SearchFieldWords = {
-    placeholder: 'Search',
-    clear: 'Clear the search',
-}
-
-/** Where a catalog holds a search field's words. */
-export const SEARCH_FIELD_PART: WordsPart<SearchFieldWords> = { id: 'searchField', words: SEARCH_FIELD_WORDS }
 
 /** A `data-*` attribute, passed through to the text input as it is. */
 export type SearchFieldDataAttributes = { [name: `data-${string}`]: string | number | boolean | undefined }

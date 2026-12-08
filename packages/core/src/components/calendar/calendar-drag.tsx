@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * What the week and month views move their events with, loaded the first time one is drawn with
  * `onEventMove`: the events on the drag engine, and the days as the places they land on.
@@ -6,7 +8,8 @@ import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { getEventCoordinates } from '@dnd-kit/utilities'
 import type { ReactNode } from 'react'
 
-import { DragDrop, dragData, dragPoint, fromKeyboard, useDragItem, useDropTarget, type DragHandleProps } from '../DragDrop'
+import { DragDrop, useDragItem, useDropTarget, type DragHandleProps } from '../DragDrop'
+import { dragData, dragPoint, fromKeyboard } from '../DragDrop.shared'
 
 /** Where a carried event is: the pointer now and where it was pressed, and the day under it. */
 export interface CalendarCarry {

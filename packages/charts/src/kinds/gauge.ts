@@ -1,5 +1,6 @@
 import { aggregate, aggregateAt, numberOf } from '../data'
-import { SERIES_ORDER, type ChartLook } from '../look'
+import { type ChartLook } from '../look'
+import { SERIES_ORDER } from '../look.shared'
 import { shareOn, stepAt } from '../stats'
 import { tickWriter } from './axes'
 import { written, fieldsOf, type ChartBuilder, type ChartSpec, type ChartStep, type GaugeDial } from './spec'

@@ -1,3 +1,5 @@
+'use client'
+
 import { Pause, Play, RotateCcw, RotateCw, Volume1, Volume2, VolumeX } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -7,22 +9,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenu
 import { AudioScrubber } from '../ui/waveform'
 import { MediaSlider } from './MediaSlider'
 import { formatRemaining, formatTime, type MediaRange } from './time'
+import { MEDIA_RATES, SEEK_LARGE_STEP, SEEK_STEP, formatRate, toneButton } from './MediaControls.shared'
+
+export { MEDIA_RATES, SEEK_LARGE_STEP, SEEK_STEP, formatRate, toneButton } from './MediaControls.shared'
 
 /** Where controls sit: on a surface of the app, or over a picture, light on dark in either scheme. */
 export type MediaTone = 'surface' | 'overlay'
-
-/** A control drawn over the picture. */
-const ON_PICTURE =
-    'text-terminal-foreground hover:bg-terminal-foreground/15 hover:text-terminal-foreground dark:hover:bg-terminal-foreground/15 aria-expanded:bg-terminal-foreground/15 aria-expanded:text-terminal-foreground'
-
-/** The class a ghost button takes for its tone. */
-export function toneButton(tone: MediaTone): string | undefined {
-    return tone === 'overlay' ? ON_PICTURE : undefined
-}
-
-/** How far one arrow key moves the position, and how far Page Up and Page Down move it, in seconds. */
-export const SEEK_STEP = 5
-export const SEEK_LARGE_STEP = 30
 
 /**
  * How large the transport is drawn: `sm` in a bar, `md` in a tall panel, `lg` on a screen of its
@@ -196,14 +188,6 @@ export function Position({
             <span className={cn(time, 'shrink-0', tone === 'overlay' && 'text-terminal-muted')}>{formatRemaining(at, duration)}</span>
         </div>
     )
-}
-
-/** The playback speeds a speed menu offers unless told others, as multiples of normal speed. */
-export const MEDIA_RATES: readonly number[] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
-
-/** A speed as the menu writes it, such as "1.25x". */
-export function formatRate(rate: number): string {
-    return `${String(rate)}x`
 }
 
 export interface RateMenuProps {

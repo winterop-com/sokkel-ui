@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { funnelStages, stageColor } from './legend-series'
 import { written, wordsOf, type ChartBuilder } from './spec'
 

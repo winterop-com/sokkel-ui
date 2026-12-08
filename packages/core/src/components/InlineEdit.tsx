@@ -1,3 +1,5 @@
+'use client'
+
 import { PencilIcon } from 'lucide-react'
 import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
 
@@ -5,8 +7,6 @@ import { cn } from '../lib/cn'
 import {
     AT_REST,
     draftOf,
-    EDIT_PART,
-    EDIT_WORDS,
     editCycle,
     failureOf,
     readDraft,
@@ -19,7 +19,10 @@ import {
     type EditWords,
 } from '../lib/edit'
 import { InlineEditor } from './inline-edit-parts'
-import { useLocale, useWords, type WordsPart } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
+import { INLINE_EDIT_PART } from './InlineEdit.shared'
+
+export { INLINE_EDIT_PART, INLINE_EDIT_WORDS } from './InlineEdit.shared'
 
 export type { EditedValue, EditOption, EditorKind, EditValue, EditWords }
 
@@ -30,11 +33,6 @@ export interface InlineEditWords extends EditWords {
     /** Drawn for a value that is empty, unless `placeholder` says otherwise. */
     empty: string
 }
-
-export const INLINE_EDIT_WORDS: InlineEditWords = { ...EDIT_WORDS, edit: 'Edit', empty: 'Empty' }
-
-/** Where a catalog holds an inline edit's words. */
-export const INLINE_EDIT_PART: WordsPart<InlineEditWords> = { id: 'inlineEdit', words: INLINE_EDIT_WORDS, from: [EDIT_PART] }
 
 export interface InlineEditProps<K extends EditorKind = 'text'> {
     /** The value's name, which names the editor: Schedule, Retries, Owner. */

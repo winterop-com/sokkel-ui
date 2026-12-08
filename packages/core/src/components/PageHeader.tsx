@@ -1,14 +1,19 @@
+'use client'
+
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useContext, type ReactNode } from 'react'
 
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { IconButton } from './IconButton'
-import { identityOf } from './ItemHeading'
+import { identityOf } from './ItemHeading.shared'
 import { Link } from './Link'
 import { ShellTrailAsk, useShellTrail } from './shell-context'
 import { Toolbar, type ToolbarItem } from './Toolbar'
 import type { Crumb } from './TopBar'
+import { PAGE_HEADER_PART } from './PageHeader.shared'
+
+export { PAGE_HEADER_PART, PAGE_HEADER_WORDS } from './PageHeader.shared'
 
 /** The words the header says, each with an English default. */
 export interface PageHeaderWords {
@@ -20,12 +25,6 @@ export interface PageHeaderWords {
     /** The chevron that opens a split item's related ways. */
     moreWays: string
 }
-
-/** A page header's own words in English; a header with words of its own starts from these. */
-export const PAGE_HEADER_WORDS: PageHeaderWords = { back: 'Back', trail: 'Where you are', more: 'More', moreWays: 'More ways' }
-
-/** Where a catalog holds a page header's words. */
-export const PAGE_HEADER_PART: WordsPart<PageHeaderWords> = { id: 'pageHeader', words: PAGE_HEADER_WORDS }
 
 export interface PageHeaderProps {
     /** The page's title: its text, or a part drawn in its place, such as an `InlineEdit` with `variant="title"`. */

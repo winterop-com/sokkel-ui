@@ -1,12 +1,17 @@
+'use client'
+
 import { Box } from 'lucide-react'
 import { useState, type DragEvent } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { blockBadge, GRAPH_DRAG_TYPE, groupBlocks, type BlockGroup, type PipelineBlock } from './blocks'
 import { Chip } from '@winterop-com/sokkel-ui/Chip'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
+import { BLOCK_PALETTE_PART } from './BlockPalette.shared'
+
+export { BLOCK_PALETTE_PART, BLOCK_PALETTE_WORDS } from './BlockPalette.shared'
 
 /** The words a palette says. */
 export interface BlockPaletteWords {
@@ -19,17 +24,6 @@ export interface BlockPaletteWords {
     hint: string
     clear: string
 }
-
-export const BLOCK_PALETTE_WORDS: BlockPaletteWords = {
-    label: 'Blocks',
-    search: 'Search blocks',
-    none: 'No block matches',
-    hint: 'Drag a block onto the canvas, or click it to add it after the chosen step.',
-    clear: 'Clear the search',
-}
-
-/** Where a catalog holds a block palette's words. */
-export const BLOCK_PALETTE_PART: WordsPart<BlockPaletteWords> = { id: 'blockPalette', words: BLOCK_PALETTE_WORDS }
 
 export interface BlockRowProps {
     block: PipelineBlock

@@ -4,10 +4,14 @@ import * as React from 'react'
 import { Questionnaire as QuestionnairePrimitive } from '@shadcn/react/questionnaire'
 import { cn } from '../../lib/cn'
 import { INVALID_EDGE } from '../../lib/issue-edge'
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 
-import { buttonVariants, type Button } from './button'
+import { type Button } from './button'
+import { buttonVariants } from './button.shared'
 import { CheckIcon } from 'lucide-react'
+import { QUESTIONNAIRE_PART } from './questionnaire.shared'
+
+export { QUESTIONNAIRE_PART, QUESTIONNAIRE_WORDS } from './questionnaire.shared'
 
 export type QuestionnaireProps = React.ComponentProps<typeof QuestionnairePrimitive.Root>
 
@@ -178,11 +182,6 @@ export interface QuestionnaireWords {
     next: string
     submit: string
 }
-
-export const QUESTIONNAIRE_WORDS: QuestionnaireWords = { previous: 'Previous', skip: 'Skip', next: 'Next', submit: 'Submit' }
-
-/** Where a catalog holds a questionnaire's words. */
-export const QUESTIONNAIRE_PART: WordsPart<QuestionnaireWords> = { id: 'questionnaire', words: QUESTIONNAIRE_WORDS }
 
 export type QuestionnairePreviousProps = React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
     Pick<React.ComponentProps<typeof Button>, 'size' | 'variant'>

@@ -1,3 +1,5 @@
+'use client'
+
 import type { Feature, FeatureCollection } from 'geojson'
 import { Download, Expand, Globe, LocateFixed, Map as MapIcon, Minus, Plus, Shrink } from 'lucide-react'
 import type { Map as MapLibreMap, MapGeoJSONFeature, PaddingOptions, PointLike, StyleSpecification } from 'maplibre-gl'
@@ -7,9 +9,9 @@ import { createPortal } from 'react-dom'
 import { Link } from '@winterop-com/sokkel-ui/Link'
 import { useLongWait } from '@winterop-com/sokkel-ui/Loading'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '@winterop-com/sokkel-ui/lib/words'
+import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { download } from '@winterop-com/sokkel-ui/lib/download'
-import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '@winterop-com/sokkel-ui/lib/fullscreen'
+import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '@winterop-com/sokkel-ui/lib/fullscreen.shared'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { ButtonGroup } from '@winterop-com/sokkel-ui/primitives/button-group'
 import { Spinner } from '@winterop-com/sokkel-ui/primitives/spinner'
@@ -39,7 +41,8 @@ import {
 import { BasemapSwitcher } from './BasemapSwitcher'
 import { ControlButton } from './control'
 import { resolveColors } from './color'
-import { ID_PROPERTY, MapContext, useMapContext, type MapContextValue, type MapCorner, type MapLayerEntry } from './context'
+import { MapContext, useMapContext, type MapContextValue, type MapCorner, type MapLayerEntry } from './context'
+import { ID_PROPERTY } from './context.shared'
 import { anchorOf, unionBounds, type Bounds, type LngLat } from './geometry'
 import {
     FLAT_SKY,
@@ -58,7 +61,10 @@ import {
     starlight,
     zoomedByHand,
 } from './globe'
-import { labelRegistry } from './layer'
+import { labelRegistry } from './layer.shared'
+import { type Engine, MAP_PART, loadEngine, loadedEngine, pitchAtZoom } from './MapView.shared'
+
+export { MAP_MESSAGES, MAP_PART, MAP_WORDS, loadMapEngine, pitchAtZoom } from './MapView.shared'
 
 export type { MapCorner } from './context'
 
@@ -83,35 +89,6 @@ export interface MapWords {
     retry: string
     /** The note under the map when its layers left out features whose geometry they could not read. */
     unreadable: (count: number) => string
-}
-
-export const MAP_WORDS: MapWords = {
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    fit: 'Fit to the data',
-    fullscreen: 'Full screen',
-    exitFullscreen: 'Exit full screen',
-    globe: 'View as a globe',
-    flat: 'View as a flat map',
-    basemap: 'Basemap',
-    export: 'Export as PNG',
-    loading: 'Loading the map',
-    unavailable: 'This browser cannot draw the map, because WebGL is not available.',
-    failed: 'The map could not be loaded.',
-    retry: 'Try again',
-    unreadable: (count) =>
-        count === 1
-            ? '1 geometry could not be read and is not drawn.'
-            : `${count.toLocaleString('en-US')} geometries could not be read and are not drawn.`,
-}
-
-/** Where a catalog holds a map's words, and the arguments its phrases name. */
-export const MAP_PART: WordsPart<MapWords> = { id: 'map', words: MAP_WORDS, args: { unreadable: 'count' } }
-
-/** A map's phrases as ICU messages in English, for the catalog. */
-export const MAP_MESSAGES: WordMessages<MapWords> = {
-    unreadable:
-        '{count, plural, =1 {1 geometry could not be read and is not drawn.} other {# geometries could not be read and are not drawn.}}',
 }
 
 /** How the map is projected: flat, or as a globe. */
@@ -171,13 +148,6 @@ export interface ZoomPitch {
 }
 
 const ZOOM_PITCH: Required<ZoomPitch> = { from: 10, to: 14, pitch: 45 }
-
-/** How far the map leans at a zoom: level up to `from`, by `pitch` from `to` on, and easing in and out between. */
-export function pitchAtZoom(zoom: number, { from, to, pitch }: Required<ZoomPitch>): number {
-    if (to <= from) return zoom >= to ? pitch : 0
-    const share = Math.min(1, Math.max(0, (zoom - from) / (to - from)))
-    return pitch * share * share * (3 - 2 * share)
-}
 
 /**
  * How the map glides on once a drag lets go of it: it leaves the hand at the speed it was dragged
@@ -342,34 +312,6 @@ function webglAvailable(): boolean {
         }
     }
     return webgl
-}
-
-type Engine = typeof import('./engine')
-
-let engine: Promise<Engine> | undefined
-let loaded: Engine | undefined
-
-/** maplibre, fetched once by the first map drawn and shared by the rest. */
-function loadEngine(): Promise<Engine> {
-    engine ??= import('./engine').then(
-        (module) => {
-            loaded = module
-            return module
-        },
-        (error: unknown) => {
-            engine = undefined
-            throw error
-        },
-    )
-    return engine
-}
-
-/**
- * Loads the map engine, once, and resolves when it is ready. `MapView` calls it itself the first
- * time a map is drawn; an app that knows a map is coming can call it ahead, so the map draws at once.
- */
-export function loadMapEngine(): Promise<void> {
-    return loadEngine().then(() => undefined)
 }
 
 /** The tokens the map itself paints with: the ground, place names, the globe's horizon, the graticule, a geometry basemap's land and the credits. */
@@ -559,7 +501,7 @@ export function MapView({
     const said = useWords(MAP_PART, words)
     const shown = controls === false ? null : controls === true ? CONTROLS : { ...CONTROLS, ...controls }
     const [supported] = useState(webglAvailable)
-    const [maplibre, setMaplibre] = useState<Engine | 'failed' | undefined>(loaded)
+    const [maplibre, setMaplibre] = useState<Engine | 'failed' | undefined>(loadedEngine())
     const [scope, setScope] = useState<HTMLDivElement | null>(null)
     const [stage, setStage] = useState<HTMLDivElement | null>(null)
     const [canvasHost, setCanvasHost] = useState<HTMLDivElement | null>(null)

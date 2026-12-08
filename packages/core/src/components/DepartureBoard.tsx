@@ -1,9 +1,14 @@
+'use client'
+
 import { Bus, Info, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { LineBadge, type LineHue } from './LineBadge'
+import { DEPARTURE_BOARD_PART } from './DepartureBoard.shared'
+
+export { DEPARTURE_BOARD_MESSAGES, DEPARTURE_BOARD_PART, DEPARTURE_BOARD_WORDS } from './DepartureBoard.shared'
 
 /**
  * How a departure runs: on time; late, with a new time; cancelled; replaced, such as by a bus; or
@@ -47,29 +52,6 @@ export interface DepartureBoardWords {
     via: string
     /** Said where there is nothing to leave. */
     empty: string
-}
-
-export const DEPARTURE_BOARD_WORDS: DepartureBoardWords = {
-    title: 'Departures',
-    track: 'Track',
-    cancelled: 'Cancelled',
-    replaced: 'Replacement bus',
-    changed: 'New track',
-    delayed: (time) => `New time ${time}`,
-    via: 'via',
-    empty: 'No departures',
-}
-
-/** Where a catalog holds a departure board's words, and the arguments its phrases name. */
-export const DEPARTURE_BOARD_PART: WordsPart<DepartureBoardWords> = {
-    id: 'departureBoard',
-    words: DEPARTURE_BOARD_WORDS,
-    args: { delayed: 'time' },
-}
-
-/** A departure board's phrases as ICU messages in English, for the catalog. */
-export const DEPARTURE_BOARD_MESSAGES: WordMessages<DepartureBoardWords> = {
-    delayed: 'New time {time}',
 }
 
 /** `md` for a board in a page, `lg` for a screen on a wall read from across a hall. */

@@ -1,3 +1,5 @@
+'use client'
+
 import { Ellipsis, Maximize, Minimize, PictureInPicture2, Play, RefreshCw, RotateCcw, RotateCw } from 'lucide-react'
 import {
     useCallback,
@@ -15,10 +17,10 @@ import {
     type Ref,
 } from 'react'
 
-import { useWords, type WordsPart } from '../../lib/words'
+import { useWords } from '../../lib/words'
 import { useStored } from '../../hooks/use-stored'
 import { cn } from '../../lib/cn'
-import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '../../lib/fullscreen'
+import { enterFullscreen, exitFullscreen, fullscreenElement, subscribeFullscreen } from '../../lib/fullscreen.shared'
 import type { Store } from '../../lib/stored'
 import { Button } from '../ui/button'
 import { VideoControlsContext } from './video-controls'
@@ -47,7 +49,8 @@ import {
     type CaptionStyle,
 } from './captions'
 import { CaptionsMenu } from './CaptionsMenu'
-import { formatRate, LiveMark, MEDIA_RATES, PlayButton, Position, RateMenu, TransportButton, VolumeControl } from './MediaControls'
+import { LiveMark, PlayButton, Position, RateMenu, TransportButton, VolumeControl } from './MediaControls'
+import { formatRate, MEDIA_RATES } from './MediaControls.shared'
 import { useOneSound } from './one-sound'
 import { type MediaRange } from './time'
 import {
@@ -65,15 +68,13 @@ import {
     type VideoError,
     type VideoSource,
 } from './video-source'
-import {
-    containedRect,
-    VideoPictureLayer,
-    VideoPictureProvider,
-    viewTransform,
-    type PictureRegion,
-    type VideoPictureValue,
-} from './video-picture'
-import { readVideoStats, type VideoStats } from './video-stats'
+import { VideoPictureLayer, VideoPictureProvider, type PictureRegion, type VideoPictureValue } from './video-picture'
+import { containedRect, viewTransform } from './video-picture.shared'
+import { type VideoStats } from './video-stats'
+import { readVideoStats } from './video-stats.shared'
+import { VIDEO_PLAYER_PART } from './VideoPlayer.shared'
+
+export { VIDEO_PLAYER_PART, VIDEO_PLAYER_WORDS } from './VideoPlayer.shared'
 
 export type { VideoError, VideoErrorKind, VideoSource, VideoSourceAttach, VideoSourceReport, VideoSourceStats } from './video-source'
 export type { VideoStats } from './video-stats'
@@ -138,41 +139,6 @@ export interface VideoPlayerWords {
     /** Said where the position would be, on a live feed. */
     live: string
 }
-
-export const VIDEO_PLAYER_WORDS: VideoPlayerWords = {
-    play: 'Play',
-    pause: 'Pause',
-    mute: 'Mute',
-    unmute: 'Unmute',
-    volume: 'Volume',
-    seek: 'Seek',
-    speed: 'Playback speed',
-    quality: 'Quality',
-    more: 'More',
-    captions: 'Captions',
-    captionsOff: 'Off',
-    captionSize: 'Size',
-    captionColor: 'Color',
-    captionBackground: 'Background',
-    captionEdge: 'Edge',
-    captionColors: { white: 'White', yellow: 'Yellow', green: 'Green', cyan: 'Cyan', magenta: 'Magenta' },
-    captionBackgrounds: { none: 'None', translucent: 'Translucent', solid: 'Solid' },
-    captionEdges: { outline: 'Outline', shadow: 'Drop shadow', none: 'None' },
-    pictureInPicture: 'Picture in picture',
-    exitPictureInPicture: 'Exit picture in picture',
-    fullscreen: 'Fullscreen',
-    exitFullscreen: 'Exit fullscreen',
-    back: 'Back 10 seconds',
-    forward: 'Forward 10 seconds',
-    retrying: 'Trying again',
-    failed: 'The video could not be played',
-    unsupported: 'This video cannot be played in this browser',
-    retry: 'Retry',
-    live: 'Live',
-}
-
-/** Where a catalog holds a video player's words. */
-export const VIDEO_PLAYER_PART: WordsPart<VideoPlayerWords> = { id: 'videoPlayer', words: VIDEO_PLAYER_WORDS }
 
 /** What an app does to a player from outside, as its own shortcuts and controls drive it. */
 export interface VideoPlayerHandle {

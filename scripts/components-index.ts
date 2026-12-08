@@ -27,6 +27,8 @@ export type PackageDir = (typeof PACKAGES)[number]
 /** The folders under a package's `src` its build makes a module of every file in, as its `vite.config.ts` names them. */
 const folders = (pkg: PackageDir): string[] => (pkg === 'core' ? ['components', 'hooks', 'lib'] : [''])
 
+/** The reason a private client module's `.shared` beside it is private too. */
+const SHARED = "the plain values of the private client module beside it, kept apart from its `'use client'`"
 const KIND_BUILDER = "a chart kind's builder, reached through the registry `kinds` exports"
 const KIND_LEGEND = "the legends of some kinds and the shaping they share with those kinds' builders, loaded through `kinds/legends`"
 
@@ -41,26 +43,34 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/code/markdown': "`CodeEditor`'s markdown language, which it carries by name",
         'components/code/shared':
             'a document several `CodeEditor`s edit as one; `SharedDocument`, `useSharedDocument` and `useSharedText` are exported by `CodeEditor`',
+        'components/code/shared.shared': SHARED,
         'components/code/schema': "`CodeEditor`'s JSON Schema checks and completion; `CodeSchemaWords` is exported by `CodeEditor`",
         'components/code/steady': 'how `CodeEditor` tells a prop given afresh from one that changed',
+        'components/code/steady.shared': SHARED,
         'components/markdown-view': '`Markdown` and `PlainMarkdown` as drawn, without their engines; both export its types',
+        'components/markdown-view.shared': SHARED,
         'components/dashboard/range-times': 'the times a `TimeRangePicker` with `times` takes, loaded with its calendar',
         'components/day-pick': 'the calendar the date fields pick from, loaded on first use',
+        'components/day-pick.shared': SHARED,
         'components/entry':
             'what the typed fields share: the value held as text, its issues and its frame; `EntryFieldProps` is exported by each field',
+        'components/entry.shared': SHARED,
         'components/field-rows':
             'the gap `Columns` with `fields` hands each `Field` so a row of fields lines up, and the tone a control draws its own edge in',
         'components/inline-edit-parts': 'the editors `InlineEdit` and the cells `tableEditing` edits share',
         'components/panel-strip':
             "the strip of a `SidePanel`'s tabs `Shell` draws on a phone with `panelStrip` and the types the context names",
+        'components/panel-strip.shared': SHARED,
         'components/option-list':
             'the searchable list `FilterChip`, `FilterBar` and their menus draw values in; `FilterOption` is exported by `FilterChip`',
         'components/emoji-data':
             'the emoji data set as `EmojiPicker` loads and searches it; `loadEmojiData`, `searchEmoji` and the types are exported by `EmojiPicker`',
         'components/composer-core':
             "the text both composers share (typing, Enter to send, the mention suggestions and a paste's files) and their unseen file picker",
+        'components/composer-core.shared': SHARED,
         'components/Mentions':
             'the suggestions at the caret both composers share; `ComposerMentions` and the types it names are exported by `Composer` and `MessageComposer`',
+        'components/Mentions.shared': SHARED,
         'components/media/CaptionsMenu':
             "the captions button and menu `VideoPlayer` draws; its words are `VideoPlayer`'s and its options are in `media/captions`",
         'components/media/video-controls':
@@ -71,21 +81,26 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/pickers': 'the popup the date and time fields pick in, and the list of times',
         'components/reasoning':
             "a model's thinking folded behind a line, which `AssistantReply` and `AnswerColumn` draw; `wordCount` is exported by `AssistantReply`",
+        'components/reasoning.shared': SHARED,
         'components/schema/checker':
             '`validate` loaded on first use, for `SchemaForm` and `CodeEditor`; an app preloads it with `loadSchemaChecks`',
         'components/schema/checks': 'what the checker loads in one fetch: `validate` and the words for its issues',
         'components/schema/issue-words': "`SchemaForm`'s words for each issue, loaded with the checker",
         'components/schema/MapField': "`SchemaForm`'s key/value table for a map of scalars",
+        'components/schema/MapField.shared': SHARED,
         'components/schema/patterns': "the checker's schema patterns, each tested only as far as it answers quickly",
         'components/drag-parts':
             'what `RailDrops` and `RepeatedDrag` hand the rail and a `RepeatedGroup` to drag with, so neither part loads the drag engine itself',
         'components/settings-parts':
             'the search, the sections, the rows and the reset `SettingsDialog` draws with; their types are exported by it',
+        'components/settings-parts.shared': SHARED,
         'components/shell-context': 'the contexts `Shell` hands the parts drawn inside it',
         'components/table-cell':
             'what a cell knows of the table it is drawn in, apart from `DataTable` so `TagChips` reads it without the table; `useTableCell` and `TableCell` are exported by `DataTable`',
+        'components/table-cell.shared': SHARED,
         'components/table-reorder':
             "what `DataTable` drags its rows with, loaded the first time a table with `onReorder` or a `dragKind` is drawn; its words are `DataTable`'s",
+        'components/table-reorder.shared': SHARED,
         'components/theme-swatch': "a theme's sample before its name, which the theme picker and a select field's options lead with",
         'components/calendar/calendar-drag':
             'what the week and month views move their events with, loaded the first time one is drawn with `onEventMove`',
@@ -106,16 +121,22 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
             "how `DataTable` places, draws and measures stacked cards that grow, loaded the first time a table's cards grow",
         'components/table-deferred':
             "what `DataTable` needs only after its first paint: Base UI's checkbox, the watch that measures its content cells again, and its menus' lists",
+        'components/table-deferred.shared': SHARED,
         'components/ui/checkbox-look':
             "the checkbox's look, which `primitives/checkbox` wears and `DataTable` draws its selection boxes in until it has loaded, and `PlainCheckbox`, the box `CheckboxField` and `SchemaForm` draw in it",
+        'components/ui/checkbox-look.shared': SHARED,
         'components/ui/cmdk': 'the searchable list of commands `primitives/command` draws, taken from cmdk without its dialog',
+        'components/ui/cmdk.shared': SHARED,
         'components/ui/context-menu-engine': "Base UI's context menu, which `primitives/context-menu` loads on first use",
         'components/ui/deferred-menu': "the stand-in triggers menus draw until Base UI's menu has loaded, and the loading",
+        'components/ui/deferred-menu.shared': SHARED,
         'components/ui/menu-engine': "Base UI's menu, which `primitives/dropdown-menu` and `AccountMenu` load on first use",
         'hooks/use-drag-size': "the drag on a resizable edge, for the library's own panels",
         'hooks/use-file-drop': 'files dragged onto `DropZone` and `FileField`, which take them',
+        'hooks/use-file-drop.shared': SHARED,
         'hooks/use-busy-release':
             'the wait after which a busy palette or dialog offers Stop waiting, and which closes it heeds then; their `busyRelease` options set it',
+        'hooks/use-busy-release.shared': SHARED,
         'lib/css-pixels': 'a length token in pixels, for a part that hands a size to an engine',
         'lib/durations':
             'the waits in ms that tokens.json defines, which `useBusyRelease`, `useSearch` and a tooltip that takes a tap read',
@@ -148,6 +169,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         ChartDataTable: "a chart's rows as a table, which `ChartFrame` loads the first time its data view opens",
         'frame-data': "where a chart in a `ChartFrame` says what it draws, for the frame's data view",
         EChart: 'the raw ECharts wrapper `Chart` and the panels draw through; an app draws a chart with `Chart` and a kind, never with an ECharts option it builds',
+        'EChart.shared': SHARED,
         engine: 'the ECharts parts a chart loads on first use',
         'kinds/axes': 'the axes, ticks and marks the builders share, apart from any builder',
         'kinds/words':
@@ -189,6 +211,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'kinds/waterfall': KIND_BUILDER,
         'legend-table': "a legend's table mode, which `ChartLegend` loads the first time it draws one",
         look: "the theme's colors and sizes a builder reads; `ChartLook` is exported by `EChart`",
+        'look.shared': SHARED,
         scales: 'the scales the kinds share',
         shapes: 'rows shaped for the kinds',
         stats: 'the arithmetic the kinds share',
@@ -199,20 +222,25 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
     maps: {
         color: 'tokens resolved to colors maplibre can draw',
         context: "the map's context its layers, legends and controls share; `MapCorner` is exported by `MapView`",
+        'context.shared': SHARED,
         control: "the button the map's own controls and its tools stand in its corners as",
         effects: "the WebGL layer and the frames the coverage sweep and the links' flow are drawn with",
+        'effects.shared': SHARED,
         engine: 'maplibre, its stylesheet and its worker, loaded the first time a map is drawn; `loadMapEngine` in `MapView` fetches it ahead',
         globe: "the globe's sky",
         layer: 'what the layers share; `FeatureAccessor` is exported by each layer',
+        'layer.shared': SHARED,
     },
     graph: {
         context: "the canvas's context its nodes and edges share",
         force: 'the live force layout `NetworkGraph`\'s `layout="force"` runs on d3-force',
+        'force.shared': SHARED,
         'use-graph-layout': 'the elk layout `GraphCanvas` waits on',
     },
     terminal: {
         host: 'what `TerminalView` decides of its box and its links, apart from xterm',
         look: "the terminal's colors and type, read from the tokens",
+        'look.shared': SHARED,
         session: "the text of `Terminal`'s entries; `TerminalEntry` is exported by `Terminal`",
     },
     media: {

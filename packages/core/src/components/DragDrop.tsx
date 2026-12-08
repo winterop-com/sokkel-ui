@@ -1,11 +1,10 @@
+'use client'
+
 import {
-    closestCorners,
     DndContext,
     DragOverlay,
     KeyboardSensor,
     PointerSensor,
-    pointerWithin,
-    rectIntersection,
     TouchSensor,
     useDndMonitor,
     useDraggable,
@@ -14,8 +13,6 @@ import {
     useSensors,
     type Active,
     type Announcements,
-    type Collision,
-    type CollisionDetection,
     type Modifier,
     type DragEndEvent,
     type DragMoveEvent,
@@ -36,7 +33,6 @@ import {
     useRef,
     useState,
     type HTMLAttributes,
-    type KeyboardEvent,
     type PointerEvent as ReactPointerEvent,
     type ReactNode,
     type TouchEvent as ReactTouchEvent,
@@ -44,7 +40,34 @@ import {
 
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import {
+    DRAG_DROP_PART,
+    carriedTo,
+    dragCollision,
+    dragData,
+    followPointer,
+    fromKeyboard,
+    holds,
+    middle,
+    sortable,
+    stopFollowingPointer,
+    takes,
+} from './DragDrop.shared'
+
+export {
+    DRAG_DROP_MESSAGES,
+    DRAG_DROP_PART,
+    DRAG_DROP_WORDS,
+    carriedTo,
+    dragCollision,
+    dragData,
+    dragPoint,
+    fromKeyboard,
+    joinHandlers,
+    takes,
+    withKeys,
+} from './DragDrop.shared'
 
 /**
  * What a thing being dragged, or a place it is dropped on, carries: what kind it is, its name for a
@@ -84,56 +107,6 @@ export interface DragDropWords {
     /** Said when it is let go where nothing takes it. */
     putBack: (item: string) => string
     cancelled: (item: string) => string
-}
-
-export const DRAG_DROP_WORDS: DragDropWords = {
-    instructions:
-        'To pick it up, press Space or Enter. Move it with the arrow keys, press Space or Enter to drop it, or Escape to put it back.',
-    pickedUp: (item) => `Picked up ${item}.`,
-    over: (item, target) => `${item} is over ${target}.`,
-    place: (item, place, count) => `${item} is at ${place.toLocaleString('en-US')} of ${count.toLocaleString('en-US')}.`,
-    dropped: (item, target) => `${item} was dropped on ${target}.`,
-    placed: (item, place, count) => `${item} was dropped at ${place.toLocaleString('en-US')} of ${count.toLocaleString('en-US')}.`,
-    putBack: (item) => `${item} was put back.`,
-    cancelled: (item) => `Moving ${item} was cancelled; it is back where it was.`,
-}
-
-/** Where a catalog holds what drag and drop says, and the arguments its phrases name. */
-export const DRAG_DROP_PART: WordsPart<DragDropWords> = {
-    id: 'dragDrop',
-    words: DRAG_DROP_WORDS,
-    args: {
-        pickedUp: 'item',
-        over: 'item target',
-        place: 'item place count',
-        dropped: 'item target',
-        placed: 'item place count',
-        putBack: 'item',
-        cancelled: 'item',
-    },
-}
-
-/** Drag and drop's phrases as ICU messages in English, for the catalog. */
-export const DRAG_DROP_MESSAGES: WordMessages<DragDropWords> = {
-    pickedUp: 'Picked up {item}.',
-    over: '{item} is over {target}.',
-    place: '{item} is at {place} of {count}.',
-    dropped: '{item} was dropped on {target}.',
-    placed: '{item} was dropped at {place} of {count}.',
-    putBack: '{item} was put back.',
-    cancelled: 'Moving {item} was cancelled; it is back where it was.',
-}
-
-/** The data a thing or a target carries, or undefined for one that carries none of the library's. */
-export function dragData(entry: { data: { current?: unknown } } | null | undefined): DragData | undefined {
-    const data = entry?.data.current as Partial<DragData> | null | undefined
-    return data != null && typeof data.kind === 'string' ? (data as DragData) : undefined
-}
-
-/** Whether a target takes what is dragged: by its `accepts`, or else by being of the same kind. */
-export function takes(target: DragData | undefined, drag: DragData | undefined): boolean {
-    if (target === undefined || drag === undefined) return false
-    return target.accepts !== undefined ? target.accepts(drag) : target.kind === drag.kind
 }
 
 /** Anything inside a dragged thing marked so, such as its menu button, keeps its own press. */
@@ -177,81 +150,12 @@ const DISTANCE = 4
 const HOLD = 300
 const HOLD_TOLERANCE = 8
 
-function area(collision: Collision): number {
-    const rect = collision.data?.droppableContainer?.rect.current as { width: number; height: number } | null | undefined
-    return rect == null ? Number.POSITIVE_INFINITY : rect.width * rect.height
-}
-
 /** A box on the page, in the window's coordinates. */
 export interface DragRect {
     left: number
     top: number
     width: number
     height: number
-}
-
-/** The way each arrow key carries a thing. */
-const ARROWS: Record<string, { x: number; y: number }> = {
-    ArrowDown: { x: 0, y: 1 },
-    ArrowUp: { x: 0, y: -1 },
-    ArrowRight: { x: 1, y: 0 },
-    ArrowLeft: { x: -1, y: 0 },
-}
-
-/** How much a step across the arrow's way counts against one along it, in choosing where the arrow goes. */
-const ACROSS = 2
-
-const middle = (rect: DragRect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
-
-const holds = (rect: DragRect, point: { x: number; y: number }) =>
-    point.x >= rect.left && point.x <= rect.left + rect.width && point.y >= rect.top && point.y <= rect.top + rect.height
-
-/** Whether two boxes share some of their extent across the way an arrow goes: some width going up or down, some height going sideways. */
-function inLine(a: DragRect, b: DragRect, way: { x: number; y: number }): boolean {
-    return way.x === 0 ? a.left < b.left + b.width && b.left < a.left + a.width : a.top < b.top + b.height && b.top < a.top + a.height
-}
-
-/**
- * Where a carried thing goes on an arrow key, given where it stands and the places that take it.
- * The thing's middle goes to the nearest place whose middle lies ahead of it that way, a pixel past
- * that middle, so a row carried down stands just past the middle of the row it reaches (after it),
- * one carried up just before it, one carried sideways a pixel above the middle of what it reaches
- * (before it), and a step back first crosses the middle of the row it is on. A place off to the
- * side counts as farther; up and down keep to the places in line with the thing, as a list's rows
- * are, while left and right take those in line first and the nearest anywhere that way after, as
- * a column beside or a place in the rail is. A place around the one the thing is over, such as its
- * list, is where it is rather than a step. Answers where the thing's corner goes, or undefined for
- * a key that is no arrow, or with nothing that way.
- */
-export function carriedTo(code: string, from: DragRect, places: readonly DragRect[]): { x: number; y: number } | undefined {
-    const way = ARROWS[code] as { x: number; y: number } | undefined
-    if (way === undefined) return undefined
-    const probe = middle(from)
-    const size = (rect: DragRect) => rect.width * rect.height
-    const here = places
-        .filter((rect) => holds(rect, probe))
-        .reduce<DragRect | undefined>((least, rect) => (least === undefined || size(rect) < size(least) ? rect : least), undefined)
-    const nearest = (lined: boolean) => {
-        let best: DragRect | undefined
-        let bestScore = Number.POSITIVE_INFINITY
-        for (const rect of places) {
-            if ((rect !== here && holds(rect, probe)) || (lined && !inLine(from, rect, way))) continue
-            const end = middle(rect)
-            const along = (end.x - probe.x) * way.x + (end.y - probe.y) * way.y
-            if (along <= 0.5) continue
-            const across = Math.abs((end.x - probe.x) * way.y) + Math.abs((end.y - probe.y) * way.x)
-            const score = along + ACROSS * across
-            if (score < bestScore) {
-                best = rect
-                bestScore = score
-            }
-        }
-        return best
-    }
-    const to = nearest(true) ?? (way.x === 0 ? undefined : nearest(false))
-    if (to === undefined) return undefined
-    const end = middle(to)
-    return { x: end.x - from.width / 2 + way.x, y: end.y - from.height / 2 + (way.x === 0 ? way.y : -1) }
 }
 
 /**
@@ -279,76 +183,6 @@ const keyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
         return rect !== undefined && takes(dragData(entry), drag) ? [rect] : []
     })
     return carriedTo(event.code, from, places)
-}
-
-/** Whether a thing is an item of a sortable group, which the engine itself moves among its own. */
-function sortable(active: Active | null): boolean {
-    return active?.data.current?.sortable !== undefined
-}
-
-/**
- * Where a drag is: the smallest target under the pointer that takes the thing (a row before the
- * list around it), else the targets the thing itself overlaps. From the keyboard, the smallest
- * target under the thing's middle, where the arrows set it (`carriedTo`), else the nearest; a
- * sortable item, the nearest.
- */
-export const dragCollision: CollisionDetection = (args) => {
-    const drag = dragData(args.active)
-    const droppableContainers = args.droppableContainers.filter(
-        (container) => container.id === args.active.id || takes(dragData(container), drag),
-    )
-    const within = { ...args, droppableContainers }
-    if (args.pointerCoordinates === null) {
-        if (sortable(args.active)) return closestCorners(within)
-        const { left, top, width, height } = args.collisionRect
-        const under = pointerWithin({ ...within, pointerCoordinates: { x: left + width / 2, y: top + height / 2 } })
-        return under.length > 0 ? [...under].sort((a, b) => area(a) - area(b)) : closestCorners(within)
-    }
-    const hits = pointerWithin(within)
-    if (hits.length > 0) return [...hits].sort((a, b) => area(a) - area(b))
-    return rectIntersection(within)
-}
-
-/** Where the pointer is while a pointer drag is under way, followed from the window. */
-let livePointer: { x: number; y: number } | null = null
-let stopFollowing: (() => void) | undefined
-
-/**
- * Follows the pointer from the press that starts a drag. The engine's own offset is corrected for
- * the scrolling of the dragged thing's boxes, so a drag begun in a list that scrolls, or that
- * scrolls under it, would otherwise be placed by that much off the pointer.
- */
-function followPointer(activator: Event | null): void {
-    stopFollowing?.()
-    livePointer = activator === null || activator instanceof globalThis.KeyboardEvent ? null : getEventCoordinates(activator)
-    if (livePointer === null) return
-    const move = (event: Event) => {
-        livePointer = getEventCoordinates(event) ?? livePointer
-    }
-    const options = { capture: true, passive: true }
-    window.addEventListener('pointermove', move, options)
-    window.addEventListener('touchmove', move, options)
-    stopFollowing = () => {
-        window.removeEventListener('pointermove', move, options)
-        window.removeEventListener('touchmove', move, options)
-        stopFollowing = undefined
-    }
-}
-
-/**
- * Where the pointer is during a drag, or the middle of the dragged thing for a drag from the
- * keyboard, in the window's coordinates.
- */
-export function dragPoint(event: DragMoveEvent | DragOverEvent | DragEndEvent): { x: number; y: number } | null {
-    const start = event.activatorEvent instanceof globalThis.KeyboardEvent ? null : getEventCoordinates(event.activatorEvent)
-    if (start !== null) return livePointer ?? { x: start.x + event.delta.x, y: start.y + event.delta.y }
-    const rect = event.active.rect.current.translated
-    return rect === null ? null : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-}
-
-/** Whether a drag came from the keyboard. */
-export function fromKeyboard(event: { activatorEvent: Event | null }): boolean {
-    return event.activatorEvent instanceof globalThis.KeyboardEvent
 }
 
 interface DragScope {
@@ -447,7 +281,7 @@ function DragDropRoot({
         () => () => {
             if (!dragging.current) return
             document.body.style.cursor = ''
-            stopFollowing?.()
+            stopFollowingPointer()
         },
         [],
     )
@@ -516,14 +350,14 @@ function DragDropRoot({
                     document.body.style.cursor = ''
                     if (!fromKeyboard(event)) swallowClick()
                     handlers.onDragEnd?.(event)
-                    stopFollowing?.()
+                    stopFollowingPointer()
                 }}
                 onDragCancel={(event) => {
                     dragging.current = false
                     setActive(null)
                     document.body.style.cursor = ''
                     handlers.onDragCancel?.(event)
-                    stopFollowing?.()
+                    stopFollowingPointer()
                 }}
             >
                 {children}
@@ -602,35 +436,6 @@ export function useDropTarget({ id, data, disabled = false }: DropTargetOptions)
     const { setNodeRef, isOver, active } = useDroppable({ id, data, disabled })
     const drag = dragData(active)
     return { ref: setNodeRef, over: isOver && takes(data, drag), dragged: drag }
-}
-
-/**
- * The handlers a drag spreads on an element, each run after the app's own of the same name, which
- * keeps the drag's from running by `preventDefault`; the drag's alone where the app has none.
- */
-export function joinHandlers<H extends object>(own: object, drag: H): H {
-    const joined: Record<string, unknown> = { ...(drag as Record<string, unknown>) }
-    const theirs = own as Record<string, unknown>
-    for (const [name, handler] of Object.entries(joined)) {
-        const first = theirs[name]
-        if (!/^on[A-Z]/.test(name) || typeof first !== 'function' || typeof handler !== 'function') continue
-        joined[name] = (event: { defaultPrevented: boolean }) => {
-            first(event)
-            if (!event.defaultPrevented) handler(event)
-        }
-    }
-    return joined as H
-}
-
-/** Joins a grip's own key handler before the drag's, so its arrows can move it a place at a time. */
-export function withKeys(handle: DragHandleProps, onKeyDown: (event: KeyboardEvent<HTMLElement>) => void): DragHandleProps {
-    return {
-        ...handle,
-        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-            onKeyDown(event)
-            if (!event.defaultPrevented) handle.onKeyDown?.(event)
-        },
-    }
 }
 
 export { DragGrip, type DragGripProps } from './DragSource'

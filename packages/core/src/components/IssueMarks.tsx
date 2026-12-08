@@ -1,8 +1,13 @@
+'use client'
+
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import type { IssueEntry } from './IssueMark'
+import { ISSUE_MARKS_PART } from './IssueMarks.shared'
+
+export { ISSUE_MARKS_PART, ISSUE_MARKS_WORDS } from './IssueMarks.shared'
 
 /** Where each issue's field sits down its scroll area, from 0 at the top to 1 at the bottom. */
 interface Place {
@@ -77,11 +82,6 @@ export interface IssueMarksProps {
 export interface IssueMarksWords {
     label: string
 }
-
-export const ISSUE_MARKS_WORDS: IssueMarksWords = { label: 'Issues in this form' }
-
-/** Where a catalog holds the words a form's issue marks says. */
-export const ISSUE_MARKS_PART: WordsPart<IssueMarksWords> = { id: 'issueMarks', words: ISSUE_MARKS_WORDS }
 
 /**
  * A strip along the right edge of a long form's scroll area with a mark for each issue at its

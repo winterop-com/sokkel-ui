@@ -1,12 +1,18 @@
+'use client'
+
 import { File, FileArchive, FileBraces, FileCode, FileImage, FileSpreadsheet, FileText, Folder, type LucideIcon } from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { DataTable, type DataColumn, type DataSort, type DataTableProps, type DataTableWords } from './DataTable'
 import type { DragData } from './DragDrop'
-import { DRAG_GROUP, DragSource, DragSourceGrip, GRIP_ON_HOVER, type DragSourceState } from './DragSource'
+import { DragSource, DragSourceGrip, type DragSourceState } from './DragSource'
+import { DRAG_GROUP, GRIP_ON_HOVER } from './DragSource.shared'
 import { Checkbox } from './ui/checkbox'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { FILE_LIST_PART, formatSize } from './FileList.shared'
+
+export { FILE_LIST_MESSAGES, FILE_LIST_PART, FILE_LIST_WORDS, formatSize, sortFiles } from './FileList.shared'
 
 /** What a file is, which picks its icon and how it previews. */
 export type FileKind = 'folder' | 'image' | 'table' | 'json' | 'text' | 'code' | 'pdf' | 'archive' | 'other'
@@ -117,31 +123,6 @@ export interface FileListWords {
     drag: (name: string) => string
 }
 
-export const FILE_LIST_WORDS: FileListWords = {
-    name: 'Name',
-    size: 'Size',
-    modified: 'Modified',
-    owner: 'Owner',
-    selectAll: 'Select all',
-    select: 'Select',
-    selectEntry: (name) => `Select ${name}`,
-    empty: 'This folder is empty.',
-    drag: (name) => `Drag ${name}`,
-}
-
-/** Where a catalog holds a file list's words, and the arguments its phrases name. */
-export const FILE_LIST_PART: WordsPart<FileListWords> = {
-    id: 'fileList',
-    words: FILE_LIST_WORDS,
-    args: { selectEntry: 'name', drag: 'name' },
-}
-
-/** A file list's phrases as ICU messages in English, for the catalog. */
-export const FILE_LIST_MESSAGES: WordMessages<FileListWords> = {
-    selectEntry: 'Select {name}',
-    drag: 'Drag {name}',
-}
-
 const ICONS: Record<FileKind, { icon: LucideIcon; tone: string }> = {
     folder: { icon: Folder, tone: 'text-kind-blue-ink' },
     image: { icon: FileImage, tone: 'text-kind-pink-ink' },
@@ -163,54 +144,6 @@ export interface FileTypeIconProps {
 export function FileTypeIcon({ kind, className }: FileTypeIconProps) {
     const { icon: Icon, tone } = ICONS[kind]
     return <Icon aria-hidden className={cn('size-4 shrink-0', tone, className)} />
-}
-
-/**
- * A byte count in the largest unit that keeps it at one or more as shown, a tenth below ten and
- * whole above: `812 B`, `14 KB`, `3.1 MB`; 999,600 bytes are `1.0 MB`, never `1000 KB`.
- */
-export function formatSize(bytes: number): string {
-    const units = ['B', 'KB', 'MB', 'GB', 'TB']
-    let value = bytes
-    let unit = 0
-    while ((value >= 1000 || (unit > 0 && Math.round(value) >= 1000)) && unit < units.length - 1) {
-        value /= 1000
-        unit += 1
-    }
-    if (unit === 0) return `${value} ${units[0]}`
-    const tenths = Math.round(value * 10) / 10
-    return `${tenths < 10 ? tenths.toFixed(1) : Math.round(value)} ${units[unit]}`
-}
-
-/**
- * The entries in the order a sort asks for, folders always before files. A key that is none of the
- * listing's own sorts by the `sortValue` of the app's column with that id, given its `columns`.
- */
-export function sortFiles<T extends FileEntry>(
-    entries: readonly T[],
-    sort: FileSort,
-    columns: readonly Pick<DataColumn<T>, 'id' | 'sortValue'>[] = [],
-): T[] {
-    const sign = sort.direction === 'asc' ? 1 : -1
-    const own = columns.find((column) => column.id === sort.key)?.sortValue
-    const value = (entry: T): string | number => {
-        if (own !== undefined) return own(entry)
-        if (sort.key === 'size') return entry.size ?? 0
-        if (sort.key === 'modified') return entry.modifiedAt ?? entry.modified
-        if (sort.key === 'owner') return entry.owner ?? ''
-        return entry.name
-    }
-    return [...entries].sort((a, b) => {
-        const folders = Number(b.kind === 'folder') - Number(a.kind === 'folder')
-        if (folders !== 0) return folders
-        const x = value(a)
-        const y = value(b)
-        const order =
-            typeof x === 'number' && typeof y === 'number'
-                ? x - y
-                : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' })
-        return order !== 0 ? order * sign : a.name.localeCompare(b.name, undefined, { numeric: true })
-    })
 }
 
 /** The selection after a checkbox on one entry is flipped. */

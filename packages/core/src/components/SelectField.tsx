@@ -1,8 +1,12 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { Field, describedBy, type FieldWords, type RequiredMark } from './Field'
-import { worst, type Issue } from './IssueMark'
+import { Field, type FieldWords, type RequiredMark } from './Field'
+import { describedBy } from './Field.shared'
+import { type Issue } from './IssueMark'
+import { worst } from './IssueMark.shared'
 import { ThemeSwatch } from './theme-swatch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 

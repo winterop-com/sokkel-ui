@@ -1,3 +1,5 @@
+'use client'
+
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 import { usePanelSize } from '@winterop-com/sokkel-ui/hooks/use-panel-size'
@@ -8,8 +10,6 @@ import { grows, LINE, WIDE, type MediaBarLayout } from './bar-growth'
 import { chapterIndex, chapterSpan, nextChapterStart, previousChapterStart, seekPoint, waveformSpan } from './chapters'
 import { LineBar, PanelBar, RowsBar, StageBar, type BarProps } from './MediaBarLayouts'
 import {
-    kindOf,
-    MEDIA_BAR_PART,
     type Deck,
     type MediaBarWords,
     type MediaSteps,
@@ -17,24 +17,23 @@ import {
     type MediaVisualizerOption,
     type RepeatMode,
 } from './MediaBarParts'
-import { MEDIA_RATES } from '@winterop-com/sokkel-ui/media/MediaControls'
+import { kindOf, MEDIA_BAR_PART } from './MediaBarParts.shared'
+import { MEDIA_RATES } from '@winterop-com/sokkel-ui/media/MediaControls.shared'
 import { useOneSound } from '@winterop-com/sokkel-ui/media/one-sound'
 import type { SoundKind } from '@winterop-com/sokkel-ui/media/SoundVisualizer'
 import type { MediaRange } from '@winterop-com/sokkel-ui/media/time'
 import type { MediaSkip } from './media-session'
+import { MEDIA_SKIP } from './MediaBar.shared'
+
+export { MEDIA_SKIP, rowsHeightFor, MEDIA_RATES } from './MediaBar.shared'
 
 /** The fullscreen view and its visualizer, fetched once a bar that opens it is drawn, after the page. */
 const loadFullscreen = () => import('./MediaFullscreen')
 const MediaFullscreen = lazy(() => loadFullscreen().then((module) => ({ default: module.MediaFullscreen })))
 
 export type { MediaBarLayout } from './bar-growth'
-export { rowsHeightFor } from './bar-growth'
 export type { MediaBarWords, MediaSteps, MediaTimeline, MediaVisualizerOption, RepeatMode } from './MediaBarParts'
 export type { MediaSkip } from './media-session'
-export { MEDIA_RATES } from '@winterop-com/sokkel-ui/media/MediaControls'
-
-/** How far the skip buttons move unless told otherwise, in seconds. */
-export const MEDIA_SKIP = 15
 
 /** The most of the window's height the bar takes, whatever its size, so the page keeps the rest. */
 const WINDOW_SHARE = 0.5

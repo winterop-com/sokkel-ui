@@ -1,9 +1,23 @@
+'use client'
+
 import { CircleAlert, TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from './ui/popover'
+import { ISSUE_COUNT_PART, ISSUE_PART, spoken, worst } from './IssueMark.shared'
+
+export {
+    ISSUE_COUNT_MESSAGES,
+    ISSUE_COUNT_PART,
+    ISSUE_COUNT_WORDS,
+    ISSUE_PART,
+    ISSUE_WORDS,
+    spoken,
+    worst,
+    ISSUE_EDGE,
+} from './IssueMark.shared'
 
 /** Something a person can press to put an issue right: use a value, check again. */
 export interface IssueAction {
@@ -28,13 +42,6 @@ const ICON = { critical: CircleAlert, warning: TriangleAlert } as const
  * An input's edge for the worst of its issues, in the same tints a primitive draws from its own
  * `aria-invalid` and `Field` draws on its control.
  */
-export { ISSUE_EDGE } from '../lib/issue-edge'
-
-/** The tone of the worst issue, or null for none. */
-export function worst(issues: readonly Issue[]): Issue['tone'] | null {
-    if (issues.some((issue) => issue.tone === 'critical')) return 'critical'
-    return issues.length > 0 ? 'warning' : null
-}
 
 /** The words a screen reader hears before an issue's message, so it is not taken for a hint. */
 export interface IssueWords {
@@ -42,21 +49,6 @@ export interface IssueWords {
     issueCritical: string
     /** Before a warning, as "Warning: ". */
     issueWarning: string
-}
-
-export const ISSUE_WORDS: IssueWords = { issueCritical: 'Error: ', issueWarning: 'Warning: ' }
-
-/** Where a catalog holds the words before an issue. */
-export const ISSUE_PART: WordsPart<IssueWords> = { id: 'issue', words: ISSUE_WORDS }
-
-/** Every issue said as one sentence, for a control's `aria-label` or description. */
-export function spoken(issues: readonly Issue[], words: IssueWords = ISSUE_WORDS): string {
-    return issues
-        .map(
-            (issue) =>
-                `${issue.tone === 'critical' ? words.issueCritical : words.issueWarning}${issue.text}${issue.detail === undefined ? '' : `. ${issue.detail}`}`,
-        )
-        .join(' ')
 }
 
 export interface IssueMarkProps {
@@ -148,24 +140,6 @@ export interface IssueCountWords {
     errors: (count: number) => string
     /** How many warnings, said to a screen reader: `1 warning`. */
     warnings: (count: number) => string
-}
-
-export const ISSUE_COUNT_WORDS: IssueCountWords = {
-    errors: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'error' : 'errors'}`,
-    warnings: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'warning' : 'warnings'}`,
-}
-
-/** Where a catalog holds an issue count's words, and the arguments its phrases name. */
-export const ISSUE_COUNT_PART: WordsPart<IssueCountWords> = {
-    id: 'issueCount',
-    words: ISSUE_COUNT_WORDS,
-    args: { errors: 'count', warnings: 'count' },
-}
-
-/** An issue count's phrases as ICU messages in English, for the catalog. */
-export const ISSUE_COUNT_MESSAGES: WordMessages<IssueCountWords> = {
-    errors: '{count, plural, one {# error} other {# errors}}',
-    warnings: '{count, plural, one {# warning} other {# warnings}}',
 }
 
 /** One issue in a form's list: the field it belongs to, what it says, and how to go to it. */

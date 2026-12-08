@@ -1,21 +1,35 @@
+'use client'
+
 import { IconButton } from './IconButton'
 import { ChevronRight, Ellipsis, FileText, MessageSquareText, SmilePlus } from 'lucide-react'
-import { isValidElement, memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { composing } from '../lib/keys'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import type { DragData } from './DragDrop'
-import { DRAG_GROUP, DragSource, DragSourceGrip, GRIP_ON_HOVER } from './DragSource'
+import { DragSource, DragSourceGrip } from './DragSource'
+import { DRAG_GROUP, GRIP_ON_HOVER } from './DragSource.shared'
 import { ImageLightbox, type ImageLightboxWords } from './ImageLightbox'
 import { AudioPlayer } from './media/AudioPlayer'
 import { VideoPlayer, type VideoPlayerWords } from './media/VideoPlayer'
 import { PersonAvatar } from './PersonAvatar'
-import { ReactionChips, ReactionPopover, mineOf, type ChatReaction, type ReactionBarProps } from './ReactionBar'
+import { ReactionChips, ReactionPopover, type ChatReaction, type ReactionBarProps } from './ReactionBar'
+import { mineOf } from './ReactionBar.shared'
 import { Button } from './ui/button'
 import { Textarea } from './ui/textarea'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { CHAT_MESSAGE_PART, CHAT_NEW_DIVIDER_PART, isChatPerson } from './ChatMessage.shared'
+
+export {
+    CHAT_MESSAGE_MESSAGES,
+    CHAT_MESSAGE_PART,
+    CHAT_MESSAGE_WORDS,
+    CHAT_NEW_DIVIDER_PART,
+    CHAT_NEW_DIVIDER_WORDS,
+    isChatPerson,
+} from './ChatMessage.shared'
 
 export type { ChatReaction } from './ReactionBar'
 
@@ -78,39 +92,6 @@ export interface ChatMessageWords {
     editKeys: string
     /** With `lightbox`, the words of a picture opened full screen. */
     lightbox: Partial<ImageLightboxWords>
-}
-
-export const CHAT_MESSAGE_WORDS: ChatMessageWords = {
-    edited: '(edited)',
-    editedAt: (when) => `Edited ${when}`,
-    react: 'Add a reaction',
-    reply: 'Reply in thread',
-    more: 'More actions',
-    replies: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'reply' : 'replies'}`,
-    lastReply: (when) => `Last reply ${when}`,
-    viewThread: 'View thread',
-    player: {},
-    dragFile: (name) => `Drag ${name}`,
-    editLabel: 'Edit message',
-    cancelEdit: 'Cancel',
-    saveEdit: 'Save',
-    editKeys: 'Escape to cancel, Enter to save',
-    lightbox: {},
-}
-
-/** Where a catalog holds a chat message's words, and the arguments its phrases name. */
-export const CHAT_MESSAGE_PART: WordsPart<ChatMessageWords> = {
-    id: 'chatMessage',
-    words: CHAT_MESSAGE_WORDS,
-    args: { editedAt: 'when', replies: 'count', lastReply: 'when', dragFile: 'name' },
-}
-
-/** A chat message's phrases as ICU messages in English, for the catalog. */
-export const CHAT_MESSAGE_MESSAGES: WordMessages<ChatMessageWords> = {
-    editedAt: 'Edited {when}',
-    replies: '{count, plural, one {# reply} other {# replies}}',
-    lastReply: 'Last reply {when}',
-    dragFile: 'Drag {name}',
 }
 
 /** The link glyph drawn before every link in a body, as a mask so it takes the link's color. */
@@ -187,11 +168,6 @@ function EditInPlace({ edit, words }: { edit: ChatMessageEdit; words: ChatMessag
             </div>
         </div>
     )
-}
-
-/** Tells a person given by name from a picture given as a node. */
-export function isChatPerson(who: ReactNode | ChatPerson): who is ChatPerson {
-    return typeof who === 'object' && who !== null && !isValidElement(who) && 'name' in who && typeof who.name === 'string'
 }
 
 export interface ChatFaceProps {
@@ -652,11 +628,6 @@ export function ChatDay({ label, children, className }: ChatDayProps) {
 export interface ChatNewDividerWords {
     label: string
 }
-
-export const CHAT_NEW_DIVIDER_WORDS: ChatNewDividerWords = { label: 'New' }
-
-/** Where a catalog holds the words the rule where unread messages begin says. */
-export const CHAT_NEW_DIVIDER_PART: WordsPart<ChatNewDividerWords> = { id: 'chatNewDivider', words: CHAT_NEW_DIVIDER_WORDS }
 
 export interface ChatNewDividerProps {
     label?: string

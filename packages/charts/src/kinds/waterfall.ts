@@ -1,4 +1,4 @@
-import { tooltipMarkup } from '../look'
+import { tooltipMarkup } from '../look.shared'
 import { valueTicks } from './axes'
 import { stretches, tones } from './legend-waterfall'
 import { written, categoryText, wordsOf, type ChartBuilder } from './spec'

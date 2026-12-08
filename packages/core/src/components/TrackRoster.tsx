@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { filterRows, type Filter } from '../lib/filters'
@@ -10,13 +12,15 @@ import {
     type TrackKind,
     type TrackNameWords,
 } from '../lib/tracks'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { DataTable, type DataColumn, type DataReveal, type DataSort, type DataTableWords } from './DataTable'
 import { Dot } from './Dot'
-import { FilterBar, type FilterBarProps, type FilterField } from './FilterBar'
+import { FilterBar, type FilterBarProps } from './FilterBar'
 import type { FreshnessThresholds, FreshnessTime, FreshnessWords } from './Freshness'
 import { TrackCard, type TrackCardWords, type TrackState } from './TrackCard'
-import { TrackGlyph } from './TrackGlyph'
+import { TRACK_ROSTER_PART, trackFilterFields } from './TrackRoster.shared'
+
+export { TRACK_ROSTER_PART, TRACK_ROSTER_WORDS, trackFilterFields } from './TrackRoster.shared'
 
 export type { TrackAffiliation, TrackKind } from '../lib/tracks'
 export type { TrackState } from './TrackCard'
@@ -53,67 +57,10 @@ export interface TrackRosterWords {
     empty: string
 }
 
-export const TRACK_ROSTER_WORDS: TrackRosterWords = {
-    search: 'Search',
-    affiliation: 'Affiliation',
-    kind: 'Kind',
-    state: 'State',
-    name: 'Name',
-    freshest: 'Last heard',
-    empty: 'No tracks.',
-}
-
-/** Where a catalog holds a track roster's words. */
-export const TRACK_ROSTER_PART: WordsPart<TrackRosterWords> = { id: 'trackRoster', words: TRACK_ROSTER_WORDS }
-
-function stateLabel(state: TrackState): string {
-    return typeof state === 'string' ? state : state.label
-}
-
 function timeOf(time: FreshnessTime | null | undefined): number {
     if (time === null || time === undefined) return -Infinity
     const ms = time instanceof Date ? time.getTime() : typeof time === 'number' ? time : Date.parse(time)
     return Number.isNaN(ms) ? -Infinity : ms
-}
-
-/** The fields a roster filters on: the affiliation, the kind and, when any track has one, the states. */
-export function trackFilterFields(
-    tracks: readonly TrackRosterItem[],
-    words: TrackRosterWords & TrackNameWords = { ...TRACK_ROSTER_WORDS, ...TRACK_NAMES_PART.words },
-): FilterField<TrackRosterItem>[] {
-    const states = [...new Set(tracks.flatMap((track) => (track.states ?? []).map(stateLabel)))].sort()
-    const kinds = TRACK_KINDS.filter((kind) => tracks.some((track) => track.kind === kind))
-    return [
-        {
-            id: 'affiliation',
-            label: words.affiliation,
-            type: 'set',
-            options: TRACK_AFFILIATIONS.map((affiliation) => ({
-                value: affiliation,
-                label: words[affiliation],
-                icon: <Dot color={TRACK_COLORS[affiliation]} size="md" />,
-            })),
-            value: (track) => track.affiliation,
-        },
-        {
-            id: 'kind',
-            label: words.kind,
-            type: 'set',
-            options: kinds.map((kind) => ({ value: kind, label: words[kind], icon: <TrackGlyph kind={kind} size="sm" /> })),
-            value: (track) => track.kind,
-        },
-        ...(states.length === 0
-            ? []
-            : [
-                  {
-                      id: 'state',
-                      label: words.state,
-                      type: 'set' as const,
-                      options: states.map((state) => ({ value: state })),
-                      value: (track: TrackRosterItem) => (track.states ?? []).map(stateLabel),
-                  },
-              ]),
-    ]
 }
 
 export interface TrackRosterProps {

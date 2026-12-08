@@ -1,12 +1,17 @@
+'use client'
+
 import { Maximize2, Minimize2, Moon, ScanEye, VideoOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { useWords, type WordMessages, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { IconButton } from './IconButton'
 import { Columns } from './Layout'
 import { VideoControlsContext } from './media/video-controls'
 import { Spinner } from './ui/spinner'
+import { CAMERA_WALL_PART } from './CameraWall.shared'
+
+export { CAMERA_WALL_MESSAGES, CAMERA_WALL_PART, CAMERA_WALL_WORDS } from './CameraWall.shared'
 
 /**
  * How a camera's feed stands: live, live and kept, gone, on its way, or asleep: a camera on a
@@ -57,31 +62,6 @@ export interface CameraWallWords {
     detections: (count: number) => string
     /** A tile's name as a button that takes it large, by the camera's name. */
     enlarge: (name: string) => string
-}
-
-export const CAMERA_WALL_WORDS: CameraWallWords = {
-    live: 'Live',
-    recording: 'Recording',
-    offline: 'Offline',
-    connecting: 'Connecting',
-    asleep: 'Asleep',
-    wake: (name) => `View ${name} live`,
-    detections: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'detection' : 'detections'}`,
-    enlarge: (name) => `Show ${name} large`,
-}
-
-/** Where a catalog holds a camera wall's words, and the arguments its phrases name. */
-export const CAMERA_WALL_PART: WordsPart<CameraWallWords> = {
-    id: 'cameraWall',
-    words: CAMERA_WALL_WORDS,
-    args: { detections: 'count', enlarge: 'name', wake: 'name' },
-}
-
-/** A camera wall's phrases as ICU messages in English, for the catalog. */
-export const CAMERA_WALL_MESSAGES: WordMessages<CameraWallWords> = {
-    detections: '{count, plural, one {# detection} other {# detections}}',
-    enlarge: 'Show {name} large',
-    wake: 'View {name} live',
 }
 
 export interface CameraWallProps {

@@ -1,12 +1,18 @@
+'use client'
+
 import { useContext, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { FIELD_EDGE } from '../lib/issue-edge'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
 import { FieldRows, FieldTone } from './field-rows'
-import { ISSUE_PART, ISSUE_WORDS, IssueMark, worst, type Issue, type IssueWords } from './IssueMark'
+import { IssueMark, type Issue, type IssueWords } from './IssueMark'
+import { worst } from './IssueMark.shared'
 import { Label } from './ui/label'
 import { Spinner } from './ui/spinner'
+import { FIELD_PART } from './Field.shared'
+
+export { FIELD_PART, FIELD_WORDS, describedBy } from './Field.shared'
 
 /** The words a field says: the required word, and what its issue mark says before each message. */
 export interface FieldWords extends IssueWords {
@@ -20,15 +26,6 @@ export interface FieldWords extends IssueWords {
  * label alone.
  */
 export type RequiredMark = 'star' | 'word'
-
-/** A field's own words in English; a field with words of its own starts from these. */
-export const FIELD_WORDS: FieldWords = {
-    required: 'required',
-    ...ISSUE_WORDS,
-}
-
-/** Where a catalog holds a field's words; what its issue mark says is the mark's own. */
-export const FIELD_PART: WordsPart<FieldWords> = { id: 'field', words: FIELD_WORDS, from: [ISSUE_PART] }
 
 export interface FieldProps {
     id: string
@@ -192,17 +189,4 @@ export function Field({
             )}
         </div>
     )
-}
-
-/** The `aria-describedby` a control in a `Field` takes, naming its description, its help and its fallback; an issue speaks from its mark. */
-export function describedBy(
-    id: string,
-    { help, description, fallback }: { help?: unknown; description?: unknown; fallback?: unknown; error?: string | null },
-): string | undefined {
-    const ids = [
-        description === undefined ? null : `${id}-description`,
-        help === undefined ? null : `${id}-help`,
-        fallback === undefined ? null : `${id}-fallback`,
-    ].filter((one) => one !== null)
-    return ids.length === 0 ? undefined : ids.join(' ')
 }

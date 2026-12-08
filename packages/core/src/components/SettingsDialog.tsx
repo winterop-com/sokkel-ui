@@ -1,40 +1,27 @@
+'use client'
+
 import { ChevronLeft, XIcon } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { NESTED, SHEET } from './DialogShell'
+import { NESTED, SHEET } from './DialogShell.shared'
 import { IconButton } from './IconButton'
 import { SearchField } from './SearchField'
-import {
-    SETTINGS_PART,
-    SETTINGS_WORDS,
-    SettingRows,
-    SettingsNavList,
-    SettingsReset,
-    shownSettings,
-    type SettingsGroup,
-    type SettingsWords,
-} from './settings-parts'
+import { SettingRows, SettingsNavList, SettingsReset, type SettingsGroup, type SettingsWords } from './settings-parts'
+import { shownSettings } from './settings-parts.shared'
 import { Button } from './ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogTitle } from './ui/dialog'
-import { useWords, type WordsPart } from '../lib/words'
+import { useWords } from '../lib/words'
+import { SETTINGS_DIALOG_PART } from './SettingsDialog.shared'
 
-export { filterSettings, type Setting, type SettingsGroup, type SettingsSection, type SettingsWords } from './settings-parts'
+export { SETTINGS_DIALOG_PART, SETTINGS_DIALOG_WORDS, filterSettings } from './SettingsDialog.shared'
+
+export { type Setting, type SettingsGroup, type SettingsSection, type SettingsWords } from './settings-parts'
 
 /** The words a settings dialog says. */
 export interface SettingsDialogWords extends SettingsWords {
     close: string
     back: string
-}
-
-/** A settings dialog's own words in English; a dialog with words of its own starts from these. */
-export const SETTINGS_DIALOG_WORDS: SettingsDialogWords = { ...SETTINGS_WORDS, close: 'Close', back: 'Back' }
-
-/** Where a catalog holds a settings dialog's words. */
-export const SETTINGS_DIALOG_PART: WordsPart<SettingsDialogWords> = {
-    id: 'settingsDialog',
-    words: SETTINGS_DIALOG_WORDS,
-    from: [SETTINGS_PART],
 }
 
 export interface SettingsDialogProps {

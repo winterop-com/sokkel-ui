@@ -1,8 +1,11 @@
+'use client'
+
 import { Cog, Database } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import type { Status } from '@winterop-com/sokkel-ui/StatusChip'
-import { fitDirection, GraphCanvas, wrapFor, type GraphViewProps } from './GraphCanvas'
+import { GraphCanvas, type GraphViewProps } from './GraphCanvas'
+import { fitDirection, wrapFor } from './GraphCanvas.shared'
 import { FIT_MIN_ZOOM } from './layout'
 import { useNodeGraph, type GraphItem, type GraphLink } from './use-node-graph'
 
