@@ -7,13 +7,13 @@
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "e5f7b5b",
-            "note": "RepeatField after sokkel-ui's, its parts 12 apart: the choice, a Select in a Field under Repeats, its options the ready rules named from the first day (Does not repeat, Every day, Every weekday, Every week on Thursday, Every month on the 3rd, Every year on 3 December) and Custom. With Custom, two Columns from 160 (min sm) as a fields grid: Every, a NumberField of 1 to 99 with its stepper (Minus and Plus, control-xs, 4 apart and 4 from the end, off at a bound, never taking the focus), beside a Select of the period said in the count chosen; for weeks, On (label role) 8 over a round toggle 32 across for each weekday from week_start, 6 apart, its short name in the head role, painted from repeat-field.base.rest.weekdays and .pressed.weekdays (hover on the hover ground), focus ring around it, Enter and Space pressing it, said as a button with its full name and its pressed state; the last weekday pressed stays pressed. Once it repeats: Ends, a Select of Never, On a day and After a number of times, beside a DateField of the last day (min the first day, the calendar fading and shutting the days before it, weeks from week_start) or a NumberField of 1 to 999 times with its stepper; a ready rule keeps the end it had, On a day starts a month after the first day and After at 10. Under them the rule in one line in the body role, ink from repeat-field.base.rest.summary, words.describe then words.withEnd with endsCount or endsUntil over lastDay, a Status node with a polite live region. disabled fades the whole at disabled-opacity and takes no input. Every word is a field of RepeatFieldWords (the phrases as closures), with the number and date fields' own words inside. The repeat module comes with it: RepeatRule, repeat_line, describe_repeat, repeat_days and ordinal."
+            "as_of": "237b5f8",
+            "note": "RepeatField after sokkel-ui's, its parts 12 apart: the choice, a Select in a Field under Repeats, its options the ready rules named from the first day (Does not repeat, Every day, Every weekday, Every week on Thursday, Every month on the 3rd, Every year on December 3) and Custom. With Custom, two Columns from 160 (min sm) as a fields grid: Every, a NumberField of 1 to 99 with its stepper (Minus and Plus, control-xs, 4 apart and 4 from the end, off at a bound, never taking the focus), beside a Select of the period said in the count chosen; for weeks, On (label role) 8 over a round toggle 32 across for each weekday from week_start, 6 apart, its short name in the head role, painted from repeat-field.base.rest.weekdays and .pressed.weekdays (hover on the hover ground), focus ring around it, Enter and Space pressing it, said as a button with its full name and its pressed state; the last weekday pressed stays pressed. Once it repeats: Ends, a Select of Never, On a day and After a number of times, beside a DateField of the last day (min the first day, the calendar fading and shutting the days before it, weeks from week_start) or a NumberField of 1 to 999 times with its stepper; a ready rule keeps the end it had, On a day starts a month after the first day and After at 10. Under them the rule in one line in the body role, ink from repeat-field.base.rest.summary, words.describe then words.withEnd with endsCount or endsUntil over lastDay, a Status node with a polite live region. disabled fades the whole at disabled-opacity and takes no input. Every word is a field of RepeatFieldWords (the phrases as closures), with the number and date fields' own words inside. The repeat module comes with it: RepeatRule, repeat_line, describe_repeat, repeat_days and ordinal. The phrases in repeatField.*'s en-US words: Every year on December 3, March 3, 2027, and weekdays listed with a comma before and (Monday, Wednesday, and Friday)."
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "edd2ec6",
-            "note": "The end words: endsCount, endsUntil, lastDay and withEnd."
+            "as_of": "248f24e",
+            "note": "The end words: endsCount, endsUntil, lastDay and withEnd. The phrases in repeatField.*'s en-US words: Every year on December 3, March 3, 2027, and weekdays listed with a comma before and (Monday, Wednesday, and Friday)."
         }
     },
     "summary": "How an event repeats, as an event's form asks it: a choice named from the event's first day (does not repeat, every day, every weekday, every week on its weekday, every month on its date, every year on its day, or custom); a custom rule's every so many days, weeks, months or years and, weekly, the weekdays toggled; then when it ends (never, on a last day, or after a number of times), and the rule said in a line under it. Its value is a rule, which the calendar's repeat module turns into the times it falls on.",
@@ -216,18 +216,6 @@
             "what": "disabled fields keep their ground",
             "spec": "disabled: Turned off (each field on input/50 at the disabled opacity).",
             "today": "As of e5f7b5b, disabled fades the whole part at disabled-opacity and takes no input, but the number and date fields keep the field ground rather than input/50."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "phrases that format, not the catalog",
-            "spec": "words.weekly, yearly, weekday, weekdayName, describe and lastDay read repeatField.* in the locale; describe takes the rule worked out (frequency, every, the weekdays listed in the locale, the first day, its day of the month); dates in en-US order (\"Every year on December 3\", \"March 3, 2027\").",
-            "today": "As of e5f7b5b, built to the spec before the locale round: these words write their values themselves (\"Every year on 3 December\", \"3 March 2027\"), describe takes the rule and its first day, and none reads a catalog message."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "phrases that format, not the catalog",
-            "spec": "words.weekly, yearly, weekday, weekdayName, describe and lastDay read repeatField.* in the locale; describe takes the rule worked out (frequency, every, the weekdays listed in the locale, the first day, its day of the month); dates in en-US order (\"Every year on December 3\", \"March 3, 2027\").",
-            "today": "As of edd2ec6, built to the spec before the locale round: these words write their values themselves (\"Every year on 3 December\", \"3 March 2027\"), describe takes the rule and its first day, and none reads a catalog message."
         }
     ],
     "cells": {
