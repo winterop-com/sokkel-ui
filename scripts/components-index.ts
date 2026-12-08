@@ -317,6 +317,7 @@ const CORE_AREAS: Record<string, string> = {
     Dock: 'Frame and navigation',
     Link: 'Frame and navigation',
     NavBar: 'Frame and navigation',
+    PaneTabs: 'Frame and navigation',
     Rail: 'Frame and navigation',
     ResizeHandle: 'Frame and navigation',
     Shell: 'Frame and navigation',

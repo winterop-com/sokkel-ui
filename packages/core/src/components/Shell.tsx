@@ -42,6 +42,7 @@ import {
     ShellPalette,
     ShellPaletteOpen,
     ShellPanelStrip,
+    ShellPanelToggle,
     ShellRailAsk,
     ShellRailMode,
     ShellScroller,
@@ -71,7 +72,8 @@ export interface ShellProps {
     /**
      * Draws the rail narrowed to its icons (`collapsed`) or not at all (`hidden`), whatever the app
      * holds, as a work page with list and detail panes of its own wants; a screen asks the same from
-     * inside with `useRailMode`. Left off, the rail is as the app holds it.
+     * inside with `useRailMode`. Left off, the rail is as the app holds it. `none` draws no rail and
+     * no menu button at any width, for a frame with no places to go, such as an editor's.
      */
     railMode?: RailMode
     /**
@@ -240,8 +242,9 @@ export type HeadingMarks = readonly (readonly [HTMLElement, string | null])[]
  * `useRailMode`, the latest screen's ask going before the prop; once nothing asks, the rail is as the
  * app holds it again. Narrowed, its mark still widens it for the reader until the ask changes, and
  * the account in its foot follows it. Hidden, the top bar's menu button opens it as the drawer at
- * every width. With no ask, the rail narrows to its icons while the panel is open on a window under
- * `xl`, so the content between them keeps its room.
+ * every width. None, the shell draws no rail and no menu button at any width, for a frame with no
+ * places to go, such as an editor's. With no ask, the rail narrows to its icons while the panel is
+ * open on a window under `xl`, so the content between them keeps its room.
  *
  * With `desktop`, the shell stands in a desktop window whose native title bar is hidden: its top
  * strip, the rail's head and the top bar (and an open panel's header), is the window's drag
@@ -305,7 +308,9 @@ export function Shell({
         return () => setTrails((now) => now.filter((one) => one.id !== id))
     }, [])
     const trailShown = trails.at(-1)?.stated
-    const railHidden = railMode === 'hidden'
+    // No rail at all: neither in the frame nor as a drawer, and no menu button to open one.
+    const railNone = railMode === 'none'
+    const railHidden = railMode === 'hidden' || railNone
     const [ownDrawer, setOwnDrawer] = useState(false)
     const drawer = drawerOpen ?? ownDrawer
     const setDrawer = useCallback(
@@ -438,7 +443,7 @@ export function Shell({
         [panelStrip, stripping, stripBase],
     )
     // A hidden rail opens as the drawer at every width.
-    const drawerRef = useOverlay(drawer && (mobile || railHidden), { onClose: closeDrawer })
+    const drawerRef = useOverlay(drawer && !railNone && (mobile || railHidden), { onClose: closeDrawer })
     const panelRef = useOverlay(panel !== undefined && !wide && open, { onClose: () => setOpen(false), inert: false })
     const [main, setMain] = useState<HTMLElement | null>(null)
     // The page's area, its head and its scroller, where its heading is looked for.
@@ -466,7 +471,7 @@ export function Shell({
             <PanelRight className="size-4" aria-hidden />
         </button>
     )
-    const drawn = drawer && (
+    const drawn = drawer && !railNone && (
         <div ref={drawerRef} className={cn('fixed inset-0 z-drawer outline-none', !railHidden && 'md:hidden')}>
             <button type="button" aria-label={words.close} className="absolute inset-0 bg-scrim" onClick={closeDrawer} />
             <div
@@ -490,7 +495,7 @@ export function Shell({
                 <header
                     data-window-drag={desktop === undefined ? undefined : ''}
                     className={cn(
-                        'flex h-shell-top shrink-0 items-center gap-2 border-b border-border-strong bg-sidebar px-3',
+                        'flex h-shell-top shrink-0 items-center gap-2 border-b border-border-strong bg-sidebar px-3 max-md:has-[[data-slot=top-bar-center]]:h-auto max-md:has-[[data-slot=top-bar-center]]:min-h-shell-top',
                         panel !== undefined && !(open && wide) && !stripping && 'pr-12',
                         // The room for the window's buttons is the rail's to leave where a rail shows, and
                         // the top bar's where none does or a collapsed rail or a strip is narrower than it.
@@ -498,20 +503,22 @@ export function Shell({
                             'ps-(--spacing-traffic-lights) md:group-has-[[data-shell-rail]>aside]/shell:ps-3 md:group-has-[[data-shell-rail]>aside[data-collapsed]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-3.5rem-1px))] md:group-has-[[data-shell-rail]>aside[data-variant=strip]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-4.5rem))]',
                     )}
                 >
-                    <button
-                        type="button"
-                        aria-label={words.menu}
-                        title={words.menu}
-                        aria-expanded={drawer}
-                        className={cn(
-                            // As the rail's collapse control: the hover's ground and ink, and the button's own focus look.
-                            'flex size-(--density-control) items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid max-md:size-finger max-md:focus-visible:outline-offset-focus-inset',
-                            !railHidden && 'md:hidden',
-                        )}
-                        onClick={() => setDrawer(true)}
-                    >
-                        <Menu className="size-4" aria-hidden />
-                    </button>
+                    {!railNone && (
+                        <button
+                            type="button"
+                            aria-label={words.menu}
+                            title={words.menu}
+                            aria-expanded={drawer}
+                            className={cn(
+                                // As the rail's collapse control: the hover's ground and ink, and the button's own focus look.
+                                'flex size-(--density-control) items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid max-md:size-finger max-md:focus-visible:outline-offset-focus-inset',
+                                !railHidden && 'md:hidden',
+                            )}
+                            onClick={() => setDrawer(true)}
+                        >
+                            <Menu className="size-4" aria-hidden />
+                        </button>
+                    )}
                     {/* A screen's `ShellTop` draws into this box, in place of `top`, while it is mounted. */}
                     <div ref={setTopTarget} className="contents" />
                     {topShown === undefined && <ShellTrail value={trailShown}>{top}</ShellTrail>}
@@ -548,7 +555,9 @@ export function Shell({
                     )}
                 >
                     <div className="flex min-w-0 overflow-hidden">
-                        <div className="flex w-max">{panel}</div>
+                        <div className="flex w-max">
+                            <ShellPanelToggle value>{panel}</ShellPanelToggle>
+                        </div>
                     </div>
                 </div>
             )}
@@ -582,7 +591,7 @@ export function Shell({
                             open ? 'translate-0' : stripping ? 'translate-y-full' : 'translate-x-full',
                         )}
                     >
-                        {panel}
+                        <ShellPanelToggle value>{panel}</ShellPanelToggle>
                     </div>
                 </div>
             )}

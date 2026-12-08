@@ -100,3 +100,20 @@ describe('TopBar stated trail', () => {
         expect(html).toContain('lucide-chevron-left')
     })
 })
+
+describe('TopBar center', () => {
+    it('stands the center between the start and the end, in three columns from md, wrapping under them below', () => {
+        const html = renderToStaticMarkup(
+            <TopBar trail={[{ label: 'Pier scene' }]} center={<button type="button">Play</button>} palette={false} />,
+        )
+        expect(html).toContain('md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]')
+        expect(html).toMatch(/data-slot="top-bar-center"[^>]*max-md:basis-full[^>]*><button[^>]*>Play</)
+        expect(html.indexOf('Pier scene')).toBeLessThan(html.indexOf('Play'))
+    })
+
+    it('draws the bar as before without a center', () => {
+        const html = renderToStaticMarkup(<TopBar trail={[{ label: 'Pier scene' }]} palette={false} />)
+        expect(html).not.toContain('top-bar-center')
+        expect(html).not.toContain('md:grid')
+    })
+})

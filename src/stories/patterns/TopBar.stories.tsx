@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { CalendarClock, Play, Workflow } from 'lucide-react'
+import { CalendarClock, Pause, Play, StepForward, Workflow } from 'lucide-react'
+import { useState } from 'react'
 
+import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
+import { Row } from '@winterop-com/sokkel-ui/Layout'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
@@ -63,6 +66,32 @@ export const Ancestors: StoryObj = {
             ]}
         />
     ),
+}
+
+/** Play, pause and step, the play button pressed while the scene plays. */
+function PlayControls() {
+    const [playing, setPlaying] = useState(false)
+    return (
+        <Row gap="xs">
+            <IconButton label="Play" pressed={playing} side="bottom" onClick={() => setPlaying(true)}>
+                <Play />
+            </IconButton>
+            <IconButton label="Pause" side="bottom" onClick={() => setPlaying(false)}>
+                <Pause />
+            </IconButton>
+            <IconButton label="Step" side="bottom">
+                <StepForward />
+            </IconButton>
+        </Row>
+    )
+}
+
+/**
+ * Play controls in the bar's `center`, centered on it whatever the trail and the palette's button
+ * beside them hold; on a phone they wrap to a row of their own under the trail.
+ */
+export const Center: StoryObj = {
+    render: () => <Frame trail={[{ label: 'harbor', href: '#' }, { label: 'Pier scene' }]} center={<PlayControls />} />,
 }
 
 /**

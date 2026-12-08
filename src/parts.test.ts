@@ -172,6 +172,7 @@ import { SettingRow } from '@winterop-com/sokkel-ui/SettingRow'
 import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { Shell, SHELL_WORDS, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
+import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { ThemePicker, type ThemePickerProps } from '@winterop-com/sokkel-ui/ThemePicker'
@@ -7635,7 +7636,7 @@ const SIDE_PANEL_ADAPTER: Adapter = {
     wordObjects: { SIDE_PANEL_WORDS },
     complete: ['SIDE_PANEL_WORDS'],
     words: { resize: 'SIDE_PANEL_WORDS.resize' },
-    options: { soleTab: propValues(SIDE_PANEL, 'SidePanelProps', 'soleTab') },
+    options: { soleTab: propValues(SIDE_PANEL, 'SidePanelProps', 'soleTab'), side: propValues(SIDE_PANEL, 'SidePanelProps', 'side') },
     size: (size) => pieceWhere(sidePanelPieces()[size]),
     paint: (_, name, state) => {
         const pieces = sidePanelPieces()
@@ -7656,7 +7657,7 @@ const SIDE_PANEL_ADAPTER: Adapter = {
                 : "the tabs are not Base UI's tablist, which moves focus without showing a tab and wraps",
         'Enter, Space (a tab has focus)': () => (sidePanelPieces().tab?.tag === 'button' ? true : 'a tab is not a native button'),
         'ArrowLeft, ArrowRight, Home, End, Enter (the edge has focus)': () =>
-            /<ResizeHandle[\s\S]*?onReset=\{held\.reset\}[\s\S]*?grows=\{-1\}/.test(SIDE_PANEL) &&
+            /<ResizeHandle[\s\S]*?onReset=\{held\.reset\}[\s\S]*?grows=\{left \? 1 : -1\}/.test(SIDE_PANEL) &&
             handleKeys() &&
             handleHears('ArrowLeft', { grows: -1 }) === '216'
                 ? true
@@ -7671,11 +7672,70 @@ const SIDE_PANEL_ADAPTER: Adapter = {
             resizeStep: handleStep,
             edgeLine: () => lengthOn(pieces.line, READ.width),
             headStart: () => lengthOn(pieces.head, READ.padStart),
-            headEnd: () => numberIn(SIDE_PANEL, /sheet \? 'pr-\d+' : 'pr-(\d+)'/, 'step'),
-            headEndSheet: () => numberIn(SIDE_PANEL, /sheet \? 'pr-(\d+)'/, 'step'),
+            headEnd: () => numberIn(SIDE_PANEL, /sheet \|\| !toggled \? 'pr-\d+' : 'pr-(\d+)'/, 'step'),
+            headEndSheet: () => numberIn(SIDE_PANEL, /sheet \|\| !toggled \? 'pr-(\d+)'/, 'step'),
             roomy: () => numberIn(SHELL, /const ROOMY = '\(min-width: (\d+)rem\)'/, 'rem'),
             columnEase: () => durationIn(SHELL, /transition-\[grid-template-columns\] duration-(\w+)/),
         })
+    },
+}
+
+// Pane tabs
+
+const PANE_TABS = source('components/PaneTabs.tsx')
+const PANE_TAB_LIST = [
+    { id: 'chat', label: 'Chat' },
+    { id: 'hierarchy', label: 'Hierarchy' },
+    { id: 'tweaks', label: 'Tweaks', closable: true },
+]
+/**
+ * The tab that has the focus after each key is pressed in turn on a pane's first tab, the tab
+ * shown after them all, and each tab closed.
+ */
+const paneTabsReached = (keys: string[]) => {
+    const removed: string[] = []
+    return liveWaiting(createElement(PaneTabs, { tabs: PANE_TAB_LIST, onRemove: (id: string) => removed.push(id) }), async (box) => {
+        const tabs = () => [...box.querySelectorAll<HTMLElement>('[role="tab"]')]
+        act(() => tabs()[0]?.focus())
+        const reached: string[] = []
+        for (const key of keys) {
+            await pressWaiting(document.activeElement, key)
+            reached.push(document.activeElement?.getAttribute('role') === 'tab' ? String(document.activeElement.textContent) : 'away')
+        }
+        const shown = tabs().find((tab) => tab.getAttribute('aria-selected') === 'true')?.textContent
+        return `${reached.join(' ')}, ${String(shown)} shown${removed.length > 0 ? `, ${removed.join()} closed` : ''}`
+    })
+}
+
+const PANE_TABS_ADAPTER: Adapter = {
+    wordObjects: { PANE_TABS_WORDS },
+    complete: ['PANE_TABS_WORDS'],
+    words: {
+        add: 'PANE_TABS_WORDS.add',
+        menu: 'PANE_TABS_WORDS.menu',
+        close: ['PANE_TABS_WORDS.close', (said: (label: string) => string, fill) => said(String(fill.label))],
+    },
+    options: {
+        side: propValues(PANE_TABS, 'PaneTabsProps', 'side'),
+        size: propValues(PANE_TABS, 'PaneTabsProps', 'size'),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'ArrowLeft, ArrowRight, Home, End (a tab has focus)': async () =>
+            (await paneTabsReached(['ArrowRight', 'End', 'ArrowRight', 'ArrowLeft', 'Home', 'ArrowRight'])) ===
+            'Hierarchy Tweaks Chat Tweaks Chat Hierarchy, Chat shown'
+                ? true
+                : "the tabs are not Base UI's tablist, which moves focus without showing a tab and wraps",
+        'Enter, Space (a tab has focus)': () =>
+            draw(PaneTabs, { tabs: PANE_TAB_LIST }).find((element) => element.attrs.role === 'tab')?.tag === 'button'
+                ? true
+                : 'a tab is not a native button',
+        'Delete, Backspace (a closable tab has focus)': async () => {
+            const said = await paneTabsReached(['End', 'Delete', 'Home', 'Delete'])
+            return said === 'Tweaks Tweaks Chat Chat, Chat shown, tweaks closed' ? true : `Delete on the tabs gave ${said}`
+        },
     },
 }
 
@@ -14409,6 +14469,7 @@ const ADAPTERS: Record<string, Adapter> = {
     banner: BANNER_ADAPTER,
     problem: PROBLEM_ADAPTER,
     'side-panel': SIDE_PANEL_ADAPTER,
+    'pane-tabs': PANE_TABS_ADAPTER,
     'json-tree': JSON_TREE_ADAPTER,
     'secret-field': SECRET_FIELD_ADAPTER,
     'yes-no-field': YES_NO_FIELD_ADAPTER,
