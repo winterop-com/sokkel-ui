@@ -337,6 +337,16 @@
         },
         {"keys": ["Enter", "Space"], "does": "Opens the popup, the search focused.", "when": "the trigger has focus"},
         {
+            "keys": ["Shift+ArrowDown", "Shift+ArrowUp"],
+            "does": "In multiple choice: moves to the next or the previous visible row and ticks the run from the last row pressed to it, in the order shown.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["Shift+Click"],
+            "does": "In multiple choice: ticks the run from the last row pressed to the row, in the order shown; a plain press still ticks or unticks its row alone.",
+            "when": "a row has focus"
+        },
+        {
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves to the next or the previous visible row.",
             "when": "a row has focus"

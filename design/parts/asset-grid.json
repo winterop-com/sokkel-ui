@@ -1,0 +1,215 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "asset-grid",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "703effb"},
+        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+    },
+    "summary": "A project's assets, such as a scene's materials, clips, scripts and prefabs, as tiles as many to a row as the box holds, or as a list. A tile is its picture, or its kind's icon where it has none, over its name. A press chooses a tile alone, Cmd (Ctrl) adds or takes one away, and Shift chooses the run from the last tile pressed, in the order shown; a double-click or Enter opens it. A tile drags out to a target elsewhere on the page, such as a reference field or a viewport. AssetTile is one tile, drawn alone.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/AssetGrid.tsx",
+            "packages/core/src/components/AssetGrid.shared.ts",
+            "packages/core/src/lib/range-select.ts",
+            "packages/core/src/components/FileList.tsx"
+        ]
+    },
+    "anatomy": {
+        "bar": "Over the assets, when it has something: the app's toolbar at its start (such as kind filters and a tile size), then the view switch at its end, a Segmented of two icon-only options (layout-grid, list) named by the grid and list words. Its controls wrap as the room needs, 6 apart, 6 above the assets.",
+        "grid": "The tiles in rows, each at least tileSize wide (88 by default, never wider than the box) and sharing the row's rest evenly, 6 apart; it scrolls inside its box. A listbox that chooses several, named by the app's label.",
+        "tile": "One asset: the thumb over its name, 4 inside and 4 between, corners radius-surface, an edge that shows only while chosen. An option of the listbox, holding its one tab stop while it is the current tile.",
+        "thumb": "A square, corners radius-control, on muted with a border edge: the asset's picture covering it, or its kind's icon (sokkel-ui's FileTypeIcon: its kind's icon in its kind's color) half its width, drawn thin.",
+        "name": "The asset's name on one line in text.xs, cut with an ellipsis.",
+        "grip": "With draggable, a grip in the tile's top right corner on a card wash, shown on hover or focus (never on a touch screen, where the tile itself drags): what the keyboard picks the asset up by.",
+        "list": "The list view: parts/table's list variant with a box on each row, its columns the name (the picture 16 across or the kind's icon, then the name) and the kind's name in muted-foreground."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "items": {
+            "type": "rows",
+            "does": "The assets, each an id, a name, a kind (a FileKind: the asset kinds material, audio, script, scene, prefab and sky beside the documents') and a thumbnail."
+        },
+        "label": {"type": "text", "does": "What the assets are, for a screen reader: the folder they are in."},
+        "selected": {"type": "rows", "does": "The ids chosen, held from outside with onSelectedChange."},
+        "defaultSelected": {"type": "rows", "does": "The ids chosen at the start when selected is not given."},
+        "onSelectedChange": {
+            "type": "callback",
+            "does": "Hears the ids chosen, in the order shown, whoever changed them."
+        },
+        "view": {"values": ["grid", "list"], "does": "Tiles or a list, held from outside with onViewChange."},
+        "defaultView": {
+            "values": ["grid", "list"],
+            "default": "grid",
+            "does": "The view at the start when view is not given."
+        },
+        "onViewChange": {
+            "type": "callback",
+            "does": "Hears the view switch, which shows in the bar given this or defaultView."
+        },
+        "tileSize": {
+            "type": "number",
+            "default": 88,
+            "does": "The narrowest a tile gets, in px, before a row holds one fewer."
+        },
+        "onOpen": {
+            "type": "callback",
+            "does": "Opens an asset, by a double-click or Enter; in the list, by a press or Enter on its row."
+        },
+        "draggable": {
+            "type": "boolean",
+            "default": false,
+            "does": "A tile, or a row of the list, drags out to a target inside the same drag area as kind asset, carrying the asset as its row."
+        },
+        "toolbar": {
+            "type": "node",
+            "does": "The app's tools at the start of the bar, such as kind filters and a tile size."
+        },
+        "empty": {"type": "node", "does": "What shows while there are no assets, in place of the empty word."}
+    },
+    "sizes": {
+        "md": {
+            "padX": 4,
+            "padY": 4,
+            "gap": 4,
+            "radius": "radius-surface",
+            "text": "text.xs",
+            "note": "A tile's padding and the gap between its thumb and its name; the thumb is square, as wide as the tile within its padding."
+        }
+    },
+    "layout": {"tileSize": 88, "gridGap": 6, "barGap": 6, "thumbRadius": "radius-control"},
+    "states": {
+        "rest": {"means": "A tile drawn."},
+        "hover": {"means": "The pointer over a tile: washed.", "reached": "pointer over"},
+        "selected": {
+            "means": "A tile chosen: washed in primary, edged in primary, its name in primary-ink.",
+            "reached": "a press, Cmd or Shift with a press, Space, Shift with an arrow, or selected",
+            "sokkel-ui": "aria-selected"
+        },
+        "focus": {
+            "means": "Keyboard focus on a tile: the focus ring.",
+            "reached": "Tab, the arrows",
+            "on": "keyboard",
+            "effect": {"piece": "tile", "ring": {"color": "ring", "width": "focus-ring-width"}}
+        },
+        "dragging": {
+            "means": "A tile being dragged: faded in its place while a copy follows the pointer.",
+            "reached": "a drag, with draggable",
+            "effect": {"piece": "tile", "opacity": 0.4}
+        }
+    },
+    "pieces": {
+        "tile": {
+            "rest": {"ground": "none", "edge": "none", "ink": "foreground"},
+            "hover": {"ground": "hover"},
+            "selected": {"ground": "primary/12", "edge": "primary/50", "ink": "primary-ink"},
+            "selected+hover": {"ground": "primary/18", "edge": "primary/50", "ink": "primary-ink"}
+        },
+        "thumb": {"rest": {"ground": "muted", "edge": "border"}}
+    },
+    "keyboard": [
+        {"keys": ["Click"], "does": "Chooses the tile alone, and makes it the anchor."},
+        {
+            "keys": ["Shift+Click"],
+            "does": "Chooses the run from the anchor (the last tile pressed, else the last chosen) to the tile, in the order shown."
+        },
+        {"keys": ["Mod+Click"], "does": "Adds the tile to the choice or takes it away, and makes it the anchor."},
+        {"keys": ["DoubleClick"], "does": "Opens the tile (onOpen)."},
+        {
+            "keys": ["ArrowLeft", "ArrowRight"],
+            "does": "Moves to the tile before or after, stopping at the ends.",
+            "when": "a tile has focus"
+        },
+        {
+            "keys": ["ArrowUp", "ArrowDown"],
+            "does": "Moves a row up or down, staying put at the first or last row.",
+            "when": "a tile has focus"
+        },
+        {"keys": ["Home", "End"], "does": "Moves to the first or the last tile.", "when": "a tile has focus"},
+        {
+            "keys": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowRight",
+                "Shift+ArrowUp",
+                "Shift+ArrowDown",
+                "Shift+Home",
+                "Shift+End"
+            ],
+            "does": "Moves and chooses the run from the anchor to the tile reached.",
+            "when": "a tile has focus"
+        },
+        {
+            "keys": ["Space"],
+            "does": "Adds the tile to the choice, or takes it away, as Cmd (Ctrl) with a press does.",
+            "when": "a tile has focus"
+        },
+        {"keys": ["Enter"], "does": "Opens the tile (onOpen).", "when": "a tile has focus"},
+        {"keys": ["Mod+A"], "does": "Chooses every tile.", "when": "a tile has focus"}
+    ],
+    "words": {
+        "view": "View",
+        "grid": "Grid",
+        "list": "List",
+        "name": "Name",
+        "kind": "Kind",
+        "empty": "Nothing here.",
+        "drag": "Drag {name}",
+        "kinds.folder": "Folder",
+        "kinds.image": "Image",
+        "kinds.table": "Table",
+        "kinds.json": "JSON",
+        "kinds.text": "Text",
+        "kinds.code": "Code",
+        "kinds.pdf": "PDF",
+        "kinds.archive": "Archive",
+        "kinds.material": "Material",
+        "kinds.audio": "Audio",
+        "kinds.script": "Script",
+        "kinds.scene": "Scene",
+        "kinds.prefab": "Prefab",
+        "kinds.sky": "Sky",
+        "kinds.other": "File"
+    },
+    "messages": {
+        "view": {"id": "assetGrid.view", "en": "View"},
+        "grid": {"id": "assetGrid.grid", "en": "Grid"},
+        "list": {"id": "assetGrid.list", "en": "List"},
+        "name": {"id": "assetGrid.name", "en": "Name"},
+        "kind": {"id": "assetGrid.kind", "en": "Kind"},
+        "empty": {"id": "assetGrid.empty", "en": "Nothing here."},
+        "drag": {"id": "assetGrid.drag", "en": "Drag {name}"},
+        "kinds.folder": {"id": "assetGrid.kinds.folder", "en": "Folder"},
+        "kinds.image": {"id": "assetGrid.kinds.image", "en": "Image"},
+        "kinds.table": {"id": "assetGrid.kinds.table", "en": "Table"},
+        "kinds.json": {"id": "assetGrid.kinds.json", "en": "JSON"},
+        "kinds.text": {"id": "assetGrid.kinds.text", "en": "Text"},
+        "kinds.code": {"id": "assetGrid.kinds.code", "en": "Code"},
+        "kinds.pdf": {"id": "assetGrid.kinds.pdf", "en": "PDF"},
+        "kinds.archive": {"id": "assetGrid.kinds.archive", "en": "Archive"},
+        "kinds.material": {"id": "assetGrid.kinds.material", "en": "Material"},
+        "kinds.audio": {"id": "assetGrid.kinds.audio", "en": "Audio"},
+        "kinds.script": {"id": "assetGrid.kinds.script", "en": "Script"},
+        "kinds.scene": {"id": "assetGrid.kinds.scene", "en": "Scene"},
+        "kinds.prefab": {"id": "assetGrid.kinds.prefab", "en": "Prefab"},
+        "kinds.sky": {"id": "assetGrid.kinds.sky", "en": "Sky"},
+        "kinds.other": {"id": "assetGrid.kinds.other", "en": "File"}
+    },
+    "samples": {"drag": [{"with": {"name": "beam.lua"}, "says": "Drag beam.lua"}]},
+    "appText": {"label": "What the assets are, such as the folder's name.", "name": "Each asset's name."},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 237b5f8: no such part; egui has no file grid, and its drag between widgets is not there yet."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 248f24e: no such part."
+        }
+    ]
+}

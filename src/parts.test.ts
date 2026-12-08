@@ -145,6 +145,7 @@ import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/so
 import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
 import { DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
 import { ServiceNotice, SERVICE_NOTICE_WORDS } from '@winterop-com/sokkel-ui/ServiceNotice'
+import { AssetGrid, ASSET_GRID_WORDS, gridStep, type AssetGridProps } from '@winterop-com/sokkel-ui/AssetGrid'
 import { TOUR_WORDS, Tour } from '@winterop-com/sokkel-ui/Tour'
 import { NOTIFICATION_INBOX_WORDS, NotificationInbox, type NotificationInboxProps } from '@winterop-com/sokkel-ui/NotificationInbox'
 import {
@@ -8911,6 +8912,30 @@ const TREE_SELECT_ADAPTER: Adapter = {
             })
                 ? true
                 : 'the tree does not move by Home and End',
+        'Shift+ArrowDown, Shift+ArrowUp (a row has focus)': () => {
+            const chosen: string[] = []
+            const down = liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
+                act(() => row('europe')?.focus())
+                press(row('europe'), 'ArrowDown', { shiftKey: true })
+                return document.activeElement === row('asia')
+            })
+            const up = liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
+                act(() => row('asia')?.focus())
+                press(row('asia'), 'ArrowUp', { shiftKey: true })
+                return document.activeElement === row('europe')
+            })
+            return down && up && chosen.join(' | ') === 'europe,asia | europe,asia'
+                ? true
+                : `Shift with the arrows chose ${chosen.join(' | ')}`
+        },
+        'Shift+Click (a row has focus)': () => {
+            const chosen: string[] = []
+            liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
+                act(() => row('europe')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+                act(() => row('asia')?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })))
+            })
+            return chosen.join(' | ') === 'europe | europe,asia' ? true : `a press, then Shift with a press, chose ${chosen.join(' | ')}`
+        },
         'ArrowRight (a row has focus)': () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'ArrowRight')
@@ -13950,6 +13975,107 @@ const SERVICE_NOTICE_ADAPTER: Adapter = {
     },
 }
 
+// Asset grid
+
+const ASSETS: AssetGridProps['items'] = [
+    { id: 'planks', name: 'Planks', kind: 'material' },
+    { id: 'foghorn', name: 'foghorn', kind: 'audio' },
+    { id: 'beam', name: 'beam.lua', kind: 'script' },
+]
+
+/** What an asset grid hears as `steps` run on its tiles: each choice, and each asset opened as `open <id>`. */
+const assetGridHears = (steps: (tile: (id: string) => HTMLElement | null) => void, props: Partial<AssetGridProps> = {}) => {
+    const said: string[] = []
+    live(
+        createElement(AssetGrid, {
+            label: 'Harbor',
+            items: ASSETS,
+            onSelectedChange: (ids: string[]) => said.push(ids.join()),
+            onOpen: (item) => said.push(`open ${item.id}`),
+            ...props,
+        }),
+        (box) => steps((id) => box.querySelector<HTMLElement>(`[role="option"][data-id="${id}"]`)),
+    )
+    return said.join(' | ')
+}
+const tileClick = (tile: HTMLElement | null, init: MouseEventInit = {}) =>
+    act(() => tile?.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init })))
+const tileKey = (tile: HTMLElement | null, key: string, init: KeyboardEventInit = {}) => {
+    act(() => tile?.focus())
+    press(tile, key, init)
+}
+const ASSET_GRID = source('components/AssetGrid.tsx')
+
+const ASSET_GRID_ADAPTER: Adapter = {
+    wordObjects: { ASSET_GRID_WORDS },
+    complete: ['ASSET_GRID_WORDS'],
+    words: {
+        ...Object.fromEntries((['view', 'grid', 'list', 'name', 'kind', 'empty'] as const).map((key) => [key, `ASSET_GRID_WORDS.${key}`])),
+        drag: ['ASSET_GRID_WORDS.drag', (said: (name: string) => string, fill) => said(String(fill.name))],
+        ...Object.fromEntries(
+            Object.keys(ASSET_GRID_WORDS.kinds).map((kind) => [
+                `kinds.${kind}`,
+                ['ASSET_GRID_WORDS.kinds', (said: Record<string, string>) => said[kind]] as WordSource,
+            ]),
+        ),
+    },
+    options: {
+        view: [...(/export type AssetView = ([^\n]+)/.exec(ASSET_GRID)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+        defaultView: [...(/export type AssetView = ([^\n]+)/.exec(ASSET_GRID)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Click: () =>
+            assetGridHears((tile) => tileClick(tile('beam')), { defaultSelected: ['planks'] }) === 'beam'
+                ? true
+                : 'a press does not choose its tile alone',
+        'Shift+Click': () => {
+            const said = assetGridHears((tile) => {
+                tileClick(tile('planks'))
+                tileClick(tile('beam'), { shiftKey: true })
+            })
+            return said === 'planks | planks,foghorn,beam' ? true : `a press, then Shift with a press, chose ${said}`
+        },
+        'Mod+Click': () => {
+            const said = assetGridHears((tile) => {
+                tileClick(tile('planks'))
+                tileClick(tile('beam'), { metaKey: true })
+            })
+            return said === 'planks | planks,beam' ? true : `a press, then Cmd with a press, chose ${said}`
+        },
+        DoubleClick: () =>
+            assetGridHears((tile) => act(() => tile('foghorn')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))) ===
+            'open foghorn'
+                ? true
+                : 'a double-click does not open its tile',
+        'ArrowLeft, ArrowRight (a tile has focus)': () =>
+            gridStep('ArrowRight', 0, 3, 3) === 1 && gridStep('ArrowLeft', 0, 3, 3) === 0 && /gridStep\(event\.key/.test(ASSET_GRID)
+                ? true
+                : 'the arrows do not move a tile',
+        'ArrowUp, ArrowDown (a tile has focus)': () =>
+            gridStep('ArrowDown', 1, 10, 4) === 5 && gridStep('ArrowUp', 1, 10, 4) === 1 ? true : 'Up and Down do not move a row',
+        'Home, End (a tile has focus)': () => (gridStep('Home', 2, 3, 3) === 0 && gridStep('End', 0, 3, 3) === 2 ? true : 'no Home or End'),
+        'Shift+ArrowLeft, Shift+ArrowRight, Shift+ArrowUp, Shift+ArrowDown, Shift+Home, Shift+End (a tile has focus)': () => {
+            const said = assetGridHears((tile) => tileKey(tile('planks'), 'ArrowRight', { shiftKey: true }), {
+                defaultSelected: ['planks'],
+            })
+            return said === 'planks,foghorn' ? true : `Shift with ArrowRight chose ${said}`
+        },
+        'Space (a tile has focus)': () => {
+            const said = assetGridHears((tile) => tileKey(tile('foghorn'), ' '), { defaultSelected: ['planks'] })
+            return said === 'planks,foghorn' ? true : `Space chose ${said}`
+        },
+        'Enter (a tile has focus)': () =>
+            assetGridHears((tile) => tileKey(tile('planks'), 'Enter')) === 'open planks' ? true : 'Enter does not open',
+        'Mod+A (a tile has focus)': () => {
+            const said = assetGridHears((tile) => tileKey(tile('planks'), 'a', { metaKey: true }))
+            return said === 'planks,foghorn,beam' ? true : `Cmd+A chose ${said}`
+        },
+    },
+}
+
 // Agenda, repeat field and series scope dialog
 
 /** A sample's `YYYY-MM-DD` as that day's local midnight; the spec's own words are said of Thursday 3 December 2026. */
@@ -14184,6 +14310,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'line-badge': LINE_BADGE_ADAPTER,
     'departure-board': DEPARTURE_BOARD_ADAPTER,
     'service-notice': SERVICE_NOTICE_ADAPTER,
+    'asset-grid': ASSET_GRID_ADAPTER,
     tour: TOUR_ADAPTER,
     'notification-inbox': NOTIFICATION_INBOX_ADAPTER,
     'task-card': TASK_CARD_ADAPTER,
