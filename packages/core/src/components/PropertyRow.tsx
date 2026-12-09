@@ -50,9 +50,10 @@ export interface PropertyRowProps {
  * A compact row of an inspector: the property's name in a label column of a fixed width that its
  * `PropertyGroup` sets (6rem alone), never wrapping and cut short with an ellipsis, and its control
  * filling the rest. A `NumberField` with `scrub` drawn `bare` in it hands the row its handle, so a
- * drag sideways on the label changes the number. On a phone, where a small control is a finger tall,
- * a `sm` row's label stands by the control's first line, so it stays beside the first axis of a
- * vector that wraps.
+ * drag sideways on the label changes the number. On a phone a `sm` row's label is a finger tall and
+ * its control is centered in a column at least as tall, so a one-line control (a switch, a number, a
+ * select) sits on the label's line, and a taller one (a vector's stacked axes, a text area) keeps the
+ * label beside its first line.
  */
 export function PropertyRow({ label, htmlFor, size = 'sm', children, className }: PropertyRowProps) {
     const [scrub, setScrub] = useState<ScrubHandleProps>()
@@ -81,7 +82,7 @@ export function PropertyRow({ label, htmlFor, size = 'sm', children, className }
             >
                 {label}
             </Label>
-            <div className="flex min-w-0 items-center">
+            <div className={cn('flex min-w-0 items-center', size === 'sm' && 'max-md:min-h-(--spacing-finger)')}>
                 <PropertyRowScrub.Provider value={setScrub}>{children}</PropertyRowScrub.Provider>
             </div>
         </div>

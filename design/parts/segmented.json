@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5ecf79c"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "512295a",
-            "note": "Segmented draws the four variants, counts, dots, off options with their hint, fill, wrapping and a finger-tall option on a phone. Icons, iconOnly, size md, a hint on an option that is not off, disabled on the whole control and the group's name are not drawn yet."
+            "state": "built",
+            "as_of": "d7f1c5d",
+            "note": "Segmented draws the four variants, sm and md (a grid two wide below breakpoint-md, an odd last option across both), dots, icons and icon-only options as wide as their icon (a finger wide on a phone), counts, a hint on any option on hover and keyboard focus, off options that stay focusable, fill and wrapping, disabled on the whole control out of the tab order, the group's name, the node shadow under the track's thumb in light, and the focus outline over its neighbours."
         },
         "sokkel-tui": {
             "state": "missing",
@@ -209,12 +209,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "gaps",
-            "spec": "This spec.",
-            "today": "As of 512295a: Segmented takes the options' labels, the variant, counts, dots, fill and off options with their hint. No icon or iconOnly, no md size (each option 24, 28 or 26 tall by variant, a finger on a phone), no hint on an option that is not off, no disabled on the whole control and no group name; the chosen option is set in the badge role's weight."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

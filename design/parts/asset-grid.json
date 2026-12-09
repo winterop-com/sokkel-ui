@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "abf4a88",
-            "note": "AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures, one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift), open on a double click or Enter, a tile dragged out as an asset, the toolbar and the empty state. Not yet: picking an asset up by its grip from the keyboard; the list's 16 picture (it draws the kind's icon); the thumb's icon drawn thin; a list row dragged out."
+            "as_of": "72342c8",
+            "note": "AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures (the list's 16 across), one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift, Space, Cmd+A), open on a double click or Enter, a tile or a list row dragged out as a DragData of kind asset, the grip reached by Tab from its tile that picks the asset up from the keyboard (Space or Enter, the arrows from one drop target to the next, Space or Enter to let go, Escape to put it back; a target takes it through carry_target, as Tree's drops do), the toolbar and the empty state. Not yet: the thumb's kind icon is drawn at the icon font's one stroke, not thin: Lucide is drawn from its font in egui, whose glyphs carry no stroke width."
         },
         "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
     },
@@ -207,7 +207,7 @@
             "renderer": "sokkel-egui",
             "what": "partly built",
             "spec": "This spec.",
-            "today": "As of abf4a88: AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures, one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift), open on a double click or Enter, a tile dragged out as an asset, the toolbar and the empty state. Not yet: picking an asset up by its grip from the keyboard; the list's 16 picture (it draws the kind's icon); the thumb's icon drawn thin; a list row dragged out."
+            "today": "As of 72342c8: AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures (the list's 16 across), one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift, Space, Cmd+A), open on a double click or Enter, a tile or a list row dragged out as a DragData of kind asset, the grip reached by Tab from its tile that picks the asset up from the keyboard (Space or Enter, the arrows from one drop target to the next, Space or Enter to let go, Escape to put it back; a target takes it through carry_target, as Tree's drops do), the toolbar and the empty state. Not yet: the thumb's kind icon is drawn at the icon font's one stroke, not thin: Lucide is drawn from its font in egui, whose glyphs carry no stroke width."
         },
         {
             "renderer": "sokkel-tui",

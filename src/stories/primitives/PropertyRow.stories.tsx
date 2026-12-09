@@ -5,6 +5,8 @@ import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
 import { PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { Checkbox } from '@winterop-com/sokkel-ui/primitives/checkbox'
 import { NativeSelect, NativeSelectOption } from '@winterop-com/sokkel-ui/primitives/native-select'
+import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
+import { VectorField } from '@winterop-com/sokkel-ui/VectorField'
 
 /**
  * Compact rows of an inspector: each property's name in a label column its group sets to one width,
@@ -83,4 +85,36 @@ export const Small: StoryObj = {
             </PropertyRow>
         </PropertyGroup>
     ),
+}
+
+/**
+ * Controls of different heights in one group: a switch, a number and a vector. On a phone each
+ * one-line control is centered on its label's line, and the vector, its axes stacked, keeps its
+ * label beside the first axis.
+ */
+export const Mixed: StoryObj = {
+    render: function Render() {
+        const [visible, setVisible] = useState(true)
+        const [position, setPosition] = useState([12.4, 0, -3.75])
+        return (
+            <PropertyGroup className="max-w-sm">
+                <PropertyRow label="Visible" htmlFor="mixed-visible">
+                    <Switch id="mixed-visible" checked={visible} onCheckedChange={setVisible} />
+                </PropertyRow>
+                <PropertyRow label="Range" htmlFor="mixed-range">
+                    <NumberField id="mixed-range" label="Range" bare scrub size="sm" min={0} max={500} suffix="m" defaultValue={140} />
+                </PropertyRow>
+                <PropertyRow label="Position" htmlFor="mixed-position">
+                    <VectorField
+                        id="mixed-position"
+                        label="Position"
+                        size="sm"
+                        precision={2}
+                        value={position}
+                        onValueChange={setPosition}
+                    />
+                </PropertyRow>
+            </PropertyGroup>
+        )
+    },
 }
