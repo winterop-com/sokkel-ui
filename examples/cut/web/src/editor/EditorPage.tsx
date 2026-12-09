@@ -71,7 +71,7 @@ function timelineClip(clip: Clip): TimelineClip {
     }
 }
 
-/** The editor's panes: the media on the left, the inspector on the right and the timeline under the preview. */
+/** The editor's panes: the media on the left, the inspector on the right and the timeline across the bottom, under all three. */
 const CUT_LAYOUT: DockLayoutInput = {
     left: { panels: ['media'], size: 320 },
     right: { panels: ['inspector'], size: 320 },
@@ -333,6 +333,7 @@ export function EditorPage({
                 <DockLayout
                     id="cut-editor"
                     className="min-h-0 flex-1"
+                    bottomSpan="full"
                     panels={[
                         {
                             id: 'media',

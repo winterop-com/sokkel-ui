@@ -169,6 +169,9 @@ release and empties it.
 - `DockLayout`: a `DockPanel` takes `actions`, drawn in its pane's header while it is shown, before
   the pane's add, menu and fold buttons, so a panel's own tools (a console's clear, a timeline's
   zoom) live in the pane header rather than a second header inside the panel.
+- `DockLayout`: `bottomSpan` (`documents`, the default, or `full`). With `full` the bottom pane
+  spans the whole workspace, under the side panes too, as a video or 3D editor's timeline or
+  console; the side panes stand beside the documents alone. `DockBottomSpan` is its type.
 
 ## Changed
 

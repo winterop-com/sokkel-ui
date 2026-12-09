@@ -65,6 +65,9 @@ export {
 /** A side of the workspace a pane stands on. */
 export type DockSide = PaneSide
 
+/** How wide a dock layout's bottom pane is: under the documents alone, or across the whole workspace. */
+export type DockBottomSpan = 'documents' | 'full'
+
 /** One panel a dock layout can hold: its tab's title and icon, and what it shows. */
 export interface DockPanel {
     id: string
@@ -153,6 +156,12 @@ export interface DockLayoutProps {
     onValueChange?: (value: DockLayoutValue) => void
     /** Remembers the layout under this name in the browser's storage, so it outlasts a reload; unused while `value` holds it. */
     id?: string
+    /**
+     * How wide the bottom pane is: under the documents alone, between the side panes (`documents`, the
+     * default), or across the whole workspace, under the side panes too (`full`), as a video or 3D
+     * editor's timeline or console.
+     */
+    bottomSpan?: DockBottomSpan
     /** The documents: what the panes stand around. */
     children?: ReactNode
     className?: string
@@ -231,10 +240,23 @@ const DOCUMENTS_MIN = 160
  * Tabs drag through the library's drag engine: a press that moves drags, a finger holds still
  * first, and on a shown tab Space or Enter picks it up for the arrows to carry to another pane.
  *
+ * `bottomSpan="full"` stretches the bottom pane across the whole workspace, under the side panes, which
+ * then stand beside the documents alone, as a video editor's timeline does.
+ *
  * On a phone the side panes stand folded at their edges, whatever the layout says, and one opens
  * over the documents, so the page never scrolls sideways; Escape or a press beside it folds it again.
  */
-export function DockLayout({ panels, value, defaultValue, onValueChange, id, children, className, words: given }: DockLayoutProps) {
+export function DockLayout({
+    panels,
+    value,
+    defaultValue,
+    onValueChange,
+    id,
+    bottomSpan = 'documents',
+    children,
+    className,
+    words: given,
+}: DockLayoutProps) {
     const words = useWords(DOCK_LAYOUT_PART, given)
     const held = value !== undefined
     const [own, setOwn] = useOwnLayout(held ? undefined : id)
@@ -372,6 +394,16 @@ export function DockLayout({ panels, value, defaultValue, onValueChange, id, chi
         dispatch({ type: 'move', panel, to: to.side, at: to.at })
     }
 
+    const full = bottomSpan === 'full'
+    const documents = (
+        <div
+            data-slot="dock-layout-documents"
+            className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-auto', maximized !== null && 'hidden')}
+        >
+            {children}
+        </div>
+    )
+
     return (
         <DragDrop
             onDragStart={(event) => {
@@ -389,20 +421,41 @@ export function DockLayout({ panels, value, defaultValue, onValueChange, id, chi
                 ref={root}
                 data-slot="dock-layout"
                 data-maximized={maximized ?? undefined}
+                data-bottom-span={bottomSpan}
                 tabIndex={-1}
-                className={cn('relative flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background outline-none', className)}
+                className={cn(
+                    'relative flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background outline-none',
+                    full && 'flex-col',
+                    className,
+                )}
             >
-                {edge('left')}
-                <div className={cn('flex min-h-0 min-w-0 flex-col', maximized === null || maximized === 'bottom' ? 'flex-1' : 'hidden')}>
-                    <div
-                        data-slot="dock-layout-documents"
-                        className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-auto', maximized !== null && 'hidden')}
-                    >
-                        {children}
-                    </div>
-                    {edge('bottom')}
-                </div>
-                {edge('right')}
+                {full ? (
+                    <>
+                        <div
+                            data-slot="dock-layout-row"
+                            className={cn('relative flex min-h-0 min-w-0 flex-1', maximized === 'bottom' && 'hidden')}
+                        >
+                            {edge('left')}
+                            {documents}
+                            {edge('right')}
+                        </div>
+                        {edge('bottom')}
+                    </>
+                ) : (
+                    <>
+                        {edge('left')}
+                        <div
+                            className={cn(
+                                'flex min-h-0 min-w-0 flex-col',
+                                maximized === null || maximized === 'bottom' ? 'flex-1' : 'hidden',
+                            )}
+                        >
+                            {documents}
+                            {edge('bottom')}
+                        </div>
+                        {edge('right')}
+                    </>
+                )}
             </div>
         </DragDrop>
     )

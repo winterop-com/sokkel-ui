@@ -4,21 +4,21 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "3add504"},
+        "sokkel-ui": {"state": "built", "as_of": "be89031"},
         "sokkel-egui": {"state": "missing", "as_of": "512295a"},
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
     "summary": "An editor's workspace: panes on the left, the right and the bottom around the documents, each a pane-tabs strip of panels. A person folds a pane to a strip of its panels' icons at its edge, drags a tab onto another pane or onto an empty pane's edge, double-clicks a tab to give its pane the whole workspace until Escape, drags a pane's edge to resize it, and closes a panel and brings it back through the add button; the pane menu does every move without dragging. The layout is plain data the app may hold or the part may remember by id. Floating windows and splitting a pane into new panes are not part of it.",
     "sources": {
         "sokkel-ui": [
-            "packages/core/src/components/DockLayout.tsx (DockLayout, DockLayoutProps, DockPanel, DockPane, DockLayoutValue, DockLayoutInput, DockAction, DockSide)",
+            "packages/core/src/components/DockLayout.tsx (DockLayout, DockLayoutProps, DockPanel, DockPane, DockLayoutValue, DockLayoutInput, DockAction, DockSide, DockBottomSpan)",
             "packages/core/src/components/DockLayout.shared.ts (DOCK_LAYOUT_WORDS, dockLayout, dockLayoutReduce, dockPlace, DOCK_PANE_SIZE, DOCK_PANE_MIN)",
             "packages/core/src/components/PaneTabs.tsx (each pane's strip, its addMenu and renderTab)",
-            "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: Panes, Folded, Maximized, Closed, Held, Editor workspace)"
+            "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: Panes, Folded, Maximized, Closed, Held, Actions, Full-width bottom, Full-width bottom folded, Editor workspace)"
         ]
     },
     "anatomy": {
-        "workspace": "Fills the box it is given and never scrolls: the left pane, then a column of the documents over the bottom pane, then the right pane. It stands on background.",
+        "workspace": "Fills the box it is given and never scrolls. With bottomSpan documents (the default): the left pane, then a column of the documents over the bottom pane, then the right pane. With bottomSpan full: a row of the left pane, the documents and the right pane, over the bottom pane, which spans the whole workspace under the side panes too, as a video or 3D editor's timeline or console. It stands on background.",
         "documents": "The app's children, between the side panes and over the bottom pane, taking the rest of the room and scrolling what does not fit; kept mounted while a pane is maximized.",
         "pane": "An open pane: a pane-tabs strip (parts/pane-tabs, size sm, its side) over the shown panel's content, on sidebar, with a 1px rule in border on its edge toward the documents. A side pane is its size wide, the bottom pane its size tall, each held so the documents keep at least 160.",
         "end": "At the strip's end, from pane-tabs: the shown panel's actions, the add button, which opens a menu of the closed panels (the noneClosed word, disabled, when none is), the more button with the pane menu, and the fold button (restore while the pane is maximized).",
@@ -28,7 +28,7 @@
         "stripButton": "One of a strip's buttons: parts/button's xs, ghost, square with the panel's icon, or as tall as its title in small capitals on its side. A press opens the pane at the panel; it drags as the panel's tab does, by pointer or finger.",
         "dropEdge": "While a tab is dragged, a pane with no panels shows as an edge 32 wide (32 tall at the bottom) on sidebar, saying the drop word in faint on its side, where a tab can be dropped to start the pane again. Nothing is drawn for an empty pane otherwise.",
         "insert": "While a dragged tab is over a tab, a 2 wide line in primary at that tab's start, 4 in from its top and bottom, where it lands.",
-        "overlay": "On a phone, the side pane opened from its strip, standing over the documents from its edge at its size, up to 48 short of the workspace's width, with the pop shadow; the strip stays beside it, and a press beside it folds it again."
+        "overlay": "On a phone, the side pane opened from its strip, standing over the documents from its edge (with bottomSpan full, over the row above the bottom pane, which stays in view) at its size, up to 48 short of the workspace's width, with the pop shadow; the strip stays beside it, and a press beside it folds it again."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -48,6 +48,11 @@
         "id": {
             "type": "text",
             "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id), so it outlasts a reload and follows another tab; unused while value holds it."
+        },
+        "bottomSpan": {
+            "values": ["documents", "full"],
+            "default": "documents",
+            "does": "How wide the bottom pane is: under the documents alone, between the side panes (documents), or across the whole workspace, under the side panes too (full). The side panes then stand beside the documents alone, the same height as they. Not part of the layout's value: the app sets it."
         },
         "children": {"type": "node", "does": "The documents the panes stand around."},
         "words": {"type": "node", "does": "The words below, each with its English default."}
@@ -79,7 +84,7 @@
             "formFactors": ["phone 360, 390, 430", "foldable 344"],
             "does": [
                 "The side panes stand as their strips whatever the layout's folded says, and the layout keeps its own value: a press on a strip's button opens the pane over the documents at that panel (anatomy overlay), and its fold button, Escape or a press beside it folds it again.",
-                "No pane draws a resize edge; the bottom pane stays in the column at its size.",
+                "No pane draws a resize edge; the bottom pane stays at its size, under the documents or, with bottomSpan full, under the whole row, the side strips included.",
                 "So the page never scrolls sideways at 344 or 390."
             ]
         }
