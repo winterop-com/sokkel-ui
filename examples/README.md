@@ -234,7 +234,8 @@ Nothing needs Node: every script runs its tools under bun (`bun --bun tsc`, `vit
   other key the example keeps), `tidevann-shared/frame` (`useFrame`: the look, the window, the
   route, the themes the example carries and the palette's shared groups, Reset demo data among them,
   asked before it runs), `tidevann-shared/router` (a hash route of its own), `tidevann-shared/mark`
-  and `tidevann-shared/vite` (`pagePolicyVite`, the page's Content Security Policy). A change is
+  and `tidevann-shared/vite` (`pagePolicyVite`, the page's Content Security Policy, and the mark as
+  its icon, from `shared/favicon.svg`, so an example keeps no icon of its own). A change is
   kept in storage at once and only its answer waits, so a change made as the page leaves is kept; a
   full quota refuses it with an error, and `useSaving` says where the changes stand. `version` in
   `configureDemo` names the shape of the example's kept data: raise it when a stored shape changes,

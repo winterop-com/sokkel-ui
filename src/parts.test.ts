@@ -125,6 +125,7 @@ import {
 } from '@winterop-com/sokkel-ui/RunTimeline'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { SECRET_FIELD_WORDS, SecretField, type SecretFieldProps } from '@winterop-com/sokkel-ui/SecretField'
+import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Section, type SectionProps } from '@winterop-com/sokkel-ui/Section'
 import { SelectField, type SelectFieldProps } from '@winterop-com/sokkel-ui/SelectField'
 import { Problem, PROBLEM_WORDS } from '@winterop-com/sokkel-ui/Problem'
@@ -8001,6 +8002,72 @@ const TRANSFORM_SPACE_ADAPTER: Adapter = {
     },
 }
 
+// Segmented
+
+const SEGMENTED = source('components/Segmented.tsx')
+
+const SEGMENTED_OPTIONS = [
+    { value: 'list', label: 'List' },
+    { value: 'grid', label: 'Grid', hint: 'Not for this folder', disabled: true },
+    { value: 'board', label: 'Board' },
+] as const
+
+/** What a press on each option of a segmented control tells, in order. */
+function segmentedTold(): string {
+    const told: string[] = []
+    return live(
+        createElement(
+            TooltipProvider,
+            null,
+            createElement(Segmented, {
+                label: 'View',
+                value: 'list',
+                options: SEGMENTED_OPTIONS,
+                onValueChange: (value: string) => told.push(value),
+            }),
+        ),
+        (box) => {
+            for (const button of box.querySelectorAll<HTMLButtonElement>('button')) act(() => button.click())
+            return told.join(' ')
+        },
+    )
+}
+
+const SEGMENTED_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        size: propValues(SEGMENTED, 'SegmentedProps', 'size'),
+        variant: [...(/export type SegmentedVariant = ([^\n]+)/.exec(SEGMENTED)?.[1].matchAll(/'(\w+)'/g) ?? [])].map((match) => match[1]),
+    },
+    more: () => [
+        check('options.size.default', 'sm', /size = '(\w+)'/.exec(SEGMENTED)?.[1]),
+        check('options.variant.default', 'track', /variant = '(\w+)'/.exec(SEGMENTED)?.[1]),
+        check('anatomy.iconOnly (a finger wide below md)', 'true', String(/bare \? '[^']*max-md:min-w-finger/.test(SEGMENTED))),
+    ],
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Tab: () => {
+            const buttons = draw(
+                TooltipProvider,
+                {},
+                createElement(Segmented, { label: 'View', value: 'list', options: SEGMENTED_OPTIONS, onValueChange: () => {} }),
+            ).filter((element) => element.tag === 'button')
+            return buttons.length === 3 &&
+                buttons.every((button) => button.attrs.tabindex === undefined && button.attrs.disabled === undefined)
+                ? true
+                : 'not every option, an off one included, is a tab stop'
+        },
+        'Enter, Space (an option has focus)': () => {
+            const told = segmentedTold()
+            return told === 'list board' ? true : `pressing each option told ${told}`
+        },
+    },
+}
+
 // JSON tree
 
 const JSON_TREES = once(() => ({
@@ -15208,6 +15275,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'json-tree': JSON_TREE_ADAPTER,
     'secret-field': SECRET_FIELD_ADAPTER,
     'yes-no-field': YES_NO_FIELD_ADAPTER,
+    segmented: SEGMENTED_ADAPTER,
     'time-field': TIME_FIELD_ADAPTER,
     'computed-field': COMPUTED_FIELD_ADAPTER,
     'repeated-group': REPEATED_GROUP_ADAPTER,

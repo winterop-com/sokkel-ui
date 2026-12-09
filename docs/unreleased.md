@@ -161,7 +161,8 @@ release and empties it.
   is ("Problems 3"), and `disabled` with a `hint`: the tab shows but cannot be shown, still taking
   focus so the hint says why in a tooltip ("Not run yet").
 - `ReferenceField`: `size` (`xs`, `sm` or `md`, the default), its height and text as the other
-  fields of a row, so it stands at one height with them in a `PropertyRow`. `SchemaForm`'s inline
+  fields of a row, so it stands at one height with them in a `PropertyRow`. On a phone its text is
+  16px at every size, as the other inputs'. `SchemaForm`'s inline
   layout draws its reference widget at `sm`, as its other widgets.
 - `PaneTabs`: a `PaneTab` takes `actions`, buttons that act on what it shows, at the strip's end
   before the add and more buttons while it is shown.

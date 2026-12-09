@@ -448,6 +448,7 @@
         {"id": "problem", "file": "parts/problem.json", "status": "stable"},
         {"id": "json-tree", "file": "parts/json-tree.json", "status": "stable"},
         {"id": "secret-field", "file": "parts/secret-field.json", "status": "stable"},
+        {"id": "segmented", "file": "parts/segmented.json", "status": "preview"},
         {"id": "yes-no-field", "file": "parts/yes-no-field.json", "status": "stable"},
         {"id": "time-field", "file": "parts/time-field.json", "status": "stable"},
         {"id": "computed-field", "file": "parts/computed-field.json", "status": "stable"},
