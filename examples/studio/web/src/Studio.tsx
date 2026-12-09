@@ -9,7 +9,7 @@ import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
-import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
+import { Tree, type TreeNode, type TreeRowControl } from '@winterop-com/sokkel-ui/Tree'
 import { useUnsavedChanges } from '@winterop-com/sokkel-ui/UnsavedChanges'
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
@@ -37,7 +37,7 @@ import { TidevannMark } from 'tidevann-shared/mark'
 import { go } from 'tidevann-shared/router'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { Dialogs } from './Dialogs'
-import { clock, counted, fileOrder, kindOf, KINDS, PROJECTS, type FileKind, type Project, type WorkFile } from './model'
+import { badName, clock, counted, fileOrder, kindOf, KINDS, PROJECTS, stem, type FileKind, type Project, type WorkFile } from './model'
 import { Settings } from './Settings'
 import { tabHref, useStudio } from './state'
 import { tablesWith } from './tables'
@@ -58,9 +58,11 @@ function workspaceTree(
             id: `project:${project}`,
             label: project,
             icon: FolderOpen,
+            renamable: false,
             children: KINDS.map((kind) => ({
                 id: `group:${project}:${kind.kind}`,
                 label: kind.plural,
+                renamable: false,
                 children: files
                     .filter((file) => file.project === project && file.kind === kind.kind)
                     .sort(fileOrder)
@@ -76,9 +78,11 @@ function workspaceTree(
             id: 'tables',
             label: 'Tables',
             icon: SquareTerminal,
+            renamable: false,
             children: tables.map((table) => ({
                 id: `table:${table.name}`,
                 label: table.name,
+                renamable: false,
                 icon: Sheet,
                 meta: table.rows.length.toLocaleString('en-US'),
             })),
@@ -137,7 +141,18 @@ export function Studio({ frame }: { frame: Frame }) {
 
     const tree = useMemo(() => workspaceTree(files, dirty, tables), [files, dirty, tables])
 
-    const rowActions = (node: TreeNode): DataAction[] => {
+    // A file renamed in its row keeps its extension; a name the workspace refuses is said under the field.
+    const renameInPlace = (id: string, typed: string) => {
+        const one = byId.get(id)
+        if (one === undefined) return 'That file is gone.'
+        const extension = kindOf(one.kind).extension
+        const name = typed.endsWith(extension) ? typed.slice(0, -extension.length) : typed
+        if (name === stem(one)) return undefined
+        const taken = files.filter((other) => other.id !== id && other.project === one.project && other.kind === one.kind).map(stem)
+        return badName(name, taken) ?? state.renameFile(id, name).then(() => undefined)
+    }
+
+    const rowActions = (node: TreeNode, row: TreeRowControl): DataAction[] => {
         const place = placeOf(node.id)
         if (place !== undefined)
             return (place.kind === undefined ? KINDS : KINDS.filter((kind) => kind.kind === place.kind)).map((kind) => ({
@@ -151,7 +166,7 @@ export function Studio({ frame }: { frame: Frame }) {
         if (one === undefined) return []
         return [
             { id: 'open', label: 'Open', icon: <FileCode />, onSelect: () => open(one.id) },
-            { id: 'rename', label: 'Rename', icon: <Pencil />, onSelect: () => ask({ kind: 'rename', id: one.id }) },
+            { id: 'rename', label: 'Rename', icon: <Pencil />, onSelect: row.rename },
             ...(dirty.has(one.id) ? [{ id: 'save', label: 'Save', icon: <Save />, onSelect: () => void state.save(one.id) }] : []),
             { id: 'line', separator: true as const },
             ...PROJECTS.filter((project) => project !== one.project).map((project) => ({
@@ -324,6 +339,7 @@ export function Studio({ frame }: { frame: Frame }) {
                                     ...(file === undefined ? [] : [`project:${file.project}`, `group:${file.project}:${file.kind}`]),
                                 ]}
                                 actions={rowActions}
+                                onRename={renameInPlace}
                                 onMove={(id, into, index) => {
                                     const moving = byId.get(id)
                                     const place = into === null ? undefined : placeOf(into)

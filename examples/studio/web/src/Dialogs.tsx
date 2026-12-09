@@ -76,49 +76,6 @@ function NewFileDialog({ asking, onClose }: { asking: Extract<Asking, { kind: 'n
     )
 }
 
-/** A file's new name, its extension kept. */
-function RenameDialog({ id, onClose }: { id: string; onClose: () => void }) {
-    const { byId, files, renameFile } = useStudio()
-    const file = byId.get(id)
-    const [name, setName] = useState(file === undefined ? '' : stem(file))
-    const [busy, setBusy] = useState(false)
-    const [refused, setRefused] = useState<string | null>(null)
-    if (file === undefined) return null
-    const taken = files.filter((one) => one.id !== id && one.project === file.project && one.kind === file.kind).map(stem)
-    const issue = refused ?? (name.trim() === stem(file) ? 'That is its name now.' : badName(name, taken))
-    const submit = () => {
-        if (issue !== null || busy) return
-        setBusy(true)
-        renameFile(id, name.trim()).then(onClose, (error: unknown) => {
-            setRefused(reason(error))
-            setBusy(false)
-        })
-    }
-    return (
-        <DialogShell
-            open
-            onOpenChange={(open) => !open && !busy && onClose()}
-            width="sm"
-            phone="fit"
-            title={`Rename ${file.name}`}
-            confirm={{ label: 'Rename', onConfirm: submit, busy, busyLabel: 'Renaming', why: issue ?? undefined }}
-        >
-            <TextField
-                id="rename"
-                label="Name"
-                value={name}
-                autoFocus
-                error={name.trim() === '' || name.trim() === stem(file) ? null : issue}
-                onValueChange={(next) => {
-                    setName(next)
-                    setRefused(null)
-                }}
-                onEnter={submit}
-            />
-        </DialogShell>
-    )
-}
-
 /** Closing tabs that hold changes not saved: save them first, close without them, or keep them open. */
 function CloseDialog({ ids, onClose }: { ids: readonly string[]; onClose: () => void }) {
     const { byId, dirty, save, closeNow } = useStudio()
@@ -176,7 +133,6 @@ export function Dialogs() {
     const close = () => ask(null)
     if (asking === null) return null
     if (asking.kind === 'new') return <NewFileDialog asking={asking} onClose={close} />
-    if (asking.kind === 'rename') return <RenameDialog key={asking.id} id={asking.id} onClose={close} />
     if (asking.kind === 'close') return <CloseDialog ids={asking.ids} onClose={close} />
     const file = byId.get(asking.id)
     return (

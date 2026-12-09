@@ -87,8 +87,11 @@ release and empties it.
   does so from the keyboard. `selectionBehavior="replace"` draws no boxes and makes a plain press or
   Enter choose its row alone, as an editor's hierarchy does; with `"toggle"`, the default, each row
   keeps its box and a plain press still flips its row, so `TreeSelect` and every tree today keep their behavior. `onRename(id, name)`
-  renames a row in place, by a double-click or F2 (Enter keeps, Escape drops; new word
-  `tree.rename`). `rowToggles` (`TreeRowToggle`: `id`, `icon`, `iconOff?`, `label`, `value(node)`,
+  renames a row in place, by a double-click, F2 or a menu item calling the row's `rename` (`actions`
+  now hears a second argument, `TreeRowControl`), Enter keeps and Escape drops (new word
+  `tree.rename`); a reason it gives back, at once or from a promise, or a promise that rejects
+  refuses the name, and the field stays open with it and says the reason under it. A node with
+  `renamable: false` is never opened for renaming. `rowToggles` (`TreeRowToggle`: `id`, `icon`, `iconOff?`, `label`, `value(node)`,
   `onValueChange(node, value)`) puts toggles such as show and lock at each row's end, shown on hover
   and kept in view while set; Tab from the focused row reaches them, and Space or Enter flips one.
 - `LogView`: a bar over the log for a console. `levels`, `defaultLevels` and `onLevelsChange` pick

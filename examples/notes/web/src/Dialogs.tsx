@@ -15,6 +15,16 @@ import { folderAndBelow, folderTree, ROOT } from './vault'
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
+/** Says how many notes now link to a renamed note by its new name, when any do. */
+export function sayRenamed(count: number, name: string) {
+    if (count > 0)
+        toast.add({
+            type: 'success',
+            title: 'Renamed',
+            description: `${String(count)} notes linking to it now say ${name.trim()}.`,
+        })
+}
+
 /** A name typed in a dialog and saved through the app's call, which may refuse it. */
 function NameDialog({
     title,
@@ -152,16 +162,7 @@ export function Dialogs() {
                 verb="Rename"
                 start={note.title}
                 check={(name) => (name.trim() === note.title ? null : badTitle(name, others))}
-                onSave={(name) =>
-                    renameNote(note.id, name).then((count) => {
-                        if (count > 0)
-                            toast.add({
-                                type: 'success',
-                                title: 'Renamed',
-                                description: `${String(count)} notes linking to it now say ${name.trim()}.`,
-                            })
-                    })
-                }
+                onSave={(name) => renameNote(note.id, name).then((count) => sayRenamed(count, name))}
                 onClose={close}
             />
         )

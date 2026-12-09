@@ -12,6 +12,7 @@ import { PanelSection } from '@winterop-com/sokkel-ui/SidePanel'
 import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { Tree } from '@winterop-com/sokkel-ui/Tree'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@winterop-com/sokkel-ui/primitives/context-menu'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import {
@@ -138,6 +139,76 @@ function Closing() {
 
 /** + adds a closable Scene tab and shows it; its close button, a middle click, Delete or Backspace closes it. */
 export const AddAndClose: StoryObj = { name: 'Add and close', render: () => <Closing /> }
+
+/** Every panel a left pane may hold: its three tabs and the console. */
+const PANELS: PaneTab[] = [
+    ...LEFT,
+    { id: 'console', label: 'Console', content: <LogView lines={SCENE_CONSOLE} numbered={false} framed={false} /> },
+]
+
+/** A pane whose add button opens a menu of its closed panels; choosing one brings it back and shows it. */
+function AddFromMenu() {
+    const [tabs, setTabs] = useState<PaneTab[]>(LEFT.slice(0, 2).map((tab) => ({ ...tab, closable: true })))
+    const [shown, setShown] = useState('hierarchy')
+    const closed = PANELS.filter((panel) => !tabs.some((tab) => tab.id === panel.id))
+    const remove = (id: string) => {
+        const left = tabs.filter((tab) => tab.id !== id)
+        setTabs(left)
+        if (shown === id) setShown(left.at(-1)?.id ?? '')
+    }
+    return (
+        <TooltipProvider>
+            <Fill className="h-svh bg-sidebar text-sidebar-foreground">
+                <PaneTabs
+                    tabs={tabs}
+                    value={shown}
+                    onValueChange={setShown}
+                    onRemove={remove}
+                    addMenu={closed.map((tab) => (
+                        <DropdownMenuItem
+                            key={tab.id}
+                            onClick={() => {
+                                setTabs([...tabs, { ...tab, closable: true }])
+                                setShown(tab.id)
+                            }}
+                        >
+                            {tab.label}
+                        </DropdownMenuItem>
+                    ))}
+                    className="h-full"
+                />
+            </Fill>
+        </TooltipProvider>
+    )
+}
+
+/** `addMenu`: + opens the panels this pane has closed, Tweaks and Console; one chosen comes back as a tab and shows. */
+export const AddMenu: StoryObj = { name: 'Add menu', render: () => <AddFromMenu /> }
+
+/** `renderTab`: each tab drawn inside a wrapper of the app's, here a menu of its own on a right-click. */
+export const TabWrapper: StoryObj = {
+    name: 'Tab wrapper',
+    render: () => (
+        <TooltipProvider>
+            <Fill className="h-svh bg-sidebar text-sidebar-foreground">
+                <PaneTabs
+                    tabs={LEFT}
+                    defaultValue="hierarchy"
+                    renderTab={(tab, drawn) => (
+                        <ContextMenu>
+                            <ContextMenuTrigger render={drawn} />
+                            <ContextMenuContent>
+                                <ContextMenuItem>Move {tab.label} to the right pane</ContextMenuItem>
+                                <ContextMenuItem>Move {tab.label} to the bottom pane</ContextMenuItem>
+                            </ContextMenuContent>
+                        </ContextMenu>
+                    )}
+                    className="h-full"
+                />
+            </Fill>
+        </TooltipProvider>
+    ),
+}
 
 /** The three sizes, `xs`, `sm` and `md` (the default), each a pane over its content. */
 export const Sizes: StoryObj = {

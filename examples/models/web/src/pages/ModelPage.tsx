@@ -78,6 +78,7 @@ function Defaults({ model }: { model: Model }) {
             <SliderField
                 id="default-temperature"
                 label="Temperature"
+                editable
                 value={model.defaults.temperature}
                 onValueChange={(temperature) => save({ temperature })}
                 max={2}
@@ -88,6 +89,7 @@ function Defaults({ model }: { model: Model }) {
             <SliderField
                 id="default-top-p"
                 label="Top p"
+                editable
                 value={model.defaults.topP}
                 onValueChange={(topP) => save({ topP })}
                 max={1}

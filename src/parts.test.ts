@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { CalendarClock, Files, Folder, Play, Server, Workflow } from 'lucide-react'
+import { CalendarClock, Eye, Files, Folder, Play, Server, Workflow } from 'lucide-react'
 import { act, createElement, Fragment, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -192,7 +192,7 @@ import { TIME_FIELD_WORDS, TimeField, type TimeFieldProps } from '@winterop-com/
 import { TopBar, TOP_BAR_WORDS, type TopBarProps } from '@winterop-com/sokkel-ui/TopBar'
 import { formatMessage } from '@winterop-com/sokkel-ui/lib/message-format'
 import { YES_NO_FIELD_WORDS, YesNoField, type YesNoFieldProps } from '@winterop-com/sokkel-ui/YesNoField'
-import { Tree, type TreeNode, type TreeProps } from '@winterop-com/sokkel-ui/Tree'
+import { TREE_WORDS, Tree, type TreeNode, type TreeProps } from '@winterop-com/sokkel-ui/Tree'
 import { TREE_SELECT_WORDS, TreeSelect, type TreeSelectProps } from '@winterop-com/sokkel-ui/TreeSelect'
 import type { FeatureCollection } from 'geojson'
 import { CoverageLayer, SWEEP } from '@winterop-com/sokkel-ui-maps/CoverageLayer'
@@ -9294,6 +9294,201 @@ const TREE_SELECT_ADAPTER: Adapter = {
         }),
 }
 
+// Tree
+
+/** What a tree of the sites says once a row is renamed from F2 to each name in turn, Enter after each: `refused <reason>` while the field stays open, `kept` once it closes. */
+const treeRenames = (names: string[]) =>
+    liveWaiting(
+        createElement(Tree, {
+            nodes: SITES,
+            label: 'Sites',
+            onRename: (_id: string, name: string) => (name === 'Asia' ? Promise.resolve('A site is called Asia already') : undefined),
+        }),
+        async (box) => {
+            const said: string[] = []
+            const row = () => box.querySelector<HTMLElement>('[role="treeitem"][data-id="europe"]')
+            const field = () => row()?.querySelector<HTMLInputElement>('input') ?? null
+            press(row(), 'F2')
+            for (const name of names) {
+                const input = field()
+                if (input === null) return `no field for ${name}`
+                input.value = name
+                await pressWaiting(input, 'Enter')
+                await until(() => field() === null || field()?.getAttribute('aria-invalid') === 'true')
+                said.push(field() === null ? 'kept' : `refused ${box.querySelector('[role="alert"]')?.textContent ?? '(no reason said)'}`)
+            }
+            return said.join(', ')
+        },
+    )
+/** The moves a tree of the sites hears when `key` with Alt is pressed on the row of `id`, Europe open. */
+const treeKeyMoves = (id: string, key: string) => {
+    const said: string[] = []
+    liveTree(
+        { defaultExpanded: ['europe'], onMove: (node, into, index) => said.push(`${node} into ${String(into)} at ${String(index)}`) },
+        (row) => {
+            act(() => row(id)?.focus())
+            press(row(id), key, { altKey: true })
+        },
+    )
+    return said.join(', ')
+}
+
+const TREE_ADAPTER: Adapter = {
+    wordObjects: { TREE_WORDS },
+    complete: ['TREE_WORDS'],
+    words: {
+        actions: 'TREE_WORDS.actions',
+        loading: 'TREE_WORDS.loading',
+        failed: 'TREE_WORDS.failed',
+        retry: 'TREE_WORDS.retry',
+        searching: 'TREE_WORDS.searching',
+        searchFailed: 'TREE_WORDS.searchFailed',
+        empty: 'TREE_WORDS.empty',
+        emptyBranch: 'TREE_WORDS.emptyBranch',
+        moved: [
+            'TREE_WORDS.moved',
+            (said: (item: string, into: string, place: number, count: number) => string, fill) =>
+                said(String(fill.item), String(fill.into), Number(fill.place), Number(fill.count)),
+        ],
+        topLevel: 'TREE_WORDS.topLevel',
+        rename: ['TREE_WORDS.rename', (said: (item: string) => string, fill) => said(String(fill.item))],
+    },
+    options: {
+        selectionMode: propValues(TREE, 'TreeProps', 'selectionMode'),
+        selectionBehavior: propValues(TREE, 'TreeProps', 'selectionBehavior'),
+        cut: propValues(TREE, 'TreeProps', 'cut'),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Tab (a row has focus)': () =>
+            liveTree({}, (row) => row('europe')?.tabIndex === 0 && row('asia')?.tabIndex === -1)
+                ? true
+                : 'the tree is not one tab stop on its first row',
+        'ArrowDown, ArrowUp (a row has focus)': () =>
+            liveTree({}, (row) => {
+                press(row('europe'), 'ArrowDown')
+                const down = document.activeElement === row('asia')
+                press(row('asia'), 'ArrowUp')
+                return down && document.activeElement === row('europe')
+            })
+                ? true
+                : 'the tree does not move by ArrowDown and ArrowUp',
+        'Home, End (a row has focus)': () =>
+            liveTree({}, (row) => {
+                press(row('europe'), 'End')
+                const end = document.activeElement === row('asia')
+                press(row('asia'), 'Home')
+                return end && document.activeElement === row('europe')
+            })
+                ? true
+                : 'the tree does not move by Home and End',
+        'ArrowRight (a row has focus)': () =>
+            liveTree({}, (row) => {
+                press(row('europe'), 'ArrowRight')
+                const opened = row('europe')?.getAttribute('aria-expanded') === 'true' && row('norway') !== null
+                press(row('europe'), 'ArrowRight')
+                return opened && document.activeElement === row('norway')
+            })
+                ? true
+                : 'ArrowRight does not open a branch, then move to its first child',
+        'ArrowLeft (a row has focus)': () =>
+            liveTree({ defaultExpanded: ['europe'] }, (row) => {
+                act(() => row('norway')?.focus())
+                press(row('norway'), 'ArrowLeft')
+                const parent = document.activeElement === row('europe')
+                press(row('europe'), 'ArrowLeft')
+                return parent && row('europe')?.getAttribute('aria-expanded') === 'false' && row('norway') === null
+            })
+                ? true
+                : 'ArrowLeft does not move to the parent, then close it',
+        'Enter, Space (a row has focus)': () => (treeChooses('Enter') && treeChooses(' ') ? true : 'a row is not chosen by Enter or Space'),
+        'Shift+ArrowDown, Shift+ArrowUp (a row has focus)': () => {
+            const chosen: string[] = []
+            liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
+                act(() => row('europe')?.focus())
+                press(row('europe'), 'ArrowDown', { shiftKey: true })
+            })
+            return chosen.join(' | ') === 'europe,asia' ? true : `Shift with ArrowDown chose ${chosen.join(' | ')}`
+        },
+        'Shift+Click (a row has focus)': () => {
+            const chosen: string[] = []
+            liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
+                act(() => row('europe')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+                act(() => row('asia')?.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })))
+            })
+            return chosen.join(' | ') === 'europe | europe,asia' ? true : `a press, then Shift with a press, chose ${chosen.join(' | ')}`
+        },
+        'Mod+Click (a row has focus)': () => {
+            const chosen: string[] = []
+            liveTree(
+                {
+                    selectionMode: 'multiple',
+                    selectionBehavior: 'replace',
+                    selected: ['europe'],
+                    onSelectedChange: (ids) => chosen.push(ids.join()),
+                },
+                (row) => {
+                    act(() => row('asia')?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true })))
+                    act(() => row('europe')?.dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true })))
+                },
+            )
+            return chosen.join(' | ') === 'europe,asia | '
+                ? true
+                : `Ctrl with a press on Asia, then Cmd with one on Europe, chose ${chosen.join(' | ')}`
+        },
+        'F2 (a row has focus, with onRename, and the node not renamable false)': () =>
+            liveTree({ onRename: () => undefined }, (row) => {
+                press(row('europe'), 'F2')
+                return row('europe')?.querySelector('input') !== null
+            })
+                ? true
+                : 'F2 does not open the rename field',
+        'Enter (the rename field has focus)': async () => {
+            const said = await treeRenames(['Asia', 'Nordics'])
+            return said === 'refused A site is called Asia already, kept' ? true : `renaming to Asia, then Nordics, said ${said}`
+        },
+        'Escape (the rename field has focus)': () => {
+            const heard: string[] = []
+            return liveTree({ onRename: (id, name) => void heard.push(`${id} ${name}`) }, (row) => {
+                press(row('europe'), 'F2')
+                const input = row('europe')?.querySelector('input')
+                if (input !== null && input !== undefined) input.value = 'Nordics'
+                press(input, 'Escape')
+                return row('europe')?.querySelector('input') === null && heard.length === 0
+            })
+                ? true
+                : 'Escape does not drop the name and close the field'
+        },
+        'Alt+ArrowUp, Alt+ArrowDown (a row has focus, with onMove, no query)': () => {
+            const said = `${treeKeyMoves('asia', 'ArrowUp')}; ${treeKeyMoves('europe', 'ArrowDown')}`
+            return said === 'asia into null at 0; europe into null at 1' ? true : `Alt with the arrows moved ${said}`
+        },
+        'Alt+ArrowRight, Alt+ArrowLeft (a row has focus, with onMove, no query)': () => {
+            const said = `${treeKeyMoves('asia', 'ArrowRight')}; ${treeKeyMoves('norway', 'ArrowLeft')}`
+            return said === 'asia into europe at 1; norway into null at 1' ? true : `Alt with the arrows moved ${said}`
+        },
+        'Space, Enter (a row toggle has focus)': () =>
+            liveTree(
+                { rowToggles: [{ id: 'show', icon: Eye, label: 'Show', value: () => true, onValueChange: () => undefined }] },
+                (row) => row('europe')?.querySelector('[data-slot="tree-toggle"]')?.tagName === 'BUTTON',
+            )
+                ? true
+                : 'a row toggle is not a native button',
+    },
+    more: () =>
+        layoutChecks('tree', {
+            indent: () => numberIn(TREE, /paddingLeft: `calc\(\$\{row\.level - 1\} \* (\d+)rem/, 'rem'),
+            indentStart: () => numberIn(TREE, /paddingLeft: `calc\(\$\{row\.level - 1\} \* \d+rem \+ ([\d.]+)rem\)`/, 'rem'),
+            dropLine: () => (TREE.includes("'pointer-events-none absolute right-0 h-0.5 rounded-full bg-primary'") ? '2' : undefined),
+            openAfter: () => numberIn(TREE, /const OPEN_AFTER = (\d+)/),
+            virtualFrom: () => numberIn(TREE, /const VIRTUAL_FROM = (\d+)/),
+            overscan: () => numberIn(TREE, /const OVERSCAN = (\d+)/),
+            menuWidth: () => numberIn(TREE, /<DropdownMenuContent align="end" className="w-(\d+)"/, 'step'),
+        }),
+}
+
 // Prompt
 
 const PROMPT = source('components/PromptDialog.tsx')
@@ -15015,6 +15210,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'repeated-group': REPEATED_GROUP_ADAPTER,
     'period-picker': PERIOD_PICKER_ADAPTER,
     'tree-select': TREE_SELECT_ADAPTER,
+    tree: TREE_ADAPTER,
     prompt: PROMPT_ADAPTER,
     'group-label': GROUP_LABEL_ADAPTER,
     unfoldable: UNFOLDABLE_ADAPTER,

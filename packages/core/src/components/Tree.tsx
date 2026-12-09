@@ -4,6 +4,7 @@ import { ChevronRight, Ellipsis, RotateCw, type LucideIcon } from 'lucide-react'
 import {
     useCallback,
     useEffect,
+    useId,
     useLayoutEffect,
     useMemo,
     useRef,
@@ -85,6 +86,8 @@ export interface TreeNode {
     icon?: LucideIcon
     /** The icon an open branch shows in place of `icon`, such as an open folder. */
     openIcon?: LucideIcon
+    /** False keeps this row from being renamed in place where `onRename` lets the others be, as a group that keeps its name. */
+    renamable?: boolean
 }
 
 /** Where a node sits: the node and its ancestors, from the top level down to its parent. */
@@ -450,23 +453,48 @@ const ACTIONS_FADE =
 const TOGGLES_BESIDE_MENU = 'in-[[role=treeitem]:is(:hover,:focus-visible,:has([data-popup-open]))]:mr-6'
 
 /** A row's label as a field while it is renamed: its text chosen, Enter or leaving keeps it, Escape drops it. */
-function RenameField({ label, name, onDone }: { label: string; name: string; onDone: (name: string | null) => void }) {
-    const done = useRef(false)
+function RenameField({
+    label,
+    name,
+    refused,
+    reasonId,
+    onDone,
+    onEdit,
+}: {
+    label: string
+    name: string
+    /** Why the name given was refused, which the row says under the field (at `reasonId`). */
+    refused: string | null
+    reasonId: string
+    /** Hears the name kept, or null as it is dropped; once it settles the field closes, or stays open as the name is refused. */
+    onDone: (name: string | null) => Promise<boolean>
+    /** Hears the name being changed after a refusal. */
+    onEdit: () => void
+}) {
+    const field = useRef<HTMLInputElement>(null)
+    const busy = useRef(false)
     const finish = (value: string | null) => {
-        if (done.current) return
-        done.current = true
-        onDone(value)
+        if (busy.current) return
+        busy.current = true
+        void onDone(value).then((closed) => {
+            // A kept or dropped name closes the field: it takes no more.
+            if (!closed) busy.current = false
+        })
     }
     return (
         <input
+            ref={field}
             // The field takes the focus as it opens, as a rename does in a file manager.
             autoFocus
             data-no-drag
             aria-label={name}
+            aria-invalid={refused !== null || undefined}
+            aria-describedby={refused === null ? undefined : reasonId}
             defaultValue={label}
             onFocus={(event) => event.currentTarget.select()}
             onClick={(event) => event.stopPropagation()}
             onDoubleClick={(event) => event.stopPropagation()}
+            onChange={onEdit}
             onKeyDown={(event) => {
                 event.stopPropagation()
                 if (event.key === 'Enter') {
@@ -477,10 +505,31 @@ function RenameField({ label, name, onDone }: { label: string; name: string; onD
                     finish(null)
                 }
             }}
-            onBlur={(event) => finish(event.currentTarget.value)}
-            className="h-6 min-w-0 flex-1 rounded-sm border border-primary bg-field px-1 text-sm outline-none"
+            onBlur={(event) => {
+                // The focus handed back to the row, as a menu that started the rename closes, keeps the field open.
+                const to = event.relatedTarget
+                const row = event.currentTarget.closest('[role="treeitem"]')
+                if (to instanceof Node && row !== null && row.contains(to)) {
+                    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
+                    return
+                }
+                if (refused === null) finish(event.currentTarget.value)
+            }}
+            className={cn(
+                'h-6 min-w-0 flex-1 rounded-sm border bg-field px-1 text-sm outline-none',
+                refused === null ? 'border-primary' : 'border-critical',
+            )}
         />
     )
+}
+
+/** What `onRename` gives back: a reason that refuses the name, or nothing as it is kept. */
+export type TreeRenameAnswer = string | null | undefined | void
+
+/** What a row's menu can do to its row. */
+export interface TreeRowControl {
+    /** Opens the row's label as a field to rename it, as F2 does; nothing without `onRename`. */
+    rename: () => void
 }
 
 type Found = { query: string; state: 'loading' | 'done' | 'failed'; trails: readonly TreeTrail[] }
@@ -498,8 +547,13 @@ export interface TreeProps {
      * and Cmd (Ctrl) adds or takes away one row.
      */
     selectionBehavior?: 'toggle' | 'replace'
-    /** Lets a row be renamed in place, by a double-click or F2: Enter keeps the new name, Escape drops it. */
-    onRename?: (id: string, name: string) => void
+    /**
+     * Lets a row be renamed in place, by a double-click, F2 or a menu item that calls `rename`: Enter
+     * or leaving the field keeps the new name, Escape drops it. A reason given back, at once or from a
+     * promise, refuses the name, as a promise that rejects does with its error's message: the field
+     * stays open with the name, marked, and says the reason under it.
+     */
+    onRename?: (id: string, name: string) => TreeRenameAnswer | Promise<TreeRenameAnswer>
     /**
      * Toggles at each row's end, such as show and lock, shown on hover and kept in view while set.
      * Tab from the focused row reaches its toggles, Space or Enter flips one, and Shift+Tab goes back.
@@ -519,8 +573,11 @@ export interface TreeProps {
     search?: (query: string) => Promise<readonly TreeTrail[]>
     /** Where chosen nodes not loaded yet sit, so the parents above them show that they hold a choice. */
     trails?: readonly TreeTrail[]
-    /** What a row's menu offers, opened from a button at its end or a right-click: rename, move, delete. */
-    actions?: (node: TreeNode) => DataAction[] | undefined
+    /**
+     * What a row's menu offers, opened from a button at its end or a right-click: rename, move, delete.
+     * With `onRename`, the row's `rename` opens its label as a field, so a Rename item renames in place.
+     */
+    actions?: (node: TreeNode, row: TreeRowControl) => DataAction[] | undefined
     /**
      * Lets a row be moved: dragged into a branch or beside any row, to reorder its level, or moved
      * from the keyboard with Alt (Option) and the arrows. Hears the node, the branch it goes into
@@ -585,7 +642,8 @@ export interface TreeProps {
  * Each row draws a checkbox and a plain press flips it, unless `selectionBehavior="replace"`, where a
  * plain press or Enter chooses the row alone, as an editor's hierarchy does.
  *
- * `onRename` lets a row be renamed in place, by a double-click or F2, and `rowToggles` puts toggles
+ * `onRename` lets a row be renamed in place, by a double-click, F2 or a menu item calling the row's
+ * `rename`; a reason it gives back refuses the name and is said under the field. `rowToggles` puts toggles
  * such as show and lock at each row's end, in view on hover and while set; Tab from the focused row
  * reaches them.
  *
@@ -929,14 +987,33 @@ export function Tree({
         pick(to, { range: true })
     }
     const [renaming, setRenaming] = useState<string | null>(null)
+    const [refusal, setRefusal] = useState<string | null>(null)
+    const refusalId = useId()
     const rename = (row: TreeRow) => {
-        if (onRename !== undefined && row.trail === undefined) setRenaming(row.node.id)
+        if (onRename !== undefined && row.trail === undefined && row.node.renamable !== false) {
+            setRefusal(null)
+            setRenaming(row.node.id)
+        }
     }
-    const renamed = (row: TreeRow, name: string | null) => {
-        setRenaming(null)
-        pendingFocus.current = row.node.id
+    /** Ends a rename: false while the name is refused and the field stays open. */
+    const renamed = async (row: TreeRow, name: string | null): Promise<boolean> => {
         const next = name?.trim() ?? ''
-        if (next !== '' && next !== row.node.label) onRename?.(row.node.id, next)
+        if (next !== '' && next !== row.node.label && onRename !== undefined) {
+            let answer: TreeRenameAnswer
+            try {
+                answer = await onRename(row.node.id, next)
+            } catch (error) {
+                answer = error instanceof Error ? error.message : String(error)
+            }
+            if (typeof answer === 'string' && answer !== '') {
+                setRefusal(answer)
+                return false
+            }
+        }
+        setRenaming(null)
+        setRefusal(null)
+        pendingFocus.current = row.node.id
+        return true
     }
 
     const choose = (row: TreeRow, press: RangePress = {}) => {
@@ -1014,7 +1091,7 @@ export function Tree({
         const expanded = matches !== null || open.has(row.node.id)
         const isChosen = chosen.has(row.node.id)
         const shut = unavailable?.(row.node)
-        const menu = actions?.(row.node)
+        const menu = actions?.(row.node, { rename: () => rename(row) })
         const Icon = branch && expanded ? (row.node.openIcon ?? row.node.icon) : row.node.icon
         const movable = onMove !== undefined && row.trail === undefined
         const at = dropAt?.id === row.node.id ? dropAt.part : undefined
@@ -1097,7 +1174,14 @@ export function Tree({
                 {/* With actions, the row's end fades out under the menu button while it shows, so the label keeps the whole width otherwise. */}
                 <span className={cn('flex min-w-0 flex-1 items-center gap-1.5', menu !== undefined && ACTIONS_FADE)}>
                     {renaming === row.node.id ? (
-                        <RenameField label={row.node.label} name={words.rename(row.node.label)} onDone={(name) => renamed(row, name)} />
+                        <RenameField
+                            label={row.node.label}
+                            name={words.rename(row.node.label)}
+                            refused={refusal}
+                            reasonId={refusalId}
+                            onDone={(name) => renamed(row, name)}
+                            onEdit={() => setRefusal(null)}
+                        />
                     ) : (
                         <TreeLabel
                             label={row.node.label}
@@ -1146,6 +1230,17 @@ export function Tree({
                                 </Button>
                             )
                         })}
+                    </span>
+                )}
+                {/* A refused name is said under the field, over the rows below, outside the label's fade. */}
+                {renaming === row.node.id && refusal !== null && (
+                    <span
+                        id={refusalId}
+                        role="alert"
+                        style={{ left: indent.paddingLeft }}
+                        className="absolute top-full right-1 z-10 -mt-0.5 rounded-sm border border-critical bg-popover px-1.5 py-1 text-xs font-normal whitespace-normal text-critical-ink shadow-pop"
+                    >
+                        {refusal}
                     </span>
                 )}
                 {menu !== undefined && (
