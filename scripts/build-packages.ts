@@ -5,14 +5,18 @@
  *
  * `--if-changed` builds nothing when no package source (nor the root config the builds read) is
  * newer than the stamp and every package has its dist/.
+ *
+ * Either way it first runs `bun install` when bun.lock is newer than the last install, so a pull
+ * that adds a dependency (three.js for the scene add-on, say) builds without a manual install.
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const PACKAGES = join(ROOT, 'packages')
 const STAMP = join(ROOT, 'node_modules/.cache/sokkel-ui/packages.stamp')
+const INSTALL_STAMP = join(ROOT, 'node_modules/.cache/sokkel-ui/install.stamp')
 const ROOT_INPUTS = ['package.json', 'bun.lock', 'tsconfig.json', 'vite.lib.ts']
 const SKIPPED = new Set(['node_modules', 'dist'])
 
@@ -53,6 +57,19 @@ async function build(name: string): Promise<void> {
     }
     console.log(`  ${name.padEnd(10)} ${seconds}s`)
 }
+
+/** Runs `bun install` at the root when bun.lock is newer than the last install this script saw. */
+function installIfLockChanged(): void {
+    const lock = join(ROOT, 'bun.lock')
+    if (existsSync(INSTALL_STAMP) && statSync(lock).mtimeMs <= statSync(INSTALL_STAMP).mtimeMs) return
+    console.log('bun.lock changed since the last install: bun install')
+    const result = spawnSync('bun', ['install'], { cwd: ROOT, stdio: 'inherit' })
+    if (result.status !== 0) throw new Error(`bun install failed (exit ${result.status})`)
+    mkdirSync(join(ROOT, 'node_modules/.cache/sokkel-ui'), { recursive: true })
+    writeFileSync(INSTALL_STAMP, '')
+}
+
+installIfLockChanged()
 
 if (process.argv.includes('--if-changed') && upToDate()) {
     console.log('The packages are up to date.')
