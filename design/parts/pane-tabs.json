@@ -15,7 +15,8 @@
             "packages/core/src/components/PaneTabs.shared.ts (PANE_TABS_WORDS, paneTabId)",
             "packages/core/src/components/SidePanel.tsx (the panel's tabbed head)",
             "packages/core/src/components/Dock.tsx (the dock's tabs form)",
-            "src/stories/patterns/PaneTabs.stories.tsx (Patterns/Pane tabs: Tabs, Add and close, Sizes, In a dock)",
+            "src/stories/patterns/PaneTabs.stories.tsx (Patterns/Pane tabs: Tabs, Add and close, Sizes, Counts, Right pane, Bottom pane, In a dock, Project and console)",
+            "src/stories/patterns/Dock.stories.tsx (Patterns/Dock: Folded, Title, Tabs, Add and close)",
             "src/stories/patterns/Shell.stories.tsx (Patterns/Shell: Editor frame)",
             "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: each pane's strip)"
         ]
@@ -23,7 +24,8 @@
     "anatomy": {
         "strip": "The row of the tabs and the end, a size's height, a 1px rule in border under it, 4 in at its start and end. It sets no ground of its own: it stands on the pane's.",
         "tabs": "The tablist, taking the strip's room before the end, the tabs 2 apart and the strip's full height. When the labels do not fit and every tab has an icon, each tab stands as its icon, named by its label, which its tooltip shows (opening toward the workspace's middle); otherwise the tabs keep their labels and scroll sideways with no scroll bar.",
-        "tab": "One tab: its label on one line in the size's text, at 450, uppercase and tracked wide; as its icon, the icon at 16. The shown tab carries the line.",
+        "tab": "One tab: its label on one line in the size's text, at 450, uppercase and tracked wide, then its count; as its icon, the icon at 16. The shown tab carries the line. A tab with a hint, or standing as its icon, shows a tooltip on hover and focus, opening toward the workspace's middle: the hint, else the label.",
+        "count": "After a tab's label (or beside its icon), 6 after it: the count in figures, in the mono face at 400, tabular, tracked normally, in the tab's ink at 70 percent, as segmented's count.",
         "line": "Under the shown tab: 2 tall in primary along the strip's bottom edge, 6 in from each side of the tab.",
         "close": "On a closable tab, with onRemove: a 16 square button 4 from the tab's end, the x at 12, named by the close word; the tab keeps 24 at its end for it. Out of the tab order: Delete or Backspace on the tab does the same.",
         "end": "At the strip's end, 2 apart: the add button (onAdd, or a menu of addMenu), the more button (menu), then the app's end controls.",
@@ -35,7 +37,7 @@
     "options": {
         "tabs": {
             "type": "rows",
-            "does": "The tabs in order: { id, label, icon?, closable?, content? }. The icon stands in for the label when the labels do not fit; closable draws the close button; content is what the tab shows."
+            "does": "The tabs in order: { id, label, icon?, closable?, count?, disabled?, hint?, content? }. The icon stands in for the label when the labels do not fit; closable draws the close button; count is drawn after the label in figures; a disabled tab shows but cannot be shown, and its hint says why in a tooltip; content is what the tab shows."
         },
         "value": {"type": "text", "does": "The shown tab, held from outside with onValueChange."},
         "defaultValue": {
@@ -121,6 +123,11 @@
             "reached": "a press, Enter or Space on a tab, value, defaultValue",
             "sokkel-ui": "aria-selected"
         },
+        "disabled": {
+            "means": "A tab that shows but cannot be shown: the faint ink, no hover, and the not-allowed pointer. It still takes focus, so its hint can say why.",
+            "reached": "disabled on the tab",
+            "sokkel-ui": "Base UI's disabled tab, focusable when disabled: aria-disabled"
+        },
         "focus": {
             "means": "Keyboard focus on a tab.",
             "reached": "Tab, the arrows between the tabs",
@@ -144,10 +151,11 @@
                 "ink": "muted-foreground",
                 "text": "text.xs",
                 "weight": 450,
-                "note": "Uppercase, tracking wide; text.2xs at xs and sm."
+                "note": "Uppercase, tracking wide; text.2xs at xs and sm. A count after the label takes the tab's ink at 70 percent, in the mono face at 400 with tabular figures."
             },
             "hover": {"ink": "foreground"},
             "selected": {"ink": "foreground"},
+            "disabled": {"ink": "faint"},
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
             }
@@ -181,7 +189,7 @@
     },
     "samples": {"close": [{"with": {"label": "Console"}, "says": "Close Console"}]},
     "appText": {
-        "tabs": "Each tab's label, its icon and its content.",
+        "tabs": "Each tab's label, its icon, its count, its hint and its content.",
         "menu": "The pane's menu items.",
         "label": "The tablist's name."
     },

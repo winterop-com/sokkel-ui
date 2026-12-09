@@ -479,7 +479,12 @@
         {"id": "component-section", "file": "parts/component-section.json", "status": "preview"},
         {"id": "swatch-picker", "file": "parts/swatch-picker.json", "status": "preview"},
         {"id": "reference-field", "file": "parts/reference-field.json", "status": "preview"},
-        {"id": "schema-form", "file": "parts/schema-form.json", "status": "preview"}
+        {"id": "schema-form", "file": "parts/schema-form.json", "status": "preview"},
+        {"id": "scene-canvas", "file": "parts/scene-canvas.json", "status": "preview"},
+        {"id": "viewport-overlay", "file": "parts/viewport-overlay.json", "status": "preview"},
+        {"id": "axis-gizmo", "file": "parts/axis-gizmo.json", "status": "preview"},
+        {"id": "transform-tools", "file": "parts/transform-tools.json", "status": "preview"},
+        {"id": "transform-space", "file": "parts/transform-space.json", "status": "preview"}
     ],
     "patterns": [
         {"id": "shell", "file": "patterns/shell.json", "status": "stable"},

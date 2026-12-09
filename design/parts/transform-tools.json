@@ -1,0 +1,138 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "transform-tools",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "588f974"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, one pressed. Each is named in a tooltip with the key that picks it in a scene-canvas (Q, W, E, R). tools offers fewer. Inside a scene-canvas and without value it shows and sets the canvas's own tool, so the keys and the bar agree; elsewhere it holds the tool itself or follows value. sokkel-ui's TransformTools, in the scene add-on, on the core's toggle group.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/scene/src/TransformTools.tsx (TransformTools, TransformToolsProps)",
+            "packages/scene/src/TransformTools.shared.ts (TRANSFORM_TOOLS_WORDS, SCENE_TOOLS, TOOL_KEYS, toolOfKey)",
+            "packages/core/src/components/ui/toggle-group.tsx",
+            "src/stories/scene/TransformTools.stories.tsx (Scene/Transform tools: Tools, Fewer)"
+        ]
+    },
+    "anatomy": {
+        "group": "The buttons in a toggle group named by the label word, 2 apart, down by default or the way its viewport-overlay runs.",
+        "tool": "One tool: its icon at 14 (16 at md), at least square at a size's control height, 10 in at its sides; pressed, washed in primary at 15 percent with its icon in primary-ink. Named by its word.",
+        "tooltip": "On hover and focus: the tool's word and its key in a kbd (none for rect), opening into the viewport (to the right of a bar down the left, and so on)."
+    },
+    "standsOn": {"default": "popover"},
+    "options": {
+        "value": {
+            "values": ["select", "move", "rotate", "scale", "rect"],
+            "does": "The tool in use, held from outside with onValueChange. Inside a scene-canvas and without it, the canvas's tool."
+        },
+        "defaultValue": {
+            "values": ["select", "move", "rotate", "scale", "rect"],
+            "default": "move",
+            "does": "The tool at the start when value is not given and it stands outside a scene-canvas."
+        },
+        "onValueChange": {"type": "callback", "does": "Hears the tool picked by a press."},
+        "tools": {"type": "rows", "does": "The tools offered, in this order; all five by default."},
+        "orientation": {
+            "values": ["horizontal", "vertical"],
+            "does": "The way the buttons run; the bar's way inside a viewport-overlay, else down."
+        },
+        "size": {
+            "values": ["sm", "md"],
+            "default": "sm",
+            "does": "The buttons' step: a small control's height or a control's."
+        }
+    },
+    "sizes": {
+        "sm": {
+            "height": "density.control-sm",
+            "minWidth": "density.control-sm",
+            "padX": 10,
+            "icon": 14,
+            "phoneMinHeight": "spacing-finger",
+            "phoneMinWidth": "spacing-finger",
+            "note": "Each button at least square."
+        },
+        "md": {
+            "height": "density.control",
+            "minWidth": "density.control",
+            "padX": 10,
+            "icon": 16,
+            "phoneMinHeight": "spacing-finger",
+            "phoneMinWidth": "spacing-finger"
+        }
+    },
+    "layout": {"gap": 2},
+    "states": {
+        "rest": {"means": "A tool not in use."},
+        "hover": {"means": "The pointer over a tool.", "reached": "pointer over"},
+        "pressed": {
+            "means": "The tool in use.",
+            "reached": "a press, value, the canvas's tool",
+            "sokkel-ui": "aria-pressed"
+        },
+        "focus": {"means": "Keyboard focus on a tool.", "reached": "Tab, the arrows", "on": "keyboard"}
+    },
+    "pieces": {
+        "tool": {
+            "rest": {"ground": "none", "ink": "foreground", "radius": "radius-control"},
+            "hover": {"ground": "hover", "ink": "foreground"},
+            "pressed": {"ground": "primary/15", "ink": "primary-ink"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        }
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches the pressed tool; Tab again leaves the group."},
+        {
+            "keys": ["ArrowDown", "ArrowRight"],
+            "does": "Moves focus to the next tool, wrapping.",
+            "when": "a tool has focus"
+        },
+        {
+            "keys": ["ArrowUp", "ArrowLeft"],
+            "does": "Moves focus to the tool before, wrapping.",
+            "when": "a tool has focus"
+        },
+        {"keys": ["Enter", "Space"], "does": "Picks the focused tool.", "when": "a tool has focus"},
+        {"keys": ["Click"], "does": "Picks the tool; pressing the tool in use keeps it."}
+    ],
+    "words": {
+        "label": "Tools",
+        "select": "Select",
+        "move": "Move",
+        "rotate": "Rotate",
+        "scale": "Scale",
+        "rect": "Rect"
+    },
+    "messages": {
+        "label": {"id": "transformTools.label", "en": "Tools"},
+        "select": {"id": "transformTools.select", "en": "Select"},
+        "move": {"id": "transformTools.move", "en": "Move"},
+        "rotate": {"id": "transformTools.rotate", "en": "Rotate"},
+        "scale": {"id": "transformTools.scale", "en": "Scale"},
+        "rect": {"id": "transformTools.rect", "en": "Rect"}
+    },
+    "appText": {},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Base UI's toggle group with one value; a press on the pressed tool does not unpress it.",
+            "The keys Q, W, E and R belong to the scene-canvas, which this bar follows; the bar shows them in its tooltips."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 512295a: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part."
+        }
+    ]
+}

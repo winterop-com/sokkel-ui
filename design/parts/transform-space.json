@@ -1,0 +1,99 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "transform-space",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "588f974"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "The switch between world and local axes for a viewport's handles: one button that says which is in use, World with a globe or Local with a box, and switches to the other when pressed; drawn pressed while local. Inside a scene-canvas and without value it shows and sets the canvas's space; elsewhere it holds the space itself or follows value. sokkel-ui's TransformSpace, in the scene add-on, on the core's toggle.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/scene/src/TransformSpace.tsx (TransformSpace, TransformSpaceProps)",
+            "packages/scene/src/TransformSpace.shared.ts (TRANSFORM_SPACE_WORDS, TransformSpaceValue)",
+            "packages/core/src/components/ui/toggle.tsx",
+            "src/stories/scene/TransformTools.stories.tsx (Scene/Transform tools: Space)"
+        ]
+    },
+    "anatomy": {
+        "button": "A toggle: the icon (a globe for world, a box for local) and the space's word after it, 4 apart, 10 in at its sides; pressed while local.",
+        "tooltip": "On hover and focus: the label word, opening into the viewport."
+    },
+    "standsOn": {"default": "popover"},
+    "options": {
+        "value": {
+            "values": ["world", "local"],
+            "does": "The axes the handles use, held from outside with onValueChange. Inside a scene-canvas and without it, the canvas's."
+        },
+        "defaultValue": {
+            "values": ["world", "local"],
+            "default": "world",
+            "does": "The space at the start when value is not given and it stands outside a scene-canvas."
+        },
+        "onValueChange": {"type": "callback", "does": "Hears the space switched by a press."},
+        "size": {
+            "values": ["sm", "md"],
+            "default": "sm",
+            "does": "The button's step: a small control's height or a control's."
+        }
+    },
+    "sizes": {
+        "sm": {
+            "height": "density.control-sm",
+            "padX": 10,
+            "gap": 4,
+            "icon": 14,
+            "text": "text.xs",
+            "phoneMinHeight": "spacing-finger"
+        },
+        "md": {
+            "height": "density.control",
+            "padX": 10,
+            "gap": 4,
+            "icon": 16,
+            "text": "text.sm",
+            "phoneMinHeight": "spacing-finger"
+        }
+    },
+    "states": {
+        "rest": {"means": "World."},
+        "hover": {"means": "The pointer over it.", "reached": "pointer over"},
+        "pressed": {"means": "Local.", "reached": "a press, value", "sokkel-ui": "aria-pressed"},
+        "focus": {"means": "Keyboard focus.", "reached": "Tab", "on": "keyboard"}
+    },
+    "pieces": {
+        "button": {
+            "rest": {"ground": "none", "ink": "foreground", "weight": 500, "radius": "radius-control"},
+            "hover": {"ground": "hover"},
+            "pressed": {"ground": "muted"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        }
+    },
+    "keyboard": [
+        {"keys": ["Enter", "Space"], "does": "Switches to the other space.", "when": "it has focus"},
+        {"keys": ["Click"], "does": "Switches to the other space."}
+    ],
+    "words": {"label": "Space", "world": "World", "local": "Local"},
+    "messages": {
+        "label": {"id": "transformSpace.label", "en": "Space"},
+        "world": {"id": "transformSpace.world", "en": "World"},
+        "local": {"id": "transformSpace.local", "en": "Local"}
+    },
+    "appText": {},
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 512295a: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part."
+        }
+    ]
+}
