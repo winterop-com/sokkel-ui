@@ -101,8 +101,11 @@ function useAutosave(scene: Scene, things: Thing[]) {
 
 /** The scene editor: the viewport and open scripts in the middle, the panels docked around them. */
 export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts: Script[]; prefs: Prefs; frame: Frame }) {
-    const history = useSceneHistory(scene.things)
-    const { things, apply, undo, redo } = history
+    // A script's source changed by a step, its undo or its redo is saved where the scripts are kept.
+    const history = useSceneHistory(scene.things, (changed) => {
+        for (const [id, source] of changed) void scriptStore.update(id, { source })
+    })
+    const { things, apply, applySource, undo, redo } = history
     useAutosave(scene, things)
     const saving = savingNote(useSaving())
 
@@ -184,7 +187,11 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
         const name = `script_${String(n)}.lua`
         void scriptStore.create({ name, source: NEW_SCRIPT }, name).then(() => openScript(name))
     }
-    const saveScript = (id: string, source: string) => void scriptStore.update(id, { source })
+    // Typing in a script is one step of undo until it pauses, as a field typed into is.
+    const saveScript = (id: string, source: string, merge?: string) => {
+        const script = byId.get(id)
+        if (script !== undefined) applySource(id, script.source, source, merge)
+    }
     const transform = (id: string, next: SceneTransform) =>
         patch(
             id,
@@ -461,8 +468,8 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
                         {shownScript !== undefined && (
                             <ScriptEditor
                                 key={shownScript.id}
-                                script={shownScript}
-                                onChange={(source) => saveScript(shownScript.id, source)}
+                                script={{ ...shownScript, source: history.sources[shownScript.id] ?? shownScript.source }}
+                                onChange={(source) => saveScript(shownScript.id, source, `script:${shownScript.id}`)}
                             />
                         )}
                     </Fill>

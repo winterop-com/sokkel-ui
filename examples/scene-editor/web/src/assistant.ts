@@ -135,7 +135,7 @@ export function answer(prompt: string, thing: Thing | undefined, things: Thing[]
         const factor = name === 'speed' ? (quicker ? 2 : 0.5) : quicker ? 0.5 : 2
         const next = round(now * factor)
         return {
-            text: `Set \`${name}\` in ${script.name} from ${String(now)} to ${String(next)}; it plays ${quicker ? 'faster' : 'slower'} on every object that runs it. Undo covers the scene, not scripts: ask again or edit it in its tab to change it back.`,
+            text: `Set \`${name}\` in ${script.name} from ${String(now)} to ${String(next)}; it plays ${quicker ? 'faster' : 'slower'} on every object that runs it. Undo takes it back.`,
             script: { ...script, source: setLocalNumber(script.source, name, next) },
         }
     }
