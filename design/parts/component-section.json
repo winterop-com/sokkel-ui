@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1137c91"},
-        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "7532ea1",
+            "note": "ComponentSection draws the header with its fold, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it. Not yet: the chevron swaps instead of turning."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
     },
     "summary": "One component of the thing an inspector shows, such as a light or an audio source: a header with a chevron that folds the body, an optional box that turns the component on and off, the component's icon and title, and its more menu, over the component's rows. A press anywhere on the header folds it, save on the box and the menu. While the component is off its title is muted and its body dimmed, still there to edit. sokkel-ui's ComponentSection, beside InspectorSection, which stays a plain titled section.",
@@ -100,9 +104,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
+            "what": "partly built",
             "spec": "This spec.",
-            "today": "As of 237b5f8: no such part; egui's Inspector exists, the section header with a box and a menu is new."
+            "today": "As of 7532ea1: ComponentSection draws the header with its fold, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it. Not yet: the chevron swaps instead of turning."
         },
         {
             "renderer": "sokkel-tui",

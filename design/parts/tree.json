@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "512295a",
-            "note": "Tree in crates/core/src/widgets/tree.rs: one choice (or none, choosing(false)), a query keeping the matches and their ancestors, icons and open icons, meta, a row menu from a button at its end, rows dragged into a branch or beside a row with order's bands, and the arrows, Home, End, Enter and Space. Not yet: multiple choice, selectionBehavior, rename, row toggles, loadChildren, search, trails, unavailable, openOnChoose, cut, moves from the keyboard, onDrop and the right-click menu."
+            "as_of": "abf4a88",
+            "note": "Tree draws one choice, none, or several (selectionBehavior toggle with boxes and a dash on a branch, or replace with Cmd and Shift), rename by a double click or F2 with the refusal's reason under the field and renamable false, row toggles, a query, icons, meta, a row menu from its button, drag moves with order's bands and the arrows, Home, End, Enter and Space. Not yet: lazy levels and search, trails, unavailable, openOnChoose, cut, keyboard moves, onDrop, the right-click menu; a row's toggles are in the tab order on every row."
         },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
@@ -443,7 +443,7 @@
             "renderer": "sokkel-egui",
             "what": "partly built",
             "spec": "This spec.",
-            "today": "As of 512295a: one choice or none, a query, icons, meta, a row menu from its button, drag moves with order's bands, and the arrows, Home, End, Enter and Space. Not yet: multiple choice and selectionBehavior, rename in place with its refusal, row toggles, loadChildren, childrenVersion, search, trails, unavailable, openOnChoose, cut, moves from the keyboard and words.moved, onDrop, nodeOf, the right-click menu, and the words loading, failed, retry, searching, searchFailed, empty, emptyBranch, moved, topLevel and rename (only actions)."
+            "today": "As of abf4a88: Tree draws one choice, none, or several (selectionBehavior toggle with boxes and a dash on a branch, or replace with Cmd and Shift), rename by a double click or F2 with the refusal's reason under the field and renamable false, row toggles, a query, icons, meta, a row menu from its button, drag moves with order's bands and the arrows, Home, End, Enter and Space. Not yet: lazy levels and search, trails, unavailable, openOnChoose, cut, keyboard moves, onDrop, the right-click menu; a row's toggles are in the tab order on every row."
         },
         {
             "renderer": "sokkel-tui",

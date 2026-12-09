@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "512295a",
-            "note": "NumberField draws the labeled field, required or optional, with min and max said, integer, the stepper, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift). Not yet: scrub, size, prefix, PageUp and PageDown, the issue mark's action that puts in the bound."
+            "as_of": "7532ea1",
+            "note": "NumberField draws the labeled field, required or optional, with min and max said, integer, the stepper, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift), PageUp and PageDown, scrub (by the label, or by a property row's label), the sizes, disabled and read-only. Not yet: prefix, the issue mark's action that puts in the bound."
         },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
     },

@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
-        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "e40bf48",
+            "note": "PaneTabs draws the strip and its rule, small-capital tabs over the primary line, counts, disabled tabs with their hints, tabs standing as their icons (the label in a tooltip) when the labels do not fit, close by the button, a middle click, Delete or Backspace, the arrows (wrapping), Home, End, Enter and Space, the add button or add menu, the more menu and the app's own controls at the end, menus opening up from a bottom pane, the three sizes, and the shown tab's content under the strip. Not yet: a tab's actions at the strip's end."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
     },
     "summary": "A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one in the foreground over a line in the primary ink, then at the strip's end an add button, a more button with the pane's menu, and the app's own end controls. It holds which tab shows, and either draws the shown tab's content under it as their tabpanel or composes with a panel the app draws. side-panel heads its tabs with it, and dock's tabs form is it at the bottom.",
@@ -203,9 +207,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
+            "what": "partly built",
             "spec": "This spec.",
-            "today": "As of 237b5f8: no such part; DocumentTabs is the closest, and a small-caps strip with actions is new there."
+            "today": "As of e40bf48: PaneTabs draws the strip and its rule, small-capital tabs over the primary line, counts, disabled tabs with their hints, tabs standing as their icons (the label in a tooltip) when the labels do not fit, close by the button, a middle click, Delete or Backspace, the arrows (wrapping), Home, End, Enter and Space, the add button or add menu, the more menu and the app's own controls at the end, menus opening up from a bottom pane, the three sizes, and the shown tab's content under the strip. Not yet: a tab's actions at the strip's end."
         },
         {
             "renderer": "sokkel-tui",

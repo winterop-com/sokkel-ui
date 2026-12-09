@@ -6,7 +6,14 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.39.0** is the latest release (2026-12-08): one naming across the parts (breaking: `onValueChange`,
+- **0.40.0** is the latest release (2026-12-09): the scene editor round. New parts for inspectors
+  (`PropertyGroup`, `PropertyRow`, `VectorField`, `ComponentSection`, `ReferenceField`,
+  `SwatchPicker`), projects and consoles (`AssetGrid`, `LogView` levels, filter and folding, Tree
+  ranges, rename and row toggles), the workspace frame (`PaneTabs`, `DockLayout` with a full-width
+  bottom pane), `SchemaForm`'s inline layout, and the three.js scene add-on
+  (`@winterop-com/sokkel-ui-scene`) with `examples/scene-editor`. Breaking: six new `FileKind`
+  values, `RailMode` `none`, and `SidePanel` tabs drawn as `PaneTabs`. Contract 0.40.0.
+- **0.39.0** (2026-12-08): one naming across the parts (breaking: `onValueChange`,
   `onSelect`, `onOpenChange`, `selected`, and one size scale with `md` and a square `Button`); the
   sonner toast, `Loaders` and `ThemeToggle` removed into `Toast`, `Loading` and `SchemeToggle`;
   catalog messages for the primitives' words and for phrases that formatted, written in the app's

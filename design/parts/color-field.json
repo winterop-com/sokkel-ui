@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "512295a",
-            "note": "Built without alpha and size, new in sokkel-ui at b15cf83."
+            "state": "built",
+            "as_of": "7532ea1",
+            "note": "ColorField draws the hex input, the swatch and the picker with its swatches, alpha (eight-digit hex, the percent box, the checkerboard under the swatch, the alpha strip in the picker) and the sizes."
         },
         "sokkel-tui": {
             "state": "partial",

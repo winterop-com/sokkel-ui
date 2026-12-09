@@ -4,8 +4,12 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "be89031"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-ui": {"state": "built", "as_of": "e53881b"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "e40bf48",
+            "note": "DockLayout is in the add-on crate sokkel-egui-dock, on egui_dock, so core carries no engine. It draws the panes with tabs dragged between them, resizable edges (arrow keys step 16) and the drop highlight in tokens, the reopen menu, the pane menu, fold and restore, folded strips, maximize on a double click and restore on Escape, a pane opened over the documents on a phone, and the layout as plain data with dock_layout and dock_layout_reduce. Not yet: a drop edge on an empty pane or a folded strip; moving a tab from the keyboard; a double click on an edge resets to half the room, not the pane's default; a tab dropped on the documents goes back; a docked tab does not switch to its icon; the id that keeps the layout in storage; bottomSpan; a panel's actions in its pane's header."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
     "summary": "An editor's workspace: panes on the left, the right and the bottom around the documents, each a pane-tabs strip of panels. A person folds a pane to a strip of its panels' icons at its edge, drags a tab onto another pane or onto an empty pane's edge, double-clicks a tab to give its pane the whole workspace until Escape, drags a pane's edge to resize it, and closes a panel and brings it back through the add button; the pane menu does every move without dragging. The layout is plain data the app may hold or the part may remember by id. Floating windows and splitting a pane into new panes are not part of it.",
@@ -231,14 +235,17 @@
             "Resizing uses ResizeHandle on each pane, as every other panel's edge does, rather than nested resizable panel groups: the panes are boxes of their own size around a flexible middle, so each needs one edge.",
             "dockLayoutReduce is the layout's steps as a pure function (show, move, reopen, fold, open, maximize, close, resize), which an app may take itself; dockLayout makes a given layout whole for the panels it has.",
             "While a tab is carried from the keyboard the focus rests on the workspace, since Base UI's tablist would otherwise take the arrows."
+        ],
+        "sokkel-egui": [
+            "DockLayout lives in the add-on crate sokkel-egui-dock, on egui_dock, not in core, so core carries no third-party engine (one engine per job); an app adds the crate to have it. egui_dock draws the tabs, their dragging, the edges and the drop highlight in tokens; the crate draws each pane's end buttons, the folded strips and the phone's pane over the documents."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
+            "what": "partly built",
             "spec": "This spec.",
-            "today": "As of 512295a: no such part; it is to wrap egui_dock in these words and tokens."
+            "today": "As of e40bf48: DockLayout is in the add-on crate sokkel-egui-dock, on egui_dock, so core carries no engine. It draws the panes with tabs dragged between them, resizable edges (arrow keys step 16) and the drop highlight in tokens, the reopen menu, the pane menu, fold and restore, folded strips, maximize on a double click and restore on Escape, a pane opened over the documents on a phone, and the layout as plain data with dock_layout and dock_layout_reduce. Not yet: a drop edge on an empty pane or a folded strip; moving a tab from the keyboard; a double click on an edge resets to half the room, not the pane's default; a tab dropped on the documents goes back; a docked tab does not switch to its icon; the id that keeps the layout in storage; bottomSpan; a panel's actions in its pane's header."
         },
         {
             "renderer": "sokkel-tui",

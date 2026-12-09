@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
-        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "abf4a88",
+            "note": "AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures, one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift), open on a double click or Enter, a tile dragged out as an asset, the toolbar and the empty state. Not yet: picking an asset up by its grip from the keyboard; the list's 16 picture (it draws the kind's icon); the thumb's icon drawn thin; a list row dragged out."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
     },
     "summary": "A project's assets, such as a scene's materials, clips, scripts and prefabs, as tiles as many to a row as the box holds, or as a list. A tile is its picture, or its kind's icon where it has none, over its name. A press chooses a tile alone, Cmd (Ctrl) adds or takes one away, and Shift chooses the run from the last tile pressed, in the order shown; a double-click or Enter opens it. A tile drags out to a target elsewhere on the page, such as a reference field or a viewport. AssetTile is one tile, drawn alone.",
@@ -201,9 +205,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
+            "what": "partly built",
             "spec": "This spec.",
-            "today": "As of 237b5f8: no such part; egui has no file grid, and its drag between widgets is not there yet."
+            "today": "As of abf4a88: AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures, one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift), open on a double click or Enter, a tile dragged out as an asset, the toolbar and the empty state. Not yet: picking an asset up by its grip from the keyboard; the list's 16 picture (it draws the kind's icon); the thumb's icon drawn thin; a list row dragged out."
         },
         {
             "renderer": "sokkel-tui",
