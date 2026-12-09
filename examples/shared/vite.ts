@@ -44,7 +44,27 @@ export function pagePolicy(options: PagePolicyOptions = {}): string {
  * without it, since its module reloading runs inline scripts.
  */
 export function pagePolicyVite(options: PagePolicyOptions = {}): Plugin[] {
-    return [sharedDepsVite(), pagePolicyBuild(options)]
+    return [sharedDepsVite(), pagePolicyBuild(options), markVite()]
+}
+
+/**
+ * Tidevann's mark (`favicon.svg` in this folder) as a page's icon, a `data:` link in its head, in
+ * the dev server and the built page alike: the page needs no file of its own, the browser asks for
+ * no `favicon.ico`, and the icon shows from a file in Electron and in Tauri's webview too. The mark
+ * follows the device's light or dark scheme.
+ */
+export function markIcon(root = fileURLToPath(new URL('.', import.meta.url))): string {
+    const svg = readFileSync(join(root, 'favicon.svg'), 'utf8')
+        .replace(/\s*\n\s*/g, ' ')
+        .trim()
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+function markVite(): Plugin {
+    return {
+        name: 'tidevann-mark',
+        transformIndexHtml: () => [{ tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: markIcon() }, injectTo: 'head' }],
+    }
 }
 
 /** The library modules this folder's sources import at run time, read from their import lines. */
