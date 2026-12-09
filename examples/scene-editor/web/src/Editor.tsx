@@ -426,7 +426,7 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
                 </StatusLine>
             }
         >
-            <DockLayout id="scene-editor" panels={panels} defaultValue={LAYOUT}>
+            <DockLayout id="scene-editor" panels={panels} defaultValue={LAYOUT} bottomSpan="full">
                 <Stack gap="none" className="h-full">
                     <DocumentTabs tabs={documents} active={active} onActiveChange={setActive} onRemove={close} />
                     <Fill>

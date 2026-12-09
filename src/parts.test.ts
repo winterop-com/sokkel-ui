@@ -7802,7 +7802,12 @@ const DOCK_LAYOUT_ADAPTER: Adapter = {
         drop: 'DOCK_LAYOUT_WORDS.drop',
         resize: 'DOCK_LAYOUT_WORDS.resize',
     },
-    options: {},
+    options: {
+        bottomSpan: [...(/export type DockBottomSpan = ([^\n]+)/.exec(DOCK_LAYOUT)?.[1].matchAll(/'(\w+)'/g) ?? [])].map(
+            (match) => match[1],
+        ),
+    },
+    more: () => [check('options.bottomSpan.default', 'documents', /bottomSpan = '(\w+)'/.exec(DOCK_LAYOUT)?.[1])],
     size: () => skip('preview'),
     paint: () => skip('preview'),
     effect: () => skip('preview'),

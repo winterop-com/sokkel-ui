@@ -137,6 +137,30 @@ export const Folded: StoryObj = {
     ),
 }
 
+/** The bottom pane across the whole workspace, under the side panes too (`bottomSpan="full"`), as a video editor's timeline. */
+export const FullWidthBottom: StoryObj = {
+    name: 'Full-width bottom',
+    render: () => (
+        <DockLayout panels={SIMPLE} defaultValue={SIMPLE_LAYOUT} bottomSpan="full">
+            <Viewport />
+        </DockLayout>
+    ),
+}
+
+/** A full-width bottom pane with the left pane folded: the strip stands beside the documents, over the bottom pane. */
+export const FullWidthBottomFolded: StoryObj = {
+    name: 'Full-width bottom, folded',
+    render: () => (
+        <DockLayout
+            panels={SIMPLE}
+            defaultValue={{ ...SIMPLE_LAYOUT, left: { panels: ['hierarchy', 'tweaks'], folded: true } }}
+            bottomSpan="full"
+        >
+            <Viewport />
+        </DockLayout>
+    ),
+}
+
 /** The bottom pane maximized, given the whole workspace; Escape or the restore button gives the room back. */
 export const Maximized: StoryObj = {
     render: () => (
