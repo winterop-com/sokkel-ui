@@ -18,8 +18,8 @@
         ]
     },
     "anatomy": {
-        "bar": "Over the assets, when it has something: the app's toolbar at its start (such as kind filters and a tile size), then the view switch at its end, a Segmented of two icon-only options (layout-grid, list) named by the grid and list words. Its controls wrap as the room needs, 6 apart, 6 above the assets.",
-        "grid": "The tiles in rows, each at least tileSize wide (88 by default, never wider than the box) and sharing the row's rest evenly, 6 apart; it scrolls inside its box. A listbox that chooses several, named by the app's label.",
+        "bar": "Over the assets, when it has something: the app's toolbar at its start (such as kind filters and a tile size), then the view switch at its end, a Segmented of two icon-only options (layout-grid, list) named by the grid and list words, each option a finger wide below breakpoint-md so its hit area stays inside the switch and the pane. Its controls wrap as the room needs, 6 apart, 6 above the assets.",
+        "grid": "The tiles in rows, each at least tileSize wide (88 by default, never wider than the box) and sharing the row's rest evenly, 6 apart; it scrolls up and down inside its box, never sideways. A listbox that chooses several, named by the app's label.",
         "tile": "One asset: the thumb over its name, 4 inside and 4 between, corners radius-surface, an edge that shows only while chosen. An option of the listbox, holding its one tab stop while it is the current tile.",
         "thumb": "A square, corners radius-control, on muted with a border edge: the asset's picture covering it, or its kind's icon (sokkel-ui's FileTypeIcon: its kind's icon in its kind's color) half its width, drawn thin.",
         "name": "The asset's name on one line in text.xs, cut with an ellipsis.",

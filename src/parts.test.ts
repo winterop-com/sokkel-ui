@@ -15058,6 +15058,8 @@ const SWATCH_PICKER_ADAPTER: Adapter = {
 
 const COOKIE = { id: 'beam-cookie', label: 'beam_cookie', kind: 'texture' }
 
+const REFERENCE_FIELD = source('components/ReferenceField.tsx')
+
 const REFERENCE_FIELD_ADAPTER: Adapter = {
     wordObjects: { REFERENCE_FIELD_WORDS },
     complete: ['REFERENCE_FIELD_WORDS'],
@@ -15067,7 +15069,8 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
         clear: 'REFERENCE_FIELD_WORDS.clear',
         drop: ['REFERENCE_FIELD_WORDS.drop', (said: (item: string) => string, fill) => said(String(fill.item))],
     },
-    options: {},
+    options: { size: FIELD_SIZES },
+    more: () => [check('options.size.default', 'md', /size = '(\w+)'/.exec(REFERENCE_FIELD)?.[1])],
     size: () => skip('preview'),
     paint: () => skip('preview'),
     effect: () => skip('preview'),

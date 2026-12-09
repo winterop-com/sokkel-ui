@@ -8,12 +8,12 @@
         "sokkel-egui": {"state": "missing", "as_of": "512295a"},
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
-    "summary": "The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their letters, the opposite ends faint, the nearer drawn over the farther, on a round face. Pressing an end looks down that axis (Right, Left, Top, Bottom, Front, Back), and the view's name stands under the gizmo, Persp while the camera is off the axes. Inside a scene-canvas it follows the canvas's camera and turns it; elsewhere it holds the view itself or follows view. sokkel-ui's AxisGizmo, in the scene add-on.",
+    "summary": "The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their letters, the opposite ends faint, the nearer drawn over the farther, on a round face. Pressing an end looks down that axis (Right, Left, Top, Bottom, Front, Back), and the view's name stands under the gizmo, Perspective while the camera is off the axes. Inside a scene-canvas it follows the canvas's camera and turns it; elsewhere it holds the view itself or follows view. sokkel-ui's AxisGizmo, in the scene add-on.",
     "sources": {
         "sokkel-ui": [
             "packages/scene/src/AxisGizmo.tsx (AxisGizmo, AxisGizmoProps)",
             "packages/scene/src/AxisGizmo.shared.ts (AXIS_GIZMO_WORDS, gizmoEnds, lookOrientation, viewOf, VIEW_DIRECTIONS, AXIS_VIEWS)",
-            "src/stories/scene/AxisGizmo.stories.tsx (Scene/Axis gizmo: Persp, Views, Small)"
+            "src/stories/scene/AxisGizmo.stories.tsx (Scene/Axis gizmo: Perspective, Views, Turned, Small)"
         ]
     },
     "anatomy": {
@@ -21,7 +21,7 @@
         "axis": "From the center to each positive end's circle, 72 percent of the way: a 2 wide line in the axis's color.",
         "end": "Each positive end 26 out from the center as the camera sees it: a circle of radius 7.5 in the axis's color with a 1px popover edge, its letter (X, Y, Z) in background at text.2xs, 600, centered. A button named by its view's word.",
         "opposite": "Each negative end: a circle of radius 5 in the axis's color at 40 percent, no letter; 70 percent on hover. A button named by its view's word.",
-        "label": "Under the face, 4 below: the view's word in muted-foreground at text.2xs on popover at 90 percent with a 1px border edge, corners radius-mini, 6 in at its sides. A polite live region. Hidden with hideLabel."
+        "label": "Under the face, 4 below: the view's word in muted-foreground at text.2xs on popover at 90 percent with a 1px border edge, corners radius-mini, 6 in at its sides, on one line. A polite live region. Hidden with hideLabel."
     },
     "standsOn": {"default": "canvas"},
     "options": {
@@ -88,7 +88,7 @@
     ],
     "words": {
         "label": "View axes",
-        "persp": "Persp",
+        "persp": "Perspective",
         "top": "Top",
         "bottom": "Bottom",
         "front": "Front",
@@ -98,7 +98,7 @@
     },
     "messages": {
         "label": {"id": "axisGizmo.label", "en": "View axes"},
-        "persp": {"id": "axisGizmo.persp", "en": "Persp"},
+        "persp": {"id": "axisGizmo.persp", "en": "Perspective"},
         "top": {"id": "axisGizmo.top", "en": "Top"},
         "bottom": {"id": "axisGizmo.bottom", "en": "Bottom"},
         "front": {"id": "axisGizmo.front", "en": "Front"},
