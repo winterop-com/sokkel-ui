@@ -454,6 +454,7 @@
         {"id": "repeated-group", "file": "parts/repeated-group.json", "status": "stable"},
         {"id": "period-picker", "file": "parts/period-picker.json", "status": "stable"},
         {"id": "tree-select", "file": "parts/tree-select.json", "status": "stable"},
+        {"id": "tree", "file": "parts/tree.json", "status": "preview"},
         {"id": "chart", "file": "parts/chart.json", "status": "stable"},
         {"id": "dashboard-panel", "file": "parts/dashboard-panel.json", "status": "stable"},
         {"id": "stat-panel", "file": "parts/stat-panel.json", "status": "stable"},

@@ -135,6 +135,15 @@ examples/
                  graph, a timeline, a map of sites and of the tracks decoded from AIS and flight
                  captures, notes in markdown whose [[links]] open entities, confidence and tags, and
                  a findings report exported as markdown; search across every case
+  scene-editor/  a 3D scene editor over the scene add-on: the harbor's pier scene drawn by three.js,
+                 its objects picked, moved, turned and scaled with handles (snapped, in world or
+                 local space) and looked at down any axis; panels docked around it to fold, move and
+                 maximize: the hierarchy (renamed in place, hidden by the eye, duplicated, deleted),
+                 an inspector drawn from a schema (vectors, color, the script as a reference), the
+                 project's prefabs and scripts, and a console filtered by level; Lua scripts edited
+                 with their problems marked as typed, then played by an interpreter in the page (play,
+                 pause, step, stop, with what they print in the console); a chat that edits the
+                 object in its context; undo and redo over every change, saved as it is made
   example.mk     the targets every example's Makefile includes
 ```
 

@@ -570,9 +570,10 @@ to `plan.md` when it ships.
   alpha, `ComponentSection`, `ReferenceField`, `SwatchPicker`, `AssetGrid`, Tree and LogView
   options, and `SchemaForm`'s inline layout and widgets), with the Inspector and Project and console
   stories built from them. Round 2 has landed: the workspace frame (`PaneTabs`, `DockLayout`, the
-  top bar's center, a shell with no rail). Round 3, in progress: the `scene` engine add-on on
-  three.js has landed (`SceneCanvas`, `ViewportOverlay`, `AxisGizmo`, `TransformTools`,
-  `TransformSpace`); `examples/scene-editor` is next, built once every part it uses has landed.
+  top bar's center, a shell with no rail). Round 3 has landed: the `scene` engine add-on on
+  three.js (`SceneCanvas`, `ViewportOverlay`, `AxisGizmo`, `TransformTools`, `TransformSpace`) and
+  `examples/scene-editor`, which uses every part of the three rounds. Left: the existing examples
+  adopt the new parts where they fit.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial
