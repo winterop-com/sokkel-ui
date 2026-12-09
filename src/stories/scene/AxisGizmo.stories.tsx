@@ -15,7 +15,7 @@ export const Perspective: StoryObj = {
 /** Looking down from above, front and back, and from the right: the view's name stands under each. */
 export const Views: StoryObj = {
     render: () => (
-        <Row gap="lg">
+        <Row gap="lg" wrap>
             <AxisGizmo defaultView="top" />
             <AxisGizmo defaultView="front" />
             <AxisGizmo defaultView="back" />
@@ -30,7 +30,7 @@ export const Views: StoryObj = {
  */
 export const Turned: StoryObj = {
     render: () => (
-        <Row gap="lg">
+        <Row gap="lg" wrap>
             <AxisGizmo orientation={[0, 0.3827, 0, 0.9239]} />
             <AxisGizmo orientation={[-0.2391, 0.3696, 0.099, 0.8924]} />
         </Row>

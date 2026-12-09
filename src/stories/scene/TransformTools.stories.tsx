@@ -21,7 +21,7 @@ export const Fewer: StoryObj = {
 /** The two sizes side by side: sm, the default a viewport's bar takes, and md. */
 export const Sizes: StoryObj = {
     render: () => (
-        <Row gap="lg" align="start">
+        <Row gap="lg" align="start" wrap>
             <TransformTools size="sm" />
             <TransformTools size="md" />
             <TransformSpace size="sm" />
