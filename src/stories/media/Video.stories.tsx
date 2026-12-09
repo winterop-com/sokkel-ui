@@ -111,6 +111,9 @@ function Resumed() {
     )
 }
 
+/** The clip's English captions, offered but off. */
+const OFFERED: VideoTrack[] = [{ src: captions, label: 'English', lang: 'en' }]
+
 /** The renditions a site offers, Auto first with what it plays now. */
 const QUALITIES: VideoQuality[] = [
     { value: 'auto', label: 'Auto', detail: '720p' },
@@ -134,6 +137,7 @@ function Tuned() {
                 title="Coastline, morning to evening"
                 defaultRate={rate}
                 onRateChange={setRate}
+                tracks={OFFERED}
                 qualities={QUALITIES}
                 quality={quality}
                 onQualityChange={setQuality}
@@ -513,7 +517,9 @@ export const Resume: StoryObj = { render: () => <Resumed /> }
  * viewer last chose, which `onRateChange` hands the screen to keep; `qualities` put a menu of
  * renditions after the speed, its button saying the one chosen, for the screen to play through
  * `onQualityChange`; and `actions` draws the screen's own buttons, here theater mode, before full
- * screen. What the screen keeps is written under the player.
+ * screen. What the screen keeps is written under the player. It is the fullest row of controls:
+ * at a phone's width (390) the skips and play lead, the rest follows on the same line or the next,
+ * and no button lies over another.
  */
 export const SpeedAndQuality: StoryObj = { name: 'Speed and quality', render: () => <Tuned /> }
 
