@@ -1,0 +1,84 @@
+{
+    "name": "@winterop-com/sokkel-ui-scene",
+    "version": "0.39.0",
+    "description": "3D scenes on three.js: the scene canvas, its handles and the bars over it, for sokkel-ui.",
+    "license": "SEE LICENSE IN LICENSE",
+    "repository": {
+        "type": "git",
+        "url": "git+ssh://git@github.com/winterop-com/sokkel-ui.git",
+        "directory": "packages/scene"
+    },
+    "files": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "dist",
+        "messages",
+        "src",
+        "!src/**/*.test.*"
+    ],
+    "type": "module",
+    "sideEffects": [
+        "*.css"
+    ],
+    "exports": {
+        "./styles.css": "./src/styles.css",
+        "./sources/*.css": "./dist/sources/*.css",
+        "./messages/*.json": "./messages/*.json",
+        "./AxisGizmo": {
+            "types": "./dist/AxisGizmo.d.ts",
+            "import": "./dist/AxisGizmo.js"
+        },
+        "./AxisGizmo.shared": {
+            "types": "./dist/AxisGizmo.shared.d.ts",
+            "import": "./dist/AxisGizmo.shared.js"
+        },
+        "./SceneCanvas": {
+            "types": "./dist/SceneCanvas.d.ts",
+            "import": "./dist/SceneCanvas.js"
+        },
+        "./SceneCanvas.shared": {
+            "types": "./dist/SceneCanvas.shared.d.ts",
+            "import": "./dist/SceneCanvas.shared.js"
+        },
+        "./TransformSpace": {
+            "types": "./dist/TransformSpace.d.ts",
+            "import": "./dist/TransformSpace.js"
+        },
+        "./TransformSpace.shared": {
+            "types": "./dist/TransformSpace.shared.d.ts",
+            "import": "./dist/TransformSpace.shared.js"
+        },
+        "./TransformTools": {
+            "types": "./dist/TransformTools.d.ts",
+            "import": "./dist/TransformTools.js"
+        },
+        "./TransformTools.shared": {
+            "types": "./dist/TransformTools.shared.d.ts",
+            "import": "./dist/TransformTools.shared.js"
+        },
+        "./ViewportOverlay": {
+            "types": "./dist/ViewportOverlay.d.ts",
+            "import": "./dist/ViewportOverlay.js"
+        },
+        "./ViewportOverlay.shared": {
+            "types": "./dist/ViewportOverlay.shared.d.ts",
+            "import": "./dist/ViewportOverlay.shared.js"
+        }
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+    },
+    "scripts": {
+        "build": "vite build && tsc -p tsconfig.build.json",
+        "prepack": "cp ../../LICENSE ../../THIRD_PARTY_NOTICES.md ."
+    },
+    "dependencies": {
+        "lucide-react": "^1.87.0",
+        "three": "0.187.0"
+    },
+    "peerDependencies": {
+        "@winterop-com/sokkel-ui": "workspace:*",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0"
+    }
+}

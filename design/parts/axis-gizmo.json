@@ -1,0 +1,130 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "axis-gizmo",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "588f974"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their letters, the opposite ends faint, the nearer drawn over the farther, on a round face. Pressing an end looks down that axis (Right, Left, Top, Bottom, Front, Back), and the view's name stands under the gizmo, Persp while the camera is off the axes. Inside a scene-canvas it follows the canvas's camera and turns it; elsewhere it holds the view itself or follows view. sokkel-ui's AxisGizmo, in the scene add-on.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/scene/src/AxisGizmo.tsx (AxisGizmo, AxisGizmoProps)",
+            "packages/scene/src/AxisGizmo.shared.ts (AXIS_GIZMO_WORDS, gizmoEnds, lookOrientation, viewOf, VIEW_DIRECTIONS, AXIS_VIEWS)",
+            "src/stories/scene/AxisGizmo.stories.tsx (Scene/Axis gizmo: Persp, Views, Small)"
+        ]
+    },
+    "anatomy": {
+        "face": "A disc 70 across in its own units (74 with its margin), drawn at the size's width: popover at 70 percent with a 1px edge in border. A group named by the label word.",
+        "axis": "From the center to each positive end's circle, 72 percent of the way: a 2 wide line in the axis's color.",
+        "end": "Each positive end 26 out from the center as the camera sees it: a circle of radius 7.5 in the axis's color with a 1px popover edge, its letter (X, Y, Z) in background at text.2xs, 600, centered. A button named by its view's word.",
+        "opposite": "Each negative end: a circle of radius 5 in the axis's color at 40 percent, no letter; 70 percent on hover. A button named by its view's word.",
+        "label": "Under the face, 4 below: the view's word in muted-foreground at text.2xs on popover at 90 percent with a 1px border edge, corners radius-mini, 6 in at its sides. A polite live region. Hidden with hideLabel."
+    },
+    "standsOn": {"default": "canvas"},
+    "options": {
+        "view": {
+            "values": ["persp", "top", "bottom", "front", "back", "right", "left"],
+            "does": "The view named under it, held from outside with onViewChange. Inside a scene-canvas and without it, the canvas's view."
+        },
+        "defaultView": {
+            "values": ["persp", "top", "bottom", "front", "back", "right", "left"],
+            "default": "persp",
+            "does": "The view at the start when view is not given and it stands outside a scene-canvas."
+        },
+        "onViewChange": {"type": "callback", "does": "Hears the view an end was pressed for."},
+        "orientation": {
+            "type": "rows",
+            "does": "The camera's turn, a quaternion [x, y, z, w], which turns the axes. Inside a scene-canvas and without it, the canvas's camera; elsewhere the turn of the view, a camera looking along that view's direction (persp from (0.6, 0.45, 0.66))."
+        },
+        "hideLabel": {"type": "boolean", "default": false, "does": "Hides the view's name under the face."},
+        "size": {"values": ["sm", "md"], "default": "md", "does": "The face's width: 56 or 72."}
+    },
+    "sizes": {"sm": {"width": 56, "note": "The face's width; the label keeps its size."}, "md": {"width": 72}},
+    "layout": {
+        "reach": {"value": 26, "note": "How far out the ends stand, in the face's units (its radius 35)."},
+        "labelGap": 4
+    },
+    "states": {
+        "rest": {"means": "The axes as the camera sees them."},
+        "hover": {
+            "means": "The pointer over an end: a positive end brighter, a negative one at 70 percent.",
+            "reached": "pointer over"
+        },
+        "focus": {"means": "Keyboard focus on an end: the focus outline around it.", "reached": "Tab", "on": "keyboard"}
+    },
+    "pieces": {
+        "face": {"rest": {"ground": "popover/70", "edge": "border"}},
+        "end": {
+            "rest": {
+                "ground": "axis-x",
+                "ink": "background",
+                "text": "text.2xs",
+                "weight": 600,
+                "note": "X in axis-x, Y in axis-y, Z in axis-z."
+            },
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "opposite": {
+            "rest": {"ground": "axis-x", "opacity": 0.4, "note": "In its axis's color, as the end."},
+            "hover": {"opacity": 0.7}
+        },
+        "label": {
+            "rest": {
+                "ground": "popover/90",
+                "edge": "border",
+                "ink": "muted-foreground",
+                "text": "text.2xs",
+                "radius": "radius-mini"
+            }
+        }
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Moves through the six ends, farthest first."},
+        {"keys": ["Enter", "Space"], "does": "Looks down the focused end's axis.", "when": "an end has focus"},
+        {"keys": ["Click"], "does": "Looks down the pressed end's axis."}
+    ],
+    "words": {
+        "label": "View axes",
+        "persp": "Persp",
+        "top": "Top",
+        "bottom": "Bottom",
+        "front": "Front",
+        "back": "Back",
+        "right": "Right",
+        "left": "Left"
+    },
+    "messages": {
+        "label": {"id": "axisGizmo.label", "en": "View axes"},
+        "persp": {"id": "axisGizmo.persp", "en": "Persp"},
+        "top": {"id": "axisGizmo.top", "en": "Top"},
+        "bottom": {"id": "axisGizmo.bottom", "en": "Bottom"},
+        "front": {"id": "axisGizmo.front", "en": "Front"},
+        "back": {"id": "axisGizmo.back", "en": "Back"},
+        "right": {"id": "axisGizmo.right", "en": "Right"},
+        "left": {"id": "axisGizmo.left", "en": "Left"}
+    },
+    "appText": {},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Drawn as SVG; the ends are SVG groups with role button. The axes are turned by the inverse of the camera's quaternion, worked out without three.js (gizmoEnds), so the gizmo loads no engine.",
+            "Inside a scene-canvas it reads the camera's turn through a subscription, so the canvas's React tree is not drawn again as the camera moves."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 512295a: no such part."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part."
+        }
+    ]
+}

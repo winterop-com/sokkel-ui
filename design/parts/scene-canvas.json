@@ -1,0 +1,233 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "scene-canvas",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "588f974"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "A 3D viewport drawn by three.js, the one engine for every 3D scene: the app's objects on a ground grid, kept in step with the app's data by id, in the theme's colors. A click picks an object and a click on nothing clears the selection; the selected object wears a box and, with the move, rotate or scale tool, three.js's handles in world or local space, snapping on request. A drag on a handle tells the app on every frame and once at its end; a drag elsewhere turns the camera, a right drag pans and the wheel zooms. It draws only when something changes, and every frame while playing. The bars over it are viewport-overlay, with transform-tools, transform-space and axis-gizmo in them, which follow the canvas when given no value of their own. sokkel-ui's SceneCanvas, in the scene add-on.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/scene/src/SceneCanvas.tsx (SceneCanvas, SceneCanvasProps, SceneObject, SceneShape, SceneTransform, SceneCamera, SceneSnap, SceneCanvasHandle)",
+            "packages/scene/src/SceneCanvas.shared.ts (SCENE_CANVAS_WORDS, SNAP_STEPS, CLICK_SLOP, loadSceneEngine, webglAvailable)",
+            "packages/scene/src/engine.ts (the three.js scene, loaded on first use)",
+            "packages/scene/src/context.ts (what the canvas shares with its bars)",
+            "src/stories/scene/SceneCanvas.stories.tsx (Scene/Scene canvas: Empty, Harbor, Selected, Viewport)"
+        ]
+    },
+    "anatomy": {
+        "viewport": "The canvas's box: it fills its container, its ground the canvas color, its corners square. It takes focus (an application region named by the label word) and draws the focus ring inside on keyboard focus; a press on it focuses it.",
+        "scene": "The three.js drawing filling the viewport: the objects lit from above, on the ground grid, under fog in the ground's color far off.",
+        "grid": "The ground: 40 by 40 lines a unit apart in border-strong at 45 percent, with the X axis along it in axis-x and the Z axis in axis-z. Hidden with grid off.",
+        "object": "One of the app's objects: a primitive at unit size (box, sphere, cylinder, cone, plane, torus) sized by its scale, a mesh the app gives, or a group of shapes, each in its CSS color (muted-foreground by default), flat shaded.",
+        "outline": "The selected object's bounding box, drawn as lines in primary.",
+        "handles": "three.js's TransformControls on the selected object while the tool is move, rotate or scale: arrows and planes, rings, or boxes, X, Y and Z in axis-x, axis-y and axis-z, the handle under the pointer or in a drag in warning.",
+        "overlays": "The bars over the viewport (its children), each a viewport-overlay, standing above the scene and taking presses only where they draw.",
+        "message": "In place of the scene when it cannot draw: the unavailable word where the browser has no WebGL, or the failed word with a retry button where three.js did not load; centered, in muted-foreground at text.sm. The overlays are not drawn then.",
+        "spinner": "Centered while three.js loads, named by the loading word."
+    },
+    "standsOn": {"default": "canvas"},
+    "options": {
+        "objects": {
+            "type": "rows",
+            "does": "The scene as the app holds it: { id, name, kind, position?, rotation? (degrees, X then Y then Z), scale?, color?, mesh? ({ positions, indices? }), children? (shapes of a group) }. Kept in step by id: a new id adds an object, a missing one removes it, a changed kind, color, mesh or children rebuilds it, and a changed transform moves it."
+        },
+        "selected": {
+            "type": "text",
+            "does": "The id of the selected object, or null, held from outside with onSelectedChange."
+        },
+        "defaultSelected": {
+            "type": "text",
+            "default": null,
+            "does": "The selection at the start when selected is not given."
+        },
+        "onSelectedChange": {
+            "type": "callback",
+            "does": "Hears a click pick an object (its id) or nothing (null), and Esc drop the selection."
+        },
+        "tool": {
+            "values": ["select", "move", "rotate", "scale", "rect"],
+            "does": "What a press does on the selected object: select draws no handles; move, rotate and scale draw three.js's handles; rect draws none."
+        },
+        "defaultTool": {
+            "values": ["select", "move", "rotate", "scale", "rect"],
+            "default": "move",
+            "does": "The tool at the start when tool is not given."
+        },
+        "onToolChange": {
+            "type": "callback",
+            "does": "Hears Q, W, E or R pick a tool, and a transform-tools inside pick one."
+        },
+        "space": {"values": ["world", "local"], "does": "The axes the handles use: the world's, or the object's own."},
+        "defaultSpace": {
+            "values": ["world", "local"],
+            "default": "world",
+            "does": "The space at the start when space is not given."
+        },
+        "onSpaceChange": {"type": "callback", "does": "Hears a transform-space inside switch the space."},
+        "view": {
+            "values": ["persp", "top", "bottom", "front", "back", "right", "left"],
+            "does": "The view: persp, or down an axis. Setting an axis's view turns the camera to look down it from the same distance, over 320 ms (at once with reduced motion)."
+        },
+        "defaultView": {
+            "values": ["persp", "top", "bottom", "front", "back", "right", "left"],
+            "default": "persp",
+            "does": "The view at the start when view is not given."
+        },
+        "onViewChange": {
+            "type": "callback",
+            "does": "Hears an axis-gizmo inside look down an axis, and a person turning the camera off it (persp)."
+        },
+        "defaultCamera": {
+            "type": "rows",
+            "does": "Where the camera starts, read once: { position, target, fov? (degrees, 42 by default) }; (15, 11, 17) looking at the origin without it."
+        },
+        "snap": {"type": "boolean", "default": false, "does": "Snaps the handles to snapSteps."},
+        "snapSteps": {
+            "type": "rows",
+            "does": "The snap steps: { move? (units, 0.5), rotate? (degrees, 15), scale? (0.1) }."
+        },
+        "onTransformChange": {
+            "type": "callback",
+            "does": "Hears an object moved by a handle, (id, { position, rotation, scale }), on every frame of the drag."
+        },
+        "onTransformCommit": {
+            "type": "callback",
+            "does": "Hears a drag end that changed its object, once, with the same arguments: where undo and saving attach."
+        },
+        "playing": {
+            "type": "boolean",
+            "default": false,
+            "does": "Draws every frame, calling onFrame before each, rather than only when something changed."
+        },
+        "onFrame": {
+            "type": "callback",
+            "does": "Hears each frame while playing, with the seconds since the one before."
+        },
+        "grid": {"type": "boolean", "default": true, "does": "Draws the ground grid with the X and Z axes on it."},
+        "ref": {
+            "type": "callback",
+            "does": "A handle with frame(): brings the selected object, or the whole scene, into view, as F does."
+        },
+        "children": {"type": "node", "does": "The bars over the viewport, each a viewport-overlay."}
+    },
+    "layout": {
+        "gridLines": {"value": 40, "note": "Lines each way, a unit apart, centered on the origin."},
+        "clickSlop": {
+            "value": 4,
+            "note": "How far a pointer may travel between press and release and still count as a click that picks."
+        },
+        "flyDuration": {
+            "value": 320,
+            "note": "Milliseconds a view change or a frame takes the camera, eased out; none with reduced motion."
+        }
+    },
+    "states": {
+        "rest": {"means": "The scene, nothing selected."},
+        "selected": {
+            "means": "An object selected: its outline in primary, and its handles with a handle tool.",
+            "reached": "a click on it, selected, defaultSelected"
+        },
+        "dragging": {
+            "means": "A handle being dragged: the camera holds still and the app hears onTransformChange on every frame.",
+            "reached": "a press on a handle and a drag"
+        },
+        "playing": {"means": "Drawing every frame.", "reached": "playing"},
+        "loading": {"means": "three.js loading: the spinner.", "reached": "the first canvas drawn"},
+        "unavailable": {
+            "means": "No WebGL: the unavailable message in place of the scene; it never throws.",
+            "reached": "a browser without WebGL2"
+        },
+        "failed": {
+            "means": "three.js did not load: the failed message and a retry button.",
+            "reached": "the engine's import failing"
+        },
+        "focus": {
+            "means": "Keyboard focus on the viewport: the focus ring; the keys below work.",
+            "reached": "Tab, a press",
+            "on": "keyboard"
+        }
+    },
+    "pieces": {
+        "viewport": {
+            "rest": {"ground": "canvas"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "grid": {
+            "rest": {
+                "rule": "border-strong",
+                "note": "At 45 percent; the X axis in axis-x and the Z axis in axis-z, opaque."
+            }
+        },
+        "outline": {"rest": {"edge": "primary"}},
+        "handles": {
+            "rest": {
+                "ink": "axis-x",
+                "note": "X in axis-x, Y in axis-y, Z in axis-z; the handle under the pointer or dragged in warning."
+            }
+        },
+        "message": {"rest": {"ink": "muted-foreground", "text": "text.sm"}}
+    },
+    "keyboard": [
+        {"keys": ["Q"], "does": "Picks the select tool.", "when": "the viewport has focus"},
+        {"keys": ["W"], "does": "Picks the move tool.", "when": "the viewport has focus"},
+        {"keys": ["E"], "does": "Picks the rotate tool.", "when": "the viewport has focus"},
+        {"keys": ["R"], "does": "Picks the scale tool.", "when": "the viewport has focus"},
+        {
+            "keys": ["F"],
+            "does": "Frames the selected object, or the whole scene with none, from the camera's side.",
+            "when": "the viewport has focus"
+        },
+        {"keys": ["Escape"], "does": "Drops the selection.", "when": "the viewport has focus"},
+        {
+            "keys": ["Click"],
+            "does": "Picks the object under the pointer, or clears the selection on nothing; a press on a handle goes to the handle."
+        },
+        {
+            "keys": ["Drag"],
+            "does": "On a handle, moves, rotates or scales the object; elsewhere turns the camera about its target. A right drag pans, the wheel zooms."
+        }
+    ],
+    "words": {
+        "label": "3D viewport",
+        "loading": "Loading the 3D view",
+        "unavailable": "This browser cannot draw the scene, because WebGL is not available.",
+        "failed": "The 3D engine could not be loaded.",
+        "retry": "Try again"
+    },
+    "messages": {
+        "label": {"id": "sceneCanvas.label", "en": "3D viewport"},
+        "loading": {"id": "sceneCanvas.loading", "en": "Loading the 3D view"},
+        "unavailable": {
+            "id": "sceneCanvas.unavailable",
+            "en": "This browser cannot draw the scene, because WebGL is not available."
+        },
+        "failed": {"id": "sceneCanvas.failed", "en": "The 3D engine could not be loaded."},
+        "retry": {"id": "sceneCanvas.retry", "en": "Try again"}
+    },
+    "appText": {"objects": "Each object's name, its shape and its color."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "three.js is used directly, without react-three-fiber, and loaded by a dynamic import the first time a canvas is drawn; loadSceneEngine fetches it ahead.",
+            "Colors are read from the tokens where the canvas stands, by painting each on a pixel, and read again when the document's class, data-theme or style changes or the scheme does.",
+            "The keys answer only when the viewport itself has focus, not a bar inside it, and not with Cmd, Ctrl or Alt held."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 512295a: no such part; a 3D viewport is the last of the scene editor's parts there, on wgpu or the three-d crate."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part; a terminal draws no 3D scene."
+        }
+    ]
+}

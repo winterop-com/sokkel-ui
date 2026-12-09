@@ -36,12 +36,12 @@ and ask before acting.
 
 - Apps install these packages and never copy from them. A component an app needs to differ gets an
   option here, never a local edit in the app.
-- Nine packages in `packages/`: `core` (`@winterop-com/sokkel-ui`, everything without an engine
+- Ten packages in `packages/`: `core` (`@winterop-com/sokkel-ui`, everything without an engine
   of its own, the tokens and the themes) and two kinds of add-on on it.
     - Engine add-ons, one per engine: `charts` (ECharts: `Chart`, its kinds and the dashboard's
-      chart panels), `maps` (maplibre), `graph` (React Flow and elk) and `terminal` (xterm.js:
-      `Terminal` and `TerminalView`); and `media`, the music and video app parts (`MediaBar` and its
-      fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`).
+      chart panels), `maps` (maplibre), `graph` (React Flow and elk), `terminal` (xterm.js:
+      `Terminal` and `TerminalView`) and `scene` (three.js: `SceneCanvas` and the bars over it); and
+      `media`, the music and video app parts (`MediaBar` and its fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`).
     - Domain add-ons, one per domain, each holding that domain's parts: `fhir`
       (`@winterop-com/sokkel-ui-fhir`), the health-data standards' languages, FHIRPath and CQL, for
       the code editor; `dhis2` (`@winterop-com/sokkel-ui-dhis2`), DHIS2's expression languages
@@ -94,7 +94,7 @@ and ask before acting.
 - One table: DataTable draws every listing and table, short or long, flat or a tree. Its columns
   resize by default, as panels do; `resizable={false}` turns that off.
 - One engine per job: ECharts draws every chart, maplibre every map, React Flow every interactive
-  graph, xterm.js every terminal, hls.js every HTTP live stream, Mermaid every diagram written as
+  graph, xterm.js every terminal, three.js every 3D scene, hls.js every HTTP live stream, Mermaid every diagram written as
   text, KaTeX every formula, dnd-kit every drag and drop between places in a page (reorder, move,
   drop onto), and sparklines are plain SVG. A file dragged in from the desktop stays on the
   browser's own events (`use-file-drop`), and React Flow keeps its own node dragging. Never add a

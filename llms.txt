@@ -1,16 +1,17 @@
 # sokkel-ui
 
-> A shared React component library: one set of tokens and themes, Base UI primitives, and the patterns apps are built from (frame, layout, forms, tables, chat, files, media players, dashboards), with charts, maps, graphs, terminals and the music and video app parts in add-on packages. Apps install the packages and never copy from them, so one fix in the library reaches every app at its next version. Before building any UI part in an app, look it up in the component index.
+> A shared React component library: one set of tokens and themes, Base UI primitives, and the patterns apps are built from (frame, layout, forms, tables, chat, files, media players, dashboards), with charts, maps, graphs, terminals, 3D scenes and the music and video app parts in add-on packages. Apps install the packages and never copy from them, so one fix in the library reaches every app at its next version. Before building any UI part in an app, look it up in the component index.
 
 ## Packages
 
-All eight are published to GitHub Packages and released together at one version: the core, the engine add-ons (and media), and the domain add-ons, each holding one domain's parts.
+All ten are published to GitHub Packages and released together at one version: the core, the engine add-ons (and media), and the domain add-ons, each holding one domain's parts.
 
 - `@winterop-com/sokkel-ui` (core): the tokens and themes, the primitives and every pattern without an engine of its own. Every app installs it.
 - `@winterop-com/sokkel-ui-charts`: `Chart` and its kinds on ECharts, and the dashboard's chart panels.
 - `@winterop-com/sokkel-ui-maps`: `MapView` on maplibre, with its layers, legends, popups and basemaps.
 - `@winterop-com/sokkel-ui-graph`: the graphs and the graph editor on React Flow, laid out by elk.
 - `@winterop-com/sokkel-ui-terminal`: terminals on xterm.js: `TerminalView`, an interactive terminal whose connection the app owns, and `Terminal`, commands and their output.
+- `@winterop-com/sokkel-ui-scene`: 3D scenes on three.js: `SceneCanvas`, a viewport that draws the app's objects and keeps them in step by id, with picking, move, rotate and scale handles and an orbiting camera, and the bars over it, `ViewportOverlay`, `TransformTools`, `TransformSpace` and `AxisGizmo`. three.js loads the first time a canvas is drawn.
 - `@winterop-com/sokkel-ui-media`: the music and video app parts: `MediaBar` (the player along the foot of a screen) and its fullscreen view, `TrackList`, `MediaCard`, `Artwork` (a cover, or one drawn from a seed), `useMediaSession` (media keys and the lock screen), `VideoStatsOverlay` (how a video plays, from `useVideoStats`, over the picture through `VideoPlayer`'s `overlay`), `UpNext` (what plays next with a countdown, over the whole picture through `VideoPlayer`'s `cover`), `ChannelRow` and `MediaActions` (the channel with Follow, and like, share and save, under a video), `WatchLayout` (a watch page with what plays next beside it, and theater mode) and `hlsSource` (an HTTP live stream for `VideoPlayer`'s `source`, through hls.js, an optional peer the app installs). The players chat uses, `AudioPlayer` and `VideoPlayer`, and `SoundVisualizer` stay in the core.
 - `@winterop-com/sokkel-ui-fhir`, a domain add-on: FHIRPath and CQL, the health-data standards' languages, for `CodeEditor`, as the plugin `fhir`. An app installs it once with `registerPlugins([fhir])` from `@winterop-com/sokkel-ui/lib/plugins`, after which `language="fhirpath"` and `language="cql"` work, and `languageForMediaType` reads `text/fhirpath`, `application/fhirpath`, `text/cql`, `text/cql-expression` and `application/cql` as them.
 - `@winterop-com/sokkel-ui-dhis2`, a domain add-on for the DHIS2 platform, UI only (it never calls a server): its expression languages for `CodeEditor`, as the plugin `dhis2`. Installed with `registerPlugins([dhis2])`, `language="dhis2-expression"` (indicators, validation rules, predictors; `text/x-dhis2-expression`) and `language="dhis2-rule"` (program rules, program indicators; `text/x-dhis2-rule`) work. The function and `V{}` variable names a server version knows are data: `dhis2Plugin({ functions, variables })` takes the names the app's server has, the latest (`DHIS2_FUNCTIONS`, `DHIS2_VARIABLES` from `/names`) by default, and an unknown name is read as a plain name. `/checks` gives the health checks of a DHIS2 server as data, for the tracking add-on's `evaluateCheck`: `dhis2Checks()` (the base URL answering, and the version from `/api/loginConfig`), `dhis2Checks({ credentials: true })` (`/api/system/info` with version, revision and build time, and `/api/me`), `DHIS2_KIND`, and `DHIS2_DEMO`, the public demo server for a list of servers to add, without credentials; the app performs the requests.
@@ -18,7 +19,7 @@ All eight are published to GitHub Packages and released together at one version:
 
 ## Install and import
 
-The scope points at the registry in the app's `.npmrc` (`@winterop-com:registry=https://npm.pkg.github.com`, with a token that can read packages). Install the core, and an add-on only when the app draws charts, maps, graphs or terminals or plays music or video, all at the same version:
+The scope points at the registry in the app's `.npmrc` (`@winterop-com:registry=https://npm.pkg.github.com`, with a token that can read packages). Install the core, and an add-on only when the app draws charts, maps, graphs, terminals or 3D scenes or plays music or video, all at the same version:
 
 ```
 bun add @winterop-com/sokkel-ui @winterop-com/sokkel-ui-charts
@@ -36,7 +37,7 @@ The app runs Tailwind CSS 4.1 or later itself. Each package's `styles.css` (the 
 @import '@winterop-com/sokkel-ui/themes/paper.css';
 ```
 
-Every add-on's styles go the same way, after the core's: `@winterop-com/sokkel-ui-maps/styles.css`, `@winterop-com/sokkel-ui-graph/styles.css`, `@winterop-com/sokkel-ui-terminal/styles.css` and `@winterop-com/sokkel-ui-media/styles.css`.
+Every add-on's styles go the same way, after the core's: `@winterop-com/sokkel-ui-maps/styles.css`, `@winterop-com/sokkel-ui-graph/styles.css`, `@winterop-com/sokkel-ui-terminal/styles.css`, `@winterop-com/sokkel-ui-scene/styles.css` and `@winterop-com/sokkel-ui-media/styles.css`.
 
 A Vite app that draws maps adds `mapsVite()` from `@winterop-com/sokkel-ui-maps/vite` to its plugins (`plugins: [react(), tailwindcss(), mapsVite()]`): the dev server's dependency prebundling cannot load the maps package's `?worker&url` import of maplibre's worker without it, and fails. The build needs nothing from it.
 

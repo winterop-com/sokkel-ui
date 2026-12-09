@@ -1,0 +1,81 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "viewport-overlay",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "588f974"},
+        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "Floating pieces pinned to a corner or the middle of an edge of the box they stand in, a scene-canvas's children or any positioned box: a tool bar, the axis gizmo, a view bar. They keep two spacing steps from the edges and never take more room than the box less that inset. With bar they are drawn as one floating bar on the popover's ground, a toolbar when it has a label. Pieces in it open their tooltips into the viewport, away from the edge, and run the way the bar runs. sokkel-ui's ViewportOverlay, in the scene add-on.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/scene/src/ViewportOverlay.tsx (ViewportOverlay, ViewportOverlayProps, useViewportOverlay)",
+            "packages/scene/src/ViewportOverlay.shared.ts (placeViewportOverlay, VIEWPORT_PLACEMENTS, OVERLAY_INSET)",
+            "src/stories/scene/ViewportOverlay.stories.tsx (Scene/Viewport overlay: Placements)",
+            "src/stories/scene/SceneCanvas.stories.tsx (Scene/Scene canvas: Viewport)"
+        ]
+    },
+    "anatomy": {
+        "overlay": "The pieces' box, absolutely placed: a corner 8 from both its edges; the middle of an edge 8 from that edge and centered along it. At most the box's width and height less 16. In a corner or on a side edge its pieces run down it, on the top or bottom edge across, wrapping; they line up with the edge they stand at (start on the left, end on the right, centered otherwise).",
+        "bar": "With bar: a frame around the pieces, 2 in and 2 between, corners radius-control, a 1px edge in border on popover at 95 percent, with the surface shadow. Without bar the pieces stand bare, 6 apart."
+    },
+    "standsOn": {"default": "canvas"},
+    "options": {
+        "placement": {
+            "values": ["top-left", "top", "top-right", "right", "bottom-right", "bottom", "bottom-left", "left"],
+            "default": "top-left",
+            "does": "The corner or the edge's middle it is pinned to."
+        },
+        "bar": {"type": "boolean", "default": false, "does": "Draws a floating bar around its pieces."},
+        "orientation": {
+            "values": ["horizontal", "vertical"],
+            "does": "The way its pieces run; down a corner or a side edge and across the top or bottom edge by default."
+        },
+        "label": {
+            "type": "text",
+            "does": "What the bar is called; a bar with a label is a toolbar, its orientation said."
+        }
+    },
+    "layout": {
+        "inset": {"value": 8, "note": "From the box's edges: two spacing steps (calc(var(--spacing) * 2))."},
+        "barPad": {"value": 2, "note": "Inside the bar, and between its pieces."},
+        "bareGap": {"value": 6, "note": "Between the pieces without a bar."}
+    },
+    "states": {"rest": {"means": "Pinned where placement says."}},
+    "pieces": {
+        "bar": {
+            "rest": {"ground": "popover/95", "edge": "border", "ink": "popover-foreground", "radius": "radius-control"}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Moves through the pieces in the order they are given; the overlay itself takes no focus."
+        }
+    ],
+    "words": {},
+    "appText": {"label": "What the bar is called, such as View.", "children": "The pieces."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The placement is worked out by placeViewportOverlay into inline top, right, bottom, left and translate, with the inset as calc(var(--spacing) * 2), so nothing is measured.",
+            "Its pieces read the side facing into the viewport (inward) and the way the bar runs through useViewportOverlay, for their tooltips and their orientation.",
+            "Inside a scene-canvas the overlays stand in a layer that takes no pointer events, so only the overlays themselves take presses."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of 512295a: no such part; the bars are ordinary widgets over a paint callback there."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no such part."
+        }
+    ]
+}

@@ -57,6 +57,7 @@ in (`geo`).
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
 - [`@winterop-com/sokkel-ui-terminal`](#winterop-com-sokkel-ui-terminal): 2 modules
+- [`@winterop-com/sokkel-ui-scene`](#winterop-com-sokkel-ui-scene): 5 modules
 - [`@winterop-com/sokkel-ui-media`](#winterop-com-sokkel-ui-media): 18 modules
 
 ## @winterop-com/sokkel-ui
@@ -576,6 +577,18 @@ in (`geo`).
 | --- | --- | --- | --- |
 | **Terminal** | `@winterop-com/sokkel-ui-terminal/Terminal` | A terminal that shows commands and what they wrote: a title bar with copy and clear, then each command after its prompt and its output with escape codes drawn as colors, on the same engine as `TerminalView`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/terminal-terminal--session) |
 | **TerminalView** | `@winterop-com/sokkel-ui-terminal/TerminalView` | An interactive terminal, drawn by xterm.js on the terminal ground in the theme's colors and the terminal face, `--typeface-terminal`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/terminal-terminal-view--shell) |
+
+## @winterop-com/sokkel-ui-scene
+
+### Scene
+
+| Component | Import | What it is | Story |
+| --- | --- | --- | --- |
+| **AxisGizmo** | `@winterop-com/sokkel-ui-scene/AxisGizmo` | The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their letters, the opposite ends faint, the nearer drawn over the farther, on a round face. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/scene-axis-gizmo--perspective) |
+| **SceneCanvas** | `@winterop-com/sokkel-ui-scene/SceneCanvas` | A 3D viewport drawn by three.js: the app's `objects` on a ground grid, in the theme's colors (the canvas ground, the grid in the strong border, the X and Z axes and the handles in the axis colors, the selection's box in primary), which follow a change of theme or scheme. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/scene-scene-canvas--empty) |
+| **TransformSpace** | `@winterop-com/sokkel-ui-scene/TransformSpace` | The switch between world and local axes for a viewport's handles: one button that says which is in use, World with a globe or Local with a box, and switches to the other when pressed; pressed while local. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/scene-transform-tools--tools) |
+| **TransformTools** | `@winterop-com/sokkel-ui-scene/TransformTools` | The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, one pressed. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/scene-transform-tools--tools) |
+| **ViewportOverlay** | `@winterop-com/sokkel-ui-scene/ViewportOverlay` | Floating pieces pinned to a corner or the middle of an edge of the box it stands in: a `SceneCanvas`'s children, or any positioned box. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/scene-viewport-overlay--placements) |
 
 ## @winterop-com/sokkel-ui-media
 
