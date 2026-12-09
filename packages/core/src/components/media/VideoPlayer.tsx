@@ -142,6 +142,7 @@ export interface VideoPlayerWords {
 
 /** What an app does to a player from outside, as its own shortcuts and controls drive it. */
 export interface VideoPlayerHandle {
+    /** Plays; asked before there is media, as while the app still makes or fetches it, it plays once the media comes. */
     play: () => void
     pause: () => void
     /** Plays when paused and pauses when playing. */
@@ -398,7 +399,9 @@ function useCaptionChoice(store: Store<Partial<CaptionSettings>> | undefined): [
  * stand until the viewer chooses.
  *
  * It plays `src`, or media an engine feeds through `source`, from `startAt` when given, and tells
- * where it is through `onTime` and whether it plays through `onPlayingChange`. A playhead that
+ * where it is through `onTime` and whether it plays through `onPlayingChange`. Play pressed before
+ * there is either, as while the app still makes or fetches the clip, is kept until the media comes,
+ * which then plays, unless a pause took it back. A playhead that
  * stands longer than `stallAfter` while playing, or a network or decoding error, loads the media
  * again where it was (a live stream's live edge once its window has moved past that point), the
  * source's engine starting its load there, `retries` times with a growing wait, saying "Trying
@@ -488,8 +491,11 @@ export function VideoPlayer({
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     // Whether it was playing as the page was hidden, so it plays on when shown; a pause asked while hidden clears it.
     const away = useRef(false)
+    // A play asked before there is media to play, which attaching the media would drop: it plays once the media comes.
+    const playWaits = useRef(false)
     const pauseAsked = () => {
         if (document.visibilityState === 'hidden') away.current = false
+        playWaits.current = false
         video.current?.pause()
     }
     useOneSound(pauseAsked, state.playing && !state.muted && state.volume > 0, exclusive)
@@ -965,9 +971,13 @@ export function VideoPlayer({
         if (feed === undefined) {
             if (src !== undefined && element.getAttribute('src') !== src) element.setAttribute('src', src)
             if (element.readyState >= HAVE_METADATA) takeHeldSeek(element)
-            return
+        } else connect(element, feed, latest.current.startAt)
+        // The media's load dropped a play pressed before it came, so it is asked again.
+        if (playWaits.current && (feed !== undefined || src !== undefined)) {
+            playWaits.current = false
+            void element.play().catch(() => undefined)
         }
-        connect(element, feed, latest.current.startAt)
+        if (feed === undefined) return
         return () => {
             detach.current?.()
             detach.current = null
@@ -1053,10 +1063,16 @@ export function VideoPlayer({
         }, hideAfter)
     }, [hideAfter])
 
+    const playAsked = () => {
+        const element = video.current
+        if (element === null) return
+        if (attached.current === null && !element.hasAttribute('src')) playWaits.current = true
+        void element.play().catch(() => undefined)
+    }
     const toggle = () => {
         const element = video.current
         if (element === null) return
-        if (element.paused || element.ended) void element.play().catch(() => undefined)
+        if (element.paused || element.ended) playAsked()
         else pauseAsked()
     }
     const seekTo = (seconds: number) => {
@@ -1104,9 +1120,7 @@ export function VideoPlayer({
     }
 
     useImperativeHandle(ref, () => ({
-        play: () => {
-            void video.current?.play().catch(() => undefined)
-        },
+        play: playAsked,
         pause: pauseAsked,
         toggle,
         playing: () => video.current !== null && !video.current.paused && !video.current.ended,

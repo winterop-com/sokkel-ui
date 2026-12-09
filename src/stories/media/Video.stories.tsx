@@ -390,6 +390,35 @@ function GaveUp() {
     )
 }
 
+/** A player whose clip the screen hands it only when asked, as an app that makes or fetches it first, with what its events tell under it. */
+function GivenLate() {
+    const log = useEventLog()
+    const [given, setGiven] = useState(false)
+    return (
+        <Ground
+            after={
+                <Stack gap="sm">
+                    <Row>
+                        <Button variant="outline" size="sm" disabled={given} onClick={() => setGiven(true)}>
+                            Hand over the clip
+                        </Button>
+                    </Row>
+                    <LogView lines={log.lines} wrap numbered={false} className="max-h-48" />
+                </Stack>
+            }
+        >
+            <VideoPlayer
+                src={given ? clip : undefined}
+                preload="auto"
+                defaultControlsVisible
+                title="Coastline, morning to evening"
+                onPlayingChange={log.onPlayingChange}
+                onError={log.onError}
+            />
+        </Ground>
+    )
+}
+
 const meta: Meta = { title: 'Media/Video' }
 export default meta
 
@@ -585,6 +614,13 @@ export const UpNextCover: StoryObj = {
  * bringing the controls back.
  */
 export const AutoplayNext: StoryObj = { name: 'Autoplay next', render: () => <Queued /> }
+
+/**
+ * Play pressed before there is media: the player keeps it, and the video plays as soon as the
+ * screen hands over its clip, here with the button under it, rather than losing the press to the
+ * clip's load. A pause pressed in between takes it back.
+ */
+export const LateMedia: StoryObj = { name: 'Late media', render: () => <GivenLate /> }
 
 /** Its tries spent: the player says the video could not be played, with a button to try again. */
 export const Failed: StoryObj = { render: () => <GaveUp /> }
