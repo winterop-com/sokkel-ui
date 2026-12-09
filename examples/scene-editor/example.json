@@ -1,0 +1,4 @@
+{
+    "name": "Scene editor",
+    "summary": "A 3D scene editor: the harbor's pier scene moved, turned and scaled with handles, its objects inspected, Lua scripts that play it, assets, a console and a chat that edits the scene."
+}

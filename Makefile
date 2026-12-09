@@ -94,12 +94,16 @@ apps: packages ## Build every example's Tauri app into dist/apps/ (.app bundles 
 	@for name in $(EXAMPLES); do $(MAKE) --no-print-directory -C examples/$$name tauri-app PACKAGES_BUILT=1 || exit 1; done
 
 examples-list: ## List the examples and what make runs for each, e.g. make tasks-tauri
-	@for name in $(EXAMPLES); do printf '  %-10s make %s-{%s}\n' $$name $$name "$$(echo $(EXAMPLE_TARGETS) | tr ' ' ,)"; done
+	@for name in $(EXAMPLES); do printf '  %-12s make %s-{%s}\n' $$name $$name "$$(echo $(EXAMPLE_TARGETS) | tr ' ' ,)"; done
 
 # make <example>-<target>, e.g. make tasks-web or make runs-tauri-build, after building the packages
-# when they changed.
-$(foreach target,$(EXAMPLE_TARGETS),$(addsuffix -$(target),$(EXAMPLES))): packages
-	$(MAKE) -C examples/$(firstword $(subst -, ,$@)) PACKAGES_BUILT=1 $(patsubst $(firstword $(subst -, ,$@))-%,%,$@)
+# when they changed. A rule per pair, so an example's name may hold a hyphen (scene-editor-web).
+define EXAMPLE_RULE
+.PHONY: $(1)-$(2)
+$(1)-$(2): packages
+	$$(MAKE) -C examples/$(1) PACKAGES_BUILT=1 $(2)
+endef
+$(foreach name,$(EXAMPLES),$(foreach target,$(EXAMPLE_TARGETS),$(eval $(call EXAMPLE_RULE,$(name),$(target)))))
 
 clean: ## Remove what the builds made
 	rm -rf packages/*/dist storybook-static examples-static test-results
