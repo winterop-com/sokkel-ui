@@ -29,6 +29,8 @@ export interface PaneTab {
     hint?: string
     /** What the tab shows, drawn under the strip as its tabpanel while the tab is shown. */
     content?: ReactNode
+    /** Buttons that act on what the tab shows, at the strip's end before the add and more buttons while the tab is shown. */
+    actions?: ReactNode
 }
 
 /** The words a pane's tabs say. */
@@ -98,7 +100,8 @@ const TAB_CLASS =
  * A pane's own tab strip, on any side of a workspace: its tabs in small capitals, the shown one in
  * the foreground over a line in the primary ink, then at the strip's end an add button (`onAdd`, or a
  * menu of `addMenu`), a
- * more button with the pane's `menu`, and `end`. Left to itself it holds the shown tab, starting at
+ * more button with the pane's `menu`, and `end`. The shown tab's own `actions`, buttons that act on
+ * what it shows, stand before the add button. Left to itself it holds the shown tab, starting at
  * `defaultValue` or the first; `value` with `onValueChange` holds it from outside.
  *
  * The tabs are a tablist: the arrows, Home and End move between them, wrapping, and Enter or Space
@@ -146,6 +149,8 @@ export function PaneTabs({
     const panel = panelId ?? `${base}-panel`
     const fits = useLabelsFit(tabs.length > 0 && tabs.every((tab) => tab.icon !== undefined), tabs.map((tab) => tab.label).join('\u0000'))
     const sized = SIZES[size]
+    // A tab's actions given as `ready && <Button />` draw nothing while false.
+    const actions = shown?.actions === false || shown?.actions === null ? undefined : shown?.actions
     const opens = side === 'bottom' ? 'top' : 'bottom'
     const remove = (tab: PaneTab) => {
         if (tab.closable === true) onRemove?.(tab.id)
@@ -247,8 +252,13 @@ export function PaneTabs({
                     })}
                 </TabsPrimitive.List>
             </div>
-            {(onAdd !== undefined || addMenu !== undefined || menu !== undefined || end !== undefined) && (
+            {(actions !== undefined || onAdd !== undefined || addMenu !== undefined || menu !== undefined || end !== undefined) && (
                 <div className="flex shrink-0 items-center gap-0.5">
+                    {actions !== undefined && (
+                        <div data-slot="pane-tabs-actions" className="flex shrink-0 items-center gap-0.5">
+                            {actions}
+                        </div>
+                    )}
                     {addMenu !== undefined ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger
@@ -320,7 +330,12 @@ export function PaneTabs({
         >
             {strip}
             {holds && shown !== undefined && (
-                <div role="tabpanel" id={panel} aria-labelledby={paneTabId(panel, shown.id)} className="min-h-0 flex-1 overflow-auto">
+                <div
+                    role="tabpanel"
+                    id={panel}
+                    aria-labelledby={paneTabId(panel, shown.id)}
+                    className="flex min-h-0 flex-1 flex-col overflow-auto"
+                >
                     {shown.content}
                 </div>
             )}

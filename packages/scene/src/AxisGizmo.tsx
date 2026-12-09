@@ -65,7 +65,7 @@ export interface AxisGizmoProps {
  * The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their
  * letters, the opposite ends faint, the nearer drawn over the farther, on a round face. Pressing an
  * end, or Enter or Space on it, looks down that axis (Right, Left, Top, Bottom, Front, Back), and the
- * view's name stands under the gizmo, Persp while the camera is off the axes. Inside a `SceneCanvas`
+ * view's name stands under the gizmo, Perspective while the camera is off the axes. Inside a `SceneCanvas`
  * it follows the canvas's camera and turns it; elsewhere it holds the view itself from `defaultView`
  * (persp), or follows `view`.
  */
@@ -157,7 +157,7 @@ export function AxisGizmo({
             </svg>
             {!hideLabel && (
                 <span
-                    className="rounded-mini border border-border bg-popover/90 px-1.5 text-2xs leading-4 text-muted-foreground"
+                    className="rounded-mini border border-border bg-popover/90 px-1.5 text-2xs leading-4 whitespace-nowrap text-muted-foreground"
                     aria-live="polite"
                 >
                     {words[shown]}

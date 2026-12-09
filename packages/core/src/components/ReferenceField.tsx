@@ -6,19 +6,23 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { cn } from '../lib/cn'
 import { INVALID_EDGE } from '../lib/issue-edge'
 import { useWords } from '../lib/words'
+import { type FieldSize } from './entry.shared'
 import { AsyncSelect, pageOf, type AsyncLoad } from './AsyncSelect'
 import type { DragData } from './DragDrop'
-import { acceptsReference, REFERENCE_FIELD_PART, referenceOf } from './ReferenceField.shared'
+import { acceptsReference, REFERENCE_FIELD_PART, REFERENCE_FIELD_SIZES, referenceOf } from './ReferenceField.shared'
 
 export {
     REFERENCE_FIELD_MESSAGES,
     REFERENCE_FIELD_PART,
+    REFERENCE_FIELD_SIZES,
     REFERENCE_FIELD_WORDS,
     acceptsReference,
     referenceOf,
 } from './ReferenceField.shared'
 
 export type { AsyncLoad, AsyncPage } from './AsyncSelect'
+
+export type { FieldSize } from './entry.shared'
 
 /** One object or asset a field points at. */
 export interface Reference {
@@ -56,6 +60,8 @@ export interface ReferenceFieldProps {
     renderIcon?: (reference: Reference) => ReactNode
     /** What the field is called, for a screen reader, where no label names it. */
     label?: string
+    /** The field's height and text: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    size?: FieldSize
     disabled?: boolean
     invalid?: boolean
     className?: string
@@ -98,6 +104,9 @@ function useDropLayer(): DropLayer | undefined {
  * things it can point at (an `AsyncSelect` over `options`, or `loadOptions` for a search the app
  * answers), narrowed to the kinds it `accept`s.
  *
+ * `size` draws it as the other fields of a row: `md` in a form, `sm` and `xs` in a dense row such as
+ * an inspector's `PropertyRow`.
+ *
  * Inside a `DragDrop` it also takes a thing dropped on it, such as an asset grid's tile or a row of
  * a listing: a drag that carries an `id` (in its `value`, or its `value.row`) of a kind it takes.
  * While one is over it, the field's edge is dashed in the primary color and it says what dropping
@@ -113,6 +122,7 @@ export function ReferenceField({
     loadOptions,
     renderIcon,
     label,
+    size = 'md',
     disabled = false,
     invalid = false,
     className,
@@ -163,7 +173,8 @@ export function ReferenceField({
                 data-drop-over={coming !== null || undefined}
                 aria-invalid={invalid || undefined}
                 className={cn(
-                    'flex h-(--density-control) w-full min-w-0 items-center gap-1.5 rounded-control border border-input bg-field pr-0.5 pl-2 text-sm max-md:min-h-finger',
+                    'flex w-full min-w-0 items-center rounded-control border border-input bg-field',
+                    REFERENCE_FIELD_SIZES[size],
                     INVALID_EDGE,
                     coming !== null && 'border-dashed border-primary bg-accent text-accent-foreground',
                     disabled && 'cursor-not-allowed bg-input/50 opacity-disabled',
@@ -171,7 +182,13 @@ export function ReferenceField({
                 )}
             >
                 {shown !== null && renderIcon !== undefined && (
-                    <span aria-hidden className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-4">
+                    <span
+                        aria-hidden
+                        className={cn(
+                            'flex shrink-0 items-center text-muted-foreground',
+                            size === 'xs' ? '[&_svg]:size-3.5' : '[&_svg]:size-4',
+                        )}
+                    >
                         {renderIcon(shown)}
                     </span>
                 )}

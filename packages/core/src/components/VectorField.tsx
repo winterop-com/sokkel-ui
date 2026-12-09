@@ -8,7 +8,7 @@ import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
 import { type FieldSize } from './entry.shared'
 import { NumberField } from './NumberField'
-import { AXIS_TAG, VECTOR_FIELD_PART } from './VectorField.shared'
+import { AXIS_TAG, VECTOR_COLUMNS, VECTOR_FIELD_PART } from './VectorField.shared'
 
 export { AXIS_TAG, VECTOR_FIELD_PART, VECTOR_FIELD_WORDS } from './VectorField.shared'
 
@@ -53,6 +53,9 @@ export interface VectorFieldProps {
  * W violet). A drag sideways on a tag scrubs that axis, a `step` a pixel and a tenth of one with
  * Shift; the arrow keys step the focused axis. An axis emptied keeps its number, and shows it again
  * once left.
+ *
+ * On a phone the axes wrap so each has room for its number and a tag wide enough to drag: two axes
+ * stay side by side, three stand one under another, and four stand two by two.
  */
 export function VectorField({
     id,
@@ -83,11 +86,7 @@ export function VectorField({
             role="group"
             aria-label={label}
             data-slot="vector-field"
-            className={cn(
-                'grid w-full min-w-0 gap-1',
-                names.length === 2 ? 'grid-cols-2' : names.length === 3 ? 'grid-cols-3' : 'grid-cols-4',
-                className,
-            )}
+            className={cn('grid w-full min-w-0 gap-1', VECTOR_COLUMNS[axes], className)}
         >
             {names.map((axis, at) => (
                 <VectorAxisField
@@ -147,7 +146,7 @@ function VectorAxisField({
                 data-axis={axis}
                 {...handle}
                 className={cn(
-                    'flex w-4 shrink-0 items-center justify-center rounded-s-control font-mono text-2xs font-semibold text-on-fill',
+                    'flex w-4 shrink-0 items-center justify-center rounded-s-control font-mono text-2xs font-semibold text-on-fill max-md:w-7',
                     AXIS_TAG[axis],
                     handle !== undefined && SCRUB_HANDLE,
                     disabled && 'opacity-disabled',

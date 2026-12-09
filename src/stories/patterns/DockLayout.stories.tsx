@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
     Boxes,
+    ChevronsDownUp,
     FileCode,
     FolderOpen,
     Lightbulb,
     ListTree,
+    ListX,
     MessageSquare,
     Move3d,
     Pause,
@@ -160,6 +162,50 @@ export const Held: StoryObj = {
         return (
             <DockLayout panels={SIMPLE} value={layout} onValueChange={setLayout}>
                 <Code value={JSON.stringify(layout, null, 2)} language="json" title="Layout" />
+            </DockLayout>
+        )
+    },
+}
+
+/** The simple panels with buttons of their own: the console clears its lines and the hierarchy folds every branch. */
+function useActionPanels(): DockPanel[] {
+    const [lines, setLines] = useState(SCENE_CONSOLE)
+    const [folds, setFolds] = useState(0)
+    return SIMPLE.map((panel) =>
+        panel.id === 'console'
+            ? {
+                  ...panel,
+                  content: <LogView lines={lines} numbered={false} />,
+                  actions: (
+                      <IconButton label="Clear" size="xs" disabled={lines.length === 0} onClick={() => setLines([])}>
+                          <ListX />
+                      </IconButton>
+                  ),
+              }
+            : panel.id === 'hierarchy'
+              ? {
+                    ...panel,
+                    content: <Tree key={folds} label="Hierarchy" nodes={SCENE_NODES} defaultExpanded={folds === 0 ? ['pier-scene'] : []} />,
+                    actions: (
+                        <IconButton label="Collapse all" size="xs" onClick={() => setFolds((count) => count + 1)}>
+                            <ChevronsDownUp />
+                        </IconButton>
+                    ),
+                }
+              : panel,
+    )
+}
+
+/**
+ * Panels with buttons of their own, `actions`, in their pane's header while they are shown, before
+ * the pane's add, menu and fold buttons: Console clears its lines, Hierarchy folds every branch.
+ */
+export const Actions: StoryObj = {
+    render: function Render() {
+        const panels = useActionPanels()
+        return (
+            <DockLayout panels={panels} defaultValue={SIMPLE_LAYOUT}>
+                <Viewport />
             </DockLayout>
         )
     },

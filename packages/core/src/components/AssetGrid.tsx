@@ -338,7 +338,7 @@ export function AssetGrid({
                     aria-multiselectable
                     aria-orientation="horizontal"
                     onKeyDown={onKeyDown}
-                    className="grid min-h-0 flex-1 content-start gap-1.5 overflow-auto"
+                    className="grid min-h-0 flex-1 content-start gap-1.5 overflow-x-hidden overflow-y-auto"
                     style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${tileSize}px, 100%), 1fr))` }}
                 >
                     {items.map((item) => (

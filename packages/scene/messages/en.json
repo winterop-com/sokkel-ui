@@ -4,7 +4,7 @@
     "axisGizmo.front": "Front",
     "axisGizmo.label": "View axes",
     "axisGizmo.left": "Left",
-    "axisGizmo.persp": "Persp",
+    "axisGizmo.persp": "Perspective",
     "axisGizmo.right": "Right",
     "axisGizmo.top": "Top",
     "sceneCanvas.failed": "The 3D engine could not be loaded.",

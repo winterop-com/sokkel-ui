@@ -102,7 +102,8 @@ export interface SegmentedProps<T extends string> {
  * An option that filters a list says how many it holds with `count`, and the state it filters to
  * with a `dot` in that state's color. An option takes an `icon` before its label, or drawn alone
  * with `iconOnly`, where its label names it to a screen reader and in a tooltip; an icon-only option
- * is as wide as its icon rather than taking a share.
+ * is as wide as its icon rather than taking a share, and a finger wide on a phone, so its hit area
+ * stays inside the control.
  */
 export function Segmented<T extends string>({
     id,
@@ -151,7 +152,11 @@ export function Segmented<T extends string>({
                                       'min-h-finger px-3 py-1 text-sm last:odd:col-span-2 md:min-h-(--density-control-sm) md:py-0 md:whitespace-nowrap',
                                       fill ? 'md:flex-1 md:basis-0' : 'md:flex-1',
                                   )
-                                : cn(bare ? 'flex-none px-1.5' : 'flex-1 px-2.5', 'text-xs whitespace-nowrap', LINE[variant]),
+                                : cn(
+                                      bare ? 'flex-none px-1.5 max-md:min-w-finger' : 'flex-1 px-2.5',
+                                      'text-xs whitespace-nowrap',
+                                      LINE[variant],
+                                  ),
                             chosen ? CHOSEN[variant] : cn('text-muted-foreground', !disabled && !off && HOVER[variant]),
                             off && !chosen && 'text-faint',
                             (disabled || off) && 'cursor-not-allowed',

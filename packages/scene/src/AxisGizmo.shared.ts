@@ -35,7 +35,7 @@ export const VIEW_DIRECTIONS: Record<SceneView, Vector> = {
 
 export const AXIS_GIZMO_WORDS: AxisGizmoWords = {
     label: 'View axes',
-    persp: 'Persp',
+    persp: 'Perspective',
     top: 'Top',
     bottom: 'Bottom',
     front: 'Front',
