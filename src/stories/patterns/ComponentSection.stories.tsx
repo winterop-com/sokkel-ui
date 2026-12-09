@@ -3,16 +3,18 @@ import { AudioLines, Copy, Lightbulb, Move3d, RotateCcw, Sun, Trash2 } from 'luc
 import { useState } from 'react'
 
 import { ComponentSection, Inspector, type DataAction } from '@winterop-com/sokkel-ui/Inspector'
-import { InlineField } from '@winterop-com/sokkel-ui/InlineField'
-import { Input } from '@winterop-com/sokkel-ui/primitives/input'
+import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
+import { PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { ReferenceField, type Reference } from '@winterop-com/sokkel-ui/ReferenceField'
+import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
 import { SwatchPicker } from '@winterop-com/sokkel-ui/SwatchPicker'
+import { VectorField } from '@winterop-com/sokkel-ui/VectorField'
 import { SKIES } from '../fixtures/photos'
 
 /**
  * A foldable section of an inspector for one component of the thing it shows, such as a light or an
  * audio source: a chevron that folds it, a box that turns the component on and off, its icon and
- * title, and its menu. Open, folded and turned off, then an inspector of a lighthouse built from them.
+ * title, and its menu. Folded, open and turned off, then an inspector of a lighthouse built from them.
  */
 const meta: Meta = { title: 'Patterns/Component section', parameters: { frame: 'column' } }
 export default meta
@@ -31,14 +33,6 @@ const CLIPS: Reference[] = [
     { id: 'gulls', label: 'gulls', kind: 'audio' },
 ]
 
-function Row({ id, label, value }: { id: string; label: string; value: string }) {
-    return (
-        <InlineField id={id} label={label} size="sm">
-            <Input id={id} defaultValue={value} />
-        </InlineField>
-    )
-}
-
 function AudioSource({ prefix, open, enabled }: { prefix: string; open?: boolean; enabled?: boolean }) {
     return (
         <ComponentSection
@@ -48,36 +42,48 @@ function AudioSource({ prefix, open, enabled }: { prefix: string; open?: boolean
             defaultEnabled={enabled ?? true}
             menu={MENU}
         >
-            <InlineField id={`${prefix}-clip`} label="Clip" size="sm">
-                <ReferenceField
-                    id={`${prefix}-clip`}
-                    accept={['audio']}
-                    options={CLIPS}
-                    defaultValue={CLIPS[0]}
-                    renderIcon={() => <AudioLines aria-hidden />}
-                />
-            </InlineField>
-            <Row id={`${prefix}-interval`} label="Interval" value="30" />
+            <PropertyGroup>
+                <PropertyRow label="Clip" htmlFor={`${prefix}-clip`}>
+                    <ReferenceField
+                        id={`${prefix}-clip`}
+                        label="Clip"
+                        accept={['audio']}
+                        options={CLIPS}
+                        defaultValue={CLIPS[0]}
+                        renderIcon={() => <AudioLines aria-hidden />}
+                    />
+                </PropertyRow>
+                <PropertyRow label="Interval" htmlFor={`${prefix}-interval`}>
+                    <NumberField id={`${prefix}-interval`} label="Interval" bare scrub size="sm" min={0} suffix="s" defaultValue={30} />
+                </PropertyRow>
+            </PropertyGroup>
         </ComponentSection>
     )
 }
 
-/** Open: the header over the component's rows. A press on the header folds it; the box and the menu keep their own presses. */
-export const Open: StoryObj = { render: () => <AudioSource prefix="open" /> }
-
 /** Folded: only the header shows. */
 export const Folded: StoryObj = { render: () => <AudioSource prefix="folded" open={false} /> }
+
+/** Open: the header over the component's rows. A press on the header folds it; the box and the menu keep their own presses. */
+export const Open: StoryObj = { render: () => <AudioSource prefix="open" /> }
 
 /** Turned off by its box: the title muted and the body dimmed, still there to edit. */
 export const Off: StoryObj = { render: () => <AudioSource prefix="off" enabled={false} /> }
 
 function Lighthouse() {
     const [lit, setLit] = useState(true)
+    const [intensity, setIntensity] = useState(2.4)
     return (
         <Inspector title="Lighthouse" code="lighthouse" resizable={false}>
             <ComponentSection title="Transform" icon={<Move3d aria-hidden />} menu={MENU}>
-                <Row id="lh-position" label="Position" value="12.4, 0, -3.75" />
-                <Row id="lh-rotation" label="Rotation" value="0, 35, 0" />
+                <PropertyGroup>
+                    <PropertyRow label="Position" htmlFor="lh-position">
+                        <VectorField id="lh-position" label="Position" size="sm" defaultValue={[12.4, 0, -3.75]} />
+                    </PropertyRow>
+                    <PropertyRow label="Rotation" htmlFor="lh-rotation">
+                        <VectorField id="lh-rotation" label="Rotation" size="sm" step={1} defaultValue={[0, 35, 0]} />
+                    </PropertyRow>
+                </PropertyGroup>
             </ComponentSection>
             <ComponentSection
                 title={lit ? 'Beam light' : 'Beam light (off)'}
@@ -86,8 +92,24 @@ function Lighthouse() {
                 onEnabledChange={setLit}
                 menu={MENU}
             >
-                <Row id="lh-range" label="Range" value="140" />
-                <Row id="lh-intensity" label="Intensity" value="2.4" />
+                <PropertyGroup>
+                    <PropertyRow label="Range" htmlFor="lh-range">
+                        <NumberField id="lh-range" label="Range" bare scrub size="sm" min={0} max={500} suffix="m" defaultValue={140} />
+                    </PropertyRow>
+                    <PropertyRow label="Intensity" htmlFor="lh-intensity-value">
+                        <SliderField
+                            id="lh-intensity"
+                            label="Intensity"
+                            inline
+                            editable
+                            size="sm"
+                            max={8}
+                            step={0.1}
+                            value={intensity}
+                            onValueChange={setIntensity}
+                        />
+                    </PropertyRow>
+                </PropertyGroup>
             </ComponentSection>
             <AudioSource prefix="lh" />
             <ComponentSection title="Sky" icon={<Sun aria-hidden />} defaultOpen={false}>
@@ -107,8 +129,9 @@ function Lighthouse() {
 }
 
 /**
- * An inspector for a scene's lighthouse built from component sections: its transform, a light
- * turned on and off from outside, the foghorn's audio source, and the sky. The light's section
- * says its state in its title as the box turns it.
+ * An inspector for a scene's lighthouse built from component sections of property rows: its
+ * transform as vectors, a light turned on and off from outside with a scrubbed range and an
+ * editable intensity, the foghorn's audio source, and the sky. The light's section says its state
+ * in its title as the box turns it.
  */
 export const InInspector: StoryObj = { name: 'In an inspector', render: () => <Lighthouse /> }

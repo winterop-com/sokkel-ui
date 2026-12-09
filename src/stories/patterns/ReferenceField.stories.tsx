@@ -57,6 +57,31 @@ export const Chosen: StoryObj = {
     ),
 }
 
+/** Shut: the texture shows, dimmed, with no clear button and the pick button off, and takes no drop. */
+export const Disabled: StoryObj = {
+    render: () => (
+        <InlineField id="cookie-disabled" label="Cookie" size="sm">
+            <ReferenceField
+                id="cookie-disabled"
+                accept={['texture']}
+                options={ASSETS}
+                defaultValue={ASSETS[0]}
+                renderIcon={iconOf}
+                disabled
+            />
+        </InlineField>
+    ),
+}
+
+/** Invalid: a required reference left empty, drawn in the invalid ink until it points at something. */
+export const Invalid: StoryObj = {
+    render: () => (
+        <InlineField id="clip-invalid" label="Clip" size="sm">
+            <ReferenceField id="clip-invalid" accept={['audio']} options={ASSETS} renderIcon={iconOf} invalid />
+        </InlineField>
+    ),
+}
+
 /** The things to point at come from a search the app answers, a page at a time, here from the fixed list. */
 export const Search: StoryObj = {
     render: () => (
