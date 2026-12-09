@@ -1375,8 +1375,9 @@ export function VideoPlayer({
                             />
                         </div>
                     )}
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-                        <div className="flex min-w-0 items-center">
+                    {/* Narrow, the skips and play lead and the rest follow, on a second line when a phone has no room for both, so no button lies over another. */}
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 @md:grid @md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                        <div className={cn('flex min-w-0 items-center', !live && 'hidden @md:flex')}>
                             {live && <LiveMark label={words.live} className="shrink-0 px-1.5 text-terminal-foreground" />}
                             {title !== undefined && (
                                 <span className="hidden truncate px-1.5 text-sm font-medium text-terminal-foreground @md:inline">
@@ -1397,7 +1398,7 @@ export function VideoPlayer({
                                 </TransportButton>
                             )}
                         </div>
-                        <div className="flex min-w-0 items-center justify-end gap-0.5">
+                        <div className="ml-auto flex min-w-0 items-center justify-end gap-0.5">
                             <div className="hidden @3xl:block">
                                 <VolumeControl
                                     tone="overlay"
