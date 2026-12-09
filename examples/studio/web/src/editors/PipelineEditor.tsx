@@ -2,6 +2,7 @@ import { CodeEditor, useSharedText, type CodeMark, type CodeProblem, type CodeRa
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import type { Issue } from '@winterop-com/sokkel-ui/IssueMark'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
+import { PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
@@ -352,67 +353,80 @@ export function PipelineEditor({ file }: { file: WorkFile }) {
                         </Pane>
                     }
                     second={
-                        <Pane
-                            title={
-                                <Segmented<Below>
-                                    size="sm"
-                                    label="Show"
-                                    value={shownBelow}
-                                    onValueChange={setBelow}
-                                    options={[
-                                        ...(view === 'text' ? [] : [{ value: 'step' as const, label: 'Step' }]),
-                                        { value: 'problems', label: 'Problems', count: problems.length },
-                                        {
-                                            value: 'log',
-                                            label: 'Log',
-                                            disabled: latest === undefined,
-                                            hint: latest === undefined ? 'Not run yet' : undefined,
-                                        },
-                                    ]}
-                                />
-                            }
-                            meta={
-                                below === 'log' && latest !== undefined
-                                    ? latest.failed !== undefined
-                                        ? `Failed at ${latest.failed.step}: ${latest.failed.reason}`
-                                        : latest.draft
-                                          ? 'Run from unsaved changes'
-                                          : undefined
-                                    : undefined
-                            }
-                            actions={
-                                below === 'log' && latest !== undefined ? (
-                                    <Button size="sm" variant="ghost" onClick={() => go(`/runs/${latest.id}`)}>
+                        <PaneTabs
+                            tabs={[
+                                ...(view === 'text'
+                                    ? []
+                                    : [
+                                          {
+                                              id: 'step',
+                                              label: 'Step',
+                                              content: (
+                                                  <StepSettings
+                                                      fileId={file.id}
+                                                      doc={doc}
+                                                      text={text}
+                                                      pipeline={pipeline}
+                                                      selected={selected}
+                                                      onRenamed={setSelected}
+                                                  />
+                                              ),
+                                          },
+                                      ]),
+                                {
+                                    id: 'problems',
+                                    label: 'Problems',
+                                    count: problems.length,
+                                    content: (
+                                        <Problems
+                                            problems={problems}
+                                            onReveal={(problem) => {
+                                                // On the graph alone, a problem chooses the step it is in.
+                                                const step = pipeline.steps.find((one) => problem.from >= one.from && problem.from < one.to)
+                                                if (view === 'graph' && step !== undefined) setSelected(step.id)
+                                                else setReveal({ from: problem.from, to: problem.to })
+                                            }}
+                                            empty="No problems: the pipeline is ready to run."
+                                        />
+                                    ),
+                                },
+                                {
+                                    id: 'log',
+                                    label: 'Log',
+                                    disabled: latest === undefined,
+                                    hint: latest === undefined ? 'Not run yet' : undefined,
+                                    content:
+                                        latest === undefined ? undefined : (
+                                            <Pane
+                                                title={`Run ${String(latest.number)}`}
+                                                meta={
+                                                    latest.failed !== undefined
+                                                        ? `Failed at ${latest.failed.step}: ${latest.failed.reason}`
+                                                        : latest.draft
+                                                          ? 'Run from unsaved changes'
+                                                          : undefined
+                                                }
+                                            >
+                                                <RunLog run={latest} />
+                                            </Pane>
+                                        ),
+                                },
+                            ]}
+                            value={shownBelow === 'log' && latest === undefined ? 'problems' : shownBelow}
+                            onValueChange={(id) => setBelow(id as Below)}
+                            side="bottom"
+                            size="sm"
+                            label="Show"
+                            end={
+                                latest === undefined ? undefined : (
+                                    <Button size="xs" variant="ghost" onClick={() => go(`/runs/${latest.id}`)}>
                                         <History aria-hidden />
                                         Open run
                                     </Button>
-                                ) : undefined
+                                )
                             }
-                        >
-                            {below === 'log' && latest !== undefined ? (
-                                <RunLog run={latest} />
-                            ) : shownBelow === 'step' ? (
-                                <StepSettings
-                                    fileId={file.id}
-                                    doc={doc}
-                                    text={text}
-                                    pipeline={pipeline}
-                                    selected={selected}
-                                    onRenamed={setSelected}
-                                />
-                            ) : (
-                                <Problems
-                                    problems={problems}
-                                    onReveal={(problem) => {
-                                        // On the graph alone, a problem chooses the step it is in.
-                                        const step = pipeline.steps.find((one) => problem.from >= one.from && problem.from < one.to)
-                                        if (view === 'graph' && step !== undefined) setSelected(step.id)
-                                        else setReveal({ from: problem.from, to: problem.to })
-                                    }}
-                                    empty="No problems: the pipeline is ready to run."
-                                />
-                            )}
-                        </Pane>
+                            className="h-full"
+                        />
                     }
                 />
             }
