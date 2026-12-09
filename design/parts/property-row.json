@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "7532ea1",
+            "note": "PropertyGroup and PropertyRow draw the label column (its width in steps of 4), sm and xs rows, controls lined up after the label, and a drag on the label that scrubs a bare NumberField in the row, its underline dotted. Not yet: below breakpoint-md the label by the control's first line; a press on the label does not focus the control."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
     },
     "summary": "A compact row of an inspector: a property's name in a label column whose width the rows' group sets, so every control starts at the same line, and its control filling the rest.",

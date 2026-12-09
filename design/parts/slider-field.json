@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "512295a",
-            "note": "SliderField draws the stacked and the inline forms with unit, format and help, the slider's arrows, Page Up, Page Down, Home and End. Not yet: editable and size; inline, the slider is 224 wide instead of filling its row."
+            "state": "built",
+            "as_of": "7532ea1",
+            "note": "SliderField draws the stacked and the inline forms with unit, format and help, editable (a number box for the value) and the sizes; inline, the slider fills its row; the slider's arrows, Page Up, Page Down, Home and End."
         },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
     },
