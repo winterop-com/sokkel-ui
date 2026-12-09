@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.40.0** is the latest release (2026-12-09): the scene editor round. New parts for inspectors
+- **0.40.1** is the latest release (2026-12-09): fixes only. `VideoPlayer` keeps a Play pressed
+  before its media comes, and its controls no longer overlap on phones; `PropertyRow` centers a
+  one-line control on its label on phones. Contract 0.40.1.
+- **0.40.0** (2026-12-09): the scene editor round. New parts for inspectors
   (`PropertyGroup`, `PropertyRow`, `VectorField`, `ComponentSection`, `ReferenceField`,
   `SwatchPicker`), projects and consoles (`AssetGrid`, `LogView` levels, filter and folding, Tree
   ranges, rename and row toggles), the workspace frame (`PaneTabs`, `DockLayout` with a full-width
