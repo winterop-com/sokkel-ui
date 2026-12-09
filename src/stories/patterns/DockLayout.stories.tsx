@@ -161,6 +161,41 @@ export const FullWidthBottomFolded: StoryObj = {
     ),
 }
 
+/**
+ * A console with its bar in the bottom pane, the log left framed and flush against the pane's edges.
+ * At 390 each level toggle is a finger wide, so its hit area stays inside the pane, which never
+ * scrolls sideways: only the log's own lines do.
+ */
+export const ConsoleAtTheEdge: StoryObj = {
+    name: 'Console at the edge',
+    render: function Render() {
+        const [lines, setLines] = useState(SCENE_CONSOLE)
+        const panels: DockPanel[] = [
+            ...SIMPLE.filter((panel) => panel.id !== 'console'),
+            {
+                id: 'console',
+                title: 'Console',
+                icon: ScrollText,
+                content: (
+                    <LogView
+                        lines={lines}
+                        numbered={false}
+                        defaultLevels={['info', 'warning', 'error']}
+                        defaultCollapse
+                        onClear={() => setLines([])}
+                        className="flex-1"
+                    />
+                ),
+            },
+        ]
+        return (
+            <DockLayout panels={panels} defaultValue={SIMPLE_LAYOUT} bottomSpan="full">
+                <Viewport />
+            </DockLayout>
+        )
+    },
+}
+
 /** The bottom pane maximized, given the whole workspace; Escape or the restore button gives the room back. */
 export const Maximized: StoryObj = {
     render: () => (

@@ -175,6 +175,8 @@ release and empties it.
 
 ## Changed
 
+- `LogView`'s level toggles are a finger wide on a phone, so their hit areas stay inside the bar: a
+  framed log flush against a pane's edge no longer scrolls that pane sideways.
 - `VectorField` on a phone (below the `md` breakpoint) wraps its axes, so each has room for its
   number and a tag wide enough to drag: two axes stay side by side, three stand one under another,
   four stand two by two. Desktop is unchanged. A `sm` `PropertyRow` on a phone sets its label by
