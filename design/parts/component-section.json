@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1137c91"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "7532ea1",
-            "note": "ComponentSection draws the header with its fold, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it. Not yet: the chevron swaps instead of turning."
+            "state": "built",
+            "as_of": "9bd58c9",
+            "note": "ComponentSection draws the header with its fold, the chevron turning from right to down over motion-fast, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it."
         },
         "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
     },
@@ -102,12 +102,6 @@
     },
     "appText": {"title": "The component's name, such as Audio source.", "menu": "Each entry's label."},
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "partly built",
-            "spec": "This spec.",
-            "today": "As of 7532ea1: ComponentSection draws the header with its fold, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it. Not yet: the chevron swaps instead of turning."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

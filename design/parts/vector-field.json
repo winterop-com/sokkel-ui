@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "7532ea1",
-            "note": "VectorField draws two, three or four axes, each behind a tag in its axis color that scrubs it, the sizes, disabled and read-only, and each axis named for the screen reader. Not yet: below breakpoint-md the axes do not wrap and the tags stay 16 wide."
+            "state": "built",
+            "as_of": "9bd58c9",
+            "note": "VectorField draws two, three or four axes, each behind a tag in its axis color that scrubs it, the sizes, disabled and read-only, and each axis named for the screen reader. Below breakpoint-md the axes wrap (two side by side, three one under another, four two by two) behind tags 28 wide."
         },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
     },
@@ -132,6 +132,5 @@
         "z": {"id": "vectorField.z", "en": "Z"},
         "w": {"id": "vectorField.w", "en": "W"}
     },
-    "appText": {"label": "What the vector is: Position, Rotation, Scale."},
-    "drift": []
+    "appText": {"label": "What the vector is: Position, Rotation, Scale."}
 }
