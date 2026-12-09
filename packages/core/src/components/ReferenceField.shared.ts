@@ -1,5 +1,6 @@
 import type { WordMessages, WordsPart } from '../lib/words'
 import type { DragData } from './DragDrop'
+import type { FieldSize } from './entry.shared'
 import type { Reference, ReferenceFieldWords } from './ReferenceField'
 
 export const REFERENCE_FIELD_WORDS: ReferenceFieldWords = {
@@ -7,6 +8,13 @@ export const REFERENCE_FIELD_WORDS: ReferenceFieldWords = {
     pick: 'Pick',
     clear: 'Clear',
     drop: (item) => `Drop to set ${item}`,
+}
+
+/** The field's frame at each size: its height, insets, gap and text, and its buttons at `xs`; `md` and `sm` grow to a finger's height on a phone. */
+export const REFERENCE_FIELD_SIZES: Record<FieldSize, string> = {
+    md: 'h-(--density-control) gap-1.5 pr-0.5 pl-2 text-sm max-md:min-h-finger',
+    sm: 'h-(--density-control-sm) gap-1 pr-0.5 pl-2 text-xs max-md:min-h-finger',
+    xs: 'h-(--density-control-xs) gap-0.5 pr-px pl-1.5 text-xs [&>button]:size-4',
 }
 
 /** Where a catalog holds a reference field's words, and the arguments its phrases name. */

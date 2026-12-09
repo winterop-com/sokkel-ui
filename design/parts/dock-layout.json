@@ -21,7 +21,7 @@
         "workspace": "Fills the box it is given and never scrolls: the left pane, then a column of the documents over the bottom pane, then the right pane. It stands on background.",
         "documents": "The app's children, between the side panes and over the bottom pane, taking the rest of the room and scrolling what does not fit; kept mounted while a pane is maximized.",
         "pane": "An open pane: a pane-tabs strip (parts/pane-tabs, size sm, its side) over the shown panel's content, on sidebar, with a 1px rule in border on its edge toward the documents. A side pane is its size wide, the bottom pane its size tall, each held so the documents keep at least 160.",
-        "end": "At the strip's end, from pane-tabs: the add button, which opens a menu of the closed panels (the noneClosed word, disabled, when none is), the more button with the pane menu, and the fold button (restore while the pane is maximized).",
+        "end": "At the strip's end, from pane-tabs: the shown panel's actions, the add button, which opens a menu of the closed panels (the noneClosed word, disabled, when none is), the more button with the pane menu, and the fold button (restore while the pane is maximized).",
         "menu": "The pane menu (parts/dropdown-menu): fold and maximize (restore while maximized), a separator, a move entry for each other side naming the shown panel, a separator, and close naming it.",
         "edge": "Between an open pane and the documents (parts/resize-handle): drags the pane's size between its least and the room the documents leave, moves by the arrows and goes back to the side's default on a double click or Enter. Not drawn while the pane is maximized or on a phone.",
         "strip": "A folded pane: a toolbar at its edge, 4 in, on sidebar with the pane's rule, holding the open button, then a button for each panel, its icon with its title in a tooltip toward the documents, or its title in small capitals on its side where it has no icon. A side strip stands up, the bottom one across.",
@@ -34,7 +34,7 @@
     "options": {
         "panels": {
             "type": "rows",
-            "does": "Every panel the layout can hold: { id, title, icon?, content }. The title names its tab, its strip button and its menu entries; the icon stands for it in a folded strip and on its tab when the titles do not fit."
+            "does": "Every panel the layout can hold: { id, title, icon?, content, actions? }. The title names its tab, its strip button and its menu entries; the icon stands for it in a folded strip and on its tab when the titles do not fit; actions are buttons that act on the panel, drawn in its pane's header while it is shown."
         },
         "value": {
             "type": "rows",

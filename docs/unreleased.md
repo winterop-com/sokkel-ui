@@ -160,8 +160,27 @@ release and empties it.
 - `PaneTabs`: a `PaneTab` takes `count`, drawn after its label in figures as `Segmented`'s count
   is ("Problems 3"), and `disabled` with a `hint`: the tab shows but cannot be shown, still taking
   focus so the hint says why in a tooltip ("Not run yet").
+- `ReferenceField`: `size` (`xs`, `sm` or `md`, the default), its height and text as the other
+  fields of a row, so it stands at one height with them in a `PropertyRow`. `SchemaForm`'s inline
+  layout draws its reference widget at `sm`, as its other widgets.
+- `PaneTabs`: a `PaneTab` takes `actions`, buttons that act on what it shows, at the strip's end
+  before the add and more buttons while it is shown.
+- `DockLayout`: a `DockPanel` takes `actions`, drawn in its pane's header while it is shown, before
+  the pane's add, menu and fold buttons, so a panel's own tools (a console's clear, a timeline's
+  zoom) live in the pane header rather than a second header inside the panel.
 
 ## Changed
 
+- `VectorField` on a phone (below the `md` breakpoint) wraps its axes, so each has room for its
+  number and a tag wide enough to drag: two axes stay side by side, three stand one under another,
+  four stand two by two. Desktop is unchanged. A `sm` `PropertyRow` on a phone sets its label by
+  the control's first line, so it stays beside a wrapped vector's first axis.
+- `Segmented`: an icon-only option is a finger wide on a phone, so its finger-sized hit area stays
+  inside the control. `AssetGrid`'s view switch no longer reaches a few pixels past its pane at
+  390 px wide, and its tile grid scrolls up and down only.
+- `PaneTabs`: the shown tab's panel lays its content out as a column, so content that grows
+  (`flex-1`) fills the pane's height.
+- `AxisGizmo` names the view off the axes "Perspective" (`axisGizmo.persp`), where it said
+  "Persp".
 - `SliderField` with `inline` fills its container's width, where it was 14rem wide; the slider
   keeps at least 5rem.

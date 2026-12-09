@@ -2,9 +2,9 @@ import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { InspectorSection } from '@winterop-com/sokkel-ui/Inspector'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
-import { PaneHeader } from '@winterop-com/sokkel-ui/PaneHeader'
 import { PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
-import { Button } from '@winterop-com/sokkel-ui/primitives/button'
+import { PanelSection } from '@winterop-com/sokkel-ui/SidePanel'
+import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { Scissors, Trash2 } from 'lucide-react'
@@ -201,6 +201,44 @@ function ProjectFields({ edit }: { edit: Edit }) {
     )
 }
 
+/** The chosen clips, the one alone, and whether the playhead stands inside one of them. */
+function chosenOf(edit: Edit, selected: readonly string[], playhead: number) {
+    const chosen = edit.clips.filter((clip) => selected.includes(clip.id))
+    return {
+        chosen,
+        clip: chosen.length === 1 ? chosen[0] : undefined,
+        under: chosen.some((one) => one.start < playhead && playhead < end(one)),
+    }
+}
+
+/** The inspector's buttons in its pane's header, while a clip is chosen: split at the playhead and delete. */
+export function ClipActions({
+    edit,
+    selected,
+    playhead,
+    onSplit,
+    onDelete,
+}: {
+    edit: Edit
+    selected: readonly string[]
+    playhead: number
+    onSplit: () => void
+    onDelete: (ripple: boolean) => void
+}) {
+    const { chosen, under } = chosenOf(edit, selected, playhead)
+    if (chosen.length === 0) return null
+    return (
+        <>
+            <IconButton label="Split" size="xs" disabled={!under} onClick={onSplit}>
+                <Scissors aria-hidden />
+            </IconButton>
+            <IconButton label="Delete" size="xs" onClick={() => onDelete(false)}>
+                <Trash2 aria-hidden />
+            </IconButton>
+        </>
+    )
+}
+
 /**
  * The inspector beside the preview: the chosen clip's name, text, in and out points, start,
  * duration and volume, each change one step of undo; with none chosen, a summary of the edit.
@@ -208,61 +246,33 @@ function ProjectFields({ edit }: { edit: Edit }) {
 export function ClipInspector({
     edit,
     selected,
-    playhead,
     onPatch,
-    onSplit,
-    onDelete,
 }: {
     edit: Edit
     selected: readonly string[]
-    playhead: number
     onPatch: (id: string, patch: Partial<Omit<Clip, 'id'>>, field: string) => void
-    onSplit: () => void
-    onDelete: (ripple: boolean) => void
 }) {
-    const chosen = edit.clips.filter((clip) => selected.includes(clip.id))
-    const clip = chosen.length === 1 ? chosen[0] : undefined
-    const under = chosen.some((one) => one.start < playhead && playhead < end(one))
+    const { chosen, clip } = chosenOf(edit, selected, 0)
     const title = clip !== undefined ? nameOf(clip) : chosen.length > 1 ? `${String(chosen.length)} clips` : 'Edit'
     return (
-        <div className="flex min-h-0 flex-1 flex-col">
-            <PaneHeader
-                title={title}
-                variant="panel"
-                actions={
-                    chosen.length > 0 && (
-                        <>
-                            <Button size="sm" variant="outline" disabled={!under} onClick={onSplit}>
-                                <Scissors aria-hidden />
-                                Split
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => onDelete(false)}>
-                                <Trash2 aria-hidden />
-                                Delete
-                            </Button>
-                        </>
-                    )
-                }
-            />
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                {clip !== undefined ? (
-                    <ClipFields
-                        key={clip.id}
-                        clip={clip}
-                        track={trackOf(edit, clip.track)}
-                        onPatch={(patch, field) => onPatch(clip.id, patch, field)}
-                    />
-                ) : chosen.length > 1 ? (
-                    <DescriptionList
-                        items={chosen.map((one) => ({
-                            term: nameOf(one),
-                            value: `${timecode(one.start)} for ${lengthText(one.duration)}`,
-                        }))}
-                    />
-                ) : (
-                    <ProjectFields edit={edit} />
-                )}
-            </div>
-        </div>
+        <PanelSection title={title}>
+            {clip !== undefined ? (
+                <ClipFields
+                    key={clip.id}
+                    clip={clip}
+                    track={trackOf(edit, clip.track)}
+                    onPatch={(patch, field) => onPatch(clip.id, patch, field)}
+                />
+            ) : chosen.length > 1 ? (
+                <DescriptionList
+                    items={chosen.map((one) => ({
+                        term: nameOf(one),
+                        value: `${timecode(one.start)} for ${lengthText(one.duration)}`,
+                    }))}
+                />
+            ) : (
+                <ProjectFields edit={edit} />
+            )}
+        </PanelSection>
     )
 }

@@ -901,6 +901,7 @@ function WidgetControl({
                         options={references.load === undefined ? (references.options ?? []) : undefined}
                         loadOptions={references.load}
                         renderIcon={references.renderIcon}
+                        size={size}
                         value={typeof value === 'string' && value !== '' ? (known ?? { id: value, label: value }) : null}
                         onValueChange={(next) => set(next === null ? undefined : next.id)}
                         disabled={readOnly}

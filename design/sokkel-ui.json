@@ -1,5 +1,5 @@
 {
     "$description": "The sokkel-ui commit whose packages/core/tokens/tokens.json the contract reads. Move it with `bun scripts/resolve.ts --ref <ref>`; tokens/tokens.resolved.json is made from it.",
     "repo": "https://github.com/winterop-com/sokkel-ui",
-    "commit": "38cca37ecda4e18f59b83f178b98fb0bbe6fdedb"
+    "commit": "c3fc5a0bcba4fa1bd9d58a4a9c019142afc505db"
 }

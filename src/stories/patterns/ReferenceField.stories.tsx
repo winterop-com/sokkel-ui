@@ -9,6 +9,8 @@ import { DragSource, DragSourceGrip } from '@winterop-com/sokkel-ui/DragSource'
 import { FileTypeIcon, type FileKind } from '@winterop-com/sokkel-ui/FileList'
 import { InlineField } from '@winterop-com/sokkel-ui/InlineField'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
+import { PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { ReferenceField, type Reference } from '@winterop-com/sokkel-ui/ReferenceField'
 
 /**
@@ -54,6 +56,50 @@ export const Chosen: StoryObj = {
         <InlineField id="cookie-chosen" label="Cookie" size="sm">
             <ReferenceField id="cookie-chosen" accept={['texture']} options={ASSETS} defaultValue={ASSETS[0]} renderIcon={iconOf} />
         </InlineField>
+    ),
+}
+
+/**
+ * `size`: `md` in a form, `sm` and `xs` in an inspector's rows, each beside a number of the same
+ * size, so the fields of one row stand at one height.
+ */
+export const Sizes: StoryObj = {
+    render: () => (
+        <Stack gap="lg" className="max-w-sm">
+            <InlineField id="sizes-md" label="Cookie">
+                <ReferenceField id="sizes-md" accept={['texture']} options={ASSETS} defaultValue={ASSETS[0]} renderIcon={iconOf} />
+            </InlineField>
+            <PropertyGroup>
+                <PropertyRow label="Clip" htmlFor="sizes-sm">
+                    <ReferenceField
+                        id="sizes-sm"
+                        size="sm"
+                        accept={['audio']}
+                        options={ASSETS}
+                        defaultValue={ASSETS[2]}
+                        renderIcon={iconOf}
+                    />
+                </PropertyRow>
+                <PropertyRow label="Volume" htmlFor="sizes-sm-volume">
+                    <NumberField id="sizes-sm-volume" label="Volume" bare scrub size="sm" min={0} max={1} step={0.01} defaultValue={0.8} />
+                </PropertyRow>
+            </PropertyGroup>
+            <PropertyGroup>
+                <PropertyRow label="Script" htmlFor="sizes-xs" size="xs">
+                    <ReferenceField
+                        id="sizes-xs"
+                        size="xs"
+                        accept={['script']}
+                        options={ASSETS}
+                        defaultValue={ASSETS[4]}
+                        renderIcon={iconOf}
+                    />
+                </PropertyRow>
+                <PropertyRow label="Tick" htmlFor="sizes-xs-tick" size="xs">
+                    <NumberField id="sizes-xs-tick" label="Tick" bare scrub size="xs" min={0} suffix="s" step={0.1} defaultValue={0.5} />
+                </PropertyRow>
+            </PropertyGroup>
+        </Stack>
     ),
 }
 

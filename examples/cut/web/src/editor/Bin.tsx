@@ -1,13 +1,11 @@
 import type { DragData } from '@winterop-com/sokkel-ui/DragDrop'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
-import { PaneHeader } from '@winterop-com/sokkel-ui/PaneHeader'
-import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { Waveform } from '@winterop-com/sokkel-ui/primitives/waveform'
 import { Artwork } from '@winterop-com/sokkel-ui-media/Artwork'
 import { MediaCard, MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
-import { ArrowRightToLine, Plus, Type } from 'lucide-react'
+import { ArrowRightToLine, Plus } from 'lucide-react'
 
 import { peaksOf, posterOf, SOURCES, type Source } from '../media'
 import { lengthText, placedLength } from '../model'
@@ -77,31 +75,13 @@ function SourceCard({ source, onAdd, onAppend }: { source: Source; onAdd: () => 
 
 /**
  * The media bin: the pictures and sounds to cut from, each dragged onto a track of its kind, placed
- * at the playhead when pressed or at the end of its track from its menu, and a title added at the playhead.
+ * at the playhead when pressed or at the end of its track from its menu.
  */
-export function Bin({
-    onAdd,
-    onAppend,
-    onTitle,
-}: {
-    onAdd: (source: Source) => void
-    onAppend: (source: Source) => void
-    onTitle: () => void
-}) {
+export function Bin({ onAdd, onAppend }: { onAdd: (source: Source) => void; onAppend: (source: Source) => void }) {
     const pictures = SOURCES.filter((source) => source.kind === 'video')
     const sounds = SOURCES.filter((source) => source.kind === 'audio')
     return (
         <div className="flex min-h-0 flex-1 flex-col">
-            <PaneHeader
-                title="Media"
-                variant="panel"
-                actions={
-                    <Button size="xs" variant="outline" onClick={onTitle}>
-                        <Type aria-hidden />
-                        Title
-                    </Button>
-                }
-            />
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
                 <Stack gap="lg">
                     <Stack gap="sm">

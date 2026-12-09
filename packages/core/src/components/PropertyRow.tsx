@@ -50,7 +50,9 @@ export interface PropertyRowProps {
  * A compact row of an inspector: the property's name in a label column of a fixed width that its
  * `PropertyGroup` sets (6rem alone), never wrapping and cut short with an ellipsis, and its control
  * filling the rest. A `NumberField` with `scrub` drawn `bare` in it hands the row its handle, so a
- * drag sideways on the label changes the number.
+ * drag sideways on the label changes the number. On a phone, where a small control is a finger tall,
+ * a `sm` row's label stands by the control's first line, so it stays beside the first axis of a
+ * vector that wraps.
  */
 export function PropertyRow({ label, htmlFor, size = 'sm', children, className }: PropertyRowProps) {
     const [scrub, setScrub] = useState<ScrubHandleProps>()
@@ -61,7 +63,7 @@ export function PropertyRow({ label, htmlFor, size = 'sm', children, className }
             data-size={size}
             className={cn(
                 'grid min-w-0 grid-cols-[var(--property-label,calc(var(--spacing)*24))_minmax(0,1fr)] items-center gap-2 text-xs',
-                size === 'sm' ? 'min-h-(--density-control-sm)' : 'min-h-(--density-control-xs)',
+                size === 'sm' ? 'min-h-(--density-control-sm) max-md:items-start' : 'min-h-(--density-control-xs)',
                 className,
             )}
         >
@@ -70,6 +72,7 @@ export function PropertyRow({ label, htmlFor, size = 'sm', children, className }
                 {...scrub}
                 className={cn(
                     'truncate text-muted-foreground',
+                    size === 'sm' && 'max-md:leading-(--spacing-finger)',
                     scrub !== undefined && [
                         SCRUB_HANDLE,
                         'underline decoration-faint/60 decoration-dotted underline-offset-3 hover:text-foreground',

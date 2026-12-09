@@ -72,6 +72,8 @@ export interface DockPanel {
     /** Stands for the panel in a folded pane's strip, and on its tab when the titles do not fit. */
     icon?: LucideIcon
     content: ReactNode
+    /** Buttons that act on the panel, in its pane's header while it is shown, before the pane's own buttons. */
+    actions?: ReactNode
 }
 
 /** One pane of a layout: its panels in order, the shown one, its size and whether it is folded. */
@@ -212,7 +214,8 @@ const DOCUMENTS_MIN = 160
 
 /**
  * An editor's workspace: panes on the left, the right and the bottom around the documents
- * (`children`), each a `PaneTabs` strip of `panels`. A person folds a pane to a strip of its tabs'
+ * (`children`), each a `PaneTabs` strip of `panels`, whose header carries the shown panel's own
+ * `actions` before the pane's add, menu and fold buttons. A person folds a pane to a strip of its tabs'
  * icons at its edge, and a press on one opens the pane at that tab; drags a tab onto another
  * pane's tabs, or onto an empty pane's edge, which shows while a tab is dragged; double-clicks a tab
  * to give its pane the whole workspace, and Escape or the restore button gives it back; drags a
@@ -507,7 +510,7 @@ function Pane({ side, kind, layout, byId, words, fill, overlay, size, most, phon
     )
     const tabs = pane.panels.flatMap((id) => {
         const panel = byId.get(id)
-        return panel === undefined ? [] : [{ id, label: panel.title, icon: panel.icon, content: panel.content }]
+        return panel === undefined ? [] : [{ id, label: panel.title, icon: panel.icon, content: panel.content, actions: panel.actions }]
     })
     const box = (
         <section

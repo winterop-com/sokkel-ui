@@ -1,5 +1,5 @@
 import type { WordsPart } from '../lib/words'
-import type { VectorAxis, VectorFieldWords } from './VectorField'
+import type { VectorAxes, VectorAxis, VectorFieldWords } from './VectorField'
 
 export const VECTOR_FIELD_WORDS: VectorFieldWords = {
     x: 'X',
@@ -20,4 +20,11 @@ export const AXIS_TAG: Record<VectorAxis, string> = {
     y: 'bg-axis-y',
     z: 'bg-axis-z',
     w: 'bg-axis-w',
+}
+
+/** The columns the axes stand in: one row from the `md` breakpoint, and on a phone two axes side by side, three one under another and four two by two. */
+export const VECTOR_COLUMNS: Record<VectorAxes, string> = {
+    xy: 'grid-cols-2',
+    xyz: 'grid-cols-1 md:grid-cols-3',
+    xyzw: 'grid-cols-2 md:grid-cols-4',
 }
