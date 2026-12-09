@@ -51,6 +51,24 @@ export const Open: StoryObj = {
     ),
 }
 
+/** The three sizes without alpha, `xs`, `sm` and `md` (the default), as a dense row or a form takes them. */
+export const Sizes: StoryObj = {
+    render: () => (
+        <Stack gap="lg" className="max-w-sm">
+            {(['xs', 'sm', 'md'] as const).map((size) => (
+                <ColorField
+                    key={size}
+                    id={`size-${size}`}
+                    label={`Label color, ${size}`}
+                    size={size}
+                    defaultValue={SWATCHES[5].value}
+                    swatches={SWATCHES}
+                />
+            ))}
+        </Stack>
+    ),
+}
+
 /** `alpha`: the hex and an alpha percent beside it, the swatch over a checkerboard, kept as `#rrggbbaa`. */
 export const Alpha: StoryObj = {
     render: function Render() {

@@ -21,6 +21,12 @@ export interface PaneTab {
     icon?: LucideIcon
     /** Draws a close button on the tab, and Delete or Backspace on it closes it, through `onRemove`. */
     closable?: boolean
+    /** How many the tab holds, after its label in figures: the problems found, the lines logged. */
+    count?: number
+    /** The tab shows but cannot be shown. It still takes focus, so its `hint` can say why. */
+    disabled?: boolean
+    /** A tooltip on hover and focus, such as why the tab is off. */
+    hint?: string
     /** What the tab shows, drawn under the strip as its tabpanel while the tab is shown. */
     content?: ReactNode
 }
@@ -97,7 +103,9 @@ const TAB_CLASS =
  *
  * The tabs are a tablist: the arrows, Home and End move between them, wrapping, and Enter or Space
  * shows one, as `Tabs` does. A `closable` tab draws a close button, and a middle click, Delete or
- * Backspace on it closes it through `onRemove`.
+ * Backspace on it closes it through `onRemove`. A tab says how many it holds with `count`, after its
+ * label in figures ("Problems 3"), and a `disabled` tab shows but cannot be shown, still taking focus
+ * so its `hint` can say why in a tooltip ("Not run yet").
  *
  * Tabs with `content` are drawn with it: the strip, then the shown tab's content as its tabpanel,
  * filling the rest and scrolling. Without content the strip stands alone and composes with a panel
@@ -163,7 +171,7 @@ export function PaneTabs({
                     >
                         {tabs.map((tab) => (
                             <span key={tab.id} className={cn(TAB_CLASS, sized.tab, tab.closable === true && 'pe-6')}>
-                                {tab.label}
+                                <Face tab={tab} />
                             </span>
                         ))}
                     </div>
@@ -176,8 +184,11 @@ export function PaneTabs({
                         const Icon = tab.icon
                         const iconOnly = Icon !== undefined && !fits.labels
                         const active = tab.id === shown?.id
+                        const off = tab.disabled === true
+                        const hint = tab.hint ?? (iconOnly ? tab.label : undefined)
                         const props = {
                             value: tab.id,
+                            disabled: off,
                             id: paneTabId(panel, tab.id),
                             'aria-controls': panel,
                             onKeyDown: (event: KeyboardEvent) => removeKey(event, tab),
@@ -188,19 +199,23 @@ export function PaneTabs({
                                 tab.closable === true && onRemove !== undefined && 'pe-6',
                                 active
                                     ? 'text-foreground after:absolute after:inset-x-1.5 after:bottom-0 after:h-0.5 after:bg-primary'
-                                    : 'text-muted-foreground hover:text-foreground',
+                                    : off
+                                      ? 'cursor-not-allowed text-faint'
+                                      : 'text-muted-foreground hover:text-foreground',
                             ),
                         }
+                        const face = iconOnly && Icon !== undefined ? <IconFace icon={Icon} count={tab.count} /> : <Face tab={tab} />
+                        const named = iconOnly
+                            ? { 'aria-label': tab.count === undefined ? tab.label : `${tab.label} ${String(tab.count)}` }
+                            : {}
                         const drawn =
-                            iconOnly && Icon !== undefined ? (
+                            hint !== undefined ? (
                                 <Tooltip>
-                                    <TooltipTrigger render={<TabsPrimitive.Tab {...props} aria-label={tab.label} />}>
-                                        <Icon aria-hidden className="size-4" />
-                                    </TooltipTrigger>
-                                    <TooltipContent side={opens}>{tab.label}</TooltipContent>
+                                    <TooltipTrigger render={<TabsPrimitive.Tab {...props} {...named} />}>{face}</TooltipTrigger>
+                                    <TooltipContent side={opens}>{hint}</TooltipContent>
                                 </Tooltip>
                             ) : (
-                                <TabsPrimitive.Tab {...props}>{tab.label}</TabsPrimitive.Tab>
+                                <TabsPrimitive.Tab {...props}>{face}</TabsPrimitive.Tab>
                             )
                         const element = (
                             <span
@@ -311,6 +326,31 @@ export function PaneTabs({
             )}
         </TabsPrimitive.Root>
     )
+}
+
+/** A tab's face: its label, then its count in figures. */
+function Face({ tab }: { tab: PaneTab }) {
+    if (tab.count === undefined) return tab.label
+    return (
+        <>
+            {tab.label}
+            <Count count={tab.count} />
+        </>
+    )
+}
+
+/** A tab standing as its icon, with its count beside it. */
+function IconFace({ icon: Icon, count }: { icon: LucideIcon; count?: number }) {
+    return (
+        <>
+            <Icon aria-hidden className="size-4" />
+            {count !== undefined && <Count count={count} />}
+        </>
+    )
+}
+
+function Count({ count }: { count: number }) {
+    return <span className="font-mono font-normal tracking-normal tabular-nums opacity-70">{count}</span>
 }
 
 /**

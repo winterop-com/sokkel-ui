@@ -381,7 +381,8 @@ function Console() {
             defaultQuery=""
             filter
             defaultLevels={['debug', 'info', 'warning', 'error']}
-            className="h-80"
+            framed={false}
+            className="h-svh bg-background text-foreground"
         />
     )
 }
@@ -508,7 +509,7 @@ export const LogFields: StoryObj = { name: 'Log fields', render: () => <LogView 
  * A console: Clear empties it, Collapse folds the repeats into one line with a count, the filter
  * hides the lines that miss it (`filter`), and each level's toggle, with its count, hides that level.
  */
-export const LogConsole: StoryObj = { name: 'Console', render: () => <Console /> }
+export const LogConsole: StoryObj = { name: 'Console', parameters: { frame: 'none' }, render: () => <Console /> }
 /** A log with no lines: its own words first, then the app's `empty`, a run still waiting for a worker. */
 export const EmptyLog: StoryObj = { name: 'Empty log', render: () => <EmptyLogs /> }
 /** A failed run's payload as a JSON tree: values, a null, nested steps and labels. */

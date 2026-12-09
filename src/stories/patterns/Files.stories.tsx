@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Flag } from 'lucide-react'
 import { useState } from 'react'
 
-import { FileGrid, FileList, sortFiles, type FileEntry, type FileSort } from '@winterop-com/sokkel-ui/FileList'
+import { FileGrid, FileList, FileTypeIcon, sortFiles, type FileEntry, type FileKind, type FileSort } from '@winterop-com/sokkel-ui/FileList'
 import type { DataColumn } from '@winterop-com/sokkel-ui/DataTable'
 import { FilePreview } from '@winterop-com/sokkel-ui/FilePreview'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
@@ -294,6 +294,41 @@ function Drop() {
 
 const meta: Meta = { title: 'Patterns/Files' }
 export default meta
+
+/** Every kind of file, documents first and then a project's asset kinds. */
+const KINDS: readonly FileKind[] = [
+    'folder',
+    'image',
+    'table',
+    'json',
+    'text',
+    'code',
+    'pdf',
+    'archive',
+    'material',
+    'audio',
+    'script',
+    'scene',
+    'prefab',
+    'sky',
+    'other',
+]
+
+/** `FileTypeIcon` for every `FileKind`, each in its kind's color, named under it. */
+export const Kinds: StoryObj = {
+    name: 'File kinds',
+    parameters: { frame: 'column' },
+    render: () => (
+        <Row gap="lg" wrap>
+            {KINDS.map((kind) => (
+                <Stack key={kind} gap="xs" align="center" className="w-16">
+                    <FileTypeIcon kind={kind} className="size-6" />
+                    <span className="text-xs text-muted-foreground">{kind}</span>
+                </Stack>
+            ))}
+        </Row>
+    ),
+}
 
 /** A folder as rows, newest first, two selected and one open; the headers sort. */
 export const List: StoryObj = { name: 'File list', render: () => <Rows /> }

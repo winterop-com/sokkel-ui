@@ -544,6 +544,37 @@ export const Widgets: StoryObj = { render: () => <BeamLight /> }
  */
 export const Inline: StoryObj = { render: () => <BeamLight layout="inline" /> }
 
+/** The buoy's light: its color's alpha told by an eight-digit `pattern`, its cookie searched for. */
+const BUOY: JsonSchema = {
+    type: 'object',
+    properties: {
+        color: { type: 'string', title: 'Color', format: 'color', pattern: '^#[0-9a-fA-F]{8}$' },
+        cookie: { type: 'string', title: 'Cookie', 'x-widget': 'reference', 'x-accept': 'texture' },
+    },
+}
+
+const TEXTURES = [...COOKIES, { id: 'wood_albedo', label: 'wood_albedo', kind: 'texture' }, { id: 'foam', label: 'foam', kind: 'texture' }]
+
+function BuoyLight() {
+    const form = useSchemaForm(BUOY, { initial: { color: fromHsv({ h: 4, s: 0.7, v: 0.9, a: 0.6 }), cookie: 'ripple' } })
+    return (
+        <SchemaForm
+            form={form}
+            layout="inline"
+            loadReferences={(query) =>
+                Promise.resolve(TEXTURES.filter((texture) => texture.label.toLowerCase().includes(query.toLowerCase())))
+            }
+            className="max-w-2xl"
+        />
+    )
+}
+
+/**
+ * A reference whose choices come from a search the app answers (`loadReferences`), here from a
+ * fixed list, and a color that carries its alpha because its `pattern` takes eight hex digits.
+ */
+export const LoadedReferences: StoryObj = { name: 'Loaded references', render: () => <BuoyLight /> }
+
 const SCHEDULE: JsonSchema = {
     type: 'object',
     required: ['job', 'cron'],
