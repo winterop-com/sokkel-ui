@@ -1,6 +1,6 @@
 {
     "name": "@winterop-com/sokkel-ui-scene",
-    "version": "0.40.0",
+    "version": "0.40.1",
     "description": "3D scenes on three.js: the scene canvas, its handles and the bars over it, for sokkel-ui.",
     "license": "SEE LICENSE IN LICENSE",
     "repository": {
