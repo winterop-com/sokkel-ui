@@ -49,6 +49,19 @@ release and empties it.
   and tooltips toward the workspace's middle; `size` (`xs`, `sm`, `md`). Tabs with `content` draw it
   as their tabpanel; without, `panelId` and `paneTabId` compose the strip with the app's own panel.
   Its words are `paneTabs.add`, `paneTabs.menu` and `paneTabs.close`.
+- `DockLayout` (new, `@winterop-com/sokkel-ui/DockLayout`): an editor's workspace, panes on the
+  left, the right and the bottom around the documents (`children`), each a `PaneTabs` strip of
+  `panels` (`DockPanel`: `id`, `title`, `icon?`, `content`). A pane folds to a strip of its panels'
+  icons at its edge; a tab drags onto another pane's tabs, or onto an empty pane's edge while
+  dragging (dnd-kit, with Space or Enter on the shown tab and the arrows from the keyboard); a double
+  click on a tab maximizes its pane, Escape or the restore button gives the room back; a pane's edge
+  resizes it (`ResizeHandle`); a closed panel comes back through the add button; the pane menu does
+  every move without dragging. The layout is plain JSON (`DockLayoutValue`) held with `value`,
+  `defaultValue` and `onValueChange`, or remembered under `id` through `lib/stored`;
+  `dockLayoutReduce` takes the same steps. On a phone the side panes fold to their edges and open
+  over the documents. Its words are `dockLayout.*`.
+- `PaneTabs`: `addMenu`, dropdown menu items the add button opens in place of calling `onAdd`, and
+  `renderTab(tab, drawn)`, which draws each tab in a wrapper of the app's, such as one that drags.
 - `SidePanel`: `side` (`right`, the default, or `left`, its edge and resize edge at its right); `onAdd`, `menu` and `onRemove` from `PaneTabs`, and `closable`
   on a `SidePanelTab`. A panel with an add or a menu heads even one tab as tabs.
 - `Dock`: a tabs form, `tabs` with `value`, `defaultValue` and `onValueChange`, and `onAdd`,
@@ -85,6 +98,19 @@ release and empties it.
   `onClear` draws a Clear button. Each control shows once its handler or its default is given.
   `shownLines`, `levelCounts` and `LOG_LEVELS` are exported. New words: `logView.clear`, `collapse`,
   `filter`, `noMatch`, `levels`, `level.*` and `repeated`.
+- `SchemaForm`: `layout` (`grid`, the default, or `inline`). `inline` draws an inspector's compact
+  rows, a `PropertyGroup` of `PropertyRow`s with small controls, numbers scrubbed by their label, and
+  each nested object a `ComponentSection`; lists, maps, long text and JSON keep their blocks. Both
+  layouts draw built-in widgets the schema picks: a list of two to four numbers whose `minItems` and
+  `maxItems` are the same is a `VectorField` (starting at zeros); a string of `format: "color"` a
+  `ColorField`, with its alpha when `x-alpha` is true or its `pattern` takes eight hex digits; a
+  number with `minimum`, `maximum` and `x-widget: "slider"` an editable `SliderField`; and a string
+  with `x-widget: "reference"` a `ReferenceField` holding the id of what it points at, narrowed to
+  `x-accept`'s kinds, from the new props `references` or `loadReferences`, with
+  `renderReferenceIcon`. `x-widget` (`vector`, `color`, `slider`, `reference`) picks a widget the
+  schema fits, and any other value keeps the form's own control; `field` still comes before all of
+  them. `widgetOf`, `colorAlpha`, `vectorLength` and `acceptOf` are exported, with the types
+  `SchemaWidget` and `SchemaFormLayout`. A string of `format: "color"` was a text box before.
 - `FileTypeIcon` and `FileKind`: the asset kinds `material`, `audio`, `script`, `scene`, `prefab`
   and `sky`, each with its icon and color.
 - `Segmented`: a `Segment` takes an `icon` before its label, and `iconOnly` draws the icon alone,

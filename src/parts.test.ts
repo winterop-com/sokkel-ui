@@ -63,6 +63,7 @@ import {
     type TimelineClip,
     type TimelineTrack,
 } from '@winterop-com/sokkel-ui/ClipTimeline'
+import { SCHEMA_FORM_WORDS } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
 import { DASHBOARD_PANEL_WORDS, DashboardPanel, SPAN, type DashboardPanelProps } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { DASHBOARD_ARRANGE_WORDS, DashboardArrange } from '@winterop-com/sokkel-ui/dashboard/DashboardArrange'
@@ -178,6 +179,7 @@ import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/S
 import { Shell, SHELL_WORDS, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
+import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { ThemePicker, type ThemePickerProps } from '@winterop-com/sokkel-ui/ThemePicker'
@@ -7751,6 +7753,87 @@ const PANE_TABS_ADAPTER: Adapter = {
     },
 }
 
+// Dock layout
+
+const DOCK_LAYOUT = source('components/DockLayout.tsx')
+const DOCK_PANELS = [
+    { id: 'hierarchy', title: 'Hierarchy', content: 'Pier scene' },
+    { id: 'console', title: 'Console', content: 'Loaded' },
+]
+/** Whether a dock layout drawn with its bottom pane maximized gives the room back on Escape pressed on the page. */
+const dockRestores = () =>
+    liveWaiting(
+        createElement(DockLayout, {
+            panels: DOCK_PANELS,
+            defaultValue: { left: { panels: ['hierarchy'] }, bottom: { panels: ['console'] }, maximized: 'bottom' },
+        }),
+        async (box) => {
+            const root = () => box.querySelector('[data-slot="dock-layout"]')
+            const before = root()?.getAttribute('data-maximized')
+            await pressWaiting(document.body, 'Escape')
+            return `${String(before)} then ${String(root()?.getAttribute('data-maximized') ?? 'none')}`
+        },
+    )
+
+const DOCK_LAYOUT_ADAPTER: Adapter = {
+    wordObjects: { DOCK_LAYOUT_WORDS },
+    complete: ['DOCK_LAYOUT_WORDS'],
+    words: {
+        left: 'DOCK_LAYOUT_WORDS.left',
+        right: 'DOCK_LAYOUT_WORDS.right',
+        bottom: 'DOCK_LAYOUT_WORDS.bottom',
+        openLeft: 'DOCK_LAYOUT_WORDS.openLeft',
+        openRight: 'DOCK_LAYOUT_WORDS.openRight',
+        openBottom: 'DOCK_LAYOUT_WORDS.openBottom',
+        fold: 'DOCK_LAYOUT_WORDS.fold',
+        maximize: 'DOCK_LAYOUT_WORDS.maximize',
+        restore: 'DOCK_LAYOUT_WORDS.restore',
+        moveLeft: ['DOCK_LAYOUT_WORDS.moveLeft', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        moveRight: ['DOCK_LAYOUT_WORDS.moveRight', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        moveBottom: ['DOCK_LAYOUT_WORDS.moveBottom', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        close: ['DOCK_LAYOUT_WORDS.close', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        reopen: 'DOCK_LAYOUT_WORDS.reopen',
+        noneClosed: 'DOCK_LAYOUT_WORDS.noneClosed',
+        drop: 'DOCK_LAYOUT_WORDS.drop',
+        resize: 'DOCK_LAYOUT_WORDS.resize',
+    },
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Escape (a pane is maximized)': async () => {
+            const said = await dockRestores()
+            return said === 'bottom then none' ? true : `Escape on a maximized layout gave ${said}`
+        },
+        'Escape (a side pane is open over the documents)': () =>
+            /escape\.current = \(\) => \{\s*if \(overlaid !== null\) setOver\(null\)/.test(DOCK_LAYOUT)
+                ? true
+                : 'Escape does not fold a side pane open over the documents first',
+        'Space, Enter (the shown tab has focus)': () =>
+            /onKeyDownCapture=\{\(event\) => \{\s*if \(!shown && \(event\.key === 'Enter' \|\| event\.key === ' '\)\) return\s*onKeyDown\?\.\(event\)/.test(
+                DOCK_LAYOUT,
+            )
+                ? true
+                : "the shown tab does not hand Space and Enter to the drag engine's keyboard sensor before its tablist",
+        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a tab is picked up)': () =>
+            /if \(fromKeyboard\(event\)\) root\.current\?\.focus\(/.test(DOCK_LAYOUT) && /useDragItem\(/.test(DOCK_LAYOUT)
+                ? true
+                : 'a tab carried from the keyboard leaves the focus in its tablist, which takes the arrows',
+        'Space, Enter (a tab is picked up)': () =>
+            /dispatch\(\{ type: 'move', panel, to: to\.side, at: to\.at \}\)/.test(DOCK_LAYOUT) && /refocus\(event\)/.test(DOCK_LAYOUT)
+                ? true
+                : 'a dropped tab does not move to the place it is over, or does not take the focus back',
+        'Escape (a tab is picked up)': () =>
+            /onDragCancel=\{\(event\) => \{\s*setDragging\(false\)/.test(DOCK_LAYOUT) ? true : 'a cancelled drag is not heard',
+        "ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter (a pane's edge has focus)": () =>
+            /<ResizeHandle[\s\S]*?reset=\{DOCK_PANE_SIZE\[side\]\}[\s\S]*?axis=\{side === 'bottom' \? 'y' : 'x'\}/.test(DOCK_LAYOUT) &&
+            handleKeys()
+                ? true
+                : "a pane's edge is not a ResizeHandle that returns to the side's default",
+    },
+}
+
 // JSON tree
 
 const JSON_TREES = once(() => ({
@@ -14649,7 +14732,64 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
     },
 }
 
+const SCHEMA_FORM = source('components/schema/SchemaForm.tsx')
+const FIELD_SOURCE = source('components/Field.tsx')
+
+const SCHEMA_FORM_ADAPTER: Adapter = {
+    wordObjects: { SCHEMA_FORM_WORDS },
+    complete: [],
+    words: {
+        use: ['SCHEMA_FORM_WORDS.use', (said: (fix: string) => string, fill) => said(String(fill.fix))],
+        add: 'SCHEMA_FORM_WORDS.add',
+        remove: 'SCHEMA_FORM_WORDS.remove',
+        choose: 'SCHEMA_FORM_WORDS.choose',
+        none: 'SCHEMA_FORM_WORDS.none',
+        notJson: 'SCHEMA_FORM_WORDS.notJson',
+        item: ['SCHEMA_FORM_WORDS.item', (said: (place: number) => string, fill) => said(Number(fill.place))],
+        itemAction: [
+            'SCHEMA_FORM_WORDS.itemAction',
+            (said: (action: string, item: string) => string, fill) => said(String(fill.action), String(fill.item)),
+        ],
+        moveUp: 'SCHEMA_FORM_WORDS.moveUp',
+        moveDown: 'SCHEMA_FORM_WORDS.moveDown',
+        first: 'SCHEMA_FORM_WORDS.first',
+        last: 'SCHEMA_FORM_WORDS.last',
+        required: 'SCHEMA_FORM_WORDS.required',
+        fallback: ['SCHEMA_FORM_WORDS.fallback', (said: (value: string) => string, fill) => said(String(fill.value))],
+        default: 'SCHEMA_FORM_WORDS.default',
+        key: 'SCHEMA_FORM_WORDS.key',
+        value: 'SCHEMA_FORM_WORDS.value',
+        mapKey: [
+            'SCHEMA_FORM_WORDS.mapKey',
+            (said: (field: string, row: number) => string, fill) => said(String(fill.field), fill.row as number),
+        ],
+        mapValue: [
+            'SCHEMA_FORM_WORDS.mapValue',
+            (said: (field: string, row: number) => string, fill) => said(String(fill.field), fill.row as number),
+        ],
+        removeEntry: [
+            'SCHEMA_FORM_WORDS.removeEntry',
+            (said: (field: string, key: string) => string, fill) => said(String(fill.field), String(fill.key)),
+        ],
+        removeRow: [
+            'SCHEMA_FORM_WORDS.removeRow',
+            (said: (field: string, row: number) => string, fill) => said(String(fill.field), fill.row as number),
+        ],
+        useDefault: ['SCHEMA_FORM_WORDS.useDefault', (said: (value: string) => string, fill) => said(String(fill.value))],
+        repeatedKey: 'SCHEMA_FORM_WORDS.repeatedKey',
+        more: ['SCHEMA_FORM_WORDS.more', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        fewer: 'SCHEMA_FORM_WORDS.fewer',
+        marks: 'SCHEMA_FORM_WORDS.marks',
+    },
+    options: { layout: unionOf(SCHEMA_FORM, 'SchemaFormLayout'), requiredMark: unionOf(FIELD_SOURCE, 'RequiredMark') },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {},
+}
+
 const ADAPTERS: Record<string, Adapter> = {
+    'schema-form': SCHEMA_FORM_ADAPTER,
     'component-section': COMPONENT_SECTION_ADAPTER,
     'swatch-picker': SWATCH_PICKER_ADAPTER,
     'reference-field': REFERENCE_FIELD_ADAPTER,
@@ -14694,6 +14834,7 @@ const ADAPTERS: Record<string, Adapter> = {
     problem: PROBLEM_ADAPTER,
     'side-panel': SIDE_PANEL_ADAPTER,
     'pane-tabs': PANE_TABS_ADAPTER,
+    'dock-layout': DOCK_LAYOUT_ADAPTER,
     'json-tree': JSON_TREE_ADAPTER,
     'secret-field': SECRET_FIELD_ADAPTER,
     'yes-no-field': YES_NO_FIELD_ADAPTER,

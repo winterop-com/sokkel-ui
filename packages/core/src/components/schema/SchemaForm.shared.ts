@@ -105,7 +105,10 @@ export function initialValue(schema: JsonSchema, root: JsonSchema = schema, keep
         return Object.fromEntries(entries)
     }
     const main = types(at).main
-    if (main[0] === 'array') return []
+    if (main[0] === 'array') {
+        const length = widgetOf(at, root) === 'vector' ? vectorLength(at, root) : undefined
+        return length === undefined ? [] : Array.from({ length }, () => 0)
+    }
     // A required switch reads off, so it starts as false rather than unset.
     if (keep && main.length === 1 && main[0] === 'boolean' && at.enum === undefined) return false
     return undefined
@@ -140,4 +143,64 @@ export function unsetChoice(at: JsonSchema, required: boolean, words: Pick<Schem
     const fallback = at.default === null ? undefined : at.default
     if (fallback !== undefined && !required) return words.useDefault(typeof fallback === 'string' ? fallback : literal(fallback))
     return types(at).nullable || at.default === undefined ? words.none : undefined
+}
+
+/** A built-in widget a field can be drawn with in place of the form's own control. */
+export type SchemaWidget = 'vector' | 'color' | 'slider' | 'reference'
+
+const WIDGETS: readonly SchemaWidget[] = ['vector', 'color', 'slider', 'reference']
+
+/** How many numbers a vector holds: a list of numbers whose `minItems` and `maxItems` are one length from 2 to 4. */
+export function vectorLength(at: JsonSchema, root: JsonSchema): 2 | 3 | 4 | undefined {
+    if (at.items === undefined) return undefined
+    const item = types(fieldSchema(at.items, root)).main
+    if (item.length !== 1 || (item[0] !== 'number' && item[0] !== 'integer')) return undefined
+    const length = at.minItems
+    return length === at.maxItems && (length === 2 || length === 3 || length === 4) ? length : undefined
+}
+
+/**
+ * The built-in widget a field is drawn with, by its schema, or undefined for the form's own control.
+ * `x-widget` names one: `vector`, `color`, `slider` or `reference`; any other `x-widget` keeps the
+ * form's own control. Without it, a list of two to four numbers of one length is a `vector`, and a
+ * string of `format: "color"` a `color`. A widget is drawn only where the schema fits it: a vector
+ * needs that list, a color or a reference a string, and a slider a number with `minimum` and
+ * `maximum`.
+ */
+export function widgetOf(at: JsonSchema, root: JsonSchema): SchemaWidget | undefined {
+    const main = types(at).main
+    const one = main.length === 1 ? main[0] : undefined
+    const fits = (widget: SchemaWidget): boolean => {
+        switch (widget) {
+            case 'vector':
+                return one === 'array' && vectorLength(at, root) !== undefined
+            case 'slider':
+                return (one === 'number' || one === 'integer') && at.minimum !== undefined && at.maximum !== undefined
+            default:
+                return one === 'string' && at.enum === undefined
+        }
+    }
+    const asked = at['x-widget']
+    if (asked !== undefined) return WIDGETS.find((widget) => widget === asked && fits(widget))
+    if (fits('vector')) return 'vector'
+    if (at.format === 'color' && fits('color')) return 'color'
+    return undefined
+}
+
+/** Whether a color field carries its alpha (`#rrggbbaa`): `x-alpha` says so, else a `pattern` that takes eight hex digits. */
+export function colorAlpha(at: JsonSchema): boolean {
+    if (typeof at['x-alpha'] === 'boolean') return at['x-alpha']
+    if (at.pattern === undefined) return false
+    try {
+        return new RegExp(at.pattern, 'u').test(`#${'0'.repeat(8)}`)
+    } catch {
+        return false
+    }
+}
+
+/** The kinds a reference field takes, from `x-accept` (one kind or a list), or undefined for every kind. */
+export function acceptOf(at: JsonSchema): string[] | undefined {
+    const accept = at['x-accept']
+    if (typeof accept === 'string') return [accept]
+    return Array.isArray(accept) ? accept.filter((kind): kind is string => typeof kind === 'string') : undefined
 }

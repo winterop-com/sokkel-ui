@@ -2,11 +2,13 @@
 
 import { IconButton } from '../IconButton'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, createContext, lazy, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../../lib/cn'
 import { useLocale, useWords, type WordsPart } from '../../lib/words'
 import { Banner } from '../Banner'
+import { PropertyGroup, PropertyRow } from '../PropertyRow'
+import type { AsyncLoad, Reference } from '../ReferenceField'
 import { Field, type RequiredMark } from '../Field'
 import { IssueMarks } from '../IssueMarks'
 import {
@@ -52,17 +54,43 @@ import {
     SCHEMA_ISSUE_PART,
     type SchemaIssueWords,
 } from './issues'
-import { SCHEMA_FORM_PART, SCHEMA_FORM_WORDS, blankItem, initialValue, sayIn, unsetChoice } from './SchemaForm.shared'
+import {
+    SCHEMA_FORM_PART,
+    SCHEMA_FORM_WORDS,
+    acceptOf,
+    blankItem,
+    colorAlpha,
+    initialValue,
+    sayIn,
+    unsetChoice,
+    vectorLength,
+    widgetOf,
+    type SchemaWidget,
+} from './SchemaForm.shared'
 
 export {
     SCHEMA_FORM_MESSAGES,
     SCHEMA_FORM_PART,
     SCHEMA_FORM_WORDS,
+    acceptOf,
     blankItem,
+    colorAlpha,
     initialValue,
     loadSchemaChecks,
     unsetChoice,
+    vectorLength,
+    widgetOf,
+    type SchemaWidget,
 } from './SchemaForm.shared'
+
+export type { AsyncLoad, Reference } from '../ReferenceField'
+
+// The widgets and the inline layout's sections load the first time a form draws one, so a form without them carries none of their code.
+const ColorField = lazy(() => import('../ColorField').then((module) => ({ default: module.ColorField })))
+const ComponentSection = lazy(() => import('../Inspector').then((module) => ({ default: module.ComponentSection })))
+const ReferenceField = lazy(() => import('../ReferenceField').then((module) => ({ default: module.ReferenceField })))
+const SliderField = lazy(() => import('../SliderField').then((module) => ({ default: module.SliderField })))
+const VectorField = lazy(() => import('../VectorField').then((module) => ({ default: module.VectorField })))
 
 /** What a server said about a value it refused, at the path it concerns. */
 export interface ServerIssue {
@@ -660,10 +688,23 @@ function short(at: JsonSchema, kind: Kind): boolean {
 }
 
 /** A control's frame: the input, and the mark at its end once it has something to say. */
-function Marked({ form, path, children, top = false }: { form: SchemaFormState; path: Path; children: ReactNode; top?: boolean }) {
+function Marked({
+    form,
+    path,
+    children,
+    top = false,
+    onBlur,
+}: {
+    form: SchemaFormState
+    path: Path
+    children: ReactNode
+    top?: boolean
+    /** Hears focus leaving anything inside, for a control of several inputs. */
+    onBlur?: () => void
+}) {
     const at = pointer(path)
     return (
-        <div className="relative min-w-0">
+        <div className="relative min-w-0" onBlur={onBlur}>
             {children}
             <IssueMark
                 issues={form.shown(path)}
@@ -727,6 +768,9 @@ function partsOf(answer: ReactNode | SchemaFieldParts): SchemaFieldParts {
     return answer !== null && typeof answer === 'object' && 'control' in answer ? answer : { control: answer }
 }
 
+/** A text input as small as an inspector row's controls. */
+const SMALL_INPUT = 'h-(--density-control-sm) px-2 md:text-xs'
+
 const FieldRendererContext = createContext<SchemaFieldRenderer | undefined>(undefined)
 
 /** How the form marks its fields: required ones by a star or the word, and whether a default is said under its field. */
@@ -735,9 +779,139 @@ interface FieldLook {
     fallbacks: boolean
     /** The word a required field is marked by. */
     required: string
+    layout: SchemaFormLayout
 }
 
-const FieldLookContext = createContext<FieldLook>({ requiredMark: 'star', fallbacks: false, required: SCHEMA_FORM_WORDS.required })
+const FieldLookContext = createContext<FieldLook>({
+    requiredMark: 'star',
+    fallbacks: false,
+    required: SCHEMA_FORM_WORDS.required,
+    layout: 'grid',
+})
+
+/** Where a reference widget finds the things it can point at, and how it draws their icons. */
+interface References {
+    options?: readonly Reference[]
+    load?: AsyncLoad<Reference>
+    renderIcon?: (reference: Reference) => ReactNode
+}
+
+const ReferencesContext = createContext<References>({})
+
+/** A built-in widget's control, in the form's frame. */
+function WidgetControl({
+    form,
+    path,
+    at,
+    widget,
+    label,
+    value,
+    set,
+    required,
+    placeholder,
+}: {
+    form: SchemaFormState
+    path: Path
+    at: JsonSchema
+    widget: SchemaWidget
+    label: string
+    value: unknown
+    set: (value: unknown) => void
+    required: boolean
+    placeholder?: string
+}) {
+    const look = useContext(FieldLookContext)
+    const references = useContext(ReferencesContext)
+    const size = look.layout === 'inline' ? 'sm' : 'md'
+    const id = form.id(path)
+    const readOnly = at.readOnly === true
+    const integer = types(at).main[0] === 'integer'
+    const step = typeof at.multipleOf === 'number' ? at.multipleOf : undefined
+    const touch = () => form.touch(path)
+    switch (widget) {
+        case 'vector': {
+            const length = vectorLength(at, form.schema) ?? 3
+            const start = Array.isArray(at.default) ? (at.default as unknown[]) : []
+            const shown = Array.isArray(value) ? (value as unknown[]) : start
+            return (
+                <Marked form={form} path={path} onBlur={touch}>
+                    <VectorField
+                        id={id}
+                        label={label}
+                        axes={length === 2 ? 'xy' : length === 3 ? 'xyz' : 'xyzw'}
+                        value={Array.from({ length }, (_, axis) => (typeof shown[axis] === 'number' ? (shown[axis] as number) : 0))}
+                        onValueChange={set}
+                        step={step ?? (integer ? 1 : 0.1)}
+                        size={size}
+                        readOnly={readOnly}
+                    />
+                </Marked>
+            )
+        }
+        case 'color':
+            return (
+                <Marked form={form} path={path}>
+                    <ColorField
+                        bare
+                        id={id}
+                        label={label}
+                        size={size}
+                        alpha={colorAlpha(at)}
+                        required={required}
+                        issues={form.shown(path)}
+                        value={typeof value === 'string' && value !== '' ? value : null}
+                        onValueChange={(next) => set(next ?? undefined)}
+                        onIssueChange={(issue) => form.hold(path, issue?.text)}
+                        readOnly={readOnly}
+                        placeholder={placeholder}
+                        onBlur={touch}
+                        className={edge(form, path)}
+                    />
+                </Marked>
+            )
+        case 'slider': {
+            const min = at.minimum ?? 0
+            const max = at.maximum ?? 1
+            const start = typeof at.default === 'number' ? at.default : min
+            return (
+                <Marked form={form} path={path} onBlur={touch}>
+                    <SliderField
+                        id={id}
+                        label={label}
+                        inline
+                        editable
+                        size={size}
+                        min={min}
+                        max={max}
+                        step={step ?? (integer ? 1 : (max - min) / 100)}
+                        value={typeof value === 'number' ? value : start}
+                        onValueChange={set}
+                    />
+                </Marked>
+            )
+        }
+        case 'reference': {
+            const known = typeof value === 'string' ? references.options?.find((one) => one.id === value) : undefined
+            return (
+                <Marked form={form} path={path} onBlur={touch}>
+                    <ReferenceField
+                        id={id}
+                        label={label}
+                        accept={acceptOf(at)}
+                        options={references.load === undefined ? (references.options ?? []) : undefined}
+                        loadOptions={references.load}
+                        renderIcon={references.renderIcon}
+                        value={typeof value === 'string' && value !== '' ? (known ?? { id: value, label: value }) : null}
+                        onValueChange={(next) => set(next === null ? undefined : next.id)}
+                        disabled={readOnly}
+                        invalid={worst(form.shown(path)) === 'critical'}
+                        className={edge(form, path)}
+                    />
+                </Marked>
+            )
+        }
+    }
+}
 
 function Control({
     form,
@@ -771,6 +945,7 @@ function Control({
     const id = form.id(path)
     const invalid = worst(form.shown(path)) === 'critical' || undefined
     const renderer = useContext(FieldRendererContext)
+    const look = useContext(FieldLookContext)
     // Text in a number field that does not read as a number, marked at the field's place while it is drawn there.
     const [unreadable, setUnreadable] = useState(false)
     const where = pointer(path)
@@ -810,6 +985,26 @@ function Control({
     // An unset field with a default shows it, muted, as what applies: "normal (default)".
     const placeholder =
         fallback === undefined ? undefined : `${typeof fallback === 'string' ? fallback : literal(fallback)} (${form.words.default})`
+    const widget = widgetOf(at, form.schema)
+    if (widget !== undefined)
+        return (
+            <Suspense
+                fallback={<div className={look.layout === 'inline' ? 'min-h-(--density-control-sm)' : 'min-h-(--density-control)'} />}
+            >
+                <WidgetControl
+                    form={form}
+                    path={path}
+                    at={at}
+                    widget={widget}
+                    label={label ?? name ?? ''}
+                    value={value}
+                    set={set}
+                    required={required}
+                    placeholder={placeholder}
+                />
+            </Suspense>
+        )
+    const small = look.layout === 'inline'
     const common = {
         id,
         'aria-label': label,
@@ -840,10 +1035,11 @@ function Control({
                     >
                         <SelectTrigger
                             id={id}
+                            size={small ? 'sm' : 'md'}
                             aria-label={label}
                             aria-invalid={invalid}
                             aria-required={required || undefined}
-                            className={cn('w-full', edge(form, path))}
+                            className={cn('w-full', small && 'text-xs', edge(form, path))}
                         >
                             <SelectValue placeholder={placeholder ?? form.words.choose} />
                         </SelectTrigger>
@@ -877,6 +1073,8 @@ function Control({
                         min={at.minimum}
                         max={at.maximum}
                         step={typeof at.multipleOf === 'number' ? at.multipleOf : undefined}
+                        size={small ? 'sm' : 'md'}
+                        scrub={small}
                         readOnly={at.readOnly === true}
                         placeholder={placeholder}
                         onBlur={() => form.touch(path)}
@@ -890,7 +1088,7 @@ function Control({
             // A list's item or a map's value; a property draws its own SwitchField with the label beside it.
             return (
                 <Marked form={form} path={path}>
-                    <div className="flex min-h-(--density-control) items-center">
+                    <div className={cn('flex items-center', small ? 'min-h-(--density-control-sm)' : 'min-h-(--density-control)')}>
                         <Switch
                             id={id}
                             aria-label={label}
@@ -924,12 +1122,12 @@ function Control({
                 <Marked form={form} path={path}>
                     <Input
                         {...common}
+                        className={cn(small && SMALL_INPUT, edge(form, path))}
                         value={form.draft(path) ?? (given(value) ? String(value) : '')}
                         onChange={(event) => {
                             set(readScalar(event.target.value, allowed))
                             form.setDraft(path, event.target.value)
                         }}
-                        className={edge(form, path)}
                     />
                 </Marked>
             )
@@ -989,7 +1187,7 @@ function Control({
                         type={at.format === 'date' ? 'date' : 'text'}
                         value={typeof value === 'string' ? value : value === undefined || value === null ? '' : String(value)}
                         onChange={(event) => set(event.target.value === '' ? empty : event.target.value)}
-                        className={cn(mono && 'font-mono', edge(form, path))}
+                        className={cn(mono && 'font-mono', small && SMALL_INPUT, edge(form, path))}
                     />
                 </Marked>
             )
@@ -1074,12 +1272,28 @@ function Property({
     required: boolean
 }) {
     const at = fieldSchema(schema, form.schema)
+    const widget = widgetOf(at, form.schema)
     const kind = kindOf(at, form.schema)
     const { label, mono, hint } = labelOf(at, name)
-    const span = short(at, kind) ? undefined : '@lg:col-span-2'
+    const span = widget !== undefined || short(at, kind) ? undefined : '@lg:col-span-2'
     const value = valueAt(form.value, path)
     const locked = at.readOnly === true
     const look = useContext(FieldLookContext)
+    const inline = look.layout === 'inline'
+    // A row's label: the title, or the key in mono, its description said on hover.
+    const rowLabel = (
+        <span title={at.description} className="contents">
+            <Title label={label} mono={mono} required={required} />
+        </span>
+    )
+    const row = (control: ReactNode, below?: ReactNode) => (
+        <>
+            <PropertyRow label={rowLabel} htmlFor={form.id(path)}>
+                <div className="min-w-0 flex-1">{control}</div>
+            </PropertyRow>
+            {below}
+        </>
+    )
     const fallback =
         look.fallbacks && at.default !== undefined && at.default !== null
             ? form.words.fallback(typeof at.default === 'string' ? at.default : literal(at.default))
@@ -1099,6 +1313,13 @@ function Property({
     })
     if (custom !== undefined && custom !== null) {
         const { control, below, note } = partsOf(custom)
+        if (inline)
+            return row(
+                <Marked form={form} path={path}>
+                    {control}
+                </Marked>,
+                below,
+            )
         return (
             <Field
                 id={form.id(path)}
@@ -1121,6 +1342,39 @@ function Property({
             </Field>
         )
     }
+
+    if (
+        widget !== undefined ||
+        (inline && (kind === 'enum' || kind === 'number' || kind === 'boolean' || kind === 'scalars' || kind === 'text'))
+    )
+        return inline ? (
+            row(<Control form={form} path={path} at={at} name={label} ask={false} required={required} />)
+        ) : (
+            <Field
+                id={form.id(path)}
+                label={label}
+                mono={mono}
+                hint={hint}
+                keyHint={hint !== undefined}
+                required={required}
+                requiredMark={look.requiredMark}
+                help={at.description}
+                fallback={fallback}
+                className={span}
+                words={form.words}
+            >
+                <Control form={form} path={path} at={at} name={label} ask={false} required={required} />
+            </Field>
+        )
+
+    if (kind === 'object' && inline)
+        return (
+            <Suspense fallback={null}>
+                <ComponentSection title={<Title label={label} mono={mono} required={required} />}>
+                    <Fields form={form} path={path} schema={locked ? lock(at) : at} />
+                </ComponentSection>
+            </Suspense>
+        )
 
     if (kind === 'object')
         return (
@@ -1339,26 +1593,36 @@ function Fields({ form, path, schema: raw, fold = false }: { form: SchemaFormSta
     // A folded field with an issue to show opens the fold, so the count and a submit can reach it.
     const opened =
         open || form.list.some(({ target = '' }) => folded.some((name) => target === at(name) || target.startsWith(`${at(name)}_`)))
+    const inline = useContext(FieldLookContext).layout === 'inline'
+    const shown = entries
+        .filter(([name]) => opened || !folded.includes(name))
+        .map(([name, child]) => (
+            <Property key={name} form={form} path={[...path, name]} schema={child} name={name} required={required.has(name)} />
+        ))
+    const more = folded.length > 0 && (
+        <Button
+            type="button"
+            variant="ghost"
+            size={inline ? 'xs' : 'sm'}
+            aria-expanded={opened}
+            className={cn('justify-self-start max-md:min-h-finger @lg:col-span-2', inline ? '-ml-2' : '-ml-2.5')}
+            onClick={() => setOpen(!opened)}
+        >
+            {opened ? form.words.fewer : form.words.more(folded.length)}
+        </Button>
+    )
+    if (inline)
+        return (
+            <PropertyGroup>
+                {shown}
+                {more}
+            </PropertyGroup>
+        )
     return (
         <div className="@container">
             <div className="grid gap-x-5 gap-y-4 @lg:grid-cols-2">
-                {entries
-                    .filter(([name]) => opened || !folded.includes(name))
-                    .map(([name, child]) => (
-                        <Property key={name} form={form} path={[...path, name]} schema={child} name={name} required={required.has(name)} />
-                    ))}
-                {folded.length > 0 && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-expanded={opened}
-                        className="-ml-2.5 justify-self-start max-md:min-h-finger @lg:col-span-2"
-                        onClick={() => setOpen(!opened)}
-                    >
-                        {opened ? form.words.fewer : form.words.more(folded.length)}
-                    </Button>
-                )}
+                {shown}
+                {more}
             </div>
         </div>
     )
@@ -1384,8 +1648,25 @@ export interface SchemaFormProps {
      * has an issue to show.
      */
     fold?: boolean
+    /**
+     * `grid` lays the fields out in a form's rows, short ones two to a row when the form is wide
+     * enough. `inline` draws an inspector's compact rows (`PropertyGroup` of `PropertyRow`s): each
+     * field's name in a label column and its small control beside it, numbers scrubbed by their label,
+     * and each nested object a `ComponentSection` that folds. Lists, maps, long text and JSON keep
+     * their own blocks.
+     */
+    layout?: SchemaFormLayout
+    /** The things a `reference` widget can point at, narrowed to its `x-accept` kinds. */
+    references?: readonly Reference[]
+    /** Answers a `reference` widget's search, in place of `references`, as `ReferenceField`'s `loadOptions` does. */
+    loadReferences?: AsyncLoad<Reference>
+    /** A reference's icon, before its name in a `reference` widget, such as its kind's. */
+    renderReferenceIcon?: (reference: Reference) => ReactNode
     className?: string
 }
+
+/** How a schema form lays out its fields: a form's grid, or an inspector's compact rows. */
+export type SchemaFormLayout = 'grid' | 'inline'
 
 /**
  * A form drawn from a JSON Schema and held by `useSchemaForm`: a field for each property, in the
@@ -1404,6 +1685,19 @@ export interface SchemaFormProps {
  * `requiredMark="word"` marks each required field with the word after its label rather than a star
  * in it, and `fallbacks` says each field's schema `default` under it, as what applies when it is
  * left empty.
+ *
+ * Some fields are drawn with a built-in widget, chosen by the schema:
+ * - a list of two to four numbers whose `minItems` and `maxItems` are the same is a `VectorField`;
+ * - a string of `format: "color"` is a `ColorField`, with its alpha (`#rrggbbaa`) when `x-alpha` is
+ *   true or the `pattern` takes eight hex digits;
+ * - a number with `minimum`, `maximum` and `x-widget: "slider"` is an editable `SliderField`;
+ * - a string with `x-widget: "reference"` is a `ReferenceField` that holds the id of what it points
+ *   at, taking the kinds in `x-accept` from `references` (or `loadReferences`).
+ *
+ * `x-widget` (`vector`, `color`, `slider` or `reference`) picks a widget the schema fits, and any
+ * other value keeps the form's own control. The `field` renderer comes before all of them.
+ *
+ * `layout="inline"` draws the fields as an inspector's compact rows rather than a form's grid.
  */
 export function SchemaForm({
     form,
@@ -1412,13 +1706,24 @@ export function SchemaForm({
     requiredMark = 'star',
     fallbacks = false,
     fold = false,
+    layout = 'grid',
+    references,
+    loadReferences,
+    renderReferenceIcon,
     className,
 }: SchemaFormProps) {
     const root = fieldSchema(form.schema, form.schema)
     const whole = form.shown([])
-    const look = useMemo(() => ({ requiredMark, fallbacks, required: form.words.required }), [requiredMark, fallbacks, form.words.required])
+    const look = useMemo(
+        () => ({ requiredMark, fallbacks, required: form.words.required, layout }),
+        [requiredMark, fallbacks, form.words.required, layout],
+    )
+    const known = useMemo(
+        () => ({ options: references, load: loadReferences, renderIcon: renderReferenceIcon }),
+        [references, loadReferences, renderReferenceIcon],
+    )
     return (
-        <div className={cn('flex min-w-0 flex-col gap-4', className)}>
+        <div className={cn('flex min-w-0 flex-col', layout === 'inline' ? 'gap-2' : 'gap-4', className)}>
             {marks && <IssueMarks list={form.list} label={form.words.marks} />}
             {whole.length > 0 && (
                 <Banner tone="critical">
@@ -1431,9 +1736,11 @@ export function SchemaForm({
                 </Banner>
             )}
             <FieldLookContext value={look}>
-                <FieldRendererContext value={field}>
-                    <Fields form={form} path={[]} schema={root} fold={fold} />
-                </FieldRendererContext>
+                <ReferencesContext value={known}>
+                    <FieldRendererContext value={field}>
+                        <Fields form={form} path={[]} schema={root} fold={fold} />
+                    </FieldRendererContext>
+                </ReferencesContext>
             </FieldLookContext>
         </div>
     )

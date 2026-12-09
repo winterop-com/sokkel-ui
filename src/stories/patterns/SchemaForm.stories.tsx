@@ -17,6 +17,7 @@ import {
 } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import type { Path } from '@winterop-com/sokkel-ui/schema/issues'
 import { useSubmit } from '@winterop-com/sokkel-ui/hooks/use-submit'
+import { fromHsv } from '@winterop-com/sokkel-ui/lib/color-value'
 
 /**
  * A form drawn from a JSON Schema: a field per property, checked against the schema as it is
@@ -497,6 +498,51 @@ function NewStep() {
  * the issue mark sits on.
  */
 export const OwnControls: StoryObj = { name: 'Own controls', render: () => <NewStep /> }
+
+/** The lighthouse's beam light: a vector, a color with its alpha, a slider and a reference, each picked by the schema. */
+const BEAM: JsonSchema = {
+    type: 'object',
+    properties: {
+        position: { type: 'array', title: 'Position', items: { type: 'number' }, minItems: 3, maxItems: 3 },
+        color: { type: 'string', title: 'Color', format: 'color', 'x-alpha': true, description: 'The beam’s color and how much it shows' },
+        intensity: { type: 'number', title: 'Intensity', minimum: 0, maximum: 8, multipleOf: 0.1, 'x-widget': 'slider' },
+        range: { type: 'number', title: 'Range', minimum: 0, maximum: 500, description: 'How far the beam reaches, in meters' },
+        cookie: { type: 'string', title: 'Cookie', 'x-widget': 'reference', 'x-accept': 'texture' },
+        flicker: { type: 'boolean', title: 'Flicker' },
+    },
+}
+
+const COOKIES = [
+    { id: 'beam_cookie', label: 'beam_cookie', kind: 'texture' },
+    { id: 'ripple', label: 'ripple', kind: 'texture' },
+]
+
+const BEAM_VALUE = {
+    position: [12.4, 0, -3.75],
+    color: fromHsv({ h: 42, s: 0.6, v: 1, a: 0.8 }),
+    intensity: 2.4,
+    range: 140,
+    cookie: 'beam_cookie',
+}
+
+function BeamLight({ layout }: { layout?: 'grid' | 'inline' }) {
+    const form = useSchemaForm(BEAM, { initial: BEAM_VALUE })
+    return <SchemaForm form={form} layout={layout} references={COOKIES} className="max-w-2xl" />
+}
+
+/**
+ * The built-in widgets in the form's grid: a list of three numbers is a `VectorField`, a string of
+ * `format: "color"` with `x-alpha` a `ColorField` with its alpha, a number with both bounds and
+ * `x-widget: "slider"` an editable `SliderField`, and `x-widget: "reference"` a `ReferenceField`
+ * narrowed to the kinds in `x-accept`.
+ */
+export const Widgets: StoryObj = { render: () => <BeamLight /> }
+
+/**
+ * `layout="inline"`: the same fields as an inspector's compact rows, every label in one column, the
+ * controls small, and the range scrubbed by dragging its label.
+ */
+export const Inline: StoryObj = { render: () => <BeamLight layout="inline" /> }
 
 const SCHEDULE: JsonSchema = {
     type: 'object',
