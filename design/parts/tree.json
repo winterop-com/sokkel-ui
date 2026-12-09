@@ -1,0 +1,455 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "tree",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "38cca37"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "512295a",
+            "note": "Tree in crates/core/src/widgets/tree.rs: one choice (or none, choosing(false)), a query keeping the matches and their ancestors, icons and open icons, meta, a row menu from a button at its end, rows dragged into a branch or beside a row with order's bands, and the arrows, Home, End, Enter and Space. Not yet: multiple choice, selectionBehavior, rename, row toggles, loadChildren, search, trails, unavailable, openOnChoose, cut, moves from the keyboard, onDrop and the right-click menu."
+        },
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "A hierarchy a reader opens a level at a time (regions, folders, teams, a scene's objects): one row per visible node, indented by its level, with a toggle on each branch, the node's icon, its label and a short fact at its end. It chooses one row, several (with checkboxes, or as an editor's hierarchy does, with Shift and Cmd), or none. A query keeps the matches under their ancestors, marked; a large hierarchy loads a level when it is first opened and answers a search over the whole of it. As a file tree a row carries a menu, toggles such as show and lock at its end, renames in place (a refused name keeps the field open and says why under it), and moves by drag or from the keyboard. tree-select draws it in its popup.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Tree.tsx (Tree, TreeProps, TreeNode, TreeTrail, TreeRow, TreeWords, TreeRowToggle, TreeRowControl, TreeRenameAnswer, TreeOrder, TreeTarget, TreeLoad)",
+            "packages/core/src/components/Tree.shared.ts (TREE_WORDS, TREE_PART, TREE_MESSAGES, moveTreeNode, treeMatches, visibleRows and the other helpers)",
+            "packages/core/src/components/tree-drag.tsx (the drag layer, loaded only for a tree that moves rows)",
+            "src/stories/patterns/Tree.stories.tsx (Patterns/Tree: Tree, Lazy, File tree, Hierarchy, Long labels, Long labels middle, Long titles middle, Fifty thousand)"
+        ],
+        "sokkel-egui": ["crates/core/src/widgets/tree.rs (Tree, TreeNode, TreeWords, TreeResponse, TreeOrder)"]
+    },
+    "anatomy": {
+        "tree": "The list of visible rows, top to bottom in the body text; past 200 visible rows only those in view of the nearest scrolling box (and 12 above and under) are drawn, the list keeping the whole height.",
+        "row": "One node, 32 tall, corners radius-md, indented 16 a level from 4 at the top, 8 at its end: the toggle, its icon, its checkbox (multiple choice with toggle), its label, then its reason when shut and its meta, 6 apart; then its row toggles and its actions button.",
+        "toggle": "Before a branch's label: a 20 square button with a chevron at 14 that points right while closed and turns down while open; a leaf keeps the room empty. A branch is a node given a list of children, even an empty one, or marked hasChildren; a leaf has neither. Out of the tab order.",
+        "icon": "The node's icon before its label, 16, in the muted ink; an open branch shows its openIcon.",
+        "checkbox": "In multiple choice with selectionBehavior toggle: a 16 checkbox before the label, ticked when chosen, a dash when the branch holds choices below it but is not chosen; shut with the row. A press on it flips it as Cmd does.",
+        "label": "The node's label on one line, cut short at its end with an ellipsis, or with cut middle before its tail (the part from its last separator, ': ', ' - ', ' / ', ', ', or its last words) so a series stays told apart; a row too narrow to keep the tail beside 4 characters of the head cuts at its end. Cut short, its whole text (and a search result's trail) shows in a tooltip on hover and while the row has keyboard focus. The part a query matched is marked.",
+        "match": "The part of a label a query matched: a wash of primary under the primary ink, corners radius-mini.",
+        "trailPath": "On a search result from the app's search: its ancestors joined by ' / ' after its label, small and quiet.",
+        "reason": "On a shut row: why it cannot be chosen, small and quiet, at most half the row, all of it in its title.",
+        "meta": "A short fact at the row's end, a count or a code, small, quiet and in tabular figures.",
+        "rowToggles": "With rowToggles: a quiet xs square button per toggle at the row's end, in its icon while set and its iconOff while not, named by its label and pressed while set. An unset one shows only while the row is pointed at or has keyboard focus (always on a coarse pointer); a set one stays. They step 24 left while the actions button shows.",
+        "actions": "With actions giving a menu for the row: a ghost xs square button with the more icon, 4 from the row's end, named words.actions, shown while the row is pointed at, has keyboard focus or its menu is open; it opens the row's menu (parts/dropdown-menu), aligned to its end, 192 wide. A right-click on the row opens the same menu at the pointer. While it shows, the row's words fade out under it.",
+        "renameField": "While a row is renamed: its label becomes a field 24 tall in the label's place, padded 4 across, on the field ground with a primary edge, corners radius-sm, its text chosen; named words.rename with the label. A refused name keeps it open with the critical edge.",
+        "refusal": "Under a renamed row whose name was refused: the reason onRename gave, from the row's indent to 4 before its end, over the rows below, on the popover ground with a critical edge, in the critical ink, small, padded 6 by 4, corners radius-sm, elevation-pop under it; announced as an alert and describing the field.",
+        "dropLine": "While a row is dragged before or after another: a line 2 tall in primary, rounded, along that row's top or bottom edge from its indent to its end.",
+        "dropInside": "While a row is dragged inside a branch, or onto the top level: a 2 ring in ring inside the branch's row, or the whole tree's box.",
+        "loadingRow": "Under a branch whose level is loading: a spinner at 14 in the toggle's place and words.loading, quiet.",
+        "failedRow": "Under a branch whose level did not load: words.failed in critical, then the retry at its end.",
+        "emptyRow": "Under an open branch with nothing in it: words.emptyBranch, quiet, where its first child would stand.",
+        "retry": "A small text button with a turning arrow at 14 and words.retry, in foreground, underlined on hover.",
+        "note": "Under the tree in place of rows: words.searching with a spinner while the app's search answers, words.searchFailed with the retry when it did not, or words.empty centered when nothing matches.",
+        "announcer": "With onMove: a polite live region, unseen, that says words.moved once a row is moved from the keyboard."
+    },
+    "standsOn": {"default": "background", "refusal": "popover"},
+    "alsoStandsOn": {"default": ["popover", "sidebar"]},
+    "options": {
+        "nodes": {
+            "type": "rows",
+            "does": "The top level, each node { id, label, meta?, children?, hasChildren?, icon?, openIcon?, renamable? }: children, even empty, makes a branch; hasChildren marks one whose children loadChildren brings; renamable false keeps a row from being renamed."
+        },
+        "label": {"type": "text", "does": "What the tree is, for a screen reader."},
+        "selectionMode": {
+            "values": ["single", "multiple", "none"],
+            "default": "single",
+            "does": "Choose one row, several, or none."
+        },
+        "selected": {
+            "type": "rows",
+            "does": "The chosen nodes' ids, held from outside with onSelectedChange; a single choice outside the tree opens the tree down to it and scrolls to it.",
+            "sokkel-ui": "selected, onSelectedChange"
+        },
+        "selectionBehavior": {
+            "values": ["toggle", "replace"],
+            "default": "toggle",
+            "does": "How a plain press chooses in multiple choice: toggle draws a checkbox on each row and a press adds or takes away its row; replace draws none, the chosen rows take the single choice's wash, and a press or Enter chooses its row alone. Either way Shift chooses the run from the last row pressed and Cmd (Ctrl) adds or takes away one row."
+        },
+        "query": {
+            "type": "text",
+            "does": "Shows every match under its ancestors, open, the match marked; the app's search answers it over the whole hierarchy where given, else it searches the loaded nodes."
+        },
+        "defaultExpanded": {"type": "rows", "does": "The branches open at the start."},
+        "loadChildren": {
+            "type": "callback",
+            "does": "Brings the children of a node marked hasChildren when it is first opened, with the loading row meanwhile; a refusal shows the failed row with its retry."
+        },
+        "childrenVersion": {
+            "type": "callback",
+            "does": "Which version of a node's children the tree holds (a count, a time): once it is another, the loaded children are dropped and load again."
+        },
+        "search": {
+            "type": "callback",
+            "does": "Answers a query over the whole hierarchy with each match and its ancestors; each is listed with its trail, and choosing one opens the tree down to it."
+        },
+        "trails": {
+            "type": "rows",
+            "does": "Where chosen nodes not loaded yet sit, so the branches above them show that they hold a choice."
+        },
+        "unavailable": {
+            "type": "callback",
+            "does": "Why a node cannot be chosen, or nothing when it can: its row is shut with that reason, and its branch still opens."
+        },
+        "openOnChoose": {
+            "type": "boolean",
+            "default": false,
+            "does": "Choosing a closed branch opens it, by a press or Enter, as a file tree opens the folder it shows; its toggle still closes it."
+        },
+        "cut": {
+            "values": ["end", "middle"],
+            "default": "end",
+            "does": "Where a label too long for its row is cut: at its end, or before its tail."
+        },
+        "actions": {
+            "type": "callback",
+            "does": "A row's menu items (rename, move, delete), given the node and its row control, whose rename opens the label as a field as F2 does; drawn behind the actions button and on a right-click."
+        },
+        "onRename": {
+            "type": "callback",
+            "does": "Lets a row be renamed in place, by a double-click, F2 or a menu item calling rename: Enter or leaving keeps the name, Escape drops it, and an unchanged or empty name is dropped. It hears the id and the trimmed name, and gives back nothing to keep it, or a reason (at once, from a promise, or as a rejection's message) to refuse it: the field then stays open with the name, marked critical, the reason under it, until the name is changed and kept again or dropped.",
+            "sokkel-ui": "onRename(id, name) => TreeRenameAnswer | Promise<TreeRenameAnswer>"
+        },
+        "rowToggles": {
+            "type": "rows",
+            "does": "Toggles at each row's end { id, icon, iconOff?, label, value(node), onValueChange(node, value) }, such as show and lock: in view on hover and while set; Tab from the focused row reaches them."
+        },
+        "onMove": {
+            "type": "callback",
+            "does": "Lets a row be moved: dragged into a branch (its middle half) or beside a row (its upper or lower quarter; a leaf splits at its middle), a closed branch opening after 600 ms held over it, or moved with Alt and the arrows. It hears the node, the branch it goes into (null for the top level) and its place among the children it joins, counted without it. Nothing goes into itself or below itself."
+        },
+        "canMove": {
+            "type": "callback",
+            "does": "Whether a node may go into a branch or the top level, beyond the tree's own rule."
+        },
+        "order": {
+            "type": "node",
+            "does": "The order the app keeps each level in: band, the run of rows a node keeps to (folders before notes), and sorted, a level the app sorts itself; places are counted among the node's band, and a place the order would undo is never offered."
+        },
+        "onDrop": {
+            "type": "callback",
+            "does": "Takes things dragged from another part inside the same drag area, dropped into a branch or beside a row: the thing, the branch and the place."
+        },
+        "accepts": {
+            "type": "callback",
+            "does": "Which things from outside the tree onDrop and nodeOf take; every one without it."
+        },
+        "nodeOf": {
+            "type": "callback",
+            "does": "Which of the tree's own nodes a thing dragged from another part is: let go on the tree, it moves that node through onMove."
+        },
+        "words": {"type": "node", "does": "The words below."}
+    },
+    "sizes": {
+        "row": {
+            "height": 32,
+            "gap": 6,
+            "radius": "radius-md",
+            "text": "text.body",
+            "note": "Indented 16 a level (layout.indent) from 4 at the top (layout.indentStart), 8 at its end."
+        },
+        "toggle": {"height": 20, "width": 20, "icon": 14, "radius": "radius-sm"},
+        "icon": {"icon": 16},
+        "checkbox": {"height": 16, "width": 16, "radius": "radius-sm", "note": "Its mark 14."},
+        "rowToggles": {"note": "Each parts/button's xs, square, ghost."},
+        "actions": {"note": "parts/button's xs, square, ghost, 4 from the row's end."},
+        "renameField": {"height": 24, "padX": 4, "text": "text.body", "radius": "radius-sm"},
+        "refusal": {"padX": 6, "padY": 4, "text": "text.help", "radius": "radius-sm"},
+        "statusRow": {
+            "height": 32,
+            "gap": 6,
+            "note": "The loading, failed and empty rows, indented as a child of the branch they stand under."
+        },
+        "retry": {"gap": 4, "icon": 14, "text": "text.help", "radius": "radius-sm"},
+        "note": {
+            "padX": 8,
+            "padY": 8,
+            "gap": 8,
+            "text": "text.body",
+            "note": "Searching and the failed search: at least 36 tall. Nothing matches: 24 above and under, centered."
+        }
+    },
+    "layout": {
+        "indent": {"value": 16, "note": "A row's start per level below the top."},
+        "indentStart": {"value": 4, "note": "A top-level row's start."},
+        "dropLine": {"value": 2, "note": "The drop line's thickness, and the drop ring's width."},
+        "openAfter": {"value": 600, "note": "Milliseconds a closed branch is held over before it opens during a drag."},
+        "virtualFrom": {"value": 200, "note": "Visible rows past which only those in view are drawn."},
+        "overscan": {"value": 12, "note": "Rows drawn above and under the view."},
+        "menuWidth": {"value": 192, "note": "The row menu's width, from the button or a right-click."}
+    },
+    "states": {
+        "rest": {"means": "A row neither chosen nor pointed at."},
+        "hover": {
+            "means": "The pointer over a row: washed hover, its unset toggles and its actions button shown; a toggle or the toggle's chevron in foreground.",
+            "reached": "pointer over"
+        },
+        "rowFocus": {
+            "means": "Keyboard focus on a row: a focus-ring-width ring in ring inside its box; its unset toggles and its actions button shown.",
+            "reached": "the arrows, Home, End, or Tab into the tree's one stop (the focused row, else the first drawn)",
+            "on": "keyboard"
+        },
+        "chosen": {
+            "means": "In single choice, or multiple with replace: the chosen row washed primary at 12 in primary-ink, its label medium; 18 under the pointer.",
+            "reached": "selected"
+        },
+        "chosen+hover": {"means": "The chosen row under the pointer.", "reached": "pointer over the chosen row"},
+        "expanded": {
+            "means": "An open branch: its chevron points down and its children follow, indented a level.",
+            "reached": "the toggle, ArrowRight, defaultExpanded, a choice made outside under it, a query, or with openOnChoose choosing it"
+        },
+        "checked": {
+            "means": "Multiple choice with toggle: a chosen row's checkbox ticked, on primary.",
+            "reached": "selected"
+        },
+        "mixed": {
+            "means": "Multiple choice with toggle: a branch not chosen that holds choices below it, its checkbox a dash on primary.",
+            "reached": "a choice under the branch, or trails"
+        },
+        "shut": {
+            "means": "A row that may not be chosen: quiet, with its reason at its end, its checkbox shut; never chosen by a press or a run. A shut row already chosen stays as chosen and can be unchosen.",
+            "reached": "unavailable gives a reason",
+            "sokkel-ui": "aria-disabled"
+        },
+        "renaming": {
+            "means": "The row's label is a field with its text chosen, in the primary edge.",
+            "reached": "a double-click on the row, F2, or a menu item calling rename, with onRename and the node not renamable false"
+        },
+        "refused": {
+            "means": "The name given was refused: the field stays open with it, in the critical edge, the reason under it; changing the name clears the refusal.",
+            "reached": "onRename gives back a reason, or rejects",
+            "sokkel-ui": "aria-invalid, aria-describedby"
+        },
+        "dragging": {
+            "means": "The row being dragged, faded to 40 percent; the drop line or ring shows where it lands.",
+            "reached": "a drag on a row, with onMove"
+        },
+        "dropInside": {
+            "means": "A branch a row is held inside: the 2 ring in ring inside its box.",
+            "reached": "a drag held over a branch's middle half"
+        },
+        "searching": {
+            "means": "The app's search is answering: the note with a spinner.",
+            "reached": "a query with search"
+        },
+        "loading": {
+            "means": "A level is loading under its branch: the loading row.",
+            "reached": "opening a node marked hasChildren the first time, or after its childrenVersion moved"
+        },
+        "failed": {
+            "means": "A level or the app's search did not answer: words.failed or words.searchFailed in critical, with the retry.",
+            "reached": "loadChildren or search refused"
+        },
+        "empty": {
+            "means": "The query matches nothing: words.empty, centered.",
+            "reached": "a query that matches no node"
+        }
+    },
+    "pieces": {
+        "row": {
+            "rest": {"ink": "inherit", "radius": "radius-md", "text": "text.body", "note": "The surface's ink."},
+            "hover": {"ground": "hover"},
+            "rowFocus": {"ring": {"color": "ring", "width": "focus-ring-width", "inset": "all"}},
+            "chosen": {"ground": "primary/12", "ink": "primary-ink", "weight": 450},
+            "chosen+hover": {"ground": "primary/18"},
+            "shut": {"ink": "muted-foreground"},
+            "dragging": {"opacity": 0.4},
+            "dropInside": {"ring": {"color": "ring", "width": 2, "inset": "all"}}
+        },
+        "toggle": {"rest": {"ink": "muted-foreground", "radius": "radius-sm"}, "hover": {"ink": "foreground"}},
+        "icon": {"rest": {"ink": "muted-foreground"}},
+        "checkbox": {
+            "rest": {"edge": "input", "radius": "radius-sm", "dark": {"ground": "input/30"}},
+            "checked": {"ground": "primary", "edge": "primary", "ink": "primary-foreground"},
+            "mixed": {"ground": "primary", "edge": "primary", "ink": "primary-foreground"},
+            "shut": {"opacity": "disabled-opacity"}
+        },
+        "match": {"rest": {"ground": "primary/15", "ink": "primary-ink", "radius": "radius-mini"}},
+        "trailPath": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "reason": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "meta": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "rowToggles": {
+            "rest": {
+                "ink": "muted-foreground",
+                "note": "parts/button's ghost variant; an unset one hidden until hover or focus."
+            },
+            "hover": {"ink": "foreground"}
+        },
+        "actions": {
+            "rest": {
+                "ink": "inherit",
+                "note": "parts/button's ghost variant, hidden until hover, focus or its menu is open."
+            }
+        },
+        "renameField": {
+            "rest": {"ground": "field", "edge": "primary", "ink": "inherit", "radius": "radius-sm", "text": "text.body"},
+            "refused": {"edge": "critical"}
+        },
+        "refusal": {
+            "rest": {
+                "ground": "popover",
+                "edge": "critical",
+                "ink": "critical-ink",
+                "radius": "radius-sm",
+                "text": "text.help",
+                "weight": 400,
+                "note": "elevation-pop under it."
+            }
+        },
+        "dropLine": {"rest": {"ground": "primary"}},
+        "loadingRow": {"rest": {"ink": "muted-foreground"}},
+        "failedRow": {"rest": {"ink": "critical", "note": "words.failed's ink; the row around it muted-foreground."}},
+        "emptyRow": {"rest": {"ink": "muted-foreground"}},
+        "retry": {
+            "rest": {"ink": "foreground", "radius": "radius-sm", "text": "text.help"},
+            "hover": {"underline": true},
+            "rowFocus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "note": {"rest": {"ink": "muted-foreground", "text": "text.body"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the tree's one stop: the focused row while it is drawn, else the first row drawn; from there, the row's toggles, then out.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["ArrowDown", "ArrowUp"],
+            "does": "Moves to the next or the previous visible row.",
+            "when": "a row has focus"
+        },
+        {"keys": ["Home", "End"], "does": "Moves to the first or the last visible row.", "when": "a row has focus"},
+        {
+            "keys": ["ArrowRight"],
+            "does": "Opens a closed branch; on an open one, moves to its first child.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["ArrowLeft"],
+            "does": "Closes an open branch (not while a query is set); otherwise moves to the row's parent.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Chooses the row; in multiple choice Space adds or takes it away, and Enter chooses it as a press does. A shut row is not chosen. With openOnChoose a closed branch opens.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["Shift+ArrowDown", "Shift+ArrowUp"],
+            "does": "In multiple choice: moves to the next or the previous visible row and chooses the run from the last row pressed to it, in the order shown, passing over shut rows.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["Shift+Click"],
+            "does": "In multiple choice: chooses the run from the last row pressed to the row, in the order shown.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["Mod+Click"],
+            "does": "In multiple choice: adds the row to the choice or takes it away.",
+            "when": "a row has focus"
+        },
+        {
+            "keys": ["F2"],
+            "does": "Opens the row's label as a field to rename it.",
+            "when": "a row has focus, with onRename, and the node not renamable false"
+        },
+        {
+            "keys": ["Enter"],
+            "does": "Keeps the name: an unchanged or empty one closes the field; else onRename hears it, and the field closes unless it gives back a reason, which is said under it.",
+            "when": "the rename field has focus"
+        },
+        {
+            "keys": ["Escape"],
+            "does": "Drops the name and closes the field, the focus back on the row.",
+            "when": "the rename field has focus"
+        },
+        {
+            "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
+            "does": "Moves the row a place up or down its level (among its band), the focus staying on it; words.moved says where.",
+            "when": "a row has focus, with onMove, no query"
+        },
+        {
+            "keys": ["Alt+ArrowRight", "Alt+ArrowLeft"],
+            "does": "Moves the row into the branch above it (opening it), or out beside its parent; words.moved says where.",
+            "when": "a row has focus, with onMove, no query"
+        },
+        {"keys": ["Space", "Enter"], "does": "Flips the row toggle.", "when": "a row toggle has focus"}
+    ],
+    "words": {
+        "actions": "Actions",
+        "loading": "Loading",
+        "failed": "This level did not load.",
+        "retry": "Try again",
+        "searching": "Searching",
+        "searchFailed": "The search did not answer.",
+        "empty": "Nothing matches.",
+        "emptyBranch": "Empty",
+        "moved": "{item} moved to {place} of {count} in {into}",
+        "topLevel": "the top level",
+        "rename": "Rename {item}"
+    },
+    "messages": {
+        "actions": {"id": "tree.actions", "en": "Actions"},
+        "loading": {"id": "tree.loading", "en": "Loading"},
+        "failed": {"id": "tree.failed", "en": "This level did not load."},
+        "retry": {"id": "tree.retry", "en": "Try again"},
+        "searching": {"id": "tree.searching", "en": "Searching"},
+        "searchFailed": {"id": "tree.searchFailed", "en": "The search did not answer."},
+        "empty": {"id": "tree.empty", "en": "Nothing matches."},
+        "emptyBranch": {"id": "tree.emptyBranch", "en": "Empty"},
+        "moved": {"id": "tree.moved", "en": "{item} moved to {place, number} of {count, number} in {into}"},
+        "topLevel": {"id": "tree.topLevel", "en": "the top level"},
+        "rename": {"id": "tree.rename", "en": "Rename {item}"}
+    },
+    "samples": {
+        "moved": [
+            {
+                "with": {"item": "beam.lua", "into": "Lighthouse", "place": 1, "count": 1},
+                "says": "beam.lua moved to 1 of 1 in Lighthouse"
+            },
+            {
+                "with": {"item": "beam.lua", "into": "the top level", "place": 2, "count": 1200},
+                "says": "beam.lua moved to 2 of 1,200 in the top level"
+            }
+        ],
+        "rename": [{"with": {"item": "Lighthouse"}, "says": "Rename Lighthouse"}]
+    },
+    "appText": {
+        "nodes": "Each node's label, meta and icons.",
+        "label": "The tree's name.",
+        "reason": "Why a node cannot be chosen, from unavailable.",
+        "refusal": "Why a name was refused, from onRename.",
+        "actions": "The row menu's items.",
+        "rowToggles": "Each toggle's label and icons."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The rows are a role=tree list of role=treeitem items with aria-level, aria-expanded, aria-selected and aria-disabled; multiple choice sets aria-multiselectable, and the app's search aria-busy.",
+            "The row menu is Base UI's DropdownMenu from the button and its ContextMenu on a right-click, the same items in both.",
+            "The drag layer (tree-drag, on dnd-kit) is fetched the first time a tree with onMove, onDrop or nodeOf is drawn, so a tree that only chooses never carries it; inside a DragDrop it takes other parts' things.",
+            "The rename field closes on blur only while no refusal shows; the focus handed back to the row, as a menu that opened the rename closes, keeps it open.",
+            "moveTreeNode applies an onMove to a tree held whole."
+        ],
+        "sokkel-egui": [
+            "Tree::show draws the rows and gives back a TreeResponse: the node chosen, a node moved by dragging and a menu entry pressed; movable(can_move), actions, order, choosing(false) and query are its options."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "partly built",
+            "spec": "This spec.",
+            "today": "As of 512295a: one choice or none, a query, icons, meta, a row menu from its button, drag moves with order's bands, and the arrows, Home, End, Enter and Space. Not yet: multiple choice and selectionBehavior, rename in place with its refusal, row toggles, loadChildren, childrenVersion, search, trails, unavailable, openOnChoose, cut, moves from the keyboard and words.moved, onDrop, nodeOf, the right-click menu, and the words loading, failed, retry, searching, searchFailed, empty, emptyBranch, moved, topLevel and rename (only actions)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no Tree of its own; TreeSelect (crates/core/src/tree_select.rs) draws a tree in its popup."
+        }
+    ]
+}
