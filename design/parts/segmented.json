@@ -1,0 +1,225 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "segmented",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "4889d8e"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "512295a",
+            "note": "Segmented draws the four variants, counts, dots, off options with their hint, fill, wrapping and a finger-tall option on a phone. Icons, iconOnly, size md, a hint on an option that is not off, disabled on the whole control and the group's name are not drawn yet."
+        },
+        "sokkel-tui": {
+            "state": "missing",
+            "as_of": "c0c1668",
+            "note": "No Segmented of its own: yes-no-field and message-composer draw their own segmented choice in cells."
+        }
+    },
+    "summary": "A choice from a small fixed set, drawn as one control with every option in view: a group of pressed buttons, the chosen one marked by the variant's look. Every option takes an equal share, as wide as the widest label; fill stretches the control to its container, and where the room is narrower than the options they wrap onto more lines, each shared out evenly, so the control never overflows. An option may carry a dot, an icon, a count and a hint, stand as its icon alone, or be off on its own. sm is a settings row's or a toolbar's control; md stands beside a form field at its height and becomes a grid two wide on a phone.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Segmented.tsx (Segmented, SegmentedProps, Segment, SegmentedVariant)",
+            "packages/core/src/components/ui/tooltip.tsx (the hint's tooltip and its finger hit area)",
+            "packages/core/src/lib/finger.ts (FINGER_HIT)",
+            "src/stories/patterns/Controls.stories.tsx (Patterns/Controls: Playground, Segmented options, stacked, aligned, natural width, off options, counts, icons, wrapping, Form field)"
+        ]
+    },
+    "anatomy": {
+        "frame": "The group, named by label (role group): the variant's frame around the options. track: a recessed track on muted with a 1px border edge (background and border-strong in dark), radius-control, 1 inside its edge. tint: no frame, the options 2 apart. outline: a 1px border-strong edge, radius-control, a 1px border-strong divider between options, clipping them. solid: a 1px border edge, radius-control, clipping the options. At sm it is as wide as its options (inline) or, with fill, its container's width; at md it is a row at least density.control tall from breakpoint-md (its container's width with fill) and below it a grid two wide that fills the row.",
+        "option": "A button, pressed while it is the value (aria-pressed), its face centred. At sm every labelled option takes an equal share, as wide as the widest labelled face: each face is laid over the others in one cell and only its own is seen, so nothing is measured. Its least height is a finger below breakpoint-md and from it a small control's height less the frame's edge and inset. At md the options share the row equally from breakpoint-md, at least control-sm tall; below it each grid cell is a finger tall, an odd last option spanning both cells.",
+        "face": "What an option shows, in order and 6 apart: its dot, its icon, its label, its count. With iconOnly and an icon, the icon alone.",
+        "dot": "A dot (parts/dot at sm, 6 across) in the option's dot color, before the label: the state the option filters to.",
+        "icon": "The option's icon at 14, before its label, in the option's ink.",
+        "iconOnly": "An option drawn as its icon alone: as wide as its icon and 6 each side rather than taking a share, and a finger wide below breakpoint-md, so its hit area stays inside the control. Its label names it to a screen reader (aria-label) and shows in its tooltip.",
+        "count": "After the label: the count in figures, in the mono face at 400, tabular, in the option's ink at 70 percent.",
+        "hint": "A tooltip on an option, on hover and focus: its hint, else, for an icon-only option, its label. Below breakpoint-md the tooltip's trigger carries a finger-square hit area centred on it, drawn as an invisible ::after, so the option keeps its size."
+    },
+    "standsOn": {"default": "background", "frame": "background"},
+    "options": {
+        "label": {"type": "text", "does": "What the group is called, for a screen reader."},
+        "id": {"type": "text", "does": "The group's id, for a field around it to point its label at."},
+        "value": {"type": "text", "does": "The chosen option's value, held from outside with onValueChange."},
+        "onValueChange": {
+            "type": "callback",
+            "does": "Hears a press on an option that is not off, with its value; pressing the chosen option again tells it again."
+        },
+        "options": {
+            "type": "rows",
+            "does": "The options in order: { value, label, disabled?, hint?, count?, dot?, icon?, iconOnly? }. disabled shows the option but it cannot be chosen, still taking focus so its hint can say why; hint is a tooltip on hover and focus; count is drawn after the label in figures; dot is a CSS color drawn as a dot before the label; icon is drawn before the label, or alone with iconOnly, the label then naming it to a screen reader and in its tooltip."
+        },
+        "size": {
+            "values": ["sm", "md"],
+            "default": "sm",
+            "does": "sm: a settings row's or a toolbar's control, in text.xs. md: beside a form field at its height, in text.sm; below breakpoint-md a grid two wide."
+        },
+        "variant": {
+            "values": ["track", "tint", "outline", "solid"],
+            "default": "track",
+            "does": "The look: a recessed track with the chosen option raised on it (track); loose options, the chosen one on an accent tint (tint); a bordered group with dividers, the chosen one on a neutral wash (outline); a bordered group with the chosen one filled with the primary (solid)."
+        },
+        "fill": {
+            "type": "boolean",
+            "default": false,
+            "does": "Stretches the control across its container, so controls stacked in one column line up on both edges; the options share the room equally."
+        },
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "The whole control cannot be used: faded and out of the tab order."
+        }
+    },
+    "sizes": {
+        "sm": {
+            "height": "density.control-sm",
+            "padX": 10,
+            "icon": 14,
+            "gap": 6,
+            "text": "text.xs",
+            "phoneMinHeight": "spacing-finger",
+            "note": "The frame's height from breakpoint-md; each option's least height is control-sm less the frame's edge and inset (4 on track, 2 on outline and solid, none on tint), and a finger below breakpoint-md. An icon-only option has 6 each side in place of 10, and is at least a finger wide below breakpoint-md."
+        },
+        "md": {
+            "height": "density.control",
+            "padX": 12,
+            "icon": 14,
+            "gap": 6,
+            "text": "text.sm",
+            "phoneMinHeight": "spacing-finger",
+            "note": "The frame is at least control tall from breakpoint-md and each option at least control-sm; below breakpoint-md the frame is a grid two wide filling the row, each cell a finger tall with 4 above and below its face, an odd last option spanning both."
+        }
+    },
+    "layout": {
+        "tintGap": {"value": 2, "note": "Between the options of the tint look; the other looks set them edge to edge."},
+        "frameInset": {"value": 1, "note": "The track look's padding inside its edge."},
+        "dot": {"value": 6, "note": "The dot's diameter (parts/dot at sm)."},
+        "iconOnlyPadX": {"value": 6, "note": "An icon-only option's padding each side, at sm."},
+        "iconOnlyPhoneWidth": {
+            "value": "spacing-finger",
+            "note": "An icon-only option's least width below breakpoint-md, so its tooltip's finger hit area stays inside the control and the pane holding it."
+        }
+    },
+    "states": {
+        "rest": {"means": "An option that is not the value: muted-foreground, no ground."},
+        "hover": {"means": "The pointer over an option that is not the value and not off.", "reached": "pointer over"},
+        "chosen": {
+            "means": "The option that is the value, in the variant's chosen look, at 450.",
+            "reached": "value",
+            "sokkel-ui": "aria-pressed"
+        },
+        "off": {
+            "means": "An option that shows but cannot be chosen: the faint ink, no hover, the not-allowed pointer. It still takes focus, so its hint can say why; a press does nothing.",
+            "reached": "disabled on the option",
+            "sokkel-ui": "aria-disabled"
+        },
+        "disabled": {
+            "means": "The whole control cannot be used: at disabled-opacity, its options out of the tab order, no hover.",
+            "reached": "disabled",
+            "effect": {"piece": "frame", "opacity": "disabled-opacity", "focusable": false}
+        },
+        "keyFocus": {
+            "means": "Keyboard focus on an option: the focus outline in ring, 1 off, drawn over its neighbours.",
+            "reached": "Tab",
+            "on": "keyboard",
+            "effect": {"piece": "option", "ring": {"color": "ring", "width": "focus-ring-width", "offset": 1}}
+        }
+    },
+    "variants": {
+        "track": {
+            "rest": {
+                "ink": "muted-foreground",
+                "radius": "radius-mini",
+                "note": "The option on the track's frame: muted with a border edge (background and border-strong in dark)."
+            },
+            "hover": {"ground": "foreground/5", "ink": "foreground"},
+            "chosen": {
+                "ground": "card",
+                "ink": "foreground",
+                "weight": 450,
+                "ring": {"color": "border-strong", "width": 1, "dark": {"color": "input"}},
+                "note": "Raised: the node shadow in light, none in dark.",
+                "dark": {"ground": "input/70"}
+            },
+            "off": {"ink": "faint"}
+        },
+        "tint": {
+            "rest": {"ink": "muted-foreground", "radius": "radius-control", "note": "No frame."},
+            "hover": {"ground": "hover", "ink": "foreground"},
+            "chosen": {"ground": "primary/15", "ink": "primary-ink", "weight": 450},
+            "off": {"ink": "faint"}
+        },
+        "outline": {
+            "rest": {
+                "ink": "muted-foreground",
+                "note": "Square, in a frame with a border-strong edge and dividers, radius-control, which clips the outer options' corners."
+            },
+            "hover": {"ground": "hover", "ink": "foreground"},
+            "chosen": {"ground": "secondary", "ink": "foreground", "weight": 450},
+            "off": {"ink": "faint"}
+        },
+        "solid": {
+            "rest": {
+                "ink": "muted-foreground",
+                "note": "Square, in a frame with a border edge, radius-control, which clips the outer options' corners."
+            },
+            "hover": {"ground": "hover", "ink": "foreground"},
+            "chosen": {"ground": "primary", "ink": "primary-foreground", "weight": 450},
+            "off": {"ink": "faint"}
+        }
+    },
+    "pieces": {
+        "frame": {
+            "rest": {
+                "ground": "muted",
+                "edge": "border",
+                "radius": "radius-control",
+                "note": "The track look's frame; outline's has no ground and a border-strong edge with border-strong dividers, solid's no ground and a border edge, tint none.",
+                "dark": {"ground": "background", "edge": "border-strong"}
+            },
+            "disabled": {"opacity": "disabled-opacity"}
+        },
+        "count": {
+            "rest": {
+                "ink": "inherit",
+                "weight": 400,
+                "note": "The option's ink at 70 percent, in the mono face with tabular figures."
+            }
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Moves focus to the next option: every option is in the tab order, an off one included."
+        },
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Chooses the focused option; on an off option it does nothing.",
+            "when": "an option has focus"
+        }
+    ],
+    "words": {},
+    "messages": {},
+    "appText": {"label": "The group's name.", "options": "Each option's label, its hint, its count and its icon."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The options are native buttons with aria-pressed in a div with role group; there is no roving focus and no arrow keys, as a row of toggles.",
+            "An option with a tooltip is Base UI's tooltip trigger rendering the button; the trigger adds the finger hit area (FINGER_HIT) below md.",
+            "An icon-only option is left out of the widest-label cell, so the labelled options share their width among themselves.",
+            "className lays the control out in its container."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "gaps",
+            "spec": "This spec.",
+            "today": "As of 512295a: Segmented takes the options' labels, the variant, counts, dots, fill and off options with their hint. No icon or iconOnly, no md size (each option 24, 28 or 26 tall by variant, a finger on a phone), no hint on an option that is not off, no disabled on the whole control and no group name; the chosen option is set in the badge role's weight."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "not built yet",
+            "spec": "This spec.",
+            "today": "As of c0c1668: no Segmented of its own; yes-no-field and message-composer each draw their own two-option choice."
+        }
+    ]
+}
