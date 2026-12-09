@@ -1,16 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Boxes, ListTree, MessageSquare, SlidersHorizontal } from 'lucide-react'
+import { Boxes, ExternalLink, ListTree, MessageSquare, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 
 import { AssetGrid } from '@winterop-com/sokkel-ui/AssetGrid'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { Dock } from '@winterop-com/sokkel-ui/Dock'
-import { Fill, Stack } from '@winterop-com/sokkel-ui/Layout'
-import { LogView } from '@winterop-com/sokkel-ui/LogView'
-import { PaneTabs, type PaneTab } from '@winterop-com/sokkel-ui/PaneTabs'
+import { Fill, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { LogView, type LogLine } from '@winterop-com/sokkel-ui/LogView'
+import { PaneTabs, paneTabId, type PaneTab } from '@winterop-com/sokkel-ui/PaneTabs'
 import { PanelSection } from '@winterop-com/sokkel-ui/SidePanel'
 import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { Tree } from '@winterop-com/sokkel-ui/Tree'
+import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import {
@@ -69,6 +70,25 @@ const MENU = (
     </>
 )
 
+/** A pipeline step's settings. */
+const STEP = (
+    <DescriptionList
+        size="sm"
+        items={[
+            { term: 'Step', value: 'transform' },
+            { term: 'Job', value: 'nightly-export' },
+            { term: 'Runs on', value: 'worker' },
+        ]}
+    />
+)
+
+/** What checking the step found. */
+const PROBLEMS: LogLine[] = [
+    { at: '02:00:01', level: 'error', text: 'transform: input "orders" is not produced by fetch' },
+    { at: '02:00:01', level: 'warning', text: 'transform: timeout above 30m is clamped' },
+    { at: '02:00:01', level: 'warning', text: 'upload: target host api.example.org is not reachable from worker' },
+]
+
 /** The tabs over their content, Hierarchy shown, with the pane's add and more buttons. */
 export const Tabs: StoryObj = {
     render: () => (
@@ -119,25 +139,125 @@ function Closing() {
 /** + adds a closable Scene tab and shows it; its close button, a middle click, Delete or Backspace closes it. */
 export const AddAndClose: StoryObj = { name: 'Add and close', render: () => <Closing /> }
 
-/** The three sizes, `xs`, `sm` and `md` (the default), each a strip alone over a panel the app draws. */
+/** The three sizes, `xs`, `sm` and `md` (the default), each a pane over its content. */
 export const Sizes: StoryObj = {
     render: () => (
         <TooltipProvider>
-            <Stack gap="lg" className="bg-sidebar p-4 text-sidebar-foreground">
+            <Row gap="none" align="stretch" className="h-svh divide-x divide-border bg-sidebar text-sidebar-foreground">
                 {(['xs', 'sm', 'md'] as const).map((size) => (
                     <PaneTabs
                         key={size}
                         size={size}
-                        tabs={LEFT.map(({ id, label }) => ({ id, label }))}
+                        tabs={LEFT.map(({ id, label, content }) => ({ id, label, content }))}
                         defaultValue="hierarchy"
                         onAdd={() => undefined}
                         menu={MENU}
+                        label={`Pane, ${size}`}
+                        className="min-w-0 flex-1"
                     />
                 ))}
-            </Stack>
+            </Row>
         </TooltipProvider>
     ),
 }
+
+/** The tabs of a pane of findings: a `count` after a label in figures, and a `disabled` tab whose `hint` says why. */
+export const Counts: StoryObj = {
+    render: () => (
+        <TooltipProvider>
+            <Fill className="h-svh bg-sidebar text-sidebar-foreground">
+                <PaneTabs
+                    tabs={[
+                        { id: 'step', label: 'Step', content: <PanelSection title="Step">{STEP}</PanelSection> },
+                        {
+                            id: 'problems',
+                            label: 'Problems',
+                            count: 3,
+                            content: <LogView lines={PROBLEMS} numbered={false} framed={false} className="h-full" />,
+                        },
+                        { id: 'log', label: 'Log', disabled: true, hint: 'Not run yet' },
+                    ]}
+                    defaultValue="problems"
+                    className="h-full"
+                />
+            </Fill>
+        </TooltipProvider>
+    ),
+}
+
+/** A right pane's strip over a panel the app draws, named by `panelId` and labelled by the shown tab. */
+function OwnPanel() {
+    const [shown, setShown] = useState('hierarchy')
+    const panel = 'right-pane'
+    const tab = LEFT.find((each) => each.id === shown) ?? LEFT[0]
+    return (
+        <TooltipProvider>
+            <Row gap="none" align="stretch" className="h-svh bg-background text-foreground">
+                <Fill />
+                <Stack gap="none" className="w-80 border-s border-border bg-sidebar text-sidebar-foreground">
+                    <PaneTabs
+                        tabs={LEFT.map(({ id, label, icon }) => ({ id, label, icon }))}
+                        value={shown}
+                        onValueChange={setShown}
+                        side="right"
+                        menu={MENU}
+                        label="Right pane"
+                        panelId={panel}
+                    />
+                    <div role="tabpanel" id={panel} aria-labelledby={paneTabId(panel, tab.id)} className="min-h-0 flex-1 overflow-auto">
+                        {tab.content}
+                    </div>
+                </Stack>
+            </Row>
+        </TooltipProvider>
+    )
+}
+
+/**
+ * `side="right"`: the more button's menu aligns to the strip's end. The tabs carry no content: the
+ * app draws the panel, names it with `panelId`, and labels it by the shown tab's `paneTabId`.
+ */
+export const RightPane: StoryObj = { name: 'Right pane', render: () => <OwnPanel /> }
+
+/** A bottom pane under the content: a step's settings, its problems counted, and its log off until it runs. */
+function BottomPane() {
+    return (
+        <TooltipProvider>
+            <Stack gap="none" className="h-svh bg-background text-foreground">
+                <Fill />
+                <PaneTabs
+                    tabs={[
+                        { id: 'step', label: 'Step', content: <PanelSection title="Step">{STEP}</PanelSection> },
+                        {
+                            id: 'problems',
+                            label: 'Problems',
+                            count: 3,
+                            content: <LogView lines={PROBLEMS} numbered={false} framed={false} className="h-full" />,
+                        },
+                        { id: 'log', label: 'Log', disabled: true, hint: 'Not run yet' },
+                    ]}
+                    side="bottom"
+                    size="sm"
+                    menu={MENU}
+                    label="Bottom pane"
+                    end={
+                        <Button variant="ghost" size="xs">
+                            <ExternalLink aria-hidden />
+                            Open run
+                        </Button>
+                    }
+                    className="h-64 border-t border-border bg-sidebar text-sidebar-foreground"
+                />
+            </Stack>
+        </TooltipProvider>
+    )
+}
+
+/**
+ * `side="bottom"`: the menu and the tooltips open upward. `end` holds the pane's own control, Open
+ * run, after the more button and outside the tabs' scrolling.
+ */
+export const Bottom: StoryObj = { name: 'Bottom pane', render: () => <BottomPane /> }
 
 /**
  * A dock with tabs at the bottom of the content: Project's assets and the Console's log, the strip's

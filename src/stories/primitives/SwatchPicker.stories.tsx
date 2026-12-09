@@ -25,6 +25,41 @@ export const Skies: StoryObj = {
     render: () => <SwatchPicker label="Sky" options={SKY_OPTIONS} defaultValue="dusk" />,
 }
 
+/** A sphere in a shading mode, drawn in the theme's inks so it follows light and dark. */
+function Sphere({ mode }: { mode: 'lit' | 'flat' | 'wire' }) {
+    return (
+        <svg viewBox="0 0 64 48" aria-hidden className="block size-full bg-muted">
+            {mode === 'wire' ? (
+                <g className="fill-none stroke-foreground" strokeWidth={1}>
+                    <circle cx={32} cy={24} r={16} />
+                    <ellipse cx={32} cy={24} rx={16} ry={6} />
+                    <ellipse cx={32} cy={24} rx={6} ry={16} />
+                </g>
+            ) : (
+                <>
+                    <circle cx={32} cy={24} r={16} className="fill-primary" />
+                    {mode === 'lit' && <circle cx={26} cy={18} r={6} className="fill-primary-foreground opacity-40" />}
+                </>
+            )}
+        </svg>
+    )
+}
+
+/** Pictures drawn as nodes rather than addresses: a viewport's shading, each a sphere in the theme's inks. */
+export const Drawn: StoryObj = {
+    render: () => (
+        <SwatchPicker
+            label="Shading"
+            defaultValue="lit"
+            options={[
+                { value: 'lit', label: 'Lit', image: <Sphere mode="lit" /> },
+                { value: 'unlit', label: 'Unlit', image: <Sphere mode="flat" /> },
+                { value: 'wireframe', label: 'Wireframe', image: <Sphere mode="wire" /> },
+            ]}
+        />
+    ),
+}
+
 /** The three sizes, small, medium and large: each tile at least 64, 88 and 128 wide, sharing the row's rest. */
 export const Sizes: StoryObj = {
     render: () => (
