@@ -146,6 +146,8 @@ export interface LogViewProps {
  * (`onClear`), a Collapse toggle that folds repeats into one line with a count (`collapse`), a
  * search field (`query`) that with `filter` hides the lines that miss it, and a toggle for each level
  * with how many lines it holds (`levels`). Each shows once its handler or its `default` is given.
+ * On a phone each level toggle is a finger wide, so its hit area stays inside the bar even where a
+ * framed log stands flush against a pane's edge.
  */
 export function LogView({
     lines,
@@ -273,7 +275,7 @@ export function LogView({
                                         data-level={level}
                                         aria-pressed={levels.includes(level)}
                                         onClick={() => toggleLevel(level, !levels.includes(level))}
-                                        className={cn('gap-1 px-1.5 tabular-nums', PRESSED)}
+                                        className={cn('gap-1 px-1.5 tabular-nums max-md:min-w-finger', PRESSED)}
                                     >
                                         <Icon aria-hidden className={cn(levels.includes(level) ? ink : 'text-faint')} />
                                         <span className="sr-only">{words.level[level]}</span>
