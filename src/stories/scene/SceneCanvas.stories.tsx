@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Focus, Magnet } from 'lucide-react'
+import { Focus, Magnet, Pause, Play } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { AxisGizmo } from '@winterop-com/sokkel-ui-scene/AxisGizmo'
@@ -18,7 +18,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { LogView, type LogLine } from '@winterop-com/sokkel-ui/LogView'
 import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 
-import { HARBOR, HARBOR_CAMERA } from './harbor'
+import { BEAM, HARBOR, HARBOR_CAMERA, SHAPES, SHAPES_CAMERA } from './harbor'
 
 /**
  * A 3D viewport on three.js. Every story starts from the same camera and draws only when something
@@ -53,6 +53,28 @@ export const Harbor: StoryObj = {
     ),
 }
 
+/** The harbor with the ground grid and its axes turned off by `grid={false}`. */
+export const NoGrid: StoryObj = {
+    name: 'No grid',
+    render: () => (
+        <Ground>
+            <SceneCanvas objects={HARBOR} defaultCamera={HARBOR_CAMERA} grid={false} />
+        </Ground>
+    ),
+}
+
+/**
+ * Every kind of shape, left to right: box, sphere, cylinder, cone, a plane lying flat, a torus, a
+ * mesh the app gives as triangles (a pyramid) and a group of shapes.
+ */
+export const Shapes: StoryObj = {
+    render: () => (
+        <Ground>
+            <SceneCanvas objects={SHAPES} defaultCamera={SHAPES_CAMERA} />
+        </Ground>
+    ),
+}
+
 /** The lighthouse selected, in its box and wearing the move handles; Q, W, E and R switch the tool. */
 export const Selected: StoryObj = {
     render: () => (
@@ -61,6 +83,64 @@ export const Selected: StoryObj = {
         </Ground>
     ),
 }
+
+/** Looking down from above (`defaultView`) with the trawler selected and the rotate tool picked (`defaultTool`). */
+export const TopView: StoryObj = {
+    name: 'Top view',
+    render: () => (
+        <Ground>
+            <SceneCanvas objects={HARBOR} defaultCamera={HARBOR_CAMERA} defaultView="top" defaultSelected="trawler" defaultTool="rotate">
+                <ViewportOverlay placement="top-right">
+                    <AxisGizmo />
+                </ViewportOverlay>
+            </SceneCanvas>
+        </Ground>
+    ),
+}
+
+/** Snapping on, with steps of a whole unit for move and 45 degrees for rotate (`snapSteps`); drag the buoy's handles. */
+export const Snapping: StoryObj = {
+    render: () => (
+        <Ground>
+            <SceneCanvas
+                objects={HARBOR}
+                defaultCamera={HARBOR_CAMERA}
+                defaultSelected="buoy-red"
+                snap
+                snapSteps={{ move: 1, rotate: 45, scale: 0.25 }}
+            >
+                <ViewportOverlay placement="top-left" bar>
+                    <TransformTools />
+                </ViewportOverlay>
+            </SceneCanvas>
+        </Ground>
+    ),
+}
+
+function Playing() {
+    const [playing, setPlaying] = useState(false)
+    const [turn, setTurn] = useState(0)
+    const objects: SceneObject[] = [...HARBOR, { ...BEAM, rotation: [0, turn, 0] }]
+    return (
+        <Ground>
+            <SceneCanvas
+                objects={objects}
+                defaultCamera={HARBOR_CAMERA}
+                playing={playing}
+                onFrame={(seconds) => setTurn((before) => (before + seconds * 90) % 360)}
+            >
+                <ViewportOverlay placement="top" bar>
+                    <IconButton label={playing ? 'Pause' : 'Play'} pressed={playing} onClick={() => setPlaying((on) => !on)}>
+                        {playing ? <Pause /> : <Play />}
+                    </IconButton>
+                </ViewportOverlay>
+            </SceneCanvas>
+        </Ground>
+    )
+}
+
+/** The beam turned by `onFrame` while `playing`; it starts paused, so the story renders the same, and Play runs it. */
+export const Playing_: StoryObj = { name: 'Playing', render: () => <Playing /> }
 
 const fixed = (values: readonly number[]) => values.map((value) => value.toFixed(2)).join(' ')
 

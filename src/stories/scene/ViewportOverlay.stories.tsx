@@ -20,3 +20,22 @@ export const Placements: StoryObj = {
         </Stack>
     ),
 }
+
+/**
+ * Pieces drawn as floating bars: a toolbar down the left edge with a `label` for screen readers, and
+ * one turned across the bottom edge by `orientation`, against the way that edge would run them.
+ */
+export const Bars: StoryObj = {
+    render: () => (
+        <Stack gap="none" className="relative h-svh bg-canvas">
+            <ViewportOverlay placement="left" bar label="Layers">
+                <Badge variant="secondary">Ground</Badge>
+                <Badge variant="secondary">Props</Badge>
+            </ViewportOverlay>
+            <ViewportOverlay placement="bottom" bar orientation="vertical" label="Layers">
+                <Badge variant="secondary">Lights</Badge>
+                <Badge variant="secondary">Cameras</Badge>
+            </ViewportOverlay>
+        </Stack>
+    ),
+}

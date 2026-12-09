@@ -64,3 +64,50 @@ export const HARBOR: SceneObject[] = [
 
 /** The camera every harbor story starts from, so each renders the same. */
 export const HARBOR_CAMERA: SceneCamera = { position: [15, 11, 17], target: [1.5, 1, 0] }
+
+/** The lighthouse's beam: a long thin box through the lantern, which a playing scene turns. */
+export const BEAM: SceneObject = {
+    id: 'beam',
+    name: 'Beam',
+    kind: 'box',
+    position: [5, 5, -3],
+    scale: [9, 0.12, 0.12],
+    color: 'gold',
+}
+
+const PYRAMID = {
+    positions: [-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5, 0, 1, 0],
+    indices: [0, 2, 1, 0, 3, 2, 0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4],
+}
+
+/** One of every kind of shape in a row along X, at unit size. */
+export const SHAPES: SceneObject[] = [
+    { id: 'box', name: 'Box', kind: 'box', position: [-7, 0.5, 0], color: 'steelblue' },
+    { id: 'sphere', name: 'Sphere', kind: 'sphere', position: [-5, 0.5, 0], color: 'seagreen' },
+    { id: 'cylinder', name: 'Cylinder', kind: 'cylinder', position: [-3, 0.5, 0], color: 'ivory' },
+    { id: 'cone', name: 'Cone', kind: 'cone', position: [-1, 0.5, 0], color: 'firebrick' },
+    { id: 'plane', name: 'Plane', kind: 'plane', position: [1, 0.01, 0], scale: [1.4, 1, 1.4], color: 'peru' },
+    {
+        id: 'torus',
+        name: 'Torus',
+        kind: 'torus',
+        position: [3, 0.15, 0],
+        rotation: [90, 0, 0],
+        scale: [1.4, 1.4, 1.4],
+        color: 'darkorange',
+    },
+    { id: 'pyramid', name: 'Pyramid', kind: 'mesh', position: [5, 0, 0], mesh: PYRAMID, color: 'gold' },
+    {
+        id: 'buoy',
+        name: 'Buoy',
+        kind: 'group',
+        position: [7, 0, 0],
+        children: [
+            { kind: 'cylinder', position: [0, 0.15, 0], scale: [1, 0.3, 1], color: 'whitesmoke' },
+            { kind: 'cone', position: [0, 0.8, 0], scale: [0.64, 1, 0.64], color: 'seagreen' },
+        ],
+    },
+]
+
+/** The camera the shapes story starts from. */
+export const SHAPES_CAMERA: SceneCamera = { position: [0, 6, 12], target: [0, 0.5, 0] }

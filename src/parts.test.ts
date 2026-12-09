@@ -180,6 +180,11 @@ import { Shell, SHELL_WORDS, type ShellProps } from '@winterop-com/sokkel-ui/She
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
+import { AXIS_GIZMO_WORDS, AxisGizmo, SCENE_VIEWS, type SceneView } from '@winterop-com/sokkel-ui-scene/AxisGizmo'
+import { SCENE_CANVAS_WORDS } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
+import { TRANSFORM_SPACE_WORDS, TransformSpace } from '@winterop-com/sokkel-ui-scene/TransformSpace'
+import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@winterop-com/sokkel-ui-scene/TransformTools'
+import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { ThemePicker, type ThemePickerProps } from '@winterop-com/sokkel-ui/ThemePicker'
@@ -7834,6 +7839,168 @@ const DOCK_LAYOUT_ADAPTER: Adapter = {
     },
 }
 
+// Scene
+
+const SCENE_SOURCE = (path: string) => withShared(join(ROOT, 'packages', 'scene', 'src', path))
+const SCENE_CANVAS = SCENE_SOURCE('SceneCanvas.tsx')
+const SCENE_ENGINE = SCENE_SOURCE('engine.ts')
+/** Whether the canvas picks a tool by its key while it has the focus itself. */
+const sceneToolKey = (key: string, tool: string) =>
+    toolOfKey(key) === tool &&
+    toolOfKey(key.toLowerCase()) === tool &&
+    /const picked = toolOfKey\(event\.key\)\s*if \(picked !== undefined\) setTool\(picked\)/.test(SCENE_CANVAS)
+        ? true
+        : `${key} does not pick ${tool} in the focused viewport`
+
+const SCENE_CANVAS_ADAPTER: Adapter = {
+    wordObjects: { SCENE_CANVAS_WORDS },
+    complete: ['SCENE_CANVAS_WORDS'],
+    words: {
+        label: 'SCENE_CANVAS_WORDS.label',
+        loading: 'SCENE_CANVAS_WORDS.loading',
+        unavailable: 'SCENE_CANVAS_WORDS.unavailable',
+        failed: 'SCENE_CANVAS_WORDS.failed',
+        retry: 'SCENE_CANVAS_WORDS.retry',
+    },
+    options: {
+        tool: SCENE_TOOLS,
+        defaultTool: SCENE_TOOLS,
+        space: ['world', 'local'],
+        defaultSpace: ['world', 'local'],
+        view: SCENE_VIEWS,
+        defaultView: SCENE_VIEWS,
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Q (the viewport has focus)': () => sceneToolKey('Q', 'select'),
+        'W (the viewport has focus)': () => sceneToolKey('W', 'move'),
+        'E (the viewport has focus)': () => sceneToolKey('E', 'rotate'),
+        'R (the viewport has focus)': () => sceneToolKey('R', 'scale'),
+        'F (the viewport has focus)': () =>
+            /event\.key === 'f' \|\| event\.key === 'F'\) scene\?\.frame\(\)/.test(SCENE_CANVAS) ? true : 'F does not frame the selection',
+        'Escape (the viewport has focus)': () =>
+            /event\.key === 'Escape'\) setSelected\(null\)/.test(SCENE_CANVAS) ? true : 'Escape does not drop the selection',
+        Click: () =>
+            /events\.select\(hit === null \? null : idOf\(hit\)\)/.test(SCENE_ENGINE)
+                ? true
+                : 'a click does not pick the object under it, or clear on nothing',
+        Drag: () =>
+            /new TransformControls\(/.test(SCENE_ENGINE) && /new OrbitControls\(/.test(SCENE_ENGINE)
+                ? true
+                : "a drag does not move the handles or orbit the camera on three.js's controls",
+    },
+}
+
+const VIEWPORT_OVERLAY_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        placement: VIEWPORT_PLACEMENTS,
+        orientation: ['horizontal', 'vertical'],
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Tab: () =>
+            draw(ViewportOverlay, { label: 'Tools', children: createElement('button', { type: 'button' }, 'Frame') }).some(
+                (element) => element.tag === 'button' && focusable(element),
+            )
+                ? true
+                : 'the pieces in the bar are out of the tab order',
+    },
+}
+
+/** The view a gizmo is set to after Enter is pressed on its end for `end`. */
+const gizmoPressed = (end: SceneView, key: string) => {
+    let heard: string = 'nothing'
+    return liveWaiting(createElement(AxisGizmo, { onViewChange: (view: SceneView) => (heard = view) }), async (box) => {
+        await pressWaiting(box.querySelector(`[data-view="${end}"]`), key)
+        return heard
+    })
+}
+
+const AXIS_GIZMO_ADAPTER: Adapter = {
+    wordObjects: { AXIS_GIZMO_WORDS },
+    complete: ['AXIS_GIZMO_WORDS'],
+    words: Object.fromEntries(['label', ...SCENE_VIEWS].map((key) => [key, `AXIS_GIZMO_WORDS.${key}`])),
+    options: {
+        view: SCENE_VIEWS,
+        defaultView: SCENE_VIEWS,
+        size: ['sm', 'md'],
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Tab: () =>
+            draw(AxisGizmo, {}).filter((element) => element.attrs['data-view'] !== undefined && element.attrs.tabindex === '0').length === 6
+                ? true
+                : 'the six ends are not each in the tab order',
+        'Enter, Space (an end has focus)': async () => {
+            const said = `${await gizmoPressed('top', 'Enter')} ${await gizmoPressed('front', ' ')}`
+            return said === 'top front' ? true : `Enter and Space on the ends gave ${said}`
+        },
+        Click: () =>
+            /onClick: \(\) => look\(end\.view\)/.test(SCENE_SOURCE('AxisGizmo.tsx')) ? true : 'a press on an end does not look down it',
+    },
+}
+
+const TRANSFORM_TOOLS_ADAPTER: Adapter = {
+    wordObjects: { TRANSFORM_TOOLS_WORDS },
+    complete: ['TRANSFORM_TOOLS_WORDS'],
+    words: Object.fromEntries(['label', ...SCENE_TOOLS].map((key) => [key, `TRANSFORM_TOOLS_WORDS.${key}`])),
+    options: {
+        value: SCENE_TOOLS,
+        defaultValue: SCENE_TOOLS,
+        orientation: ['horizontal', 'vertical'],
+        size: ['sm', 'md'],
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Tab: BASE_UI('toggle group', 'keeps one tool in the tab order'),
+        'ArrowDown, ArrowRight (a tool has focus)': BASE_UI('toggle group', 'moves the focus to the next tool'),
+        'ArrowUp, ArrowLeft (a tool has focus)': BASE_UI('toggle group', 'moves the focus to the tool before'),
+        'Enter, Space (a tool has focus)': () =>
+            draw(TransformTools, {}).filter((element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined).length ===
+            5
+                ? true
+                : 'the tools are not native toggle buttons',
+        Click: () =>
+            /if \(tool !== undefined\) pick\(tool\)/.test(SCENE_SOURCE('TransformTools.tsx')) ? true : 'a press does not pick the tool',
+    },
+}
+
+const TRANSFORM_SPACE_ADAPTER: Adapter = {
+    wordObjects: { TRANSFORM_SPACE_WORDS },
+    complete: ['TRANSFORM_SPACE_WORDS'],
+    words: {
+        label: 'TRANSFORM_SPACE_WORDS.label',
+        world: 'TRANSFORM_SPACE_WORDS.world',
+        local: 'TRANSFORM_SPACE_WORDS.local',
+    },
+    options: {
+        value: ['world', 'local'],
+        defaultValue: ['world', 'local'],
+        size: ['sm', 'md'],
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'Enter, Space (it has focus)': () =>
+            draw(TransformSpace, {}).find((element) => element.tag === 'button')?.attrs['aria-pressed'] === 'false'
+                ? true
+                : 'the switch is not a native toggle button',
+        Click: () => (/onPressedChange=\{toggle\}/.test(SCENE_SOURCE('TransformSpace.tsx')) ? true : 'a press does not switch the space'),
+    },
+}
+
 // JSON tree
 
 const JSON_TREES = once(() => ({
@@ -14835,6 +15002,11 @@ const ADAPTERS: Record<string, Adapter> = {
     'side-panel': SIDE_PANEL_ADAPTER,
     'pane-tabs': PANE_TABS_ADAPTER,
     'dock-layout': DOCK_LAYOUT_ADAPTER,
+    'scene-canvas': SCENE_CANVAS_ADAPTER,
+    'viewport-overlay': VIEWPORT_OVERLAY_ADAPTER,
+    'axis-gizmo': AXIS_GIZMO_ADAPTER,
+    'transform-tools': TRANSFORM_TOOLS_ADAPTER,
+    'transform-space': TRANSFORM_SPACE_ADAPTER,
     'json-tree': JSON_TREE_ADAPTER,
     'secret-field': SECRET_FIELD_ADAPTER,
     'yes-no-field': YES_NO_FIELD_ADAPTER,
