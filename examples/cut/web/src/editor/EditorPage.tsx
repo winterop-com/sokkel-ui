@@ -2,12 +2,27 @@ import { CLIP_TIMELINE_WORDS, CLIP_TIMELINE_ZOOM, ClipTimeline, zoomStep, type T
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
-import { PaneHeader } from '@winterop-com/sokkel-ui/PaneHeader'
+import { DockLayout, type DockLayoutInput } from '@winterop-com/sokkel-ui/DockLayout'
 import { useRailMode } from '@winterop-com/sokkel-ui/Shell'
-import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { DragDrop } from '@winterop-com/sokkel-ui/DragDrop'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { Copy, Download, PencilLine, Redo2, Scissors, Trash2, Undo2, ZoomIn, ZoomOut, Maximize2, ListX } from 'lucide-react'
+import {
+    Clapperboard,
+    Copy,
+    Download,
+    ChartGantt,
+    ListX,
+    Maximize2,
+    PencilLine,
+    Redo2,
+    Scissors,
+    SlidersHorizontal,
+    Trash2,
+    Type,
+    Undo2,
+    ZoomIn,
+    ZoomOut,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { saveEdit } from '../actions'
@@ -35,7 +50,7 @@ import {
 import { setSoundLevel } from '../sound'
 import { useEditHistory } from '../history'
 import { Bin, type MediaDragValue } from './Bin'
-import { ClipInspector } from './ClipInspector'
+import { ClipActions, ClipInspector } from './ClipInspector'
 import { ExportDialog } from './ExportDialog'
 import { Preview } from './Preview'
 import { usePlayback } from './use-playback'
@@ -54,6 +69,13 @@ function timelineClip(clip: Clip): TimelineClip {
         color: source?.color,
         waveform: source?.kind === 'audio' ? peaksOf(source) : undefined,
     }
+}
+
+/** The editor's panes: the media on the left, the inspector on the right and the timeline under the preview. */
+const CUT_LAYOUT: DockLayoutInput = {
+    left: { panels: ['media'], size: 320 },
+    right: { panels: ['inspector'], size: 320 },
+    bottom: { panels: ['timeline'], size: 360 },
 }
 
 /** How long the edit waits after the last change before it is saved, in milliseconds. */
@@ -214,96 +236,65 @@ export function EditorPage({
     const chosenUnder = edit.clips.some(
         (clip) => (selected.length === 0 || selected.includes(clip.id)) && clip.start < playhead && playhead < end(clip),
     )
+    const timelineActions = (
+        <>
+            <IconButton label="Split at the playhead" size="xs" disabled={!chosenUnder} onClick={split}>
+                <Scissors aria-hidden />
+            </IconButton>
+            <IconButton label="Delete" size="xs" disabled={selected.length === 0} onClick={() => remove(prefs.rippleByDefault)}>
+                <Trash2 aria-hidden />
+            </IconButton>
+            <IconButton label="Ripple delete" size="xs" disabled={selected.length === 0} onClick={() => remove(true)}>
+                <ListX aria-hidden />
+            </IconButton>
+            <IconButton
+                label={CLIP_TIMELINE_WORDS.zoomOut}
+                size="xs"
+                disabled={pixels <= CLIP_TIMELINE_ZOOM.min}
+                onClick={() => zoomBy(-1)}
+            >
+                <ZoomOut aria-hidden />
+            </IconButton>
+            <IconButton label={CLIP_TIMELINE_WORDS.zoomIn} size="xs" disabled={pixels >= CLIP_TIMELINE_ZOOM.max} onClick={() => zoomBy(1)}>
+                <ZoomIn aria-hidden />
+            </IconButton>
+            <IconButton label={CLIP_TIMELINE_WORDS.zoomFit} size="xs" disabled={zoom === undefined} onClick={() => setZoom(undefined)}>
+                <Maximize2 aria-hidden />
+            </IconButton>
+        </>
+    )
     const timeline = (
-        <div className="flex min-h-0 flex-1 flex-col">
-            <PaneHeader
-                title="Timeline"
-                variant="panel"
-                actions={
-                    <>
-                        <IconButton label="Split at the playhead" variant="ghost" size="sm" disabled={!chosenUnder} onClick={split}>
-                            <Scissors aria-hidden />
-                        </IconButton>
-                        <IconButton
-                            label="Delete"
-                            variant="ghost"
-                            size="sm"
-                            disabled={selected.length === 0}
-                            onClick={() => remove(prefs.rippleByDefault)}
-                        >
-                            <Trash2 aria-hidden />
-                        </IconButton>
-                        <IconButton
-                            label="Ripple delete"
-                            variant="ghost"
-                            size="sm"
-                            disabled={selected.length === 0}
-                            onClick={() => remove(true)}
-                        >
-                            <ListX aria-hidden />
-                        </IconButton>
-                        <IconButton
-                            label={CLIP_TIMELINE_WORDS.zoomOut}
-                            variant="ghost"
-                            size="sm"
-                            disabled={pixels <= CLIP_TIMELINE_ZOOM.min}
-                            onClick={() => zoomBy(-1)}
-                        >
-                            <ZoomOut aria-hidden />
-                        </IconButton>
-                        <IconButton
-                            label={CLIP_TIMELINE_WORDS.zoomIn}
-                            variant="ghost"
-                            size="sm"
-                            disabled={pixels >= CLIP_TIMELINE_ZOOM.max}
-                            onClick={() => zoomBy(1)}
-                        >
-                            <ZoomIn aria-hidden />
-                        </IconButton>
-                        <IconButton
-                            label={CLIP_TIMELINE_WORDS.zoomFit}
-                            variant="ghost"
-                            size="sm"
-                            disabled={zoom === undefined}
-                            onClick={() => setZoom(undefined)}
-                        >
-                            <Maximize2 aria-hidden />
-                        </IconButton>
-                    </>
-                }
+        <div className="flex min-h-0 flex-1 flex-col p-2">
+            <ClipTimeline
+                className="min-h-0 flex-1"
+                tracks={edit.tracks}
+                clips={timelineClips}
+                duration={Math.max(length + 5, 30)}
+                playhead={playhead}
+                onPlayheadChange={playback.seek}
+                selected={selected}
+                onSelectedChange={setSelected}
+                onClipsChange={(changes) => apply((current) => applyChanges(current, changes))}
+                onSplit={(id, at) => apply((current) => splitClip(current, id, at)?.edit, `split:${String(at)}`)}
+                onDelete={(ids, ripple) => {
+                    apply((current) => deleteClips(current, ids, ripple || prefs.rippleByDefault))
+                    setSelected([])
+                }}
+                onTrackChange={setTrack}
+                zoom={zoom}
+                onZoomChange={setZoom}
+                onFitChange={setFit}
+                accepts={(drag, track) => drag.kind === 'media' && (drag.value as MediaDragValue).kind === track.kind}
+                onDrop={({ data, track, at }) => {
+                    const source = sourceOf((data.value as MediaDragValue).source)
+                    const done = source === undefined ? undefined : dropSource(edit, source, track, at)
+                    if (done === undefined) return
+                    apply(done.edit)
+                    setSelected([done.id])
+                }}
+                fps={FPS}
+                snap={prefs.snap}
             />
-            <div className="flex min-h-0 flex-1 flex-col p-2">
-                <ClipTimeline
-                    className="min-h-0 flex-1"
-                    tracks={edit.tracks}
-                    clips={timelineClips}
-                    duration={Math.max(length + 5, 30)}
-                    playhead={playhead}
-                    onPlayheadChange={playback.seek}
-                    selected={selected}
-                    onSelectedChange={setSelected}
-                    onClipsChange={(changes) => apply((current) => applyChanges(current, changes))}
-                    onSplit={(id, at) => apply((current) => splitClip(current, id, at)?.edit, `split:${String(at)}`)}
-                    onDelete={(ids, ripple) => {
-                        apply((current) => deleteClips(current, ids, ripple || prefs.rippleByDefault))
-                        setSelected([])
-                    }}
-                    onTrackChange={setTrack}
-                    zoom={zoom}
-                    onZoomChange={setZoom}
-                    onFitChange={setFit}
-                    accepts={(drag, track) => drag.kind === 'media' && (drag.value as MediaDragValue).kind === track.kind}
-                    onDrop={({ data, track, at }) => {
-                        const source = sourceOf((data.value as MediaDragValue).source)
-                        const done = source === undefined ? undefined : dropSource(edit, source, track, at)
-                        if (done === undefined) return
-                        apply(done.edit)
-                        setSelected([done.id])
-                    }}
-                    fps={FPS}
-                    snap={prefs.snap}
-                />
-            </div>
         </div>
     )
 
@@ -339,62 +330,43 @@ export function EditorPage({
                 }}
             />
             <DragDrop>
-                <SplitPane
-                    direction="down"
-                    id="cut-rows"
+                <DockLayout
+                    id="cut-editor"
                     className="min-h-0 flex-1"
-                    defaultShare={0.52}
-                    minShare={0.35}
-                    maxShare={0.8}
-                    first={
-                        <SplitPane
-                            id="cut-bin"
-                            defaultShare={0.24}
-                            minShare={0.15}
-                            maxShare={0.4}
-                            narrowBelow={720}
-                            first={
-                                <Bin
-                                    onAdd={(source) => place(source, 'playhead')}
-                                    onAppend={(source) => place(source, 'end')}
-                                    onTitle={title}
-                                />
-                            }
-                            second={
-                                <SplitPane
-                                    id="cut-inspector"
-                                    defaultShare={0.66}
-                                    minShare={0.45}
-                                    maxShare={0.8}
-                                    narrowBelow={720}
-                                    first={
-                                        <Preview
-                                            edit={edit}
-                                            length={length}
-                                            playback={playback}
-                                            light={prefs.lightPreview}
-                                            level={level}
-                                            muted={muted}
-                                            onLevelChange={setLevel}
-                                            onMutedChange={setMuted}
-                                        />
-                                    }
-                                    second={
-                                        <ClipInspector
-                                            edit={edit}
-                                            selected={selected}
-                                            playhead={playhead}
-                                            onPatch={patch}
-                                            onSplit={split}
-                                            onDelete={remove}
-                                        />
-                                    }
-                                />
-                            }
-                        />
-                    }
-                    second={timeline}
-                />
+                    panels={[
+                        {
+                            id: 'media',
+                            title: 'Media',
+                            icon: Clapperboard,
+                            content: <Bin onAdd={(source) => place(source, 'playhead')} onAppend={(source) => place(source, 'end')} />,
+                            actions: (
+                                <IconButton label="Add a title at the playhead" size="xs" onClick={title}>
+                                    <Type aria-hidden />
+                                </IconButton>
+                            ),
+                        },
+                        {
+                            id: 'inspector',
+                            title: 'Inspector',
+                            icon: SlidersHorizontal,
+                            content: <ClipInspector edit={edit} selected={selected} onPatch={patch} />,
+                            actions: <ClipActions edit={edit} selected={selected} playhead={playhead} onSplit={split} onDelete={remove} />,
+                        },
+                        { id: 'timeline', title: 'Timeline', icon: ChartGantt, content: timeline, actions: timelineActions },
+                    ]}
+                    defaultValue={CUT_LAYOUT}
+                >
+                    <Preview
+                        edit={edit}
+                        length={length}
+                        playback={playback}
+                        light={prefs.lightPreview}
+                        level={level}
+                        muted={muted}
+                        onLevelChange={setLevel}
+                        onMutedChange={setMuted}
+                    />
+                </DockLayout>
             </DragDrop>
             {exporting && <ExportDialog name={project.name} edit={edit} size={prefs.exportSize} onClose={() => setExporting(false)} />}
         </>
