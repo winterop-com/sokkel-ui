@@ -14,7 +14,6 @@ import { template } from './seed'
 /** A question the studio is asking in a dialog. */
 export type Asking =
     | { kind: 'new'; project: Project; fileKind: FileKind }
-    | { kind: 'rename'; id: string }
     | { kind: 'delete'; id: string }
     /** Tabs with changes not saved, about to close. */
     | { kind: 'close'; ids: string[] }

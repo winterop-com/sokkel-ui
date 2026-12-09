@@ -165,6 +165,7 @@ export function ChatSettingsPanel({ conversation }: { conversation: Conversation
                                     <SliderField
                                         id="temperature"
                                         label="Temperature"
+                                        editable
                                         value={settings.temperature}
                                         onValueChange={(temperature) => setSettings(conversation.id, { temperature })}
                                         max={2}
@@ -175,6 +176,7 @@ export function ChatSettingsPanel({ conversation }: { conversation: Conversation
                                     <SliderField
                                         id="top-p"
                                         label="Top p"
+                                        editable
                                         value={settings.topP}
                                         onValueChange={(topP) => setSettings(conversation.id, { topP })}
                                         max={1}

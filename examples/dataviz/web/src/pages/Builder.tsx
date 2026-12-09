@@ -18,7 +18,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
-import { ToggleGroup, ToggleGroupItem } from '@winterop-com/sokkel-ui/primitives/toggle-group'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Page } from '@winterop-com/sokkel-ui/Shell'
@@ -409,28 +408,18 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                     </Stack>
                 </Section>
                 <Section title="View">
-                    <ToggleGroup
-                        aria-label="View"
-                        variant="outline"
+                    <Segmented
+                        label="View"
                         size="sm"
-                        spacing={1}
-                        className="flex-wrap"
-                        value={[spec.view]}
-                        onValueChange={(next: string[]) => {
-                            const [chosen] = next
-                            if (chosen !== undefined) setView(chosen as ViewKind)
-                        }}
-                    >
-                        {VIEWS.map((view) => {
-                            const Icon = VIEW_ICONS[view.value]
-                            return (
-                                <ToggleGroupItem key={view.value} value={view.value} aria-label={view.label} title={view.description}>
-                                    <Icon aria-hidden />
-                                    {view.label}
-                                </ToggleGroupItem>
-                            )
-                        })}
-                    </ToggleGroup>
+                        value={spec.view}
+                        onValueChange={setView}
+                        options={VIEWS.map((view) => ({
+                            value: view.value,
+                            label: view.label,
+                            hint: view.description,
+                            icon: VIEW_ICONS[view.value],
+                        }))}
+                    />
                 </Section>
                 <Section title="Columns">
                     <Stack gap="md">{slots}</Stack>

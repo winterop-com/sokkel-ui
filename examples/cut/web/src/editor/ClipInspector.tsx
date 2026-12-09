@@ -3,6 +3,7 @@ import { InspectorSection } from '@winterop-com/sokkel-ui/Inspector'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
 import { PaneHeader } from '@winterop-com/sokkel-ui/PaneHeader'
+import { PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
@@ -23,7 +24,7 @@ export function parseTime(text: string): number | null {
     return null
 }
 
-/** A time field written and read as a timecode, a frame a step. */
+/** A time field written and read as a timecode, in an inspector row whose label scrubs it a frame a step. */
 function TimeField({
     id,
     label,
@@ -42,21 +43,27 @@ function TimeField({
     disabled?: boolean
 }) {
     return (
-        <NumberField
-            id={id}
-            label={label}
-            value={value}
-            min={min}
-            max={max}
-            step={FRAME}
-            mono
-            disabled={disabled}
-            format={(seconds) => timecode(seconds)}
-            parse={parseTime}
-            onValueChange={(next) => {
-                if (next !== null && (min === undefined || next >= min - 1e-6) && (max === undefined || next <= max + 1e-6)) onChange(next)
-            }}
-        />
+        <PropertyRow label={label} htmlFor={id}>
+            <NumberField
+                id={id}
+                label={label}
+                bare
+                scrub
+                size="sm"
+                value={value}
+                min={min}
+                max={max}
+                step={FRAME}
+                mono
+                disabled={disabled}
+                format={(seconds) => timecode(seconds)}
+                parse={parseTime}
+                onValueChange={(next) => {
+                    if (next !== null && (min === undefined || next >= min - 1e-6) && (max === undefined || next <= max + 1e-6))
+                        onChange(next)
+                }}
+            />
+        </PropertyRow>
     )
 }
 
@@ -98,56 +105,65 @@ function ClipFields({
                 )}
             </InspectorSection>
             <InspectorSection title="Timing">
-                <TimeField
-                    id={id('start')}
-                    label="Start"
-                    value={clip.start}
-                    min={0}
-                    disabled={locked}
-                    onChange={(start) => onPatch({ start }, 'start')}
-                />
-                {source !== undefined && (
-                    <>
-                        <TimeField
-                            id={id('in')}
-                            label="In point"
-                            value={clip.inPoint}
-                            min={0}
-                            max={clip.inPoint + clip.duration - FRAME}
-                            disabled={locked}
-                            onChange={(inPoint) => onPatch({ inPoint, duration: clip.inPoint + clip.duration - inPoint }, 'in')}
-                        />
-                        <TimeField
-                            id={id('out')}
-                            label="Out point"
-                            value={clip.inPoint + clip.duration}
-                            min={clip.inPoint + FRAME}
-                            max={source.duration}
-                            disabled={locked}
-                            onChange={(out) => onPatch({ duration: out - clip.inPoint }, 'out')}
-                        />
-                    </>
-                )}
-                <TimeField
-                    id={id('duration')}
-                    label="Duration"
-                    value={clip.duration}
-                    min={FRAME}
-                    max={source === undefined ? undefined : source.duration - clip.inPoint}
-                    disabled={locked}
-                    onChange={(duration) => onPatch({ duration }, 'duration')}
-                />
+                <PropertyGroup>
+                    <TimeField
+                        id={id('start')}
+                        label="Start"
+                        value={clip.start}
+                        min={0}
+                        disabled={locked}
+                        onChange={(start) => onPatch({ start }, 'start')}
+                    />
+                    {source !== undefined && (
+                        <>
+                            <TimeField
+                                id={id('in')}
+                                label="In point"
+                                value={clip.inPoint}
+                                min={0}
+                                max={clip.inPoint + clip.duration - FRAME}
+                                disabled={locked}
+                                onChange={(inPoint) => onPatch({ inPoint, duration: clip.inPoint + clip.duration - inPoint }, 'in')}
+                            />
+                            <TimeField
+                                id={id('out')}
+                                label="Out point"
+                                value={clip.inPoint + clip.duration}
+                                min={clip.inPoint + FRAME}
+                                max={source.duration}
+                                disabled={locked}
+                                onChange={(out) => onPatch({ duration: out - clip.inPoint }, 'out')}
+                            />
+                        </>
+                    )}
+                    <TimeField
+                        id={id('duration')}
+                        label="Duration"
+                        value={clip.duration}
+                        min={FRAME}
+                        max={source === undefined ? undefined : source.duration - clip.inPoint}
+                        disabled={locked}
+                        onChange={(duration) => onPatch({ duration }, 'duration')}
+                    />
+                </PropertyGroup>
             </InspectorSection>
             {source?.kind === 'audio' && (
                 <InspectorSection title="Sound">
-                    <SliderField
-                        id={id('volume')}
-                        label="Volume"
-                        value={Math.round((clip.volume ?? 1) * 100)}
-                        max={100}
-                        unit="%"
-                        onValueChange={(volume) => !locked && onPatch({ volume: volume / 100 }, 'volume')}
-                    />
+                    <PropertyGroup>
+                        <PropertyRow label="Volume" htmlFor={id('volume')}>
+                            <SliderField
+                                id={id('volume')}
+                                label="Volume"
+                                inline
+                                editable
+                                size="sm"
+                                value={Math.round((clip.volume ?? 1) * 100)}
+                                max={100}
+                                unit="%"
+                                onValueChange={(volume) => !locked && onPatch({ volume: volume / 100 }, 'volume')}
+                            />
+                        </PropertyRow>
+                    </PropertyGroup>
                 </InspectorSection>
             )}
             <InspectorSection title="About">

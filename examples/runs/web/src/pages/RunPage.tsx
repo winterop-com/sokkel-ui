@@ -2,7 +2,7 @@ import { RunGraph } from '@winterop-com/sokkel-ui-graph/RunGraph'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { JsonTree } from '@winterop-com/sokkel-ui/JsonTree'
 import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
-import { LogView } from '@winterop-com/sokkel-ui/LogView'
+import { LOG_LEVELS, LogView } from '@winterop-com/sokkel-ui/LogView'
 import { MetaLine } from '@winterop-com/sokkel-ui/MetaLine'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Problem } from '@winterop-com/sokkel-ui/Problem'
@@ -145,7 +145,15 @@ export function RunPage({ id }: { id: string }) {
                 </Section>
             )}
             <Section title="Log" meta={live ? 'following' : undefined} flush>
-                <LogView lines={runLog(run, run.at, now)} follow={prefs.followLog} wrap={prefs.wrapLog} framed={false} />
+                <LogView
+                    lines={runLog(run, run.at, now)}
+                    follow={prefs.followLog}
+                    wrap={prefs.wrapLog}
+                    framed={false}
+                    filter
+                    defaultQuery=""
+                    defaultLevels={LOG_LEVELS}
+                />
             </Section>
             <Columns count={3} min="sm" gap="section">
                 <Section title="Run">
