@@ -25,8 +25,21 @@ release and empties it.
   the command palette's kinds, AlertTicker's position, Freshness when stale, Stat's note and
   StatusLine's labels.
 
+- `ClipTimeline` trims from the keyboard: I trims each chosen clip's start to the playhead and O
+  its end, held within its source and its neighbors as a drag is, through `onClipsChange`; a clip
+  on a locked track, or one the playhead stands beyond, stays put.
+- `SceneCanvas` picks objects from the keyboard: in the focused viewport the arrows pick the
+  objects in turn, in the order of `objects`, through `selected` and `onSelectedChange`, each name
+  said politely; Enter calls the new `onInspect(id)` with the selected object, where an app moves
+  focus to its inspector's fields. The handles stay pointer only.
+- `Tour` holds the page. A backdrop takes the presses outside the spotlight, the target's too, and
+  a press there no longer ends the tour (Skip tour, Done and Escape do); focus is trapped in the
+  card and goes back where it was when the tour ends, and keys bound with `useShortcuts` stay quiet
+  meanwhile. A step that wants its target pressed sets the new `interactive`.
+
 ## Added
 
 - Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`
   to `chart-5-badge`, with their color classes; a theme of an app's own derives them from its
   own colors.
+  ||||||| parent of e25ce28d (feat: keys to trim clips and pick scene objects, and a tour that holds the page)

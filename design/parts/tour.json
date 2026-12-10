@@ -15,7 +15,8 @@
     "summary": "A guided tour of a page: one step at a time, each a card beside the part of the page it is about, that part cut out of a dimmed page and outlined.",
     "sources": {"sokkel-ui": ["packages/core/src/components/Tour.tsx", "packages/core/src/components/ui/popover.tsx"]},
     "anatomy": {
-        "spotlight": "Over the page: the step's target cut out of a dim in scrim, 4 around it, rounded by radius-control and outlined 2 in primary; it moves to each step's target. A step with no target, or one not on the page, dims the whole page. The page under the dim takes no presses.",
+        "backdrop": "Over the whole page, under the dim: takes every press outside the card, so the page under a tour takes none, and a press on it changes nothing. On an interactive step the spotlight is cut out of it, so the target takes presses; the rest of the page still takes none.",
+        "spotlight": "Over the page: the step's target cut out of a dim in scrim, 4 around it, rounded by radius-control and outlined 2 in primary; it moves to each step's target. A step with no target, or one not on the page, dims the whole page. It takes no presses itself: the backdrop under it does.",
         "card": "A popover 320 wide, 12 from the target on its side (bottom by default, flipped where there is no room), or in the middle of the page without a target: a column 12 apart.",
         "head": "The step's title (the popover's title), and at the line's end where the tour is at text.xs in muted-foreground.",
         "body": "The step's words, as the popover's description.",
@@ -23,9 +24,15 @@
     },
     "standsOn": {"default": "popover"},
     "options": {
-        "steps": {"type": "rows", "does": "Each step: its target's selector, title, words and side."},
+        "steps": {
+            "type": "rows",
+            "does": "Each step: its target's selector, title, words, side, and interactive (the target takes presses through the spotlight; off by default)."
+        },
         "open": {"type": "boolean", "does": "Whether the tour is showing."},
-        "onOpenChange": {"type": "callback", "does": "Called with false when the tour ends: done, skipped, or Escape."},
+        "onOpenChange": {
+            "type": "callback",
+            "does": "Called with false when the tour ends: done, skipped, or Escape; a press outside the card does not end it."
+        },
         "step": {"type": "number", "does": "The step shown, from 0."},
         "onStepChange": {"type": "callback", "does": "Called with the step moved to."}
     },
@@ -35,6 +42,10 @@
         "centered": {
             "means": "A step with no target: the card in the middle, the whole page dimmed.",
             "reached": "a step without a target, or one not on the page"
+        },
+        "interactive": {
+            "means": "A step marked interactive: its target takes presses through the spotlight, the rest of the page none; focus still stays in the card.",
+            "reached": "a step's interactive"
         }
     },
     "pieces": {
@@ -48,11 +59,20 @@
     },
     "keyboard": [
         {
+            "keys": ["Tab"],
+            "does": "Moves between the card's buttons and stays in the card: focus is trapped there while the tour is open, and goes back where it was when the tour ends.",
+            "when": "the card is open"
+        },
+        {
             "keys": ["Enter"],
             "does": "Moves on, or ends the tour on the last step: the focus starts on Next.",
             "when": "the card is open"
         },
-        {"keys": ["Escape"], "does": "Ends the tour.", "when": "the card is open"}
+        {
+            "keys": ["Escape"],
+            "does": "Ends the tour, focus going back where it was before it began.",
+            "when": "the card is open"
+        }
     ],
     "words": {"progress": "{step} of {steps}", "back": "Back", "next": "Next", "done": "Done", "skip": "Skip tour"},
     "messages": {

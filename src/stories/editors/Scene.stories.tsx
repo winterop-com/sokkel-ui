@@ -30,7 +30,8 @@ import { BEAM, HARBOR, HARBOR_CAMERA } from '../scene/harbor'
  * of a dock layout, with the hierarchy, the inspector, the project and the console docked around it.
  * The selection, the objects and the console are held by the story, so a pick in the hierarchy or
  * the viewport shows in the inspector, and a drag on a handle or an edit in the inspector moves the
- * object in both. It starts paused, so it renders the same every time; Play turns the lighthouse's
+ * object in both. In the focused viewport the arrows pick the objects in the hierarchy's order, and
+ * Enter moves focus to the inspector's Position, whose fields edit the transform. It starts paused, so it renders the same every time; Play turns the lighthouse's
  * beam. The working app is `examples/scene-editor`.
  */
 const meta: Meta = { title: 'Editors/Scene' }
@@ -220,6 +221,7 @@ function SceneEditor() {
                         defaultCamera={HARBOR_CAMERA}
                         selected={selected}
                         onSelectedChange={select}
+                        onInspect={() => document.getElementById('scene-position')?.focus()}
                         snap={snap}
                         playing={playing}
                         onFrame={turnBeam}

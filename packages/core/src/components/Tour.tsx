@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { openOverlay } from '../lib/overlay'
 import { useWords } from '../lib/words'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from './ui/popover'
-import { TOUR_PART } from './Tour.shared'
+import { SPOTLIGHT_PAD, TOUR_PART, spotlightHole } from './Tour.shared'
 
-export { TOUR_MESSAGES, TOUR_PART, TOUR_WORDS } from './Tour.shared'
+export { SPOTLIGHT_PAD, TOUR_MESSAGES, TOUR_PART, TOUR_WORDS, spotlightHole } from './Tour.shared'
 
 /** One stop of a tour: the part of the page it points at, and what it says about it. */
 export interface TourStep {
@@ -18,6 +19,8 @@ export interface TourStep {
     body: ReactNode
     /** The side of the target the step's card opens on. */
     side?: 'top' | 'bottom' | 'left' | 'right'
+    /** Lets the target take presses through the spotlight, for a step that asks a person to try it; the page around it never does. */
+    interactive?: boolean
 }
 
 export interface TourWords {
@@ -73,7 +76,9 @@ function useTargetBox(selector: string | undefined, open: boolean): { element: E
 
 /**
  * A guided tour of a page: one step at a time, each a card beside the part of the page it is about,
- * that part cut out of a dimmed page and ringed, the rest of the page held still under the dim.
+ * that part cut out of a dimmed page and ringed. A tour holds the page: a backdrop under the dim
+ * takes every press outside the card, the target's too unless its step is `interactive`, and focus
+ * stays in the card until the tour ends, then goes back where it was.
  * The card says where the tour is, its title and its words, and moves back and on; the last step's
  * button ends it, as Skip tour and Escape do. A step with no target, or one whose target is not on
  * the page, stands in the middle. The app keeps whether the tour has been seen.
@@ -85,6 +90,18 @@ export function Tour({ steps, open, onOpenChange, step, onStepChange, words: giv
     const current = steps.at(at)
     const { element, box } = useTargetBox(current?.target, open)
     const last = at === steps.length - 1
+
+    // A tour holds the page: the keys bound behind it stay quiet, and focus goes back where it was when it ends.
+    useLayoutEffect(() => {
+        if (!open) return undefined
+        const layer = openOverlay()
+        const opener =
+            document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
+        return () => {
+            layer.close()
+            if (opener?.isConnected === true) opener.focus({ preventScroll: true })
+        }
+    }, [open])
 
     const go = (next: number) => {
         if (step === undefined) setOwn(next)
@@ -100,28 +117,35 @@ export function Tour({ steps, open, onOpenChange, step, onStepChange, words: giv
         <>
             <div
                 aria-hidden
+                data-slot="tour-backdrop"
+                className="pointer-events-auto fixed inset-0 z-dialog"
+                style={current.interactive === true && box !== null ? { clipPath: spotlightHole(box) } : undefined}
+            />
+            <div
+                aria-hidden
                 data-slot="tour-spotlight"
                 className={cn(
-                    'pointer-events-auto fixed z-dialog transition-all duration-base motion-reduce:transition-none',
+                    'pointer-events-none fixed z-dialog transition-all duration-base motion-reduce:transition-none',
                     box !== null && 'rounded-control outline-2 outline-primary',
                 )}
                 style={
                     box === null
                         ? { inset: 0, backgroundColor: 'var(--scrim)' }
                         : {
-                              left: box.left - 4,
-                              top: box.top - 4,
-                              width: box.width + 8,
-                              height: box.height + 8,
+                              left: box.left - SPOTLIGHT_PAD,
+                              top: box.top - SPOTLIGHT_PAD,
+                              width: box.width + SPOTLIGHT_PAD * 2,
+                              height: box.height + SPOTLIGHT_PAD * 2,
                               boxShadow: '0 0 0 9999px var(--scrim)',
                           }
                 }
             />
             <Popover
                 open
-                modal={false}
-                onOpenChange={(next) => {
-                    if (!next) end()
+                modal="trap-focus"
+                onOpenChange={(next, details) => {
+                    // A press outside the card lands on the backdrop or the target; only Escape and the buttons end the tour.
+                    if (!next && details.reason !== 'outside-press' && details.reason !== 'focus-out') end()
                 }}
             >
                 <PopoverContent
