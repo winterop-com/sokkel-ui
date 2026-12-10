@@ -51,7 +51,8 @@ import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 /**
  * A board of work items in the library's frame: columns from the backlog to done, each with its
  * count and a limit that warns when it is passed; cards with their code, labels, due date and
- * assignee; a filter bar; swimlanes by project; and the chosen card in the side panel. Cards move
+ * assignee; a filter bar; swimlanes by project; and the chosen card in the side panel, which the
+ * top bar's toggle hides and shows again with the card still chosen. Cards move
  * by drag and drop, or by "Move to" in a card's menu, and the columns move by their heads; the
  * order is kept in the story's state.
  * "Now" is fixed at 5 November 2026, 09:30, so overdue dates draw the same every time.
@@ -458,6 +459,7 @@ function BoardApp({
     const [lanes, setLanes] = useState(initialLanes)
     const [folded, setFolded] = useState<Project[]>([])
     const [chosen, setChosen] = useState<string | null>(open ?? null)
+    const [panelOpen, setPanelOpen] = useState(open !== undefined)
     const [collapsed, setCollapsed] = useState(false)
     const shown = items.filter((item) => matches(item, filters))
     const current = items.find((item) => item.code === chosen)
@@ -479,8 +481,11 @@ function BoardApp({
             done={item.column === 'done'}
             comments={item.comments}
             checklist={{ done: item.checklist.filter((step) => step.done).length, total: item.checklist.length }}
-            selected={item.code === chosen}
-            onSelect={() => setChosen(item.code)}
+            selected={panelOpen && item.code === chosen}
+            onSelect={() => {
+                setChosen(item.code)
+                setPanelOpen(true)
+            }}
             menu={<MoveMenu item={item} onMove={(column) => setItems((now) => moveItem(now, item.code, column, undefined, null))} />}
         />
     )
@@ -507,10 +512,8 @@ function BoardApp({
                     />
                 }
                 top={<TopBar trail={[{ label: 'Tidevann', href: '#' }, { label: 'Board' }]} onSearch={() => undefined} />}
-                panelOpen={current !== undefined}
-                onPanelOpenChange={(next) => {
-                    if (!next) setChosen(null)
-                }}
+                panelOpen={panelOpen && current !== undefined}
+                onPanelOpenChange={setPanelOpen}
                 panel={
                     current === undefined ? undefined : (
                         <SidePanel
