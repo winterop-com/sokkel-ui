@@ -25,6 +25,27 @@ export function sameTransform(a: SceneTransform, b: SceneTransform): boolean {
     return near(a.position, b.position) && near(a.rotation, b.rotation) && near(a.scale, b.scale)
 }
 
+/** How much of its tube three.js's rotate rings keep, so a ring reads as a line beside the move arrows' shafts. */
+export const RING_TUBE = 0.7
+
+/**
+ * Thins a torus in place: each vertex moves toward the middle of its tube by `keep`. The positions
+ * are a torus's as `TorusGeometry` lays them out, `radial + 1` rings of `tubular + 1` vertices, in
+ * any orientation, since each tube middle is found as the mean of the tube's own vertices.
+ */
+export function thinTorus(positions: Float32Array, radial: number, tubular: number, keep: number): void {
+    const row = tubular + 1
+    for (let i = 0; i < row; i++) {
+        const middle = [0, 0, 0]
+        for (let j = 0; j < radial; j++) for (let axis = 0; axis < 3; axis++) middle[axis] += positions[(j * row + i) * 3 + axis] / radial
+        for (let j = 0; j <= radial; j++)
+            for (let axis = 0; axis < 3; axis++) {
+                const at = (j * row + i) * 3 + axis
+                positions[at] = middle[axis] + (positions[at] - middle[axis]) * keep
+            }
+    }
+}
+
 export type Engine = typeof import('./engine')
 
 let engine: Promise<Engine> | undefined
