@@ -27,8 +27,8 @@ describe('DescriptionList', () => {
         expect(html.match(/--term-width:/g)).toHaveLength(2)
     })
 
-    it('draws a missing value as the dash in the faint ink', () => {
+    it('draws a missing value as the dash in the muted ink', () => {
         const html = renderToStaticMarkup(<DescriptionList items={[{ term: 'Finished', value: null }]} />)
-        expect(html).toMatch(/<dd class="[^"]*text-faint[^"]*">—<\/dd>/)
+        expect(html).toMatch(/<dd class="[^"]*text-muted-foreground[^"]*">—<\/dd>/)
     })
 })

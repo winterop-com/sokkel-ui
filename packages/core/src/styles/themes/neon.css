@@ -7,6 +7,18 @@ html[data-theme='neon'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    --primary-hover: oklch(0.495 0.22 357.7);
+    --critical-hover: oklch(0.495 0.2 32.1);
+    --chart-1-ink: oklch(0.44 0.18 2.1);
+    --chart-2-ink: oklch(0.423 0.079 220.8);
+    --chart-3-ink: oklch(0.425 0.095 162.2);
+    --chart-4-ink: oklch(0.446 0.159 285.1);
+    --chart-5-ink: oklch(0.453 0.098 72.6);
+    --chart-1-foreground: var(--background);
+    --chart-2-foreground: oklch(0.965 0.014 299.8);
+    --chart-3-foreground: oklch(0.12 0.014 299.8);
+    --chart-4-foreground: var(--background);
+    --chart-5-foreground: oklch(0.27 0.014 299.8);
     --background: oklch(0.96 0.014 300);
     --foreground: oklch(0.225 0.05 300);
     --card: oklch(0.995 0.003 300);
@@ -16,15 +28,15 @@ html[data-theme='neon'],
     --primary: oklch(0.545 0.22 358);
     --primary-foreground: oklch(0.99 0.006 300);
     --brand: #d63a80;
-    --primary-ink: oklch(0.5 0.205 358);
+    --primary-ink: oklch(0.485 0.199 358.4);
     --secondary: oklch(0.925 0.024 300);
     --secondary-foreground: oklch(0.26 0.05 300);
     --muted: oklch(0.895 0.03 300);
-    --muted-foreground: oklch(0.465 0.06 300);
+    --muted-foreground: oklch(0.46 0.059 299.4);
     --faint: oklch(0.565 0.06 300);
     --accent: oklch(0.915 0.05 215);
     --accent-foreground: oklch(0.36 0.066 215);
-    --destructive: oklch(0.545 0.2 32);
+    --destructive: oklch(0.466 0.193 29.2);
     --border: oklch(0.87 0.035 300);
     --border-strong: oklch(0.81 0.045 300);
     --input: oklch(0.83 0.045 300);
@@ -85,6 +97,15 @@ html[data-theme='neon'],
     --code-bracket-1: oklch(0.5 0.175 85);
     --code-bracket-2: oklch(0.5 0.175 320);
     --code-bracket-3: oklch(0.5 0.175 230);
+    --critical-ink: oklch(0.407 0.169 29.2);
+    --good-ink: oklch(0.395 0.085 164.8);
+    --info-ink: oklch(0.391 0.075 215.8);
+    --warning-ink: oklch(0.431 0.098 84.5);
+    --kind-blue-ink: oklch(0.425 0.1 264.7);
+    --kind-green-ink: oklch(0.415 0.101 125.4);
+    --kind-jade-ink: oklch(0.409 0.089 163);
+    --kind-teal-ink: oklch(0.414 0.071 202.8);
+    --editor-gutter-ink: oklch(0.554 0.015 251.7);
 }
 
 html.dark[data-theme='neon'],
@@ -95,6 +116,18 @@ html.dark[data-theme='neon'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
+    --primary-hover: oklch(0.715 0.245 358.1);
+    --critical-hover: oklch(0.73 0.208 32);
+    --chart-1-ink: oklch(0.734 0.204 348.7);
+    --chart-2-ink: var(--chart-2);
+    --chart-3-ink: var(--chart-3);
+    --chart-4-ink: var(--chart-4);
+    --chart-5-ink: var(--chart-5);
+    --chart-1-foreground: var(--background);
+    --chart-2-foreground: var(--background);
+    --chart-3-foreground: var(--background);
+    --chart-4-foreground: var(--background);
+    --chart-5-foreground: var(--background);
     --background: oklch(0.134 0.045 296);
     --foreground: oklch(0.93 0.037 299);
     --card: oklch(0.197 0.063 297);
@@ -104,7 +137,7 @@ html.dark[data-theme='neon'],
     --primary: oklch(0.665 0.245 358);
     --primary-foreground: oklch(0.14 0.045 296);
     --brand: #d63a80;
-    --primary-ink: var(--primary);
+    --primary-ink: oklch(0.696 0.229 354.1);
     --secondary: oklch(0.262 0.077 297);
     --secondary-foreground: oklch(0.93 0.037 299);
     --muted: oklch(0.262 0.077 297);
@@ -112,7 +145,7 @@ html.dark[data-theme='neon'],
     --faint: oklch(0.65 0.095 302);
     --accent: oklch(0.3 0.07 240);
     --accent-foreground: oklch(0.85 0.14 209);
-    --destructive: oklch(0.68 0.208 32);
+    --destructive: oklch(0.717 0.183 32.7);
     --border: oklch(0.34 0.105 294);
     --border-strong: oklch(0.4 0.12 294);
     --input: oklch(0.42 0.13 294);
@@ -173,4 +206,14 @@ html.dark[data-theme='neon'],
     --code-bracket-1: oklch(0.8 0.15 85);
     --code-bracket-2: oklch(0.8 0.15 320);
     --code-bracket-3: oklch(0.8 0.15 230);
+    --critical-foreground: oklch(0.281 0 89.9);
+    --critical-ink: oklch(0.779 0.133 25);
+    --good-ink: oklch(0.837 0.104 154.4);
+    --info-ink: oklch(0.836 0.12 221.8);
+    --warning-ink: oklch(0.852 0.1 65.7);
+    --kind-blue-ink: oklch(0.78 0.11 265);
+    --kind-green-ink: oklch(0.78 0.11 125);
+    --kind-jade-ink: oklch(0.78 0.11 165);
+    --kind-teal-ink: oklch(0.78 0.11 200);
+    --editor-gutter-ink: var(--faint);
 }

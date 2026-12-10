@@ -254,8 +254,8 @@ export function StatPanel({
                                 : good === undefined
                                   ? 'text-muted-foreground'
                                   : good
-                                    ? 'text-good'
-                                    : 'text-critical',
+                                    ? 'text-good-ink'
+                                    : 'text-critical-ink',
                         )}
                     >
                         {rising ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}

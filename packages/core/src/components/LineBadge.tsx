@@ -7,7 +7,7 @@ import type { KindColor } from '../lib/kind'
  */
 export type LineHue = 1 | 2 | 3 | 4 | 5 | KindColor
 
-/** The line's color as a solid block, its code in the page's own ground, which stands out on it in either scheme. */
+/** The line's color as a solid block. */
 const FILL: Record<LineHue, string> = {
     1: 'bg-chart-1',
     2: 'bg-chart-2',
@@ -20,6 +20,21 @@ const FILL: Record<LineHue, string> = {
     pink: 'bg-kind-pink',
     teal: 'bg-kind-teal',
     violet: 'bg-kind-violet',
+}
+
+/** The code's ink on each fill: a chart color's own paired ink, and the page's ground on a kind color. */
+const INK: Record<LineHue, string> = {
+    1: 'text-chart-1-foreground',
+    2: 'text-chart-2-foreground',
+    3: 'text-chart-3-foreground',
+    4: 'text-chart-4-foreground',
+    5: 'text-chart-5-foreground',
+    blue: 'text-background',
+    green: 'text-background',
+    jade: 'text-background',
+    pink: 'text-background',
+    teal: 'text-background',
+    violet: 'text-background',
 }
 
 export type LineBadgeSize = 'sm' | 'md' | 'lg'
@@ -63,11 +78,7 @@ export function LineBadge({ code, hue, color, ink, name, size = 'md', className 
             style={color === undefined ? undefined : { background: color, color: ink }}
             className={cn(
                 'inline-flex shrink-0 items-center justify-center rounded-mini font-semibold tracking-tight whitespace-nowrap tabular-nums',
-                color !== undefined
-                    ? 'text-on-fill'
-                    : hue === undefined
-                      ? 'bg-foreground text-background'
-                      : cn(FILL[hue], 'text-background'),
+                color !== undefined ? 'text-on-fill' : hue === undefined ? 'bg-foreground text-background' : cn(FILL[hue], INK[hue]),
                 SIZE[size],
                 className,
             )}
