@@ -5,6 +5,7 @@ export const DETECTION_TIMELINE_WORDS: DetectionTimelineWords = {
     timeline: 'Detections over time',
     alerts: 'Alerts',
     seek: (name, time) => `Go to ${name} at ${time}`,
+    position: 'Time shown',
 }
 
 /** Where a catalog holds a detection timeline's words, and the arguments its phrases name. */

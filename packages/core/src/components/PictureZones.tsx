@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
@@ -33,17 +33,21 @@ export interface PictureZonesWords {
     point: (zone: string, place: number) => string
     /** What drawing asks of the viewer. */
     drawing: string
+    /** Where the drawing cursor stands, in whole percent of the picture across and down, said as it moves. */
+    cursor: (across: number, down: number) => string
+    /** Said once Enter places a point at the cursor, by its place in the zone drawn. */
+    placed: (place: number) => string
 }
 
 export interface PictureZonesProps {
     zones: readonly PictureZone[]
     /** The zone drawn as chosen; with `onZonesChange` its corners have handles to move. */
     selected?: string
-    /** Makes each zone pressable: a press picks it. */
+    /** Makes each zone pressable: a press picks it, or lets the picked one go. The zones' names become a list of one tab stop, the arrows moving between them and Enter picking. */
     onSelect?: (id: string | undefined) => void
     /** Makes the selected zone's corners movable, by dragging or with the arrow keys; called with every zone, the moved one changed. */
     onZonesChange?: (zones: PictureZone[]) => void
-    /** Draws a new zone of this kind: each press adds a point, Enter or a double press finishes and Escape gives up. */
+    /** Draws a new zone of this kind: each press, or Enter at the cursor the arrows move, adds a point; a double press, or Enter at the last point, finishes and Escape gives up. */
     draw?: 'region' | 'line'
     /** Called with the points of a zone drawn, once it has enough (three for a region, two for a line). */
     onDrawn?: (points: PicturePoint[]) => void
@@ -56,15 +60,29 @@ export interface PictureZonesProps {
 /** Each tone's stroke and fill, as raw tokens. */
 const TONE: Record<ZoneTone, string> = { primary: 'var(--primary)', warning: 'var(--warning)', critical: 'var(--critical)' }
 
-/** How far an arrow key moves a corner, as a share of the picture; Shift moves five times as far. */
+/** How far an arrow key moves a corner or the drawing cursor, as a share of the picture; Shift moves five times as far. */
 const NUDGE = 0.01
+
+/** Where the drawing cursor starts: the middle of the picture. */
+const MIDDLE: PicturePoint = [0.5, 0.5]
+
+/** Points nearer than this, as a share of the picture, are one: a double press is two presses at one point. */
+const SAME = 0.005
+
+/** The arrow keys' moves, in steps across and down. */
+const ARROWS: Record<string, PicturePoint> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+/** The keys that move between the zones' names, by how far they go from the current one. */
+const LIST_KEYS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
 
 /**
  * The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as
  * lines, each in its tone with its name at its first point. Inside a `VideoPlayer`'s `picture` they
- * move with the view. With `onSelect` a press picks a zone; with `onZonesChange` the selected zone's
- * corners are handles a viewer drags, or moves with the arrow keys; with `draw` each press adds a
- * point of a new zone, and Enter or a double press hands its points to `onDrawn`.
+ * move with the view. With `onSelect` a press picks a zone, and the zones' names are a list of one
+ * tab stop that the arrows move through and Enter picks from; with `onZonesChange` the selected
+ * zone's corners are handles a viewer drags, or moves with the arrow keys; with `draw` each press
+ * adds a point of a new zone, or the arrows move a cursor and Enter places a point at it, and a
+ * double press or Enter at the last point hands its points to `onDrawn`.
  */
 export function PictureZones({
     zones,
@@ -80,7 +98,49 @@ export function PictureZones({
     const words = useWords(PICTURE_ZONES_PART, given)
     const layer = useRef<HTMLDivElement>(null)
     const [drawn, setDrawn] = useState<PicturePoint[]>([])
+    const [cursor, setCursor] = useState<PicturePoint>(MIDDLE)
+    const [said, setSaid] = useState('')
+    // A new drawing starts afresh, its cursor in the middle.
+    const [drawing, setDrawing] = useState(draw)
+    if (drawing !== draw) {
+        setDrawing(draw)
+        setDrawn([])
+        setCursor(MIDDLE)
+    }
     const dragging = useRef<{ zone: string; index: number } | null>(null)
+
+    // The zones' names are a list with one tab stop, on the zone the arrows last reached, else the picked one.
+    const listed = onSelect !== undefined && draw === undefined
+    const [focused, setFocused] = useState<string | undefined>()
+    const current = zones.find((zone) => zone.id === focused) ?? zones.find((zone) => zone.id === selected) ?? zones[0]
+    const list = useRef<HTMLDivElement>(null)
+    const pending = useRef<string | null>(null)
+    useEffect(() => {
+        const id = pending.current
+        if (id === null) return
+        pending.current = null
+        list.current?.querySelector<HTMLElement>(`[data-zone-id="${CSS.escape(id)}"]`)?.focus()
+    })
+    const pick = (zone: PictureZone) => onSelect?.(zone.id === selected ? undefined : zone.id)
+    const onListKey = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (current === undefined) return
+        const at = zones.indexOf(current)
+        const by = LIST_KEYS[event.key] as number | undefined
+        const to =
+            by !== undefined
+                ? Math.min(zones.length - 1, Math.max(0, at + by))
+                : event.key === 'Home'
+                  ? 0
+                  : event.key === 'End'
+                    ? zones.length - 1
+                    : undefined
+        if (to !== undefined) {
+            setFocused(zones[to].id)
+            pending.current = zones[to].id
+        } else if (event.key === 'Enter' || event.key === ' ') pick(current)
+        else return
+        event.preventDefault()
+    }
 
     const pointAt = (event: { clientX: number; clientY: number }): PicturePoint => {
         const box = layer.current?.getBoundingClientRect()
@@ -91,19 +151,36 @@ export function PictureZones({
         zones.map((one) => (one.id === zone ? { ...one, points: one.points.map((point, at) => (at === index ? to : point)) } : one))
     const finish = () => {
         // A double press is two presses too; points on top of the one before them are dropped.
-        const kept = drawn.filter((point, at) => at === 0 || Math.hypot(point[0] - drawn[at - 1][0], point[1] - drawn[at - 1][1]) > 0.005)
+        const kept = drawn.filter((point, at) => at === 0 || !same(point, drawn[at - 1]))
         if (draw !== undefined && kept.length >= (draw === 'region' ? 3 : 2)) onDrawn?.(kept)
         setDrawn([])
     }
 
     const onHandleKey = (event: KeyboardEvent<HTMLButtonElement>, zone: PictureZone, index: number) => {
-        const step = event.shiftKey ? NUDGE * 5 : NUDGE
-        const by: Record<string, PicturePoint> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
-        const move = by[event.key] as PicturePoint | undefined
+        const move = ARROWS[event.key] as PicturePoint | undefined
         if (move === undefined || onZonesChange === undefined) return
         event.preventDefault()
-        const [x, y] = zone.points[index]
-        onZonesChange(moved(zone.id, index, [clamp(x + move[0]), clamp(y + move[1])]))
+        onZonesChange(moved(zone.id, index, nudged(zone.points[index], move, event.shiftKey)))
+    }
+    const onDrawKey = (event: KeyboardEvent<HTMLDivElement>) => {
+        const move = ARROWS[event.key] as PicturePoint | undefined
+        if (move !== undefined) {
+            const next = nudged(cursor, move, event.shiftKey)
+            setCursor(next)
+            setSaid(words.cursor(Math.round(next[0] * 100), Math.round(next[1] * 100)))
+        } else if (event.key === 'Enter') {
+            // Enter where the last point stands finishes, as a double press does; elsewhere it places a point.
+            const last = drawn.at(-1)
+            if (last !== undefined && same(last, cursor)) finish()
+            else {
+                setDrawn([...drawn, cursor])
+                setSaid(words.placed(drawn.length + 1))
+            }
+        } else if (event.key === 'Escape') {
+            setDrawn([])
+            onDrawCancel?.()
+        } else return
+        event.preventDefault()
     }
 
     return (
@@ -154,19 +231,40 @@ export function PictureZones({
                 )}
             </svg>
 
-            {zones.map((zone) => {
-                const [x, y] = zone.points[0] ?? [0, 0]
-                return (
-                    <span
-                        key={zone.id}
-                        data-slot="zone-name"
-                        className="absolute -translate-y-full rounded-mini bg-terminal/80 px-1 text-2xs font-medium whitespace-nowrap text-terminal-foreground"
-                        style={{ left: `${String(x * 100)}%`, top: `calc(${String(y * 100)}% - 0.25rem)` }}
-                    >
-                        {zone.name}
-                    </span>
-                )
-            })}
+            <div
+                ref={list}
+                role={listed ? 'listbox' : undefined}
+                aria-label={listed ? words.zones : undefined}
+                onKeyDown={listed ? onListKey : undefined}
+                className="absolute inset-0"
+            >
+                {zones.map((zone) => {
+                    const [x, y] = zone.points[0] ?? [0, 0]
+                    return (
+                        <span
+                            key={zone.id}
+                            data-slot="zone-name"
+                            data-zone-id={zone.id}
+                            {...(listed
+                                ? {
+                                      role: 'option',
+                                      'aria-selected': zone.id === selected,
+                                      tabIndex: zone === current ? 0 : -1,
+                                      onClick: () => pick(zone),
+                                      onFocus: () => setFocused(zone.id),
+                                  }
+                                : {})}
+                            className={cn(
+                                'absolute -translate-y-full rounded-mini bg-terminal/80 px-1 text-2xs font-medium whitespace-nowrap text-terminal-foreground outline-none',
+                                listed && 'pointer-events-auto cursor-pointer focus-visible:ring-focus focus-visible:ring-ring',
+                            )}
+                            style={{ left: `${String(x * 100)}%`, top: `calc(${String(y * 100)}% - 0.25rem)` }}
+                        >
+                            {zone.name}
+                        </span>
+                    )
+                })}
+            </div>
 
             {onZonesChange !== undefined &&
                 draw === undefined &&
@@ -207,24 +305,18 @@ export function PictureZones({
                     aria-label={words.drawing}
                     tabIndex={0}
                     data-slot="zone-draw"
+                    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown Enter Escape"
                     onPointerUp={(event) => {
                         event.stopPropagation()
-                        setDrawn((points) => [...points, pointAt(event)])
+                        const point = pointAt(event)
+                        setDrawn((points) => [...points, point])
+                        setCursor(point)
                     }}
                     onDoubleClick={(event) => {
                         event.stopPropagation()
                         finish()
                     }}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                            event.preventDefault()
-                            finish()
-                        } else if (event.key === 'Escape') {
-                            event.preventDefault()
-                            setDrawn([])
-                            onDrawCancel?.()
-                        }
-                    }}
+                    onKeyDown={onDrawKey}
                     className="pointer-events-auto absolute inset-0 cursor-crosshair outline-none focus-visible:ring-focus focus-visible:ring-ring/50 focus-visible:ring-inset"
                 >
                     <span className="absolute start-2 bottom-2 rounded-mini bg-terminal/80 px-1.5 py-0.5 text-2xs text-terminal-foreground">
@@ -238,10 +330,30 @@ export function PictureZones({
                             style={{ left: `${String(x * 100)}%`, top: `${String(y * 100)}%` }}
                         />
                     ))}
+                    <span
+                        aria-hidden
+                        data-slot="zone-cursor"
+                        className="absolute size-4 -translate-1/2 rounded-full border-2 border-primary ring-2 ring-terminal"
+                        style={{ left: `${String(cursor[0] * 100)}%`, top: `${String(cursor[1] * 100)}%` }}
+                    />
+                    <span aria-live="polite" className="sr-only">
+                        {said}
+                    </span>
                 </div>
             )}
         </div>
     )
+}
+
+/** A point moved a step that way, five with Shift, held inside the picture. */
+function nudged([x, y]: PicturePoint, [across, down]: PicturePoint, far: boolean): PicturePoint {
+    const step = far ? NUDGE * 5 : NUDGE
+    return [clamp(x + across * step), clamp(y + down * step)]
+}
+
+/** Whether two points are one, as a double press puts two. */
+function same(a: PicturePoint, b: PicturePoint): boolean {
+    return Math.hypot(a[0] - b[0], a[1] - b[1]) <= SAME
 }
 
 function clamp(value: number): number {

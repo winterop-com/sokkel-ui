@@ -42,5 +42,5 @@ function WithPlayerStory() {
     )
 }
 
-/** Under the player it drives: press a span to go to its start, or a lane anywhere to go to that moment; the playhead follows the video. */
+/** Under the player it drives: press a span to go to its start, or a lane anywhere to go to that moment; from the keys, the playhead is a slider (the arrows a second, Shift a tick, Home and End the ends). The playhead follows the video. */
 export const WithPlayer: StoryObj = { name: 'With player', render: () => <WithPlayerStory /> }
