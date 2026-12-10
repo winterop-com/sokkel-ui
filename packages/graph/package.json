@@ -173,10 +173,10 @@
         "prepack": "cp ../../LICENSE ../../THIRD_PARTY_NOTICES.md ."
     },
     "dependencies": {
-        "@xyflow/react": "^13.0.2",
+        "@xyflow/react": "^13.1.0",
         "d3-force": "^3.0.1",
         "elkjs": "^0.12.2",
-        "lucide-react": "^1.87.0"
+        "lucide-react": "^1.89.0"
     },
     "peerDependencies": {
         "@winterop-com/sokkel-ui": "workspace:*",

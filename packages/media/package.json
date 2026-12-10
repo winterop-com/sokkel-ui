@@ -197,7 +197,7 @@
         "prepack": "cp ../../LICENSE ../../THIRD_PARTY_NOTICES.md ."
     },
     "dependencies": {
-        "lucide-react": "^1.87.0"
+        "lucide-react": "^1.89.0"
     },
     "peerDependencies": {
         "@winterop-com/sokkel-ui": "workspace:*",
