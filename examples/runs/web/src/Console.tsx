@@ -114,7 +114,7 @@ export function Console({ frame }: { frame: Frame }) {
         .filter((job) => job.schedule !== null && !job.paused)
         .map((job) => ({ job, at: job.schedule === null ? Infinity : nextFire(job.schedule, now) }))
         .sort((left, right) => left.at - right.at)[0]
-    const shown = actions.opened === null ? undefined : runOf(actions.opened)
+    const shown = actions.held === null ? undefined : runOf(actions.held)
 
     let content
     if (page === 'overview') content = <Overview />
@@ -185,8 +185,8 @@ export function Console({ frame }: { frame: Frame }) {
                     <StatusItem label="failed today">{failedToday}</StatusItem>
                 </StatusLine>
             }
-            panelOpen={shown !== undefined}
-            onPanelOpenChange={(open) => !open && actions.close()}
+            panelOpen={shown !== undefined && actions.opened !== null}
+            onPanelOpenChange={actions.showPanel}
             panel={shown === undefined ? undefined : <RunPanel key={shown.id} run={shown} />}
         >
             <Page className={fills ? 'h-full' : undefined}>
