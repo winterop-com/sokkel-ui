@@ -47,7 +47,10 @@ function BesideStory() {
                     <CameraControl
                         onMove={told}
                         onZoom={(step) => setSaid(step === 0 ? 'Standing' : step > 0 ? 'Zooming in' : 'Zooming out')}
-                        onHome={() => setPreset('gate')}
+                        onHome={() => {
+                            setPreset('gate')
+                            setSaid('Going home')
+                        }}
                         presets={PRESETS}
                         preset={preset}
                         onPreset={setPreset}
@@ -63,5 +66,5 @@ function BesideStory() {
     )
 }
 
-/** Beside the camera it drives, saying what the camera is told: hold a direction or a zoom, or focus the pad and hold an arrow key. */
+/** Beside the camera it drives, saying what the camera is told: hold a direction or a zoom, or from the keys focus the pad and hold an arrow (two for a diagonal, Home to go home), or hold Enter or Space on a zoom button. */
 export const Beside: StoryObj = { render: () => <BesideStory /> }

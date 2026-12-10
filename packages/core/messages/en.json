@@ -906,7 +906,7 @@
     "personAvatar.presence.active": "Active",
     "personAvatar.presence.away": "Away",
     "personAvatar.presence.offline": "Offline",
-    "pictureZones.cursor": "Cursor at {across, number, ::percent} across, {down, number, ::percent} down",
+    "pictureZones.cursor": "Cursor at {across, number}% across, {down, number}% down",
     "pictureZones.drawing": "Click or press Enter to add points; Enter on the last point finishes",
     "pictureZones.placed": "Point {place, number} placed",
     "pictureZones.point": "Point {place, number} of {zone}",

@@ -33,7 +33,7 @@ export interface PictureZonesWords {
     point: (zone: string, place: number) => string
     /** What drawing asks of the viewer. */
     drawing: string
-    /** Where the drawing cursor stands, in shares of the picture across and down, said as it moves. */
+    /** Where the drawing cursor stands, in whole percent of the picture across and down, said as it moves. */
     cursor: (across: number, down: number) => string
     /** Said once Enter places a point at the cursor, by its place in the zone drawn. */
     placed: (place: number) => string
@@ -167,7 +167,7 @@ export function PictureZones({
         if (move !== undefined) {
             const next = nudged(cursor, move, event.shiftKey)
             setCursor(next)
-            setSaid(words.cursor(next[0], next[1]))
+            setSaid(words.cursor(Math.round(next[0] * 100), Math.round(next[1] * 100)))
         } else if (event.key === 'Enter') {
             // Enter where the last point stands finishes, as a double press does; elsewhere it places a point.
             const last = drawn.at(-1)
