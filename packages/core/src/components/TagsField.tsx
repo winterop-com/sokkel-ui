@@ -3,11 +3,12 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 
 import { cn } from '../lib/cn'
+import { composing } from '../lib/keys'
 import { useWords } from '../lib/words'
 import { Chip } from './Chip'
 import { Field, type FieldProps, type FieldWords } from './Field'
 import { describedBy } from './Field.shared'
-import { TAGS_FIELD_PART } from './TagsField.shared'
+import { addTags, TAGS_FIELD_PART } from './TagsField.shared'
 
 export { TAGS_FIELD_MESSAGES, TAGS_FIELD_PART, TAGS_FIELD_WORDS } from './TagsField.shared'
 
@@ -75,21 +76,15 @@ export function TagsField({
     const typed = normalize(text).toLowerCase()
     const offered =
         typed === '' ? [] : suggestions.filter((one) => one.toLowerCase().includes(typed) && !tags.includes(one)).slice(0, SHOWN)
-    const full = max !== undefined && tags.length >= max
 
     const change = (next: string[]) => {
         if (value === undefined) setOwn(next)
         onValueChange?.(next)
     }
-    const add = (raw: string) => {
-        const tag = normalize(raw)
-        if (tag === '') return
-        if (tags.includes(tag)) setRefused(words.duplicate(tag))
-        else if (full) setRefused(words.full(max))
-        else {
-            change([...tags, tag])
-            setRefused(null)
-        }
+    const add = (...raws: string[]) => {
+        const { next, refused: left } = addTags(tags, raws, normalize, max)
+        if (next.length > tags.length) change(next)
+        setRefused(left === null ? null : left.kind === 'duplicate' ? words.duplicate(left.tag) : words.full(left.max))
         setText('')
         setMarked(-1)
     }
@@ -100,6 +95,8 @@ export function TagsField({
     }
 
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        // A key that ends a word an input method is composing belongs to the composition.
+        if (composing(event)) return
         if (event.key === 'ArrowDown' && offered.length > 0) {
             event.preventDefault()
             setMarked((at) => (at + 1) % offered.length)
@@ -156,7 +153,7 @@ export function TagsField({
                         onChange={(event) => {
                             const next = event.target.value
                             if (next.includes(',')) {
-                                for (const part of next.split(',').slice(0, -1)) add(part)
+                                add(...next.split(',').slice(0, -1))
                                 setText(next.split(',').at(-1) ?? '')
                             } else setText(next)
                             setRefused(null)

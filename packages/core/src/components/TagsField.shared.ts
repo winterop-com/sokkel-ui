@@ -24,3 +24,31 @@ export const TAGS_FIELD_MESSAGES: WordMessages<TagsFieldWords> = {
     duplicate: '{tag} is in already',
     full: 'Up to {count, plural, one {# tag} other {# tags}}',
 }
+
+/** What adding tags left out: the last one already in, or the first one past the maximum. */
+export type TagsRefusal = { kind: 'duplicate'; tag: string } | { kind: 'full'; max: number }
+
+/**
+ * Adds each of `raws` in turn to `tags`, normalized, skipping an empty one, one already in and any
+ * past `max`, each checked against the tags added before it, so a paste of several adds them all in
+ * one change.
+ */
+export function addTags(
+    tags: readonly string[],
+    raws: readonly string[],
+    normalize: (text: string) => string,
+    max?: number,
+): { next: string[]; refused: TagsRefusal | null } {
+    const next = [...tags]
+    let refused: TagsRefusal | null = null
+    for (const raw of raws) {
+        const tag = normalize(raw)
+        if (tag === '') continue
+        if (next.includes(tag)) refused = { kind: 'duplicate', tag }
+        else if (max !== undefined && next.length >= max) {
+            refused = { kind: 'full', max }
+            break
+        } else next.push(tag)
+    }
+    return { next, refused }
+}
