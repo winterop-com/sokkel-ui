@@ -282,7 +282,7 @@
         },
         "send": {
             "rest": {"ground": "primary", "ink": "primary-foreground", "note": "Round."},
-            "hover": {"ground": "primary/80"}
+            "hover": {"ground": "primary-hover"}
         },
         "stop": {
             "rest": {

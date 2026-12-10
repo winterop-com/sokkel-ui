@@ -233,7 +233,7 @@
         },
         "leave": {
             "rest": {"ground": "critical", "edge": "none", "ink": "critical-foreground", "text": "text.action"},
-            "hover": {"ground": "critical/85"}
+            "hover": {"ground": "critical-hover"}
         }
     },
     "keyboard": [

@@ -47,7 +47,7 @@ export interface FreshnessWords {
 const INK: Record<FreshnessState, string> = {
     live: 'text-good-ink',
     recent: 'text-muted-foreground',
-    stale: 'text-faint',
+    stale: 'text-muted-foreground',
     lost: 'text-warning-ink',
 }
 

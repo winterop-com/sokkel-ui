@@ -98,9 +98,9 @@
         },
         "note": {
             "rest": {"ink": "page-foot-ink"},
-            "toneLive": {"ink": "info"},
-            "toneWarn": {"ink": "warning"},
-            "toneError": {"ink": "destructive"}
+            "toneLive": {"ink": "info-ink"},
+            "toneWarn": {"ink": "warning-ink"},
+            "toneError": {"ink": "critical-ink"}
         },
         "liveDot": {
             "rest": {"note": "Not drawn."},
@@ -114,7 +114,7 @@
             "rest": {"ink": "page-foot-ink", "note": "One line, never wrapped; a long value is cut short."},
             "code": {"ink": "foreground", "note": "In the code face."}
         },
-        "itemLabel": {"rest": {"ink": "faint"}}
+        "itemLabel": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [],
     "words": {},

@@ -8,9 +8,9 @@ export type StatusTone = 'quiet' | 'live' | 'warn' | 'error'
 // A quiet note and the facts at the right take the foot's own ink, which a theme may set.
 const TONE: Record<StatusTone, string> = {
     quiet: 'text-page-foot-ink',
-    live: 'text-info',
-    warn: 'text-warning',
-    error: 'text-destructive',
+    live: 'text-info-ink',
+    warn: 'text-warning-ink',
+    error: 'text-critical-ink',
 }
 
 /**
@@ -75,7 +75,7 @@ export interface StatusItemProps {
 export function StatusItem({ label, children, code = false }: StatusItemProps) {
     return (
         <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
-            {label !== undefined && <span className="shrink-0 text-faint">{label}</span>}
+            {label !== undefined && <span className="shrink-0 text-muted-foreground">{label}</span>}
             <span className={cn('min-w-0 truncate', code && 'font-mono text-foreground')}>{children}</span>
         </span>
     )

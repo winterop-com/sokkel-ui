@@ -28,10 +28,11 @@
         "grid": "The ground: 40 by 40 lines a unit apart in border-strong at 45 percent, with the X axis along it in axis-x and the Z axis in axis-z. Hidden with grid off.",
         "object": "One of the app's objects: a primitive at unit size (box, sphere, cylinder, cone, plane, torus) sized by its scale, a mesh the app gives, or a group of shapes, each in its CSS color (muted-foreground by default), flat shaded.",
         "outline": "The selected object's bounding box, drawn as lines in primary.",
-        "handles": "three.js's TransformControls on the selected object while the tool is move, rotate or scale: arrows and planes, rings, or boxes, X, Y and Z in axis-x, axis-y and axis-z, the handle under the pointer or in a drag in warning.",
+        "handles": "three.js's TransformControls on the selected object while the tool is move, rotate or scale: arrows and planes, rings, or boxes, X, Y and Z in axis-x, axis-y and axis-z, the handle under the pointer or in a drag in warning. Pointer only: they take no keys, and the keyboard edits the transform in the app's inspector.",
         "overlays": "The bars over the viewport (its children), each a viewport-overlay, standing above the scene and taking presses only where they draw.",
         "message": "In place of the scene when it cannot draw: the unavailable word where the browser has no WebGL, or the failed word with a retry button where three.js did not load; centered, in muted-foreground at text.sm. The overlays are not drawn then.",
-        "spinner": "Centered while three.js loads, named by the loading word."
+        "spinner": "Centered while three.js loads, named by the loading word.",
+        "announcer": "A polite live region, unseen: says the name of the object an arrow key picked."
     },
     "standsOn": {"default": "canvas"},
     "options": {
@@ -50,7 +51,11 @@
         },
         "onSelectedChange": {
             "type": "callback",
-            "does": "Hears a click pick an object (its id) or nothing (null), and Esc drop the selection."
+            "does": "Hears a click or an arrow key pick an object (its id), a click on nothing (null), and Esc drop the selection."
+        },
+        "onInspect": {
+            "type": "callback",
+            "does": "Hears Enter on the selected object, with its id: where an app hands it to its inspector, moving focus to the fields that edit its transform, since the handles take no keys."
         },
         "tool": {
             "values": ["select", "move", "rotate", "scale", "rect"],
@@ -133,7 +138,7 @@
         "rest": {"means": "The scene, nothing selected."},
         "selected": {
             "means": "An object selected: its outline in primary, and its handles with a handle tool.",
-            "reached": "a click on it, selected, defaultSelected"
+            "reached": "a click on it, an arrow key in the focused viewport, selected, defaultSelected"
         },
         "dragging": {
             "means": "A handle being dragged: the camera holds still and the app hears onTransformChange on every frame.",
@@ -150,7 +155,7 @@
             "reached": "the engine's import failing"
         },
         "focus": {
-            "means": "Keyboard focus on the viewport: the focus ring; the keys below work.",
+            "means": "Keyboard focus on the viewport: the focus ring; the keys below work, the arrows picking the objects in turn.",
             "reached": "Tab, a press",
             "on": "keyboard"
         }
@@ -186,13 +191,29 @@
             "when": "the viewport has focus"
         },
         {"keys": ["Escape"], "does": "Drops the selection.", "when": "the viewport has focus"},
+        {"keys": ["Tab"], "does": "Reaches the viewport, one stop; the bars inside it come after."},
+        {
+            "keys": ["ArrowRight", "ArrowDown"],
+            "does": "Picks the next object in the order of objects (the hierarchy's), through the selection as a click does, wrapping from the last to the first, and the first with nothing selected; the picked object's name is said politely.",
+            "when": "the viewport has focus"
+        },
+        {
+            "keys": ["ArrowLeft", "ArrowUp"],
+            "does": "Picks the object before, wrapping from the first to the last, and the last with nothing selected; the picked object's name is said politely.",
+            "when": "the viewport has focus"
+        },
+        {
+            "keys": ["Enter"],
+            "does": "Hands the selected object to onInspect, where the app's inspector takes it, as a selection there does: its transform is edited in the inspector's fields, which take keys.",
+            "when": "the viewport has focus and an object is selected"
+        },
         {
             "keys": ["Click"],
             "does": "Picks the object under the pointer, or clears the selection on nothing; a press on a handle goes to the handle."
         },
         {
             "keys": ["Drag"],
-            "does": "On a handle, moves, rotates or scales the object; elsewhere turns the camera about its target. A right drag pans, the wheel zooms."
+            "does": "On a handle, moves, rotates or scales the object; elsewhere turns the camera about its target. A right drag pans, the wheel zooms. The handles are pointer only: from the keyboard a transform is edited in the inspector's fields (Enter)."
         }
     ],
     "words": {

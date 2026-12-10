@@ -19,7 +19,7 @@ describe('FieldGroup', () => {
         )
         expect(html).toMatch(/^<fieldset aria-labelledby="window"/)
         expect(html).toContain('id="window"')
-        expect(html).toContain('font-mono text-muted-foreground">Europe/Oslo<')
+        expect(html).toContain('text-muted-foreground font-mono">Europe/Oslo<')
         expect(html).toContain('Runs only between these.')
         expect(html).toContain('>JSON</button>')
         expect(html).toContain('<input id="start"/>')

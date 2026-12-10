@@ -182,7 +182,7 @@ import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
 import { AXIS_GIZMO_WORDS, AxisGizmo, SCENE_VIEWS, type SceneView } from '@winterop-com/sokkel-ui-scene/AxisGizmo'
-import { SCENE_CANVAS_WORDS } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
+import { SCENE_CANVAS_WORDS, SceneCanvas, type SceneCanvasProps } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
 import { TRANSFORM_SPACE_WORDS, TransformSpace } from '@winterop-com/sokkel-ui-scene/TransformSpace'
 import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@winterop-com/sokkel-ui-scene/TransformTools'
 import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
@@ -4645,6 +4645,23 @@ function clipHears(key: string, init: KeyboardEventInit = {}, props: Partial<Cli
     live(createElement(ClipTimeline, all), (box) => press(box.querySelector('[data-clip="pan"]'), key, init))
     return said.join(' ')
 }
+/** The changes a trim key on the juniper-pan clip hands onClipsChange, at 25 frames a second, the playhead at 2 and harbor-wide chosen, as JSON. */
+function clipTrims(key: string, init: KeyboardEventInit = {}, props: Partial<ClipTimelineProps> = {}): string {
+    let heard: unknown = []
+    const all: ClipTimelineProps = {
+        tracks: CLIP_TRACKS,
+        clips: CLIPS,
+        duration: 12,
+        fps: 25,
+        playhead: 2,
+        selected: ['wide'],
+        onPlayheadChange: noop,
+        onClipsChange: (changes) => (heard = changes),
+        ...props,
+    }
+    live(createElement(ClipTimeline, all), (box) => press(box.querySelector('[data-clip="pan"]'), key, init))
+    return JSON.stringify(heard)
+}
 /** A clip in each kind color, on the video track. */
 const CLIP_COLORS = once(() =>
     clipTimeline({
@@ -4862,6 +4879,21 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
             clipHears('s', {}, { onSplit: undefined }) === ''
                 ? true
                 : 'S does not split',
+        'I (focus is inside the timeline and onClipsChange is given)': () =>
+            clipTrims('i') === JSON.stringify([{ id: 'wide', start: 2, duration: 4, inPoint: 2 }]) &&
+            clipTrims('I') === JSON.stringify([{ id: 'wide', start: 2, duration: 4, inPoint: 2 }]) &&
+            clipTrims('i', {}, { playhead: 4, selected: ['crane'] }) === '[]' &&
+            clipTrims('i', { ctrlKey: true }) === '[]' &&
+            clipTrims('i', { altKey: true }) === '[]'
+                ? true
+                : "I does not trim the chosen clips' start to the playhead",
+        'O (focus is inside the timeline and onClipsChange is given)': () =>
+            clipTrims('o') === JSON.stringify([{ id: 'wide', duration: 2 }]) &&
+            clipTrims('O', {}, { playhead: 11 }) === '[]' &&
+            clipTrims('o', {}, { playhead: 11, selected: ['pan'] }) === JSON.stringify([{ id: 'pan', duration: 5 }]) &&
+            clipTrims('o', {}, { playhead: 4, selected: ['crane'] }) === '[]'
+                ? true
+                : "O does not trim the chosen clips' end to the playhead",
         'Delete, Backspace (focus is inside the timeline, onDelete is given and a clip is chosen)': () =>
             clipHears('Delete') === 'deleted:wide' &&
             clipHears('Backspace') === 'deleted:wide' &&
@@ -7860,6 +7892,29 @@ const sceneToolKey = (key: string, tool: string) =>
         ? true
         : `${key} does not pick ${tool} in the focused viewport`
 
+const SCENE_PICKS = [
+    { id: 'lighthouse', name: 'Lighthouse', kind: 'cylinder' as const },
+    { id: 'pier', name: 'Pier', kind: 'box' as const },
+    { id: 'buoy', name: 'Buoy', kind: 'sphere' as const },
+]
+/** What a canvas of three objects says when a key is pressed on its focused viewport: each object picked, inspected and said, in order. */
+function sceneHears(key: string, init: KeyboardEventInit = {}, props: Partial<SceneCanvasProps> = {}): string {
+    const said: string[] = []
+    const all: SceneCanvasProps = {
+        objects: SCENE_PICKS,
+        selected: null,
+        onSelectedChange: (id) => said.push(`picked:${String(id)}`),
+        onInspect: (id) => said.push(`inspect:${id}`),
+        ...props,
+    }
+    live(createElement(SceneCanvas, all), (box) => {
+        press(box.querySelector('[role="application"]'), key, init)
+        const told = box.querySelector('[aria-live="polite"]')?.textContent
+        if (told !== undefined && told !== '') said.push(`said:${told}`)
+    })
+    return said.join(' ')
+}
+
 const SCENE_CANVAS_ADAPTER: Adapter = {
     wordObjects: { SCENE_CANVAS_WORDS },
     complete: ['SCENE_CANVAS_WORDS'],
@@ -7890,6 +7945,29 @@ const SCENE_CANVAS_ADAPTER: Adapter = {
             /event\.key === 'f' \|\| event\.key === 'F'\) scene\?\.frame\(\)/.test(SCENE_CANVAS) ? true : 'F does not frame the selection',
         'Escape (the viewport has focus)': () =>
             /event\.key === 'Escape'\) setSelected\(null\)/.test(SCENE_CANVAS) ? true : 'Escape does not drop the selection',
+        Tab: () =>
+            draw(SceneCanvas, { objects: SCENE_PICKS }).some(
+                (element) => element.attrs.role === 'application' && element.attrs.tabindex === '0',
+            )
+                ? true
+                : 'the viewport is not one stop in the tab order',
+        'ArrowRight, ArrowDown (the viewport has focus)': () =>
+            sceneHears('ArrowRight') === 'picked:lighthouse said:Lighthouse' &&
+            sceneHears('ArrowDown', {}, { selected: 'pier' }) === 'picked:buoy said:Buoy' &&
+            sceneHears('ArrowRight', {}, { selected: 'buoy' }) === 'picked:lighthouse said:Lighthouse' &&
+            sceneHears('ArrowRight', { altKey: true }) === ''
+                ? true
+                : 'the arrows do not pick the next object, wrapping, and say it',
+        'ArrowLeft, ArrowUp (the viewport has focus)': () =>
+            sceneHears('ArrowLeft') === 'picked:buoy said:Buoy' &&
+            sceneHears('ArrowUp', {}, { selected: 'pier' }) === 'picked:lighthouse said:Lighthouse' &&
+            sceneHears('ArrowLeft', {}, { selected: 'lighthouse' }) === 'picked:buoy said:Buoy'
+                ? true
+                : 'the arrows do not pick the object before, wrapping, and say it',
+        'Enter (the viewport has focus and an object is selected)': () =>
+            sceneHears('Enter', {}, { selected: 'pier' }) === 'inspect:pier' && sceneHears('Enter') === ''
+                ? true
+                : 'Enter does not hand the selected object to onInspect',
         Click: () =>
             /events\.select\(hit === null \? null : idOf\(hit\)\)/.test(SCENE_ENGINE)
                 ? true
@@ -8110,7 +8188,10 @@ const jsonTreePieces = (): Record<string, El | undefined> => {
             node === undefined
                 ? undefined
                 : folded.find((element) => element.parent === node && classesOf(element) === 'text-muted-foreground'),
-        count: folded.find((element) => element.tag === 'span' && classesOf(element).split(' ').includes('text-faint')),
+        count: folded.find(
+            (element) =>
+                element.tag === 'span' && ['px-1', 'text-muted-foreground'].every((name) => classesOf(element).split(' ').includes(name)),
+        ),
         guide: folded.find((element) => element.tag === 'div' && classesOf(element).includes('border-l')),
         leaf: folded.find((element) => element.tag === 'div' && classesOf(element) === 'pl-4'),
         string: spanWith(folded, 'text-kind-green-ink'),
@@ -13731,6 +13812,10 @@ const TOUR_ADAPTER: Adapter = {
                 act(() => next.click())
                 return told.join(', ') === 'step 1' ? true : `Next told ${told.join(', ')}`
             }),
+        'Tab (the card is open)': () =>
+            /modal="trap-focus"/.test(TOUR) && /if \(opener\?\.isConnected === true\) opener\.focus\(/.test(TOUR)
+                ? true
+                : 'focus is not trapped in the card, or not put back when the tour ends',
         'Escape (the card is open)': () =>
             liveTour((_, told) => {
                 const card = document.querySelector<HTMLElement>('[data-slot="tour-step"]')

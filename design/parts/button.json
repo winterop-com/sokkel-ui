@@ -260,7 +260,7 @@
         "default": {
             "rest": {"ground": "primary", "edge": "none", "ink": "primary-foreground"},
             "hover": {
-                "ground": "primary/80",
+                "ground": "primary-hover",
                 "note": "The ground is replaced, so what is beneath shows through 20 percent."
             }
         },

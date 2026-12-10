@@ -25,7 +25,12 @@
     "states": {"rest": {"means": "The heading drawn."}},
     "pieces": {
         "label": {
-            "rest": {"ink": "faint", "text": "text.xs", "weight": 450, "note": "Uppercase, tracking wide (0.025em)."}
+            "rest": {
+                "ink": "muted-foreground",
+                "text": "text.xs",
+                "weight": 450,
+                "note": "Uppercase, tracking wide (0.025em)."
+            }
         }
     },
     "keyboard": [],

@@ -170,6 +170,7 @@ function Viewport() {
                             setSelected(next)
                             tell('onSelectedChange', next === null ? '[]' : `[${nameOf(next)}]`)
                         }}
+                        onInspect={(id) => tell('onInspect', nameOf(id))}
                         onToolChange={(tool: SceneTool) => tell('onToolChange', tool)}
                         onSpaceChange={(space: TransformSpaceValue) => tell('onSpaceChange', space)}
                         onViewChange={(view: SceneView) => tell('onViewChange', view)}
@@ -217,6 +218,7 @@ function Viewport() {
 /**
  * The fullest: the harbor in an editor's viewport, with the tool bar, the axis gizmo and a view bar
  * (space, snap, frame) over it, and beside it the events the canvas sends the app. Drag a handle to
- * see onTransformChange on every frame and onTransformCommit once at the end.
+ * see onTransformChange on every frame and onTransformCommit once at the end. From the keyboard, Tab
+ * to the viewport, the arrows pick the objects in turn and Enter sends onInspect.
  */
 export const Viewport_: StoryObj = { name: 'Viewport', render: () => <Viewport /> }

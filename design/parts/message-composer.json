@@ -218,7 +218,7 @@
                 "ink": "primary-foreground",
                 "note": "Round; with a schedule, its start only."
             },
-            "hover": {"ground": "primary/90"},
+            "hover": {"ground": "primary-hover"},
             "empty": {"ground": "none", "ink": "faint"},
             "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         },
@@ -229,7 +229,7 @@
                 "edge": "primary-foreground/25",
                 "note": "A rule at its start only; its end round."
             },
-            "hover": {"ground": "primary/90"},
+            "hover": {"ground": "primary-hover"},
             "empty": {"ground": "none", "edge": "none", "ink": "faint"},
             "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
         }

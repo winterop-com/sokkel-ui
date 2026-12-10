@@ -95,7 +95,7 @@ export function DescriptionList({ items, columns = 1, layout = 'side', termWidth
                                     '[&>[data-slot^=inline-edit]]:-ml-[calc(--spacing(2.5)+1px)] [&>[data-slot^=inline-edit]]:w-[calc(100%+--spacing(2.5)+1px)]',
                                 item.code === true && !empty && 'font-mono',
                                 item.numeric === true && 'tabular-nums',
-                                empty && 'text-faint',
+                                empty && 'text-muted-foreground',
                             )}
                         >
                             {empty ? '—' : item.value}

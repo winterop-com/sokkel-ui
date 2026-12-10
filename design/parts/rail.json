@@ -432,7 +432,9 @@
             "hover": {"ground": "hover", "ink": "foreground"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
-        "groupTitle": {"rest": {"ink": "faint", "text": "text.badge", "note": "Upper case, tracked 0.025em."}},
+        "groupTitle": {
+            "rest": {"ink": "muted-foreground", "text": "text.badge", "note": "Upper case, tracked 0.025em."}
+        },
         "groupRule": {
             "rest": {
                 "ground": "border-strong",
