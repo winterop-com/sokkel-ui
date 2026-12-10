@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "f2f85ae",
+            "note": "AxisGizmo is in the add-on crate sokkel-egui-scene: the six ends drawn farthest first on a popover face, the positive ends lettered on their axis color with a line to the middle, the negative ends faint (70 percent on hover); each end a button named by its view that looks down its axis on a click, Enter or Space, reached by Tab farthest first with the focus outline; the view's name under it (Perspective, Top and so on, read out as it changes; hideLabel), the sm and md sizes (56 and 72), view, defaultView and onViewChange, an orientation given as a quaternion, and the canvas's view and turn when drawn over a SceneCanvas."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
     "summary": "The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their letters, the opposite ends faint, the nearer drawn over the farther, on a round face. Pressing an end looks down that axis (Right, Left, Top, Bottom, Front, Back), and the view's name stands under the gizmo, Perspective while the camera is off the axes. Inside a scene-canvas it follows the canvas's camera and turns it; elsewhere it holds the view itself or follows view. sokkel-ui's AxisGizmo, in the scene add-on.",
@@ -111,15 +115,12 @@
         "sokkel-ui": [
             "Drawn as SVG; the ends are SVG groups with role button. The axes are turned by the inverse of the camera's quaternion, worked out without three.js (gizmoEnds), so the gizmo loads no engine.",
             "Inside a scene-canvas it reads the camera's turn through a subscription, so the canvas's React tree is not drawn again as the camera moves."
+        ],
+        "sokkel-egui": [
+            "AxisGizmo lives in the add-on crate sokkel-egui-scene and is drawn with egui's painter, not on wgpu; over a SceneCanvas it follows and sets the canvas's view through the egui context, as the web's context does."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 512295a: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

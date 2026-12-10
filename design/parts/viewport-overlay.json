@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "f2f85ae",
+            "note": "ViewportOverlay is in the add-on crate sokkel-egui-scene: pinned at any of the eight placements 8 in from the edges, its size measured on a first pass and placed after; bare, or as a floating bar (popover at 95 percent, the border, the control radius and the surface shadow); its pieces across or down (orientation, down the left and right edges by default), a label making it a toolbar for screen readers, its pieces reached by Tab in the order given while it takes no focus itself; tooltips of the pieces open away from its edge."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
     "summary": "Floating pieces pinned to a corner or the middle of an edge of the box they stand in, a scene-canvas's children or any positioned box: a tool bar, the axis gizmo, a view bar. They keep two spacing steps from the edges and never take more room than the box less that inset. With bar they are drawn as one floating bar on the popover's ground, a toolbar when it has a label. Pieces in it open their tooltips into the viewport, away from the edge, and run the way the bar runs. sokkel-ui's ViewportOverlay, in the scene add-on.",
@@ -62,15 +66,12 @@
             "The placement is worked out by placeViewportOverlay into inline top, right, bottom, left and translate, with the inset as calc(var(--spacing) * 2), so nothing is measured.",
             "Its pieces read the side facing into the viewport (inward) and the way the bar runs through useViewportOverlay, for their tooltips and their orientation.",
             "Inside a scene-canvas the overlays stand in a layer that takes no pointer events, so only the overlays themselves take presses."
+        ],
+        "sokkel-egui": [
+            "ViewportOverlay lives in the add-on crate sokkel-egui-scene. It measures its pieces on the first frame it is drawn (drawn invisibly, that frame discarded) and places them from the next."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 512295a: no such part; the bars are ordinary widgets over a paint callback there."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

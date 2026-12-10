@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or tabs 28 tall that stand as icons when they do not fit; the content scrolling; PanelSection and GroupLabel; the shell's column, start edge, drag and double press. Not yet: soleTab, tab keys, the edge's line and keys, the sheet."
+            "as_of": "e40508c",
+            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs) in the head: small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; the content scrolling; PanelSection and GroupLabel; the shell's column, start edge, drag and double press. Not yet: soleTab, the strip's add, more and close through SidePanel, the edge's line and keys, the sheet."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -300,7 +300,7 @@
             "renderer": "sokkel-egui",
             "what": "tabs",
             "spec": "soleTab title or tab; ArrowLeft, ArrowRight, Home and End move between the tabs, and a focused tab wears the 2px ring.",
-            "today": "As of ebf2a56, one tab is always a title (no soleTab tab); the tabs take no arrow, Home or End keys and draw no focus ring."
+            "today": "As of e40508c, one tab is always a title (no soleTab tab); several are PaneTabs, with their keys and ring."
         },
         {
             "renderer": "sokkel-egui",
@@ -324,7 +324,7 @@
             "renderer": "sokkel-egui",
             "what": "pane tabs",
             "spec": "The head's tabs as parts/pane-tabs: small capitals, the shown one over a primary line, add and more buttons, closable tabs, side left.",
-            "today": "As of ebf2a56, the tabs are 28 tall pills, the shown one on secondary; no add, more, close or left side."
+            "today": "As of e40508c, the tabs are PaneTabs in the head (small capitals, the shown one over a primary line); SidePanel passes no add, more or close, and no left side."
         },
         {
             "renderer": "sokkel-tui",

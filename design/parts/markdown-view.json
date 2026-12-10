@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "A markdown widget of its own: tables drawn after this spec, and mentions as of 88cc214 (lib/mentions ported as sokkel_egui::mentions); math, images, footnotes and frontmatter are not read, their text shown as written. line (6826dfb): the innermost block across the line, else the next, scrolled into view, marked on warning/10 for 2 s and focused, once per line and text."
+            "as_of": "e40508c",
+            "note": "A markdown widget of its own: tables drawn after this spec, and mentions as of 88cc214 (lib/mentions ported as sokkel_egui::mentions); as of e40508c a YAML frontmatter left out or shown as YAML code above the text (Markdown::frontmatter; splitFrontmatter and the properties read), HTML and %% comments hidden, ==words== marked on warning/25, a callout's title from its marker line and its fold with - or +, the further markers drawn as the nearest kind, and ![[Note#Heading]] alone on its lines drawn by the app one level deep behind the 2 wide border-strong rule (Markdown::embed, markdownSection), else the link in a 1px frame; math, images and footnotes are not read, their text shown as written, and frontmatter is not read as markdown. line (6826dfb): the innermost block across the line, else the next, scrolled into view, marked on warning/10 for 2 s and focused, once per line and text."
         },
         "sokkel-tui": {
             "state": "built",
@@ -269,7 +269,7 @@
             "renderer": "sokkel-egui",
             "what": "gaps",
             "spec": "This spec.",
-            "today": "As of f75a8a6 a hand-written markdown widget built before this spec; it draws tables after the spec, and math, images, footnotes and frontmatter are not read, their text shown as written."
+            "today": "As of e40508c a hand-written markdown widget built before this spec; it draws tables, frontmatter (hide and show), comments, marks, callout titles and folds and embeds after the spec, and math, images and footnotes are not read, their text shown as written."
         }
     ],
     "cells": {"note": "A mention's 2 of padding across is a column each side; its 500 weight is not drawn bold."}

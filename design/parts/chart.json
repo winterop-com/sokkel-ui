@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The look drawn with the painter: the series order, grid lines, axes, tooltips, and 7 kinds from rows (bar, line, area, pie, donut, heatmap, scatter). The other kinds, statuses, steps, marks, and a legend that hides and emphasizes series are not drawn yet."
+            "as_of": "146be08",
+            "note": "The look drawn with the painter: the series order, grid lines, axes, tooltips, and 8 kinds from rows (bar, line, area, pie, donut, heatmap, scatter, and the treemap laid out and painted as ECharts'). The other kinds, statuses, steps, marks, and a legend that hides and emphasizes series are not drawn yet."
         },
         "sokkel-tui": {
             "state": "partial",

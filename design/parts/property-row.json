@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "a59d647"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "9bd58c9",
-            "note": "PropertyGroup and PropertyRow draw the label column (its width in steps of 4), sm and xs rows, controls lined up after the label, a drag on the label that scrubs a bare NumberField in the row, its underline dotted, and a press on the label that focuses the control (a bare NumberField or a VectorField's first axis in the row, or the widget label_for names), never the press that ends a scrub. Below breakpoint-md a sm row's items stand at its start and its label is a finger tall, by the control's first line."
+            "as_of": "8a06802",
+            "note": "PropertyGroup and PropertyRow draw the label column (its width in steps of 4), sm and xs rows, controls lined up after the label, a hint on the label (the web's label given a title), a star in critical-ink after a required one and the name in mono (as a schema form's row draws them), a drag on the label that scrubs a bare NumberField in the row, its underline dotted, and a press on the label that focuses the control (a bare NumberField or a VectorField's first axis in the row, or the widget label_for names), never the press that ends a scrub. Below breakpoint-md a sm row's items stand at its start, its label a finger tall and its control centered in a column at least a finger tall: a one-line control (a switch, a number, a select) on the label's line, a taller one (a vector field's stacked axes) with the label by its first line."
         },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
     },

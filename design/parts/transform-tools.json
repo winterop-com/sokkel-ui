@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "f2f85ae",
+            "note": "TransformTools is in the add-on crate sokkel-egui-scene: the five tools (select, move, rotate, scale, box) as Lucide icon toggles in a column or a row (orientation), the pressed one in primary at 15 percent with the primary ink, a tooltip naming each with its key (Q, W, E, R) in a key cap, tools to give fewer, the sm and md sizes (finger-sized on a phone), value, defaultValue and onValueChange, the arrows moving the focus along it with wrapping, Enter or Space picking, and the canvas's tool when drawn over a SceneCanvas. Not yet: Tab stops at every tool rather than only the pressed one, as egui has no roving tab index."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
     "summary": "The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, one pressed. Each is named in a tooltip with the key that picks it in a scene-canvas (Q, W, E, R). tools offers fewer. Inside a scene-canvas and without value it shows and sets the canvas's own tool, so the keys and the bar agree; elsewhere it holds the tool itself or follows value. sokkel-ui's TransformTools, in the scene add-on, on the core's toggle group.",
@@ -119,20 +123,23 @@
         "sokkel-ui": [
             "Base UI's toggle group with one value; a press on the pressed tool does not unpress it.",
             "The keys Q, W, E and R belong to the scene-canvas, which this bar follows; the bar shows them in its tooltips."
+        ],
+        "sokkel-egui": [
+            "TransformTools lives in the add-on crate sokkel-egui-scene; the key cap in its tooltips is core's tooltip_keys."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 512295a: no such part."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of c0c1668: no such part."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "partly built",
+            "spec": "This spec.",
+            "today": "As of f2f85ae: TransformTools is in the add-on crate sokkel-egui-scene: the five tools (select, move, rotate, scale, box) as Lucide icon toggles in a column or a row (orientation), the pressed one in primary at 15 percent with the primary ink, a tooltip naming each with its key (Q, W, E, R) in a key cap, tools to give fewer, the sm and md sizes (finger-sized on a phone), value, defaultValue and onValueChange, the arrows moving the focus along it with wrapping, Enter or Space picking, and the canvas's tool when drawn over a SceneCanvas. Not yet: Tab stops at every tool rather than only the pressed one, as egui has no roving tab index."
         }
     ]
 }

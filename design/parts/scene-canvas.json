@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
-        "sokkel-egui": {"state": "missing", "as_of": "512295a"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "f2f85ae",
+            "note": "SceneCanvas is in the add-on crate sokkel-egui-scene, drawn on wgpu through egui-wgpu's paint callback (one engine, as the web's three.js): the web's primitives (box, sphere, cylinder, cone, plane, torus), meshes the app gives as triangles and groups, in CSS or token colors, flat shaded under a hemisphere light and a sun with fog in the canvas color; the grid with the X and Z axes (grid); a click picks within 4px, Escape drops the selection; a drag orbits, a right drag pans, the wheel and a pinch zoom, a middle drag dollies; a named view flies the camera there (instantly with reduced motion) and any camera move reports perspective; F frames the selection or the whole scene (SceneCanvas::frame for the app); the selected object's box in primary; move, rotate and scale handles with snapping (snap, snapSteps) in world or local space, a change on every frame and one commit when the drag ends; Q, W, E and R pick the tool; playing reports each frame's seconds, and otherwise it redraws only when the picture changes; the bars drawn in it follow it as the web's context does. The app calls install with its wgpu render state once. Not yet: the loading and the failed state with its retry (there is no async load to wait on, and a lost device is not caught); the unavailable state says the window cannot draw the scene because wgpu is not available, rather than naming WebGL; the handles are drawn with egui's painter over the scene, not as meshes in it, and the rotate tool has no view ring; no specular light, so surfaces read a little flatter than three's standard material."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
     },
     "summary": "A 3D viewport drawn by three.js, the one engine for every 3D scene: the app's objects on a ground grid, kept in step with the app's data by id, in the theme's colors. A click picks an object and a click on nothing clears the selection; the selected object wears a box and, with the move, rotate or scale tool, three.js's handles in world or local space, snapping on request. A drag on a handle tells the app on every frame and once at its end; a drag elsewhere turns the camera, a right drag pans and the wheel zooms. It draws only when something changes, and every frame while playing. The bars over it are viewport-overlay, with transform-tools, transform-space and axis-gizmo in them, which follow the canvas when given no value of their own. sokkel-ui's SceneCanvas, in the scene add-on.",
@@ -214,20 +218,25 @@
             "three.js is used directly, without react-three-fiber, and loaded by a dynamic import the first time a canvas is drawn; loadSceneEngine fetches it ahead.",
             "Colors are read from the tokens where the canvas stands, by painting each on a pixel, and read again when the document's class, data-theme or style changes or the scheme does.",
             "The keys answer only when the viewport itself has focus, not a bar inside it, and not with Cmd, Ctrl or Alt held."
+        ],
+        "sokkel-egui": [
+            "SceneCanvas lives in the add-on crate sokkel-egui-scene, on wgpu through egui_wgpu::CallbackTrait, so core carries no 3D engine. The egui pass has no depth buffer, so the scene is drawn offscreen (4x MSAA with a depth buffer), resolved and blitted into egui's pass; it submits its own encoder, since eframe drops the first frame's when no surface texture exists.",
+            "The app calls sokkel_egui_scene::install(render_state) once, with eframe's wgpu render state (CreationContext::wgpu_render_state), because the blit's pipeline needs the window's format; tests hand a render state from egui_kittest::wgpu::create_render_state to install and the harness alike.",
+            "The handles are drawn with egui's painter over the scene rather than as three's TransformControls meshes, hit-tested in screen space with a 7px reach."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 512295a: no such part; a 3D viewport is the last of the scene editor's parts there, on wgpu or the three-d crate."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of c0c1668: no such part; a terminal draws no 3D scene."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "partly built",
+            "spec": "This spec.",
+            "today": "As of f2f85ae: SceneCanvas is in the add-on crate sokkel-egui-scene, drawn on wgpu through egui-wgpu's paint callback (one engine, as the web's three.js): the web's primitives (box, sphere, cylinder, cone, plane, torus), meshes the app gives as triangles and groups, in CSS or token colors, flat shaded under a hemisphere light and a sun with fog in the canvas color; the grid with the X and Z axes (grid); a click picks within 4px, Escape drops the selection; a drag orbits, a right drag pans, the wheel and a pinch zoom, a middle drag dollies; a named view flies the camera there (instantly with reduced motion) and any camera move reports perspective; F frames the selection or the whole scene (SceneCanvas::frame for the app); the selected object's box in primary; move, rotate and scale handles with snapping (snap, snapSteps) in world or local space, a change on every frame and one commit when the drag ends; Q, W, E and R pick the tool; playing reports each frame's seconds, and otherwise it redraws only when the picture changes; the bars drawn in it follow it as the web's context does. The app calls install with its wgpu render state once. Not yet: the loading and the failed state with its retry (there is no async load to wait on, and a lost device is not caught); the unavailable state says the window cannot draw the scene because wgpu is not available, rather than naming WebGL; the handles are drawn with egui's painter over the scene, not as meshes in it, and the rotate tool has no view ring; no specular light, so surfaces read a little flatter than three's standard material."
         }
     ]
 }
