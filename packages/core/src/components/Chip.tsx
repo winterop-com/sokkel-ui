@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, X } from 'lucide-react'
 import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { FINGER_TALL } from '../lib/finger'
 import { KIND_CHIP, type KindColor } from '../lib/kind'
 import { useWords } from '../lib/words'
 import { Link } from './Link'
@@ -207,11 +208,13 @@ export function Chip({
     const start = control ? 'pl-2.5' : 'pl-1.5'
     const end = onRemove === undefined && (control ? 'pr-2.5' : 'pr-1.5')
     // Over the chip's 1px edge too, so a control chip's link or button is as tall as the chip.
+    // A small chip's link or button, and its remove, each take a hit area a finger tall below md, meeting at their edges.
     const press = cn(
         '-my-px flex h-[calc(100%+2px)] min-w-0 cursor-pointer items-center gap-1 rounded-chip hover:underline hover:underline-offset-2',
         start,
         end,
         RING,
+        !control && FINGER_TALL,
     )
     const face = (
         <>
@@ -321,6 +324,7 @@ export function Chip({
                     className={cn(
                         'mx-0.5 flex shrink-0 cursor-pointer items-center rounded-mini p-0.5 opacity-70 hover:bg-hover hover:opacity-100',
                         RING,
+                        !control && [FINGER_TALL, 'max-md:after:-inset-x-0.5'],
                     )}
                 >
                     <X aria-hidden />

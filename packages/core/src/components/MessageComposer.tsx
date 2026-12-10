@@ -149,7 +149,7 @@ const MARK: Record<Exclude<MessageFormat, 'codeBlock'>, [string, string]> = {
 const GROUP_GAP = 2
 
 const ACTION =
-    'flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-disabled aria-pressed:text-foreground data-popup-open:bg-hover data-popup-open:text-foreground [&_svg]:size-4'
+    'flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-disabled aria-pressed:text-foreground data-popup-open:bg-hover data-popup-open:text-foreground [&_svg]:size-4'
 
 export interface MessageComposerActionProps {
     label: string
@@ -510,7 +510,7 @@ export function MessageComposer({
 
     const later = schedule !== undefined || onSendLater !== undefined
     const chevron = cn(
-        'flex h-7 items-center justify-center rounded-r-full border-l pr-1.5 pl-1 outline-none focus-visible:ring-focus focus-visible:ring-ring/50',
+        'flex h-7 items-center justify-center rounded-r-full border-l pr-1.5 pl-1 outline-none focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid',
         empty ? 'border-transparent text-faint' : 'border-primary-foreground/25 bg-primary text-primary-foreground hover:bg-primary/90',
     )
 
@@ -730,7 +730,7 @@ export function MessageComposer({
                         title={words.attach}
                         disabled={picking && disabled}
                         onClick={picking ? () => picker.current?.click() : onAttach}
-                        className="mr-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground outline-none hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50"
+                        className="mr-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground outline-none hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid"
                     >
                         <Plus className="size-4" aria-hidden />
                     </button>
@@ -797,7 +797,7 @@ export function MessageComposer({
                         disabled={empty || disabled}
                         onClick={send}
                         className={cn(
-                            'flex h-7 items-center justify-center outline-none focus-visible:ring-focus focus-visible:ring-ring/50',
+                            'flex h-7 items-center justify-center outline-none focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid',
                             later ? 'rounded-l-full pr-1.5 pl-2' : 'w-7 rounded-full',
                             empty ? 'text-faint' : 'bg-primary text-primary-foreground hover:bg-primary/90',
                         )}

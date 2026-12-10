@@ -279,7 +279,7 @@ export function ReactionChips({ reactions, onReact, onReaction, onAddReaction, b
             type="button"
             aria-label={words.react}
             onClick={onReaction === undefined ? onAddReaction : undefined}
-            className="flex h-6 items-center rounded-control border border-transparent bg-muted px-1.5 text-muted-foreground outline-none hover:border-border-strong hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50 data-popup-open:border-border-strong"
+            className="flex h-6 items-center rounded-control border border-transparent bg-muted px-1.5 text-muted-foreground outline-none hover:border-border-strong hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid data-popup-open:border-border-strong"
         />
     )
     return (
@@ -293,7 +293,7 @@ export function ReactionChips({ reactions, onReact, onReaction, onAddReaction, b
                     aria-label={words.count(reaction.label, reaction.count)}
                     onClick={() => onReact?.(reaction.id)}
                     className={cn(
-                        'flex h-6 items-center gap-1 rounded-control border px-1.5 font-emoji text-sm leading-none outline-none focus-visible:ring-focus focus-visible:ring-ring/50 [&_svg]:size-3.5',
+                        'flex h-6 items-center gap-1 rounded-control border px-1.5 font-emoji text-sm leading-none outline-none focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid [&_svg]:size-3.5',
                         reaction.mine === true
                             ? 'border-primary/60 bg-primary/12 text-primary-ink'
                             : 'border-transparent bg-muted text-muted-foreground hover:border-border-strong',

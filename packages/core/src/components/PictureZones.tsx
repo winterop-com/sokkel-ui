@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
+import { FINGER_AREA } from '../lib/finger'
 import { useWords } from '../lib/words'
 import { PICTURE_ZONES_PART } from './PictureZones.shared'
 
@@ -195,7 +196,10 @@ export function PictureZones({
                                     dragging.current = null
                                 }}
                                 onClick={(event) => event.stopPropagation()}
-                                className="pointer-events-auto absolute size-3 -translate-1/2 cursor-move touch-none rounded-full border-2 border-terminal bg-terminal-foreground outline-none focus-visible:ring-focus focus-visible:ring-ring/50"
+                                className={cn(
+                                    'pointer-events-auto absolute size-3 -translate-1/2 cursor-move touch-none rounded-full border-2 border-terminal bg-terminal-foreground outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
+                                    FINGER_AREA,
+                                )}
                                 style={{ left: `${String(x * 100)}%`, top: `${String(y * 100)}%` }}
                             />
                         )),
@@ -225,7 +229,7 @@ export function PictureZones({
                             onDrawCancel?.()
                         }
                     }}
-                    className="pointer-events-auto absolute inset-0 cursor-crosshair outline-none focus-visible:ring-focus focus-visible:ring-ring/50 focus-visible:ring-inset"
+                    className="pointer-events-auto absolute inset-0 cursor-crosshair outline-none focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid"
                 >
                     <span className="absolute start-2 bottom-2 rounded-mini bg-terminal/80 px-1.5 py-0.5 text-2xs text-terminal-foreground">
                         {words.drawing}

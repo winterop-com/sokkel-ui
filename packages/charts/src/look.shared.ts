@@ -155,7 +155,7 @@ export const withAlpha = (hex: string, alpha: number) => {
 const escape = (text: string) =>
     text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char] ?? char)
 
-/** Tooltip markup in the library's tokens, for the chart's HTML tooltip. */
+/** Tooltip markup in the library's tokens, for the chart's HTML tooltip: its box wears every popup's look (the core's `lib/popup`). */
 export function tooltipMarkup(title: string, rows: readonly TooltipRow[]): string {
     const lines = rows
         .map(
@@ -163,7 +163,7 @@ export function tooltipMarkup(title: string, rows: readonly TooltipRow[]): strin
                 `<div class="flex items-center gap-2">${row.color === undefined ? '' : `<span class="size-2.5 shrink-0 rounded-mini" style="background:${row.color}"></span>`}<span class="text-muted-foreground">${escape(row.label)}</span><span class="ml-auto pl-4 font-mono font-medium tabular-nums text-popover-foreground">${escape(row.value)}</span></div>`,
         )
         .join('')
-    return `<div class="grid min-w-36 gap-1 rounded-md border border-border bg-popover px-2.5 py-1.5 font-sans text-xs text-popover-foreground shadow-(--elevation-pop)">${title === '' ? '' : `<div class="font-medium">${escape(title)}</div>`}${lines}</div>`
+    return `<div class="grid min-w-36 gap-1 rounded-surface border border-border-strong bg-popover px-2.5 py-1.5 font-sans text-xs text-popover-foreground shadow-pop">${title === '' ? '' : `<div class="font-medium">${escape(title)}</div>`}${lines}</div>`
 }
 
 /** About how wide a line of text is drawn at this size, in pixels: wide letters, narrow marks and the rest. */

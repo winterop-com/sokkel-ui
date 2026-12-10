@@ -62,7 +62,7 @@
         "warning": {"means": "Warnings only: the warning tone.", "reached": "critical 0, warning above 0"},
         "hover": {"means": "The pointer is over the face, or over an entry.", "reached": "pointer over"},
         "focus": {
-            "means": "Keyboard focus on the face: the focus ring; on an entry, its wash.",
+            "means": "Keyboard focus on the face: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside it; on an entry, its wash.",
             "reached": "Tab, or the arrows in the list",
             "on": "keyboard"
         },
@@ -82,7 +82,7 @@
             },
             "hover": {"ground": "critical/12"},
             "open": {"ground": "critical/12"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
             "warning": {"ground": "warning/8", "edge": "warning/45"},
             "warning+hover": {"ground": "warning/12"},
             "warning+open": {"ground": "warning/12"}

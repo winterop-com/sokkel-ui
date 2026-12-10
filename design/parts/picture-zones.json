@@ -42,7 +42,12 @@
         "onDrawCancel": {"type": "callback", "does": "Called when drawing is given up."}
     },
     "sizes": {
-        "handle": {"width": 12, "height": 12},
+        "handle": {
+            "width": 12,
+            "height": 12,
+            "phoneHitArea": "spacing-finger",
+            "note": "Below md a finger-square hit area centered on the handle (FINGER_AREA in lib/finger), drawn no larger. The corners stand where the zone puts them, so where two stand closer than a finger their areas cross and the one drawn later takes the press."
+        },
         "name": {"padX": 4, "radius": "radius-mini", "note": "text.2xs at weight 450, as its paint says."}
     },
     "states": {
@@ -50,7 +55,7 @@
         "selected": {"means": "The zone picked: heavier, its handles shown with onZonesChange.", "reached": "selected"},
         "drawing": {"means": "A new zone being drawn: presses add points.", "reached": "draw"},
         "focus": {
-            "means": "Keyboard focus on a handle or the drawing layer: the focus ring.",
+            "means": "Keyboard focus on a handle or the drawing layer: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside a handle and inside the drawing layer, which fills the picture.",
             "reached": "Tab",
             "on": "keyboard"
         }
@@ -82,7 +87,7 @@
         },
         "handle": {
             "rest": {"ground": "terminal-foreground", "edge": "terminal"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         }
     },
     "keyboard": [

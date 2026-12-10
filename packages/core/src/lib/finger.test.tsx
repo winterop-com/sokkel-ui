@@ -21,6 +21,10 @@ describe('takesFinger', () => {
         expect(takesFinger(<span className="hover:after:bg-hover" />, undefined)).toBe(false)
     })
 
+    it('leaves a trigger whose own classes draw its ::after as it is', () => {
+        expect(takesFinger(undefined, 'relative max-md:after:absolute max-md:after:h-finger')).toBe(false)
+    })
+
     it('leaves classes or a render given as functions as they are', () => {
         expect(takesFinger(() => <span />, undefined)).toBe(false)
         expect(takesFinger(undefined, () => 'tool')).toBe(false)

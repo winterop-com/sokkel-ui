@@ -375,7 +375,7 @@ export function EmojiPicker({
                                     }
                                 }}
                                 className={cn(
-                                    'flex size-(--density-control) items-center justify-center rounded-md font-emoji text-emoji outline-none hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring/50',
+                                    'flex size-(--density-control) items-center justify-center rounded-md font-emoji text-emoji outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid',
                                     tone === index && 'bg-muted',
                                 )}
                             >
@@ -403,7 +403,7 @@ export function EmojiPicker({
                                 title={words.skinTone}
                                 aria-expanded={false}
                                 onClick={() => setToneOpen(true)}
-                                className="flex size-(--density-control) shrink-0 items-center justify-center rounded-md font-emoji text-emoji outline-none hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring/50 max-md:size-finger"
+                                className="flex size-(--density-control) shrink-0 items-center justify-center rounded-md font-emoji text-emoji outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid max-md:size-finger"
                             >
                                 {TONE_HANDS[tone]}
                             </button>
@@ -451,7 +451,7 @@ export function EmojiPicker({
                                             title={cell.name}
                                             onClick={() => pick(cell.emoji, cell.name)}
                                             onFocus={() => setFocusAt(cell.index)}
-                                            className="flex aspect-square min-w-0 scroll-mt-8 items-center justify-center rounded-md font-emoji text-emoji outline-none select-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-focus focus-visible:ring-ring/50"
+                                            className="flex aspect-square min-w-0 scroll-mt-8 items-center justify-center rounded-md font-emoji text-emoji outline-none select-none hover:bg-hover focus-visible:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid"
                                         >
                                             {cell.emoji}
                                         </button>
@@ -482,7 +482,7 @@ export function EmojiPicker({
                             disabled={data === undefined}
                             onClick={() => showGroup(tab)}
                             className={cn(
-                                'relative flex size-7 min-w-0 shrink items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50 disabled:opacity-disabled [&_svg]:size-4',
+                                'relative flex size-7 min-w-0 shrink items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid disabled:opacity-disabled [&_svg]:size-4',
                                 current &&
                                     'text-primary-ink after:absolute after:inset-x-1.5 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-primary',
                             )}

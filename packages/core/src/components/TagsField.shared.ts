@@ -52,3 +52,17 @@ export function addTags(
     }
     return { next, refused }
 }
+
+/**
+ * The suggestion marked after a key, of `count` offered, or `undefined` for a key that moves no
+ * mark. The arrows stop at the first and the last, as every list of choices does, and Home and End
+ * reach them; ArrowUp with none marked marks the last.
+ */
+export function markAfter(key: string, marked: number, count: number): number | undefined {
+    if (count === 0) return undefined
+    if (key === 'ArrowDown') return Math.min(marked + 1, count - 1)
+    if (key === 'ArrowUp') return marked < 0 ? count - 1 : Math.max(marked - 1, 0)
+    if (key === 'Home') return 0
+    if (key === 'End') return count - 1
+    return undefined
+}

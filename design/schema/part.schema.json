@@ -258,6 +258,10 @@
                     "oneOf": [{"$ref": "#/$defs/lengthName"}, {"type": "null"}],
                     "description": "Below md: a hit area this square, centered on the part, which keeps its drawn size."
                 },
+                "phoneHitHeight": {
+                    "oneOf": [{"$ref": "#/$defs/lengthName"}, {"type": "null"}],
+                    "description": "Below md: a hit area this tall across the part's own width, centered on it, which keeps its drawn size: for a target whose neighbours stand beside it closer than a finger, so their areas meet rather than overlap."
+                },
                 "note": {"type": "string"}
             }
         },

@@ -141,7 +141,7 @@
             "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
         },
         "keyFocus": {
-            "means": "Keyboard focus on a frame button: a focus-ring-width ring in ring at half strength.",
+            "means": "Keyboard focus on a frame button: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the button, as the filter chip's remove draws it, so the frame around it neither crowds nor clips it.",
             "reached": "Tab",
             "on": "keyboard"
         },
@@ -202,12 +202,16 @@
         "clear": {
             "rest": {"ink": "muted-foreground", "radius": "radius-sm"},
             "hover": {"ground": "hover", "ink": "foreground"},
-            "keyFocus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "keyFocus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "pick": {
             "rest": {"ink": "muted-foreground", "radius": "radius-sm"},
             "hover": {"ground": "hover", "ink": "foreground"},
-            "keyFocus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}},
+            "keyFocus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            },
             "open": {"ground": "hover"}
         },
         "list": {

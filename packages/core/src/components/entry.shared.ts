@@ -1,6 +1,6 @@
 /** A small button inside a typed field's frame: the picker, a clear, a step. */
 export const FRAME_BUTTON =
-    'flex size-(--density-control-xs) shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-disabled data-popup-open:bg-hover'
+    'flex size-(--density-control-xs) shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-disabled data-popup-open:bg-hover'
 
 /** How big a typed field is drawn: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
 export type FieldSize = 'xs' | 'sm' | 'md'

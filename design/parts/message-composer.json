@@ -154,7 +154,7 @@
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on an action, add, Send or the chevron: a focus-ring-width ring in ring at half strength around it.",
+            "means": "Keyboard focus on an action, add, Send or the chevron: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside it, since the toolbar clips what overflows it and Send and its chevron stand edge to edge.",
             "on": "keyboard",
             "reached": "Tab"
         },
@@ -199,7 +199,9 @@
         "action": {
             "rest": {"ink": "muted-foreground", "note": "Round."},
             "hover": {"ground": "hover", "ink": "foreground"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}},
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            },
             "pressed": {"ink": "foreground"},
             "open": {"ground": "hover", "ink": "foreground"},
             "disabled": {"opacity": "disabled-opacity"}
@@ -210,7 +212,9 @@
         "add": {
             "rest": {"ground": "secondary", "ink": "muted-foreground", "note": "Round."},
             "hover": {"ink": "foreground"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "send": {
             "rest": {
@@ -220,7 +224,9 @@
             },
             "hover": {"ground": "primary/90"},
             "empty": {"ground": "none", "ink": "faint"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "chevron": {
             "rest": {
@@ -231,7 +237,9 @@
             },
             "hover": {"ground": "primary/90"},
             "empty": {"ground": "none", "edge": "none", "ink": "faint"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         }
     },
     "keyboard": [

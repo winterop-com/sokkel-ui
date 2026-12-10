@@ -41,12 +41,16 @@
             "reached": "pointer down on it, or an arrow key down on the pad"
         },
         "disabled": {"means": "Every control off.", "reached": "disabled"},
-        "focus": {"means": "Keyboard focus on the pad or a button: the focus ring.", "reached": "Tab", "on": "keyboard"}
+        "focus": {
+            "means": "Keyboard focus on the pad or a button: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside it.",
+            "reached": "Tab",
+            "on": "keyboard"
+        }
     },
     "pieces": {
         "pad": {
             "rest": {"ground": "muted/60", "radius": "radius-surface"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         }
     },
     "keyboard": [

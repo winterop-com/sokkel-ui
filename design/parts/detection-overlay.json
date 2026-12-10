@@ -78,7 +78,7 @@
             "effect": {"piece": "mark", "opacity": 0.45}
         },
         "focus": {
-            "means": "Keyboard focus on a mark: the focus ring around its box.",
+            "means": "Keyboard focus on a mark: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside its box, so it covers nothing the box frames.",
             "reached": "Tab, with onSelect",
             "on": "keyboard"
         }
@@ -87,7 +87,7 @@
         "mark": {
             "rest": {"edge": "primary", "radius": "radius-mini", "note": "track-<affiliation>, or primary without one."},
             "selected": {"ground": "primary/15", "note": "Its color at 15 percent."},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "tag": {
             "rest": {
