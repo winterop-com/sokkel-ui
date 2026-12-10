@@ -35,8 +35,11 @@ export interface RatingProps {
 }
 
 const SIZE = { sm: 'size-3.5', md: 'size-5' } as const
-/** Below md, the room between the stars of a choice that sets them a finger apart, star and pad (18 or 24) and the room making 44, so each finger square meets the next. */
-const PHONE_GAP = { sm: 'max-md:gap-6.5', md: 'max-md:gap-5' } as const
+/** Below md, the room between the stars of a choice that sets them a finger apart, star and pad (18 or 24) and the room making 44, so each finger square meets the next; a row too long for the screen (ten stars on a folded phone) wraps, the rows a finger apart too. */
+const PHONE_GAP = {
+    sm: 'max-md:max-w-full max-md:flex-wrap max-md:gap-6.5',
+    md: 'max-md:max-w-full max-md:flex-wrap max-md:gap-5',
+} as const
 
 /**
  * A rating in stars. With `onValueChange` it is a choice: a row of radio buttons, one per star,
