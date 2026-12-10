@@ -42,4 +42,4 @@ release and empties it.
 - Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`
   to `chart-5-badge`, with their color classes; a theme of an app's own derives them from its
   own colors.
-||||||| parent of e25ce28d (feat: keys to trim clips and pick scene objects, and a tour that holds the page)
+  ||||||| parent of e25ce28d (feat: keys to trim clips and pick scene objects, and a tour that holds the page)
