@@ -4,11 +4,12 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 
 import { cn } from '../lib/cn'
 import { composing } from '../lib/keys'
+import { POPUP } from '../lib/popup'
 import { useWords } from '../lib/words'
 import { Chip } from './Chip'
 import { Field, type FieldProps, type FieldWords } from './Field'
 import { describedBy } from './Field.shared'
-import { addTags, TAGS_FIELD_PART } from './TagsField.shared'
+import { addTags, markAfter, TAGS_FIELD_PART } from './TagsField.shared'
 
 export { TAGS_FIELD_MESSAGES, TAGS_FIELD_PART, TAGS_FIELD_WORDS } from './TagsField.shared'
 
@@ -46,8 +47,9 @@ const SHOWN = 6
 /**
  * Several short values typed into one field, each a chip: Enter or a comma turns what is typed into
  * a tag, Backspace in an empty input takes the last one off, and each chip has its own remove
- * button. As the viewer types, the suggestions that hold the text are offered under the input; the
- * arrow keys move through them and Enter takes the one marked. A tag in already, or one past `max`,
+ * button. As the viewer types, the suggestions that hold the text are offered under the input, in
+ * the popup every list of choices wears; the arrow keys move through them, stopping at the ends,
+ * Home and End reach the first and the last, and Enter takes the one marked. A tag in already, or one past `max`,
  * is not added, and the field says why.
  */
 export function TagsField({
@@ -97,12 +99,10 @@ export function TagsField({
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         // A key that ends a word an input method is composing belongs to the composition.
         if (composing(event)) return
-        if (event.key === 'ArrowDown' && offered.length > 0) {
+        const next = markAfter(event.key, marked, offered.length)
+        if (next !== undefined) {
             event.preventDefault()
-            setMarked((at) => (at + 1) % offered.length)
-        } else if (event.key === 'ArrowUp' && offered.length > 0) {
-            event.preventDefault()
-            setMarked((at) => (at <= 0 ? offered.length - 1 : at - 1))
+            setMarked(next)
         } else if (event.key === 'Enter' || event.key === ',') {
             if (text.trim() === '' && marked < 0) return
             event.preventDefault()
@@ -172,7 +172,7 @@ export function TagsField({
                         role="listbox"
                         aria-label={words.suggestions}
                         data-slot="tags-suggestions"
-                        className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-control border border-border bg-popover p-1 text-sm text-popover-foreground shadow-pop"
+                        className={cn(POPUP, 'absolute inset-x-0 top-full z-popover mt-1 p-1')}
                     >
                         {offered.map((one, index) => (
                             <li
@@ -180,11 +180,15 @@ export function TagsField({
                                 id={`${list}-${String(index)}`}
                                 role="option"
                                 aria-selected={index === marked}
+                                onPointerMove={() => setMarked(index)}
                                 onPointerDown={(event) => {
                                     event.preventDefault()
                                     add(one)
                                 }}
-                                className={cn('cursor-pointer rounded-mini px-2 py-1', index === marked ? 'bg-hover' : 'hover:bg-hover')}
+                                className={cn(
+                                    'flex min-h-(--density-control) cursor-default items-center rounded-md px-1.5 py-0.5 text-sm select-none max-md:min-h-finger',
+                                    index === marked && 'bg-accent text-accent-foreground',
+                                )}
                             >
                                 {one}
                             </li>

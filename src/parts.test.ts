@@ -9893,6 +9893,8 @@ const CHIP_ADAPTER: Adapter = {
     },
     size: (size, key) => {
         if (size === 'remove') return pieceWhere(chipPieces(drawChip({ onRemove: () => undefined })).remove)
+        // The hit area is a pressable face's.
+        if (key === 'phoneHitHeight') return pieceWhere(chipPieces(drawChip({ size: size as ChipProps['size'], onSelect: noop })).face)
         const pieces = chipPieces(drawChip({ size: size as ChipProps['size'] }))
         return pieceWhere(key === 'padX' || key === 'gap' ? pieces.face : pieces.container)
     },
@@ -12741,8 +12743,8 @@ const detectionTimeline = (props: Partial<DetectionTimelineProps> = {}) =>
     draw(DetectionTimeline, { ...DETECTION_TIMELINE_PROPS, ...props })
 const timelineSpans = (elements: El[]) => elements.filter((element) => element.attrs['data-slot'] === 'detection-span')
 /** The timeline, the first person lane's track, a span drawn in no affiliation's color and the playhead. */
-function timelinePieces() {
-    const drawn = detectionTimeline()
+function timelinePieces(props: Partial<DetectionTimelineProps> = {}) {
+    const drawn = detectionTimeline(props)
     const lane = drawn.filter((element) => element.attrs['data-slot'] === 'detection-lane')[1]
     return {
         container: drawn.find((element) => element.attrs['data-slot'] === 'detection-timeline'),
@@ -12780,8 +12782,9 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
         position: 'DETECTION_TIMELINE_WORDS.position',
     },
     options: {},
-    size: (size) => {
-        const pieces = timelinePieces()
+    size: (size, key) => {
+        // A lane takes its hit area only where a press seeks.
+        const pieces = timelinePieces(key === 'phoneHitHeight' ? { onSeek: noop } : {})
         return styledWhere(
             size === 'container' ? pieces.container : size === 'lane' ? pieces.lane : size === 'playhead' ? pieces.playhead : undefined,
         )
@@ -13567,6 +13570,28 @@ const TAGS_FIELD = source('components/TagsField.tsx')
 const tagsFieldPiece = (slot: 'tags-frame' | 'input') =>
     draw(TagsField, TAGS_FIELD_PROPS).find((element) => (slot === 'input' ? element.tag === 'input' : element.attrs['data-slot'] === slot))
 
+/** A suggestion's classes: at rest, and the highlight it takes while marked. */
+const tagsOption = (state: 'rest' | 'marked') =>
+    state === 'rest'
+        ? literalAfter(TAGS_FIELD, 'role="option"', 'className={cn(')
+        : (/index === marked && '([^']*)'/.exec(TAGS_FIELD)?.[1] ?? '')
+
+/** The suggestion a tags field marks after typing `r` (juniper and larkspur offered) and pressing each key in turn. */
+const tagsMarkedAfter = (keys: readonly string[]) =>
+    live(createElement(TagsField, { ...TAGS_FIELD_PROPS }), (box) => {
+        const input = box.querySelector<HTMLInputElement>('input')
+        if (input === null) return 'no input'
+        act(() => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'r')
+            input.dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        for (const key of keys)
+            act(() => {
+                input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+            })
+        return box.querySelector('[role="option"][aria-selected="true"]')?.textContent ?? 'none'
+    })
+
 const TAGS_FIELD_ADAPTER: Adapter = {
     wordObjects: { TAGS_FIELD_WORDS },
     complete: [],
@@ -13577,15 +13602,15 @@ const TAGS_FIELD_ADAPTER: Adapter = {
         suggestions: 'TAGS_FIELD_WORDS.suggestions',
     },
     options: {},
-    size: (size) => pieceWhere(tagsFieldPiece(size === 'frame' ? 'tags-frame' : 'input')),
+    size: (size) => {
+        if (size === 'option') return { layers: [tagsOption('rest')], on: [] }
+        return pieceWhere(tagsFieldPiece(size === 'frame' ? 'tags-frame' : 'input'))
+    },
     paint: (_, name, state) => {
-        if (name === 'suggestions') return { layers: [literalAfter(TAGS_FIELD, 'data-slot="tags-suggestions"', 'className=')], on: [] }
-        if (name === 'option') {
-            const rest = literalAfter(TAGS_FIELD, 'role="option"', 'className={cn(')
-            const marked = /index === marked \? '([^']*)' : '([^']*)'/.exec(TAGS_FIELD)
-            if (state === 'marked') return { layers: [rest, marked?.[1] ?? ''], on: [] }
-            return { layers: [rest, marked?.[2] ?? ''], on: state === 'hover' ? ['hover'] : [] }
-        }
+        if (name === 'suggestions')
+            return { layers: [POPUP_LOOK, literalAfter(TAGS_FIELD, 'data-slot="tags-suggestions"', 'className={cn(', 'POPUP,')], on: [] }
+        if (name === 'option')
+            return { layers: state === 'marked' ? [tagsOption('rest'), tagsOption('marked')] : [tagsOption('rest')], on: [] }
         if (name !== 'frame') return undefined
         const props: Partial<TagsFieldProps> =
             state === 'refused' ? { error: 'harbor is in already' } : state === 'disabled' ? { disabled: true } : {}
@@ -13607,19 +13632,18 @@ const TAGS_FIELD_ADAPTER: Adapter = {
             return said === '' ? true : `Backspace in the empty input told ${said}`
         },
         'ArrowDown, ArrowUp (suggestions are open)': () => {
-            const said = live(createElement(TagsField, { ...TAGS_FIELD_PROPS }), (box) => {
-                const input = box.querySelector<HTMLInputElement>('input')
-                if (input === null) return 'no input'
-                act(() => {
-                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'r')
-                    input.dispatchEvent(new Event('input', { bubbles: true }))
-                })
-                act(() => {
-                    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
-                })
-                return box.querySelector('[role="option"][aria-selected="true"]')?.textContent ?? 'none'
-            })
-            return said === 'juniper' ? true : `ArrowDown marked ${said}`
+            const down = tagsMarkedAfter(['ArrowDown'])
+            const end = tagsMarkedAfter(['ArrowDown', 'ArrowDown', 'ArrowDown'])
+            const start = tagsMarkedAfter(['ArrowDown', 'ArrowUp', 'ArrowUp'])
+            const up = tagsMarkedAfter(['ArrowUp'])
+            const said = `${down} ${end} ${start} ${up}`
+            return said === 'juniper larkspur juniper larkspur'
+                ? true
+                : `ArrowDown, past the last, past the first and ArrowUp alone marked ${said}`
+        },
+        'Home, End (suggestions are open)': () => {
+            const said = `${tagsMarkedAfter(['End'])} ${tagsMarkedAfter(['End', 'Home'])}`
+            return said === 'larkspur juniper' ? true : `End, then Home, marked ${said}`
         },
         'Escape (suggestions are open)': () => {
             const said = live(createElement(TagsField, { ...TAGS_FIELD_PROPS }), (box) => {
@@ -13709,7 +13733,11 @@ const RATING_ADAPTER: Adapter = {
         ],
     },
     options: { size: propValues(RATING, 'RatingProps', 'size') },
-    size: (size) => pieceWhere(ratingStar({ size: size as RatingProps['size'] }).icon),
+    size: (size, key) => {
+        const star = ratingStar({ size: size as RatingProps['size'] })
+        // The hit area is the label's, which holds the star and its pad.
+        return pieceWhere(key === 'phoneHitArea' ? star.label : star.icon)
+    },
     paint: (_, name, state) => {
         if (name !== 'star') return undefined
         const { label, icon } = ratingStar()
@@ -13749,6 +13777,21 @@ const RATING_ADAPTER: Adapter = {
                 'img Rated 3.6 of 5',
                 `${String(shown?.attrs.role)} ${String(shown?.attrs['aria-label'])}`,
             ),
+            ...layoutChecks('rating', {
+                // Below md, each star of a choice, its pad and the room after it: a finger at each size.
+                phonePitch: () => {
+                    const pitches = (['sm', 'md'] as const).map((size) => {
+                        const { label, icon } = ratingStar({ size })
+                        const drawn = Number(lengthOn(icon, READ.square)) + 2 * Number(lengthOn(label, READ.pad))
+                        const row = draw(Rating, { label: 'Export', onValueChange: noop, size }).find(
+                            (element) => element.attrs.role === 'radiogroup',
+                        )
+                        const gap = row === undefined ? undefined : resolve(under([classesOf(row)], 'max-md'), ['max-md'], READ.gap)
+                        return drawn + Number(gap)
+                    })
+                    return pitches.every((pitch) => pitch === 44) ? 'spacing-finger' : pitches.join(' and ')
+                },
+            }),
         ]
     },
 }
@@ -15672,6 +15715,7 @@ function optionChecks(spec: Spec, adapter: Adapter): Check[] {
 const SIZE_ON: Record<string, string[]> = {
     icon: ["[&_svg:not([class*='size-'])]"],
     phoneHitArea: ['max-md', 'after'],
+    phoneHitHeight: ['max-md', 'after'],
 }
 
 const SIZE_READERS: Record<string, Reader> = {
@@ -15684,6 +15728,7 @@ const SIZE_READERS: Record<string, Reader> = {
     icon: READ.square,
     radiusMax: READ.radiusMax,
     phoneHitArea: READ.square,
+    phoneHitHeight: READ.height,
 }
 
 /** What a phone size reads below md: a least length, or an exact one, which is at least itself. */

@@ -25,8 +25,8 @@
         "frame": "At least the control's height, wrapping, 4 apart, padded 6 across and 4 down, on field, edged in input, rounded by radius-control: the chips, then the input taking the rest of the line, never narrower than 96. Focused, edged and ringed 1 in ring; with an issue, edged in critical at 80 percent.",
         "chip": "Each tag as parts/chip with its remove button, named by remove.",
         "input": "24 tall, padded 4 across, at text.sm, no frame of its own; the placeholder only while there are no tags.",
-        "suggestions": "While the text matches suggestions not in already: a list under the frame, 4 below it, of up to six, padded 4, on popover, edged in border, rounded by radius-control, with a pop shadow; each padded 8 across and 4 down, the marked one on hover.",
-        "option": "A suggestion in the list: padded 8 across and 4 down, rounded by radius-mini, on the hover ground while marked or under the pointer."
+        "suggestions": "While the text matches suggestions not in already: a list under the frame, 4 below it, of up to six, on the popup layer (layer-popover), wearing every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop) and padded 4.",
+        "option": "A suggestion in the list, a row as every list of choices draws it: density.control tall and a finger tall below 768, padded 6 across and 2 down, at text.body, rounded by radius-md; marked by the arrows or the pointer, on accent in accent-foreground."
     },
     "standsOn": {"default": "background", "suggestions": "popover", "option": "popover"},
     "options": {
@@ -39,16 +39,25 @@
     },
     "sizes": {
         "frame": {"padX": 6, "padY": 4, "gap": 4, "radius": "radius-control"},
-        "input": {"height": 24, "text": "text.sm"}
+        "input": {"height": 24, "text": "text.sm"},
+        "option": {
+            "height": "density.control",
+            "padX": 6,
+            "padY": 2,
+            "text": "text.body",
+            "radius": "radius-md",
+            "phoneMinHeight": "spacing-finger",
+            "note": "A row of a select's list, a menu's or the combobox's: density.control tall, 32 regular and 28 compact, a finger tall below 768."
+        }
     },
     "states": {
         "rest": {"means": "The tags and the input."},
         "focus": {"means": "The input focused: the frame edged and ringed in ring.", "reached": "Tab", "on": "keyboard"},
         "suggesting": {"means": "Suggestions open under the frame.", "reached": "typing text a suggestion holds"},
-        "hover": {"means": "The pointer over a suggestion: on the hover ground."},
+        "hover": {"means": "The pointer over a suggestion marks it, as the arrows do: marked's paint."},
         "marked": {
-            "means": "A suggestion marked with the arrow keys: on the hover ground, taken by Enter.",
-            "reached": "ArrowDown or ArrowUp while suggestions are open"
+            "means": "A suggestion marked by the arrow keys or the pointer: on accent in accent-foreground, as every list of choices highlights, and taken by Enter.",
+            "reached": "ArrowDown, ArrowUp, Home or End while suggestions are open, or the pointer over it"
         },
         "refused": {
             "means": "A tag in already or past max: not added, the issue said.",
@@ -63,8 +72,19 @@
             "refused": {"edge": "critical/80"},
             "disabled": {"opacity": "disabled-opacity"}
         },
-        "suggestions": {"rest": {"ground": "popover", "edge": "border", "radius": "radius-control"}},
-        "option": {"rest": {"radius": "radius-mini"}, "hover": {"ground": "hover"}, "marked": {"ground": "hover"}}
+        "suggestions": {
+            "rest": {
+                "ground": "popover",
+                "edge": "border-strong",
+                "ink": "popover-foreground",
+                "radius": "radius-surface",
+                "note": "Every popup's look (lib/popup): a 1px border-strong edge, and elevation-pop under it."
+            }
+        },
+        "option": {
+            "rest": {"radius": "radius-md", "text": "text.body", "note": "In the popup's ink, popover-foreground."},
+            "marked": {"ground": "accent", "ink": "accent-foreground"}
+        }
     },
     "keyboard": [
         {
@@ -80,9 +100,10 @@
         {"keys": ["Backspace"], "does": "Takes the last tag off.", "when": "the input is empty"},
         {
             "keys": ["ArrowDown", "ArrowUp"],
-            "does": "Marks the next or the previous suggestion.",
+            "does": "Marks the next or the previous suggestion, stopping at the first and the last, as every list of choices does; ArrowUp with none marked marks the last.",
             "when": "suggestions are open"
         },
+        {"keys": ["Home", "End"], "does": "Marks the first or the last suggestion.", "when": "suggestions are open"},
         {"keys": ["Escape"], "does": "Clears what is typed, closing the suggestions.", "when": "suggestions are open"}
     ],
     "words": {
@@ -103,6 +124,11 @@
         "full": [{"with": {"count": 1}, "says": "Up to 1 tag"}, {"with": {"count": 3}, "says": "Up to 3 tags"}]
     },
     "appText": {"label": "The field's label.", "tag": "Each tag."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The suggestions are a list in the field's own box, not a portal, on layer-popover (z-popover), in the popup look of lib/popup; the input keeps focus and names the marked row (aria-activedescendant)."
+        ]
+    },
     "drift": [],
     "cells": {
         "padX": 1,

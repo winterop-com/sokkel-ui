@@ -4,6 +4,7 @@ import { Star } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { cn } from '../lib/cn'
+import { FINGER_HIT } from '../lib/finger'
 import { useWords } from '../lib/words'
 import { RATING_PART } from './Rating.shared'
 
@@ -34,6 +35,8 @@ export interface RatingProps {
 }
 
 const SIZE = { sm: 'size-3.5', md: 'size-5' } as const
+/** Below md, the room between the stars of a choice that sets them a finger apart, star and pad (18 or 24) and the room making 44, so each finger square meets the next. */
+const PHONE_GAP = { sm: 'max-md:gap-6.5', md: 'max-md:gap-5' } as const
 
 /**
  * A rating in stars. With `onValueChange` it is a choice: a row of radio buttons, one per star,
@@ -95,7 +98,7 @@ export function Rating({
             aria-label={label}
             data-slot="rating"
             onPointerLeave={() => setHover(null)}
-            className={cn('inline-flex items-center gap-0.5', disabled && 'opacity-disabled', className)}
+            className={cn('inline-flex items-center gap-0.5', PHONE_GAP[size], disabled && 'opacity-disabled', className)}
         >
             {stars.map((star) => (
                 <label
@@ -104,7 +107,8 @@ export function Rating({
                         if (!disabled) setHover(star)
                     }}
                     className={cn(
-                        'relative cursor-pointer rounded-mini p-0.5 has-focus-visible:ring-focus has-focus-visible:ring-ring/50',
+                        FINGER_HIT,
+                        'relative cursor-pointer rounded-mini p-0.5 has-focus-visible:outline-focus has-focus-visible:outline-offset-focus has-focus-visible:outline-ring has-focus-visible:outline-solid',
                         disabled && 'cursor-not-allowed',
                     )}
                 >

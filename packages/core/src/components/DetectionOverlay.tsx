@@ -172,7 +172,7 @@ function DetectionMark({ detection, box, look, tag, name, isSelected, stepsBack,
             onPointerUp={onPress === undefined ? undefined : (event) => event.stopPropagation()}
             onDoubleClick={onPress === undefined ? undefined : (event) => event.stopPropagation()}
             className={cn(
-                'absolute block rounded-mini transition-opacity duration-fast outline-none focus-visible:ring-focus focus-visible:ring-ring/50',
+                'absolute block rounded-mini transition-opacity duration-fast outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
                 onPress !== undefined && 'pointer-events-auto cursor-pointer',
                 look === 'box' && 'border-2 border-(--detection)',
                 look === 'box' && isSelected && 'border-3 bg-(--detection)/15',

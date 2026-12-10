@@ -34,13 +34,13 @@ export function chartTheme(look: ChartLook): Record<string, unknown> {
             inactiveColor: look.faint,
             pageTextStyle: text,
         },
+        // The box is the markup's (tooltipMarkup), in the popup's look: ECharts' own container draws nothing but holds it on the popup layer.
         tooltip: {
-            backgroundColor: look.popover,
-            borderColor: look.border,
-            borderWidth: 1,
-            padding: [6, 10],
+            backgroundColor: 'transparent',
+            borderWidth: 0,
+            padding: 0,
             textStyle: { color: look.foreground, fontFamily: look.font, fontSize: look.size.body },
-            extraCssText: 'box-shadow: var(--elevation-pop); border-radius: calc(var(--radius) * 0.8);',
+            extraCssText: 'box-shadow: none; z-index: var(--layer-popover);',
             axisPointer: {
                 lineStyle: { color: look.muted, type: 'dashed', width: 1 },
                 crossStyle: { color: look.muted },

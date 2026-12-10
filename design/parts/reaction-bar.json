@@ -123,7 +123,7 @@
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on a reaction or the more button: the frame's focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the circle, so a reaction already given shows it beside its pressed ring. On a chip or the add button: a focus-ring-width ring in ring at half strength around it, with no offset.",
+            "means": "Keyboard focus on a reaction or the more button: the frame's focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the circle, so a reaction already given shows it beside its pressed ring. On a chip or the add button: the same outline drawn focus-ring-offset inside it, since the row of chips scrolls sideways and would clip one drawn outside.",
             "on": "keyboard",
             "reached": "Tab, the arrows"
         },
@@ -178,14 +178,18 @@
             },
             "hover": {"edge": "border-strong"},
             "mine": {"ground": "primary/12", "edge": "primary/60", "ink": "primary-ink"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "chipCount": {"rest": {"text": "text.badge"}},
         "add": {
             "rest": {"ground": "muted", "edge": "none", "ink": "muted-foreground", "radius": "radius-control"},
             "hover": {"edge": "border-strong", "ink": "foreground"},
             "open": {"edge": "border-strong"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         }
     },
     "keyboard": [

@@ -277,7 +277,9 @@
             "warning": {"ink": "warning-ink"},
             "hover": {"ground": "hover"},
             "issueOpen": {"ground": "hover"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "spinner": {"rest": {"ink": "muted-foreground", "note": "Drawn only while busy."}},
         "issuePopover": {

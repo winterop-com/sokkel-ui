@@ -175,7 +175,7 @@ function CameraTile({ camera, large, playing, words, onPress, onWake }: CameraTi
                             type="button"
                             data-slot="camera-tile-wake"
                             onClick={onWake}
-                            className="relative z-3 inline-flex max-w-[90%] items-center gap-2 rounded-control bg-terminal/75 px-3 py-1.5 text-sm whitespace-nowrap text-terminal-foreground outline-none hover:bg-terminal/90 focus-visible:ring-focus focus-visible:ring-ring/50"
+                            className="relative z-3 inline-flex max-w-[90%] items-center gap-2 rounded-control bg-terminal/75 px-3 py-1.5 text-sm whitespace-nowrap text-terminal-foreground outline-none hover:bg-terminal/90 focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid"
                         >
                             <Moon aria-hidden className="size-4 shrink-0" />
                             <span className="truncate">{words.wake(camera.name)}</span>
@@ -208,7 +208,7 @@ function CameraTile({ camera, large, playing, words, onPress, onWake }: CameraTi
                     aria-label={words.enlarge(camera.name)}
                     aria-pressed={large}
                     onClick={onPress}
-                    className="absolute inset-0 z-1 cursor-pointer rounded-surface outline-none hover:bg-terminal-foreground/5 focus-visible:ring-focus focus-visible:ring-ring/50 focus-visible:ring-inset"
+                    className="absolute inset-0 z-1 cursor-pointer rounded-surface outline-none hover:bg-terminal-foreground/5 focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid"
                 />
             )}
 

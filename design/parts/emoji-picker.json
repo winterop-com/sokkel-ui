@@ -156,7 +156,7 @@
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on a cell, a tab or a tone hand: a focus-ring-width ring in ring at half strength around it, with no offset; a cell washed hover too.",
+            "means": "Keyboard focus on a cell, a tab or a tone hand: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside it, since the picker's edge and its scrolling grid would clip one drawn outside; a cell washed hover too.",
             "on": "keyboard",
             "reached": "Tab, the arrows"
         },
@@ -187,26 +187,35 @@
         "toneButton": {
             "rest": {"radius": "radius-md", "text": "text.emoji"},
             "hover": {"ground": "hover"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "toneChoice": {
             "rest": {"radius": "radius-md", "text": "text.emoji", "note": "Each hand."},
             "hover": {"ground": "hover"},
             "chosen": {"ground": "muted"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "heading": {"rest": {"ground": "popover", "ink": "muted-foreground", "text": "text.badge"}},
         "cell": {
             "rest": {"radius": "radius-md", "text": "text.emoji"},
             "hover": {"ground": "hover"},
-            "focus": {"ground": "hover", "ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ground": "hover",
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "tabs": {"rest": {"rule": "border"}},
         "tab": {
             "rest": {"ink": "muted-foreground", "radius": "radius-md"},
             "hover": {"ground": "hover", "ink": "foreground"},
             "current": {"ink": "primary-ink"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}},
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            },
             "disabled": {"opacity": "disabled-opacity"}
         },
         "tabMark": {"rest": {"note": "Drawn only on the current tab."}, "current": {"ground": "primary"}},

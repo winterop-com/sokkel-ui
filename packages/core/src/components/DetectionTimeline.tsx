@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
+import { FINGER_TALL } from '../lib/finger'
 import type { DetectionSpan } from '../lib/detections'
 import { TRACK_COLORS } from '../lib/tracks'
 import { useWords } from '../lib/words'
@@ -112,7 +113,7 @@ export function DetectionTimeline({ spans, duration, time, onSeek, step = 1, lab
             role="group"
             aria-label={words.timeline}
             data-slot="detection-timeline"
-            className={cn('grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs', className)}
+            className={cn('grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs max-md:gap-y-0', className)}
         >
             {onSeek !== undefined && lanes.length > 0 && (
                 // Across every lane's track, under the lanes' presses: the playhead as one slider.
@@ -142,13 +143,17 @@ export function DetectionTimeline({ spans, duration, time, onSeek, step = 1, lab
                 <div
                     key={lane.key}
                     data-slot="detection-lane"
-                    className="col-span-2 grid grid-cols-subgrid items-center"
+                    className="col-span-2 grid grid-cols-subgrid items-center max-md:py-3"
                     style={{ gridRow: index + 1 }}
                 >
                     <span className={cn('truncate text-muted-foreground', lane.alert && 'font-medium text-critical-ink')}>{lane.name}</span>
                     <div
                         onPointerUp={seekAt}
-                        className={cn('relative h-5 rounded-mini bg-muted/60', onSeek !== undefined && 'cursor-pointer')}
+                        className={cn(
+                            'relative h-5 rounded-mini bg-muted/60',
+                            // Below md the lanes stand a finger apart and each track's hit area is a finger tall, under its spans.
+                            onSeek !== undefined && [FINGER_TALL, 'isolate cursor-pointer max-md:after:-z-1'],
+                        )}
                     >
                         {lane.spans.map((span) => {
                             const style = {

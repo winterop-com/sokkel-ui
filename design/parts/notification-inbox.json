@@ -48,7 +48,7 @@
             "reached": "pointer over, with onOpen"
         },
         "focus": {
-            "means": "Keyboard focus on a notice: the focus ring.",
+            "means": "Keyboard focus on a notice: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside it, since the notices stand edge to edge in a scrolling list.",
             "reached": "Tab, with onOpen",
             "on": "keyboard"
         }
@@ -58,7 +58,9 @@
             "rest": {"radius": "radius-control"},
             "unread": {"ground": "primary/5"},
             "hover": {"ground": "hover"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         }
     },
     "keyboard": [

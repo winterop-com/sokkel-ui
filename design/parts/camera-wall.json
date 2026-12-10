@@ -74,7 +74,7 @@
         },
         "alert": {"means": "A camera that calls for a look: ringed in critical.", "reached": "alert on the camera"},
         "focus": {
-            "means": "Keyboard focus on a tile's button: the focus ring inside its edge.",
+            "means": "Keyboard focus on a tile's button: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the tile's edge, which fills it; on the wake, focus-ring-offset outside it.",
             "reached": "Tab, with onFocusChange",
             "on": "keyboard"
         },
@@ -88,7 +88,9 @@
             "rest": {"ground": "terminal", "ink": "terminal-foreground", "radius": "radius-surface"},
             "hover": {"ground": "terminal-foreground/5"},
             "alert": {"ring": {"color": "critical", "width": 2}},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "state": {"rest": {"ground": "terminal/70", "text": "text.2xs", "weight": 450, "radius": "radius-mini"}},
         "name": {"rest": {"text": "text.xs", "weight": 450}},
@@ -101,7 +103,7 @@
                 "text": "text.sm"
             },
             "hover": {"ground": "terminal/90"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         }
     },
     "keyboard": [

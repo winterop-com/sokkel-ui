@@ -44,7 +44,7 @@
         "stepLine": "Each step of the spec's scale after the first, a dashed line 1 wide across the plot at its value in the step's color (muted-foreground when it names none), its figure written at its end over the line at chart-text-size-small.",
         "markLine": "Each of the spec's marks, a dashed line 1 wide down the plot at its category in the mark's color (muted-foreground when it names none), its label at its top at chart-text-size-small.",
         "axisPointer": "While the pointer is over the plot: a dashed line 1 wide in muted-foreground at the hovered category, or a shade of muted-foreground at 14 percent behind its bars.",
-        "tooltip": "The hovered category's figures on the popover's look: popover ground, a 1 wide border edge, radius-md, elevation-pop, padded 10 across and 6 down, text.xs. The category over its rows at weight 450; a row per series with a figure: its swatch, its name, its figure at the end.",
+        "tooltip": "The hovered category's figures on every popup's look: popover ground, a 1px border-strong edge, radius-surface, elevation-pop, on the popup layer (layer-popover), padded 10 across and 6 down, text.xs. The category over its rows at weight 450; a row per series with a figure: its swatch, its name, its figure at the end.",
         "tooltipSwatch": "A row's swatch, 10 square, rounded radius-mini, in its series' color.",
         "tooltipLabel": "A row's series name, in muted-foreground.",
         "tooltipValue": "A row's figure at its end, 16 after the name at least, in the code face at weight 450 with tabular figures, in popover-foreground.",
@@ -178,7 +178,7 @@
             "padX": 10,
             "padY": 6,
             "gap": 4,
-            "radius": "radius-md",
+            "radius": "radius-surface",
             "text": "text.xs",
             "note": "At least 144 wide; rows 4 apart."
         },
@@ -351,11 +351,11 @@
         "tooltip": {
             "rest": {
                 "ground": "popover",
-                "edge": "border",
+                "edge": "border-strong",
                 "ink": "popover-foreground",
-                "radius": "radius-md",
+                "radius": "radius-surface",
                 "text": "text.xs",
-                "note": "tooltipMarkup in look.ts; elevation-pop under it. The category at weight 450."
+                "note": "tooltipMarkup in look.ts, the popup's look (lib/popup); elevation-pop under it. ECharts' own container draws nothing and holds it on layer-popover (theme.ts). The category at weight 450."
             }
         },
         "tooltipLabel": {"rest": {"ink": "muted-foreground"}},

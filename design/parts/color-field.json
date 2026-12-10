@@ -72,7 +72,7 @@
             "reached": "typing text that does not read"
         },
         "focus": {
-            "means": "Keyboard focus on the area, the hue thumb or a swatch: the focus ring.",
+            "means": "Keyboard focus on the area, the hue thumb or a swatch: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside it.",
             "reached": "Tab",
             "on": "keyboard"
         }
@@ -80,7 +80,7 @@
     "pieces": {
         "area": {
             "rest": {"radius": "radius-control"},
-            "focus": {"ring": {"color": "ring/50", "width": "focus-ring-width"}}
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "swatches": {"rest": {"radius": "radius-control"}}
     },
