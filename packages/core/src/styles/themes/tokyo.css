@@ -118,7 +118,7 @@ html.dark[data-theme='tokyo'],
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
     --primary-hover: oklch(0.769 0.132 264.2);
-    --critical-hover: oklch(0.770 0.160 11.9);
+    --critical-hover: oklch(0.77 0.16 11.9);
     --chart-1-ink: oklch(0.778 0.115 262.2);
     --chart-2-ink: var(--chart-2);
     --chart-3-ink: var(--chart-3);

@@ -118,8 +118,8 @@ html.dark[data-theme='vinyl'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
-    --primary-hover: oklch(0.750 0.144 32.3);
-    --critical-hover: oklch(0.751 0.180 18.1);
+    --primary-hover: oklch(0.75 0.144 32.3);
+    --critical-hover: oklch(0.751 0.18 18.1);
     --chart-1-ink: oklch(0.792 0.125 33.2);
     --chart-2-ink: oklch(0.775 0.109 250.2);
     --chart-3-ink: oklch(0.765 0.12 138.2);

@@ -107,6 +107,7 @@
     --color-popover-foreground: var(--popover-foreground);
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
     --color-primary-ink: var(--primary-ink);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -124,6 +125,16 @@
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
+    --color-chart-1-ink: var(--chart-1-ink);
+    --color-chart-2-ink: var(--chart-2-ink);
+    --color-chart-3-ink: var(--chart-3-ink);
+    --color-chart-4-ink: var(--chart-4-ink);
+    --color-chart-5-ink: var(--chart-5-ink);
+    --color-chart-1-foreground: var(--chart-1-foreground);
+    --color-chart-2-foreground: var(--chart-2-foreground);
+    --color-chart-3-foreground: var(--chart-3-foreground);
+    --color-chart-4-foreground: var(--chart-4-foreground);
+    --color-chart-5-foreground: var(--chart-5-foreground);
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -146,6 +157,7 @@
     --color-on-fill: var(--on-fill);
     --color-critical: var(--critical);
     --color-critical-foreground: var(--critical-foreground);
+    --color-critical-hover: var(--critical-hover);
     --color-shade: var(--shade);
     --color-on-shade: var(--on-shade);
     --color-warning: var(--warning);
@@ -386,7 +398,7 @@
     --good: var(--status-succeeded);
     --critical: var(--status-failed);
     --critical-foreground: oklch(0.99 0 0);
-    --critical-hover: oklch(0.501 0.190 24.9);
+    --critical-hover: oklch(0.501 0.19 24.9);
     --warning: var(--status-completed-with-errors);
     --info: var(--status-running);
     --on-fill: oklch(0.99 0.003 255);
@@ -542,7 +554,7 @@
     --popover-foreground: oklch(0.95 0.01 255);
     --primary: oklch(0.72 0.11 240);
     --primary-foreground: oklch(0.16 0.01 255);
-    --primary-hover: oklch(0.769 0.110 240.1);
+    --primary-hover: oklch(0.769 0.11 240.1);
     --primary-ink: var(--primary);
     --secondary: oklch(0.275 0.017 255);
     --secondary-foreground: oklch(0.95 0.01 255);

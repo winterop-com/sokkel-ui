@@ -236,8 +236,8 @@
         },
         "delta": {
             "rest": {"ink": "muted-foreground", "text": "text.xs", "weight": 450},
-            "good": {"ink": "good"},
-            "bad": {"ink": "critical"},
+            "good": {"ink": "good-ink"},
+            "bad": {"ink": "critical-ink"},
             "filled": {"ink": "on-fill/90"}
         },
         "tool": {

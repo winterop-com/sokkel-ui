@@ -76,7 +76,10 @@
     },
     "pieces": {
         "term": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
-        "value": {"rest": {"text": "text.sm", "note": "In the ink of what it stands on."}, "missing": {"ink": "faint"}}
+        "value": {
+            "rest": {"text": "text.sm", "note": "In the ink of what it stands on."},
+            "missing": {"ink": "muted-foreground"}
+        }
     },
     "keyboard": [],
     "words": {},

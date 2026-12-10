@@ -511,7 +511,7 @@ export function MessageComposer({
     const later = schedule !== undefined || onSendLater !== undefined
     const chevron = cn(
         'flex h-7 items-center justify-center rounded-r-full border-l pr-1.5 pl-1 outline-none focus-visible:ring-focus focus-visible:ring-ring/50',
-        empty ? 'border-transparent text-faint' : 'hover:bg-primary-hover border-primary-foreground/25 bg-primary text-primary-foreground',
+        empty ? 'border-transparent text-faint' : 'border-primary-foreground/25 bg-primary text-primary-foreground hover:bg-primary-hover',
     )
 
     return (
@@ -799,7 +799,7 @@ export function MessageComposer({
                         className={cn(
                             'flex h-7 items-center justify-center outline-none focus-visible:ring-focus focus-visible:ring-ring/50',
                             later ? 'rounded-l-full pr-1.5 pl-2' : 'w-7 rounded-full',
-                            empty ? 'text-faint' : 'hover:bg-primary-hover bg-primary text-primary-foreground',
+                            empty ? 'text-faint' : 'bg-primary text-primary-foreground hover:bg-primary-hover',
                         )}
                     >
                         <SendHorizontal className="size-4" aria-hidden />

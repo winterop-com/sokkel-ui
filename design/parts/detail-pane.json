@@ -76,7 +76,9 @@
     "states": {"rest": {"means": "The sections drawn one under the other, then the verbs."}},
     "pieces": {
         "section": {"rest": {"rule": "border", "note": "1 wide under each section but the last."}},
-        "heading": {"rest": {"ink": "faint", "text": "text.xs", "weight": 450, "note": "Uppercase, tracking wide."}},
+        "heading": {
+            "rest": {"ink": "muted-foreground", "text": "text.xs", "weight": 450, "note": "Uppercase, tracking wide."}
+        },
         "summary": {"rest": {"text": "text.sm", "note": "In the ink of what it stands on."}},
         "term": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
         "value": {

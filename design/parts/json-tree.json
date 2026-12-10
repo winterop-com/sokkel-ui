@@ -93,7 +93,7 @@
         "disclosure": {"rest": {"ink": "muted-foreground"}, "open": {"note": "Turned 90 degrees, pointing down."}},
         "key": {"rest": {"ink": "foreground"}},
         "bracket": {"rest": {"ink": "muted-foreground"}},
-        "count": {"rest": {"ink": "faint"}},
+        "count": {"rest": {"ink": "muted-foreground"}},
         "guide": {"rest": {"rule": "border", "note": "1 wide, down the entries' start."}},
         "string": {"rest": {"ink": "kind-green-ink"}},
         "number": {"rest": {"ink": "kind-blue-ink"}},

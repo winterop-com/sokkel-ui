@@ -7,8 +7,8 @@ html[data-theme='indigo'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
-    --primary-hover: oklch(0.449 0.200 277.0);
-    --critical-hover: oklch(0.501 0.190 24.9);
+    --primary-hover: oklch(0.449 0.2 277);
+    --critical-hover: oklch(0.501 0.19 24.9);
     --chart-1-ink: oklch(0.451 0.198 277.1);
     --chart-2-ink: oklch(0.431 0.107 241.8);
     --chart-3-ink: oklch(0.42 0.097 159.6);
@@ -111,7 +111,7 @@ html.dark[data-theme='indigo'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
-    --primary-hover: oklch(0.759 0.150 277.2);
+    --primary-hover: oklch(0.759 0.15 277.2);
     --critical-hover: oklch(0.701 0.191 25.1);
     --chart-1-ink: oklch(0.772 0.12 276.9);
     --chart-2-ink: oklch(0.756 0.12 234.9);

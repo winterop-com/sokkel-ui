@@ -7,8 +7,8 @@ html[data-theme='neon'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
-    --primary-hover: oklch(0.495 0.220 357.7);
-    --critical-hover: oklch(0.495 0.200 32.1);
+    --primary-hover: oklch(0.495 0.22 357.7);
+    --critical-hover: oklch(0.495 0.2 32.1);
     --chart-1-ink: oklch(0.429 0.175 2.8);
     --chart-2-ink: oklch(0.413 0.078 221.5);
     --chart-3-ink: oklch(0.406 0.093 161);
@@ -117,7 +117,7 @@ html.dark[data-theme='neon'],
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
     --primary-hover: oklch(0.715 0.245 358.1);
-    --critical-hover: oklch(0.730 0.208 32.0);
+    --critical-hover: oklch(0.73 0.208 32);
     --chart-1-ink: oklch(0.764 0.186 343.7);
     --chart-2-ink: var(--chart-2);
     --chart-3-ink: var(--chart-3);

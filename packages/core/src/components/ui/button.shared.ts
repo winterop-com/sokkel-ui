@@ -7,7 +7,7 @@ export const drawn = cva(
     {
         variants: {
             variant: {
-                default: 'not-aria-disabled:hover:bg-primary-hover bg-primary text-primary-foreground',
+                default: 'bg-primary text-primary-foreground not-aria-disabled:hover:bg-primary-hover',
                 outline:
                     'border-border bg-background not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:aria-expanded:bg-hover dark:aria-invalid:border-critical/80',
                 secondary:

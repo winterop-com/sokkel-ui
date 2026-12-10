@@ -8108,7 +8108,10 @@ const jsonTreePieces = (): Record<string, El | undefined> => {
             node === undefined
                 ? undefined
                 : folded.find((element) => element.parent === node && classesOf(element) === 'text-muted-foreground'),
-        count: folded.find((element) => element.tag === 'span' && classesOf(element).split(' ').includes('text-faint')),
+        count: folded.find(
+            (element) =>
+                element.tag === 'span' && ['px-1', 'text-muted-foreground'].every((name) => classesOf(element).split(' ').includes(name)),
+        ),
         guide: folded.find((element) => element.tag === 'div' && classesOf(element).includes('border-l')),
         leaf: folded.find((element) => element.tag === 'div' && classesOf(element) === 'pl-4'),
         string: spanWith(folded, 'text-kind-green-ink'),

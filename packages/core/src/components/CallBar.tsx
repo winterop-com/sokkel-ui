@@ -592,7 +592,7 @@ export function CallBar({
                                 onClick={onLeave}
                                 className={cn(
                                     ROUND,
-                                    'not-aria-disabled:hover:bg-critical-hover bg-critical text-critical-foreground',
+                                    'bg-critical text-critical-foreground not-aria-disabled:hover:bg-critical-hover',
                                     inline && 'w-auto px-4',
                                 )}
                             />

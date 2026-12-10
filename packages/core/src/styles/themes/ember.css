@@ -7,8 +7,8 @@ html[data-theme='ember'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
-    --primary-hover: oklch(0.530 0.191 37.8);
-    --critical-hover: oklch(0.501 0.190 24.9);
+    --primary-hover: oklch(0.53 0.191 37.8);
+    --critical-hover: oklch(0.501 0.19 24.9);
     --chart-1-ink: oklch(0.444 0.061 249.3);
     --chart-2-ink: oklch(0.433 0.08 216.6);
     --chart-3-ink: oklch(0.429 0.105 158.1);
@@ -78,7 +78,7 @@ html.dark[data-theme='ember'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
-    --primary-hover: oklch(0.769 0.160 45.0);
+    --primary-hover: oklch(0.769 0.16 45);
     --critical-hover: oklch(0.701 0.191 25.1);
     --chart-1-ink: oklch(0.769 0.059 249.4);
     --chart-2-ink: oklch(0.763 0.09 216);

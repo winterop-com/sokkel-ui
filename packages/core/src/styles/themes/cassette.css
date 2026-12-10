@@ -8,7 +8,7 @@ html[data-theme='cassette'],
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
     --primary-hover: oklch(0.516 0.152 48.9);
-    --critical-hover: oklch(0.469 0.205 24.0);
+    --critical-hover: oklch(0.469 0.205 24);
     --chart-1-ink: oklch(0.423 0.141 39.2);
     --chart-2-ink: oklch(0.408 0.09 236.3);
     --chart-3-ink: oklch(0.399 0.123 146);
@@ -118,8 +118,8 @@ html.dark[data-theme='cassette'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
-    --primary-hover: oklch(0.808 0.170 56.8);
-    --critical-hover: oklch(0.721 0.195 24.0);
+    --primary-hover: oklch(0.808 0.17 56.8);
+    --critical-hover: oklch(0.721 0.195 24);
     --chart-1-ink: var(--chart-1);
     --chart-2-ink: oklch(0.726 0.13 229.9);
     --chart-3-ink: var(--chart-3);

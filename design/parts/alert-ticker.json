@@ -100,7 +100,7 @@
             "quiet": {"edge": "faint", "note": "Hollow."}
         },
         "when": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
-        "position": {"rest": {"ink": "faint", "text": "text.xs"}},
+        "position": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
         "empty": {"rest": {"ink": "muted-foreground", "text": "text.sm"}}
     },
     "keyboard": [
