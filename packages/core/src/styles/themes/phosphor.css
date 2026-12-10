@@ -7,6 +7,18 @@ html[data-theme='phosphor'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    --primary-hover: oklch(0.421 0.131 144.9);
+    --critical-hover: oklch(0.48 0.2 28.1);
+    --chart-1-ink: oklch(0.412 0.132 144.9);
+    --chart-2-ink: oklch(0.418 0.075 208.7);
+    --chart-3-ink: oklch(0.433 0.097 74.4);
+    --chart-4-ink: oklch(0.442 0.15 324.2);
+    --chart-5-ink: oklch(0.427 0.179 29.2);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: oklch(0.521 0.09 205.9);
+    --chart-3-badge: oklch(0.535 0.127 83.9);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: var(--chart-5);
     --background: oklch(0.955 0.014 145);
     --foreground: oklch(0.3 0.08 145);
     --card: oklch(0.978 0.008 145);
@@ -23,7 +35,7 @@ html[data-theme='phosphor'],
     --faint: oklch(0.56 0.035 145);
     --accent: oklch(0.895 0.055 145);
     --accent-foreground: oklch(0.32 0.1 145);
-    --destructive: oklch(0.52 0.2 28);
+    --destructive: oklch(0.459 0.193 29.2);
     --border: oklch(0.86 0.03 145);
     --border-strong: oklch(0.77 0.05 145);
     --input: oklch(0.77 0.05 145);
@@ -115,6 +127,13 @@ html[data-theme='phosphor'],
     --code-bracket-1: oklch(0.44 0.13 85);
     --code-bracket-2: oklch(0.44 0.13 320);
     --code-bracket-3: oklch(0.44 0.13 230);
+    --critical-ink: oklch(0.402 0.169 29.2);
+    --good-ink: oklch(0.401 0.121 147.8);
+    --info-ink: oklch(0.401 0.077 213.7);
+    --kind-green-ink: oklch(0.421 0.101 125.3);
+    --kind-jade-ink: oklch(0.41 0.091 162.7);
+    --kind-teal-ink: oklch(0.414 0.071 202.8);
+    --warning-ink: oklch(0.432 0.099 75.6);
 }
 
 html.dark[data-theme='phosphor'],
@@ -125,6 +144,18 @@ html.dark[data-theme='phosphor'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
+    --primary-hover: oklch(0.863 0.186 144.1);
+    --critical-hover: oklch(0.729 0.2 27.8);
+    --chart-1-ink: var(--chart-1);
+    --chart-2-ink: var(--chart-2);
+    --chart-3-ink: var(--chart-3);
+    --chart-4-ink: oklch(0.731 0.15 324.9);
+    --chart-5-ink: oklch(0.723 0.176 28.3);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: var(--chart-2);
+    --chart-3-badge: var(--chart-3);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: var(--chart-5);
     --background: oklch(0.128 0.011 145);
     --foreground: oklch(0.814 0.186 144);
     --card: oklch(0.161 0.013 145);
@@ -137,11 +168,11 @@ html.dark[data-theme='phosphor'],
     --secondary: oklch(0.235 0.026 145);
     --secondary-foreground: oklch(0.814 0.186 144);
     --muted: oklch(0.235 0.026 145);
-    --muted-foreground: oklch(0.561 0.031 145);
+    --muted-foreground: oklch(0.656 0.031 145.2);
     --faint: oklch(0.5 0.03 145);
     --accent: oklch(0.295 0.05 144);
     --accent-foreground: oklch(0.87 0.17 144);
-    --destructive: oklch(0.66 0.2 28);
+    --destructive: oklch(0.715 0.183 28.7);
     --border: oklch(0.295 0.05 144);
     --border-strong: oklch(0.439 0.092 144);
     --input: oklch(0.439 0.092 144);
@@ -204,7 +235,7 @@ html.dark[data-theme='phosphor'],
     --page-foot-ink: var(--primary-ink);
     --editor-ground: color-mix(in oklab, var(--shade) 25%, transparent);
     --editor-gutter: color-mix(in oklab, var(--primary) 6%, transparent);
-    --editor-gutter-ink: var(--muted-foreground);
+    --editor-gutter-ink: oklch(0.586 0.031 145.2);
     --terminal: oklch(0.128 0.011 145);
     --terminal-foreground: oklch(0.814 0.186 144);
     --terminal-muted: oklch(0.66 0.09 145);
@@ -233,4 +264,12 @@ html.dark[data-theme='phosphor'],
     --code-bracket-1: oklch(0.8 0.13 85);
     --code-bracket-2: oklch(0.8 0.13 320);
     --code-bracket-3: oklch(0.8 0.13 230);
+    --critical-foreground: oklch(0.128 0.011 144.9);
+    --good-ink: oklch(0.772 0.104 154.4);
+    --info-ink: oklch(0.801 0.13 229.9);
+    --warning-ink: oklch(0.827 0.1 65.7);
+    --critical-ink: oklch(0.781 0.131 25);
+    --kind-green-ink: oklch(0.78 0.11 125);
+    --kind-jade-ink: oklch(0.78 0.11 165);
+    --kind-teal-ink: oklch(0.78 0.11 200);
 }

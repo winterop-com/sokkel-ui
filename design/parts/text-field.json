@@ -245,7 +245,13 @@
         "label": {"rest": {"ink": "foreground", "text": "text.label"}},
         "requiredStar": {"rest": {"ink": "critical-ink"}},
         "requiredWord": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
-        "hint": {"rest": {"ink": "faint", "text": "text.help", "note": "keyHint: the code face in muted-foreground."}},
+        "hint": {
+            "rest": {
+                "ink": "muted-foreground",
+                "text": "text.help",
+                "note": "keyHint: the code face in muted-foreground."
+            }
+        },
         "description": {"rest": {"ink": "muted-foreground", "text": "text.body"}},
         "control": {
             "rest": {

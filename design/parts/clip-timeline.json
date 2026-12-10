@@ -339,6 +339,16 @@
             "when": "focus is inside the timeline and onSplit is given"
         },
         {
+            "keys": ["I"],
+            "does": "Trims each chosen clip's start to the playhead, its in point following, held within its source and the clip before it as a drag is; a clip on a locked track, or one the playhead stands at or past the end of, stays put. words.trimmed is said.",
+            "when": "focus is inside the timeline and onClipsChange is given"
+        },
+        {
+            "keys": ["O"],
+            "does": "Trims each chosen clip's end to the playhead, held within its source and the clip after it as a drag is; a clip on a locked track, or one the playhead stands at or before the start of, stays put. words.trimmed is said.",
+            "when": "focus is inside the timeline and onClipsChange is given"
+        },
+        {
             "keys": ["Delete", "Backspace"],
             "does": "Deletes the chosen clips not on a locked track; with Shift, closing the gap they leave.",
             "when": "focus is inside the timeline, onDelete is given and a clip is chosen"

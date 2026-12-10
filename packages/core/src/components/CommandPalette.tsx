@@ -529,7 +529,7 @@ export function CommandPalette({
                                                 (kind !== undefined || command.keys !== undefined) && (
                                                     <CommandShortcut className="flex shrink-0 items-center gap-2">
                                                         {kind !== undefined && (
-                                                            <span className="text-faint group-data-selected/command-item:text-accent-foreground">
+                                                            <span className="text-muted-foreground group-data-selected/command-item:text-accent-foreground">
                                                                 {kind}
                                                             </span>
                                                         )}

@@ -5,9 +5,9 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "628dfb9"},
-        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
+        "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "d7948e8",
             "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis; Tab and Enter seek, a press on a lane seeks. Every span at full strength, its hover form, as C10 decides for cells."
         }
@@ -20,7 +20,7 @@
         "container": "A grid of two columns, the lanes' names then their tracks, 12 apart across and 4 down, at text.xs.",
         "lane": "One row: its name (the label, or Alerts at 450 in critical-ink) in muted-foreground cut with an ellipsis, then a track 20 tall on muted/60 rounded by radius-mini. The alerts' lane comes first when any span is an alert; then a lane per label, in the order first seen or as labels gives them.",
         "span": "A stretch on its lane from its start to its end over the video's length, 4 in from the track's top and bottom, no narrower than 4, rounded by radius-mini at 85 percent: critical on the alerts' lane, else its affiliation's track color, or primary without one.",
-        "playhead": "With time: a line 2 wide in foreground across each track, 2 past its top and bottom, at the moment shown.",
+        "playhead": "With time: a line 2 wide in foreground across each track, 2 past its top and bottom, at the moment shown. With onSeek it is a slider of one tab stop, as parts/playback-timeline's playhead is: 12 wide across every lane's track and 2 past them at the moment shown (the start without time), named by the position word, saying the time; a press on a lane focuses it.",
         "axis": "Under the tracks: about six ticks on a step a reader counts in (1, 2, 5, 10, 15 or 30 seconds, then minutes), each the time at text.2xs in muted-foreground, the first at the start and the last held inside the end."
     },
     "standsOn": {"default": "background"},
@@ -33,7 +33,12 @@
         "time": {"type": "number", "does": "The playhead, in seconds."},
         "onSeek": {
             "type": "callback",
-            "does": "Makes spans buttons that seek to their start, and a press on a lane seek to that moment."
+            "does": "Makes spans buttons that seek to their start, a press on a lane seek to that moment, and the playhead a slider the keys move."
+        },
+        "step": {
+            "type": "number",
+            "default": 1,
+            "does": "How far an arrow moves the playhead, in seconds; with Shift the arrows move a tick of the axis, and Page Up and Page Down ten steps."
         },
         "labels": {"type": "rows", "does": "Which labels get lanes, in this order."}
     },
@@ -58,8 +63,8 @@
             "reached": "pointer over, with onSeek"
         },
         "focus": {
-            "means": "Keyboard focus on a span: the focus ring around it.",
-            "reached": "Tab, with onSeek",
+            "means": "Keyboard focus on the playhead: the focus outline around it, across the lanes; on a span: the focus ring around it.",
+            "reached": "Tab, with onSeek, or a press on a lane",
             "on": "keyboard"
         }
     },
@@ -72,17 +77,35 @@
                 "note": "critical on the alerts' lane; else track-<affiliation>, or primary."
             }
         },
-        "playhead": {"rest": {"ground": "foreground"}}
+        "playhead": {
+            "rest": {"ground": "foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each span in turn when the timeline seeks."},
+        {"keys": ["Tab"], "does": "Reaches the playhead, then each span in turn, when the timeline seeks."},
+        {
+            "keys": ["ArrowLeft", "ArrowDown"],
+            "does": "Back a step; with Shift, a tick.",
+            "when": "the playhead has focus"
+        },
+        {"keys": ["ArrowRight", "ArrowUp"], "does": "On a step; with Shift, a tick.", "when": "the playhead has focus"},
+        {"keys": ["PageDown", "PageUp"], "does": "Back or on ten steps.", "when": "the playhead has focus"},
+        {"keys": ["Home"], "does": "To the start.", "when": "the playhead has focus"},
+        {"keys": ["End"], "does": "To the end.", "when": "the playhead has focus"},
         {"keys": ["Enter"], "does": "Seeks to the span's start.", "when": "a span has focus"}
     ],
-    "words": {"timeline": "Detections over time", "alerts": "Alerts", "seek": "Go to {name} at {time}"},
+    "words": {
+        "timeline": "Detections over time",
+        "alerts": "Alerts",
+        "seek": "Go to {name} at {time}",
+        "position": "Time shown"
+    },
     "messages": {
         "timeline": {"id": "detectionTimeline.timeline", "en": "Detections over time"},
         "alerts": {"id": "detectionTimeline.alerts", "en": "Alerts"},
-        "seek": {"id": "detectionTimeline.seek", "en": "Go to {name} at {time}"}
+        "seek": {"id": "detectionTimeline.seek", "en": "Go to {name} at {time}"},
+        "position": {"id": "detectionTimeline.position", "en": "Time shown"}
     },
     "samples": {"seek": [{"with": {"name": "person p-23", "time": "0:04"}, "says": "Go to person p-23 at 0:04"}]},
     "cells": {
@@ -108,6 +131,20 @@
             }
         },
         "glyphs": ["ellipsis", "scroll-track", "focus-ring-start", "focus-ring-end"],
-        "note": "Tab reaches each span and Enter seeks to its start; a press on a lane seeks to that column's moment. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. In cells a span is drawn at its full-strength form, its hover form, never at 85 percent over the lane (open questions, C10)."
-    }
+        "note": "Tab reaches the playhead, then each span, and Enter on a span seeks to its start; on the playhead the arrows step (Shift a tick), PageUp and PageDown ten steps, Home and End to the ends, the playhead's column in reverse video while it has focus; a press on a lane seeks to that column's moment. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. In cells a span is drawn at its full-strength form, its hover form, never at 85 percent over the lane (open questions, C10)."
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "keys",
+            "spec": "keyboard: the playhead as a slider (the arrows, Shift, PageUp, PageDown, Home and End).",
+            "today": "As of f75a8a6: not yet."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "keys",
+            "spec": "keyboard: the playhead as a slider (the arrows, Shift, PageUp, PageDown, Home and End).",
+            "today": "As of d7948e8: not yet."
+        }
+    ]
 }

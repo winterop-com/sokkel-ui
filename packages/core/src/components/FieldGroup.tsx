@@ -39,9 +39,7 @@ export function FieldGroup({ label, hint, keyHint = false, description, actions,
                     <span id={labelId} className="min-w-0 text-sm font-medium">
                         {label}
                     </span>
-                    {hint !== undefined && (
-                        <span className={cn('text-xs', keyHint ? 'font-mono text-muted-foreground' : 'text-faint')}>{hint}</span>
-                    )}
+                    {hint !== undefined && <span className={cn('text-xs text-muted-foreground', keyHint && 'font-mono')}>{hint}</span>}
                     {actions !== undefined && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
                 </div>
                 {description !== undefined && <p className="text-xs text-pretty text-muted-foreground">{description}</p>}

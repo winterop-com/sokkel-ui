@@ -15,7 +15,7 @@ export interface GroupLabelProps {
  */
 export function GroupLabel({ as: Tag = 'p', id, children, className }: GroupLabelProps) {
     return (
-        <Tag id={id} className={cn('text-xs font-medium tracking-wide text-faint uppercase', className)}>
+        <Tag id={id} className={cn('text-xs font-medium tracking-wide text-muted-foreground uppercase', className)}>
             {children}
         </Tag>
     )

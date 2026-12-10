@@ -7,6 +7,18 @@ html[data-theme='phosphor-bright'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    --primary-hover: oklch(0.37 0.129 145);
+    --critical-hover: oklch(0.433 0.196 25.7);
+    --chart-1-ink: var(--chart-1);
+    --chart-2-ink: oklch(0.448 0.114 244.5);
+    --chart-3-ink: oklch(0.458 0.109 60.7);
+    --chart-4-ink: oklch(0.469 0.16 305);
+    --chart-5-ink: oklch(0.465 0.161 24.9);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: var(--chart-2);
+    --chart-3-badge: var(--chart-3);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: var(--chart-5);
     --background: oklch(1 0 0);
     --foreground: oklch(0.24 0.08 145);
     --card: oklch(1 0 0);
@@ -127,6 +139,10 @@ html[data-theme='phosphor-bright'],
     --code-bracket-1: oklch(0.4 0.161 85);
     --code-bracket-2: oklch(0.4 0.161 320);
     --code-bracket-3: oklch(0.4 0.161 230);
+    --critical-ink: oklch(0.406 0.168 27.9);
+    --info-ink: oklch(0.418 0.112 247.2);
+    --good-ink: oklch(0.407 0.104 154.4);
+    --warning-ink: oklch(0.437 0.1 65.7);
 }
 
 html.dark[data-theme='phosphor-bright'],
@@ -137,6 +153,18 @@ html.dark[data-theme='phosphor-bright'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
+    --primary-hover: oklch(0.967 0.159 143.9);
+    --critical-hover: oklch(0.744 0.196 25);
+    --chart-1-ink: var(--chart-1);
+    --chart-2-ink: var(--chart-2);
+    --chart-3-ink: var(--chart-3);
+    --chart-4-ink: var(--chart-4);
+    --chart-5-ink: oklch(0.725 0.175 24.5);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: var(--chart-2);
+    --chart-3-badge: var(--chart-3);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: var(--chart-5);
     --background: oklch(0 0 0);
     --foreground: oklch(0.917 0.159 144);
     --card: oklch(0.154 0 0);
@@ -257,4 +285,9 @@ html.dark[data-theme='phosphor-bright'],
     --code-bracket-1: oklch(0.86 0.138 85);
     --code-bracket-2: oklch(0.86 0.138 320);
     --code-bracket-3: oklch(0.86 0.138 230);
+    --critical-foreground: oklch(0 0 0);
+    --good-ink: oklch(0.847 0.104 154.4);
+    --warning-ink: oklch(0.832 0.1 65.7);
+    --critical-ink: oklch(0.781 0.131 25);
+    --info-ink: oklch(0.785 0.13 230);
 }

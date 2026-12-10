@@ -112,7 +112,9 @@ function EditingStory() {
 
 /**
  * The quay picked, its corners handles: drag one, or focus it and move it with the arrow keys
- * (Shift for larger steps). Press a zone to pick it. New region and New line start drawing: press
- * to add points, then Enter or a double press to finish, Escape to give up.
+ * (Shift for larger steps). Press a zone to pick it, or Tab to the zones' names, move with the arrows
+ * and pick with Enter. New region and New line start drawing: press to add points, or move the
+ * cursor with the arrows and press Enter to place one; a double press or Enter on the last point
+ * finishes, Escape gives up.
  */
 export const Editing: StoryObj = { render: () => <EditingStory /> }

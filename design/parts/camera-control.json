@@ -5,9 +5,9 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1ad1d7d"},
-        "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
+        "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "ec843a9",
             "note": "Drawn as its cells note says: the pad, the zoom and the wrapping presets. Held from the keyboard until 500 ms after the last press, or at a reported release (kitty); by the pointer until its release. A held button is drawn in its hover paint; without color the held state does not show."
         }
@@ -27,7 +27,10 @@
             "does": "Called with a direction (pan and tilt, each -1, 0 or 1) while one is held, and nothing once it is let go."
         },
         "onZoom": {"type": "callback", "does": "Called with 1 or -1 while a zoom is held, and 0 once it is let go."},
-        "onHome": {"type": "callback", "does": "Called by the home button."},
+        "onHome": {
+            "type": "callback",
+            "does": "Called by the home button, and by Home while the pad has focus: sends the camera to its home place, zoomed out to the start."
+        },
         "presets": {"type": "rows", "does": "The places the camera keeps, each with its id and name."},
         "preset": {"type": "text", "does": "The preset the camera stands at."},
         "onPreset": {"type": "callback", "does": "Called with a preset's id when it is pressed."},
@@ -38,7 +41,7 @@
         "rest": {"means": "Every control ready."},
         "held": {
             "means": "A direction or a zoom held: the camera told to turn or zoom until it is let go.",
-            "reached": "pointer down on it, or an arrow key down on the pad"
+            "reached": "pointer down on it, an arrow key down on the pad, or Enter or Space down on a zoom button"
         },
         "disabled": {"means": "Every control off.", "reached": "disabled"},
         "focus": {
@@ -57,8 +60,18 @@
         {"keys": ["Tab"], "does": "Reaches the pad, the home button, the zoom and each preset in turn."},
         {
             "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
-            "does": "Turns the camera that way while held, and stops it when let go.",
+            "does": "Turns the camera that way while held, and stops it when every arrow is let go. Two arrows held together turn it on the diagonal between them (ArrowUp with ArrowLeft is up and left); opposite arrows cancel each other.",
             "when": "the pad has focus"
+        },
+        {
+            "keys": ["Home"],
+            "does": "Sends the camera to its home place, zoomed out to the start, as the home button does.",
+            "when": "the pad has focus, with onHome"
+        },
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Zooms that way while held, and stops when let go, as a press does.",
+            "when": "a zoom button has focus"
         }
     ],
     "words": {
@@ -133,5 +146,19 @@
             "focus-ring-end"
         ],
         "note": "Held, where the terminal reports no key's release (index.json's cell rules): a direction or a zoom from the keyboard moves while presses keep coming, the terminal's own repeat, and stops 500 ms after the last; under the kitty keyboard protocol with release events the release stops it at once. A pointer press holds until its release, which mouse reporting carries. The arrows on the pad move it; a diagonal only by the pad's buttons, since two arrows held at once never arrive. Keyboard focus on a button is as on any one-row control."
-    }
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "keys",
+            "spec": "keyboard: a diagonal on two arrows held together, Home on the pad, and Enter or Space held on a zoom button.",
+            "today": "As of f75a8a6: not yet."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "keys",
+            "spec": "keyboard: Home on the pad, and Enter or Space held on a zoom button (a diagonal stays the pad's buttons', as the cells note says).",
+            "today": "As of ec843a9: not yet."
+        }
+    ]
 }

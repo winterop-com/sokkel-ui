@@ -99,7 +99,7 @@ function applied(clips: readonly TimelineClip[], changes: readonly ClipChange[])
 
 /**
  * The whole editor: clips chosen by a press (Shift adds), dragged along their track or onto another of
- * the same kind, trimmed at either end, split at the playhead with S or the button, deleted with
+ * the same kind, trimmed at either end (by a drag, or to the playhead with I and O), split at the playhead with S or the button, deleted with
  * Delete (Shift closes the gap); the track headers mute, hide and lock, and the zoom buttons and the
  * command key with the wheel zoom.
  */

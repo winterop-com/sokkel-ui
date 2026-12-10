@@ -182,7 +182,7 @@ import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
 import { AXIS_GIZMO_WORDS, AxisGizmo, SCENE_VIEWS, type SceneView } from '@winterop-com/sokkel-ui-scene/AxisGizmo'
-import { SCENE_CANVAS_WORDS } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
+import { SCENE_CANVAS_WORDS, SceneCanvas, type SceneCanvasProps } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
 import { TRANSFORM_SPACE_WORDS, TransformSpace } from '@winterop-com/sokkel-ui-scene/TransformSpace'
 import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@winterop-com/sokkel-ui-scene/TransformTools'
 import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
@@ -965,6 +965,8 @@ const FILL: Record<string, string | number> = {
     bearing: '308°',
     name: 'Patrol 7',
     index: 2,
+    across: 50,
+    down: 37,
 }
 const filled = (template: string, values: Record<string, string | number>) =>
     template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? FILL[name]))
@@ -4643,6 +4645,23 @@ function clipHears(key: string, init: KeyboardEventInit = {}, props: Partial<Cli
     live(createElement(ClipTimeline, all), (box) => press(box.querySelector('[data-clip="pan"]'), key, init))
     return said.join(' ')
 }
+/** The changes a trim key on the juniper-pan clip hands onClipsChange, at 25 frames a second, the playhead at 2 and harbor-wide chosen, as JSON. */
+function clipTrims(key: string, init: KeyboardEventInit = {}, props: Partial<ClipTimelineProps> = {}): string {
+    let heard: unknown = []
+    const all: ClipTimelineProps = {
+        tracks: CLIP_TRACKS,
+        clips: CLIPS,
+        duration: 12,
+        fps: 25,
+        playhead: 2,
+        selected: ['wide'],
+        onPlayheadChange: noop,
+        onClipsChange: (changes) => (heard = changes),
+        ...props,
+    }
+    live(createElement(ClipTimeline, all), (box) => press(box.querySelector('[data-clip="pan"]'), key, init))
+    return JSON.stringify(heard)
+}
 /** A clip in each kind color, on the video track. */
 const CLIP_COLORS = once(() =>
     clipTimeline({
@@ -4860,6 +4879,21 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
             clipHears('s', {}, { onSplit: undefined }) === ''
                 ? true
                 : 'S does not split',
+        'I (focus is inside the timeline and onClipsChange is given)': () =>
+            clipTrims('i') === JSON.stringify([{ id: 'wide', start: 2, duration: 4, inPoint: 2 }]) &&
+            clipTrims('I') === JSON.stringify([{ id: 'wide', start: 2, duration: 4, inPoint: 2 }]) &&
+            clipTrims('i', {}, { playhead: 4, selected: ['crane'] }) === '[]' &&
+            clipTrims('i', { ctrlKey: true }) === '[]' &&
+            clipTrims('i', { altKey: true }) === '[]'
+                ? true
+                : "I does not trim the chosen clips' start to the playhead",
+        'O (focus is inside the timeline and onClipsChange is given)': () =>
+            clipTrims('o') === JSON.stringify([{ id: 'wide', duration: 2 }]) &&
+            clipTrims('O', {}, { playhead: 11 }) === '[]' &&
+            clipTrims('o', {}, { playhead: 11, selected: ['pan'] }) === JSON.stringify([{ id: 'pan', duration: 5 }]) &&
+            clipTrims('o', {}, { playhead: 4, selected: ['crane'] }) === '[]'
+                ? true
+                : "O does not trim the chosen clips' end to the playhead",
         'Delete, Backspace (focus is inside the timeline, onDelete is given and a clip is chosen)': () =>
             clipHears('Delete') === 'deleted:wide' &&
             clipHears('Backspace') === 'deleted:wide' &&
@@ -7858,6 +7892,29 @@ const sceneToolKey = (key: string, tool: string) =>
         ? true
         : `${key} does not pick ${tool} in the focused viewport`
 
+const SCENE_PICKS = [
+    { id: 'lighthouse', name: 'Lighthouse', kind: 'cylinder' as const },
+    { id: 'pier', name: 'Pier', kind: 'box' as const },
+    { id: 'buoy', name: 'Buoy', kind: 'sphere' as const },
+]
+/** What a canvas of three objects says when a key is pressed on its focused viewport: each object picked, inspected and said, in order. */
+function sceneHears(key: string, init: KeyboardEventInit = {}, props: Partial<SceneCanvasProps> = {}): string {
+    const said: string[] = []
+    const all: SceneCanvasProps = {
+        objects: SCENE_PICKS,
+        selected: null,
+        onSelectedChange: (id) => said.push(`picked:${String(id)}`),
+        onInspect: (id) => said.push(`inspect:${id}`),
+        ...props,
+    }
+    live(createElement(SceneCanvas, all), (box) => {
+        press(box.querySelector('[role="application"]'), key, init)
+        const told = box.querySelector('[aria-live="polite"]')?.textContent
+        if (told !== undefined && told !== '') said.push(`said:${told}`)
+    })
+    return said.join(' ')
+}
+
 const SCENE_CANVAS_ADAPTER: Adapter = {
     wordObjects: { SCENE_CANVAS_WORDS },
     complete: ['SCENE_CANVAS_WORDS'],
@@ -7888,6 +7945,29 @@ const SCENE_CANVAS_ADAPTER: Adapter = {
             /event\.key === 'f' \|\| event\.key === 'F'\) scene\?\.frame\(\)/.test(SCENE_CANVAS) ? true : 'F does not frame the selection',
         'Escape (the viewport has focus)': () =>
             /event\.key === 'Escape'\) setSelected\(null\)/.test(SCENE_CANVAS) ? true : 'Escape does not drop the selection',
+        Tab: () =>
+            draw(SceneCanvas, { objects: SCENE_PICKS }).some(
+                (element) => element.attrs.role === 'application' && element.attrs.tabindex === '0',
+            )
+                ? true
+                : 'the viewport is not one stop in the tab order',
+        'ArrowRight, ArrowDown (the viewport has focus)': () =>
+            sceneHears('ArrowRight') === 'picked:lighthouse said:Lighthouse' &&
+            sceneHears('ArrowDown', {}, { selected: 'pier' }) === 'picked:buoy said:Buoy' &&
+            sceneHears('ArrowRight', {}, { selected: 'buoy' }) === 'picked:lighthouse said:Lighthouse' &&
+            sceneHears('ArrowRight', { altKey: true }) === ''
+                ? true
+                : 'the arrows do not pick the next object, wrapping, and say it',
+        'ArrowLeft, ArrowUp (the viewport has focus)': () =>
+            sceneHears('ArrowLeft') === 'picked:buoy said:Buoy' &&
+            sceneHears('ArrowUp', {}, { selected: 'pier' }) === 'picked:lighthouse said:Lighthouse' &&
+            sceneHears('ArrowLeft', {}, { selected: 'lighthouse' }) === 'picked:buoy said:Buoy'
+                ? true
+                : 'the arrows do not pick the object before, wrapping, and say it',
+        'Enter (the viewport has focus and an object is selected)': () =>
+            sceneHears('Enter', {}, { selected: 'pier' }) === 'inspect:pier' && sceneHears('Enter') === ''
+                ? true
+                : 'Enter does not hand the selected object to onInspect',
         Click: () =>
             /events\.select\(hit === null \? null : idOf\(hit\)\)/.test(SCENE_ENGINE)
                 ? true
@@ -8108,7 +8188,10 @@ const jsonTreePieces = (): Record<string, El | undefined> => {
             node === undefined
                 ? undefined
                 : folded.find((element) => element.parent === node && classesOf(element) === 'text-muted-foreground'),
-        count: folded.find((element) => element.tag === 'span' && classesOf(element).split(' ').includes('text-faint')),
+        count: folded.find(
+            (element) =>
+                element.tag === 'span' && ['px-1', 'text-muted-foreground'].every((name) => classesOf(element).split(' ').includes(name)),
+        ),
         guide: folded.find((element) => element.tag === 'div' && classesOf(element).includes('border-l')),
         leaf: folded.find((element) => element.tag === 'div' && classesOf(element) === 'pl-4'),
         string: spanWith(folded, 'text-kind-green-ink'),
@@ -12671,6 +12754,21 @@ function timelinePieces(props: Partial<DetectionTimelineProps> = {}) {
     }
 }
 
+/** The seconds a detection timeline's playhead seeks to on each key, apart by spaces. */
+function timelineHeadKeys(keys: [string, KeyboardEventInit?][], time = 4): string {
+    const sought: number[] = []
+    const said = live(
+        createElement(DetectionTimeline, { ...DETECTION_TIMELINE_PROPS, time, onSeek: (seconds) => sought.push(seconds) }),
+        (box) => {
+            const head = box.querySelector<HTMLElement>('[role="slider"]')
+            if (head === null) return 'there is no slider'
+            for (const [key, init] of keys) act(() => head.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init })))
+            return true
+        },
+    )
+    return said === true ? sought.join(' ') : String(said)
+}
+
 const DETECTION_TIMELINE_ADAPTER: Adapter = {
     wordObjects: { DETECTION_TIMELINE_WORDS },
     complete: ['DETECTION_TIMELINE_WORDS'],
@@ -12681,6 +12779,7 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
             'DETECTION_TIMELINE_WORDS.seek',
             (said: (name: string, time: string) => string, fill) => said(String(fill.name), String(fill.time)),
         ],
+        position: 'DETECTION_TIMELINE_WORDS.position',
     },
     options: {},
     size: (size, key) => {
@@ -12691,6 +12790,11 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
         )
     },
     paint: (_, name, state) => {
+        if (name === 'playhead' && state === 'focus')
+            return pieceWhere(
+                detectionTimeline({ onSeek: noop }).find((element) => element.attrs['data-slot'] === 'detection-head'),
+                ['focus-visible'],
+            )
         if (state !== 'rest') return undefined
         const pieces = timelinePieces()
         return styledWhere(
@@ -12700,10 +12804,39 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
     effect: () => skip('the detection timeline states no effects'),
     keys: {
         Tab: () => {
-            const spans = timelineSpans(detectionTimeline({ onSeek: noop }))
-            if (spans.length !== 3 || !spans.every((span) => span.tag === 'button' && focusable(span)))
-                return 'each span is not a button in the tab order with onSeek'
-            return timelineSpans(detectionTimeline()).every((span) => span.tag === 'span') ? true : 'a span takes focus with no onSeek'
+            const drawn = detectionTimeline({ onSeek: noop })
+            const stops = drawn
+                .filter((element) => element.attrs.tabindex === '0' || element.tag === 'button')
+                .map((element) => element.attrs['data-slot'])
+            if (stops.join(' ') !== 'detection-head detection-span detection-span detection-span')
+                return `the stops with onSeek are ${stops.join(', ')}, not the playhead and then each span`
+            const spans = timelineSpans(drawn)
+            if (!spans.every((span) => span.tag === 'button')) return 'each span is not a button with onSeek'
+            const still = detectionTimeline()
+            if (still.some((element) => element.attrs.role === 'slider')) return 'the playhead is a slider with no onSeek'
+            return timelineSpans(still).every((span) => span.tag === 'span') ? true : 'a span takes focus with no onSeek'
+        },
+        // The tick of a 12 second video is 2 seconds; the time is 4.
+        'ArrowLeft, ArrowDown (the playhead has focus)': () => {
+            const heard = timelineHeadKeys([['ArrowLeft'], ['ArrowDown'], ['ArrowLeft', { shiftKey: true }]])
+            return heard === '3 3 2' ? true : `back a step, a step and a tick sought ${heard}`
+        },
+        'ArrowRight, ArrowUp (the playhead has focus)': () => {
+            const heard = timelineHeadKeys([['ArrowRight'], ['ArrowUp'], ['ArrowRight', { shiftKey: true }]])
+            const atEnd = timelineHeadKeys([['ArrowRight']], 11.5)
+            return heard === '5 5 6' && atEnd === '12' ? true : `on a step, a step and a tick sought ${heard}; near the end ${atEnd}`
+        },
+        'PageDown, PageUp (the playhead has focus)': () => {
+            const heard = timelineHeadKeys([['PageDown'], ['PageUp']], 6)
+            return heard === '0 12' ? true : `ten steps back and on, held at the ends, sought ${heard}`
+        },
+        'Home (the playhead has focus)': () => {
+            const heard = timelineHeadKeys([['Home']])
+            return heard === '0' ? true : `Home sought ${heard}`
+        },
+        'End (the playhead has focus)': () => {
+            const heard = timelineHeadKeys([['End']])
+            return heard === '12' ? true : `End sought ${heard}`
         },
         'Enter (a span has focus)': () => {
             const sought: number[] = []
@@ -12844,6 +12977,43 @@ const PICTURE_ZONES_PROPS: PictureZonesProps = {
 const pictureZones = (props: Partial<PictureZonesProps> = {}) => draw(PictureZones, { ...PICTURE_ZONES_PROPS, ...props })
 const zoneHandles = (elements: El[]) => elements.filter((element) => element.attrs['data-slot'] === 'zone-handle')
 
+/** The names the focus stands on after each key in the zones' list, from the first zone. */
+function zoneListKeys(keys: string[]): string {
+    const reached: string[] = []
+    const said = live(createElement(PictureZones, { ...PICTURE_ZONES_PROPS, onSelect: noop }), (box) => {
+        for (const key of keys) {
+            const at = box.querySelector<HTMLElement>('[role="option"][tabindex="0"]')
+            if (at === null) return 'no name holds the tab stop'
+            act(() => at.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
+            reached.push(box.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.textContent ?? 'none')
+        }
+        return true
+    })
+    return said === true ? reached.join(', ') : String(said)
+}
+
+/** The points a line drawn by these keys hands over, rounded, and what was said last. */
+function drawKeys(keys: [string, KeyboardEventInit?][]): { drawn: string; said: string } {
+    let drawn = ''
+    let said = ''
+    live(
+        createElement(PictureZones, {
+            ...PICTURE_ZONES_PROPS,
+            draw: 'line',
+            onDrawn: (points) => (drawn = points.map(([x, y]) => `${String(round(x))},${String(round(y))}`).join(' ')),
+        }),
+        (box) => {
+            const layer = box.querySelector<HTMLElement>('[data-slot="zone-draw"]')
+            if (layer === null) return 'there is no drawing layer'
+            for (const [key, init] of keys) act(() => layer.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init })))
+            said = box.querySelector('[aria-live]')?.textContent ?? ''
+            return true
+        },
+    )
+    return { drawn, said }
+}
+const round = (value: number) => Math.round(value * 1000) / 1000
+
 const PICTURE_ZONES_ADAPTER: Adapter = {
     wordObjects: { PICTURE_ZONES_WORDS },
     complete: ['PICTURE_ZONES_WORDS'],
@@ -12854,12 +13024,19 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
             (said: (zone: string, place: number) => string, fill) => said(String(fill.zone), Number(fill.place)),
         ],
         drawing: 'PICTURE_ZONES_WORDS.drawing',
+        cursor: [
+            'PICTURE_ZONES_WORDS.cursor',
+            (said: (across: number, down: number) => string, fill) => said(Number(fill.across), Number(fill.down)),
+        ],
+        placed: ['PICTURE_ZONES_WORDS.placed', (said: (place: number) => string, fill) => said(Number(fill.place))],
     },
     options: { draw: ['region', 'line'] },
     size: (size) => {
         const drawn = pictureZones({ selected: 'quay', onZonesChange: noop })
         if (size === 'handle') return pieceWhere(zoneHandles(drawn)[0])
         if (size === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
+        if (size === 'cursor')
+            return pieceWhere(pictureZones({ draw: 'region' }).find((element) => element.attrs['data-slot'] === 'zone-cursor'))
         return undefined
     },
     paint: (group, name, state) => {
@@ -12867,7 +13044,13 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
         const on = state === 'focus' ? ['focus-visible'] : []
         if (group === 'variants' || name === 'region') return skip('a zone is painted with SVG attributes, which more checks')
         if (name === 'handle') return pieceWhere(zoneHandles(drawn)[0], on)
-        if (name === 'name') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'zone-name'))
+        if (name === 'name')
+            return pieceWhere(
+                pictureZones({ selected: 'quay', onSelect: noop }).find((element) => element.attrs['data-slot'] === 'zone-name'),
+                on,
+            )
+        if (name === 'cursor')
+            return pieceWhere(pictureZones({ draw: 'region' }).find((element) => element.attrs['data-slot'] === 'zone-cursor'))
         return undefined
     },
     effect: () => skip('picture zones state no effects'),
@@ -12876,7 +13059,41 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
             const handles = zoneHandles(pictureZones({ selected: 'quay', onZonesChange: noop }))
             if (handles.length !== 3 || !handles.every((handle) => handle.tag === 'button' && focusable(handle)))
                 return "the picked zone's corners are not buttons in the tab order"
-            return zoneHandles(pictureZones({ selected: 'quay' })).length === 0 ? true : 'handles show with no onChange'
+            if (zoneHandles(pictureZones({ selected: 'quay' })).length !== 0) return 'handles show with no onChange'
+            const names = pictureZones({ selected: 'gate', onSelect: noop }).filter((element) => element.attrs['data-slot'] === 'zone-name')
+            if (names.some((name) => name.attrs.role !== 'option')) return 'with onSelect a name is not an option'
+            const stops = names.filter((name) => name.attrs.tabindex === '0').map((name) => name.text)
+            if (stops.join(' ') !== 'Gate line') return `the names in the tab order are ${stops.join(', ')}, not the picked zone's alone`
+            return pictureZones().some((element) => element.attrs.role === 'option' || element.attrs.tabindex !== undefined)
+                ? 'a name takes focus with no onSelect'
+                : true
+        },
+        "ArrowDown, ArrowRight, ArrowUp, ArrowLeft (the zones' list has focus)": () => {
+            const reached = zoneListKeys(['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowLeft'])
+            return reached === 'Gate line, Gate line, Quay, Quay, Quay' ? true : `the arrows reached ${reached}`
+        },
+        "Home, End (the zones' list has focus)": () => {
+            const reached = zoneListKeys(['End', 'Home'])
+            return reached === 'Gate line, Quay' ? true : `End and Home reached ${reached}`
+        },
+        "Enter, Space (the zones' list has focus)": () => {
+            const picked: (string | undefined)[] = []
+            return live(
+                createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onSelect: (id) => picked.push(id) }),
+                (box) => {
+                    const list = box.querySelector<HTMLElement>('[role="listbox"]')
+                    if (list === null) return 'there is no list'
+                    const press = (key: string) => {
+                        const at = box.querySelector<HTMLElement>('[role="option"][tabindex="0"]')
+                        act(() => at?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
+                    }
+                    press('Enter')
+                    press('ArrowDown')
+                    press(' ')
+                    const said = picked.map(String).join(' ')
+                    return said === 'undefined gate' ? true : `Enter on the picked zone and Space on the next picked ${said}`
+                },
+            )
         },
         'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a handle has focus)': () => {
             let changed: PictureZone[] = []
@@ -12895,19 +13112,15 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
                 },
             )
         },
+        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (drawing)': () => {
+            const { said } = drawKeys([['ArrowRight'], ['ArrowDown', { shiftKey: true }], ['ArrowLeft'], ['ArrowUp']])
+            return said === 'Cursor at 50% across, 54% down' ? true : `the arrows from the middle left the cursor saying ${said}`
+        },
         'Enter (drawing)': () => {
-            let drawn: number | undefined
-            return live(
-                createElement(PictureZones, { ...PICTURE_ZONES_PROPS, draw: 'line', onDrawn: (points) => (drawn = points.length) }),
-                (box) => {
-                    const layer = box.querySelector<HTMLElement>('[data-slot="zone-draw"]')
-                    if (layer === null) return 'there is no drawing layer'
-                    act(() => {
-                        layer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-                    })
-                    return drawn === undefined ? true : 'Enter finished a line with too few points'
-                },
-            )
+            const { drawn, said } = drawKeys([['Enter'], ['ArrowRight', { shiftKey: true }], ['Enter'], ['Enter']])
+            return drawn === '0.5,0.5 0.55,0.5' && said === 'Point 2 placed'
+                ? true
+                : `Enter, Shift with ArrowRight, Enter and Enter drew ${drawn}, saying ${said}`
         },
         'Escape (drawing)': () => {
             let cancelled = 0
@@ -13003,7 +13216,43 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
                     pad.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowLeft', bubbles: true }))
                 })
                 const said = told.map((move) => (move === null ? 'stop' : `${String(move.pan)} ${String(move.tilt)}`)).join(', ')
-                return said === '-1 0, stop' ? true : `holding and letting go of ArrowLeft told ${said}`
+                if (said !== '-1 0, stop') return `holding and letting go of ArrowLeft told ${said}`
+                told.length = 0
+                for (const [type, key] of [
+                    ['keydown', 'ArrowUp'],
+                    ['keydown', 'ArrowLeft'],
+                    ['keyup', 'ArrowUp'],
+                    ['keyup', 'ArrowLeft'],
+                ])
+                    act(() => pad.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true })))
+                const pair = told.map((move) => (move === null ? 'stop' : `${String(move.pan)} ${String(move.tilt)}`)).join(', ')
+                return pair === '0 -1, -1 -1, -1 0, stop' ? true : `holding ArrowUp with ArrowLeft and letting them go told ${pair}`
+            })
+        },
+        'Home (the pad has focus, with onHome)': () => {
+            let homed = 0
+            return live(createElement(CameraControl, { ...CAMERA_CONTROL_PROPS, onHome: () => (homed += 1) }), (box) => {
+                const pad = box.querySelector<HTMLElement>('[data-slot="camera-pad"]')
+                if (pad === null) return 'there is no pad'
+                act(() => pad.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true })))
+                return homed === 1 ? true : `Home on the pad called onHome ${String(homed)} times`
+            })
+        },
+        'Enter, Space (a zoom button has focus)': () => {
+            const told: number[] = []
+            return live(createElement(CameraControl, { ...CAMERA_CONTROL_PROPS, onZoom: (step) => told.push(step) }), (box) => {
+                const zoom = (label: string) => box.querySelector<HTMLElement>(`button[aria-label="${label}"]`)
+                const zoomIn = zoom(CAMERA_CONTROL_WORDS.zoomIn)
+                const zoomOut = zoom(CAMERA_CONTROL_WORDS.zoomOut)
+                if (zoomIn === null || zoomOut === null) return 'there is no zoom'
+                for (const [button, type, key] of [
+                    [zoomIn, 'keydown', 'Enter'],
+                    [zoomIn, 'keyup', 'Enter'],
+                    [zoomOut, 'keydown', ' '],
+                    [zoomOut, 'keyup', ' '],
+                ] as const)
+                    act(() => button.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true })))
+                return told.join(' ') === '1 0 -1 0' ? true : `Enter held on Zoom in and Space on Zoom out told ${told.join(' ')}`
             })
         },
     },
@@ -13606,6 +13855,10 @@ const TOUR_ADAPTER: Adapter = {
                 act(() => next.click())
                 return told.join(', ') === 'step 1' ? true : `Next told ${told.join(', ')}`
             }),
+        'Tab (the card is open)': () =>
+            /modal="trap-focus"/.test(TOUR) && /if \(opener\?\.isConnected === true\) opener\.focus\(/.test(TOUR)
+                ? true
+                : 'focus is not trapped in the card, or not put back when the tour ends',
         'Escape (the card is open)': () =>
             liveTour((_, told) => {
                 const card = document.querySelector<HTMLElement>('[data-slot="tour-step"]')

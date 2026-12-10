@@ -9,7 +9,8 @@ import { Tour, type TourStep } from '@winterop-com/sokkel-ui/Tour'
 
 /**
  * A guided tour of a page: one step at a time, each beside the part it is about, that part cut out
- * of a dimmed page and ringed.
+ * of a dimmed page and ringed. The tour holds the page: a press outside the card does nothing,
+ * focus stays in the card, and it goes back where it was when the tour ends.
  */
 const meta: Meta = { title: 'Patterns/Tour' }
 export default meta
@@ -28,7 +29,13 @@ const STEPS: TourStep[] = [
         body: 'Each run shows here with its steps as it goes: fetch, transform, validate, upload, notify.',
         side: 'top',
     },
-    { target: '#tour-help', title: 'Ask for help', body: 'Help opens the docs at the page you are on.', side: 'left' },
+    {
+        target: '#tour-help',
+        title: 'Ask for help',
+        body: 'Help opens the docs at the page you are on. Try it: this step lets the button take a press.',
+        side: 'left',
+        interactive: true,
+    },
 ]
 
 function Page({ start }: { start: number }) {
@@ -76,3 +83,6 @@ export const Welcome: StoryObj = { render: () => <Page start={0} /> }
 
 /** The second step, beside the New button, the button cut out of the dim and ringed. Next and Back move through the steps; Skip tour or Escape ends it. */
 export const Step: StoryObj = { render: () => <Page start={1} /> }
+
+/** The last step, marked `interactive`: the Help button takes a press through the spotlight, while the rest of the page still takes none. */
+export const Interactive: StoryObj = { render: () => <Page start={3} /> }

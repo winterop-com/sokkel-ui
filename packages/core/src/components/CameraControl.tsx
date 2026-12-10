@@ -58,7 +58,7 @@ export interface CameraControlProps {
     onMove: (move: CameraMove | null) => void
     /** Called with 1 (in) or -1 (out) while a zoom is held, and 0 once it is let go. */
     onZoom?: (step: -1 | 0 | 1) => void
-    /** Called by the middle of the pad, to send the camera to its home place. */
+    /** Called by the middle of the pad, and by Home while the pad has focus, to send the camera to its home place. */
     onHome?: () => void
     presets?: readonly CameraPreset[]
     /** The preset the camera stands at, drawn as chosen. */
@@ -84,7 +84,7 @@ const PAD: readonly { way: Way; move?: CameraMove; icon: ReactNode }[] = [
     { way: 'downRight', move: { pan: 1, tilt: 1 }, icon: <ArrowDownRight aria-hidden /> },
 ]
 
-/** The arrow keys a focused pad turns the camera with. */
+/** The arrow keys a focused pad turns the camera with; two held together add up to a diagonal. */
 const KEYS: Record<string, CameraMove> = {
     ArrowUp: { pan: 0, tilt: -1 },
     ArrowDown: { pan: 0, tilt: 1 },
@@ -92,12 +92,16 @@ const KEYS: Record<string, CameraMove> = {
     ArrowRight: { pan: 1, tilt: 0 },
 }
 
+/** The keys that hold a focused zoom button, as a press does. */
+const ZOOM_KEYS = new Set(['Enter', ' '])
+
 /**
  * The controls of a camera that turns and zooms: a pad of eight directions around a home button, a
  * zoom in and out beside it, and the camera's presets under them. A direction or a zoom acts for as
  * long as it is held, as a camera's own controls do: pressed, the camera starts to turn (`onMove`
- * with the direction), and let go, it stops (`onMove(null)`); the arrow keys do the same while the
- * pad has focus. A preset sends the camera to a place it keeps.
+ * with the direction), and let go, it stops (`onMove(null)`). The arrow keys do the same while the
+ * pad has focus, two held together turning it on the diagonal between them, and Home sends it home;
+ * Enter or Space held on a zoom button zooms. A preset sends the camera to a place it keeps.
  */
 export function CameraControl({
     onMove,
@@ -133,13 +137,58 @@ export function CameraControl({
         onLostPointerCapture: () => release(stop),
     })
 
-    const onPadKey = (event: KeyboardEvent<HTMLDivElement>) => {
-        const move = KEYS[event.key] as CameraMove | undefined
-        if (move === undefined) return
-        event.preventDefault()
-        if (event.type === 'keydown') hold(event.key, () => onMove(move))
-        else if (held.current === event.key) release(() => onMove(null))
+    // The arrows held on the pad, in the order pressed; the move they add up to is what the camera was told.
+    const arrows = useRef<string[]>([])
+    const told = useRef<CameraMove | null>(null)
+    const tell = () => {
+        const pan = Math.sign(arrows.current.reduce((sum, key) => sum + KEYS[key].pan, 0)) as CameraMove['pan']
+        const tilt = Math.sign(arrows.current.reduce((sum, key) => sum + KEYS[key].tilt, 0)) as CameraMove['tilt']
+        const next = pan === 0 && tilt === 0 ? null : { pan, tilt }
+        if (next?.pan === told.current?.pan && next?.tilt === told.current?.tilt) return
+        told.current = next
+        onMove(next)
     }
+    const letGoArrows = () => {
+        if (arrows.current.length === 0) return
+        arrows.current = []
+        tell()
+    }
+
+    const onPadKey = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Home') {
+            if (event.type !== 'keydown' || disabled || onHome === undefined) return
+            event.preventDefault()
+            if (!event.repeat) onHome()
+            return
+        }
+        if (!(event.key in KEYS)) return
+        event.preventDefault()
+        if (event.type === 'keydown') {
+            // A press of the pointer holds the camera on its own; the keys wait until it is let go.
+            if (disabled || held.current !== null || arrows.current.includes(event.key)) return
+            arrows.current = [...arrows.current, event.key]
+        } else {
+            if (!arrows.current.includes(event.key)) return
+            arrows.current = arrows.current.filter((key) => key !== event.key)
+        }
+        tell()
+    }
+
+    const zoomKeys = (key: string, step: -1 | 1) => ({
+        onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+            if (!ZOOM_KEYS.has(event.key) || onZoom === undefined) return
+            event.preventDefault()
+            if (!event.repeat) hold(key, () => onZoom(step))
+        },
+        onKeyUp: (event: KeyboardEvent<HTMLButtonElement>) => {
+            if (!ZOOM_KEYS.has(event.key) || held.current !== key) return
+            event.preventDefault()
+            release(() => onZoom?.(0))
+        },
+        onBlur: () => {
+            if (held.current === key) release(() => onZoom?.(0))
+        },
+    })
 
     return (
         <div data-slot="camera-control" className={cn('flex flex-col gap-3', className)}>
@@ -148,9 +197,12 @@ export function CameraControl({
                     role="group"
                     aria-label={words.pad}
                     tabIndex={disabled ? undefined : 0}
+                    aria-keyshortcuts={
+                        onHome === undefined ? 'ArrowUp ArrowDown ArrowLeft ArrowRight' : 'ArrowUp ArrowDown ArrowLeft ArrowRight Home'
+                    }
                     onKeyDown={onPadKey}
                     onKeyUp={onPadKey}
-                    onBlur={() => release(() => onMove(null))}
+                    onBlur={letGoArrows}
                     data-slot="camera-pad"
                     className="grid grid-cols-3 gap-1 rounded-surface bg-muted/60 p-1.5 outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid"
                 >
@@ -200,6 +252,7 @@ export function CameraControl({
                                 () => onZoom(1),
                                 () => onZoom(0),
                             )}
+                            {...zoomKeys('in', 1)}
                         >
                             <ZoomIn aria-hidden />
                         </Button>
@@ -214,6 +267,7 @@ export function CameraControl({
                                 () => onZoom(-1),
                                 () => onZoom(0),
                             )}
+                            {...zoomKeys('out', -1)}
                         >
                             <ZoomOut aria-hidden />
                         </Button>

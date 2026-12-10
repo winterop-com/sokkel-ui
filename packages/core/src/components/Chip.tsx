@@ -40,11 +40,11 @@ const TONE: Record<ChipTone, string> = {
 export type ChipHue = 1 | 2 | 3 | 4 | 5 | KindColor
 
 const HUE: Record<ChipHue, string> = {
-    1: 'border-chart-1/30 bg-chart-1/12 text-chart-1',
-    2: 'border-chart-2/30 bg-chart-2/12 text-chart-2',
-    3: 'border-chart-3/30 bg-chart-3/12 text-chart-3',
-    4: 'border-chart-4/30 bg-chart-4/12 text-chart-4',
-    5: 'border-chart-5/30 bg-chart-5/12 text-chart-5',
+    1: 'border-chart-1/30 bg-chart-1/12 text-chart-1-ink',
+    2: 'border-chart-2/30 bg-chart-2/12 text-chart-2-ink',
+    3: 'border-chart-3/30 bg-chart-3/12 text-chart-3-ink',
+    4: 'border-chart-4/30 bg-chart-4/12 text-chart-4-ink',
+    5: 'border-chart-5/30 bg-chart-5/12 text-chart-5-ink',
     ...KIND_CHIP,
 }
 
