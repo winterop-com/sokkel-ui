@@ -7,13 +7,13 @@ import type { KindColor } from '../lib/kind'
  */
 export type LineHue = 1 | 2 | 3 | 4 | 5 | KindColor
 
-/** The line's color as a solid block, its code in the page's own ground, which stands out on it in either scheme. */
+/** The line's color as a solid block, its code in the page's own ground; a chart color's block is its badge shade, deepened where the ground needs it to read. */
 const FILL: Record<LineHue, string> = {
-    1: 'bg-chart-1',
-    2: 'bg-chart-2',
-    3: 'bg-chart-3',
-    4: 'bg-chart-4',
-    5: 'bg-chart-5',
+    1: 'bg-chart-1-badge',
+    2: 'bg-chart-2-badge',
+    3: 'bg-chart-3-badge',
+    4: 'bg-chart-4-badge',
+    5: 'bg-chart-5-badge',
     blue: 'bg-kind-blue',
     green: 'bg-kind-green',
     jade: 'bg-kind-jade',

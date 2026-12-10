@@ -52,7 +52,7 @@ describe('Chip', () => {
                 check
             </Chip>,
         )
-        expect(html).toContain('border-chart-3/30 bg-chart-3/12 text-chart-3')
+        expect(html).toContain('border-chart-3/30 bg-chart-3/12 text-chart-3-ink')
         expect(html).not.toContain('critical')
     })
 

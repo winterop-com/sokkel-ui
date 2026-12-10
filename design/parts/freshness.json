@@ -54,7 +54,7 @@
         "words": {
             "rest": {"ink": "muted-foreground", "text": "text.help"},
             "live": {"ink": "good-ink"},
-            "stale": {"ink": "faint"},
+            "stale": {"ink": "muted-foreground"},
             "lost": {"ink": "warning-ink"}
         },
         "dot": {

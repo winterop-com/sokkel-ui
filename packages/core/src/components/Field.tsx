@@ -176,10 +176,8 @@ export function Field({
                     )}
                 </Label>
                 {required === true && requiredMark === 'word' && <span className="text-xs text-muted-foreground">{words.required}</span>}
-                {hint !== undefined && (
-                    <span className={cn('text-xs', keyHint ? 'font-mono text-muted-foreground' : 'text-faint')}>{hint}</span>
-                )}
-                {note !== undefined && <span className="min-w-0 text-xs text-faint">{note}</span>}
+                {hint !== undefined && <span className={cn('text-xs text-muted-foreground', keyHint && 'font-mono')}>{hint}</span>}
+                {note !== undefined && <span className="min-w-0 text-xs text-muted-foreground">{note}</span>}
             </div>
             {description !== undefined ? (
                 <p id={`${id}-description`} className={cn('text-body text-pretty text-muted-foreground', lined && 'pt-1.5')}>

@@ -7,6 +7,18 @@ html[data-theme='ocean'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    --primary-hover: oklch(0.476 0.089 198.8);
+    --critical-hover: oklch(0.501 0.19 24.9);
+    --chart-1-ink: oklch(0.427 0.073 200);
+    --chart-2-ink: oklch(0.431 0.13 251.6);
+    --chart-3-ink: oklch(0.418 0.104 155.4);
+    --chart-4-ink: oklch(0.446 0.129 289.8);
+    --chart-5-ink: oklch(0.445 0.141 39.8);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: var(--chart-2);
+    --chart-3-badge: oklch(0.526 0.12 159.9);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: oklch(0.56 0.14 40);
     --background: oklch(0.975 0.008 230);
     --foreground: oklch(0.22 0.04 245);
     --card: oklch(0.993 0.004 230);
@@ -23,7 +35,7 @@ html[data-theme='ocean'],
     --faint: oklch(0.57 0.035 238);
     --accent: oklch(0.925 0.035 200);
     --accent-foreground: oklch(0.34 0.075 205);
-    --destructive: oklch(0.55 0.19 25);
+    --destructive: oklch(0.485 0.189 24.8);
     --border: oklch(0.885 0.018 230);
     --border-strong: oklch(0.83 0.024 232);
     --input: oklch(0.85 0.024 232);
@@ -87,6 +99,13 @@ html[data-theme='ocean'],
     --code-bracket-1: oklch(0.5 0.13 85);
     --code-bracket-2: oklch(0.5 0.13 320);
     --code-bracket-3: oklch(0.5 0.13 230);
+    --critical-ink: oklch(0.418 0.173 26.9);
+    --editor-gutter-ink: oklch(0.556 0.035 238);
+    --good-ink: oklch(0.408 0.105 153.7);
+    --info-ink: oklch(0.415 0.123 249.8);
+    --kind-jade-ink: oklch(0.423 0.093 163.5);
+    --kind-teal-ink: oklch(0.424 0.073 202.6);
+    --warning-ink: oklch(0.442 0.105 68.6);
 }
 
 html.dark[data-theme='ocean'],
@@ -97,6 +116,18 @@ html.dark[data-theme='ocean'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
+    --primary-hover: oklch(0.819 0.11 192.1);
+    --critical-hover: oklch(0.701 0.191 25.1);
+    --chart-1-ink: var(--chart-1);
+    --chart-2-ink: oklch(0.776 0.122 249.7);
+    --chart-3-ink: oklch(0.764 0.13 159.9);
+    --chart-4-ink: oklch(0.789 0.119 290.5);
+    --chart-5-ink: oklch(0.784 0.135 41.8);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: var(--chart-2);
+    --chart-3-badge: var(--chart-3);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: var(--chart-5);
     --background: oklch(0.17 0.03 245);
     --foreground: oklch(0.93 0.015 220);
     --card: oklch(0.215 0.035 243);
@@ -113,7 +144,7 @@ html.dark[data-theme='ocean'],
     --faint: oklch(0.65 0.032 228);
     --accent: oklch(0.3 0.055 205);
     --accent-foreground: oklch(0.86 0.09 195);
-    --destructive: oklch(0.67 0.19 25);
+    --destructive: oklch(0.745 0.158 24.4);
     --border: oklch(0.34 0.04 243);
     --border-strong: oklch(0.4 0.045 243);
     --input: oklch(0.43 0.045 243);
@@ -177,4 +208,14 @@ html.dark[data-theme='ocean'],
     --code-bracket-1: oklch(0.8 0.11 85);
     --code-bracket-2: oklch(0.8 0.11 320);
     --code-bracket-3: oklch(0.8 0.11 230);
+    --critical-foreground: oklch(0.171 0.031 243.7);
+    --critical-ink: oklch(0.788 0.126 25);
+    --good-ink: oklch(0.814 0.129 160.2);
+    --info-ink: oklch(0.819 0.109 244.8);
+    --kind-pink-ink: oklch(0.79 0.111 339.7);
+    --kind-violet-ink: oklch(0.785 0.111 305.3);
+    --warning-ink: oklch(0.847 0.1 65.7);
+    --editor-gutter-ink: var(--faint);
+    --kind-jade-ink: oklch(0.78 0.11 165);
+    --kind-teal-ink: oklch(0.78 0.11 200);
 }
