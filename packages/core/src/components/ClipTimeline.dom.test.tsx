@@ -181,6 +181,48 @@ describe('ClipTimeline', () => {
         expect(heard).toEqual([['interview-ada', 12]])
     })
 
+    it('trims the chosen clips to the playhead with I and O, held by the source and a neighbor, and leaves a locked one', () => {
+        const heard: ClipChange[][] = []
+        const page = timeline({
+            playhead: 12,
+            selected: ['interview-ada', 'interview-ada-sound'],
+            onClipsChange: (changes) => heard.push(changes),
+        })
+        const clip = page.querySelector('[data-clip="interview-ada"]')
+        key(clip, { key: 'i' })
+        key(clip, { key: 'O' })
+        expect(heard).toEqual([[{ id: 'interview-ada', start: 12, duration: 4, inPoint: 2 }], [{ id: 'interview-ada', duration: 2 }]])
+        expect(page.querySelector('[aria-live]')?.textContent).toBe('interview-ada trimmed to 00:00:02:00')
+
+        const held = timeline({
+            playhead: 9,
+            clips: CLIPS.map((each) => (each.id === 'interview-ada' ? { ...each, inPoint: 3, sourceDuration: 9 } : each)),
+            selected: ['interview-ada'],
+            onClipsChange: (changes) => heard.push(changes),
+        })
+        key(held.querySelector('[data-clip="interview-ada"]'), { key: 'i' })
+        expect(heard[2]).toEqual([{ id: 'interview-ada', start: 9, duration: 7, inPoint: 2 }])
+        const neighbor = timeline({
+            playhead: 5,
+            clips: CLIPS.map((each) => (each.id === 'interview-ada' ? { ...each, inPoint: 6 } : each)),
+            selected: ['interview-ada'],
+            onClipsChange: (changes) => heard.push(changes),
+        })
+        key(neighbor.querySelector('[data-clip="interview-ada"]'), { key: 'i' })
+        expect(heard[3]).toEqual([{ id: 'interview-ada', start: 8, duration: 8, inPoint: 4 }])
+        const source = timeline({
+            playhead: 25,
+            clips: CLIPS.map((each) => (each.id === 'interview-ada' ? { ...each, inPoint: 1, sourceDuration: 9 } : each)),
+            selected: ['interview-ada'],
+            onClipsChange: (changes) => heard.push(changes),
+        })
+        key(source.querySelector('[data-clip="interview-ada"]'), { key: 'o' })
+        expect(heard[4]).toEqual([{ id: 'interview-ada', duration: 8 }])
+        const beyond = timeline({ playhead: 20, selected: ['harbor-wide'], onClipsChange: (changes) => heard.push(changes) })
+        key(beyond.querySelector('[data-clip="harbor-wide"]'), { key: 'i' })
+        expect(heard).toHaveLength(5)
+    })
+
     it('deletes the chosen clips with Delete, and closes the gap with Shift', () => {
         const heard: [string[], boolean][] = []
         const page = timeline({ selected: ['harbor-wide'], onDelete: (ids, ripple) => heard.push([ids, ripple]) })

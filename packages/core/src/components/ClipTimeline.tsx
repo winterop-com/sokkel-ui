@@ -313,7 +313,7 @@ interface Landing {
  *
  * From the keyboard each clip is a stop of its own, Enter choosing it; Left and Right move the
  * playhead a frame (a second with Shift), Home and End to either end, Alt with them the chosen clips
- * a frame, S splits them at the playhead and Delete deletes them (Shift closes the gap). Each change
+ * a frame, I and O trim their start and end to the playhead, S splits them at the playhead and Delete deletes them (Shift closes the gap). Each change
  * is said to a screen reader.
  */
 export function ClipTimeline({
@@ -620,6 +620,41 @@ export function ClipTimeline({
         if (chosen.length === 1) sayChange(chosen[0], changes[0])
     }
 
+    /**
+     * Trims each chosen clip's start (I) or end (O) to the playhead, held within its source and its
+     * neighbors as a drag is; a clip on a locked track, or one the playhead stands beyond, stays put.
+     */
+    const trimTo = (edge: 'start' | 'end') => {
+        if (onClipsChange === undefined) return
+        const at = toFrame(playhead)
+        const changes: [TimelineClip, ClipChange][] = []
+        for (const clip of chosen) {
+            if (locked(clip)) continue
+            const inPoint = clip.inPoint ?? 0
+            const others = clips.filter((other) => other.track === clip.track && other.id !== clip.id)
+            if (edge === 'start') {
+                if (at >= end(clip) - NEAR) continue
+                const before = Math.max(0, clip.start - inPoint, ...others.filter((other) => end(other) <= clip.start + NEAR).map(end))
+                const start = Math.max(at, before)
+                if (Math.abs(start - clip.start) <= NEAR) continue
+                changes.push([clip, { id: clip.id, start, duration: end(clip) - start, inPoint: inPoint + start - clip.start }])
+            } else {
+                if (at <= clip.start + NEAR) continue
+                const after = Math.min(
+                    ...others.filter((other) => other.start >= end(clip) - NEAR).map((other) => other.start),
+                    clip.sourceDuration === undefined ? Number.POSITIVE_INFINITY : clip.start + clip.sourceDuration - inPoint,
+                )
+                const finish = Math.min(at, after)
+                if (Math.abs(finish - end(clip)) <= NEAR) continue
+                changes.push([clip, { id: clip.id, duration: finish - clip.start }])
+            }
+        }
+        if (changes.length === 0) return
+        onClipsChange(changes.map(([, change]) => change))
+        const [clip, change] = changes[changes.length - 1]
+        sayChange(clip, change)
+    }
+
     const split = () => {
         if (onSplit === undefined) return
         const at = toFrame(playhead)
@@ -652,6 +687,10 @@ export function ClipTimeline({
         } else if ((event.key === 's' || event.key === 'S') && !mod && !event.altKey && onSplit !== undefined) {
             event.preventDefault()
             split()
+        } else if ((event.key === 'i' || event.key === 'I' || event.key === 'o' || event.key === 'O') && !mod && !event.altKey) {
+            if (onClipsChange === undefined) return
+            event.preventDefault()
+            trimTo(event.key.toLowerCase() === 'i' ? 'start' : 'end')
         } else if ((event.key === 'Delete' || event.key === 'Backspace') && !mod && onDelete !== undefined && chosen.length > 0) {
             event.preventDefault()
             remove(event.shiftKey)

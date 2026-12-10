@@ -16,6 +16,25 @@ export const SCENE_CANVAS_PART: WordsPart<SceneCanvasWords> = { id: 'sceneCanvas
 /** The steps a handle snaps to with `snap` on: half a unit, 15 degrees and a tenth of the size. */
 export const SNAP_STEPS: Required<SceneSnap> = { move: 0.5, rotate: 15, scale: 0.1 }
 
+/** Which way an arrow key steps through the objects: Right and Down to the next, Left and Up to the one before, 0 for any other key. */
+export function cycleStep(key: string): -1 | 0 | 1 {
+    if (key === 'ArrowRight' || key === 'ArrowDown') return 1
+    if (key === 'ArrowLeft' || key === 'ArrowUp') return -1
+    return 0
+}
+
+/**
+ * The object an arrow key picks: the next or the one before the selected one in the list's order,
+ * wrapping at its ends; with nothing selected (or a selection not in the list), the first going
+ * forward and the last going back. Undefined for an empty list.
+ */
+export function cycleObject<T extends { id: string }>(objects: readonly T[], selected: string | null, step: -1 | 1): T | undefined {
+    if (objects.length === 0) return undefined
+    const at = selected === null ? -1 : objects.findIndex((object) => object.id === selected)
+    if (at < 0) return step === 1 ? objects[0] : objects[objects.length - 1]
+    return objects[(at + step + objects.length) % objects.length]
+}
+
 /** How far a pointer may travel between press and release and still count as a click that picks. */
 export const CLICK_SLOP = 4
 

@@ -10,11 +10,20 @@ import { Spinner } from '@winterop-com/sokkel-ui/primitives/spinner'
 import type { Orientation, SceneView } from './AxisGizmo.shared'
 import { SceneContext, useHeld, type OrientationSource, type SceneState } from './context'
 import type { SceneEngine } from './engine'
-import { SCENE_CANVAS_PART, loadEngine, webglAvailable, type Engine } from './SceneCanvas.shared'
+import { SCENE_CANVAS_PART, cycleObject, cycleStep, loadEngine, webglAvailable, type Engine } from './SceneCanvas.shared'
 import type { TransformSpaceValue } from './TransformSpace.shared'
 import { toolOfKey, type SceneTool } from './TransformTools.shared'
 
-export { CLICK_SLOP, SCENE_CANVAS_PART, SCENE_CANVAS_WORDS, SNAP_STEPS, loadSceneEngine, sameTransform } from './SceneCanvas.shared'
+export {
+    CLICK_SLOP,
+    SCENE_CANVAS_PART,
+    SCENE_CANVAS_WORDS,
+    SNAP_STEPS,
+    cycleObject,
+    cycleStep,
+    loadSceneEngine,
+    sameTransform,
+} from './SceneCanvas.shared'
 export type { SceneView } from './AxisGizmo.shared'
 export type { TransformSpaceValue } from './TransformSpace.shared'
 export type { SceneTool } from './TransformTools.shared'
@@ -99,8 +108,13 @@ export interface SceneCanvasProps {
     /** The id of the selected object, or null. */
     selected?: string | null
     defaultSelected?: string | null
-    /** Hears a click pick an object (its id) or nothing (null), and Esc drop the selection. */
+    /** Hears a click or an arrow key pick an object (its id), a click on nothing (null), and Esc drop the selection. */
     onSelectedChange?: (selected: string | null) => void
+    /**
+     * Hears Enter on the selected object, with its id: where an app hands it to its inspector, moving
+     * focus to the fields that edit its transform, since the viewport's handles take no keys.
+     */
+    onInspect?: (id: string) => void
     /** What a press does: select, or move, rotate or scale with handles; rect draws no handles. */
     tool?: SceneTool
     defaultTool?: SceneTool
@@ -165,6 +179,11 @@ function orientationSource(): OrientationSource & { set: (orientation: Orientati
  * ground turns the camera, a right drag pans and the wheel zooms; the camera holds still while a
  * handle is dragged. With focus, Q, W, E and R pick the tool, F frames the selection and Esc drops it.
  *
+ * From the keyboard, Tab reaches the viewport and the arrows pick the objects in turn, in the order
+ * of `objects` (the hierarchy's), wrapping at the ends, each picked object's name said politely;
+ * Enter hands the selected object to `onInspect`, where an app's inspector edits its transform in
+ * fields that take keys. The handles stay pointer only.
+ *
  * It draws only when something changes, and every frame while `playing`. three.js loads the first
  * time a canvas is drawn (`loadSceneEngine` fetches it ahead), so a page without a scene never fetches
  * it. Where the browser has no WebGL the canvas says so in place of the scene, and never throws.
@@ -176,6 +195,7 @@ export function SceneCanvas({
     selected: selectedProp,
     defaultSelected = null,
     onSelectedChange,
+    onInspect,
     tool: toolProp,
     defaultTool = 'move',
     onToolChange,
@@ -276,11 +296,21 @@ export function SceneCanvas({
 
     useImperativeHandle(ref, () => ({ frame: () => scene?.frame() }), [scene])
 
+    const [said, setSaid] = useState('')
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey) return
+        const step = cycleStep(event.key)
         const picked = toolOfKey(event.key)
         if (picked !== undefined) setTool(picked)
-        else if (event.key === 'f' || event.key === 'F') scene?.frame()
+        else if (step !== 0) {
+            const next = cycleObject(objects, selected, step)
+            if (next === undefined) return
+            setSelected(next.id)
+            setSaid(next.name)
+        } else if (event.key === 'Enter') {
+            if (selected === null || onInspect === undefined || !objects.some((object) => object.id === selected)) return
+            onInspect(selected)
+        } else if (event.key === 'f' || event.key === 'F') scene?.frame()
         else if (event.key === 'Escape') setSelected(null)
         else return
         event.preventDefault()
@@ -317,6 +347,9 @@ export function SceneCanvas({
                     </div>
                 )}
                 {!failed && <div className="pointer-events-none absolute inset-0">{children}</div>}
+                <span aria-live="polite" className="sr-only">
+                    {said}
+                </span>
             </div>
         </SceneContext.Provider>
     )
