@@ -122,7 +122,7 @@
     },
     "dependencies": {
         "echarts": "^6.1.0",
-        "lucide-react": "^1.87.0"
+        "lucide-react": "^1.89.0"
     },
     "peerDependencies": {
         "@winterop-com/sokkel-ui": "workspace:*",

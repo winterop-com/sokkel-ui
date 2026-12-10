@@ -270,10 +270,10 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                       : [{ id: 'details', label: 'Details', icon: Info, content: <DetailsPanel channel={channel} /> }]),
               ]
     const shownTab = tabs.some((one) => one.id === panelTab) ? panelTab : tabs[0]?.id
-    const closePanel = () => {
-        setDetails(false)
-        if (parent !== undefined && channel !== undefined) go(`/c/${channel.id}`)
-    }
+    // Hiding the panel keeps what it holds, so the shell's toggle shows it again; something new in it shows it.
+    const holds = `${channel?.id ?? ''}:${parent?.id ?? ''}:${String(details)}`
+    const [hiddenWith, setHiddenWith] = useState<string | null>(null)
+    const panelOpen = tabs.length > 0 && hiddenWith !== holds
 
     const label = missing
         ? 'Not found'
@@ -314,6 +314,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                 onDetails={() => {
                     setDetails(true)
                     setPanelTab('details')
+                    setHiddenWith(null)
                 }}
             />
         ) : (
@@ -349,10 +350,8 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                         <SidePanel tabs={tabs} active={shownTab} onActiveChange={setPanelTab} defaultSize={384} />
                     )
                 }
-                panelOpen={tabs.length > 0}
-                onPanelOpenChange={(open) => {
-                    if (!open) closePanel()
-                }}
+                panelOpen={panelOpen}
+                onPanelOpenChange={(open) => setHiddenWith(open ? null : holds)}
                 rail={
                     <Row gap="none" align="stretch" className="h-full">
                         <Rail

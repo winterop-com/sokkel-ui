@@ -21,8 +21,12 @@ export interface Actions {
     cancel: (run: Run | readonly Run[]) => void
     /** Opens a run beside the page or on its own, as the person prefers. */
     open: (run: Run) => void
-    /** The run shown beside the page, if any. */
+    /** The run shown beside the page, if any; none while the panel is hidden. */
     opened: string | null
+    /** The run the panel holds, shown or hidden, so the shell's toggle can show it again. */
+    held: string | null
+    /** Hides the panel or shows it again, keeping its run. */
+    showPanel: (open: boolean) => void
     close: () => void
     togglePause: (job: Job) => void
     /** Deletes a job once the person says so, then goes to the jobs. */
@@ -36,7 +40,8 @@ const failed = (what: string) => (error: unknown) =>
 
 export function ActionsProvider({ children }: { children: ReactNode }) {
     const { me, prefs, jobOf } = useConsole()
-    const [opened, setOpened] = useState<string | null>(null)
+    const [held, setHeld] = useState<string | null>(null)
+    const [hidden, setHidden] = useState(false)
     const [cancelling, setCancelling] = useState<readonly Run[]>([])
     const [deleting, setDeleting] = useState<Job | null>(null)
     const [busy, setBusy] = useState(false)
@@ -60,9 +65,12 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
 
     const open = (run: Run) => {
         if (prefs.openRuns === 'page') {
-            setOpened(null)
+            setHeld(null)
             go(`/runs/${run.id}`)
-        } else setOpened(run.id)
+        } else {
+            setHeld(run.id)
+            setHidden(false)
+        }
     }
 
     const cancelNow = (some: readonly Run[]) =>
@@ -102,8 +110,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
             else void cancelNow(some)
         },
         open,
-        opened,
-        close: () => setOpened(null),
+        opened: hidden ? null : held,
+        held,
+        showPanel: (show) => setHidden(!show),
+        close: () => setHeld(null),
         togglePause: (job) => {
             saveJob(job, { paused: !job.paused }).then(
                 () =>
