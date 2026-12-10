@@ -68,7 +68,9 @@ function Node({ name, value, depth, open, limit, words }: NodeProps) {
                     {start}
                     {!expanded && (
                         <>
-                            <span className="px-1 text-faint">{list ? words.items(entries.length) : words.keys(entries.length)}</span>
+                            <span className="px-1 text-muted-foreground">
+                                {list ? words.items(entries.length) : words.keys(entries.length)}
+                            </span>
                             {end}
                         </>
                     )}

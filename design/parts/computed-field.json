@@ -73,7 +73,7 @@
         }
     },
     "pieces": {
-        "hint": {"rest": {"ink": "faint", "text": "text.help"}},
+        "hint": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "control": {
             "rest": {
                 "ground": "muted",

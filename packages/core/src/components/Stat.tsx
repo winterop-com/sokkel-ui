@@ -115,7 +115,7 @@ export function Stat({
                     <span
                         className={cn(
                             'flex items-center gap-0.5 text-xs font-medium tabular-nums',
-                            good === undefined ? 'text-muted-foreground' : good ? 'text-good' : 'text-critical',
+                            good === undefined ? 'text-muted-foreground' : good ? 'text-good-ink' : 'text-critical-ink',
                         )}
                     >
                         {rising ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
@@ -124,7 +124,9 @@ export function Stat({
                 )}
             </div>
             {note !== undefined && (
-                <span className={cn(through, tile ? 'text-help text-pretty text-muted-foreground' : 'text-xs text-faint')}>{note}</span>
+                <span className={cn(through, tile ? 'text-help text-pretty text-muted-foreground' : 'text-xs text-muted-foreground')}>
+                    {note}
+                </span>
             )}
             {trend !== undefined && <div className={cn(through, 'mt-1')}>{trend}</div>}
         </div>

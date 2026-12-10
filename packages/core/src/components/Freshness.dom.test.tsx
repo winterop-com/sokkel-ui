@@ -65,7 +65,7 @@ describe('Freshness', () => {
         expect(html).toContain('data-state="lost"')
         expect(html).toContain('9 min ago')
         expect(html).toContain('text-warning-ink')
-        expect(renderToStaticMarkup(<Freshness at={NOW - 2 * MINUTE} now={NOW} />)).toContain('text-faint')
+        expect(renderToStaticMarkup(<Freshness at={NOW - 2 * MINUTE} now={NOW} />)).toContain('text-muted-foreground')
     })
 
     it('runs one timer however many marks read the clock, and none once they are gone', () => {

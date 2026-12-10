@@ -167,7 +167,7 @@ export function AlertTicker({
                 </span>
             )}
             {count > 1 && (
-                <span data-slot="alert-ticker-position" className="shrink-0 text-xs whitespace-nowrap text-faint tabular-nums">
+                <span data-slot="alert-ticker-position" className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                     {words.position(shown + 1, count)}
                 </span>
             )}

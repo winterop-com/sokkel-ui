@@ -324,7 +324,7 @@
                 "note": "The search result's quiet fact at the row's end, in the same ink as on one line."
             }
         },
-        "kind": {"rest": {"ink": "faint"}, "active": {"ink": "accent-foreground"}},
+        "kind": {"rest": {"ink": "muted-foreground"}, "active": {"ink": "accent-foreground"}},
         "keys": {"rest": {"ground": "muted", "ink": "muted-foreground", "radius": "radius-sm", "text": "text.badge"}},
         "spinner": {
             "rest": {"note": "Drawn only while busy."},
