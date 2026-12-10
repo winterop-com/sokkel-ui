@@ -9,7 +9,6 @@ export const PICTURE_ZONES_WORDS: PictureZonesWords = {
     placed: (place) => `Point ${place.toLocaleString('en-US')} placed`,
 }
 
-
 /** Where a catalog holds a picture zones layer's words, and the arguments its phrases name. */
 export const PICTURE_ZONES_PART: WordsPart<PictureZonesWords> = {
     id: 'pictureZones',
