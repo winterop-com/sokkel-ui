@@ -26,7 +26,7 @@ export function sameTransform(a: SceneTransform, b: SceneTransform): boolean {
 }
 
 /** How much of its tube three.js's rotate rings keep, so a ring reads as a line beside the move arrows' shafts. */
-export const RING_TUBE = 0.65
+export const RING_TUBE = 0.7
 
 /**
  * Thins a torus in place: each vertex moves toward the middle of its tube by `keep`. The positions
