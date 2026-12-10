@@ -10,12 +10,12 @@ html[data-theme='tokyo'],
     --primary-hover: oklch(0.495 0.175 262.2);
     --critical-hover: oklch(0.501 0.185 15.3);
     --chart-1-ink: oklch(0.419 0.176 262.4);
-    --chart-2-ink: oklch(0.412 0.104 242.7);
-    --chart-3-ink: oklch(0.406 0.122 133.6);
+    --chart-2-ink: oklch(0.414 0.102 244);
+    --chart-3-ink: oklch(0.406 0.117 134.4);
     --chart-4-ink: oklch(0.431 0.15 299.5);
-    --chart-5-ink: oklch(0.422 0.171 17.8);
+    --chart-5-ink: oklch(0.423 0.169 18.1);
     --chart-1-badge: oklch(0.53 0.175 262.2);
-    --chart-2-badge: oklch(0.519 0.115 236.7);
+    --chart-2-badge: oklch(0.52 0.113 237.2);
     --chart-3-badge: oklch(0.511 0.13 132.1);
     --chart-4-badge: oklch(0.535 0.15 299.8);
     --chart-5-badge: oklch(0.546 0.185 15.3);
@@ -36,7 +36,7 @@ html[data-theme='tokyo'],
     --faint: oklch(0.565 0.04 268);
     --accent: oklch(0.915 0.04 262);
     --accent-foreground: oklch(0.34 0.13 262);
-    --destructive: oklch(0.456 0.184 15.1);
+    --destructive: oklch(0.457 0.182 15.3);
     --border: oklch(0.865 0.018 268);
     --border-strong: oklch(0.805 0.023 268);
     --input: oklch(0.825 0.023 268);
@@ -97,16 +97,16 @@ html[data-theme='tokyo'],
     --code-bracket-1: oklch(0.5 0.147 85);
     --code-bracket-2: oklch(0.5 0.147 320);
     --code-bracket-3: oklch(0.5 0.147 230);
-    --critical-ink: oklch(0.402 0.165 17.2);
+    --critical-ink: oklch(0.405 0.162 17.9);
     --editor-gutter-ink: oklch(0.551 0.039 267.3);
-    --good-ink: oklch(0.399 0.119 132.1);
-    --info-ink: oklch(0.394 0.094 236.9);
+    --good-ink: oklch(0.4 0.113 133.1);
+    --info-ink: oklch(0.397 0.09 239.4);
     --kind-blue-ink: oklch(0.42 0.1 264.7);
     --kind-green-ink: oklch(0.411 0.101 125.3);
-    --kind-jade-ink: oklch(0.4 0.09 162);
-    --kind-teal-ink: oklch(0.405 0.07 203.1);
+    --kind-jade-ink: oklch(0.401 0.088 161.5);
+    --kind-teal-ink: oklch(0.405 0.068 203.2);
     --kind-violet-ink: oklch(0.426 0.099 305.3);
-    --warning-ink: oklch(0.429 0.126 50.3);
+    --warning-ink: oklch(0.43 0.121 45.8);
 }
 
 html.dark[data-theme='tokyo'],
@@ -117,13 +117,13 @@ html.dark[data-theme='tokyo'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
-    --primary-hover: oklch(0.769 0.132 264.2);
-    --critical-hover: oklch(0.77 0.16 11.9);
-    --chart-1-ink: oklch(0.778 0.115 262.2);
+    --primary-hover: oklch(0.765 0.119 262.5);
+    --critical-hover: oklch(0.757 0.149 10.8);
+    --chart-1-ink: oklch(0.777 0.113 261.8);
     --chart-2-ink: var(--chart-2);
     --chart-3-ink: var(--chart-3);
-    --chart-4-ink: oklch(0.787 0.134 300.1);
-    --chart-5-ink: oklch(0.791 0.129 7.7);
+    --chart-4-ink: oklch(0.785 0.129 300.9);
+    --chart-5-ink: oklch(0.789 0.127 7.4);
     --chart-1-badge: var(--chart-1);
     --chart-2-badge: var(--chart-2);
     --chart-3-badge: var(--chart-3);
@@ -146,7 +146,7 @@ html.dark[data-theme='tokyo'],
     --faint: oklch(0.65 0.034 268);
     --accent: oklch(0.305 0.05 264);
     --accent-foreground: oklch(0.83 0.084 264);
-    --destructive: oklch(0.77 0.144 9.2);
+    --destructive: oklch(0.768 0.141 9);
     --border: oklch(0.34 0.032 268);
     --border-strong: oklch(0.4 0.034 268);
     --input: oklch(0.42 0.036 268);
@@ -208,11 +208,11 @@ html.dark[data-theme='tokyo'],
     --code-bracket-2: oklch(0.8 0.126 320);
     --code-bracket-3: oklch(0.8 0.126 230);
     --critical-foreground: oklch(0.188 0.017 273.8);
-    --critical-ink: oklch(0.82 0.11 11.3);
+    --critical-ink: oklch(0.816 0.106 10.9);
     --kind-pink-ink: oklch(0.791 0.111 339.7);
     --kind-violet-ink: oklch(0.785 0.111 305.3);
     --good-ink: oklch(0.842 0.104 154.4);
-    --info-ink: oklch(0.852 0.116 218);
+    --info-ink: oklch(0.851 0.115 216.9);
     --warning-ink: oklch(0.847 0.1 65.7);
     --editor-gutter-ink: var(--faint);
     --kind-blue-ink: oklch(0.78 0.11 265);
