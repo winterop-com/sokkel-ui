@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { gizmoEnds, lookOrientation, rotate, viewOf, VIEW_DIRECTIONS } from './AxisGizmo.shared'
-import { sameTransform } from './SceneCanvas.shared'
+import { sameTransform, thinTorus } from './SceneCanvas.shared'
 import { toolOfKey } from './TransformTools.shared'
 import { placeViewportOverlay, OVERLAY_INSET } from './ViewportOverlay.shared'
 
@@ -99,5 +99,26 @@ describe('sameTransform', () => {
     it('holds a drag that ends where it began as no change', () => {
         expect(sameTransform(at, { ...at, position: [1.0001, 2, 3] })).toBe(true)
         expect(sameTransform(at, { ...at, rotation: [0, 91, 0] })).toBe(false)
+    })
+})
+
+describe('thinTorus', () => {
+    it('moves each vertex toward the middle of its tube, wherever the torus is turned', async () => {
+        const { TorusGeometry } = await import('three')
+        const geometry = new TorusGeometry(0.5, 0.02, 3, 16).rotateY(Math.PI / 2).rotateX(Math.PI / 2)
+        const positions = geometry.getAttribute('position').array as Float32Array
+        const before = Float32Array.from(positions)
+        thinTorus(positions, 3, 16, 0.5)
+        const row = 17
+        for (let i = 0; i < row; i++) {
+            const middle = [0, 1, 2].map((axis) => [0, 1, 2].reduce((sum, j) => sum + before[(j * row + i) * 3 + axis], 0) / 3)
+            for (let j = 0; j <= 3; j++) {
+                const at = (j * row + i) * 3
+                const was = Math.hypot(...[0, 1, 2].map((axis) => before[at + axis] - middle[axis]))
+                const now = Math.hypot(...[0, 1, 2].map((axis) => positions[at + axis] - middle[axis]))
+                expect(was).toBeCloseTo(0.02, 4)
+                expect(now).toBeCloseTo(0.01, 4)
+            }
+        }
     })
 })

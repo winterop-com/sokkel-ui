@@ -38,7 +38,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 
 import { VIEW_DIRECTIONS, type Orientation, type SceneView } from './AxisGizmo.shared'
-import { CLICK_SLOP, SNAP_STEPS, sameTransform } from './SceneCanvas.shared'
+import { CLICK_SLOP, RING_TUBE, SNAP_STEPS, sameTransform, thinTorus } from './SceneCanvas.shared'
 import type { SceneCamera, SceneObject, SceneShape, SceneSnap, SceneTransform } from './SceneCanvas'
 import type { TransformSpaceValue } from './TransformSpace.shared'
 import type { SceneTool } from './TransformTools.shared'
@@ -236,7 +236,18 @@ export function createScene(canvas: HTMLCanvasElement, host: HTMLElement, events
 
     const handles = new TransformControls(camera, canvas)
     handles.setSize(0.9)
-    scene.add(handles.getHelper())
+    const helper = handles.getHelper()
+    // The rotate rings are three.js's tori with a 0.0075 tube, the only drawn tori in the handles;
+    // the wide invisible tori it picks with keep their size, so a ring is as easy to grab.
+    helper.traverse((node) => {
+        if (!(node instanceof Mesh) || !(node.geometry instanceof TorusGeometry)) return
+        const { tube, radialSegments, tubularSegments } = node.geometry.parameters
+        if (tube !== 0.0075) return
+        const position = node.geometry.getAttribute('position')
+        thinTorus(position.array as Float32Array, radialSegments, tubularSegments, RING_TUBE)
+        position.needsUpdate = true
+    })
+    scene.add(helper)
 
     let grid: Group | null = null
     let showGrid = true
