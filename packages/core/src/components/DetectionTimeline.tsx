@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties, PointerEvent } from 'react'
+import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
 import type { DetectionSpan } from '../lib/detections'
@@ -26,6 +26,8 @@ export interface DetectionTimelineWords {
     alerts: string
     /** A span as a button that seeks to it, by what it is and when it starts. */
     seek: (name: string, time: string) => string
+    /** The playhead's name, as a slider. */
+    position: string
 }
 
 export interface DetectionTimelineProps {
@@ -35,8 +37,10 @@ export interface DetectionTimelineProps {
     duration: number
     /** Where the video is, in seconds: the playhead. */
     time?: number
-    /** Makes the timeline seek: a press on a span goes to its start, a press elsewhere on a lane to that moment. */
+    /** Makes the timeline seek: a press on a span goes to its start, a press elsewhere on a lane to that moment, and the playhead is a slider the keys move. */
     onSeek?: (seconds: number) => void
+    /** How far an arrow moves the playhead, in seconds; with Shift the arrows move a tick of the axis, and Page Up and Page Down ten steps. */
+    step?: number
     /** The labels whose lanes are drawn, in this order; every label seen, in the order first seen, by default. */
     labels?: readonly string[]
     words?: Partial<DetectionTimelineWords>
@@ -46,14 +50,19 @@ export interface DetectionTimelineProps {
 /** The ticks along the axis: about five, on a step a reader counts in. */
 const STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600]
 
+/** How many steps Page Up and Page Down move. */
+const PAGE = 10
+
 /**
  * Where things were seen over a video, as a playback bar marked with them: a lane for the spans that
  * call for a look, in the critical color, then a lane per kind of thing (each label), each span in
  * its affiliation's track color, a playhead at the moment shown, and the time along the foot. With
  * `onSeek` a press on a span goes to its start and a press elsewhere on a lane to that moment, so
- * the timeline drives the player above it. `labels` picks which kinds are drawn, and in what order.
+ * the timeline drives the player above it, and the playhead is a slider, as `PlaybackTimeline`'s is:
+ * the arrows step, Shift a tick, Page Up and Page Down ten steps, Home and End to the ends. `labels`
+ * picks which kinds are drawn, and in what order.
  */
-export function DetectionTimeline({ spans, duration, time, onSeek, labels, words: given, className }: DetectionTimelineProps) {
+export function DetectionTimeline({ spans, duration, time, onSeek, step = 1, labels, words: given, className }: DetectionTimelineProps) {
     const words = useWords(DETECTION_TIMELINE_PART, given)
     const length = duration > 0 ? duration : 1
     const share = (seconds: number) => Math.min(1, Math.max(0, seconds / length))
@@ -68,12 +77,34 @@ export function DetectionTimeline({ spans, duration, time, onSeek, labels, words
             alert: false,
         })),
     ]
-    const step = STEPS.find((one) => length / one <= 6) ?? 3600
-    const ticks = Array.from({ length: Math.floor(length / step) + 1 }, (_, index) => index * step)
+    const tick = STEPS.find((one) => length / one <= 6) ?? 3600
+    const ticks = Array.from({ length: Math.floor(length / tick) + 1 }, (_, index) => index * tick)
+    const head = useRef<HTMLSpanElement>(null)
     const seekAt = (event: PointerEvent<HTMLDivElement>) => {
         if (onSeek === undefined || event.target !== event.currentTarget) return
         const box = event.currentTarget.getBoundingClientRect()
         onSeek(share(((event.clientX - box.left) / box.width) * length) * length)
+        // Focus the playhead, so the keys go on from where the press left it.
+        head.current?.focus({ preventScroll: true })
+    }
+    const shown = Math.min(length, Math.max(0, time ?? 0))
+    const onHeadKey = (event: KeyboardEvent<HTMLElement>) => {
+        if (onSeek === undefined) return
+        const by = event.shiftKey ? tick : step
+        const to: Record<string, number> = {
+            ArrowLeft: shown - by,
+            ArrowDown: shown - by,
+            ArrowRight: shown + by,
+            ArrowUp: shown + by,
+            PageDown: shown - by * PAGE,
+            PageUp: shown + by * PAGE,
+            Home: 0,
+            End: length,
+        }
+        const next = to[event.key] as number | undefined
+        if (next === undefined) return
+        event.preventDefault()
+        onSeek(Math.min(length, Math.max(0, next)))
     }
 
     return (
@@ -83,8 +114,37 @@ export function DetectionTimeline({ spans, duration, time, onSeek, labels, words
             data-slot="detection-timeline"
             className={cn('grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs', className)}
         >
-            {lanes.map((lane) => (
-                <div key={lane.key} data-slot="detection-lane" className="col-span-2 grid grid-cols-subgrid items-center">
+            {onSeek !== undefined && lanes.length > 0 && (
+                // Across every lane's track, under the lanes' presses: the playhead as one slider.
+                <div
+                    data-slot="detection-scrub"
+                    className="pointer-events-none relative z-1"
+                    style={{ gridColumn: 2, gridRow: `1 / ${String(lanes.length + 1)}` }}
+                >
+                    <span
+                        ref={head}
+                        role="slider"
+                        tabIndex={0}
+                        aria-label={words.position}
+                        aria-valuemin={0}
+                        aria-valuemax={length}
+                        aria-valuenow={shown}
+                        aria-valuetext={formatTime(shown)}
+                        aria-keyshortcuts="ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight PageUp PageDown Home End"
+                        onKeyDown={onHeadKey}
+                        data-slot="detection-head"
+                        className="absolute -inset-y-0.5 w-3 -translate-x-1/2 rounded-mini outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid"
+                        style={{ left: `${String(share(shown) * 100)}%` }}
+                    />
+                </div>
+            )}
+            {lanes.map((lane, index) => (
+                <div
+                    key={lane.key}
+                    data-slot="detection-lane"
+                    className="col-span-2 grid grid-cols-subgrid items-center"
+                    style={{ gridRow: index + 1 }}
+                >
                     <span className={cn('truncate text-muted-foreground', lane.alert && 'font-medium text-critical-ink')}>{lane.name}</span>
                     <div
                         onPointerUp={seekAt}
@@ -132,8 +192,8 @@ export function DetectionTimeline({ spans, duration, time, onSeek, labels, words
                     </div>
                 </div>
             ))}
-            <span />
-            <div aria-hidden className="relative h-4 text-2xs text-muted-foreground tabular-nums">
+            <span style={{ gridRow: lanes.length + 1 }} />
+            <div aria-hidden className="relative h-4 text-2xs text-muted-foreground tabular-nums" style={{ gridRow: lanes.length + 1 }}>
                 {ticks.map((tick, index) => (
                     <span
                         key={tick}
