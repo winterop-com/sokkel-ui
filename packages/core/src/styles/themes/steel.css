@@ -10,12 +10,12 @@ html[data-theme='steel'],
     --primary-hover: oklch(0.431 0.074 244.8);
     --critical-hover: oklch(0.501 0.19 24.9);
     --chart-1-ink: oklch(0.436 0.08 244.4);
-    --chart-2-ink: oklch(0.432 0.103 241.7);
-    --chart-3-ink: oklch(0.423 0.106 155.5);
+    --chart-2-ink: oklch(0.432 0.102 242);
+    --chart-3-ink: oklch(0.424 0.104 155);
     --chart-4-ink: oklch(0.455 0.14 305);
     --chart-5-ink: oklch(0.449 0.141 25.2);
     --chart-1-badge: var(--chart-1);
-    --chart-2-badge: oklch(0.544 0.123 232);
+    --chart-2-badge: oklch(0.548 0.115 234.8);
     --chart-3-badge: oklch(0.535 0.12 160.1);
     --chart-4-badge: oklch(0.565 0.139 305.2);
     --chart-5-badge: oklch(0.564 0.14 25.1);
@@ -44,15 +44,15 @@ html[data-theme='steel'],
     --page-foot-ground: var(--sidebar);
     --page-foot-line: var(--sidebar-border);
     --terminal-accent: oklch(0.78 0.08 240);
-    --critical-ink: oklch(0.425 0.175 26.1);
+    --critical-ink: oklch(0.426 0.173 26.5);
     --destructive: oklch(0.491 0.19 25);
     --editor-gutter-ink: oklch(0.56 0.015 251.6);
-    --good-ink: oklch(0.412 0.104 154.4);
-    --info-ink: oklch(0.419 0.111 242.8);
-    --kind-jade-ink: oklch(0.423 0.093 163.5);
-    --kind-teal-ink: oklch(0.427 0.075 202.3);
+    --good-ink: oklch(0.412 0.103 154.2);
+    --info-ink: oklch(0.422 0.106 245.3);
+    --kind-jade-ink: oklch(0.424 0.091 163);
+    --kind-teal-ink: oklch(0.428 0.072 202.6);
     --muted-foreground: oklch(0.454 0.015 255.6);
-    --warning-ink: oklch(0.447 0.105 68.6);
+    --warning-ink: oklch(0.448 0.099 65.7);
 }
 
 html.dark[data-theme='steel'],
@@ -64,12 +64,12 @@ html.dark[data-theme='steel'],
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
     --primary-hover: oklch(0.79 0.081 240.1);
-    --critical-hover: oklch(0.701 0.191 25.1);
+    --critical-hover: oklch(0.7 0.19 25.1);
     --chart-1-ink: oklch(0.754 0.081 240.1);
     --chart-2-ink: oklch(0.743 0.141 233);
     --chart-3-ink: oklch(0.735 0.14 160.1);
     --chart-4-ink: oklch(0.771 0.138 305.4);
-    --chart-5-ink: oklch(0.767 0.142 24.5);
+    --chart-5-ink: oklch(0.764 0.14 24.5);
     --chart-1-badge: var(--chart-1);
     --chart-2-badge: var(--chart-2);
     --chart-3-badge: var(--chart-3);
@@ -101,8 +101,8 @@ html.dark[data-theme='steel'],
     --page-foot-line: var(--sidebar-border);
     --terminal-accent: oklch(0.78 0.08 240);
     --critical-foreground: oklch(0.144 0.012 258.4);
-    --critical-ink: oklch(0.781 0.131 25);
-    --destructive: oklch(0.729 0.171 24.7);
+    --critical-ink: oklch(0.779 0.129 25);
+    --destructive: oklch(0.726 0.169 24.7);
     --info-ink: oklch(0.785 0.13 230);
     --muted-foreground: oklch(0.729 0.015 254.6);
     --good-ink: oklch(0.802 0.104 154.4);

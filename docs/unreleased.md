@@ -65,6 +65,8 @@ release and empties it.
 
 ## Fixed
 
+- `Rating`: a choice too long for a phone's width (ten stars on a folded phone) wraps below md, its
+  rows a finger apart as its stars are, where it ran off the page.
 - Keyboard focus wears the decided look in the parts that kept a half-strength `ring/50` ring: the
   outline in `ring`, `focus-ring-width` wide and `focus-ring-offset` off. Outside on `CameraControl`'s
   pad, `CameraWall`'s wake, `ColorField`'s area, thumbs and swatches, `DetectionGallery`'s tiles,

@@ -7,11 +7,11 @@ html[data-theme='contrast'],
     --node-line: color-mix(in oklab, var(--faint) 70%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--foreground) 5%, var(--background));
-    --primary-hover: oklch(0.454 0.11 69.3);
-    --critical-hover: oklch(0.433 0.196 25.7);
-    --chart-1-ink: oklch(0.452 0.102 65.2);
-    --chart-2-ink: oklch(0.438 0.114 246.1);
-    --chart-3-ink: oklch(0.43 0.111 153.2);
+    --primary-hover: oklch(0.455 0.102 65);
+    --critical-hover: oklch(0.446 0.182 28.8);
+    --chart-1-ink: oklch(0.452 0.101 64.9);
+    --chart-2-ink: oklch(0.438 0.113 246.4);
+    --chart-3-ink: oklch(0.43 0.11 153.1);
     --chart-4-ink: oklch(0.464 0.16 305);
     --chart-5-ink: oklch(0.46 0.161 24.7);
     --chart-1-badge: var(--chart-1);
@@ -109,10 +109,10 @@ html[data-theme='contrast'],
     --code-bracket-1: oklch(0.4 0.161 85);
     --code-bracket-2: oklch(0.4 0.161 320);
     --code-bracket-3: oklch(0.4 0.161 230);
-    --critical-ink: oklch(0.399 0.166 28.6);
-    --good-ink: oklch(0.403 0.107 152.8);
-    --info-ink: oklch(0.413 0.112 247.2);
-    --warning-ink: oklch(0.427 0.1 65.7);
+    --critical-ink: oklch(0.401 0.164 29.1);
+    --good-ink: oklch(0.404 0.105 152.3);
+    --info-ink: oklch(0.414 0.111 247.9);
+    --warning-ink: oklch(0.427 0.096 63.7);
 }
 
 html.dark[data-theme='contrast'],
@@ -123,13 +123,13 @@ html.dark[data-theme='contrast'],
     --node-line: color-mix(in oklab, var(--faint) 80%, var(--border-strong));
     --panel-ground: color-mix(in oklab, var(--muted) 35%, var(--card));
     --brand-ground: color-mix(in oklab, var(--shade) 20%, var(--background));
-    --primary-hover: oklch(0.9 0.14 80.4);
-    --critical-hover: oklch(0.744 0.196 25);
+    --primary-hover: oklch(0.885 0.134 87.3);
+    --critical-hover: oklch(0.717 0.176 24.8);
     --chart-1-ink: var(--chart-1);
     --chart-2-ink: var(--chart-2);
     --chart-3-ink: var(--chart-3);
     --chart-4-ink: var(--chart-4);
-    --chart-5-ink: oklch(0.745 0.158 24.4);
+    --chart-5-ink: oklch(0.743 0.155 24.4);
     --chart-1-badge: var(--chart-1);
     --chart-2-badge: var(--chart-2);
     --chart-3-badge: var(--chart-3);
@@ -226,7 +226,7 @@ html.dark[data-theme='contrast'],
     --code-bracket-2: oklch(0.86 0.138 320);
     --code-bracket-3: oklch(0.86 0.138 230);
     --critical-foreground: oklch(0 0 0);
-    --critical-ink: oklch(0.781 0.131 25);
+    --critical-ink: oklch(0.779 0.129 25);
     --good-ink: oklch(0.807 0.104 154.4);
     --info-ink: oklch(0.791 0.13 229.9);
     --warning-ink: oklch(0.847 0.1 65.7);
