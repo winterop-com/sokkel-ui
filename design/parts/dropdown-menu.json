@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Drawn: action rows a control tall (a finger on a phone), 6 in, icon and label, keys or a hint at the end, labels, separators, destructive and disabled rows, the accent highlight, the popup look, and start, center or end alignment. Not yet: check and radio rows, the gutter, submenus, side, the window cap and keys."
+            "as_of": "1072bb6",
+            "note": "Drawn: action rows a control tall (a finger on a phone), 6 in, icon and label, keys or a hint at the end, labels, separators, destructive and disabled rows, the accent highlight, the popup look, start, center or end alignment, radio rows (MenuItem::checked), submenus at the row's end with the chosen value before the chevron (MenuItem::submenu), and the top side (up). Not yet: check rows, the gutter, the window cap and keys."
         },
         "sokkel-tui": {
             "state": "built",

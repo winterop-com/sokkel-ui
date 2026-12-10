@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "237b5f8",
-            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip). Not yet: destructiveHover, opensMenu, inGroup, invalid, keyboard-only focus ring."
+            "as_of": "2cd5396",
+            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours). Not yet: destructiveHover, opensMenu, invalid, keyboard-only focus ring."
         },
         "sokkel-tui": {
             "state": "built",
@@ -374,8 +374,8 @@
         {
             "renderer": "sokkel-egui",
             "what": "missing options and states",
-            "spec": "IconButton's tooltip and shortcut, destructiveHover, opensMenu and open, inGroup, invalid, and the xs hit area.",
-            "today": "As of 237b5f8, not built: IconButton's tooltip is its label alone, with no longer sentence and no shortcut; no destructiveHover, opensMenu or open, inGroup or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap, square at every size (Button::square)."
+            "spec": "IconButton's tooltip sentence, destructiveHover, opensMenu and open, invalid, and the xs hit area.",
+            "today": "As of 237b5f8, not built: IconButton's tooltip is its label (with its shortcut since 8884b60), with no longer sentence; no destructiveHover, opensMenu or open, or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap, square at every size (Button::square), inGroup (Button::grouped, since 2cd5396)."
         }
     ]
 }

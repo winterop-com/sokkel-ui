@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The date-only form (YYYY-MM-DD typed or picked from a calendar) in Field's frame; other formats, min and max, the clear button, weekStartsOn, readOnly, disabled, issues and the calendar's keys not drawn yet."
+            "as_of": "a23882a",
+            "note": "The date-only form (YYYY-MM-DD typed or picked from a calendar) in Field's frame, min, weekStartsOn, and the clear button before the calendar's on a field that is not required while it holds text; other formats, max, readOnly, disabled, issues and the calendar's keys not drawn yet."
         },
         "sokkel-tui": {
             "state": "built",

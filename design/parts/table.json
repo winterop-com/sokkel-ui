@@ -11,8 +11,8 @@
         },
         "sokkel-egui": {
             "state": "built",
-            "as_of": "5532f68",
-            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view."
+            "as_of": "e40508c",
+            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; as of e40508c rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop."
         },
         "sokkel-tui": {
             "state": "built",

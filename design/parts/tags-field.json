@@ -67,8 +67,16 @@
         "option": {"rest": {"radius": "radius-mini"}, "hover": {"ground": "hover"}, "marked": {"ground": "hover"}}
     },
     "keyboard": [
-        {"keys": ["Enter"], "does": "Adds what is typed, or the marked suggestion.", "when": "the input has focus"},
-        {"keys": [","], "does": "Adds what is typed.", "when": "the input has focus"},
+        {
+            "keys": ["Enter"],
+            "does": "Adds what is typed, or the marked suggestion. Not while an input method composes.",
+            "when": "the input has focus"
+        },
+        {
+            "keys": [","],
+            "does": "Adds what is typed. Not while an input method composes. Text pasted with commas adds each part before the last comma in one change, each checked against the ones before it.",
+            "when": "the input has focus"
+        },
         {"keys": ["Backspace"], "does": "Takes the last tag off.", "when": "the input is empty"},
         {
             "keys": ["ArrowDown", "ArrowUp"],

@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Not yet: the panel's sheet and strip, ? and G sequences."
+            "as_of": "8884b60",
+            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Shell::rail(false) is railMode none: no rail, no drawer and no menu button at any width. Not yet: the panel's sheet and strip, ? and G sequences."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -304,12 +304,6 @@
             "what": "the sheet",
             "spec": "Below 1024 a sheet from the window's end, full height, the toggle over it.",
             "today": "As of 2236436, the sheet the toggle raises below lg stands under the top bar, the toggle over the bar's end above the scrim; the sheet the panel strip raises below md runs across the window from under the top bar to the strip."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "railMode none",
-            "spec": "railMode none: no rail, no drawer and no menu button at any width.",
-            "today": "As of ebf2a56 the shell has no rail mode none."
         },
         {
             "renderer": "sokkel-tui",

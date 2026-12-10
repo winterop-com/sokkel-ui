@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "7313257",
-            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). Not yet: trailEnds ancestor and the back chevron."
+            "as_of": "8884b60",
+            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). The center slot (TopBar::center) stands centered on the bar, measured on the frame before (8884b60). Not yet: trailEnds ancestor and the back chevron."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -301,12 +301,6 @@
             "what": "not built yet",
             "spec": "trailEnds ancestor: a chevron after the last crumb, and below 768 the back chevron before it.",
             "today": "As of 7313257 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "center",
-            "spec": "A center slot, centered on the bar from 768, wrapping below it.",
-            "today": "As of 7313257 the top bar takes a start and an end only."
         },
         {
             "renderer": "sokkel-tui",

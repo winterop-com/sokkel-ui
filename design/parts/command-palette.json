@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "ebf2a56",
-            "note": "Built (to ebf2a56): two-line rows with a 32 tile, code, meta and key caps, kind and verb, a group's rank and merging, disabled rows skipped, the refused line, the phone layout and the foot."
+            "as_of": "1072bb6",
+            "note": "Built (to 1072bb6): two-line rows with a 32 tile, code, meta and key caps, kind and verb, a group's rank and merging, disabled rows skipped, the refused line, the phone layout and the foot, and the app's own search results under the commands from minQuery on with their artwork (PaletteSearch). Not yet: See all, the failed and Retry rows, and the debounce."
         },
         "sokkel-tui": {
             "state": "built",
