@@ -10,15 +10,15 @@ html[data-theme='tokyo'],
     --primary-hover: oklch(0.495 0.175 262.2);
     --critical-hover: oklch(0.501 0.185 15.3);
     --chart-1-ink: oklch(0.419 0.176 262.4);
-    --chart-2-ink: oklch(0.408 0.104 244.8);
-    --chart-3-ink: oklch(0.405 0.12 133.9);
+    --chart-2-ink: oklch(0.412 0.104 242.7);
+    --chart-3-ink: oklch(0.406 0.122 133.6);
     --chart-4-ink: oklch(0.431 0.15 299.5);
     --chart-5-ink: oklch(0.422 0.171 17.8);
-    --chart-1-foreground: oklch(0.966 0.009 264.5);
-    --chart-2-foreground: oklch(0.961 0.009 264.5);
-    --chart-3-foreground: var(--background);
-    --chart-4-foreground: oklch(0.951 0.009 264.5);
-    --chart-5-foreground: oklch(0.951 0.009 264.5);
+    --chart-1-badge: oklch(0.53 0.175 262.2);
+    --chart-2-badge: oklch(0.519 0.115 236.7);
+    --chart-3-badge: oklch(0.511 0.13 132.1);
+    --chart-4-badge: oklch(0.535 0.15 299.8);
+    --chart-5-badge: oklch(0.546 0.185 15.3);
     --background: oklch(0.945 0.009 268);
     --foreground: oklch(0.255 0.045 268);
     --card: oklch(0.985 0.004 268);
@@ -98,15 +98,15 @@ html[data-theme='tokyo'],
     --code-bracket-2: oklch(0.5 0.147 320);
     --code-bracket-3: oklch(0.5 0.147 230);
     --critical-ink: oklch(0.402 0.165 17.2);
+    --editor-gutter-ink: oklch(0.551 0.039 267.3);
     --good-ink: oklch(0.399 0.119 132.1);
     --info-ink: oklch(0.394 0.094 236.9);
-    --warning-ink: oklch(0.429 0.126 50.3);
-    --editor-gutter-ink: oklch(0.551 0.039 267.3);
     --kind-blue-ink: oklch(0.42 0.1 264.7);
     --kind-green-ink: oklch(0.411 0.101 125.3);
     --kind-jade-ink: oklch(0.4 0.09 162);
     --kind-teal-ink: oklch(0.405 0.07 203.1);
     --kind-violet-ink: oklch(0.426 0.099 305.3);
+    --warning-ink: oklch(0.429 0.126 50.3);
 }
 
 html.dark[data-theme='tokyo'],
@@ -122,13 +122,13 @@ html.dark[data-theme='tokyo'],
     --chart-1-ink: oklch(0.778 0.115 262.2);
     --chart-2-ink: var(--chart-2);
     --chart-3-ink: var(--chart-3);
-    --chart-4-ink: oklch(0.785 0.132 300.4);
+    --chart-4-ink: oklch(0.787 0.134 300.1);
     --chart-5-ink: oklch(0.791 0.129 7.7);
-    --chart-1-foreground: var(--background);
-    --chart-2-foreground: var(--background);
-    --chart-3-foreground: var(--background);
-    --chart-4-foreground: var(--background);
-    --chart-5-foreground: var(--background);
+    --chart-1-badge: var(--chart-1);
+    --chart-2-badge: var(--chart-2);
+    --chart-3-badge: var(--chart-3);
+    --chart-4-badge: var(--chart-4);
+    --chart-5-badge: var(--chart-5);
     --background: oklch(0.188 0.016 272);
     --foreground: oklch(0.86 0.015 250);
     --card: oklch(0.237 0.021 272);
@@ -207,13 +207,13 @@ html.dark[data-theme='tokyo'],
     --code-bracket-1: oklch(0.8 0.126 85);
     --code-bracket-2: oklch(0.8 0.126 320);
     --code-bracket-3: oklch(0.8 0.126 230);
-    --critical-foreground: oklch(0.326 0 89.9);
+    --critical-foreground: oklch(0.188 0.017 273.8);
     --critical-ink: oklch(0.82 0.11 11.3);
+    --kind-pink-ink: oklch(0.791 0.111 339.7);
+    --kind-violet-ink: oklch(0.785 0.111 305.3);
     --good-ink: oklch(0.842 0.104 154.4);
     --info-ink: oklch(0.852 0.116 218);
     --warning-ink: oklch(0.847 0.1 65.7);
-    --kind-pink-ink: oklch(0.791 0.111 339.7);
-    --kind-violet-ink: oklch(0.785 0.111 305.3);
     --editor-gutter-ink: var(--faint);
     --kind-blue-ink: oklch(0.78 0.11 265);
     --kind-green-ink: oklch(0.78 0.11 125);

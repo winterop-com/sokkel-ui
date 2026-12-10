@@ -10,10 +10,13 @@ release and empties it.
   `primary-foreground`, `muted-foreground`, `critical-foreground`, `destructive`, `primary-ink`,
   `editor-gutter-ink`, and the tone and kind inks. An app that matched one of these colors by eye
   should look again.
+- Where a fill's text could not hold 4.5:1, the fill moves and the text keeps its color (amber's
+  primary, darkroom's primary), except Leave's text on red in the dark themes, which takes the
+  theme's own dark ground.
 - The primary button's, the composer's and the message composer's hover is a paired fill,
   `primary-hover`, not `primary` faded; the call bar's Leave hovers in `critical-hover`.
 - A chip's numbered hue writes in `chart-<n>-ink`, its chosen wash and edge from it; a line badge's
-  numbered code is in `chart-<n>-foreground`.
+  numbered block is `chart-<n>-badge`, the chart color deepened a touch where the code, in the page's ground, needs it.
 - Stat's change, StatPanel's delta and StatusLine's tone words take the tone's ink (`good-ink`,
   `critical-ink`, `warning-ink`, `info-ink`); StatusLine's error tone is `critical-ink`, not
   `destructive`.
@@ -24,6 +27,6 @@ release and empties it.
 
 ## Added
 
-- Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-foreground`
-  to `chart-5-foreground`, with their color classes; a theme of an app's own derives them from its
+- Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`
+  to `chart-5-badge`, with their color classes; a theme of an app's own derives them from its
   own colors.
