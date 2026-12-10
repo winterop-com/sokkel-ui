@@ -1,7 +1,7 @@
 # The common commands, as `make <target>`. Everything runs through bun; `make help` lists them.
 
 .DEFAULT_GOAL := help
-.PHONY: help install tokens messages storybook build packages size typecheck lint fmt fmt-check test check generated-check storybook-build baselines visual visual-update screenshots-ci layout layout-engines examples examples-web examples-list examples-site apps clean
+.PHONY: help install tokens messages storybook build packages size typecheck lint fmt fmt-check test check generated-check storybook-build baselines visual visual-update screenshots-ci layout layout-engines examples examples-web lockfiles examples-list examples-site apps clean
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-16s %s\n", $$1, $$2}'
@@ -79,6 +79,13 @@ EXAMPLE_TARGETS := web dev electron tauri tauri-build tauri-app
 
 examples: build ## Build every example's web app and check its desktop shells, as CI does
 	@for name in $(EXAMPLES); do $(MAKE) -C examples/$$name check PACKAGES_BUILT=1 || exit 1; done
+
+# An example's lockfile records the packages' dependency lists, which --frozen-lockfile does not hold it
+# to, so a change to them is taken into every example's lockfiles here, in the same change.
+lockfiles: ## Refresh every example's lockfiles against the packages' dependency lists as they are now
+	@for dir in $$(find examples -name bun.lock -not -path '*/node_modules/*' -exec dirname {} \; | sort); do \
+		(cd $$dir && bun install >/dev/null) || exit 1; \
+	done
 
 # Each example installs a copy of the packages, taken when it was installed, so each takes a fresh copy first.
 examples-web: build ## Build every example's web app against the packages as they are now, as CI does

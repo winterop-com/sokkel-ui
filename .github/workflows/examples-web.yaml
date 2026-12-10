@@ -29,6 +29,16 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - run: npm install -g "bun@$(cat .bun-version)"
             - run: bun install --frozen-lockfile
+            # An example's lockfile records the packages' dependency lists, and --frozen-lockfile does not
+            # hold it to them, so a change to them must come with `make lockfiles`.
+            - name: Examples' lockfiles
+              run: |
+                  make lockfiles
+                  if ! git diff --quiet -- 'examples/**/bun.lock'; then
+                      git diff --stat -- 'examples/**/bun.lock'
+                      echo "::error::An example's lockfile is behind the packages' dependency lists: run make lockfiles and commit the lockfiles."
+                      exit 1
+                  fi
             - run: bun run build
             # Each web app installs the packed tarballs, as an app installs the packages, not the folders.
             - run: bun scripts/examples-packed.ts

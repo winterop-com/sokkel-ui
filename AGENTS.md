@@ -195,6 +195,8 @@ and ask before acting.
   fails. No story and no test ever reaches one.
 - An example installs the packages and imports only their public entry points, as any app does. A
   part it needs that the library lacks goes into the library, never into the example.
+- A change to a package's dependencies runs `make lockfiles` and commits the examples' lockfiles in
+  the same change; `examples-web.yaml` fails a pull request whose examples' lockfiles are behind.
 - A library fix for a gap an example found updates that example in the same change, so it uses the
   fix, and takes the gap off the roadmap.
 - Every example has Settings, and only as a `SettingsDialog` over the page it was opened from, on
