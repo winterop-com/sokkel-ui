@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "toast",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1217812"},
         "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
@@ -20,8 +20,8 @@
     "anatomy": {
         "region": "Where the toasts stand: the window's bottom end corner, 16 in from the bottom and the end, at most 384 wide; below 640 it spans the window less 16 at each side. Named words.region, announced politely as toasts arrive, and reached from anywhere with F6.",
         "toast": "One card: the popover ground and ink, a 1px edge, corners by radius-surface and elevation-pop under it. It stays its content's height; in the stack it takes the front toast's.",
-        "mark": "With a type, the type's mark at the row's start, 16 square: a circled check (success), an info mark (info), a triangle (warning), an octagon with an x (error) or the spinner (loading). Without a type, none.",
-        "title": "The app's title: one line or more, in the card's ink at weight 500.",
+        "mark": "With a type, the type's mark at the row's start, 16 square, in the type's ink as the banner's tones have it: a circled check in good-ink (success), an info mark in info-ink (info), a triangle in warning-ink (warning), an octagon with an x in critical-ink (error), or the spinner in the card's ink (loading). Without a type, none.",
+        "title": "The app's title: one line or more, in the card's ink at weight 450.",
         "description": "The app's description under the title, 4 apart, in muted-foreground.",
         "action": "With actionProps: one control after the words (parts/button, outline, at sm). It does what the app gives and leaves the toast open unless the app closes it.",
         "close": "Last in the row: an icon button (parts/button, ghost, square at sm) with an x, named words.close, its hit area 8 larger on every side than it is drawn."
@@ -82,7 +82,7 @@
             "note": "12 between the mark, the words, the action and the close."
         },
         "mark": {"icon": 16},
-        "title": {"note": "text.body at weight 500, as its paint says."},
+        "title": {"note": "text.sm at weight 450, as its paint says."},
         "description": {"note": "text.body, 4 under the title, as its paint says."},
         "action": {"height": "density.control-sm", "note": "parts/button, outline, at sm."},
         "close": {
@@ -101,6 +101,49 @@
             "value": 500,
             "note": "A toast slides in from under the window's edge and out the way it leaves (or the way it was swiped), and the stack moves, over 500 ms on a fast ease-out; stilled when motion is reduced."
         }
+    },
+    "cells": {
+        "rows": 2,
+        "padX": 1,
+        "gap": 1,
+        "width": "At most 46 columns (384 px), the window less 2 where it is narrower; the toasts stand over the page in its bottom end corner, 1 column in from the end and 1 row up from the status line.",
+        "density": "Nothing changes: the same rows at both.",
+        "pieces": {
+            "region": {
+                "note": "No box of its own: the toasts are drawn over whatever lies under them, newest at the bottom and the older above it, each a whole box; there is no peek and no scaling in cells. limit holds as on the web. F6 moves focus to the newest toast."
+            },
+            "toast": {
+                "note": "A box in border-strong, corners by radius-surface, on popover; no shadow (index.json cells). Focus draws the focus ring at its ends, as a focused box does."
+            },
+            "mark": {
+                "width": "1 column, the type's icon in its ink (circle-alert for error, which has no octagon in cells), and a gap of 1 before the title."
+            },
+            "title": {
+                "rows": 1,
+                "note": "One line in the card's ink, bold where the terminal draws it: a title that does not fit is cut with the ellipsis, and the whole is said in the status line's note while the toast has focus (principle 23)."
+            },
+            "description": {
+                "note": "Under the title, aligned with it, in muted-foreground: one row by default (rows counts it), wrapping to at most 3 lines; past them cut with the ellipsis. Without a description the toast is one row."
+            },
+            "action": {"rows": 1, "note": "parts/button at sm on the head row, before the close, 1 column apart."},
+            "close": {
+                "width": "3 columns: the x icon with 1 at each side, as parts/button's icon button.",
+                "note": "Last on the head row; its name, words.close, is said in the status line while it has focus."
+            }
+        },
+        "glyphs": [
+            "box",
+            "circle-check",
+            "info",
+            "triangle-alert",
+            "circle-alert",
+            "spinner",
+            "x",
+            "ellipsis",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "The timeout runs as on the web and holds while focus is in the toasts; a terminal reports no hover, so only focus holds it there, and no swipe closes one. A high priority toast is also said in the status line's note when it arrives."
     },
     "states": {
         "rest": {"means": "Shown, its timer running.", "reached": "toast.add"},
@@ -129,6 +172,18 @@
             "on": "keyboard"
         }
     },
+    "variants": {
+        "success": {"rest": {"mark": "good-ink"}},
+        "info": {"rest": {"mark": "info-ink"}},
+        "warning": {"rest": {"mark": "warning-ink"}},
+        "error": {"rest": {"mark": "critical-ink"}},
+        "loading": {
+            "rest": {
+                "mark": "inherit",
+                "note": "The spinner, in the card's ink: an action still running has no tone yet."
+            }
+        }
+    },
     "pieces": {
         "toast": {
             "rest": {
@@ -141,12 +196,9 @@
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "mark": {
-            "rest": {
-                "ink": "inherit",
-                "note": "In the card's ink for success, info, warning and loading; error's mark is in destructive."
-            }
+            "rest": {"note": "In its type's ink, as the variants give it; the card itself is the same for every type."}
         },
-        "title": {"rest": {"text": "text.body", "note": "Weight 500, in the card's ink."}},
+        "title": {"rest": {"text": "text.sm", "weight": 450, "note": "In the card's ink."}},
         "description": {"rest": {"text": "text.body", "ink": "muted-foreground"}},
         "close": {
             "rest": {"ink": "muted-foreground", "note": "parts/button's ghost icon button, its ink quiet at rest."},

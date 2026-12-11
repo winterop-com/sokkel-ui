@@ -3101,7 +3101,7 @@ const TOAST_ADAPTER: Adapter = {
         type: [...TOAST.matchAll(/type === '([a-z]+)'/g)].map((match) => match[1]),
         priority: skip("Base UI's own option, passed through toast.add"),
     },
-    size: (size, key) => {
+    size: (size) => {
         const pieces = toastPieces()
         if (size === 'region') return skip('insets and the widest it takes, read in more')
         if (size === 'toast') return pieceWhere(pieces.content)
