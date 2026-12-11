@@ -6,7 +6,9 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.41.1** is the latest release (2026-12-11): row actions and a server in the status line.
+- **0.41.2** is the latest release (2026-12-11): `useHashRoute`, the hash route for an app with
+  no router (`hooks/use-hash-route`). Contract 0.41.2.
+- **0.41.1** (2026-12-11): row actions and a server in the status line.
   `DataTable` draws an action on the row with its label (`inline: 'label'`), keeps the row's actions
   shown with `inlineActions="always"` (a stacked row's too), and a `DataAction`'s `reason` says why
   it is shut; `StatusServer` says the server among the status line's facts as `ServerMenu` does.
