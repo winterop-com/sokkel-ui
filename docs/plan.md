@@ -270,6 +270,9 @@ Every app has the same frame: `Shell` with a `Rail` of its places, the command p
 Ctrl K through `Shell`'s `palette` (as wide as `paletteWidth` says), an `AccountMenu` in the rail's foot, `local` until the app has
 sign-in, and a `StatusLine` as the shell's `foot`, which draws the foot strip itself in the room the
 shell gives it and which the account sits level with as one bar across the window's bottom edge.
+Its facts are `StatusItem`s, and `StatusServer` puts the server among them as `ServerMenu` says it:
+the state's dot and the server's name, with the state's words beside them only while something is
+wrong.
 Light and dark are a setting: the scheme is chosen only in Settings › Appearance (`useThemeSettings`,
 `ThemePicker`) and in the command palette (`appearanceCommands`), never with a toggle in the top
 bar and never in the account menu, whose Appearance entry (`onAppearance`) opens Settings at
@@ -835,7 +838,9 @@ DataTable is the one table, for five rows or fifty thousand: only the rows in vi
 the density's one row height, so 50k rows sort, scroll and select at once; rows that grow to fit
 their cells are an option for short listings. It sorts from its heads, selects with a bulk bar or
 picks one row for a list beside its detail, hides columns, resizes them from their heads' edges as
-panels resize, pins its first column and its row menu, opens child rows of any depth (loaded when
+panels resize, pins its first column and its row menu, draws an action on the row itself as an icon
+or with its label (`inline`, shown on hover or with `inlineActions` always) and says why a shut one
+is shut (`reason`), opens child rows of any depth (loaded when
 a branch first opens, if the app wants), and moves by the keyboard as one tab stop, sorting from
 there too: Up from the first row enters the head row, where Left and Right choose a sortable head,
 Enter or Space turns its order and Down goes back to the rows. It pages in the browser or

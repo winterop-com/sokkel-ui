@@ -295,8 +295,16 @@ export type DataAction =
           icon?: ReactNode
           destructive?: boolean
           disabled?: boolean
-          /** Also drawn as a button on the row, shown while the pointer is over it. Needs an icon. */
-          inline?: boolean
+          /**
+           * Why the action cannot be taken now; given, it is shut and says why: under its entry in the
+           * menu, and in the tooltip of its button on the row.
+           */
+          reason?: ReactNode
+          /**
+           * Also drawn as a button on the row, as the table's `inlineActions` shows them: `true` an icon
+           * alone, which needs an icon, and `label` the label beside its icon, if any.
+           */
+          inline?: boolean | 'label'
           onSelect: () => void
       }
     | { id: string; separator: true }
@@ -642,6 +650,9 @@ const MUTED_ITEM = '*:opacity-60'
 /** The room a sort arrow takes beside a head's name: its 14 px icon and the 4 px gap before it. */
 const SORT_ARROW_ROOM = 18
 
+/** The end cell's track while its labelled actions are measured, apart from any column's id. */
+const END_TRACK = ' actions'
+
 /** A column's name in its head: wrapped between words onto a second line, and cut only past that or within a word too wide. */
 const HEAD_NAME = 'line-clamp-2 min-w-0 text-ellipsis'
 
@@ -741,6 +752,11 @@ export interface DataTableProps<T> {
     rowActions?: (row: T) => DataAction[]
     /** When the menu button at a row's end shows: always, only while the pointer is over the row, or never (right-click only). */
     actionButton?: 'always' | 'hover' | 'none'
+    /**
+     * When the actions drawn on a row (`inline`) show: only while the pointer is over the row (or
+     * the focus is in it), or always, for a table whose rows each exist for an action.
+     */
+    inlineActions?: 'hover' | 'always'
     /** The menu button's icon. */
     actionIcon?: ReactNode
     /**
@@ -1071,6 +1087,7 @@ export function DataTable<T>({
     chevron = false,
     rowActions,
     actionButton = 'always',
+    inlineActions = 'hover',
     actionIcon = <EllipsisIcon />,
     search: givenSearch,
     searchBy,
@@ -1496,6 +1513,12 @@ export function DataTable<T>({
 
     // `content` columns not dragged: drawn at `max-content` while their cells are measured, then at the widest.
     const contentColumns = gridView ? [] : shown.filter((column) => column.width === 'content' && widths[column.id] === undefined)
+    // The actions the first row draws on itself: icon buttons in slots of a fixed width, and labelled
+    // ones, which have the end column measured as a content column's cells are.
+    const firstInline = rowActions === undefined || rows.length === 0 ? [] : rowActions(rows[0]).filter(drawnInline)
+    const inlineSlots = firstInline.filter((action) => action.inline === true).length
+    const labeled = !gridView && firstInline.some((action) => action.inline === 'label')
+    const [endMeasured, setEndMeasured] = useState<number | undefined>(undefined)
     const contentKey = contentColumns.map((column) => column.id).join(' ')
     // The widths last measured are kept while the rows are stacked, so they still count toward stacking.
     const [ownWidths, setContentWidths] = useState<Readonly<Record<string, number>>>(NO_WIDTHS)
@@ -1515,7 +1538,7 @@ export function DataTable<T>({
     // Fonts that load after a measure change what the cells need, a fallback face being narrower or wider.
     const [fontLoads, setFontLoads] = useState(0)
     // Only widths measured from text call for it: a content column's or a stacked line's name.
-    const measuresText = contentKey !== '' || stacked
+    const measuresText = contentKey !== '' || stacked || labeled
     useEffect(
         () =>
             measuresText
@@ -1525,12 +1548,18 @@ export function DataTable<T>({
     )
     // A table first drawn hidden measures nothing, so it measures again once it has a width.
     const laidOut = view.width > 0
-    useLayoutEffect(() => setMeasuring(true), [rows, contentKey, rowHeight, columnHeads, fontLoads, laidOut])
+    useLayoutEffect(() => setMeasuring(true), [rows, contentKey, labeled, rowHeight, columnHeads, fontLoads, laidOut])
     const contentCells = (box: HTMLElement, column: string) =>
         box.querySelectorAll<HTMLElement>(`[role="gridcell"][data-track="${CSS.escape(column)}"] > :last-child`)
     useLayoutEffect(() => {
         const box = gridBox.current
-        if (!measuring || contentColumns.length === 0 || box === null) return
+        if (!measuring || (contentColumns.length === 0 && !labeled) || box === null) return
+        if (labeled) {
+            let widest = 0
+            for (const cell of box.querySelectorAll<HTMLElement>(`[data-track="${END_TRACK}"]`))
+                widest = Math.max(widest, cell.getBoundingClientRect().width)
+            if (widest > 0) setEndMeasured(Math.ceil(widest))
+        }
         const next: Record<string, number> = {}
         const words: Record<string, number> = {}
         for (const column of contentColumns) {
@@ -1646,16 +1675,16 @@ export function DataTable<T>({
         return actions === undefined || actions.every((action) => 'separator' in action) ? undefined : actions
     }
 
-    // The end column fits the inline actions the first row has, and the menu button unless it is off.
-    const inlineSlots =
-        rowActions === undefined || rows.length === 0
-            ? 0
-            : rowActions(rows[0]).filter((action) => !('separator' in action) && action.inline === true).length
+    // The end column fits the inline actions the first row has, and the menu button unless it is off;
+    // with a labelled action, the widest end cell as measured, at `max-content` while it is measured.
     const menuWidth =
         rowActions === undefined || (actionButton === 'none' && inlineSlots === 0)
             ? undefined
             : (actionButton === 'none' ? 0.5 : 2.5) + inlineSlots * 1.75
-    const endWidth = menuWidth === undefined && !chevron ? undefined : `${String((menuWidth ?? 0.5) + (chevron ? 1.5 : 0))}rem`
+    const fixedEnd = menuWidth === undefined && !chevron ? undefined : `${String((menuWidth ?? 0.5) + (chevron ? 1.5 : 0))}rem`
+    const measuredEnd = endMeasured === undefined ? undefined : `${String(endMeasured)}px`
+    const endWidth = !labeled ? fixedEnd : measuring || measuredEnd === undefined ? 'max-content' : measuredEnd
+    const endLeast = !labeled ? fixedEnd : (measuredEnd ?? fixedEnd ?? '0.5rem')
     const track = (column: DataColumn<T>) => {
         const dragged = widths[column.id]
         if (dragged !== undefined) return `${String(dragged)}px`
@@ -1671,7 +1700,7 @@ export function DataTable<T>({
     const least = [
         selectable ? CHECK : undefined,
         ...shown.map((column) => columnLeast(column, widths[column.id], contentWidths, headWords)),
-        endWidth,
+        endLeast,
     ].filter(Boolean)
     if (list) least.push('2 * var(--density-panel-pad)', `${String(0.75 * (least.length - 1))}rem`)
     if (gripped) least.push(GRIP)
@@ -3399,34 +3428,23 @@ export function DataTable<T>({
                                                 {endWidth !== undefined && (
                                                     <span
                                                         role="gridcell"
+                                                        data-track={labeled ? END_TRACK : undefined}
                                                         className={cn(
                                                             pinnedEnd,
                                                             'right-0 flex h-full items-center justify-end gap-0.5 pr-1.5',
                                                         )}
                                                     >
-                                                        {actions !== undefined && inlineSlots > 0 && (
-                                                            <span className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 focus-within:opacity-100">
-                                                                {actions.map((action) =>
-                                                                    'separator' in action || action.inline !== true ? null : (
-                                                                        <IconButton
-                                                                            label={action.label}
-                                                                            key={action.id}
-                                                                            size="xs"
-                                                                            tabIndex={-1}
-                                                                            disabled={action.disabled}
-                                                                            onClick={(event) => {
-                                                                                event.stopPropagation()
-                                                                                action.onSelect()
-                                                                            }}
-                                                                            className={cn(
-                                                                                action.destructive === true &&
-                                                                                    'text-destructive hover:text-destructive',
-                                                                            )}
-                                                                        >
-                                                                            {action.icon}
-                                                                        </IconButton>
-                                                                    ),
+                                                        {actions !== undefined && (inlineSlots > 0 || labeled) && (
+                                                            <span
+                                                                className={cn(
+                                                                    'flex items-center gap-0.5',
+                                                                    inlineActions === 'hover' &&
+                                                                        'opacity-0 group-hover/row:opacity-100 focus-within:opacity-100',
                                                                 )}
+                                                            >
+                                                                {actions.filter(drawnInline).map((action) => (
+                                                                    <InlineAction key={action.id} action={action} />
+                                                                ))}
                                                             </span>
                                                         )}
                                                         {actions !== undefined && actionButton !== 'none' && (
@@ -3693,14 +3711,15 @@ function SelectBox({ later, checked, indeterminate = false, onClick, onCheckedCh
 function MenuItems({ actions, parts }: { actions: DataAction[]; parts?: TableParts }) {
     const Item = parts === undefined ? DropdownMenuItem : parts.ContextMenuItem
     const Separator = parts === undefined ? DropdownMenuSeparator : parts.ContextMenuSeparator
-    return actions.map((action) =>
-        'separator' in action ? (
-            <Separator key={action.id} />
-        ) : (
+    return actions.map((action) => {
+        if ('separator' in action) return <Separator key={action.id} />
+        const held = givenReason(action.reason)
+        return (
             <Item
                 key={action.id}
                 variant={action.destructive === true ? 'destructive' : 'default'}
-                disabled={action.disabled}
+                disabled={action.disabled === true || held}
+                className={cn(held && 'items-start')}
                 // A press reaches the row through React's tree from the menu's portal; it does the item's work alone, never the row's open.
                 onClick={(event) => {
                     event.stopPropagation()
@@ -3708,8 +3727,64 @@ function MenuItems({ actions, parts }: { actions: DataAction[]; parts?: TablePar
                 }}
             >
                 {action.icon}
-                {action.label}
+                {held ? (
+                    <span className="flex min-w-0 flex-col">
+                        <span>{action.label}</span>
+                        <span className="text-help text-muted-foreground">{action.reason}</span>
+                    </span>
+                ) : (
+                    action.label
+                )}
             </Item>
-        ),
+        )
+    })
+}
+
+type ActionItem = Exclude<DataAction, { separator: true }>
+
+/** Whether an action is also drawn as a button on its row. */
+function drawnInline(action: DataAction): action is ActionItem {
+    return !('separator' in action) && (action.inline === true || action.inline === 'label')
+}
+
+/** Whether a reason was given, so the action is shut. */
+function givenReason(reason: ReactNode): boolean {
+    return reason !== undefined && reason !== null && reason !== false
+}
+
+/** An action drawn on its row: an icon button, or with `inline: 'label'` its label beside its icon; shut with its reason in the tooltip. */
+function InlineAction({ action }: { action: ActionItem }) {
+    const press = (event: MouseEvent) => {
+        event.stopPropagation()
+        action.onSelect()
+    }
+    const tint = action.destructive === true && 'text-destructive hover:text-destructive'
+    if (action.inline === 'label')
+        return (
+            <Button
+                variant="ghost"
+                size="xs"
+                tabIndex={-1}
+                disabled={action.disabled}
+                reason={givenReason(action.reason) ? action.reason : undefined}
+                onClick={press}
+                className={cn(tint)}
+            >
+                {action.icon}
+                {action.label}
+            </Button>
+        )
+    return (
+        <IconButton
+            label={action.label}
+            size="xs"
+            tabIndex={-1}
+            disabled={action.disabled}
+            reason={givenReason(action.reason) ? action.reason : undefined}
+            onClick={press}
+            className={cn(tint)}
+        >
+            {action.icon}
+        </IconButton>
     )
 }

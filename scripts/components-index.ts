@@ -329,6 +329,7 @@ const CORE_AREAS: Record<string, string> = {
     Shell: 'Frame and navigation',
     SidePanel: 'Frame and navigation',
     StatusLine: 'Frame and navigation',
+    StatusServer: 'Frame and navigation',
     SubNav: 'Frame and navigation',
     TableOfContents: 'Frame and navigation',
     SchemeToggle: 'Frame and navigation',
