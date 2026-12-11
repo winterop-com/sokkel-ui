@@ -15,7 +15,7 @@ export const drawn = cva(
                 ghost: 'not-aria-disabled:hover:bg-hover not-aria-disabled:hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
                 destructive:
                     'bg-destructive/10 text-destructive not-aria-disabled:hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:not-aria-disabled:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
-                link: 'text-primary underline-offset-4 not-aria-disabled:hover:underline',
+                link: 'text-primary-ink underline-offset-4 not-aria-disabled:hover:underline',
             },
             size: {
                 md: 'h-(--density-control) gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 max-md:min-h-finger',

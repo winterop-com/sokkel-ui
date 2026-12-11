@@ -788,7 +788,7 @@ function DropEdge({ side, kind, label }: { side: DockSide; kind: string; label: 
             data-side={side}
             data-drop-over={target.over ? '' : undefined}
             className={cn(
-                'flex shrink-0 items-center justify-center bg-sidebar text-2xs text-faint',
+                'flex shrink-0 items-center justify-center bg-sidebar text-2xs text-muted-foreground',
                 across ? 'h-8 border-t border-border' : 'w-8',
                 side === 'left' && 'border-e border-border',
                 side === 'right' && 'border-s border-border',

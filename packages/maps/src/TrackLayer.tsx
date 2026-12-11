@@ -945,7 +945,7 @@ export function TrackLayer({
         ring: 'var(--card)',
         selection: SELECTION_COLOR,
         hover: 'color-mix(in oklab, var(--foreground) 55%, var(--card))',
-        cluster: 'color-mix(in oklab, var(--foreground) 78%, var(--card))',
+        cluster: 'color-mix(in oklab, var(--foreground) 86%, var(--card))',
     }
     // The light is drawn fainter over a light map, and fainter the more tracks share the canvas.
     const crowd = Math.min(1, Math.max(0.4, Math.sqrt(300 / Math.max(1, tracks.length))))
