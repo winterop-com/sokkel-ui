@@ -57,6 +57,8 @@ release and empties it.
 ## Added
 
 - `BoardHeads`: the column heads over a board's lanes, staying in view as the board scrolls down.
+- `Board` `align`: `start` keeps each column only as tall as its cards; `stretch`, the default,
+  makes each as tall as the board.
 - `toast.region` ("Notifications"): the name of the region the toasts stand in, which a screen reader
   says on reaching it with F6; it was Base UI's English, which no catalog could translate.
 - Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`

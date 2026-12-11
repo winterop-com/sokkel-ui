@@ -210,7 +210,7 @@ export const BoardStory: StoryObj = {
                 return insertItem(rest, { ...moving, column: to as Card['column'] }, at)
             })
         return (
-            <Board onMove={onMove}>
+            <Board onMove={onMove} align="start">
                 {COLUMNS.map((column) => {
                     const held = cards.filter((card) => card.column === column.id)
                     return (
@@ -273,6 +273,7 @@ export const BoardColumns: StoryObj = {
         return (
             <Board
                 onMove={onMove}
+                align="start"
                 canDrop={({ from, to }) =>
                     to !== 'running' || from === 'running' || cards.filter((card) => card.column === to).length < RUNNING_LIMIT
                 }

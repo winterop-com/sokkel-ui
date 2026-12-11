@@ -594,7 +594,7 @@ function RolesPage() {
                     variant="flat"
                     description="Drag a member to another role to give it to them. The owner is set under Settings, so that column stays as it is."
                 >
-                    <Board onMove={(move) => setPeople(giveRole(people, move))} columnWidth="11rem">
+                    <Board onMove={(move) => setPeople(giveRole(people, move))} columnWidth="11rem" align="start">
                         {ROLE_IDS.map((id) => {
                             const held = holders(people, id)
                             return (
