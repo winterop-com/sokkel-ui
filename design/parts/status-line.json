@@ -4,18 +4,19 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "5834f32"},
+        "sokkel-ui": {"state": "built", "as_of": "e45a8b0"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "ebf2a56",
-            "note": "Drawn from the spec: the note in its tone, the live dot pulsing 8 before it, facts and labelled items 12 apart at the end in at most 70 percent of the row, dropping whole from the end, a lone fact cut short, a code value in foreground's code face."
+            "note": "Drawn: the note in its tone, the live dot pulsing 8 before it, facts and labelled items 12 apart at the end in at most 70 percent of the row, dropping whole from the end, a lone fact cut short, a code value in foreground's code face. Not yet: the server item."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
+        "sokkel-tui": {"state": "partial", "as_of": "64f4b19", "note": "Not yet: the server item."}
     },
     "summary": "The foot strip across the window's bottom edge: a short note at its start in its tone, short facts at its end, on one row of fixed height that never grows. Level with the rail's foot cell, so the account and the status read as one bar.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/StatusLine.tsx",
+            "packages/core/src/components/StatusServer.tsx",
             "packages/core/src/components/Shell.tsx",
             "packages/core/src/components/Rail.tsx"
         ],
@@ -30,7 +31,10 @@
         "liveDot": "With live: a dot before the note in the note's ink, a second dot pulsing out from it.",
         "facts": "The facts at the end, each a status item, kept to most of the row and cut short after the note. Each fact keeps its whole width; one with no room left drops out of sight whole, from the end, so only whole facts show, and a fact alone in a strip too narrow for it has its value cut short inside its own box.",
         "item": "One fact: an optional label, then its value; an identifier in the code face.",
-        "itemLabel": "A fact's label before its value."
+        "itemLabel": "A fact's label before its value.",
+        "server": "A server as one fact: its state's dot, then its name. While the server is well (its state drawn good or succeeded) or being asked, the dot says the state alone; otherwise the state's words follow the name in the state's ink, as parts/server-menu's quiet face says them.",
+        "serverDot": "The state's dot (index.json statuses), as parts/server-menu's: up in succeeded, down in failed, checking in skipped and pulsing, an app's own state in its color. Named for a screen reader by the state's words while they are not written.",
+        "serverState": "The state's words after the name, in the state's ink at medium weight, while the server is neither well nor being asked."
     },
     "standsOn": {"default": "page-foot-ground", "strip": "background"},
     "options": {
@@ -49,6 +53,11 @@
             "type": "rows",
             "does": "The items at the end: [{ label?, value, code? }]; code draws the value as an identifier.",
             "sokkel-ui": "children: StatusItem (label, children, code)"
+        },
+        "server": {
+            "type": "rows",
+            "does": "A server among the facts: { name, state, states?, code? }, state up, down, checking or one the app names in states, with parts/server-menu's words and colors; code draws the name as an identifier.",
+            "sokkel-ui": "children: StatusServer (name, state, states, code, words)"
         }
     },
     "sizes": {
@@ -62,7 +71,9 @@
         "note": {"gap": 8, "note": "Between the live dot and the words."},
         "liveDot": {"height": 8, "width": 8},
         "facts": {"gap": 12, "note": "At most 70 percent of the row."},
-        "item": {"gap": 6}
+        "item": {"gap": 6},
+        "server": {"gap": 6, "note": "The dot, the name and the state's words, 6 apart."},
+        "serverDot": {"height": 8, "width": 8}
     },
     "cells": {
         "rows": 1,
@@ -85,7 +96,16 @@
         "toneWarn": {"means": "Something to look at.", "reached": "tone warn"},
         "toneError": {"means": "Something failed, such as the server not answering.", "reached": "tone error"},
         "live": {"means": "The dot before the note pulses.", "reached": "live"},
-        "code": {"means": "A fact that is an identifier.", "reached": "an item's code"}
+        "code": {"means": "A fact that is an identifier.", "reached": "an item's code"},
+        "serverUp": {"means": "The server answers: its dot alone, in succeeded.", "reached": "a server's state up"},
+        "serverDown": {
+            "means": "The server does not answer: the dot in failed, and words.down after the name in its ink.",
+            "reached": "a server's state down"
+        },
+        "serverChecking": {
+            "means": "The app is asking the server: the dot in skipped, pulsing, still when motion is reduced.",
+            "reached": "a server's state checking"
+        }
     },
     "pieces": {
         "strip": {
@@ -114,13 +134,23 @@
             "rest": {"ink": "page-foot-ink", "note": "One line, never wrapped; a long value is cut short."},
             "code": {"ink": "foreground", "note": "In the code face."}
         },
-        "itemLabel": {"rest": {"ink": "muted-foreground"}}
+        "itemLabel": {"rest": {"ink": "muted-foreground"}},
+        "server": {
+            "rest": {"ink": "page-foot-ink", "note": "One line, never wrapped; a long name is cut short."},
+            "code": {"ink": "foreground", "note": "The name in the code face."}
+        }
     },
     "keyboard": [],
-    "words": {},
+    "words": {"up": "Connected", "down": "Not answering", "checking": "Checking"},
+    "messages": {
+        "up": {"id": "serverMenu.up", "en": "Connected"},
+        "down": {"id": "serverMenu.down", "en": "Not answering"},
+        "checking": {"id": "serverMenu.checking", "en": "Checking"}
+    },
     "appText": {
         "note": "The status note, a short fact rather than a sentence.",
-        "facts": "Every item's label and value."
+        "facts": "Every item's label and value.",
+        "server": "A server's name, and the words and colors of the app's own states."
     },
     "rendererSpecific": {
         "sokkel-ui": [
@@ -132,5 +162,18 @@
             "The note and the facts are laid out as galleys cut short with an ellipsis; nothing wraps."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "server item",
+            "spec": "A server as one fact: its state's dot, its name, and its state's words while it is not well.",
+            "today": "As of ebf2a56: no server item."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "server item",
+            "spec": "A server as one fact: its state's dot, its name, and its state's words while it is not well.",
+            "today": "As of 64f4b19: no server item."
+        }
+    ]
 }

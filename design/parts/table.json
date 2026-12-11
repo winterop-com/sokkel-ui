@@ -6,18 +6,18 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "ce337be",
+            "as_of": "e45a8b0",
             "note": "Drawn from the spec. The counts in its English words follow the app's locale (LocaleProvider) where the catalog does not say the word, as the catalog's words do."
         },
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "e40508c",
-            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; as of e40508c rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop."
+            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; as of e40508c rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop. Not yet: row actions with their label, always shown, or shut with a reason."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "83a2c31",
-            "note": "Rows reorder on , and . and by a grip's press and drag (onReorder), F2 and any character but , and . opening a cell where the rows reorder (C29); the grip leads the first cell after the select column and before a detail's chevron, and a card's title line before its box, muted-foreground at rest and foreground on the hover ground under the pointer or while held (C30); the Columns button is columns-3 alone, three columns, its name in the status line on focus, a Tab stop of its own before the table's, Escape from its menu returning to it; the menu shows, hides and moves columns, a column that does not hide a ticked check row in muted-foreground, the move chevrons at the row's end, , and . moving the highlighted column; no Columns button over stacked cards; a select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. The grid view and the bar over cards (C32): cards stacked or in the grid in the frame under the bar, a blank row under it at regular and a column in; grid cards as many a line as are at least 23 columns, 2 columns and a blank row apart, one height, names at most half a card; the active card's focus-mark in ring at its title line's start; where groups are given a group head across the grid before its cards; placeholder cards filling the view while loading; the view switch as table and layout-grid alone, three columns a column apart, tableView and gridView in the status line on focus, the view shown on secondary (reverse video in sixteen colors and without color), the other in muted-foreground and in foreground on the hover ground under the pointer; the sort button (the order's arrow and the sorted column's header or Sort) and its menu over cards and in a table drawn without heads (columnHeads false); the bar's controls Tab stops in their order before the table's, Down opening the sort menu. The date editor: the date field's input bare in the cell with its pick, critical while it does not read, Enter, F2, a press, Backspace or Delete opening it, Down its calendar as the date field's popup under the cell lined up with its start, past the frame where it must and above the cell where the window has no room below."
+            "note": "Rows reorder on , and . and by a grip's press and drag (onReorder), F2 and any character but , and . opening a cell where the rows reorder (C29); the grip leads the first cell after the select column and before a detail's chevron, and a card's title line before its box, muted-foreground at rest and foreground on the hover ground under the pointer or while held (C30); the Columns button is columns-3 alone, three columns, its name in the status line on focus, a Tab stop of its own before the table's, Escape from its menu returning to it; the menu shows, hides and moves columns, a column that does not hide a ticked check row in muted-foreground, the move chevrons at the row's end, , and . moving the highlighted column; no Columns button over stacked cards; a select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. The grid view and the bar over cards (C32): cards stacked or in the grid in the frame under the bar, a blank row under it at regular and a column in; grid cards as many a line as are at least 23 columns, 2 columns and a blank row apart, one height, names at most half a card; the active card's focus-mark in ring at its title line's start; where groups are given a group head across the grid before its cards; placeholder cards filling the view while loading; the view switch as table and layout-grid alone, three columns a column apart, tableView and gridView in the status line on focus, the view shown on secondary (reverse video in sixteen colors and without color), the other in muted-foreground and in foreground on the hover ground under the pointer; the sort button (the order's arrow and the sorted column's header or Sort) and its menu over cards and in a table drawn without heads (columnHeads false); the bar's controls Tab stops in their order before the table's, Down opening the sort menu. The date editor: the date field's input bare in the cell with its pick, critical while it does not read, Enter, F2, a press, Backspace or Delete opening it, Down its calendar as the date field's popup under the cell lined up with its start, past the frame where it must and above the cell where the window has no room below. Not yet: row actions with their label, always shown, or shut with a reason."
         }
     },
     "summary": "The one table: every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows at the density's row height, drawing only those in view; heads that sort and resize; selection with a bar; one row picked for a detail beside it; rows stacked as cards when its own box is narrow.",
@@ -92,7 +92,7 @@
         "detail": {"type": "callback", "does": "A row's own detail under it."},
         "rowActions": {
             "type": "callback",
-            "does": "The row's menu: from the button at its end and on a right click. actionButton: always, hover or none."
+            "does": "The row's menu: from the button at its end and on a right click. actionButton: always, hover or none. An action with inline is also drawn on the row: an icon button, or with inline label its label beside its icon, the end column as wide as the widest row's actions. inlineActions: hover (the default), the row's actions shown while the pointer is over it or the focus in it, or always. An action with a reason is shut and says why: under its label in the menu, in the help text in muted-foreground, and in its row button's tooltip."
         },
         "rowTone": {"type": "callback", "does": "muted dims a row; critical and warning tint its ground."},
         "search": {"type": "node", "does": "The search field, first in the bar."},
@@ -695,5 +695,18 @@
             "One focus stop: the table keeps the active row, and the head chosen in the head row, in its own state and paints their marks itself."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "row actions: label, always, reason",
+            "spec": "Row actions drawn with their label (inline label), shown always (inlineActions), and shut with a reason said in the menu and the row button's tooltip.",
+            "today": "As of e40508c: not drawn."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "row actions: label, always, reason",
+            "spec": "Row actions drawn with their label (inline label), shown always (inlineActions), and shut with a reason said in the menu and the row button's tooltip.",
+            "today": "As of 83a2c31: not drawn."
+        }
+    ]
 }

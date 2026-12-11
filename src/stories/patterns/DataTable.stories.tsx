@@ -1527,6 +1527,24 @@ const quickActions = (run: TableRun): DataAction[] =>
         'separator' in action || (action.id !== 'retry' && action.id !== 'cancel') ? action : { ...action, inline: true },
     )
 
+/** Retry as a labelled button on every row, shut with its reason while the run is still going. */
+const retryActions = (run: TableRun): DataAction[] =>
+    runActions(run).map((action) =>
+        'separator' in action || action.id !== 'retry'
+            ? action
+            : {
+                  ...action,
+                  inline: 'label',
+                  disabled: undefined,
+                  reason: run.state === 'running' || run.state === 'queued' ? 'The run has not finished' : undefined,
+              },
+    )
+
+/** The runs still going first, so the row action's reason is in view. */
+const GOING_FIRST = [...makeRuns(40)].sort(
+    (a, b) => Number(b.state === 'running' || b.state === 'queued') - Number(a.state === 'running' || a.state === 'queued'),
+)
+
 const MENUS: { title: string; what: string; props: Partial<Parameters<typeof DataTable<TableRun>>[0]> }[] = [
     {
         title: 'Right-click only',
@@ -1544,9 +1562,14 @@ const MENUS: { title: string; what: string; props: Partial<Parameters<typeof Dat
         what: 'Retry and cancel as buttons on the row under the pointer, the rest behind the menu.',
         props: { rowActions: quickActions, actionButton: 'hover', actionIcon: <MenuIcon /> },
     },
+    {
+        title: 'Row action',
+        what: 'Retry with its label on every row, always shown; a run still going says why it cannot.',
+        props: { rows: GOING_FIRST, rowActions: retryActions, inlineActions: 'always' },
+    },
 ]
 
-/** Four ways to reach a row's actions, side by side; every one also opens on a right-click. */
+/** Five ways to reach a row's actions, side by side; every one also opens on a right-click. */
 export const RowMenus: StoryObj = {
     parameters: { frame: 'none' },
     name: 'Row menus',

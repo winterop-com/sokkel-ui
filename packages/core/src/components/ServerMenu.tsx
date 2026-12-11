@@ -4,7 +4,7 @@ import { ChevronDown, CircleAlert, PlugZap, RefreshCw, ServerCrash } from 'lucid
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import type { StatusColor, StatusMap } from '../lib/status'
+import type { StatusMap } from '../lib/status'
 import { Dot } from './Dot'
 import { type RelativeTimeOptions } from './RelativeTime'
 import { relativeTime } from './RelativeTime.shared'
@@ -22,9 +22,9 @@ import {
 } from './ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 import { useWords } from '../lib/words'
-import { SERVER_MENU_PART } from './ServerMenu.shared'
+import { SERVER_MENU_PART, SERVER_WELL, serverStates } from './ServerMenu.shared'
 
-export { SERVER_MENU_MESSAGES, SERVER_MENU_PART, SERVER_MENU_WORDS } from './ServerMenu.shared'
+export { SERVER_MENU_MESSAGES, SERVER_MENU_PART, SERVER_MENU_WORDS, SERVER_WELL, serverStates } from './ServerMenu.shared'
 
 /**
  * Whether the server answers: it does, it does not, or the app is asking it now; or a state the app
@@ -53,9 +53,6 @@ export interface ServerCheck {
     /** A line after the state, such as how long it took to answer or why it failed. */
     detail?: ReactNode
 }
-
-/** The colors a server is well in: a quiet face says nothing while its state is drawn in one of them. */
-const WELL: ReadonlySet<StatusColor> = new Set(['good', 'succeeded'])
 
 export interface ServerMenuProps {
     /** What the server is called, such as the deployment's name. */
@@ -147,16 +144,11 @@ export function ServerMenu({
     words: given,
 }: ServerMenuProps) {
     const words = useWords(SERVER_MENU_PART, given)
-    const known: StatusMap = {
-        up: { label: words.up, color: 'succeeded' },
-        down: { label: words.down, color: 'failed' },
-        checking: { label: words.checking, color: 'skipped', live: true },
-        ...states,
-    }
+    const known = serverStates(words, states)
     const look = useStatus(state, known)
     const said = look.label
     const checking = state === 'checking'
-    const well = WELL.has(look.color)
+    const well = SERVER_WELL.has(look.color)
     const wrong = !well && !look.live
     const Icon = checking ? RefreshCw : state === 'down' ? ServerCrash : well ? PlugZap : CircleAlert
     const face = (

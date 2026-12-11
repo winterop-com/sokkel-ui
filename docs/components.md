@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 309 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 310 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -204,6 +204,7 @@ in (`geo`).
 | **Shell**, Page, ShellTop, ShellHead | `@winterop-com/sokkel-ui/Shell` | The app's frame: the rail on the left, a thin top bar over the content, the content as the one thing that scrolls, and an optional foot strip. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-shell--search-and-palette) |
 | **SidePanel**, PanelSection | `@winterop-com/sokkel-ui/SidePanel` | The panel beside a page, at its right (`side="right"`, the default) or its left: a header bar the height of the shell's top bar, with the panel's tabs (or its title when it has one tab), then the content scrolling under it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-side-panel--tabs) |
 | **StatusLine**, StatusItem | `@winterop-com/sokkel-ui/StatusLine` | The shell's foot strip, saying what the screen is doing: a short note at the left and identifiers at the right, on one row of fixed height. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-status-line--tones) |
+| **StatusServer** | `@winterop-com/sokkel-ui/StatusServer` | The server an app talks to, as one fact in the status line's end: a dot in its state's color, pulsing while the app asks, and its name. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-status-line--tones) |
 | **SubNav** | `@winterop-com/sokkel-ui/SubNav` | The second column beside the rail: what the app's section holds, such as a tree of folders, a section's pages or a month to pick a day from. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-sub-nav--folders) |
 | **TableOfContents** | `@winterop-com/sokkel-ui/TableOfContents` | An "on this page" list beside a long page or form: its headings, the deeper ones indented, the one the reader is in marked with a bar, each with an optional mark such as a part's state. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-docs--callout) |
 | **ThemeCards** | `@winterop-com/sokkel-ui/ThemeCards` | The themes as cards to choose one from, each a small page drawn in its own theme: its background, a card on it with its border, a line of text in its foreground and one in its muted text, and its brand, with the theme's name under it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/themes-theme-cards--basic) |

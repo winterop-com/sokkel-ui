@@ -1248,6 +1248,10 @@
             "types": "./dist/components/StatusLine.d.ts",
             "import": "./dist/components/StatusLine.js"
         },
+        "./StatusServer": {
+            "types": "./dist/components/StatusServer.d.ts",
+            "import": "./dist/components/StatusServer.js"
+        },
         "./StatusProvider": {
             "types": "./dist/components/StatusProvider.d.ts",
             "import": "./dist/components/StatusProvider.js"

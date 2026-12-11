@@ -492,3 +492,79 @@ describe('a stacked card', () => {
         expect(card?.style.minHeight).toBe(`${String(2 * 8 + 2 + 24 + 22)}px`)
     })
 })
+
+describe('actions drawn on a row', () => {
+    const retry = (job: Job) => [
+        {
+            id: 'retry',
+            label: 'Retry',
+            inline: 'label' as const,
+            reason: job.lazy === true ? 'The run has not finished' : undefined,
+            onSelect: vi.fn(),
+        },
+    ]
+
+    it('show only on hover by default, and always with `inlineActions="always"`', async () => {
+        const at = await mount(<DataTable columns={columns} rows={jobs} rowKey={(job) => job.id} rowActions={retry} />)
+        const hidden = buttonNamed(at, 'Retry')?.parentElement
+        expect(hidden?.className).toContain('opacity-0')
+        act(() => root?.unmount())
+        const shown = await mount(
+            <DataTable columns={columns} rows={jobs} rowKey={(job) => job.id} rowActions={retry} inlineActions="always" />,
+        )
+        expect(buttonNamed(shown, 'Retry')?.parentElement?.className).not.toContain('opacity-0')
+    })
+
+    it('draw their label with `inline: "label"`, and a reason shuts one and is said', async () => {
+        const at = await mount(<DataTable columns={columns} rows={jobs} rowKey={(job) => job.id} rowActions={retry} />)
+        const [shut, open] = [...at.querySelectorAll('button')].filter((button) => button.textContent?.trim() === 'Retry')
+        expect(shut?.getAttribute('aria-disabled') === 'true' || shut?.hasAttribute('disabled')).toBe(true)
+        expect(shut?.getAttribute('aria-describedby')).toBeTruthy()
+        expect(document.getElementById(shut?.getAttribute('aria-describedby') ?? '')?.textContent).toBe('The run has not finished')
+        expect(open?.getAttribute('aria-disabled') === 'true' || open?.hasAttribute('disabled')).toBe(false)
+    })
+
+    it('stay one press away on a stacked row with `inlineActions="always"`, and behind the menu without it', async () => {
+        // A box 300 wide, narrower than the columns, stacks the rows.
+        const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 300 })
+        const wide: DataColumn<Job>[] = [...columns, { id: 'id', header: 'Id', width: '24rem', cell: (job) => job.id }]
+        try {
+            const shown = await mount(
+                <div style={{ height: 400, overflow: 'auto' }}>
+                    <DataTable columns={wide} rows={jobs} rowKey={(job) => job.id} rowActions={retry} inlineActions="always" />
+                </div>,
+            )
+            const card = shown.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+            expect(card?.className).toContain('group/card')
+            expect(card?.querySelector('[data-slot="row-actions"]')).not.toBeNull()
+            expect(card === null ? undefined : buttonNamed(card, 'Retry')).toBeDefined()
+            act(() => root?.unmount())
+            const hidden = await mount(
+                <div style={{ height: 400, overflow: 'auto' }}>
+                    <DataTable columns={wide} rows={jobs} rowKey={(job) => job.id} rowActions={retry} />
+                </div>,
+            )
+            const plain = hidden.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+            expect(plain?.querySelector('[data-slot="row-actions"]')).toBeNull()
+            expect(plain === null ? undefined : buttonNamed(plain, 'Retry')).toBeUndefined()
+        } finally {
+            if (width !== undefined) Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
+        }
+    })
+
+    it('size the end column to the widest labelled cell once measured', async () => {
+        // happy-dom lays nothing out, so each end cell says it is as wide as its row's name is long.
+        const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+            const row = this.closest('[data-row]')?.getAttribute('data-row') ?? ''
+            return { width: this.dataset.track === ' actions' ? row.length * 6 : 0, height: 0 } as DOMRect
+        })
+        try {
+            const at = await mount(<DataTable columns={columns} rows={jobs} rowKey={(job) => job.id} rowActions={retry} />)
+            const row = at.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+            expect(row?.style.gridTemplateColumns.endsWith(`${String('nightly-export'.length * 6)}px`)).toBe(true)
+        } finally {
+            measure.mockRestore()
+        }
+    })
+})
