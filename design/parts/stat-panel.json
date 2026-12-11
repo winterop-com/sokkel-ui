@@ -225,9 +225,11 @@
             },
             "hover": {"ground": "hover", "edge": "foreground/25"},
             "filled": {
+                "ground": "chart-2-ink",
                 "edge": "none",
                 "ink": "on-fill",
-                "note": "The ground is the reading's color token as a gradient (92 percent of it mixed with on-fill, to it at 70 percent; in dark, mixed with background at 80 and 62 percent), set at run time."
+                "dark": {"ground": "mix-oklab(chart-2 45%, background)"},
+                "note": "Shown for the tone chart-2. The ground is the reading's color token's ink (the token itself where it has no ink) as a gradient, to it mixed 80 percent with foreground at 70 percent; in dark, the token mixed with background at 45 then 34 percent. Set at run time; on-fill reads on it at 4.5:1 or more in every theme for every tone with an ink."
             }
         },
         "title": {
@@ -247,7 +249,7 @@
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"},
                 "note": "parts/dashboard-panel's tools' focus outline."
             },
-            "filled": {"ink": "on-fill/80"}
+            "filled": {"ink": "on-fill/90"}
         },
         "value": {
             "rest": {"text": "text.statistic", "note": "Tabular figures; inked, the reading's color."},
@@ -261,9 +263,9 @@
                 "note": "Inked or filled, the value's ink."
             }
         },
-        "note": {"rest": {"ink": "muted-foreground", "text": "text.xs"}, "filled": {"ink": "on-fill/85"}},
+        "note": {"rest": {"ink": "muted-foreground", "text": "text.xs"}, "filled": {"ink": "on-fill/90"}},
         "tick": {"rest": {"ground": "foreground", "radius": "radius-mini"}, "filled": {"ground": "on-fill"}},
-        "targetLabel": {"rest": {"ink": "muted-foreground", "text": "text.xs"}, "filled": {"ink": "on-fill/85"}},
+        "targetLabel": {"rest": {"ink": "muted-foreground", "text": "text.xs"}, "filled": {"ink": "on-fill/90"}},
         "track": {"rest": {"ground": "muted", "radius": "radius-mini"}, "filled": {"ground": "on-fill/25"}},
         "failure": {"rest": {"ink": "critical-ink", "text": "text.xs"}, "filled": {"ink": "on-fill/90"}},
         "cover": {
@@ -332,6 +334,12 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of ebf2a56, StatPanel draws the tile (112, 144 with a target meter), thresholds and color with colorMode value, background and none, the sparkline across the foot, the delta with its arrow in its tone, info, the value with format or decimals and grouped thousands, the unit, the note, no data, and the target meter. Not yet: compared after the delta, the menu, href and onSelect (the tile as one link or button), loading, error with Retry, stale; the title on one line cut short (spec up to two, its whole text on hover); the sparkline at 45 percent with a target too (spec a quarter); and words.target (Target is fixed)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "a filled tile's ground (the contrast round)",
+            "spec": "The ground is the tone's ink as a gradient (in dark, the tone mixed 45 then 34 percent into background); faded text in on-fill at 90 percent.",
+            "today": "As of ebf2a56, drawn on the earlier gradient, the tone mixed 92 percent with on-fill (in dark, 80 and 62 percent into background), where on-fill fell below 4.5:1."
         }
     ]
 }

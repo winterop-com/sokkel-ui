@@ -44,7 +44,7 @@
         "attachments": "With attach, the files held to send, between the text (and the suggestions) and alsoSend: an attachment list (sokkel-ui's AttachmentList) at its xs size, 12 in and 8 above the next, each file a picture's thumbnail or a file's mark, its name, its type from its name's end and its size (PNG, 24 KB), and a remove button. Files picked, pasted with no text of their own, or dropped on the composer join them.",
         "emoji": "words.emoji: an action that opens the emoji picker (parts/emoji-picker) over the composer, its pick going in at the caret; or, with onEmoji, the app's own.",
         "mention": "words.mention: an action that puts an @ in at the caret and opens the suggestions (with mentions), or the app's own (onMention).",
-        "send": "words.send: a 28 round button with a send arrow 16; with something written, or files held, on primary in primary-foreground, empty in faint with no ground and shut. With a schedule it is the left of a pair, its start round.",
+        "send": "words.send: a 28 round button with a send arrow 16; with something written, or files held, on primary in primary-foreground, empty in muted-foreground with no ground and shut. With a schedule it is the left of a pair, its start round.",
         "chevron": "With schedule or onSendLater: words.sendLater, a chevron 14 beside Send, its end round, ruled from Send in primary-foreground at 25 percent; it opens the times (words.sendLater over them, each with its detail at the row's end) and words.customTime last, or calls onSendLater at once with no schedule.",
         "mentionList": "With mentions: the people suggested at the caret, as parts/composer's suggestion list draws them."
     },
@@ -223,7 +223,7 @@
                 "note": "Round; with a schedule, its start only."
             },
             "hover": {"ground": "primary-hover"},
-            "empty": {"ground": "none", "ink": "faint"},
+            "empty": {"ground": "none", "ink": "muted-foreground"},
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
             }
@@ -236,7 +236,7 @@
                 "note": "A rule at its start only; its end round."
             },
             "hover": {"ground": "primary-hover"},
-            "empty": {"ground": "none", "edge": "none", "ink": "faint"},
+            "empty": {"ground": "none", "edge": "none", "ink": "muted-foreground"},
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
             }
@@ -356,6 +356,12 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of 1a87987 there is no message composer."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "an empty send and chevron (the contrast round)",
+            "spec": "In muted-foreground.",
+            "today": "As of 52bb81b, in faint."
         }
     ],
     "cells": {

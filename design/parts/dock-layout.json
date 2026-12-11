@@ -30,7 +30,7 @@
         "edge": "Between an open pane and the documents (parts/resize-handle): drags the pane's size between its least and the room the documents leave, moves by the arrows and goes back to the side's default on a double click or Enter. Not drawn while the pane is maximized or on a phone.",
         "strip": "A folded pane: a toolbar at its edge, 4 in, on sidebar with the pane's rule, holding the open button, then a button for each panel, its icon with its title in a tooltip toward the documents, or its title in small capitals on its side where it has no icon. A side strip stands up, the bottom one across.",
         "stripButton": "One of a strip's buttons: parts/button's xs, ghost, square with the panel's icon, or as tall as its title in small capitals on its side. A press opens the pane at the panel; it drags as the panel's tab does, by pointer or finger.",
-        "dropEdge": "While a tab is dragged, a pane with no panels shows as an edge 32 wide (32 tall at the bottom) on sidebar, saying the drop word in faint on its side, where a tab can be dropped to start the pane again. Nothing is drawn for an empty pane otherwise.",
+        "dropEdge": "While a tab is dragged, a pane with no panels shows as an edge 32 wide (32 tall at the bottom) on sidebar, saying the drop word in muted-foreground on its side, where a tab can be dropped to start the pane again. Nothing is drawn for an empty pane otherwise.",
         "insert": "While a dragged tab is over a tab, a 2 wide line in primary at that tab's start, 4 in from its top and bottom, where it lands.",
         "overlay": "On a phone, the side pane opened from its strip, standing over the documents from its edge (with bottomSpan full, over the row above the bottom pane, which stays in view) at its size, up to 48 short of the workspace's width, with the pop shadow; the strip stays beside it, and a press beside it folds it again."
     },
@@ -139,7 +139,7 @@
         "dropEdge": {
             "rest": {
                 "ground": "sidebar",
-                "ink": "faint",
+                "ink": "muted-foreground",
                 "text": "text.2xs",
                 "rule": "border",
                 "note": "Drawn only while a tab is dragged."
@@ -252,6 +252,12 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of c0c1668: no such part."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the drop edge's words (the contrast round)",
+            "spec": "In muted-foreground.",
+            "today": "As of 0bab1c0, in faint."
         }
     ]
 }

@@ -54,12 +54,12 @@
         "hue-3": {"rest": {"ground": "chart-3-badge", "ink": "background"}},
         "hue-4": {"rest": {"ground": "chart-4-badge", "ink": "background"}},
         "hue-5": {"rest": {"ground": "chart-5-badge", "ink": "background"}},
-        "hue-blue": {"rest": {"ground": "kind-blue", "ink": "background"}},
-        "hue-green": {"rest": {"ground": "kind-green", "ink": "background"}},
-        "hue-jade": {"rest": {"ground": "kind-jade", "ink": "background"}},
-        "hue-pink": {"rest": {"ground": "kind-pink", "ink": "background"}},
-        "hue-teal": {"rest": {"ground": "kind-teal", "ink": "background"}},
-        "hue-violet": {"rest": {"ground": "kind-violet", "ink": "background"}},
+        "hue-blue": {"rest": {"ground": "kind-blue-ink", "ink": "background"}},
+        "hue-green": {"rest": {"ground": "kind-green-ink", "ink": "background"}},
+        "hue-jade": {"rest": {"ground": "kind-jade-ink", "ink": "background"}},
+        "hue-pink": {"rest": {"ground": "kind-pink-ink", "ink": "background"}},
+        "hue-teal": {"rest": {"ground": "kind-teal-ink", "ink": "background"}},
+        "hue-violet": {"rest": {"ground": "kind-violet-ink", "ink": "background"}},
         "none": {"rest": {"ground": "foreground", "ink": "background"}}
     },
     "keyboard": [],
@@ -71,6 +71,12 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of 5532f68: no such part."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the kind hues' ground (the contrast round)",
+            "spec": "kind-<hue>-ink, its code in background.",
+            "today": "As of 44257e1, kind-<hue>, below 4.5:1 for some hues."
         }
     ],
     "cells": {
