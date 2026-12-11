@@ -21,7 +21,7 @@ import {
 import { CalendarDays, Ellipsis, FilePlus, FileText, FolderInput, History, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { badTitle, type Note, type View } from '../model'
 import { useVault } from '../state'
 
@@ -98,7 +98,7 @@ export function NotePage({ note }: { note: Note }) {
                 return found === undefined ? undefined : `#/note/${found.id}`
             },
             exists: (target) => vault.resolve(target) !== undefined,
-            onTag: (tag) => go(`/tags/${encodeURIComponent(tag)}`),
+            onTag: (tag) => navigate(`/tags/${encodeURIComponent(tag)}`),
         }
         return {
             ...plain,

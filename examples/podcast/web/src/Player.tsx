@@ -12,7 +12,7 @@ import { useMediaSession } from '@winterop-com/sokkel-ui-media/use-media-session
 import { ListOrdered } from 'lucide-react'
 import { useMemo } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { episodeById, hostsOf, showById } from './catalog'
 import { STAR, useWide } from './parts'
 import { usePodcasts } from './state'
@@ -115,7 +115,7 @@ export function Player({
                         <TransportButton
                             label={`Queue, ${String(player.queue.length)} up next`}
                             pressed={queueShown}
-                            onClick={() => go(queueShown ? '/home' : '/queue')}
+                            onClick={() => navigate(queueShown ? '/home' : '/queue')}
                         >
                             <ListOrdered aria-hidden />
                         </TransportButton>

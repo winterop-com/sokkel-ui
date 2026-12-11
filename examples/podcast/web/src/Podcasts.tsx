@@ -39,7 +39,7 @@ import { useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { categoryLabel, EPISODES, episodeById, SHOWS, showById } from './catalog'
 import { find } from './pages/Discover'
@@ -200,7 +200,7 @@ export function Podcasts({ frame }: { frame: Frame }) {
                       icon: FileText,
                       detail: current.title,
                       keywords: ['transcript', 'chapters', 'notes'],
-                      onSelect: () => go(`/episode/${current.id}`),
+                      onSelect: () => navigate(`/episode/${current.id}`),
                   },
                   ...RATES.map((rate) => ({
                       id: `rate-${String(rate)}`,
@@ -231,13 +231,13 @@ export function Podcasts({ frame }: { frame: Frame }) {
                     label: 'Check for new episodes',
                     icon: RefreshCw,
                     onSelect: () => {
-                        go('/inbox')
+                        navigate('/inbox')
                         void state.checkForNew()
                     },
                 },
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Shows',
             rank: 4,
@@ -247,7 +247,7 @@ export function Podcasts({ frame }: { frame: Frame }) {
                 detail: `${one.hosts.join(', ')} · ${categoryLabel(one.category)}`,
                 artwork: <Artwork cover={one.cover} />,
                 keywords: [one.blurb, ...one.hosts],
-                onSelect: () => go(`/show/${one.id}`),
+                onSelect: () => navigate(`/show/${one.id}`),
             })),
         },
         {
@@ -259,7 +259,7 @@ export function Podcasts({ frame }: { frame: Frame }) {
                 detail: showById.get(one.show)?.title,
                 artwork: <Artwork cover={showById.get(one.show)?.cover} />,
                 keywords: [one.summary, one.place],
-                onSelect: () => go(`/episode/${one.id}`),
+                onSelect: () => navigate(`/episode/${one.id}`),
             })),
         },
         ...frame.palette,
@@ -341,9 +341,9 @@ export function Podcasts({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
-                                onSignOut={() => go('/home')}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
+                                onSignOut={() => navigate('/home')}
                             />
                         }
                     />
@@ -385,11 +385,11 @@ export function Podcasts({ frame }: { frame: Frame }) {
                                 onOpen={(result) => {
                                     setTopQuery('')
                                     const [kind, id] = result.id.split(':')
-                                    go(`/${kind ?? 'show'}/${id ?? ''}`)
+                                    navigate(`/${kind ?? 'show'}/${id ?? ''}`)
                                 }}
                                 onSeeAll={(query) => {
                                     setTopQuery('')
-                                    go(`/discover/all/${encodeURIComponent(query)}`)
+                                    navigate(`/discover/all/${encodeURIComponent(query)}`)
                                 }}
                                 words={{ placeholder: 'Search podcasts' }}
                             />
@@ -424,7 +424,7 @@ function Gone({ what }: { what: string }) {
                 <EmptyTitle>No {what} here</EmptyTitle>
                 <EmptyDescription>The address is wrong, or it is no longer listed.</EmptyDescription>
             </EmptyHeader>
-            <Button size="sm" variant="outline" onClick={() => go('/home')}>
+            <Button size="sm" variant="outline" onClick={() => navigate('/home')}>
                 Listen now
             </Button>
         </Empty>

@@ -8,7 +8,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Download as Save, Play, Trash2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { channelOf, videoById, type Video } from '../catalog'
 import { downloadedFile, letDownloadGo, renditionOf } from '../clips'
 import { downloads, useRows, type Download } from '../data'
@@ -90,7 +90,7 @@ export function Downloads() {
     const { rows, ready } = useRows(downloads)
     const kept = rows.map((download) => ({ download, video: videoById(download.id) })).filter((one): one is Kept => one.video !== undefined)
     const actions = (one: Kept): DataAction[] => [
-        { id: 'play', label: 'Play', icon: <Play />, onSelect: () => go(watchHref(one.video).slice(1)) },
+        { id: 'play', label: 'Play', icon: <Play />, onSelect: () => navigate(watchHref(one.video).slice(1)) },
         { id: 'save', label: 'Save the file', icon: <Save />, onSelect: () => void saveFile(one) },
         { id: 'line', separator: true },
         { id: 'remove', label: 'Remove the download', icon: <Trash2 />, destructive: true, onSelect: () => remove(one) },
@@ -108,7 +108,7 @@ export function Downloads() {
                 rows={kept}
                 rowKey={(one) => one.video.id}
                 rowActions={actions}
-                onOpen={(one) => go(watchHref(one.video).slice(1))}
+                onOpen={(one) => navigate(watchHref(one.video).slice(1))}
                 defaultSort={{ column: 'at', direction: 'desc' }}
                 stackLayout="compact"
                 empty={

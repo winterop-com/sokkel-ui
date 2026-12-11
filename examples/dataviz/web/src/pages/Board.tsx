@@ -23,7 +23,7 @@ import { useWindowedPane, WindowedPane } from '@winterop-com/sokkel-ui/WindowedP
 import { CopyPlus, FileSpreadsheet, LayoutDashboard, Pencil, MoreHorizontal, PencilLine, Plus, Presentation, Trash2, X } from 'lucide-react'
 import { createElement, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { boards as boardStore } from '../backend'
 import { ChartView } from '../ChartView'
@@ -222,7 +222,7 @@ export function BoardPage({
                               id: 'board-present',
                               label: presenting ? 'Stop presenting' : 'Present board',
                               icon: Presentation,
-                              onSelect: () => go(presenting ? `/boards/${board.id}` : `/boards/${board.id}/present`),
+                              onSelect: () => navigate(presenting ? `/boards/${board.id}` : `/boards/${board.id}/present`),
                           },
                           {
                               id: 'board-arrange',
@@ -285,7 +285,7 @@ export function BoardPage({
         <>
             {/* The chart's editor is a page of its own, which would leave the draft behind. */}
             {entry.chart !== undefined && !arranging && (
-                <DropdownMenuItem onClick={() => go(`/charts/${entry.item.chartId}`)}>
+                <DropdownMenuItem onClick={() => navigate(`/charts/${entry.item.chartId}`)}>
                     <PencilLine aria-hidden />
                     Edit chart
                 </DropdownMenuItem>
@@ -385,7 +385,7 @@ export function BoardPage({
                                             )
                                             .then((made) => {
                                                 toast.add({ type: 'success', title: `${made.name} made` })
-                                                go(`/boards/${made.id}`)
+                                                navigate(`/boards/${made.id}`)
                                             })
                                     }
                                 >
@@ -402,7 +402,7 @@ export function BoardPage({
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => go(`/boards/${board.id}/present`)}
+                            onClick={() => navigate(`/boards/${board.id}/present`)}
                             reason={items.length === 0 ? 'Add a chart first.' : undefined}
                         >
                             <Presentation aria-hidden />
@@ -433,7 +433,7 @@ export function BoardPage({
                 <WindowedPane
                     title={board.name}
                     open={presenting}
-                    onOpenChange={(open) => go(open ? `/boards/${board.id}/present` : `/boards/${board.id}`)}
+                    onOpenChange={(open) => navigate(open ? `/boards/${board.id}/present` : `/boards/${board.id}`)}
                     button="none"
                     fullscreen
                     words={{ close: 'Stop presenting', away: 'Presented full screen.' }}

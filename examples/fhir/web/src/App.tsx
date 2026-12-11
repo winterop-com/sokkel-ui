@@ -23,7 +23,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
 import { useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 
 import { ME, resources, SERVER } from './data/server'
@@ -151,11 +151,11 @@ export function App() {
 
     const openSettings = (at = 'appearance') => {
         setSection(at)
-        if (!settingsRoute.open) go('/settings')
+        if (!settingsRoute.open) navigate('/settings')
     }
 
     const palette: PaletteGroup[] = [
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Pages' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Pages' }),
         {
             title: 'Actions',
             verb: 'Open',
@@ -165,7 +165,7 @@ export function App() {
                     label: `New ${name}`,
                     icon: Database,
                     verb: 'Make',
-                    onSelect: () => go(`/resources/${name}/new`),
+                    onSelect: () => navigate(`/resources/${name}/new`),
                 })),
                 { id: 'settings', label: 'Settings', icon: Settings, keywords: ['preferences', 'theme'], onSelect: () => openSettings() },
             ],
@@ -337,7 +337,7 @@ export function App() {
                 <FootContext.Provider value={setFoot}>
                     <Shell
                         palette={palette}
-                        paletteSearch={{ search, minQuery: 2, onOpen: (result) => go(`/resources/${result.id}`) }}
+                        paletteSearch={{ search, minQuery: 2, onOpen: (result) => navigate(`/resources/${result.id}`) }}
                         paletteFoot={{ mark: <TidevannMark />, name: 'FHIR Workbench' }}
                         paletteWords={{ placeholder: 'Go to a page, find a resource' }}
                         shortcuts={SHORTCUTS}

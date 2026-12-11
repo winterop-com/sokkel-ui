@@ -2,7 +2,7 @@
 
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { dashboards, prefs, todos } from './collections'
 import { copyWidgets, PRESETS, widgetId, type Dashboard, type Prefs, type Widget } from './model'
 
@@ -25,7 +25,7 @@ export async function createDashboard(name: string, from: string, mine: Prefs): 
         const made = await dashboards.create({ name, widgets, base: widgets, created: Date.now() })
         await prefs.update(mine.id, { order: [...mine.order, made.id] })
         toast.add({ type: 'success', title: `${name} made` })
-        go(`/d/${made.id}`)
+        navigate(`/d/${made.id}`)
     } catch (error) {
         failed('Could not make the dashboard')(error)
     }
@@ -51,7 +51,7 @@ export async function duplicateDashboard(board: Dashboard, mine: Prefs, order: r
         next.splice(at === -1 ? next.length : at + 1, 0, made.id)
         await prefs.update(mine.id, { order: next })
         toast.add({ type: 'success', title: `${made.name} made` })
-        go(`/d/${made.id}`)
+        navigate(`/d/${made.id}`)
     } catch (error) {
         failed('Could not duplicate the dashboard')(error)
     }
@@ -67,7 +67,7 @@ export async function deleteDashboard(board: Dashboard, mine: Prefs, rest: reado
         await prefs.update(mine.id, { order: mine.order.filter((id) => id !== board.id) })
         toast.add({ title: `${board.name} deleted` })
         const first = rest.find((one) => one.id !== board.id)
-        go(first === undefined ? '/dashboards' : `/d/${first.id}`)
+        navigate(first === undefined ? '/dashboards' : `/d/${first.id}`)
     } catch (error) {
         failed('Could not delete the dashboard')(error)
     }

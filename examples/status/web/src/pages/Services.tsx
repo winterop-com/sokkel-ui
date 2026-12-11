@@ -8,7 +8,7 @@ import { Sparkline } from '@winterop-com/sokkel-ui/Stat'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { formatUptime, overallUptime } from '@winterop-com/sokkel-ui/UptimeBar'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { RotateCcw } from 'lucide-react'
 
 import { type Service, SERVICE_IDS } from '../data'
@@ -142,9 +142,9 @@ export function Services() {
                 rowLabel={(service) => service.id}
                 onReorder={(from, to) => setLayout({ services: moveItem(services, from, to).map((service) => service.id) })}
                 defaultHiddenColumns={HIDDEN}
-                onOpen={(service) => go(`/services/${service.id}`)}
+                onOpen={(service) => navigate(`/services/${service.id}`)}
                 rowActions={(service) => [
-                    { id: 'open', label: 'Open', onSelect: () => go(`/services/${service.id}`) },
+                    { id: 'open', label: 'Open', onSelect: () => navigate(`/services/${service.id}`) },
                     { id: 'host', label: 'Copy the host', onSelect: () => void navigator.clipboard?.writeText(service.host) },
                 ]}
             />

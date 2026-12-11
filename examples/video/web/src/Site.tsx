@@ -25,7 +25,7 @@ import { useEffect, useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { CHANNELS, VIDEOS, channelById, channelOf, videoById, type Channel, type Video } from './catalog'
 import { posterOf, useMaking } from './clips'
@@ -129,7 +129,7 @@ export function Site({ frame }: { frame: Frame }) {
 
     const toggleTheater = () => setPrefs({ theater: !prefs.theater })
     const palette: PaletteGroup[] = [
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Playlists',
             rank: 4,
@@ -139,7 +139,7 @@ export function Site({ frame }: { frame: Frame }) {
                 icon: ListVideo,
                 hint: `${String(list.videos.length)} videos`,
                 keywords: ['playlist'],
-                onSelect: () => go(`/playlist/${list.id}`),
+                onSelect: () => navigate(`/playlist/${list.id}`),
             })),
         },
         {
@@ -170,14 +170,14 @@ export function Site({ frame }: { frame: Frame }) {
                     label: 'Settings',
                     icon: SettingsIcon,
                     keywords: ['preferences', 'captions', 'quality'],
-                    onSelect: () => go('/settings'),
+                    onSelect: () => navigate('/settings'),
                 },
                 {
                     id: 'clear-history',
                     label: 'Clear watch history',
                     icon: Trash2,
                     keywords: ['history'],
-                    onSelect: () => go('/history/clear'),
+                    onSelect: () => navigate('/history/clear'),
                 },
             ],
         },
@@ -218,10 +218,10 @@ export function Site({ frame }: { frame: Frame }) {
             ]
         },
         onOpen: (result, group) => {
-            if (group.kind === 'channels') go(`/channel/${result.id}`)
+            if (group.kind === 'channels') navigate(`/channel/${result.id}`)
             else {
                 const video = videoById(result.id)
-                if (video !== undefined) go(watchHref(video).slice(1))
+                if (video !== undefined) navigate(watchHref(video).slice(1))
             }
         },
     }
@@ -246,7 +246,7 @@ export function Site({ frame }: { frame: Frame }) {
 
     const submit = () => {
         const text = query.trim()
-        if (text !== '') go(`/search/${encodeURIComponent(text)}`)
+        if (text !== '') navigate(`/search/${encodeURIComponent(text)}`)
     }
 
     let content
@@ -292,8 +292,8 @@ export function Site({ frame }: { frame: Frame }) {
                             name="ada"
                             where="tidevann.example.org"
                             local
-                            onSettings={() => go('/settings')}
-                            onAppearance={() => go(APPEARANCE)}
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate(APPEARANCE)}
                         />
                     }
                 />

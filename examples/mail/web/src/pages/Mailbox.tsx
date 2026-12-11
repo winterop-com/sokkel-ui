@@ -15,7 +15,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@w
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Archive, ArchiveRestore, Inbox, MailCheck, MailOpen, SearchX, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { destroy, move, setStarred, setUnread } from '../actions'
 import { composeFrom, openDraft } from '../compose'
@@ -177,7 +177,7 @@ export function Mailbox({
     // The selection is let go when the view changes.
     useEffect(() => setChecked([]), [key, 'label' in view ? view.label : ''])
 
-    const openAt = (id: string | undefined) => go(viewPath(view, id))
+    const openAt = (id: string | undefined) => navigate(viewPath(view, id))
     const index = open === undefined ? -1 : rows.findIndex((one) => one.id === open)
     /** After the open conversation leaves this list: the next one in it, or the list alone. */
     const next = () => openAt(rows[index + 1]?.id ?? rows[index - 1]?.id)

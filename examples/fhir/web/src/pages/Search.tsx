@@ -18,7 +18,7 @@ import { BookmarkPlus, BookOpen, ChevronLeft, ChevronRight, Search as SearchIcon
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useMemo, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { paramsOf, readQuery, RESULT_PARAMS, search, type SearchParam } from '../data/search'
 import { keepSearches, ME, resources, saved, SERVER, type SavedSearch, type Stored } from '../data/server'
@@ -322,7 +322,7 @@ export function SearchPage() {
                                 columns={RESULT_COLUMNS}
                                 rows={result?.matches ?? []}
                                 rowKey={(row) => row.id}
-                                onOpen={(row) => go(`/resources/${row.id}`)}
+                                onOpen={(row) => navigate(`/resources/${row.id}`)}
                                 chevron
                                 empty={
                                     result !== undefined && result.total > 0

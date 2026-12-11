@@ -18,7 +18,7 @@ import { AREA_EMPHASIS, HIGHLIGHT_COLOR, SELECTION_COLOR } from '@winterop-com/s
 import { TextLink } from '@winterop-com/sokkel-ui/TextLink'
 import { useMemo, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { receipts, STATES, STATE_WORDS } from '../data/backend'
 import { FORMS, KIND } from '../data/forms'
@@ -74,7 +74,7 @@ export function Places({ selected: given }: { selected?: string }) {
     const here = (rows ?? []).filter((receipt) => below.has(receipt.place))
     const unplaced = sites.features.filter((site) => !site.geometry.coordinates.every(Number.isFinite)).length
     useFoot(path.map((one) => one.name).join(' / '), undefined, [selected])
-    const select = (id: string | null) => go(id === null || id === COUNTRY ? '/places' : `/places/${id}`)
+    const select = (id: string | null) => navigate(id === null || id === COUNTRY ? '/places' : `/places/${id}`)
 
     const facts = (
         <>

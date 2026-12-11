@@ -9,7 +9,7 @@ import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { OPERATORS, runRule, validationRules, type ValidationRule } from '../data/backend'
 import { check } from '../data/check'
@@ -115,7 +115,7 @@ export function ValidationRules() {
                 uid(`vr:${code}:${Date.now().toString(36)}`),
             )
             .then(
-                (one: ValidationRule) => go(`/validation-rules/${one.id}`),
+                (one: ValidationRule) => navigate(`/validation-rules/${one.id}`),
                 (failure: unknown) =>
                     toast.add({
                         type: 'error',
@@ -148,7 +148,7 @@ export function ValidationRules() {
                 columns={columns}
                 rows={shown}
                 rowKey={(one) => one.id}
-                onOpen={(one) => go(`/validation-rules/${one.id}`)}
+                onOpen={(one) => navigate(`/validation-rules/${one.id}`)}
                 chevron
                 minWidth="52rem"
                 rowHeight="auto"

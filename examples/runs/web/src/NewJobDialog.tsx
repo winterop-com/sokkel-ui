@@ -8,7 +8,7 @@ import { NativeSelect, NativeSelectOption } from '@winterop-com/sokkel-ui/primit
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { createJob, STARTERS, type NewJob } from './backend'
 import { dayOf, PEOPLE, PROJECTS, type Cadence, type Person, type Project } from './model'
 import { CADENCES } from './schedule'
@@ -77,7 +77,7 @@ export function NewJobDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             (job) => {
                 toast.add({ type: 'success', title: `${job.name} made`, description: `${job.id}, ${String(job.steps.length)} steps` })
                 close()
-                go(`/jobs/${job.id}`)
+                navigate(`/jobs/${job.id}`)
             },
             (error: unknown) => {
                 setBusy(false)

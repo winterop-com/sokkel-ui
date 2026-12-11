@@ -17,7 +17,7 @@ import { CHECK_WORDS } from '@winterop-com/sokkel-ui-tracking/checks'
 import type { SourceState } from '@winterop-com/sokkel-ui-tracking/sources'
 import { History, ListChecks, RefreshCw } from 'lucide-react'
 import { useMemo } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { MODE_WORDS, SOURCE_ICONS, SOURCE_KINDS } from '../parts/words'
 import { chooseSource } from '../settings'
@@ -104,7 +104,7 @@ export function Sources({ watch, opened }: { watch: Watch; opened: string | null
                 columns={cells}
                 rows={sources}
                 rowKey={(source) => source.id}
-                onOpen={(source) => go(`/sources/${source.id}`)}
+                onOpen={(source) => navigate(`/sources/${source.id}`)}
                 opened={(source) => source.id === opened}
                 empty="No sources."
                 minWidth="60rem"

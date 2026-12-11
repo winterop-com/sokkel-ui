@@ -4,7 +4,7 @@ import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 import { useEffect, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { ME, messages, type Channel, type Message } from '../data'
 import { excerpt, placeName, shortWhen } from '../format'
@@ -40,7 +40,7 @@ export function newReplies(all: readonly Message[], since: number): number {
 export function openMessage(message: Message): void {
     land(message.id)
     const thread = message.parent === null ? '' : `/thread/${message.parent}`
-    go(`/c/${message.channel}${thread}`)
+    navigate(`/c/${message.channel}${thread}`)
 }
 
 function Nothing({ title, children }: { title: string; children: string }) {
@@ -90,7 +90,7 @@ export function Threads() {
                                 count={replies.length + 1}
                                 unread={replies.some((reply) => reply.author !== ME && reply.at > since)}
                                 attachment={parent.files.length > 0}
-                                onOpen={() => go(`/c/${parent.channel}/thread/${parent.id}`)}
+                                onOpen={() => navigate(`/c/${parent.channel}/thread/${parent.id}`)}
                             />
                         )
                     })}

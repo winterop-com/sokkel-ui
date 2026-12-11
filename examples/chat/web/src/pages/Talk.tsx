@@ -12,7 +12,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 import { Bell, BellOff, FileText, Hash, Lock, MessageSquare, Phone, Pin, Star } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { Compose } from '../compose'
 import { channels, ME, personOf, type Channel, type Message } from '../data'
@@ -94,7 +94,7 @@ export function Talk({
             pressed: call?.channel === channel.id,
             onClick: () => {
                 if (call === null) startCall(channel.id)
-                if (call === null || call.channel === channel.id) go('/call')
+                if (call === null || call.channel === channel.id) navigate('/call')
             },
         },
     ]
@@ -105,7 +105,7 @@ export function Talk({
             private={channel.kind === 'private'}
             topic={direct ? person?.role : channel.topic}
             presence={direct ? presence[channel.name] : undefined}
-            onDetails={direct ? () => go(`/people/${channel.name}`) : onDetails}
+            onDetails={direct ? () => navigate(`/people/${channel.name}`) : onDetails}
             members={direct ? undefined : channel.members.map((name) => ({ name }))}
             memberCount={direct ? undefined : channel.members.length}
             onMembers={direct ? undefined : onDetails}
@@ -116,7 +116,7 @@ export function Talk({
                 { id: 'pins', label: 'Pins', icon: <Pin aria-hidden /> },
             ]}
             tab={tab}
-            onTabChange={(next) => go(talkHref(channel.id, next === 'messages' ? undefined : next).slice(1))}
+            onTabChange={(next) => navigate(talkHref(channel.id, next === 'messages' ? undefined : next).slice(1))}
         />
     )
     if (tab === 'files') return <Files channel={channel} header={header} />
@@ -148,7 +148,7 @@ export function Talk({
                 all={chat.messages}
                 read={readAtOpen}
                 openThread={openThread}
-                onOpenThread={(message) => go(talkHref(channel.id, `thread/${message.parent ?? message.id}`).slice(1))}
+                onOpenThread={(message) => navigate(talkHref(channel.id, `thread/${message.parent ?? message.id}`).slice(1))}
                 onMarkUnread={(message) => {
                     setHeld(true)
                     markUnread(message)

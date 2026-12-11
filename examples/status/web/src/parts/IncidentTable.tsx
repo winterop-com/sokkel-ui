@@ -7,7 +7,7 @@ import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
 import { CheckIcon, PhoneCall, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { type Incident, incidents, type Person, SITE_BY_ID } from '../data'
 import { postUpdate } from '../live'
 import { formatDuration } from '../status'
@@ -156,7 +156,7 @@ export function IncidentTable({
             columns={columns(compact)}
             rows={rows}
             rowKey={(incident) => incident.id}
-            onOpen={(incident) => go(`/incidents/${incident.id}`)}
+            onOpen={(incident) => navigate(`/incidents/${incident.id}`)}
             rowActions={actions}
             defaultSort={{ column: 'opened', direction: 'desc' }}
             empty={empty}

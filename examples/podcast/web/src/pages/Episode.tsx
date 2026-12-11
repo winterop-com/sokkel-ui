@@ -12,7 +12,7 @@ import { ChapterList } from '@winterop-com/sokkel-ui-media/ChapterList'
 import { Transcript } from '@winterop-com/sokkel-ui-media/Transcript'
 import { Pause, Play } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { episodeById, episodesOf, hostsOf, showById, type Episode, type Show } from '../catalog'
 import { ago, EpisodeDownload, EpisodeMenu, spoken, STAR, standing } from '../parts'
 import { scriptOf, spokenScript, type Script } from '../script'
@@ -89,7 +89,7 @@ export function EpisodePage({ id }: { id: string }) {
                             onLink={(href) => {
                                 const time = /^#t=([\d.]+)$/.exec(href)
                                 if (time !== null) seek(Number(time[1]))
-                                else if (href.startsWith('#/')) go(href.slice(1))
+                                else if (href.startsWith('#/')) navigate(href.slice(1))
                                 else return false
                                 return true
                             }}

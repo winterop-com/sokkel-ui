@@ -10,7 +10,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { ChannelRow } from '@winterop-com/sokkel-ui-media/ChannelRow'
 import { useEffect, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { CHANNELS, VIDEOS, videosOf, type Channel, type Video } from '../catalog'
 import { follows, setFollowing, useById } from '../data'
 import { plural, short } from '../format'
@@ -63,7 +63,7 @@ export function Search({ query }: { query: string }) {
         toast.add({ title: on ? `Following ${channel.name}` : `Stopped following ${channel.name}` })
     }
     const submit = () => {
-        if (text.trim() !== '') go(`/search/${encodeURIComponent(text.trim())}`)
+        if (text.trim() !== '') navigate(`/search/${encodeURIComponent(text.trim())}`)
     }
     const showChannels = kind !== 'videos' && channels.length > 0
     const showVideos = kind !== 'channels' && videos.length > 0

@@ -4,7 +4,7 @@ import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Fragment, type ReactNode } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { channels, ME, messages, PEOPLE, toggleReactionOf, type Message } from './data'
 import { clock, dayLabel, fullTime, when } from './format'
@@ -33,7 +33,7 @@ export function threadOf(message: Message, all: readonly Message[]): ChatThread 
 const MENTIONS: MarkdownMentions = {
     people: PEOPLE.map((person) => ({ id: person.id, name: person.name })),
     me: ME,
-    onOpen: (id) => go(`/people/${id}`),
+    onOpen: (id) => navigate(`/people/${id}`),
 }
 
 export interface MessageViewProps {
@@ -103,7 +103,7 @@ export function MessageView({
             time={clock(message.at)}
             timeTitle={fullTime(message.at)}
             continued={continued}
-            onAuthor={() => go(`/people/${message.author}`)}
+            onAuthor={() => navigate(`/people/${message.author}`)}
             editedAt={message.edited === null ? undefined : when(message.edited)}
             editing={
                 editing

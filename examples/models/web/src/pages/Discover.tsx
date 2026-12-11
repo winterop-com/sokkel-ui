@@ -12,7 +12,7 @@ import { ArrowDownToLine } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { CATALOG, modelId, QUANTS, searchCatalog, type CatalogEntry, type Variant } from '../data/catalog'
 import { bytes, context, counted, GB, params } from '../data/format'
 import { FORMATS, SOURCE_IDS, SOURCES, type Format, type Model, type Source } from '../data/model'
@@ -165,7 +165,7 @@ export function DiscoverPage() {
                 count={`${counted(CATALOG.length, 'model')} in ${String(SOURCE_IDS.length)} sources`}
                 description="Search a public hub and the runners on this machine, then pull a model into the library."
                 actions={
-                    <Button size="sm" variant="outline" onClick={() => go('/downloads')}>
+                    <Button size="sm" variant="outline" onClick={() => navigate('/downloads')}>
                         <ArrowDownToLine aria-hidden />
                         Downloads{pulling > 0 ? ` (${String(pulling)})` : ''}
                     </Button>

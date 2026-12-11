@@ -12,7 +12,7 @@ import { Braces, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { Refused, type Issue } from '../data/model'
 import { template } from '../data/seed'
@@ -103,7 +103,7 @@ export function ResourcePage({
                     title: `${type}/${made.resource.id} created`,
                     description: `Saved as version ${made.resource.meta?.versionId ?? '1'}.`,
                 })
-                go(`/resources/${type}/${made.resource.id}`)
+                navigate(`/resources/${type}/${made.resource.id}`)
                 return
             }
             const kept = await update(type, id, value, draft?.readAt ?? version)
@@ -135,7 +135,7 @@ export function ResourcePage({
                 setDeleting(false)
                 setDraft(key, undefined)
                 toast.add({ type: 'success', title: `${key} deleted`, description: 'Its versions stay in the history.' })
-                go(`/resources/${type}`)
+                navigate(`/resources/${type}`)
             },
             (failure: unknown) => {
                 setSaving(false)
@@ -153,7 +153,7 @@ export function ResourcePage({
             <PageHeader
                 title={making ? `New ${type}` : stored === undefined ? key : titleOf(stored.resource)}
                 code={making ? undefined : key}
-                onBack={() => go(`/resources/${type}`)}
+                onBack={() => navigate(`/resources/${type}`)}
                 words={{ back: `All ${type} resources` }}
                 meta={
                     stored === undefined ? (
@@ -171,7 +171,7 @@ export function ResourcePage({
                         <>
                             {!making && <ApiLink method="PUT" path={`/${key}`} copyValue={`${SERVER.base}/${key}`} />}
                             {!making && (
-                                <Button size="sm" variant="outline" onClick={() => go(`/fhirpath/${key}`)}>
+                                <Button size="sm" variant="outline" onClick={() => navigate(`/fhirpath/${key}`)}>
                                     <Braces aria-hidden />
                                     FHIRPath
                                 </Button>

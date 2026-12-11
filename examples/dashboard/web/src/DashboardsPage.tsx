@@ -4,7 +4,7 @@ import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Copy, ExternalLink, PencilLine, Plus, Trash2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import type { Dashboard } from './model'
 import { KINDS } from './widgets'
 
@@ -64,7 +64,7 @@ export function DashboardsPage({
 }) {
     const reorder = (from: number, to: number) => void onReorder(moveItem(boards, from, to).map((board) => board.id))
     const actions = (board: Dashboard): DataAction[] => [
-        { id: 'open', label: 'Open', icon: <ExternalLink />, onSelect: () => go(`/d/${board.id}`) },
+        { id: 'open', label: 'Open', icon: <ExternalLink />, onSelect: () => navigate(`/d/${board.id}`) },
         { id: 'rename', label: 'Rename', icon: <PencilLine />, onSelect: () => onRename(board) },
         { id: 'duplicate', label: 'Duplicate', icon: <Copy />, onSelect: () => onDuplicate(board) },
         { id: 'line', separator: true },
@@ -92,7 +92,7 @@ export function DashboardsPage({
                 rowKey={(board) => board.id}
                 rowLabel={(board) => board.name}
                 onReorder={reorder}
-                onOpen={(board) => go(`/d/${board.id}`)}
+                onOpen={(board) => navigate(`/d/${board.id}`)}
                 rowActions={actions}
             />
         </>

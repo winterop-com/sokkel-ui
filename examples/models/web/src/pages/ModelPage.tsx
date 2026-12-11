@@ -17,7 +17,7 @@ import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
 import { Cpu, MessageSquarePlus, PowerOff, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { chatWith, useDeleteModels } from '../actions'
 import { models as library } from '../data/backend'
 import { QUANTS } from '../data/catalog'
@@ -140,7 +140,7 @@ function Defaults({ model }: { model: Model }) {
 export function ModelPage({ id }: { id: string }) {
     const { modelOf, loaded, conversations, prefs, loading } = useApp()
     const model = modelOf(id)
-    const removing = useDeleteModels(() => go('/library'))
+    const removing = useDeleteModels(() => navigate('/library'))
     if (model === undefined)
         return (
             <PageState loading={loading} empty emptyMessage={`No model ${id} is in the library. It may have been deleted.`}>

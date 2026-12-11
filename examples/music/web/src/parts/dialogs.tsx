@@ -4,7 +4,7 @@ import { createStore, useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { changePlaylist, createPlaylist, deletePlaylist, playlists } from '../data'
 
 /** The dialog standing over the page, asked for from any row's menu or the palette. */
@@ -84,7 +84,7 @@ export function Dialogs() {
                         title: `Made ${name}`,
                         description: now.songs.length > 0 ? `With ${songsWord(now.songs.length)}.` : undefined,
                     })
-                    go(`/playlists/${id}`)
+                    navigate(`/playlists/${id}`)
                 }}
                 onClose={close}
             />
@@ -118,7 +118,7 @@ export function Dialogs() {
                     deletePlaylist(playlist.id)
                     close()
                     toast.add({ title: `Deleted ${playlist.name}` })
-                    go('/playlists')
+                    navigate('/playlists')
                 },
             }}
         />

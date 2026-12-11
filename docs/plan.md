@@ -115,7 +115,7 @@ Storybook and the tests those names resolve to the packages' sources, so neither
 product in a folder of its own, `examples/<name>/`: `web/` is its Vite app, which installs the
 packages from `packages/` and imports only their public entry points, and `electron/` and `tauri/`
 are thin desktop shells that load that app's build under the example's own name. What the examples
-share (the fake backend, the window frame, the hash route and the mark) is `examples/shared/`, which
+share (the fake backend, the window frame and the mark) is `examples/shared/`, which
 each app installs as a local package. The examples workflow builds every app and checks every
 shell, so a break in a package fails a check rather than an app. In CI each app installs the packed
 tarballs, as a release packs them (`scripts/examples-packed.ts`), not the folders, so a module a
@@ -334,6 +334,10 @@ Markdown link and a map's credits are; the provider's `internal` replaces that t
 renderer takes those too, or leaves out paths on the app's own origin that its server answers and
 its router does not own, such as an API's documentation page. A contents list's jumps stay in the page and never reach the router.
 With no provider every link is a plain anchor, which a hash router follows as it is.
+An app with no router of its own takes `useHashRoute` (`hooks/use-hash-route`): the path and params
+in the location's hash (`#/tasks/today?state=open` is `['tasks', 'today']` and `{ state: 'open' }`),
+followed as they change, with `href` for a link and `navigate` to go, `replace` taking the current
+entry's place; `readHash`, `hashHref` and `navigate` are plain functions in its `.shared` module.
 
 A place whose content is a hierarchy to browse, such as a music library's artists and albums, puts
 it in the rail itself with `body`, so the app keeps one left column rather than a second beside the
@@ -1075,7 +1079,7 @@ const LIMITS = { accept: '.csv,.yaml', maxSize: 10_000_000, maxFiles: 5 }
 
 `useUnsavedChanges`
 guards a page: while it is `dirty`, closing the tab or reloading asks through the browser's own
-warning, and since the library has no router, the app's blocker awaits `confirmLeave()`, which asks
+warning, and since the library has no router that blocks (`useHashRoute` only follows the hash), the app's blocker awaits `confirmLeave()`, which asks
 through `ConfirmDialog` (the hook's `dialog`, drawn once in the page) and answers whether to leave;
 `useUnsavedGuard` does the same for a dialog's form. `Toolbar`'s `items` give way as it narrows,
 measured on the toolbar itself: those it has no room for move, in order, into a More menu at their

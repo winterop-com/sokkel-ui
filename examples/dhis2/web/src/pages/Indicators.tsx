@@ -10,7 +10,7 @@ import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { indicators, indicatorValue, INDICATOR_TYPES, type Indicator, type IndicatorType } from '../data/backend'
 import { check } from '../data/check'
@@ -113,7 +113,7 @@ export function Indicators() {
                 uid(`ind:${code}:${Date.now().toString(36)}`),
             )
             .then(
-                (one: Indicator) => go(`/indicators/${one.id}`),
+                (one: Indicator) => navigate(`/indicators/${one.id}`),
                 (failure: unknown) =>
                     toast.add({
                         type: 'error',
@@ -171,7 +171,7 @@ export function Indicators() {
                 columns={columns}
                 rows={shown}
                 rowKey={(one) => one.id}
-                onOpen={(one) => go(`/indicators/${one.id}`)}
+                onOpen={(one) => navigate(`/indicators/${one.id}`)}
                 chevron
                 minWidth="56rem"
                 rowHeight="auto"

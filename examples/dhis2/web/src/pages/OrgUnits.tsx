@@ -13,7 +13,7 @@ import { Tree } from '@winterop-com/sokkel-ui/Tree'
 import { Chart } from '@winterop-com/sokkel-ui-charts/Chart'
 import { ChartFrame } from '@winterop-com/sokkel-ui-charts/ChartFrame'
 import { useMemo, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import {
     childrenOf,
@@ -106,7 +106,7 @@ export function OrgUnits({ selected: given }: { selected?: string }) {
                     label="Hierarchy"
                     nodes={ORG_UNIT_TREE}
                     selected={[unit.id]}
-                    onSelectedChange={(ids) => go(ids[0] === undefined || ids[0] === ROOT ? '/org-units' : `/org-units/${ids[0]}`)}
+                    onSelectedChange={(ids) => navigate(ids[0] === undefined || ids[0] === ROOT ? '/org-units' : `/org-units/${ids[0]}`)}
                     defaultExpanded={path.map((one) => one.id).concat(ORG_UNIT_TREE[0].children?.map((one) => one.id) ?? [])}
                     query={query}
                 />

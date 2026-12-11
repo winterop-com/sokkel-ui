@@ -27,7 +27,7 @@ import { useMemo, useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { REGION, retryLive, setView, useFeed } from './feed'
 import { formatAltitude, nameOf, onGround } from './flights'
 import { ADSB_LOL, liveAvailable, ODBL } from './live'
@@ -64,7 +64,7 @@ export function Console({ frame }: { frame: Frame }) {
     const place: Place = PLACES.includes(first as Place) ? (first as Place) : 'map'
     const missing = first !== undefined && first !== '' && !PLACES.includes(first as Place)
     const selected = place === 'map' && second !== undefined ? decodeURIComponent(second) : null
-    const select = (id: string | null) => go(id === null ? '/map' : `/map/${encodeURIComponent(id)}`)
+    const select = (id: string | null) => navigate(id === null ? '/map' : `/map/${encodeURIComponent(id)}`)
 
     const flights = state.flights
     const picked = selected === null ? undefined : flights.find((flight) => flight.id === selected)
@@ -133,7 +133,7 @@ export function Console({ frame }: { frame: Frame }) {
                     : []),
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Flights',
             commands: [...flights]
@@ -245,8 +245,8 @@ export function Console({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />

@@ -18,7 +18,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { CheckIcon, ExternalLink, FileQuestion, PhoneCall, RotateCcw, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import {
     type Incident as IncidentRow,
     type IncidentState,
@@ -55,7 +55,7 @@ export function Incident({ id, me, options }: { id: string; me: Person; options:
                         <EmptyDescription>It may have been removed when the demo data was reset.</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                        <Button variant="outline" onClick={() => go('/incidents')}>
+                        <Button variant="outline" onClick={() => navigate('/incidents')}>
                             Every incident
                         </Button>
                     </EmptyContent>
@@ -108,7 +108,7 @@ function IncidentView({
                     />
                 }
                 code={incident.code}
-                onBack={() => go('/incidents')}
+                onBack={() => navigate('/incidents')}
                 meta={
                     <Row gap="xs" wrap>
                         <StatusChip status={incident.state} />
@@ -122,7 +122,7 @@ function IncidentView({
                 actions={
                     <>
                         {incident.public && (
-                            <Button variant="outline" onClick={() => go('/public')}>
+                            <Button variant="outline" onClick={() => navigate('/public')}>
                                 <ExternalLink aria-hidden />
                                 Status page
                             </Button>

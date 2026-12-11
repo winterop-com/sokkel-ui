@@ -13,7 +13,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { Pause, Play, Radio, SkipBack, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { KEPT, LABEL_WORDS } from '../data'
 import { drawInto, stillOf } from '../feed'
 import { formatClock, formatOffset } from '../format'
@@ -30,7 +30,7 @@ const speed = createStore<1 | 4 | 16>(4)
 /** Opens a camera's review at a moment. */
 export function reviewCamera(camera: string, at: number): void {
     reviewAt.set({ ...reviewAt.get(), [camera]: at })
-    go(`/cameras/${camera}/review`)
+    navigate(`/cameras/${camera}/review`)
 }
 
 /** A camera's recorded half hour played back: its picture with the finder's boxes, where things were seen over it, and each sighting. */
@@ -120,7 +120,7 @@ export function Review({ id }: { id: string }) {
                 title={`${spec.name} review`}
                 count={`${formatClock(from)} to ${formatClock(to)}`}
                 actions={
-                    <Button variant="outline" size="sm" onClick={() => go(`/cameras/${id}`)}>
+                    <Button variant="outline" size="sm" onClick={() => navigate(`/cameras/${id}`)}>
                         <Radio aria-hidden />
                         Live
                     </Button>

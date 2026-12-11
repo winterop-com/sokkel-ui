@@ -21,7 +21,7 @@ import { tableEditing } from '@winterop-com/sokkel-ui/table-editing'
 import { ChartColumn, Copy, Download, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { datasets as datasetStore } from '../backend'
 import {
@@ -320,7 +320,7 @@ export function DatasetPage({
                                             )
                                             .then((made) => {
                                                 toast.add({ type: 'success', title: `${made.name} made` })
-                                                go(`/datasets/${made.id}`)
+                                                navigate(`/datasets/${made.id}`)
                                             })
                                     }
                                 >
@@ -334,7 +334,7 @@ export function DatasetPage({
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button size="sm" onClick={() => go(`/build/${dataset.id}`)}>
+                        <Button size="sm" onClick={() => navigate(`/build/${dataset.id}`)}>
                             <ChartColumn aria-hidden />
                             New chart
                         </Button>
@@ -449,14 +449,14 @@ export function DatasetPage({
                         ]}
                         rows={drawn}
                         rowKey={(chart) => chart.id}
-                        onOpen={(chart) => go(`/charts/${chart.id}`)}
+                        onOpen={(chart) => navigate(`/charts/${chart.id}`)}
                         chevron
                         variant="list"
                         minWidth="auto"
                         empty={
                             <Row gap="sm" className="p-4">
                                 <span className="text-sm text-muted-foreground">No chart is drawn from this dataset yet.</span>
-                                <Button size="sm" variant="outline" onClick={() => go(`/build/${dataset.id}`)}>
+                                <Button size="sm" variant="outline" onClick={() => navigate(`/build/${dataset.id}`)}>
                                     New chart
                                 </Button>
                             </Row>

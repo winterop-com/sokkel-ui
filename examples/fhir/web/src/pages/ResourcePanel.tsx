@@ -11,7 +11,7 @@ import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { Activity, GitCompare, Link2, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { issuePath } from '../data/model'
 import { VITALS } from '../data/seed'
@@ -156,7 +156,7 @@ function References({ resourceKey, current }: { resourceKey: string; current: st
         ...new Set([...current.matchAll(/"reference"\s*:\s*"([A-Z][A-Za-z]+\/[A-Za-z0-9\-.]+)"/g)].map((match) => match[1] ?? '')),
     ].map(link)
     const into = pointingAt(all, resourceKey).map(link)
-    const open = (row: Link) => go(`/resources/${row.key}`)
+    const open = (row: Link) => navigate(`/resources/${row.key}`)
     return (
         <Stack gap="md">
             <PanelSection title="Points at">

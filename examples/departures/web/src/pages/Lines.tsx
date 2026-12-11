@@ -3,7 +3,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { LineBadge } from '@winterop-com/sokkel-ui/LineBadge'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useNow } from '../clock'
 import { holds, LINES, noticesFor, stationId, type Line } from '../sim/network'
 
@@ -50,7 +50,7 @@ export function Lines() {
                 columns={columns}
                 rows={LINES}
                 rowKey={(line) => line.code}
-                onOpen={(line) => go(`/stations/${stationId(line.stops[0] as string)}`)}
+                onOpen={(line) => navigate(`/stations/${stationId(line.stops[0] as string)}`)}
             />
         </Stack>
     )

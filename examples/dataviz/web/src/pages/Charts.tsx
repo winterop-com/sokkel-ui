@@ -18,7 +18,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { ChevronDown, Copy, Database, PencilLine, Plus, Share2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { boards as boardStore, charts as chartStore } from '../backend'
 import { ChartThumb, isCharted } from '../ChartView'
@@ -59,7 +59,7 @@ export function ChartsPage({
                 toast.add({ type: 'success', title: `${made.name} made` })
             })
     const actions = (chart: SavedChart) => [
-        { id: 'open', label: 'Edit', icon: <PencilLine aria-hidden />, onSelect: () => go(`/charts/${chart.id}`) },
+        { id: 'open', label: 'Edit', icon: <PencilLine aria-hidden />, onSelect: () => navigate(`/charts/${chart.id}`) },
         { id: 'share', label: 'Share', icon: <Share2 aria-hidden />, onSelect: () => setSharing(chart) },
         { id: 'duplicate', label: 'Duplicate', icon: <Copy aria-hidden />, onSelect: () => duplicate(chart) },
         {
@@ -67,7 +67,7 @@ export function ChartsPage({
             label: 'Open its dataset',
             icon: <Database aria-hidden />,
             disabled: datasetOf(chart) === undefined,
-            onSelect: () => go(`/datasets/${chart.datasetId}`),
+            onSelect: () => navigate(`/datasets/${chart.datasetId}`),
         },
         { id: 'sep', separator: true as const },
         { id: 'delete', label: 'Delete', icon: <Trash2 aria-hidden />, destructive: true, onSelect: () => setDeleting(chart) },
@@ -142,7 +142,7 @@ export function ChartsPage({
                             <DropdownMenuGroup>
                                 <DropdownMenuLabel>From the dataset</DropdownMenuLabel>
                                 {datasets.map((one) => (
-                                    <DropdownMenuItem key={one.id} onClick={() => go(`/build/${one.id}`)}>
+                                    <DropdownMenuItem key={one.id} onClick={() => navigate(`/build/${one.id}`)}>
                                         <Database aria-hidden />
                                         {one.name}
                                     </DropdownMenuItem>
@@ -188,7 +188,7 @@ export function ChartsPage({
                         />
                     )
                 }}
-                onOpen={(chart) => go(`/charts/${chart.id}`)}
+                onOpen={(chart) => navigate(`/charts/${chart.id}`)}
                 rowActions={actions}
                 words={{ rows: (count: number) => counted(count, 'chart') }}
                 minWidth="44rem"

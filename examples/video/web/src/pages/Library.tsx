@@ -5,7 +5,7 @@ import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { videoById, type Video } from '../catalog'
 import { downloads, playlists, ratings, useRows, watched, WATCH_LATER } from '../data'
 import { plural } from '../format'
@@ -29,7 +29,7 @@ export function Library() {
     const own = lists.rows.filter((one) => one.id !== WATCH_LATER)
     const offline = videosOf(kept.rows.map((one) => one.id))
     const all = (path: string) => (
-        <Button size="sm" variant="ghost" onClick={() => go(path)}>
+        <Button size="sm" variant="ghost" onClick={() => navigate(path)}>
             See all
         </Button>
     )

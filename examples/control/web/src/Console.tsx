@@ -15,7 +15,7 @@ import { BellOff, Map as MapIcon, MonitorPlay, Radio, Settings as SettingsIcon }
 import { Fragment, useState } from 'react'
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { Operator, OperatorPanel } from './pages/Operator'
 import { Settings } from './pages/Settings'
@@ -105,7 +105,7 @@ export function Console({ frame }: { frame: Frame }) {
                     : [{ id: 'live', label: 'Return to live', icon: Radio, onSelect: () => change({ playhead: null }) }]),
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Sources',
             commands: SOURCES.map((source) => ({
@@ -113,7 +113,7 @@ export function Console({ frame }: { frame: Frame }) {
                 label: source.label,
                 icon: SOURCE_ICONS[source.id] ?? Radio,
                 hint: state.sources.find((each) => each.id === source.id)?.status,
-                onSelect: () => go(`/sources/${source.id}`),
+                onSelect: () => navigate(`/sources/${source.id}`),
             })),
         },
         ...frame.palette,
@@ -136,7 +136,7 @@ export function Console({ frame }: { frame: Frame }) {
             <Banner
                 tone="warning"
                 actions={
-                    <Button variant="outline" size="sm" onClick={() => go('/sources')}>
+                    <Button variant="outline" size="sm" onClick={() => navigate('/sources')}>
                         Sources
                     </Button>
                 }
@@ -171,8 +171,8 @@ export function Console({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />

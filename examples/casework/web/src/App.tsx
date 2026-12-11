@@ -34,7 +34,7 @@ import { useEffect, useState } from 'react'
 import { savingNote, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { caseView, DeskProvider, seen, useDesk } from './desk'
 import { formatAgo } from './format'
 import { ME } from './model'
@@ -87,7 +87,7 @@ function Notices() {
             timeout: 6000,
             ...(event.capture === undefined
                 ? {}
-                : { actionProps: { children: 'Open', onClick: () => go(`/cases/${event.case}/evidence/${event.capture ?? ''}`) } }),
+                : { actionProps: { children: 'Open', onClick: () => navigate(`/cases/${event.case}/evidence/${event.capture ?? ''}`) } }),
         })
     }, [event, desk.options.notify, desk.cases])
     return null
@@ -175,7 +175,7 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     : { id: 'resume', label: 'Resume the collectors', icon: Play, onSelect: () => setSettings({ collecting: true }) },
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         ...frame.palette,
     ]
 
@@ -244,8 +244,8 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 paletteFilter="terms"
                 paletteSearch={{
                     search: (query) => searchDesk(desk, query),
-                    onOpen: (result) => go(routeOf(result)),
-                    onSeeAll: (query) => go(`/search/${encodeURIComponent(query)}`),
+                    onOpen: (result) => navigate(routeOf(result)),
+                    onSeeAll: (query) => navigate(`/search/${encodeURIComponent(query)}`),
                     minQuery: 2,
                 }}
                 desktop={frame.desktop}
@@ -261,8 +261,8 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />

@@ -15,7 +15,7 @@ import { addDays, addMonths, addWeeks, endOfMonth, format, isSameMonth, startOfM
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { mayChange, shownEvents, type Shown } from '../model'
 import { CalendarToggles } from '../parts'
 import type { Settings } from '../settings'
@@ -88,7 +88,7 @@ export function CalendarView({
     const to = view === 'month' || phone ? (month[month.length - 1] ?? anchor) : (days[days.length - 1] ?? anchor)
     const events = shownEvents(rows, hidden, addDays(from, -7), addDays(to, 7), options.zone)
     const marked = shownEvents(rows, hidden, startOfMonth(mini), endOfMonth(mini), options.zone).map((event) => event.start)
-    const goTo = (to: GridView, day: Date) => go(`/${to}/${dayKey(day)}`)
+    const goTo = (to: GridView, day: Date) => navigate(`/${to}/${dayKey(day)}`)
     const step = (by: number) =>
         goTo(view, view === 'day' ? addDays(anchor, by) : view === 'week' ? addWeeks(anchor, by) : addMonths(anchor, by))
     const canChange = (event: Shown) => mayChange(event.row)

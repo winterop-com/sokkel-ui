@@ -7,7 +7,7 @@ import type { TimelineEvent } from '@winterop-com/sokkel-ui/Timeline'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { CopyIcon, ExternalLinkIcon, PanelRightOpen, RotateCcwIcon, XIcon } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import type { Actions } from './actions'
 import { sayBy, stamp, took } from './model'
 import type { LiveRun } from './state'
@@ -82,7 +82,7 @@ export function runMenu(run: LiveRun, actions: Actions, { page = true } = {}): D
     const live = isLive(run.at.state)
     return [
         { id: 'open', label: 'Open', icon: <PanelRightOpen />, onSelect: () => actions.open(run) },
-        ...(page ? [{ id: 'page', label: 'Open page', icon: <ExternalLinkIcon />, onSelect: () => go(`/runs/${run.id}`) }] : []),
+        ...(page ? [{ id: 'page', label: 'Open page', icon: <ExternalLinkIcon />, onSelect: () => navigate(`/runs/${run.id}`) }] : []),
         { id: 'retry', label: 'Retry', icon: <RotateCcwIcon />, disabled: live, onSelect: () => actions.retry(run) },
         {
             id: 'copy',

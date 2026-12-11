@@ -15,7 +15,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { Search as SearchIcon, ListChecks, RotateCcwIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useActions } from '../actions'
 import { outputsOf, runLog } from '../logs'
 import { sayBy, stamp, took } from '../model'
@@ -41,7 +41,7 @@ export function RunPage({ id }: { id: string }) {
                           live
                               ? { id: 'run-cancel', label: 'Cancel this run', icon: XIcon, onSelect: () => actions.cancel(run) }
                               : { id: 'run-retry', label: 'Retry this run', icon: RotateCcwIcon, onSelect: () => actions.retry(run) },
-                          { id: 'run-job', label: `Open ${run.job}`, icon: ListChecks, onSelect: () => go(`/jobs/${run.job}`) },
+                          { id: 'run-job', label: `Open ${run.job}`, icon: ListChecks, onSelect: () => navigate(`/jobs/${run.job}`) },
                       ],
                   },
               ],
@@ -55,7 +55,7 @@ export function RunPage({ id }: { id: string }) {
                     <EmptyTitle>No run {id}</EmptyTitle>
                     <EmptyDescription>It may be from before the demo data was reset.</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/runs')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/runs')}>
                     <SearchIcon aria-hidden />
                     All runs
                 </Button>
@@ -91,7 +91,7 @@ export function RunPage({ id }: { id: string }) {
                         <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => go(`/jobs/${run.job}`)}
+                            onClick={() => navigate(`/jobs/${run.job}`)}
                             reason={job === undefined ? 'The job was deleted.' : undefined}
                         >
                             <ListChecks aria-hidden />

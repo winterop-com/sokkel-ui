@@ -13,7 +13,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { CalendarClock, CircleStop, Play, Rocket, Siren, Undo2, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import {
     dateOfMoment,
     type Deploy,
@@ -209,7 +209,7 @@ export function Service({
                 title={service.id}
                 code={service.host}
                 description={service.description}
-                onBack={() => go('/services')}
+                onBack={() => navigate('/services')}
                 meta={<StatusChip status={health} />}
                 actions={
                     <>
@@ -283,7 +283,7 @@ export function Service({
                     flush
                     footer={<MetaLine items={[`Calls on ${callsOn}`, calledBy === '' ? 'nothing calls on it' : `called by ${calledBy}`]} />}
                 >
-                    <ServiceGraph health={state.health} selected={id} onSelect={(next) => go(`/services/${next}`)} />
+                    <ServiceGraph health={state.health} selected={id} onSelect={(next) => navigate(`/services/${next}`)} />
                 </DashboardPanel>
                 <DashboardPanel
                     title="Uptime"
@@ -294,7 +294,7 @@ export function Service({
                         <UptimeBar
                             label={`${id}, the last 90 days`}
                             days={days}
-                            onSelect={(picked) => go(`/services/${id}/${picked.date}`)}
+                            onSelect={(picked) => navigate(`/services/${id}/${picked.date}`)}
                         />
                         {day === undefined ? (
                             <MetaLine items={['Press a day to see what happened on it.']} />

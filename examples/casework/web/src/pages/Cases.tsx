@@ -7,7 +7,7 @@ import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { useDesk, type Desk } from '../desk'
 import { formatAgo } from '../format'
@@ -152,7 +152,7 @@ export function Cases() {
                 columns={columns(desk.now)}
                 rows={lines}
                 rowKey={(row) => row.id}
-                onOpen={(row) => go(`/cases/${row.id}`)}
+                onOpen={(row) => navigate(`/cases/${row.id}`)}
                 loading={!desk.ready}
                 error={desk.error}
                 empty="No case yet. New opens one."

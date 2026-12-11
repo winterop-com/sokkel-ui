@@ -29,7 +29,7 @@ import { lazy, Suspense, useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { type Person, SERVICE_IDS, type ServiceId, SERVICES, SITE_BY_ID, SITES } from './data'
 import { useLive, worstOf } from './live'
@@ -171,10 +171,10 @@ export function Board({ frame }: { frame: Frame }) {
                     icon: options.live ? Pause : Play,
                     onSelect: () => setSettings({ live: !options.live }),
                 },
-                { id: 'public', label: 'Open the status page', icon: SquareArrowOutUpRight, onSelect: () => go('/public') },
+                { id: 'public', label: 'Open the status page', icon: SquareArrowOutUpRight, onSelect: () => navigate('/public') },
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Services',
             commands: SERVICES.map((one) => ({
@@ -184,7 +184,7 @@ export function Board({ frame }: { frame: Frame }) {
                 hint: state.health[one.id],
                 detail: one.description,
                 keywords: [one.host, one.group],
-                onSelect: () => go(`/services/${one.id}`),
+                onSelect: () => navigate(`/services/${one.id}`),
             })),
         },
         {
@@ -196,7 +196,7 @@ export function Board({ frame }: { frame: Frame }) {
                 code: one.code,
                 hint: one.state,
                 keywords: [...one.services, ...one.sites.map((id) => SITE_BY_ID[id]?.city ?? id), one.assignee],
-                onSelect: () => go(`/incidents/${one.id}`),
+                onSelect: () => navigate(`/incidents/${one.id}`),
             })),
         },
         ...frame.palette,
@@ -251,7 +251,7 @@ export function Board({ frame }: { frame: Frame }) {
                             Report incident
                         </Button>
                     ) : (
-                        <Button variant="outline" size="sm" onClick={() => go(`/incidents/${covering.id}`)}>
+                        <Button variant="outline" size="sm" onClick={() => navigate(`/incidents/${covering.id}`)}>
                             Open {covering.code}
                         </Button>
                     )
@@ -279,9 +279,9 @@ export function Board({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
-                                onSignOut={() => go('/public')}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
+                                onSignOut={() => navigate('/public')}
                             />
                         }
                     />

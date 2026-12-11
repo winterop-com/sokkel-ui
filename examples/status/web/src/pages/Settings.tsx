@@ -16,7 +16,7 @@ import { Bell, CloudLightning, Globe, Mail, MonitorCog, Palette, Siren, Trash2 }
 import { useState } from 'react'
 
 import { resetAll } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { notices } from '../notices'
 import { SERVICE_IDS, type ServiceId, SITES, type Subscriber, subscribers } from '../data'
 import { calmDown, trigger, useLive } from '../live'
@@ -400,7 +400,7 @@ export function Settings({
                             title: 'Open the status page',
                             description: 'What customers see.',
                             control: (
-                                <Button variant="outline" size="sm" onClick={() => go('/public')}>
+                                <Button variant="outline" size="sm" onClick={() => navigate('/public')}>
                                     Open
                                 </Button>
                             ),

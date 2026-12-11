@@ -7,7 +7,7 @@ import { MediaCard } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { Clock, ListPlus, Share2, Trash2, User } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { channelOf, type Video } from './catalog'
 import { posterOf } from './clips'
 import { playlists, useById, watched, WATCH_LATER, type Watched } from './data'
@@ -57,7 +57,7 @@ export function VideoMenu({ video, extra }: { video: Video; extra?: ReactNode })
                 <Share2 aria-hidden />
                 Share
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => go(`/channel/${video.channel}`)}>
+            <DropdownMenuItem onClick={() => navigate(`/channel/${video.channel}`)}>
                 <User aria-hidden />
                 Go to {channelOf(video).name}
             </DropdownMenuItem>

@@ -16,7 +16,7 @@ import { SortableGrip, SortableGroup, SortableItem } from '@winterop-com/sokkel-
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { Columns3, Pencil, Plus, RotateCcw, Square, Trash2, X } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { comparisons as kept } from '../data/backend'
 import { bytes, clock, day } from '../data/format'
 import type { CompareColumn, Comparison } from '../data/model'
@@ -90,7 +90,7 @@ export function ComparePage({ id }: { id: string | undefined }) {
     const ready = draft.prompt.trim() !== '' && picked.length >= 2
     const run = () => {
         if (!ready) return
-        void compare(draft.prompt.trim(), picked, draft.temperature, draft.maxTokens).then((made) => go(`/compare/${made.id}`))
+        void compare(draft.prompt.trim(), picked, draft.temperature, draft.maxTokens).then((made) => navigate(`/compare/${made.id}`))
     }
     const change = (patch: Partial<Draft>) => setDraft((now) => ({ ...now, ...patch }))
     const free = models.find((model) => !draft.models.includes(model.id))
@@ -116,7 +116,7 @@ export function ComparePage({ id }: { id: string | undefined }) {
                             <Select
                                 items={sorted.map((one) => ({ value: one.id, label: `${day(one.time)} ${clock(one.time)}` }))}
                                 value={shown?.id ?? null}
-                                onValueChange={(next) => next !== null && go(`/compare/${next}`)}
+                                onValueChange={(next) => next !== null && navigate(`/compare/${next}`)}
                             >
                                 <SelectTrigger size="sm" aria-label="Earlier comparisons" className="max-w-56">
                                     <SelectValue placeholder="Earlier" />
@@ -136,7 +136,7 @@ export function ComparePage({ id }: { id: string | undefined }) {
                                 label="Delete this comparison"
                                 onClick={() => {
                                     stopComparison(shown.id)
-                                    void kept.remove(shown.id).then(() => go('/compare/new'))
+                                    void kept.remove(shown.id).then(() => navigate('/compare/new'))
                                 }}
                             >
                                 <Trash2 aria-hidden />

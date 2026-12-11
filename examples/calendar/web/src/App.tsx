@@ -21,7 +21,7 @@ import { useEffect, useState } from 'react'
 import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { EventDialog, type NewAt } from './EventDialog'
 import { changeTimes, deleteEvent, REPLY_WORDS, shownEvents, type Shown } from './model'
 import { Agenda, agendaQuery, matches } from './pages/Agenda'
@@ -179,13 +179,13 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     id: `view-${each}`,
                     label: `Show the ${each}`,
                     icon: CalendarDays,
-                    onSelect: () => go(`/${each}/${dayKey(day)}`),
+                    onSelect: () => navigate(`/${each}/${dayKey(day)}`),
                 })),
                 {
                     id: 'today',
                     label: 'Go to today',
                     icon: CalendarDays,
-                    onSelect: () => go(`/${view === 'agenda' ? 'agenda' : lastGrid}/${dayKey(today)}`),
+                    onSelect: () => navigate(`/${view === 'agenda' ? 'agenda' : lastGrid}/${dayKey(today)}`),
                 },
             ],
         },
@@ -201,7 +201,7 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 }
             }),
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         ...frame.palette,
     ]
 
@@ -245,8 +245,8 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />
@@ -262,13 +262,13 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                                 onOpen={(result) => {
                                     const [id, key] = result.id.split('|')
                                     setQuery('')
-                                    go(`/day/${key ?? dayKey(today)}`)
+                                    navigate(`/day/${key ?? dayKey(today)}`)
                                     setOpenEvent(id ?? null)
                                 }}
                                 onSeeAll={(text) => {
                                     setQuery('')
                                     agendaQuery.set(text)
-                                    go(`/agenda/${dayKey(today)}`)
+                                    navigate(`/agenda/${dayKey(today)}`)
                                 }}
                                 words={{ placeholder: 'Search events' }}
                             />

@@ -11,7 +11,7 @@ import { ChannelRow } from '@winterop-com/sokkel-ui-media/ChannelRow'
 import { MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { CHANNELS, VIDEOS, channelById, videosOf, type Channel } from '../catalog'
 import { follows, setFollowing, useRows } from '../data'
 import { plural } from '../format'
@@ -113,7 +113,7 @@ export function Subscriptions() {
                                     <EmptyDescription>This channel has put up nothing yet.</EmptyDescription>
                                 </EmptyHeader>
                                 <EmptyContent>
-                                    <Button size="sm" variant="outline" onClick={() => go(`/channel/${chosen}`)}>
+                                    <Button size="sm" variant="outline" onClick={() => navigate(`/channel/${chosen}`)}>
                                         Open the channel
                                     </Button>
                                 </EmptyContent>

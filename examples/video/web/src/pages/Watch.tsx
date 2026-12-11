@@ -23,7 +23,7 @@ import { WatchLayout } from '@winterop-com/sokkel-ui-media/WatchLayout'
 import { Activity, Bookmark, Captions, Download, RectangleHorizontal, Share2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { TOPICS, channelOf, videoById, type Video } from '../catalog'
 import { captionsOf, keepDownload, letDownloadGo, posterOf, RENDITIONS, renditionOf, requestClip, useClip, type Rendition } from '../clips'
 import { clipSource } from '../clips/source'
@@ -86,7 +86,7 @@ export function Watch({ id, list: listId, at }: { id: string; list?: string; at?
                     <EmptyTitle>No such video</EmptyTitle>
                     <EmptyDescription>There is no video at this address. It may have been taken down.</EmptyDescription>
                 </EmptyHeader>
-                <Button variant="outline" size="sm" onClick={() => go('/')}>
+                <Button variant="outline" size="sm" onClick={() => navigate('/')}>
                     Go home
                 </Button>
             </Empty>
@@ -155,7 +155,7 @@ function Playing({ video, listId, at }: { video: Video; listId?: string; at?: nu
             seekto: (seconds) => player.current?.seekTo(seconds),
             seekbackward: (seconds) => player.current?.seekBy(-seconds),
             seekforward: (seconds) => player.current?.seekBy(seconds),
-            nexttrack: next === undefined ? undefined : () => go(watchHref(next, list?.id).slice(1)),
+            nexttrack: next === undefined ? undefined : () => navigate(watchHref(next, list?.id).slice(1)),
         },
     })
 
@@ -185,7 +185,7 @@ function Playing({ video, listId, at }: { video: Video; listId?: string; at?: nu
     }
 
     const playNext = () => {
-        if (next !== undefined) go(watchHref(next, list?.id).slice(1))
+        if (next !== undefined) navigate(watchHref(next, list?.id).slice(1))
     }
 
     const chooseQuality = (quality: string) => {
@@ -261,7 +261,7 @@ function Playing({ video, listId, at }: { video: Video; listId?: string; at?: nu
                       ? `Downloading ${String(Math.round(fetching * 100))}%`
                       : 'Download',
             icon: <Download aria-hidden />,
-            onSelect: () => (download !== undefined ? go('/downloads') : startDownload()),
+            onSelect: () => (download !== undefined ? navigate('/downloads') : startDownload()),
             render: (
                 <DownloadButton
                     state={downloadState}

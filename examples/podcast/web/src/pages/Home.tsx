@@ -7,7 +7,7 @@ import { Artwork } from '@winterop-com/sokkel-ui-media/Artwork'
 import { MediaCard, MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { Compass } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { EPISODES, episodeById, showById } from '../catalog'
 import { EpisodeList, Nothing } from '../parts'
 import { lengthOf } from '../script'
@@ -61,7 +61,7 @@ export function Home() {
                     flush
                     title="Up next"
                     actions={
-                        <Button size="sm" variant="outline" onClick={() => go('/queue')}>
+                        <Button size="sm" variant="outline" onClick={() => navigate('/queue')}>
                             Queue
                         </Button>
                     }
@@ -77,7 +77,7 @@ export function Home() {
                         icon={<Compass aria-hidden />}
                         title="Nothing new to play"
                         action={
-                            <Button size="sm" variant="outline" onClick={() => go('/discover')}>
+                            <Button size="sm" variant="outline" onClick={() => navigate('/discover')}>
                                 Discover
                             </Button>
                         }

@@ -2,7 +2,7 @@ import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { SearchResults } from '@winterop-com/sokkel-ui/SearchResults'
 import { countFacets, filterGroups, type SearchChosen } from '@winterop-com/sokkel-ui/lib/search'
 import { useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { useDesk } from '../desk'
 import { routeOf, searchDesk } from '../search'
@@ -27,7 +27,7 @@ export function Search({ query }: { query: string }) {
                 facets={countFacets(groups, [{ id: 'case', title: 'Case' }], chosen, 'Found')}
                 chosen={chosen}
                 onChosenChange={setChosen}
-                onOpen={(result) => go(routeOf(result))}
+                onOpen={(result) => navigate(routeOf(result))}
                 state={desk.ready ? 'done' : 'loading'}
                 words={{
                     placeholder: 'Search every case',

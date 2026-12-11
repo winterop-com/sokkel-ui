@@ -39,7 +39,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
 import { useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 
 import { forwardAll, households, ME, onServerDownChange, probe, receipts, SERVER, serverDown, setServerDown } from './data/backend'
@@ -178,7 +178,7 @@ export function App() {
 
     const openSettings = (at = 'appearance') => {
         setSection(at)
-        if (!settingsRoute.open) go('/settings')
+        if (!settingsRoute.open) navigate('/settings')
     }
 
     const sendOn = () => {
@@ -201,7 +201,7 @@ export function App() {
     }
 
     const palette: PaletteGroup[] = [
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Pages' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Pages' }),
         {
             title: 'Forms',
             commands: FORMS.map((form) => ({
@@ -210,7 +210,7 @@ export function App() {
                 icon: ClipboardList,
                 code: form.id,
                 keywords: [KIND[form.kind].label],
-                onSelect: () => go(`/forms/${form.id}`),
+                onSelect: () => navigate(`/forms/${form.id}`),
             })),
         },
         {
@@ -383,7 +383,8 @@ export function App() {
                         paletteSearch={{
                             search,
                             minQuery: 2,
-                            onOpen: (result, group) => go(group.kind === 'responses' ? `/responses/${result.id}` : `/people/${result.id}`),
+                            onOpen: (result, group) =>
+                                navigate(group.kind === 'responses' ? `/responses/${result.id}` : `/people/${result.id}`),
                         }}
                         paletteFoot={{ mark: <TidevannMark />, name: 'Records' }}
                         paletteWords={{
@@ -439,7 +440,7 @@ export function App() {
                                         ]}
                                         onCheck={server.check}
                                     >
-                                        <DropdownMenuItem onClick={() => go('/server')}>
+                                        <DropdownMenuItem onClick={() => navigate('/server')}>
                                             <ServerCog aria-hidden />
                                             What this server offers
                                         </DropdownMenuItem>

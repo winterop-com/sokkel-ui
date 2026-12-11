@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { dateOfMoment, SERVICE_IDS, SERVICES, SITES } from '../data'
 import { layout as layoutStore, setLayout, useServiceOrder } from '../layout'
 import { useLive } from '../live'
@@ -116,7 +116,7 @@ export function Overview({ options, onReport }: { options: Settings; onReport: (
                             open={open}
                             selected={site}
                             onSelectedChange={setSite}
-                            onIncident={(incident) => go(`/incidents/${incident.id}`)}
+                            onIncident={(incident) => navigate(`/incidents/${incident.id}`)}
                             className="min-h-80 flex-1"
                         />
                     </DashboardPanel>
@@ -128,7 +128,7 @@ export function Overview({ options, onReport }: { options: Settings; onReport: (
                         subtitle={open.length === 0 ? 'none' : String(open.length)}
                         flush
                         actions={
-                            <Button variant="ghost" size="sm" onClick={() => go('/incidents')}>
+                            <Button variant="ghost" size="sm" onClick={() => navigate('/incidents')}>
                                 All
                             </Button>
                         }
@@ -158,7 +158,7 @@ export function Overview({ options, onReport }: { options: Settings; onReport: (
                             services={services}
                             health={state.health}
                             uptime={uptime}
-                            onDay={(service, day) => go(`/services/${service.id}/${day.date}`)}
+                            onDay={(service, day) => navigate(`/services/${service.id}/${day.date}`)}
                         />
                     </DashboardPanel>
                 )
@@ -209,7 +209,7 @@ export function Overview({ options, onReport }: { options: Settings; onReport: (
                         subtitle={rows.onCall === undefined ? undefined : 'now'}
                         flush
                         actions={
-                            <Button variant="ghost" size="sm" onClick={() => go('/on-call')}>
+                            <Button variant="ghost" size="sm" onClick={() => navigate('/on-call')}>
                                 Rotation
                             </Button>
                         }

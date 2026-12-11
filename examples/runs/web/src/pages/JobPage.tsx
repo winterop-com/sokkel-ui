@@ -13,7 +13,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { ListChecks, Pause, Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useActions } from '../actions'
 import { saveJob } from '../backend'
 import { counted, PEOPLE, PROJECTS, stamp, took, type Cadence, type Job, type Person, type Project } from '../model'
@@ -69,7 +69,7 @@ export function JobPage({ id }: { id: string }) {
                     <EmptyTitle>No job {id}</EmptyTitle>
                     <EmptyDescription>It may have been deleted, or the demo data reset.</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/jobs')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/jobs')}>
                     <ListChecks aria-hidden />
                     All jobs
                 </Button>

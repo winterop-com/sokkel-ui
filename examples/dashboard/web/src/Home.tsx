@@ -18,7 +18,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { createDashboard, deleteDashboard, duplicateDashboard, inOrder, renameDashboard } from './actions'
 import { dashboards, prefs as prefsStore } from './collections'
@@ -189,7 +189,11 @@ export function Home({ frame }: { frame: Frame }) {
                         {all.length === 0 ? 'Make a dashboard to put widgets on.' : `There is no dashboard at #/${route.join('/')}.`}
                     </EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => (all.length === 0 ? setAsking({ kind: 'new' }) : go('/dashboards'))}>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => (all.length === 0 ? setAsking({ kind: 'new' }) : navigate('/dashboards'))}
+                >
                     {all.length === 0 ? 'New dashboard' : 'See every dashboard'}
                 </Button>
             </Empty>
@@ -212,8 +216,8 @@ export function Home({ frame }: { frame: Frame }) {
                                 name="ada"
                                 where="tidevann.example.org"
                                 local
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />

@@ -34,7 +34,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { Dialogs } from './Dialogs'
 import { badName, clock, counted, fileOrder, kindOf, KINDS, PROJECTS, stem, type FileKind, type Project, type WorkFile } from './model'
@@ -225,7 +225,7 @@ export function Studio({ frame }: { frame: Frame }) {
                 },
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         fileCommands('Files', byName, 5),
         {
             title: 'Tables',
@@ -361,8 +361,8 @@ export function Studio({ frame }: { frame: Frame }) {
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
-                            onSettings={() => go('/settings')}
-                            onAppearance={() => go(APPEARANCE)}
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate(APPEARANCE)}
                         />
                     }
                 />
@@ -443,7 +443,7 @@ function Gone() {
                 <EmptyTitle>Nothing here</EmptyTitle>
                 <EmptyDescription>The address is wrong, or what it named was deleted.</EmptyDescription>
             </EmptyHeader>
-            <Button size="sm" variant="outline" onClick={() => go('/')}>
+            <Button size="sm" variant="outline" onClick={() => navigate('/')}>
                 Back to the workspace
             </Button>
         </Empty>

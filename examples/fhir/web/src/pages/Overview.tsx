@@ -11,7 +11,7 @@ import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { useMemo } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { conceptText } from '../data/model'
 import { history, resources, SERVER, type Version } from '../data/server'
@@ -72,7 +72,7 @@ export function Overview() {
                                     variant="tile"
                                     label={one.type}
                                     value={NUMBER.format(one.count)}
-                                    onSelect={() => go(one.type === 'Library' ? '/cql' : `/resources/${one.type}`)}
+                                    onSelect={() => navigate(one.type === 'Library' ? '/cql' : `/resources/${one.type}`)}
                                 />
                             ))}
                     </Columns>
@@ -85,7 +85,7 @@ export function Overview() {
                             rows={recent}
                             rowKey={(row) => row.id}
                             onOpen={(row) =>
-                                go(
+                                navigate(
                                     row.type === 'Library' && row.change !== 'delete'
                                         ? `/cql/${row.key.split('/')[1] ?? ''}`
                                         : `/resources/${row.key}`,

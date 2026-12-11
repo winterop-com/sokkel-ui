@@ -8,7 +8,7 @@ import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@winterop-com/sokkel-ui/primitives/select'
 import { useEffect, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { incidents, nextCode, type Person, SERVICES, type ServiceId, type Severity, SITES, updateId } from '../data'
 import { useRows } from '../rows'
 import { healthCss } from '../status'
@@ -91,7 +91,7 @@ export function NewIncidentDialog({
             })
             .then((made) => {
                 onOpenChange(false)
-                go(`/incidents/${made.id}`)
+                navigate(`/incidents/${made.id}`)
             })
             .finally(() => setBusy(false))
     }

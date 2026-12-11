@@ -13,7 +13,7 @@ import { addDays, format } from 'date-fns'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { shownEvents, type Shown } from '../model'
 import type { Settings } from '../settings'
 import { calendarOf, type CalendarId, type EventRow } from '../sim/calendar'
@@ -81,7 +81,7 @@ export function Agenda({
     const events = shownEvents(found, hidden, anchor, last, options.zone)
     const days = Array.from({ length: span }, (_, index) => addDays(anchor, index))
     const empty = days.every((day) => eventsOn(events, day).length === 0)
-    const goTo = (day: Date) => go(`/agenda/${dayKey(day)}`)
+    const goTo = (day: Date) => navigate(`/agenda/${dayKey(day)}`)
     return (
         <Stack gap="none" className="h-full min-h-0">
             <Toolbar

@@ -4,7 +4,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Pencil, Trash2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { LABEL_WORDS, zones, type ZoneRow } from '../data'
 import { cameraOf } from '../sim/world'
 import { useWatch } from '../watch'
@@ -15,7 +15,7 @@ const TONE_WORDS = { primary: 'Counts', warning: 'Warns', critical: 'Alerts' } a
 /** Opens a zone on its camera's page, chosen so its corners can be moved. */
 function editZone(zone: ZoneRow): void {
     chosenZone.set(zone.id)
-    go(`/cameras/${zone.camera}`)
+    navigate(`/cameras/${zone.camera}`)
 }
 
 /** Every zone on every camera: what it watches for, how loud it is, and what it raised; each edited on its camera. */

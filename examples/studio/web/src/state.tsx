@@ -6,7 +6,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { files as fileRows, prefs as prefRows, runs as runRows } from './backend'
 import { DEFAULT_PREFS, fileOrder, kindOf, type FileKind, type Prefs, type Project, type Run, type WorkFile } from './model'
 import { template } from './seed'
@@ -179,7 +179,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         [setPrefs],
     )
 
-    const open = useCallback((id: string) => go(tabHref(id)), [])
+    const open = useCallback((id: string) => navigate(tabHref(id)), [])
 
     const closeNow = useCallback(
         (ids: readonly string[]) => {
@@ -190,7 +190,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
                 const at = now.tabs.indexOf(now.active)
                 const next = tabs[Math.min(at, tabs.length - 1)] ?? null
                 void setPrefs({ tabs, active: next })
-                go(next === null ? '/' : tabHref(next))
+                navigate(next === null ? '/' : tabHref(next))
             } else void setPrefs({ tabs })
         },
         [drop, setPrefs],
@@ -209,7 +209,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         const made = await fileRows
             .create({ project, kind, name: `${name}${kindOf(kind).extension}`, text: template(kind, name, project), updated: Date.now() })
             .catch(failed('The file was not made'))
-        go(tabHref(made.id))
+        navigate(tabHref(made.id))
         return made
     }, [])
 

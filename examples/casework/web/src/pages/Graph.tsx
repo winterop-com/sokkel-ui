@@ -3,7 +3,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { NetworkGraph, type NetworkLink, type NetworkNode } from '@winterop-com/sokkel-ui-graph/NetworkGraph'
 import { useMemo, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import type { CaseView } from '../desk'
 import { counted } from '../format'
@@ -62,7 +62,7 @@ export function Graph({ view }: { view: CaseView }) {
                 links={links}
                 frame="filled"
                 onSelect={(id) => {
-                    if (id !== null) go(`/cases/${caseId}/entities/${id}`)
+                    if (id !== null) navigate(`/cases/${caseId}/entities/${id}`)
                 }}
                 words={{ label: 'The entities and their links' }}
                 className="min-h-96 flex-1"

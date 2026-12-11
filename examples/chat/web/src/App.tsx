@@ -36,7 +36,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { channels as channelStore, ME, messages as messageStore, personOf, TEAMMATES, type Channel } from './data'
 import { Dialogs } from './dialogs'
@@ -204,7 +204,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                               icon: Phone,
                               onSelect: () => {
                                   if (call === null) startCall(channel.id)
-                                  go('/call')
+                                  navigate('/call')
                               },
                           },
                       ],
@@ -231,7 +231,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                 id: `go-${one.id}`,
                 label: placeName(one),
                 icon: one.kind === 'private' ? Lock : one.kind === 'direct' ? MessageSquare : Hash,
-                onSelect: () => go(`/c/${one.id}`),
+                onSelect: () => navigate(`/c/${one.id}`),
             })),
         },
         ...placeCommands(
@@ -245,7 +245,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                     ],
                 },
             ],
-            (href) => go(href.slice(1)),
+            (href) => navigate(href.slice(1)),
             { title: 'Go to' },
         ),
         ...frame.palette,
@@ -365,8 +365,8 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                                     name={ME}
                                     collapsed
                                     where="tidevann.example.org"
-                                    onSettings={() => go('/settings')}
-                                    onAppearance={() => go(APPEARANCE)}
+                                    onSettings={() => navigate('/settings')}
+                                    onAppearance={() => navigate(APPEARANCE)}
                                 />
                             }
                         />
@@ -376,7 +376,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                             title="Tidevann"
                             sections={sections}
                             active={channel?.id}
-                            onSelect={(id) => go(id === 'threads' || id === 'saved' ? `/${id}` : `/c/${id}`)}
+                            onSelect={(id) => navigate(id === 'threads' || id === 'saved' ? `/${id}` : `/c/${id}`)}
                             find
                             query={find}
                             onQueryChange={setFind}
@@ -410,7 +410,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                                 }}
                                 onSeeAll={(query) => {
                                     setTopQuery('')
-                                    go(`/search/${encodeURIComponent(query)}`)
+                                    navigate(`/search/${encodeURIComponent(query)}`)
                                 }}
                                 words={{ placeholder: 'Search Tidevann' }}
                             />

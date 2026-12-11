@@ -4,7 +4,7 @@ import type { TaskState } from '@winterop-com/sokkel-ui/TaskCard'
 import type { Track } from '@winterop-com/sokkel-ui-tracking/track'
 import { Check, Crosshair, Pause, Pencil, Play, X } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { entries, KIND_LABEL, ME, PRIORITY_LABEL, tasks, type Task, type TaskEndRow } from '../data'
 import { picked } from '../watch'
 
@@ -119,7 +119,7 @@ export function TaskList({
                     reason: tracks.some((each) => each.id === task.to.track) ? undefined : `${task.to.name} is not in the picture now.`,
                     onSelect: () => {
                         picked.set(task.to.track)
-                        go('/watch')
+                        navigate('/watch')
                     },
                 },
             ]}

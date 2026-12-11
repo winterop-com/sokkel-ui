@@ -13,7 +13,7 @@ import { MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { channelById, videosOf, type Video } from '../catalog'
 import { follows, setFollowing, useById, watched } from '../data'
 import { daysAgo, plural, short } from '../format'
@@ -53,7 +53,10 @@ export function Channel({ id, tab }: { id: string; tab: 'videos' | 'about' }) {
                     toast.add({ title: on ? `Following ${channel.name}` : `Stopped following ${channel.name}` })
                 }}
             />
-            <Tabs value={tab} onValueChange={(value) => go(value === 'about' ? `/channel/${channel.id}/about` : `/channel/${channel.id}`)}>
+            <Tabs
+                value={tab}
+                onValueChange={(value) => navigate(value === 'about' ? `/channel/${channel.id}/about` : `/channel/${channel.id}`)}
+            >
                 <TabsList variant="line">
                     <TabsTrigger value="videos">Videos</TabsTrigger>
                     <TabsTrigger value="about">About</TabsTrigger>
@@ -64,7 +67,7 @@ export function Channel({ id, tab }: { id: string; tab: 'videos' | 'about' }) {
                     <Toolbar
                         end={
                             newest !== undefined && (
-                                <Button size="sm" variant="outline" onClick={() => go(watchHref(sorted[0] ?? newest).slice(1))}>
+                                <Button size="sm" variant="outline" onClick={() => navigate(watchHref(sorted[0] ?? newest).slice(1))}>
                                     <Play aria-hidden />
                                     Play
                                 </Button>

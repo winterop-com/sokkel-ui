@@ -36,7 +36,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { savingNote, useSaving } from 'tidevann-shared/backend'
 import type { Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { answerAll } from './assistant'
 import { prefs as prefsStore, scenes, scripts as scriptStore } from './collections'
 import { line, stamp } from './console'
@@ -343,7 +343,7 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
                     icon: Plus,
                     onSelect: () => add(id),
                 })),
-                { id: 'settings', label: 'Settings', icon: Settings2, onSelect: () => go('/settings') },
+                { id: 'settings', label: 'Settings', icon: Settings2, onSelect: () => navigate('/settings') },
             ],
         },
         ...frame.palette,
@@ -409,7 +409,7 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
                             >
                                 <Redo2 />
                             </IconButton>
-                            <IconButton label="Settings" side="bottom" onClick={() => go('/settings')}>
+                            <IconButton label="Settings" side="bottom" onClick={() => navigate('/settings')}>
                                 <Settings2 />
                             </IconButton>
                         </Row>

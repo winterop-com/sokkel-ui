@@ -12,7 +12,7 @@ import { SortableList } from '@winterop-com/sokkel-ui/Sortable'
 import { ArrowDown, ArrowUp, Play, Shuffle, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { seedOf, videoById, type Video } from '../catalog'
 import { playlists, useRows, WATCH_LATER } from '../data'
 import { plural } from '../format'
@@ -48,7 +48,7 @@ export function Playlist({ id }: { id: string }) {
         )
         void save({ videos: order.map((one) => one.id) }).then(() => {
             const first = order[0]
-            if (first !== undefined) go(watchHref(first, list.id).slice(1))
+            if (first !== undefined) navigate(watchHref(first, list.id).slice(1))
         })
     }
     return (
@@ -85,7 +85,7 @@ export function Playlist({ id }: { id: string }) {
                         <Button
                             size="sm"
                             disabled={videos.length === 0}
-                            onClick={() => videos[0] !== undefined && go(watchHref(videos[0], list.id).slice(1))}
+                            onClick={() => videos[0] !== undefined && navigate(watchHref(videos[0], list.id).slice(1))}
                         >
                             <Play aria-hidden />
                             Play all
@@ -110,7 +110,7 @@ export function Playlist({ id }: { id: string }) {
                         <EmptyDescription>Save a video to {list.name} from its menu or from Save on its page.</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                        <Button size="sm" variant="outline" onClick={() => go('/')}>
+                        <Button size="sm" variant="outline" onClick={() => navigate('/')}>
                             Find videos
                         </Button>
                     </EmptyContent>
@@ -163,7 +163,7 @@ export function Playlist({ id }: { id: string }) {
                     onConfirm: () => {
                         void playlists.remove(list.id).then(() => toast.add({ title: `${list.name} deleted` }))
                         setDeleting(false)
-                        go('/playlists')
+                        navigate('/playlists')
                     },
                 }}
             />

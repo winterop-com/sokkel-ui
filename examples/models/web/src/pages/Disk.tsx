@@ -10,7 +10,7 @@ import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { Settings2, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useDeleteModels } from '../actions'
 import { pathOf, usageOf } from '../data/disk'
 import { bytes, counted, GB } from '../data/format'
@@ -106,7 +106,7 @@ export function DiskPage() {
                 title="Disk usage"
                 description={`The library's root, ${prefs.root}, is on ${usage.disk.name}.`}
                 actions={
-                    <Button size="sm" variant="outline" onClick={() => go('/settings')}>
+                    <Button size="sm" variant="outline" onClick={() => navigate('/settings')}>
                         <Settings2 aria-hidden />
                         Change the root
                     </Button>
@@ -174,7 +174,7 @@ export function DiskPage() {
                     columns={COPY_COLUMNS}
                     rows={copies}
                     rowKey={(row) => row.name}
-                    onOpen={(row) => go(`/library/${row.kept[0].id}`)}
+                    onOpen={(row) => navigate(`/library/${row.kept[0].id}`)}
                     rowActions={(row) => [
                         {
                             id: 'trim',

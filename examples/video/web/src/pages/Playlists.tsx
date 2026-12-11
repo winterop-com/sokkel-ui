@@ -9,7 +9,7 @@ import { Artwork } from '@winterop-com/sokkel-ui-media/Artwork'
 import { MediaCard, MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { Play, Trash2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { videoById } from '../catalog'
 import { posterOf } from '../clips'
 import { playlists, useRows, WATCH_LATER, type Playlist } from '../data'
@@ -30,12 +30,12 @@ export function PlaylistCard({ list }: { list: Playlist }) {
             cover={<Artwork src={first === undefined ? undefined : posterOf(first)} seed={list.id} wide />}
             badge={String(list.videos.length)}
             href={list.id === WATCH_LATER ? '#/later' : `#/playlist/${list.id}`}
-            onPlay={first === undefined ? undefined : () => go(watchHref(first, list.id).slice(1))}
+            onPlay={first === undefined ? undefined : () => navigate(watchHref(first, list.id).slice(1))}
             menu={
                 <>
                     <DropdownMenuItem
                         disabled={first === undefined}
-                        onClick={() => first !== undefined && go(watchHref(first, list.id).slice(1))}
+                        onClick={() => first !== undefined && navigate(watchHref(first, list.id).slice(1))}
                     >
                         <Play aria-hidden />
                         Play all
@@ -80,7 +80,7 @@ export function Playlists() {
                                 (list) =>
                                     void toast.add({
                                         title: `${list.name} made`,
-                                        actionProps: { children: 'Open', onClick: () => go(`/playlist/${list.id}`) },
+                                        actionProps: { children: 'Open', onClick: () => navigate(`/playlist/${list.id}`) },
                                     }),
                             )
                         }

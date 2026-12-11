@@ -10,7 +10,7 @@ import { MediaCard, MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { ReorderableTrackList } from '@winterop-com/sokkel-ui-media/ReorderableTrackList'
 import { ListMusic, Pencil, Play, Plus, Shuffle, Trash2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { lengthOfSongs, minutes, songOf, type Song } from '../catalog'
 import { changePlaylist, playlists, useRows, type Playlist } from '../data'
 import { queueSongs, RowMenu, SONG_DRAG, SongActions, useStarredSongs } from '../parts/actions'
@@ -108,7 +108,11 @@ export function PlaylistPage({ id }: { id: string }) {
     const starred = useStarredSongs()
     if (playlist === undefined) {
         return (
-            <Nothing icon={ListMusic} title="No such playlist" action={{ label: 'Go to the playlists', onClick: () => go('/playlists') }}>
+            <Nothing
+                icon={ListMusic}
+                title="No such playlist"
+                action={{ label: 'Go to the playlists', onClick: () => navigate('/playlists') }}
+            >
                 It may have been deleted.
             </Nothing>
         )
@@ -196,7 +200,7 @@ export function PlaylistPage({ id }: { id: string }) {
                 <Nothing
                     icon={ListMusic}
                     title="Nothing on this playlist yet"
-                    action={{ label: 'Browse the albums', onClick: () => go('/albums') }}
+                    action={{ label: 'Browse the albums', onClick: () => navigate('/albums') }}
                 >
                     Add a song from its menu, or a whole album from its page.
                 </Nothing>

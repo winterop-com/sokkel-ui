@@ -4,7 +4,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useEffect, useRef } from 'react'
 
 import { useFrame } from 'tidevann-shared/frame'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { Board } from './Board'
 import { type Incident, SERVICE_IDS, SITE_BY_ID, SITES } from './data'
 import { live, startLive } from './live'
@@ -40,7 +40,7 @@ function tellChange(name: string, from: Health, to: Health, path: string): void 
         description: `It was ${from}.`,
         type: KIND[to],
         timeout: 6000,
-        actionProps: { children: 'Open', onClick: () => go(path) },
+        actionProps: { children: 'Open', onClick: () => navigate(path) },
     })
 }
 
@@ -72,7 +72,7 @@ function Notices() {
         if (last === null || notify() === 'off') return
         for (const row of incidents) {
             const was = last.get(row.id)
-            const open = () => go(`/incidents/${row.id}`)
+            const open = () => navigate(`/incidents/${row.id}`)
             if (was === undefined && row.state !== 'resolved') {
                 notices.add({
                     title: `${row.code} opened`,

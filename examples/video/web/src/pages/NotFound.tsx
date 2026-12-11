@@ -1,7 +1,7 @@
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 /** An address that leads nowhere: a page, a channel or a playlist that is not there. */
 export function NotFound({ what = 'page' }: { what?: 'page' | 'channel' | 'playlist' }) {
@@ -14,7 +14,7 @@ export function NotFound({ what = 'page' }: { what?: 'page' | 'channel' | 'playl
                 </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-                <Button variant="outline" size="sm" onClick={() => go('/')}>
+                <Button variant="outline" size="sm" onClick={() => navigate('/')}>
                     Go home
                 </Button>
             </EmptyContent>

@@ -12,7 +12,7 @@ import { lazy, Suspense, useEffect } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { useActions } from './actions'
 import { clock, dayOf } from './model'
@@ -70,7 +70,7 @@ export function Console({ frame }: { frame: Frame }) {
     ]
 
     const palette: PaletteGroup[] = [
-        ...placeCommands(groups, (href) => go(href.slice(1))),
+        ...placeCommands(groups, (href) => navigate(href.slice(1))),
         {
             title: 'Jobs',
             rank: 5,
@@ -80,7 +80,7 @@ export function Console({ frame }: { frame: Frame }) {
                 code: job.id,
                 icon: ListChecks,
                 hint: job.project,
-                onSelect: () => go(`/jobs/${job.id}`),
+                onSelect: () => navigate(`/jobs/${job.id}`),
             })),
         },
         {
@@ -128,7 +128,7 @@ export function Console({ frame }: { frame: Frame }) {
                     <EmptyTitle>Nothing at this address</EmptyTitle>
                     <EmptyDescription>The console has no page at #/{settings.route.join('/')}.</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/')}>
                     Go to the overview
                 </Button>
             </Empty>
@@ -150,8 +150,8 @@ export function Console({ frame }: { frame: Frame }) {
                         <AccountMenu
                             name={me}
                             where="tidevann.example.org"
-                            onSettings={() => go('/settings')}
-                            onAppearance={() => go(APPEARANCE)}
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate(APPEARANCE)}
                             onSignOut={() => void setPrefs({ user: null })}
                         />
                     }
@@ -162,7 +162,7 @@ export function Console({ frame }: { frame: Frame }) {
                     trail={trail}
                     actions={
                         <>
-                            <Button variant="ghost" size="sm" square aria-label="Settings" onClick={() => go('/settings')}>
+                            <Button variant="ghost" size="sm" square aria-label="Settings" onClick={() => navigate('/settings')}>
                                 <Settings aria-hidden />
                             </Button>
                         </>

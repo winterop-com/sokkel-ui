@@ -32,7 +32,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
 import { useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 
 import { indicators, ME, programRules, SERVER, validationRules } from './data/backend'
@@ -131,11 +131,11 @@ export function App() {
 
     const openSettings = (at = 'appearance') => {
         setSection(at)
-        if (!settingsRoute.open) go('/settings')
+        if (!settingsRoute.open) navigate('/settings')
     }
 
     const palette: PaletteGroup[] = [
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Pages' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Pages' }),
         {
             title: 'Server version',
             verb: 'Switch',
@@ -309,7 +309,7 @@ export function App() {
                             paletteSearch={{
                                 search,
                                 minQuery: 2,
-                                onOpen: (result, group) => go(`/${group.kind}/${result.id}`),
+                                onOpen: (result, group) => navigate(`/${group.kind}/${result.id}`),
                             }}
                             paletteFoot={{ mark: <TidevannMark />, name: 'DHIS2 Workbench' }}
                             paletteWords={{ placeholder: 'Go to a page, find an indicator, a rule or a data element' }}
@@ -365,7 +365,7 @@ export function App() {
                                                     </DropdownMenuRadioGroup>
                                                 </DropdownMenuSubContent>
                                             </DropdownMenuSub>
-                                            <DropdownMenuItem onClick={() => go('/functions')}>
+                                            <DropdownMenuItem onClick={() => navigate('/functions')}>
                                                 <FunctionSquare aria-hidden />
                                                 What this version knows
                                             </DropdownMenuItem>

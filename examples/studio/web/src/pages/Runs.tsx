@@ -13,7 +13,7 @@ import { RunGraph } from '@winterop-com/sokkel-ui-graph/RunGraph'
 import { FileCode, History, Play, Square } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { Pane, RunLog } from '../editors/parts'
 import { clock, counted, sayDuration, type Run } from '../model'
 import { useStudio } from '../state'
@@ -87,7 +87,7 @@ export function RunsPage() {
                     rows={shown}
                     rowKey={(run) => run.id}
                     search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
-                    onOpen={(run) => go(`/runs/${run.id}`)}
+                    onOpen={(run) => navigate(`/runs/${run.id}`)}
                     words={{ rows: (count) => counted(count, 'run') }}
                     empty="No run matches."
                     minWidth="44rem"
@@ -107,7 +107,7 @@ export function RunPage({ id }: { id: string }) {
 
     const again = () => {
         if (file === undefined) return
-        void start(file.id).then((made) => made !== undefined && go(`/runs/${made.id}`))
+        void start(file.id).then((made) => made !== undefined && navigate(`/runs/${made.id}`))
     }
 
     useCommands(
@@ -146,7 +146,7 @@ export function RunPage({ id }: { id: string }) {
                     <EmptyTitle>No such run</EmptyTitle>
                     <EmptyDescription>It may be from before the demo data was reset.</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/runs')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/runs')}>
                     <History aria-hidden />
                     All runs
                 </Button>
