@@ -3,6 +3,7 @@
 import type { DragEndEvent, DragMoveEvent } from '@dnd-kit/core'
 import { ChevronRight } from 'lucide-react'
 import {
+    Children,
     createContext,
     useContext,
     useId,
@@ -109,13 +110,19 @@ export interface BoardProps {
     onColumnMove?: (from: number, to: number) => void
     /** The width of a column, and of a lane's cell. */
     columnWidth?: string
+    /**
+     * Lays the board out in lanes: its children (a `BoardHeads`, then the `BoardLane`s) stacked 4
+     * apart. Without it the children are the columns, side by side 12 apart and as tall as the board.
+     */
+    lanes?: boolean
     children: ReactNode
     className?: string
 }
 
 /**
- * A board of cards in drop zones, the ground a board's columns or lanes stand on. It scrolls
- * sideways when the columns are wider than the room, and moves cards by drag and drop.
+ * A board of cards in drop zones, the ground a board's columns or lanes stand on. It lays its
+ * columns out side by side, 12 apart and as tall as the board, or with `lanes` its column heads and
+ * lanes stacked; it scrolls sideways when they are wider than the room, and moves cards by drag and drop.
  *
  * A mouse drags once it has moved a few pixels with the button held; a finger holds still for
  * a moment first, so a swipe still scrolls; a card's grip picks it up from the keyboard with
@@ -129,7 +136,7 @@ export interface BoardProps {
  * is, a `locked` zone or column neither gives nor takes a card, and `canDrop` refuses any other
  * place, so no line shows where a card cannot go.
  */
-export function Board({ onMove, canDrop, onColumnMove, columnWidth = '18rem', children, className }: BoardProps) {
+export function Board({ onMove, canDrop, onColumnMove, columnWidth = '18rem', lanes = false, children, className }: BoardProps) {
     const kind = useId()
     const columnKind = `${kind}:column`
     const root = useRef<HTMLDivElement>(null)
@@ -236,7 +243,9 @@ export function Board({ onMove, canDrop, onColumnMove, columnWidth = '18rem', ch
                     className={cn('relative min-h-0 overflow-auto', className)}
                     style={{ '--board-column': columnWidth } as CSSProperties}
                 >
-                    {children}
+                    <div data-board-layout className={cn('flex w-max', lanes ? 'min-w-full flex-col gap-1' : 'h-full items-stretch gap-3')}>
+                        {children}
+                    </div>
                 </div>
             </DragDrop>
         </BoardContext.Provider>
@@ -401,6 +410,25 @@ export function BoardGrip({ label, move, ...props }: BoardGripProps) {
     const item = useContext(ItemContext)
     if (item === null) return null
     return <DragGrip size="xs" {...props} handle={item.handle} label={label ?? (move ?? words.move)(item.label)} />
+}
+
+export interface BoardHeadsProps {
+    /** The columns' heads, a `BoardColumnHead` each, in the columns' order. */
+    children: ReactNode
+}
+
+/**
+ * The column heads of a board with lanes: a row over the lanes that stays in view as the board
+ * scrolls down, each head over its column with a rule under it.
+ */
+export function BoardHeads({ children }: BoardHeadsProps) {
+    return (
+        <div data-board-heads className="sticky top-0 z-20 flex gap-3 bg-background">
+            {Children.map(children, (head) => (
+                <div className="w-(--board-column) shrink-0 border-b border-border px-1.5">{head}</div>
+            ))}
+        </div>
+    )
 }
 
 /** The words a board lane says. */

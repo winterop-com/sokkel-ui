@@ -18,7 +18,7 @@ import {
 import { useState, type ReactNode } from 'react'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
-import { Board as BoardArea, BoardDrop, BoardLane, type BoardMove } from '@winterop-com/sokkel-ui/board/Board'
+import { Board as BoardArea, BoardDrop, BoardHeads, BoardLane, type BoardMove } from '@winterop-com/sokkel-ui/board/Board'
 import { BoardCard, BoardLabel } from '@winterop-com/sokkel-ui/board/BoardCard'
 import { BoardColumn, BoardColumnHead } from '@winterop-com/sokkel-ui/board/BoardColumn'
 import { BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
@@ -603,9 +603,10 @@ function BoardApp({
                         onColumnMove={(from, to) => setColumns(reorder(columns, from, to))}
                         columnWidth="min(17rem, calc(100vw - 4rem))"
                         className="flex-1 snap-x snap-mandatory px-(--density-page-inset) pb-4 md:snap-none"
+                        lanes={lanes}
                     >
                         {!lanes ? (
-                            <Row gap="md" align="stretch" className="h-full w-max">
+                            <>
                                 {columns.map((column) => {
                                     const cards = shown.filter((item) => item.column === column.id)
                                     return (
@@ -623,10 +624,10 @@ function BoardApp({
                                         </BoardColumn>
                                     )
                                 })}
-                            </Row>
+                            </>
                         ) : (
-                            <Stack gap="2xs" className="w-max">
-                                <Row gap="md" className="sticky top-0 z-20 bg-background">
+                            <>
+                                <BoardHeads>
                                     {columns.map((column) => (
                                         <BoardColumnHead
                                             key={column.id}
@@ -634,10 +635,9 @@ function BoardApp({
                                             icon={column.icon}
                                             count={items.filter((item) => item.column === column.id).length}
                                             limit={column.limit}
-                                            className="w-(--board-column) shrink-0 border-b border-border px-3"
                                         />
                                     ))}
-                                </Row>
+                                </BoardHeads>
                                 {PROJECTS.map((project) => (
                                     <BoardLane
                                         key={project.id}
@@ -660,7 +660,7 @@ function BoardApp({
                                         ))}
                                     </BoardLane>
                                 ))}
-                            </Stack>
+                            </>
                         )}
                     </BoardArea>
                 </Stack>

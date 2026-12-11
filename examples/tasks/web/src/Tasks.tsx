@@ -475,34 +475,32 @@ export function TasksDemo({ frame }: { frame: Frame }) {
                     <PageState loading={rows === undefined && error === undefined} error={error}>
                         {mine.view === 'board' ? (
                             <Board onMove={moveCard} className="min-h-0 flex-1">
-                                <Row gap="md" align="stretch" className="h-full w-max">
-                                    {STATES.map((state) => {
-                                        const held = inList.filter((task) => task.state === state).sort(byRank)
-                                        return (
-                                            <BoardColumn
-                                                key={state}
-                                                id={state}
-                                                title={COLUMNS[state].title}
-                                                icon={COLUMNS[state].icon}
-                                                count={held.length}
-                                                empty="Nothing here"
-                                            >
-                                                {held.map((task) => (
-                                                    <BoardCard
-                                                        key={task.id}
-                                                        id={task.id}
-                                                        title={task.title}
-                                                        assignee={{ name: task.assignee }}
-                                                        due={task.due === null ? undefined : dateOf(task.due)}
-                                                        now={now}
-                                                        done={isDone(task)}
-                                                        menu={<CardMenu task={task} onMove={(next) => moveTo(task, next)} />}
-                                                    />
-                                                ))}
-                                            </BoardColumn>
-                                        )
-                                    })}
-                                </Row>
+                                {STATES.map((state) => {
+                                    const held = inList.filter((task) => task.state === state).sort(byRank)
+                                    return (
+                                        <BoardColumn
+                                            key={state}
+                                            id={state}
+                                            title={COLUMNS[state].title}
+                                            icon={COLUMNS[state].icon}
+                                            count={held.length}
+                                            empty="Nothing here"
+                                        >
+                                            {held.map((task) => (
+                                                <BoardCard
+                                                    key={task.id}
+                                                    id={task.id}
+                                                    title={task.title}
+                                                    assignee={{ name: task.assignee }}
+                                                    due={task.due === null ? undefined : dateOf(task.due)}
+                                                    now={now}
+                                                    done={isDone(task)}
+                                                    menu={<CardMenu task={task} onMove={(next) => moveTo(task, next)} />}
+                                                />
+                                            ))}
+                                        </BoardColumn>
+                                    )
+                                })}
                             </Board>
                         ) : (
                             <DataTable

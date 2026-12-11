@@ -27,7 +27,7 @@
         ]
     },
     "anatomy": {
-        "board": "The ground the columns or lanes stand on: it scrolls sideways when they are wider than the room, and while a card is dragged near an edge it scrolls that way.",
+        "board": "The ground the columns or lanes stand on, and their layout: the columns side by side, 12 apart and as tall as the board (on a board of no set height, as tall as the tallest); with lanes, the heads then the lanes, 4 apart. It scrolls sideways when they are wider than the room, and while a card is dragged near an edge it scrolls that way.",
         "column": "One column, columnWidth wide, on a muted wash with corners by radius-surface: the head, the zone, then the foot. It is as tall as its cards up to the room it is given, and its zone scrolls on its own.",
         "head": "The column's icon, its title, and its count; at the end the app's actions, then the grip on a board that moves its columns.",
         "headTitle": "The column's title on one line, cut short.",
@@ -46,7 +46,8 @@
         "cardFoot": "With any of them: the due date (its calendar icon and the date, in critical-ink once passed and warning-ink on the day), the comment count and the checklist's done / total (in good-ink once all are done), each with its icon, then the assignee's avatar at the end.",
         "laneHead": "With lanes: a header across the board that stays in view as it scrolls sideways: the fold button, the lane's title and its count. Folded, the lane's cells are hidden.",
         "laneToggle": "The fold button at the lane head's start: a chevron turned down while the lane is open, named words.collapse, or words.expand while it is folded.",
-        "lane": "A lane's cells, one zone per column, lined up under the columns' heads, 12 apart."
+        "lane": "A lane's cells, one zone per column, lined up under the columns' heads, 12 apart.",
+        "heads": "With lanes: the columns' heads in a row over the lanes, 12 apart, each over its column with a 1px rule under it, on the background; it stays in view as the board scrolls down."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -70,6 +71,12 @@
             "default": 288,
             "does": "The width of a column, and of a lane's cell.",
             "sokkel-ui": "Board columnWidth (18rem)"
+        },
+        "lanes": {
+            "type": "boolean",
+            "default": false,
+            "does": "Lays the board out in lanes: the heads row, then each lane, stacked. Without it the board's children are its columns, laid side by side.",
+            "sokkel-ui": "Board lanes; BoardHeads holds the heads"
         },
         "limit": {
             "type": "number",
@@ -157,12 +164,20 @@
             "padY": 8,
             "gap": 8,
             "note": "The fold button 24 square with a 16 chevron, turned down while the lane is open."
+        },
+        "heads": {
+            "gap": 12,
+            "note": "Each head columnWidth wide, padded 6 more at each side than a column's own head, a 1px rule under it."
         }
     },
     "layout": {
         "columnGap": {
             "value": 12,
-            "note": "Between columns, and between a lane's cells. A lane lays its cells out itself; columns stand where the app puts them (the examples set them in a row 12 apart)."
+            "note": "Between columns, which the board lays out side by side, and between a lane's cells and the heads over them."
+        },
+        "laneGap": {
+            "value": 4,
+            "note": "Between the heads row and the lanes, and between lanes, on a board with lanes."
         },
         "dropLine": {
             "value": 2,
@@ -241,7 +256,8 @@
         "laneToggle": {
             "rest": {"ink": "muted-foreground", "radius": "radius-md"},
             "hover": {"ground": "hover", "ink": "foreground"}
-        }
+        },
+        "heads": {"rest": {"ground": "background", "rule": "border", "note": "The rule is under each head."}}
     },
     "keyboard": [
         {
@@ -332,7 +348,7 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "dnd-kit through the library's DragDrop: a mouse drags once it has moved a few pixels, a finger once it has held still a moment (so a swipe still scrolls), and the keyboard sensor picks up from a grip. dnd-kit's live region says each pickup, move and drop.",
-            "Board holds no layout of its own: it is the scrolling ground (overflow auto) and the drag's context, setting --board-column for the columns and lanes. A column is BoardColumn, a lane BoardLane, a zone BoardDrop, a card BoardCard or any content in a BoardItem.",
+            "Board is the scrolling ground (overflow auto) and the drag's context, setting --board-column, and lays its children out: the columns in a row (flex, gap-3, stretched to its height), or with lanes the BoardHeads and BoardLanes in a column (gap-1). A column is BoardColumn, a lane BoardLane, a zone BoardDrop, a card BoardCard or any content in a BoardItem.",
             "A card's control is a button covering the card (aria-pressed for selected), its words in a visually hidden span; the head's grip and menu stand over it. Anything marked data-no-drag keeps its own press.",
             "The title's whole text is its title attribute once it is cut short (useClamped).",
             "The due date is DueText; the assignee PersonAvatar at xs."

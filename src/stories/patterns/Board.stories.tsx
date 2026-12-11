@@ -8,7 +8,7 @@ import { BoardColumn } from '@winterop-com/sokkel-ui/board/BoardColumn'
 import { PeopleFilter } from '@winterop-com/sokkel-ui/PeopleFilter'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
-import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { pictureOf } from '../fixtures/portraits'
 
 /** The parts of a board: its cards, and its columns with their counts and limits. */
@@ -107,32 +107,30 @@ function ColumnsDemo() {
     ]
     return (
         <Board onMove={onMove} className="h-svh p-6">
-            <Row gap="md" align="stretch" className="h-full w-max">
-                {columns.map((column) => {
-                    const here = cards.filter((item) => item.column === column.id)
-                    return (
-                        <BoardColumn
-                            key={column.id}
-                            id={column.id}
-                            title={column.title}
-                            icon={column.icon}
-                            count={here.length}
-                            limit={column.limit}
-                            empty="No items"
-                            foot={
-                                <Button size="sm" variant="ghost" className="w-full justify-start text-muted-foreground">
-                                    <Plus aria-hidden />
-                                    Add item
-                                </Button>
-                            }
-                        >
-                            {here.map((item) => (
-                                <BoardCard key={item.id} id={item.id} code={item.id} title={item.title} now={NOW} />
-                            ))}
-                        </BoardColumn>
-                    )
-                })}
-            </Row>
+            {columns.map((column) => {
+                const here = cards.filter((item) => item.column === column.id)
+                return (
+                    <BoardColumn
+                        key={column.id}
+                        id={column.id}
+                        title={column.title}
+                        icon={column.icon}
+                        count={here.length}
+                        limit={column.limit}
+                        empty="No items"
+                        foot={
+                            <Button size="sm" variant="ghost" className="w-full justify-start text-muted-foreground">
+                                <Plus aria-hidden />
+                                Add item
+                            </Button>
+                        }
+                    >
+                        {here.map((item) => (
+                            <BoardCard key={item.id} id={item.id} code={item.id} title={item.title} now={NOW} />
+                        ))}
+                    </BoardColumn>
+                )
+            })}
         </Board>
     )
 }
