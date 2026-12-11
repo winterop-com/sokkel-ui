@@ -301,7 +301,7 @@ export function BoardDrop({ id, children, empty, label, locked = false, classNam
             >
                 {children}
                 {!hasCards && empty !== undefined && !over && (
-                    <div className="flex items-center justify-center rounded-md border border-dashed border-border px-3 py-6 text-xs text-faint">
+                    <div className="flex items-center justify-center rounded-md border border-dashed border-border px-3 py-6 text-xs text-muted-foreground">
                         {empty}
                     </div>
                 )}

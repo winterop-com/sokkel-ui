@@ -21,6 +21,9 @@ import { SERVER_MENU_WORDS, ServerMenu } from '@winterop-com/sokkel-ui/ServerMen
 import { SORTABLE_WORDS, SortableGrid, sortableStep } from '@winterop-com/sokkel-ui/Sortable'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { Unfoldable } from '@winterop-com/sokkel-ui/Unfoldable'
+import { Board, BOARD_GRIP_WORDS, BOARD_LANE_WORDS, BoardLane } from '@winterop-com/sokkel-ui/board/Board'
+import { BOARD_CARD_WORDS, BoardCard } from '@winterop-com/sokkel-ui/board/BoardCard'
+import { BOARD_COLUMN_WORDS, BoardColumn } from '@winterop-com/sokkel-ui/board/BoardColumn'
 import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
 import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
@@ -919,6 +922,7 @@ const focusable = (element: El | undefined) => element !== undefined && !('disab
 /** The values a sample fills a word's slots with. */
 const FILL: Record<string, string | number> = {
     count: 3,
+    past: 1,
     saturation: 70,
     brightness: 85,
     stars: '3.6',
@@ -6101,6 +6105,171 @@ const BANNER_ADAPTER: Adapter = {
             messageBasis: () => basisOf(message),
         })
     },
+}
+
+// Board
+
+const BOARD = source('components/board/Board.tsx')
+const BOARD_NOW = new Date(2026, 10, 5, 9, 30)
+/** A card with every piece: a code, labels, a due date, both counts, an assignee, a menu and a control. */
+const fullCard = (props: { selected?: boolean } = {}) =>
+    createElement(BoardCard, {
+        key: 'card',
+        id: 'HRB-142',
+        code: 'HRB-142',
+        title: 'nightly-export fails when the orders feed is empty',
+        labels: [{ name: 'bug' }, { name: 'export' }],
+        due: new Date(2026, 10, 8),
+        now: BOARD_NOW,
+        comments: 3,
+        checklist: { done: 1, total: 4 },
+        assignee: { name: 'grace' },
+        onSelect: () => undefined,
+        menu: createElement('span', null, 'Move to'),
+        ...props,
+    })
+/** A board moving its columns: one past its limit holding the card, one empty with a foot, and a lane. */
+const boardDrawn = once(() =>
+    draw(
+        Board,
+        { onMove: () => undefined, onColumnMove: () => undefined, children: null },
+        createElement(BoardColumn, { key: 'progress', id: 'progress', title: 'In progress', count: 3, limit: 2 }, fullCard()),
+        createElement(BoardColumn, {
+            key: 'ready',
+            id: 'ready',
+            title: 'Ready',
+            count: 0,
+            empty: 'No items',
+            foot: createElement('button', { type: 'button' }, 'Add item'),
+        }),
+        createElement(BoardLane, { key: 'lane', title: 'harbor', count: 1, columns: 2, children: createElement('div') }),
+    ),
+)
+const selectedCardDrawn = once(() =>
+    draw(
+        Board,
+        { onMove: () => undefined, children: null },
+        createElement(BoardColumn, { id: 'c', title: 'Ready', count: 1 }, fullCard({ selected: true })),
+    ),
+)
+const plainColumnDrawn = once(() =>
+    draw(Board, { children: null }, createElement(BoardColumn, { id: 'c', title: 'Ready', count: 1, limit: 4 })),
+)
+const withClass = (elements: El[], pattern: RegExp, root?: El) =>
+    elements.find((element) => pattern.test(classesOf(element)) && (root === undefined || element === root || within(element, root)))
+/** Each piece of a drawn board, by its name in the spec. */
+const boardPartPieces = (elements: El[] = boardDrawn()): Record<string, El | undefined> => {
+    const column = byData(elements, 'data-board-column')
+    const head = column === undefined ? undefined : withClass(elements, /(?:^|\s)h-9(?:\s|$)/, column)
+    const card = elements.find((element) => element.tag === 'article' && element.attrs['data-board-card'] !== undefined)
+    const laneHead = withClass(elements, /(?:^|\s)sticky(?:\s|$)/)
+    return {
+        column,
+        head,
+        headTitle: head === undefined ? undefined : elements.find((element) => element.tag === 'h3' && within(element, head)),
+        count: head === undefined ? undefined : withClass(elements, /rounded-chip/, head),
+        zone: byData(elements, 'data-board-drop'),
+        empty: withClass(elements, /border-dashed/),
+        columnFoot: withClass(elements, /(?:^|\s)shrink-0 px-2 pb-2(?:\s|$)/),
+        card,
+        control:
+            card === undefined
+                ? undefined
+                : elements.find(
+                      (element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined && within(element, card),
+                  ),
+        code: withClass(elements, /font-mono/),
+        cardTitle: elements.find((element) => element.tag === 'h4'),
+        labels: withClass(elements, /flex-wrap gap-1/),
+        label: elements.find((element) => element.tag === 'span' && /text-badge/.test(classesOf(element))),
+        cardFoot: withClass(elements, /gap-3 text-xs/),
+        menu: byLabel(elements, BOARD_CARD_WORDS.menu),
+        grip: elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === BOARD_CARD_WORDS.move('HRB-142')),
+        columnGrip: elements.find(
+            (element) => element.tag === 'button' && element.attrs['aria-label'] === BOARD_COLUMN_WORDS.move('In progress'),
+        ),
+        laneHead,
+        laneToggle: elements.find((element) => element.tag === 'button' && element.attrs['aria-expanded'] !== undefined),
+        lane: withClass(elements, /(?:^|\s)grid gap-3(?:\s|$)/),
+    }
+}
+/** The zone's wash while a card is over it, and the drop line, are drawn only during a drag: read from the source. */
+const BOARD_OVER = /over && '([^']+)'/.exec(BOARD)?.[1] ?? ''
+const DROP_LINE = literalAfter(BOARD, 'export function DropLine', 'className=')
+
+const BOARD_ADAPTER: Adapter = {
+    wordObjects: { BOARD_CARD_WORDS, BOARD_COLUMN_WORDS, BOARD_GRIP_WORDS, BOARD_LANE_WORDS },
+    complete: ['BOARD_CARD_WORDS', 'BOARD_COLUMN_WORDS', 'BOARD_GRIP_WORDS', 'BOARD_LANE_WORDS'],
+    words: {
+        move: [
+            ['BOARD_CARD_WORDS.move', (said: (card: string) => string, fill) => said(String(fill.card))],
+            ['BOARD_GRIP_WORDS.move', (said: (card: string) => string, fill) => said(String(fill.card))],
+        ],
+        columnMove: ['BOARD_COLUMN_WORDS.move', (said: (column: string) => string, fill) => said(String(fill.column))],
+        limit: [
+            'BOARD_COLUMN_WORDS.limit',
+            (said: (count: number, limit: number) => string, fill) => said(Number(fill.count), Number(fill.limit)),
+        ],
+        over: [
+            'BOARD_COLUMN_WORDS.over',
+            (said: (past: number, limit: number) => string, fill) => said(Number(fill.past), Number(fill.limit)),
+        ],
+        menu: 'BOARD_CARD_WORDS.menu',
+        due: ['BOARD_CARD_WORDS.due', (said: (date: Date) => string, fill) => said(sampleDay(fill))],
+        dueTitle: [
+            'BOARD_CARD_WORDS.dueTitle',
+            (said: (date: Date, overdue: boolean) => string, fill) => said(sampleDay(fill), fill.overdue === 'true'),
+        ],
+        comments: ['BOARD_CARD_WORDS.comments', (said: (count: number) => string, fill) => said(Number(fill.count))],
+        checklist: [
+            'BOARD_CARD_WORDS.checklist',
+            (said: (done: number, total: number) => string, fill) => said(Number(fill.done), Number(fill.total)),
+        ],
+        assignee: ['BOARD_CARD_WORDS.assignee', (said: (name: string) => string, fill) => said(String(fill.name))],
+        collapse: 'BOARD_LANE_WORDS.collapse',
+        expand: 'BOARD_LANE_WORDS.expand',
+    },
+    options: {
+        titleLines: skip('a number from 1 to 4, read by its TITLE_LINES map'),
+    },
+    size: (size) => {
+        if (size === 'column') return skip("its width is columnWidth's, and its corner the column paint's: read in more and the paints")
+        return pieceWhere(boardPartPieces()[size])
+    },
+    paint: (_, name, state) => {
+        if (name === 'zone' && state === 'dragging') return drawnAs(BOARD_OVER)
+        if (name === 'dropLine') return drawnAs(DROP_LINE)
+        if (name === 'count' && state === 'over') return pieceWhere(boardPartPieces().count)
+        if (name === 'count') return pieceWhere(boardPartPieces(plainColumnDrawn()).count)
+        if (name === 'card' && state === 'selected') return pieceWhere(boardPartPieces(selectedCardDrawn()).card)
+        if (name === 'card' && state === 'focus') return pieceWhere(boardPartPieces().control, ['focus-visible'])
+        const piece = boardPartPieces()[name]
+        return pieceWhere(piece, state === 'focus' ? ['focus-visible'] : state === 'hover' ? ['hover'] : [])
+    },
+    effect: () => skip('the board states no effects'),
+    keys: {
+        Tab: () =>
+            focusable(boardPartPieces().control) && focusable(boardPartPieces().grip)
+                ? true
+                : "a card's control or grip is out of the tab order",
+        "Enter, Space (a card's control has focus)": () =>
+            boardPartPieces().control?.tag === 'button' ? true : "the card's control is not a button",
+        "Space, Enter (a card's grip has focus)": () => (boardPartPieces().grip?.tag === 'button' ? true : "the card's grip is not drawn"),
+        'ArrowUp, ArrowDown, ArrowLeft, ArrowRight (a card is picked up)': skip("dnd-kit's keyboard sensor carries the card in a browser"),
+        'Escape (a card or a column is carried)': skip("dnd-kit's keyboard sensor cancels in a browser"),
+        "Space, Enter (a column's grip has focus, on a board with onColumnMove)": () =>
+            boardPartPieces().columnGrip?.tag === 'button' ? true : "the column's grip is not drawn",
+        "Enter, Space (a lane's fold button has focus)": () =>
+            boardPartPieces().laneToggle?.tag === 'button' ? true : "the lane's fold is not a button",
+    },
+    more: () => [
+        check('sizes.column.width', '288', /columnWidth = '([\d.]+)rem'/.exec(BOARD)?.[1] === '18' ? '288' : undefined),
+        ...layoutChecks('board', {
+            columnGap: () => lengthOn(boardPartPieces().lane, lengthOf('gap-')),
+            dropLine: () => (/(?:^|\s)h-0\.5(?:\s|$)/.test(DROP_LINE) ? '2' : undefined),
+            dragFade: () => /dragged && 'opacity-(\d+)'/.exec(BOARD)?.[1],
+        }),
+    ],
 }
 
 // Problem
@@ -15668,6 +15837,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'code-editor': CODE_EDITOR_ADAPTER,
     'date-field': DATE_FIELD_ADAPTER,
     banner: BANNER_ADAPTER,
+    board: BOARD_ADAPTER,
     problem: PROBLEM_ADAPTER,
     'side-panel': SIDE_PANEL_ADAPTER,
     'pane-tabs': PANE_TABS_ADAPTER,

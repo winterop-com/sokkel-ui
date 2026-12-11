@@ -5,6 +5,8 @@ release and empties it.
 
 ## Changed
 
+- An empty board zone's words (`BoardDrop` and `BoardColumn` `empty`) are in `muted-foreground`, not
+  `faint`, as readable quiet text is.
 - A toast's mark is in its type's ink, as a banner's tone is: success in `good-ink`, info in `info-ink`,
   warning in `warning-ink` and error in `critical-ink` (it was `destructive`; the others were in the
   card's ink). The card's edge names `border-border`, the color it already drew.
