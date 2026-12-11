@@ -839,7 +839,7 @@ the density's one row height, so 50k rows sort, scroll and select at once; rows 
 their cells are an option for short listings. It sorts from its heads, selects with a bulk bar or
 picks one row for a list beside its detail, hides columns, resizes them from their heads' edges as
 panels resize, pins its first column and its row menu, draws an action on the row itself as an icon
-or with its label (`inline`, shown on hover or with `inlineActions` always) and says why a shut one
+or with its label (`inline`, shown on hover or with `inlineActions` always, a stacked row's too) and says why a shut one
 is shut (`reason`), opens child rows of any depth (loaded when
 a branch first opens, if the app wants), and moves by the keyboard as one tab stop, sorting from
 there too: Up from the first row enters the head row, where Left and Right choose a sortable head,

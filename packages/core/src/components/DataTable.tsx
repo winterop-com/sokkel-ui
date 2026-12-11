@@ -754,7 +754,8 @@ export interface DataTableProps<T> {
     actionButton?: 'always' | 'hover' | 'none'
     /**
      * When the actions drawn on a row (`inline`) show: only while the pointer is over the row (or
-     * the focus is in it), or always, for a table whose rows each exist for an action.
+     * the focus is in it), or always, for a table whose rows each exist for an action. Always, a
+     * stacked row draws them too, before its menu, so the action stays one press away on a phone.
      */
     inlineActions?: 'hover' | 'always'
     /** The menu button's icon. */
@@ -2195,6 +2196,24 @@ export function DataTable<T>({
             </DropdownMenu>
         )
 
+    /**
+     * The end of a stacked row's first line: with `inlineActions="always"`, the row's own actions
+     * before its menu, so an action a row exists for stays one press away on a phone too.
+     */
+    const stackedEnd = (actions: DataAction[] | undefined) => {
+        const menu = menuFor(actions, 'ghost')
+        const inline = inlineActions === 'always' && actions !== undefined ? actions.filter(drawnInline) : []
+        if (inline.length === 0) return menu
+        return (
+            <span data-slot="row-actions" className="flex shrink-0 items-center gap-0.5" onClick={keep}>
+                {inline.map((action) => (
+                    <InlineAction key={action.id} action={action} />
+                ))}
+                {menu}
+            </span>
+        )
+    }
+
     /** A row's selection box in a stacked row or a card, or nothing when rows are not selected. */
     const boxFor = (entry: FlatRow<T>) =>
         selectable ? (
@@ -2537,7 +2556,7 @@ export function DataTable<T>({
         const isOpened = opened?.(entry.row) === true
         const actions = actionsOf(entry.row)
         const box = boxFor(entry)
-        const menu = menuFor(actions, stacked ? 'ghost' : 'secondary')
+        const menu = stacked ? stackedEnd(actions) : menuFor(actions, 'secondary')
         const title = stackParts.title
         const tone = rowTone?.(entry.row)
         // Stacked, the box, the title and the menu share the first line, and every line starts at the box's edge.
@@ -3154,7 +3173,7 @@ export function DataTable<T>({
                                         const title = stackParts.title
                                         const actions = actionsOf(entry.row)
                                         const box = boxFor(entry)
-                                        const menu = menuFor(actions, 'ghost')
+                                        const menu = stackedEnd(actions)
                                         const tone = rowTone?.(entry.row)
                                         const item = ({
                                             grip,

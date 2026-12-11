@@ -524,6 +524,35 @@ describe('actions drawn on a row', () => {
         expect(open?.getAttribute('aria-disabled') === 'true' || open?.hasAttribute('disabled')).toBe(false)
     })
 
+    it('stay one press away on a stacked row with `inlineActions="always"`, and behind the menu without it', async () => {
+        // A box 300 wide, narrower than the columns, stacks the rows.
+        const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 300 })
+        const wide: DataColumn<Job>[] = [...columns, { id: 'id', header: 'Id', width: '24rem', cell: (job) => job.id }]
+        try {
+            const shown = await mount(
+                <div style={{ height: 400, overflow: 'auto' }}>
+                    <DataTable columns={wide} rows={jobs} rowKey={(job) => job.id} rowActions={retry} inlineActions="always" />
+                </div>,
+            )
+            const card = shown.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+            expect(card?.className).toContain('group/card')
+            expect(card?.querySelector('[data-slot="row-actions"]')).not.toBeNull()
+            expect(card === null ? undefined : buttonNamed(card, 'Retry')).toBeDefined()
+            act(() => root?.unmount())
+            const hidden = await mount(
+                <div style={{ height: 400, overflow: 'auto' }}>
+                    <DataTable columns={wide} rows={jobs} rowKey={(job) => job.id} rowActions={retry} />
+                </div>,
+            )
+            const plain = hidden.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+            expect(plain?.querySelector('[data-slot="row-actions"]')).toBeNull()
+            expect(plain === null ? undefined : buttonNamed(plain, 'Retry')).toBeUndefined()
+        } finally {
+            if (width !== undefined) Object.defineProperty(HTMLElement.prototype, 'clientWidth', width)
+        }
+    })
+
     it('size the end column to the widest labelled cell once measured', async () => {
         // happy-dom lays nothing out, so each end cell says it is as wide as its row's name is long.
         const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
