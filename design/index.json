@@ -397,6 +397,7 @@
         {"id": "page-state", "file": "parts/page-state.json", "status": "stable"},
         {"id": "select", "file": "parts/select.json", "status": "stable"},
         {"id": "dropdown-menu", "file": "parts/dropdown-menu.json", "status": "stable"},
+        {"id": "toast", "file": "parts/toast.json", "status": "stable"},
         {"id": "tooltip", "file": "parts/tooltip.json", "status": "stable"},
         {"id": "dialog", "file": "parts/dialog.json", "status": "stable"},
         {"id": "settings-dialog", "file": "parts/settings-dialog.json", "status": "stable"},

@@ -1337,6 +1337,7 @@
     "timeRange.lastHours": "{count, plural, one {Last hour} other {Last # hours}}",
     "timeRange.start": "Start time",
     "toast.close": "Close toast",
+    "toast.region": "Notifications",
     "toolCalls.args": "Arguments",
     "toolCalls.result": "Result",
     "toolbar.more": "More",

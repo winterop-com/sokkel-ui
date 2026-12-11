@@ -1,0 +1,245 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "toast",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "1217812"},
+        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+    },
+    "summary": "The library's one toast: a short card that says what an action just did and passes, standing in the window's bottom corner over the page. Its type's mark, a title, a description, at most one action and a close, on the popover ground. It closes itself after a while unless the reader is on it: the pointer over the toasts, focus in them, or the window in the background holds every timer. New toasts stack in front, the older ones peeking behind, and open into a column under the pointer or focus. A state that holds is a banner, and a failure a person must act on a problem, never a toast.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/ui/toast.tsx",
+            "packages/core/src/components/ui/toast.shared.ts",
+            "packages/core/src/components/ui/button.tsx",
+            "packages/core/src/components/ui/spinner.tsx"
+        ]
+    },
+    "anatomy": {
+        "region": "Where the toasts stand: the window's bottom end corner, 16 in from the bottom and the end, at most 384 wide; below 640 it spans the window less 16 at each side. Named words.region, announced politely as toasts arrive, and reached from anywhere with F6.",
+        "toast": "One card: the popover ground and ink, a 1px edge, corners by radius-surface and elevation-pop under it. It stays its content's height; in the stack it takes the front toast's.",
+        "mark": "With a type, the type's mark at the row's start, 16 square, in the type's ink as the banner's tones have it: a circled check in good-ink (success), an info mark in info-ink (info), a triangle in warning-ink (warning), an octagon with an x in critical-ink (error), or the spinner in the card's ink (loading). Without a type, none.",
+        "title": "The app's title: one line or more, in the card's ink at weight 450.",
+        "description": "The app's description under the title, 4 apart, in muted-foreground.",
+        "action": "With actionProps: one control after the words (parts/button, outline, at sm). It does what the app gives and leaves the toast open unless the app closes it.",
+        "close": "Last in the row: an icon button (parts/button, ghost, square at sm) with an x, named words.close, its hit area 8 larger on every side than it is drawn."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "type": {
+            "values": ["success", "info", "warning", "error", "loading"],
+            "does": "What the toast is about, picking its mark; without one the toast has no mark. loading draws the spinner, for an action still running, which the app updates or closes when it ends.",
+            "sokkel-ui": "toast.add({ type })"
+        },
+        "title": {"type": "node", "does": "What happened, in a few words.", "sokkel-ui": "toast.add({ title })"},
+        "description": {
+            "type": "node",
+            "does": "One more line on it, such as the run it was.",
+            "sokkel-ui": "toast.add({ description })"
+        },
+        "action": {
+            "type": "node",
+            "does": "One control after the words, such as View run or Undo.",
+            "sokkel-ui": "toast.add({ actionProps: { children, onClick } })"
+        },
+        "timeout": {
+            "type": "number",
+            "default": 5000,
+            "does": "ms the toast stays before it closes itself; 0 keeps it until it is closed. Held while the reader is on the toasts.",
+            "sokkel-ui": "toast.add({ timeout }); Toaster timeout for every toast"
+        },
+        "priority": {
+            "values": ["low", "high"],
+            "default": "low",
+            "does": "low is announced politely, after what is being said; high at once, as an alert, for what the reader must hear now. Neither changes the look.",
+            "sokkel-ui": "toast.add({ priority })"
+        },
+        "limit": {
+            "type": "number",
+            "default": 3,
+            "does": "How many toasts show at once; a newer one pushes the oldest out of view, where it waits its turn.",
+            "sokkel-ui": "Toaster limit"
+        },
+        "onOpenChange": {
+            "type": "callback",
+            "does": "Hears the toast close, whoever closed it: its timeout, the close, Escape, a swipe or the app.",
+            "sokkel-ui": "toast.add({ onClose })"
+        }
+    },
+    "sizes": {
+        "region": {
+            "padX": 16,
+            "padY": 16,
+            "width": 384,
+            "note": "Insets from the window's bottom and end; width is the most it takes. Below 640 it spans the window less 16 at each side."
+        },
+        "toast": {
+            "padX": 16,
+            "padY": 16,
+            "gap": 12,
+            "note": "12 between the mark, the words, the action and the close."
+        },
+        "mark": {"icon": 16},
+        "title": {"note": "text.sm at weight 450, as its paint says."},
+        "description": {"note": "text.body, 4 under the title, as its paint says."},
+        "action": {"height": "density.control-sm", "note": "parts/button, outline, at sm."},
+        "close": {
+            "height": "density.control-sm",
+            "width": "density.control-sm",
+            "note": "parts/button, ghost, square at sm, its icon 16; its hit area 8 beyond it on every side."
+        }
+    },
+    "layout": {
+        "stackGap": {"value": 12, "note": "Between toasts in the open column."},
+        "peek": {
+            "value": 12,
+            "note": "In the stack, how far each toast behind shows above the one in front; each is drawn 10 percent smaller than the one before it."
+        },
+        "enter": {
+            "value": 500,
+            "note": "A toast slides in from under the window's edge and out the way it leaves (or the way it was swiped), and the stack moves, over 500 ms on a fast ease-out; stilled when motion is reduced."
+        }
+    },
+    "cells": {
+        "rows": 2,
+        "padX": 1,
+        "gap": 1,
+        "width": "At most 46 columns (384 px), the window less 2 where it is narrower; the toasts stand over the page in its bottom end corner, 1 column in from the end and 1 row up from the status line.",
+        "density": "Nothing changes: the same rows at both.",
+        "pieces": {
+            "region": {
+                "note": "No box of its own: the toasts are drawn over whatever lies under them, newest at the bottom and the older above it, each a whole box; there is no peek and no scaling in cells. limit holds as on the web. F6 moves focus to the newest toast."
+            },
+            "toast": {
+                "note": "A box in border-strong, corners by radius-surface, on popover; no shadow (index.json cells). Focus draws the focus ring at its ends, as a focused box does."
+            },
+            "mark": {
+                "width": "1 column, the type's icon in its ink (circle-alert for error, which has no octagon in cells), and a gap of 1 before the title."
+            },
+            "title": {
+                "rows": 1,
+                "note": "One line in the card's ink, bold where the terminal draws it: a title that does not fit is cut with the ellipsis, and the whole is said in the status line's note while the toast has focus (principle 23)."
+            },
+            "description": {
+                "note": "Under the title, aligned with it, in muted-foreground: one row by default (rows counts it), wrapping to at most 3 lines; past them cut with the ellipsis. Without a description the toast is one row."
+            },
+            "action": {"rows": 1, "note": "parts/button at sm on the head row, before the close, 1 column apart."},
+            "close": {
+                "width": "3 columns: the x icon with 1 at each side, as parts/button's icon button.",
+                "note": "Last on the head row; its name, words.close, is said in the status line while it has focus."
+            }
+        },
+        "glyphs": [
+            "box",
+            "circle-check",
+            "info",
+            "triangle-alert",
+            "circle-alert",
+            "spinner",
+            "x",
+            "ellipsis",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "The timeout runs as on the web and holds while focus is in the toasts; a terminal reports no hover, so only focus holds it there, and no swipe closes one. A high priority toast is also said in the status line's note when it arrives."
+    },
+    "states": {
+        "rest": {"means": "Shown, its timer running.", "reached": "toast.add"},
+        "stacked": {
+            "means": "More than one shown and the reader not on them: the newest in front, each older one behind it, peeking and smaller, its words hidden.",
+            "reached": "a second toast.add"
+        },
+        "expanded": {
+            "means": "The pointer over the toasts or focus in them: each in full in a column, 12 apart, every timer held.",
+            "reached": "hover",
+            "on": "any"
+        },
+        "hover": {
+            "means": "The pointer on the close: its ink goes from quiet to the foreground.",
+            "reached": "hover",
+            "on": "any"
+        },
+        "swiped": {
+            "means": "A drag down or toward the end on a toast (not on its action or close) carries it with the pointer; let go past the threshold it leaves that way and closes, short of it it springs back.",
+            "reached": "drag",
+            "on": "any"
+        },
+        "focus": {
+            "means": "Keyboard focus on a toast: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside it.",
+            "reached": "Tab",
+            "on": "keyboard"
+        }
+    },
+    "variants": {
+        "success": {"rest": {"mark": "good-ink"}},
+        "info": {"rest": {"mark": "info-ink"}},
+        "warning": {"rest": {"mark": "warning-ink"}},
+        "error": {"rest": {"mark": "critical-ink"}},
+        "loading": {
+            "rest": {
+                "mark": "inherit",
+                "note": "The spinner, in the card's ink: an action still running has no tone yet."
+            }
+        }
+    },
+    "pieces": {
+        "toast": {
+            "rest": {
+                "ground": "popover",
+                "edge": "border",
+                "ink": "popover-foreground",
+                "radius": "radius-surface",
+                "note": "elevation-pop under it."
+            },
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "mark": {
+            "rest": {"note": "In its type's ink, as the variants give it; the card itself is the same for every type."}
+        },
+        "title": {"rest": {"text": "text.sm", "weight": 450, "note": "In the card's ink."}},
+        "description": {"rest": {"text": "text.body", "ink": "muted-foreground"}},
+        "close": {
+            "rest": {"ink": "muted-foreground", "note": "parts/button's ghost icon button, its ink quiet at rest."},
+            "hover": {"ink": "foreground"}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["F6"],
+            "does": "Moves focus into the toasts from anywhere and holds every timer; Tab past the last toast, or Shift Tab before the first, returns focus where it was.",
+            "when": "a toast is shown"
+        },
+        {
+            "keys": ["Tab"],
+            "does": "Reaches each toast, then its action and its close, newest first.",
+            "when": "focus is in the toasts"
+        },
+        {"keys": ["Escape"], "does": "Closes the toast that has focus, or holds it.", "when": "focus is in a toast"},
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Presses the action or the close.",
+            "when": "the action or the close has focus"
+        }
+    ],
+    "words": {"close": "Close toast", "region": "Notifications"},
+    "messages": {
+        "close": {"id": "toast.close", "en": "Close toast"},
+        "region": {"id": "toast.region", "en": "Notifications"}
+    },
+    "appText": {
+        "title": "What happened.",
+        "description": "One more line on it.",
+        "action": "The app's own control, with its words."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Base UI's toast: Toaster holds the manager (the library's toast by default) and draws the region in a portal; toast.add, toast.update and toast.close come from anywhere, and createToastManager makes another for a part of an app.",
+            "The region is role=region, aria-live polite; a high priority toast is also said through a hidden role=alert while focus is outside the toasts. A toast is a dialog (alertdialog at high priority) named by its title and described by its description.",
+            "The window in the background holds the timers too, and a touch outside the toasts lets them run again.",
+            "The stack is drawn with CSS custom properties Base UI sets on each toast (--toast-index, --toast-height, --toast-offset-y and the swipe's movement), and the motion with transitions on transform, opacity and height.",
+            "The close's hit area is an after box 8 beyond it (after:-inset-2)."
+        ]
+    }
+}

@@ -5,6 +5,9 @@ release and empties it.
 
 ## Changed
 
+- A toast's mark is in its type's ink, as a banner's tone is: success in `good-ink`, info in `info-ink`,
+  warning in `warning-ink` and error in `critical-ink` (it was `destructive`; the others were in the
+  card's ink). The card's edge names `border-border`, the color it already drew.
 - Text keeps 4.5:1 against what it stands on in every theme and scheme, as the design review of
   2026-12-10 decided. Several themes' inks move to hold it, each only as far as its lightness must:
   `primary-foreground`, `muted-foreground`, `critical-foreground`, `destructive`, `primary-ink`,
@@ -44,6 +47,8 @@ release and empties it.
 
 ## Added
 
+- `toast.region` ("Notifications"): the name of the region the toasts stand in, which a screen reader
+  says on reaching it with F6; it was Base UI's English, which no catalog could translate.
 - Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`
   to `chart-5-badge`, with their color classes; a theme of an app's own derives them from its
   own colors.
@@ -65,6 +70,7 @@ release and empties it.
 
 ## Fixed
 
+- The toast's slide and stack motion is stilled when motion is reduced.
 - `Rating`: a choice too long for a phone's width (ten stars on a folded phone) wraps below md, its
   rows a finger apart as its stars are, where it ran off the page.
 - Keyboard focus wears the decided look in the parts that kept a half-strength `ring/50` ring: the
