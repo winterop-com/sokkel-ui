@@ -451,6 +451,7 @@
         {"id": "zone-layer", "file": "parts/zone-layer.json", "status": "stable"},
         {"id": "letter", "file": "parts/letter.json", "status": "stable"},
         {"id": "detail-pane", "file": "parts/detail-pane.json", "status": "stable"},
+        {"id": "board", "file": "parts/board.json", "status": "stable"},
         {"id": "board-item-panel", "file": "parts/board-item-panel.json", "status": "stable"},
         {"id": "code-editor", "file": "parts/code-editor.json", "status": "stable"},
         {"id": "date-field", "file": "parts/date-field.json", "status": "stable"},

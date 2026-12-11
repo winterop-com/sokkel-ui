@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1217812"},
-        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "2cd5396",
+            "note": "Drawn: the five types with their marks, title, description, one action and the close; the timeout held while pointed at; limit 3, the stack peeking 12 and 10 percent smaller, the open column 12 apart; the 500 ms motion and the swipe. Not yet: the marks in their type's ink, the region's name and its keys (F6, Tab, Escape), priority and its announcement, and motion stilled when reduced."
+        },
         "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
     },
     "summary": "The library's one toast: a short card that says what an action just did and passes, standing in the window's bottom corner over the page. Its type's mark, a title, a description, at most one action and a close, on the popover ground. It closes itself after a while unless the reader is on it: the pointer over the toasts, focus in them, or the window in the background holds every timer. New toasts stack in front, the older ones peeking behind, and open into a column under the pointer or focus. A state that holds is a banner, and a failure a person must act on a problem, never a toast.",
@@ -241,5 +245,13 @@
             "The stack is drawn with CSS custom properties Base UI sets on each toast (--toast-index, --toast-height, --toast-offset-y and the swipe's movement), and the motion with transitions on transform, opacity and height.",
             "The close's hit area is an after box 8 beyond it (after:-inset-2)."
         ]
-    }
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "marks, keys and announcement not yet",
+            "spec": "This spec.",
+            "today": "As of 2cd5396 (crates/core/src/widgets/toast.rs), Toaster draws the marks in popover-foreground and error's in destructive; there is no region word, no F6, Tab or Escape and no focus on a toast; priority is not taken and nothing is announced; the motion runs when motion is reduced. ToasterWords has close only."
+        }
+    ]
 }

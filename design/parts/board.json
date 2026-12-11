@@ -1,0 +1,349 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "board",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "df9c8f2"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "2cd5396",
+            "note": "Board, BoardColumn and BoardCard in crates/core/src/widgets/board.rs: columns 288 wide on the muted ground with the head's icon, title and count, an empty column's words; cards with the title on up to three lines, the due date and the assignee, the menu behind a button shown on hover; a card dragged from anywhere fades, a copy follows the pointer and a line shows where it lands. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected, the grips and every key, locked zones and columns, canDrop and moving columns."
+        },
+        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+    },
+    "summary": "Work items as cards in columns, moved by drag and drop. Each column has a head (its icon, title and a count, which warns past the column's limit), its cards in a list that scrolls on its own, and an optional foot such as Add item. A card shows its code, its title on up to three lines, its labels, and a foot with the due date, the comment and checklist counts and the assignee; the whole card opens the item, and a menu sits at its head's end. A card drags from anywhere and from the keyboard by its grip: it fades where it was, a copy follows the pointer, and a line shows where it lands. With lanes, a header across the board heads each lane and folds it away, and each lane has a cell per column. The board holds no order of its own: it says each move and the app moves the card.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/board/Board.tsx",
+            "packages/core/src/components/board/Board.shared.ts",
+            "packages/core/src/components/board/BoardColumn.tsx",
+            "packages/core/src/components/board/BoardColumn.shared.ts",
+            "packages/core/src/components/board/BoardCard.tsx",
+            "packages/core/src/components/board/BoardCard.shared.ts",
+            "packages/core/src/components/DragDrop.tsx",
+            "packages/core/src/components/DueText.tsx",
+            "packages/core/src/components/PersonAvatar.tsx"
+        ]
+    },
+    "anatomy": {
+        "board": "The ground the columns or lanes stand on: it scrolls sideways when they are wider than the room, and while a card is dragged near an edge it scrolls that way.",
+        "column": "One column, columnWidth wide, on a muted wash with corners by radius-surface: the head, the zone, then the foot. It is as tall as its cards up to the room it is given, and its zone scrolls on its own.",
+        "head": "The column's icon, its title, and its count; at the end the app's actions, then the grip on a board that moves its columns.",
+        "headTitle": "The column's title on one line, cut short.",
+        "count": "How many cards the column holds, as a small chip; with a limit, count / limit, and past the limit in the warning tone. Its tooltip says words.limit, or words.over past it.",
+        "zone": "Where cards lie and land (a column's list, or a lane's cell): the cards 8 apart, at least 80 tall. While a card is carried over it, it washes in primary.",
+        "empty": "An empty zone's words (empty), centered in a dashed box.",
+        "columnFoot": "The app's foot under the zone, such as an Add item button.",
+        "dropLine": "A 2 line in primary where a carried card would land: above the card it would land before, or at the zone's end; between two columns for a column carried there.",
+        "card": "One work item on the card ground, a 1px border-strong edge, corners by radius-surface and elevation-surface under it. The whole card is one control that opens the item (onSelect); selected marks the open one.",
+        "code": "With code, the item's code above its title in the code face, cut short on one line.",
+        "cardTitle": "The title on up to titleLines lines (3 by default), cut short with its whole text on hover.",
+        "grip": "On a board, beside the menu: the drag grip a keyboard picks the card up by, named words.move; from md up shown while the card is hovered or the grip has focus.",
+        "menu": "With menu: an icon button with three dots at the head's end, named words.menu, opening the app's entries; from md up shown while the card is hovered, the button has focus or its menu is open.",
+        "labels": "With labels, a wrapping row of small chips.",
+        "label": "One label: its name in its kind's wash and ink (the name picks the kind unless color is given).",
+        "cardFoot": "With any of them: the due date (its calendar icon and the date, in critical-ink once passed and warning-ink on the day), the comment count and the checklist's done / total (in good-ink once all are done), each with its icon, then the assignee's avatar at the end.",
+        "laneHead": "With lanes: a header across the board that stays in view as it scrolls sideways: the fold button, the lane's title and its count. Folded, the lane's cells are hidden.",
+        "laneToggle": "The fold button at the lane head's start: a chevron turned down while the lane is open, named words.collapse, or words.expand while it is folded.",
+        "lane": "A lane's cells, one zone per column, lined up under the columns' heads, 12 apart."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "onMove": {
+            "type": "callback",
+            "does": "Hears a card let go in a new place: the card, the zone it left, the zone it lands in, the card it lands before (or none for the end) and its place there. The app moves it.",
+            "sokkel-ui": "Board onMove(move)"
+        },
+        "canDrop": {
+            "type": "callback",
+            "does": "Whether a card may land where a move would put it; a refused place shows no line, and a card let go there goes back.",
+            "sokkel-ui": "Board canDrop(move)"
+        },
+        "onColumnMove": {
+            "type": "callback",
+            "does": "Given, the columns move too: a column drags by its head, and from the keyboard by the grip at its head's end. Hears where it went, from and to counted from 0.",
+            "sokkel-ui": "Board onColumnMove(from, to)"
+        },
+        "columnWidth": {
+            "type": "length",
+            "default": 288,
+            "does": "The width of a column, and of a lane's cell.",
+            "sokkel-ui": "Board columnWidth (18rem)"
+        },
+        "limit": {
+            "type": "number",
+            "does": "The most cards a column should hold; past it the count warns.",
+            "sokkel-ui": "BoardColumn limit"
+        },
+        "locked": {
+            "type": "boolean",
+            "default": false,
+            "does": "On a column or a zone: it neither gives nor takes a card, and on a board that moves its columns it keeps its place and no column crosses it. On a card: it stays where it is and draws no grip.",
+            "sokkel-ui": "BoardColumn, BoardDrop and BoardItem locked"
+        },
+        "empty": {
+            "type": "node",
+            "does": "What an empty zone says, such as No items.",
+            "sokkel-ui": "BoardColumn and BoardDrop empty"
+        },
+        "foot": {
+            "type": "node",
+            "does": "Under a column's cards, such as an Add item button.",
+            "sokkel-ui": "BoardColumn foot"
+        },
+        "selected": {
+            "type": "boolean",
+            "default": false,
+            "does": "Marks the card whose item is open.",
+            "sokkel-ui": "BoardCard selected"
+        },
+        "onSelect": {
+            "type": "callback",
+            "does": "Given, the whole card is a control that opens its item.",
+            "sokkel-ui": "BoardCard onSelect"
+        },
+        "titleLines": {
+            "values": ["1", "2", "3", "4"],
+            "default": "3",
+            "does": "How many lines a card's title may take before it is cut short.",
+            "sokkel-ui": "BoardCard titleLines"
+        },
+        "collapsed": {
+            "type": "boolean",
+            "default": false,
+            "does": "A lane folded away, its cells hidden; the fold button calls onCollapsedChange.",
+            "sokkel-ui": "BoardLane collapsed, onCollapsedChange"
+        }
+    },
+    "sizes": {
+        "column": {
+            "width": 288,
+            "radius": "radius-surface",
+            "note": "columnWidth; as tall as its cards up to the room it is given."
+        },
+        "head": {
+            "height": 36,
+            "padX": 12,
+            "gap": 8,
+            "note": "6 above it inside the column; the title text.sm at weight 450, as its paint says."
+        },
+        "count": {
+            "padX": 6,
+            "padY": 2,
+            "radius": "radius-chip",
+            "note": "text.xs in tabular figures, as its paint says."
+        },
+        "zone": {"padX": 8, "gap": 8, "note": "6 above the first card, 8 below the last; at least 80 tall."},
+        "empty": {
+            "padX": 12,
+            "padY": 24,
+            "radius": "radius-md",
+            "note": "text.xs, as its paint says; a 1px dashed edge."
+        },
+        "card": {
+            "padX": 12,
+            "padY": 12,
+            "gap": 8,
+            "radius": "radius-surface",
+            "note": "The head, the labels and the foot 8 apart; text.sm."
+        },
+        "cardTitle": {"note": "text.section-title on 20 high lines, as its paint says."},
+        "labels": {"gap": 4},
+        "label": {"padX": 6, "padY": 1, "radius": "radius-chip", "note": "text.badge, as its paint says."},
+        "cardFoot": {"gap": 12, "note": "text.xs in tabular figures; each count's icon 14, 4 before its figure."},
+        "menu": {"height": 28, "width": 28, "radius": "radius-md", "note": "Its icon 16."},
+        "laneHead": {
+            "padY": 8,
+            "gap": 8,
+            "note": "The fold button 24 square with a 16 chevron, turned down while the lane is open."
+        }
+    },
+    "layout": {
+        "columnGap": {
+            "value": 12,
+            "note": "Between columns, and between a lane's cells. A lane lays its cells out itself; columns stand where the app puts them (the examples set them in a row 12 apart)."
+        },
+        "dropLine": {
+            "value": 2,
+            "note": "The line's thickness, 5 above the card a carried card lands before; 6 beside the column a carried column lands by."
+        },
+        "dragFade": {
+            "value": 40,
+            "note": "Percent opacity of a card or column while it is carried, its copy following the pointer at full strength."
+        }
+    },
+    "states": {
+        "rest": {"means": "Shown.", "reached": "drawn"},
+        "hover": {
+            "means": "The pointer on a card: its edge strengthens, and from md up its grip and menu show.",
+            "reached": "hover",
+            "on": "any"
+        },
+        "focus": {
+            "means": "Keyboard focus on a card's control, its grip or its menu: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside it.",
+            "reached": "Tab",
+            "on": "keyboard"
+        },
+        "selected": {
+            "means": "The card whose item is open: its edge in primary with a 1px ring of primary.",
+            "reached": "selected"
+        },
+        "over": {"means": "A column's count past its limit: the count in the warning tone.", "reached": "limit"},
+        "dragging": {
+            "means": "A card or a column carried: it fades where it was, a copy follows the pointer, the zone under it washes, and a line shows where it would land.",
+            "reached": "drag",
+            "on": "any"
+        },
+        "collapsed": {
+            "means": "A lane folded: its header alone, the chevron pointing to the end.",
+            "reached": "collapsed"
+        }
+    },
+    "pieces": {
+        "column": {"rest": {"ground": "muted/50", "radius": "radius-surface", "dark": {"ground": "muted/30"}}},
+        "headTitle": {"rest": {"text": "text.sm", "weight": 450, "ink": "inherit"}},
+        "count": {
+            "rest": {"ground": "secondary", "ink": "muted-foreground", "text": "text.xs", "radius": "radius-chip"},
+            "over": {"ground": "warning/15", "ink": "warning-ink", "weight": 450}
+        },
+        "zone": {"rest": {"ground": "none", "radius": "radius-surface"}, "dragging": {"ground": "primary/5"}},
+        "empty": {
+            "rest": {
+                "edge": "border",
+                "ink": "muted-foreground",
+                "text": "text.xs",
+                "radius": "radius-md",
+                "note": "A dashed edge."
+            }
+        },
+        "dropLine": {"rest": {"ground": "primary"}},
+        "card": {
+            "rest": {
+                "ground": "card",
+                "edge": "border-strong",
+                "ink": "card-foreground",
+                "radius": "radius-surface",
+                "note": "elevation-surface under it."
+            },
+            "hover": {"edge": "foreground/25"},
+            "selected": {"edge": "primary", "ring": {"color": "primary", "width": 1}},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "code": {"rest": {"ink": "muted-foreground", "text": "text.xs", "note": "In the code face."}},
+        "cardTitle": {"rest": {"text": "text.section-title", "ink": "card-foreground"}},
+        "cardFoot": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
+        "menu": {
+            "rest": {"ink": "muted-foreground", "radius": "radius-md"},
+            "hover": {"ground": "hover", "ink": "foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "laneToggle": {
+            "rest": {"ink": "muted-foreground", "radius": "radius-md"},
+            "hover": {"ground": "hover", "ink": "foreground"}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches each card's control, then its grip and its menu, in the cards' order; with lanes, each lane's fold button before its cells."
+        },
+        {"keys": ["Enter", "Space"], "does": "Opens the card's item (onSelect).", "when": "a card's control has focus"},
+        {
+            "keys": ["Space", "Enter"],
+            "does": "Picks the card up; the arrows then carry it, and Space or Enter again lets it go there (onMove).",
+            "when": "a card's grip has focus"
+        },
+        {
+            "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
+            "does": "Carries the picked-up card between the cards and the columns, the line showing where it would land; past the last card to its zone's end.",
+            "when": "a card is picked up"
+        },
+        {
+            "keys": ["Escape"],
+            "does": "Puts a carried card or column back where it was.",
+            "when": "a card or a column is carried"
+        },
+        {
+            "keys": ["Space", "Enter"],
+            "does": "Picks the column up; the arrows carry it beside the next column, and Space or Enter again lets it go there (onColumnMove).",
+            "when": "a column's grip has focus, on a board with onColumnMove"
+        },
+        {"keys": ["Enter", "Space"], "does": "Folds or unfolds the lane.", "when": "a lane's fold button has focus"}
+    ],
+    "words": {
+        "move": "Move {card}",
+        "columnMove": "Move {column}",
+        "limit": "{count} of a limit of {limit}",
+        "over": "{past} over the limit of {limit}",
+        "menu": "More actions",
+        "due": "Dec 3",
+        "dueTitle": "Due Thursday, December 3",
+        "comments": {"one": "{count} comment", "other": "{count} comments"},
+        "checklist": "{done} of {total} checklist items done",
+        "assignee": "Assigned to {name}",
+        "collapse": "Fold the lane",
+        "expand": "Unfold the lane"
+    },
+    "messages": {
+        "move": {"id": "boardCard.move", "en": "Move {card}"},
+        "columnMove": {"id": "boardColumn.move", "en": "Move {column}"},
+        "limit": {"id": "boardColumn.limit", "en": "{count} of a limit of {limit}"},
+        "over": {"id": "boardColumn.over", "en": "{past} over the limit of {limit}"},
+        "menu": {"id": "boardCard.menu", "en": "More actions"},
+        "due": {"id": "boardCard.due", "en": "{date, date, ::MMMd}"},
+        "dueTitle": {
+            "id": "boardCard.dueTitle",
+            "en": "{overdue, select, true {Overdue, was due {date, date, ::EEEEMMMMd}} other {Due {date, date, ::EEEEMMMMd}}}"
+        },
+        "comments": {"id": "boardCard.comments", "en": "{count, plural, one {# comment} other {# comments}}"},
+        "checklist": {"id": "boardCard.checklist", "en": "{done} of {total} checklist items done"},
+        "assignee": {"id": "boardCard.assignee", "en": "Assigned to {name}"},
+        "collapse": {"id": "boardLane.collapse", "en": "Fold the lane"},
+        "expand": {"id": "boardLane.expand", "en": "Unfold the lane"}
+    },
+    "samples": {
+        "move": [{"with": {"card": "HRB-142"}, "says": "Move HRB-142"}],
+        "columnMove": [{"with": {"column": "In progress"}, "says": "Move In progress"}],
+        "limit": [{"with": {"count": 2, "limit": 4}, "says": "2 of a limit of 4"}],
+        "over": [{"with": {"past": 1, "limit": 2}, "says": "1 over the limit of 2"}],
+        "due": [{"with": {"date": "2026-12-03"}, "says": "Dec 3"}],
+        "dueTitle": [
+            {"with": {"date": "2026-12-03", "overdue": false}, "says": "Due Thursday, December 3"},
+            {"with": {"date": "2026-12-03", "overdue": true}, "says": "Overdue, was due Thursday, December 3"}
+        ],
+        "comments": [
+            {"with": {"count": 0}, "says": "0 comments"},
+            {"with": {"count": 1}, "says": "1 comment"},
+            {"with": {"count": 1200}, "says": "1,200 comments"}
+        ],
+        "checklist": [{"with": {"done": 2, "total": 5}, "says": "2 of 5 checklist items done"}],
+        "assignee": [{"with": {"name": "grace"}, "says": "Assigned to grace"}]
+    },
+    "appText": {
+        "title": "A column's, a card's and a lane's titles.",
+        "code": "The item's code.",
+        "labels": "Each label's name.",
+        "empty": "What an empty zone says.",
+        "foot": "A column's foot, such as Add item.",
+        "menu": "The card menu's entries.",
+        "actions": "A column head's controls."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "dnd-kit through the library's DragDrop: a mouse drags once it has moved a few pixels, a finger once it has held still a moment (so a swipe still scrolls), and the keyboard sensor picks up from a grip. dnd-kit's live region says each pickup, move and drop.",
+            "Board holds no layout of its own: it is the scrolling ground (overflow auto) and the drag's context, setting --board-column for the columns and lanes. A column is BoardColumn, a lane BoardLane, a zone BoardDrop, a card BoardCard or any content in a BoardItem.",
+            "A card's control is a button covering the card (aria-pressed for selected), its words in a visually hidden span; the head's grip and menu stand over it. Anything marked data-no-drag keeps its own press.",
+            "The title's whole text is its title attribute once it is cut short (useClamped).",
+            "The due date is DueText; the assignee PersonAvatar at xs."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "much of the board not yet",
+            "spec": "This spec.",
+            "today": "As of 2cd5396, egui's board draws columns, their heads (icon, title, count without a limit), an empty column's words, and cards with the title, due date, assignee and a hover menu, dragged by the pointer. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected and onSelect, the grips and every key, locked, canDrop and onColumnMove."
+        }
+    ]
+}
