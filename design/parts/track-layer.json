@@ -27,7 +27,7 @@
         "halo": "Around the selected track, under its ring: a soft circle in map-selection that breathes, growing and fading over 3.2 seconds and back. Still, at its smallest, with motion reduced.",
         "ripple": "Where a track first appears after the layer's own start: a ring in its color spreading out and fading over 1.8 seconds, once. None with motion reduced, nor while the page is hidden.",
         "pulse": "Under each hostile track, below its glow: a soft circle in track-hostile that swells and fades every 3.6 seconds, fainter on a light map and the more tracks there are. None with motion reduced.",
-        "cluster": "With cluster on, nearby tracks gather into a circle of their count: foreground mixed 78 percent into card, 12 across the radius under 10 tracks, 15 to 50, 18 to 150, 22 beyond, ringed 2 in card, or 3 in track-hostile when it holds a hostile track; the count in text.2xs at 450 in card, in tabular figures. A press zooms to where it falls apart."
+        "cluster": "With cluster on, nearby tracks gather into a circle of their count: foreground mixed 86 percent into card, 12 across the radius under 10 tracks, 15 to 50, 18 to 150, 22 beyond, ringed 2 in card, or 3 in track-hostile when it holds a hostile track; the count in text.2xs at 450 in card, in tabular figures. A press zooms to where it falls apart."
     },
     "standsOn": {"default": "card"},
     "options": {
@@ -167,7 +167,7 @@
         },
         "cluster": {
             "rest": {
-                "ground": "mix-oklab(foreground 78%, card)",
+                "ground": "mix-oklab(foreground 86%, card)",
                 "edge": "card",
                 "ink": "card",
                 "text": "text.2xs",
@@ -233,6 +233,12 @@
             "what": "ripple while hidden",
             "spec": "ripple: none with motion reduced, nor while the page is hidden.",
             "today": "As of bf83556, egui has no hidden page: a ripple runs whenever motion is on."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "a cluster's ground (the contrast round)",
+            "spec": "foreground mixed 86 percent into card.",
+            "today": "As of bf83556, 78 percent."
         }
     ],
     "cells": {

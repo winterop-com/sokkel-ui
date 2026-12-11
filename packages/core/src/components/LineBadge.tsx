@@ -14,12 +14,12 @@ const FILL: Record<LineHue, string> = {
     3: 'bg-chart-3-badge',
     4: 'bg-chart-4-badge',
     5: 'bg-chart-5-badge',
-    blue: 'bg-kind-blue',
-    green: 'bg-kind-green',
-    jade: 'bg-kind-jade',
-    pink: 'bg-kind-pink',
-    teal: 'bg-kind-teal',
-    violet: 'bg-kind-violet',
+    blue: 'bg-kind-blue-ink',
+    green: 'bg-kind-green-ink',
+    jade: 'bg-kind-jade-ink',
+    pink: 'bg-kind-pink-ink',
+    teal: 'bg-kind-teal-ink',
+    violet: 'bg-kind-violet-ink',
 }
 
 export type LineBadgeSize = 'sm' | 'md' | 'lg'

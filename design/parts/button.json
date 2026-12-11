@@ -300,7 +300,7 @@
             "hover": {"ground": "destructive/20", "dark": {"ground": "destructive/30"}},
             "focus": {"edge": "destructive/40"}
         },
-        "link": {"rest": {"ground": "none", "edge": "none", "ink": "primary"}, "hover": {"underline": true}},
+        "link": {"rest": {"ground": "none", "edge": "none", "ink": "primary-ink"}, "hover": {"underline": true}},
         "icon-button": {
             "rest": {
                 "ground": "none",
@@ -376,6 +376,12 @@
             "what": "missing options and states",
             "spec": "IconButton's tooltip sentence, destructiveHover, opensMenu and open, invalid, and the xs hit area.",
             "today": "As of 237b5f8, not built: IconButton's tooltip is its label (with its shortcut since 8884b60), with no longer sentence; no destructiveHover, opensMenu or open, or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap, square at every size (Button::square), inGroup (Button::grouped, since 2cd5396)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the link variant's ink (the contrast round)",
+            "spec": "primary-ink.",
+            "today": "As of 2cd5396, primary, below 4.5:1 in some light themes."
         }
     ]
 }

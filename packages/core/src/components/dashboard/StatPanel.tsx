@@ -59,7 +59,7 @@ function TargetMeter({
                     style={{ left: `${mark}%` }}
                 />
             </div>
-            <p className={cn('flex justify-center gap-1 text-xs', filled ? 'text-on-fill/85' : 'text-muted-foreground')}>
+            <p className={cn('flex justify-center gap-1 text-xs', filled ? 'text-on-fill/90' : 'text-muted-foreground')}>
                 <span>{label}</span>
                 <span className="font-mono tabular-nums">{written}</span>
             </p>
@@ -188,12 +188,16 @@ export function StatPanel({
     const inked = colorMode === 'value' && tone !== undefined
     const written = value === null ? words.noData : format !== undefined ? format(value) : formatValue(value, decimals, locale)
     const rising = delta !== undefined && !delta.startsWith('-')
-    const style = tone === undefined ? undefined : ({ '--tone': tokenVar(tone) } as CSSProperties)
+    // A filled tile stands on its tone's ink (the tone where it has none), which on-fill reads on.
+    const style =
+        tone === undefined
+            ? undefined
+            : ({ '--tone': tokenVar(tone), '--tone-ink': `var(--${tone}-ink, ${tokenVar(tone)})` } as CSSProperties)
     const interactive = href !== undefined || onSelect !== undefined
     const Cover = href !== undefined ? Link : 'button'
     const tool = cn(
         'pointer-events-auto flex size-5 items-center justify-center rounded-md outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
-        filled ? 'text-on-fill/80 hover:text-on-fill' : 'text-muted-foreground hover:text-foreground',
+        filled ? 'text-on-fill/90 hover:text-on-fill' : 'text-muted-foreground hover:text-foreground',
     )
     return (
         <section
@@ -202,7 +206,7 @@ export function StatPanel({
                 'relative isolate flex min-h-28 min-w-0 flex-col overflow-hidden rounded-surface border',
                 target !== undefined && value !== null && 'min-h-36',
                 filled
-                    ? 'border-transparent bg-[linear-gradient(135deg,color-mix(in_oklab,var(--tone)_92%,var(--on-fill)),var(--tone)_70%)] text-on-fill dark:bg-[linear-gradient(135deg,color-mix(in_oklab,var(--tone)_80%,var(--background)),color-mix(in_oklab,var(--tone)_62%,var(--background)))]'
+                    ? 'border-transparent bg-[linear-gradient(135deg,var(--tone-ink),color-mix(in_oklab,var(--tone-ink)_80%,var(--foreground))_70%)] text-on-fill dark:bg-[linear-gradient(135deg,color-mix(in_oklab,var(--tone)_45%,var(--background)),color-mix(in_oklab,var(--tone)_34%,var(--background))_70%)]'
                     : 'border-border-strong bg-card text-card-foreground',
                 interactive && !filled && 'transition-colors hover:border-foreground/25 hover:bg-hover',
                 SPAN[span],
@@ -323,7 +327,7 @@ export function StatPanel({
                         </p>
                         {stale !== undefined && stale !== false && <StaleMark stale={stale} words={words} />}
                         {note !== undefined && (
-                            <p className={cn('truncate text-xs', filled ? 'text-on-fill/85' : 'text-muted-foreground')}>{note}</p>
+                            <p className={cn('truncate text-xs', filled ? 'text-on-fill/90' : 'text-muted-foreground')}>{note}</p>
                         )}
                         {target !== undefined && value !== null && (
                             <TargetMeter

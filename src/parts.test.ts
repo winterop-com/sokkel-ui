@@ -6921,6 +6921,27 @@ const STAT_ON: Record<string, string[]> = {
     focus: ['focus-visible'],
 }
 
+/**
+ * A filled tile's ground is a gradient set at run time: read as its first stop, with the tile's tone
+ * (its `--tone`) put in, which is what the spec declares for its sample tone.
+ */
+const filledTile = (tile: El | undefined): Where | undefined => {
+    if (tile === undefined) return undefined
+    const tone = /--tone:var\(--([a-z0-9-]+)\)/.exec(tile.attrs.style ?? '')?.[1]
+    const layers = classesOf(tile)
+        .split(/\s+/)
+        .map((layer) => {
+            const stop =
+                /^(dark:)?bg-\[linear-gradient\(135deg,(var\(--tone-ink\)|color-mix\(in_oklab,var\(--tone\)_\d+%,var\(--background\)\)),/.exec(
+                    layer,
+                )
+            if (stop === null || tone === undefined) return layer
+            const first = stop[2] === 'var(--tone-ink)' ? `${tone}-ink` : `[${stop[2].replace('var(--tone)', `var(--${tone})`)}]`
+            return `${stop[1] ?? ''}bg-${first}`
+        })
+    return drawnAs(...layers)
+}
+
 const STAT_PANEL_ADAPTER: Adapter = {
     wordObjects: { STAT_PANEL_WORDS },
     complete: ['STAT_PANEL_WORDS'],
@@ -6955,7 +6976,9 @@ const STAT_PANEL_ADAPTER: Adapter = {
                       : name === 'failure'
                         ? tiles.failed
                         : tiles.plain
-        return pieceWhere(statPieces(tile)[name], STAT_ON[state] ?? [])
+        const piece = statPieces(tile)[name]
+        if (name === 'tile' && state === 'filled') return filledTile(piece)
+        return pieceWhere(piece, STAT_ON[state] ?? [])
     },
     effect: (state) => (state === 'loading' ? { layers: [DIMMED], on: [] } : undefined),
     keys: {

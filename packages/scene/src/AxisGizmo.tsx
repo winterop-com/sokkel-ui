@@ -146,7 +146,7 @@ export function AxisGizmo({
                                     y={end.y}
                                     dy="0.35em"
                                     textAnchor="middle"
-                                    className="pointer-events-none fill-background text-2xs font-semibold select-none"
+                                    className="pointer-events-none fill-on-fill text-2xs font-semibold select-none"
                                 >
                                     {end.axis.toUpperCase()}
                                 </text>

@@ -23,7 +23,7 @@
     "anatomy": {
         "face": "A disc 70 across in its own units (74 with its margin), drawn at the size's width: popover at 70 percent with a 1px edge in border. A group named by the label word.",
         "axis": "From the center to each positive end's circle, 72 percent of the way: a 2 wide line in the axis's color.",
-        "end": "Each positive end 26 out from the center as the camera sees it: a circle of radius 7.5 in the axis's color with a 1px popover edge, its letter (X, Y, Z) in background at text.2xs, 600, centered. A button named by its view's word.",
+        "end": "Each positive end 26 out from the center as the camera sees it: a circle of radius 7.5 in the axis's color with a 1px popover edge, its letter (X, Y, Z) in on-fill at text.2xs, 600, centered. A button named by its view's word.",
         "opposite": "Each negative end: a circle of radius 5 in the axis's color at 40 percent, no letter; 70 percent on hover. A button named by its view's word.",
         "label": "Under the face, 4 below: the view's word in muted-foreground at text.2xs on popover at 90 percent with a 1px border edge, corners radius-mini, 6 in at its sides, on one line. A polite live region. Hidden with hideLabel."
     },
@@ -64,7 +64,7 @@
         "end": {
             "rest": {
                 "ground": "axis-x",
-                "ink": "background",
+                "ink": "on-fill",
                 "text": "text.2xs",
                 "weight": 600,
                 "note": "X in axis-x, Y in axis-y, Z in axis-z."
@@ -126,6 +126,12 @@
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of c0c1668: no such part."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the ends' letters (the contrast round)",
+            "spec": "In on-fill.",
+            "today": "As of f2f85ae, in background, below 4.5:1 in some themes."
         }
     ]
 }

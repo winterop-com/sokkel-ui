@@ -97,7 +97,7 @@ function StatusMark({ status, size }: { status: DepartureStatus; size: Departure
         <span
             aria-hidden
             className={cn(
-                'flex shrink-0 items-center justify-center rounded-full bg-warning text-background',
+                'flex shrink-0 items-center justify-center rounded-full bg-warning-ink text-background',
                 size === 'lg' ? 'size-8' : 'size-6',
             )}
         >

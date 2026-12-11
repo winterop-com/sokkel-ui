@@ -12,6 +12,13 @@ release and empties it.
 
 ## Changed
 
+- Every text color pair now reads at 4.5:1 in every theme and scheme; the contract's list of
+  exceptions is empty. A filled `StatPanel` stands on its tone's ink (darker in dark) with its faded
+  text at 90 percent; `LineBadge`'s kind hues stand on their ink; `DepartureBoard`'s mark is on
+  `warning-ink`; the link `Button` is in `primary-ink`; `AxisGizmo`'s letters are in `on-fill`; an
+  empty `MessageComposer` send and `DockLayout`'s drop edge words are in `muted-foreground`; a chosen
+  `Segmented` (and `YesNoField`) answer is on `input/50` in dark; `TrackLayer`'s clusters mix 86
+  percent foreground.
 - An empty board zone's words (`BoardDrop` and `BoardColumn` `empty`) are in `muted-foreground`, not
   `faint`, as readable quiet text is.
 - A toast's mark is in its type's ink, as a banner's tone is: success in `good-ink`, info in `info-ink`,

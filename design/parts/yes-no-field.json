@@ -144,7 +144,7 @@
                 "ink": "foreground",
                 "weight": 450,
                 "ring": {"color": "border-strong", "width": 1, "dark": {"color": "input"}},
-                "dark": {"ground": "input/70"}
+                "dark": {"ground": "input/50"}
             },
             "keyFocus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": 1}}
         },
@@ -246,6 +246,12 @@
             "what": "disabled",
             "spec": "disabled: the choice faded and out of the tab order, Clear disabled.",
             "today": "As of ebf2a56, YesNoField has no disabled option; the choice and Clear are always live."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the chosen answer's ground in dark (the contrast round)",
+            "spec": "input/50.",
+            "today": "As of ebf2a56, input/70."
         }
     ]
 }
