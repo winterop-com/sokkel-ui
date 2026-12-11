@@ -103,6 +103,7 @@ import {
     SelectValue,
     type SelectTriggerProps,
 } from '@winterop-com/sokkel-ui/primitives/select'
+import { TOAST_WORDS } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import {
     REACTION_BAR_WORDS,
@@ -3041,6 +3042,35 @@ const SELECT_ADAPTER: Adapter = {
                 listEase: () => durationIn(SELECT_LIST.list, /duration-(\w+)/),
             }),
         ]
+    },
+}
+
+// Toast
+
+const TOAST = source('components/ui/toast.tsx')
+/** A toast is added on the client and stands in a portal, so nothing on the server draws one: its words, types and region are read from the source. */
+const TOAST_ADAPTER: Adapter = {
+    wordObjects: { TOAST_WORDS },
+    complete: ['TOAST_WORDS'],
+    words: { close: 'TOAST_WORDS.close', region: 'TOAST_WORDS.region' },
+    options: {
+        type: [...TOAST.matchAll(/type === '([a-z]+)'/g)].map((match) => match[1]),
+        priority: skip("Base UI's own option, passed through toast.add"),
+    },
+    size: () => skip('a preview part: its sizes are not checked yet'),
+    paint: () => skip('a preview part: its paints are not checked yet'),
+    effect: () => skip('the toast states no effects'),
+    keys: {
+        'F6 (a toast is shown)': () =>
+            /aria-label=\{words\.region\}/.test(TOAST)
+                ? true
+                : "the region is not named by the toast's words, so F6 lands on an unnamed region",
+        'Tab (focus is in the toasts)': skip(
+            "Base UI's viewport moves focus among the toasts in a browser; nothing on the server draws one",
+        ),
+        'Escape (focus is in a toast)': skip("Base UI's toast closes on Escape in a browser; nothing on the server draws one"),
+        'Enter, Space (the action or the close has focus)': () =>
+            /render = <Button variant="ghost" size="sm" square \/>/.test(TOAST) ? true : 'the close is not a button',
     },
 }
 
@@ -15540,6 +15570,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'page-state': PAGE_STATE_ADAPTER,
     select: SELECT_ADAPTER,
     'dropdown-menu': DROPDOWN_MENU_ADAPTER,
+    toast: TOAST_ADAPTER,
     tooltip: TOOLTIP_ADAPTER,
     dialog: DIALOG_ADAPTER,
     'settings-dialog': SETTINGS_DIALOG_ADAPTER,

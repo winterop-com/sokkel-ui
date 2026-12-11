@@ -44,6 +44,8 @@ release and empties it.
 
 ## Added
 
+- `toast.region` ("Notifications"): the name of the region the toasts stand in, which a screen reader
+  says on reaching it with F6; it was Base UI's English, which no catalog could translate.
 - Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`
   to `chart-5-badge`, with their color classes; a theme of an app's own derives them from its
   own colors.
@@ -65,6 +67,7 @@ release and empties it.
 
 ## Fixed
 
+- The toast's slide and stack motion is stilled when motion is reduced.
 - `Rating`: a choice too long for a phone's width (ten stars on a folded phone) wraps below md, its
   rows a finger apart as its stars are, where it ran off the page.
 - Keyboard focus wears the decided look in the parts that kept a half-strength `ring/50` ring: the
