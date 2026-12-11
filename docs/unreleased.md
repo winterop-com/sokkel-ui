@@ -3,6 +3,13 @@
 What changed since 0.40.1, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Breaking
+
+- `Board` lays out its own columns: its children side by side, 12px apart and as tall as the board.
+  Drop the `Row` (or other flex row) you put inside it, or the columns are spaced twice. A board in
+  lanes takes `lanes`, and its column heads go in the new `BoardHeads` in place of a hand-built
+  sticky row; the heads row and the lanes stack 4px apart.
+
 ## Changed
 
 - An empty board zone's words (`BoardDrop` and `BoardColumn` `empty`) are in `muted-foreground`, not
@@ -49,6 +56,7 @@ release and empties it.
 
 ## Added
 
+- `BoardHeads`: the column heads over a board's lanes, staying in view as the board scrolls down.
 - `toast.region` ("Notifications"): the name of the region the toasts stand in, which a screen reader
   says on reaching it with F6; it was Base UI's English, which no catalog could translate.
 - Tokens `primary-hover`, `critical-hover`, `chart-1-ink` to `chart-5-ink` and `chart-1-badge`

@@ -211,31 +211,29 @@ export const BoardStory: StoryObj = {
             })
         return (
             <Board onMove={onMove}>
-                <Row gap="md" align="start">
-                    {COLUMNS.map((column) => {
-                        const held = cards.filter((card) => card.column === column.id)
-                        return (
-                            <BoardColumn
-                                key={column.id}
-                                id={column.id}
-                                title={column.title}
-                                icon={column.icon}
-                                count={held.length}
-                                empty="No items"
-                            >
-                                {held.map((card) => (
-                                    <BoardCard
-                                        key={card.id}
-                                        id={card.id}
-                                        code={card.code}
-                                        title={card.title}
-                                        assignee={{ name: card.assignee }}
-                                    />
-                                ))}
-                            </BoardColumn>
-                        )
-                    })}
-                </Row>
+                {COLUMNS.map((column) => {
+                    const held = cards.filter((card) => card.column === column.id)
+                    return (
+                        <BoardColumn
+                            key={column.id}
+                            id={column.id}
+                            title={column.title}
+                            icon={column.icon}
+                            count={held.length}
+                            empty="No items"
+                        >
+                            {held.map((card) => (
+                                <BoardCard
+                                    key={card.id}
+                                    id={card.id}
+                                    code={card.code}
+                                    title={card.title}
+                                    assignee={{ name: card.assignee }}
+                                />
+                            ))}
+                        </BoardColumn>
+                    )
+                })}
             </Board>
         )
     },
@@ -280,33 +278,31 @@ export const BoardColumns: StoryObj = {
                 }
                 onColumnMove={(from, to) => setColumns(moveItem(columns, from, to))}
             >
-                <Row gap="md" align="start">
-                    {columns.map((column) => {
-                        const held = cards.filter((card) => card.column === column.id)
-                        return (
-                            <BoardColumn
-                                key={column.id}
-                                id={column.id}
-                                title={column.title}
-                                icon={column.icon}
-                                count={held.length}
-                                limit={column.id === 'running' ? RUNNING_LIMIT : undefined}
-                                locked={'locked' in column && column.locked}
-                                empty="No items"
-                            >
-                                {held.map((card) => (
-                                    <BoardCard
-                                        key={card.id}
-                                        id={card.id}
-                                        code={card.code}
-                                        title={card.title}
-                                        assignee={{ name: card.assignee }}
-                                    />
-                                ))}
-                            </BoardColumn>
-                        )
-                    })}
-                </Row>
+                {columns.map((column) => {
+                    const held = cards.filter((card) => card.column === column.id)
+                    return (
+                        <BoardColumn
+                            key={column.id}
+                            id={column.id}
+                            title={column.title}
+                            icon={column.icon}
+                            count={held.length}
+                            limit={column.id === 'running' ? RUNNING_LIMIT : undefined}
+                            locked={'locked' in column && column.locked}
+                            empty="No items"
+                        >
+                            {held.map((card) => (
+                                <BoardCard
+                                    key={card.id}
+                                    id={card.id}
+                                    code={card.code}
+                                    title={card.title}
+                                    assignee={{ name: card.assignee }}
+                                />
+                            ))}
+                        </BoardColumn>
+                    )
+                })}
             </Board>
         )
     },

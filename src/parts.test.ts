@@ -21,9 +21,9 @@ import { SERVER_MENU_WORDS, ServerMenu } from '@winterop-com/sokkel-ui/ServerMen
 import { SORTABLE_WORDS, SortableGrid, sortableStep } from '@winterop-com/sokkel-ui/Sortable'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { Unfoldable } from '@winterop-com/sokkel-ui/Unfoldable'
-import { Board, BOARD_GRIP_WORDS, BOARD_LANE_WORDS, BoardLane } from '@winterop-com/sokkel-ui/board/Board'
+import { Board, BOARD_GRIP_WORDS, BOARD_LANE_WORDS, BoardHeads, BoardLane } from '@winterop-com/sokkel-ui/board/Board'
 import { BOARD_CARD_WORDS, BoardCard } from '@winterop-com/sokkel-ui/board/BoardCard'
-import { BOARD_COLUMN_WORDS, BoardColumn } from '@winterop-com/sokkel-ui/board/BoardColumn'
+import { BOARD_COLUMN_WORDS, BoardColumn, BoardColumnHead } from '@winterop-com/sokkel-ui/board/BoardColumn'
 import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
 import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
@@ -6145,6 +6145,15 @@ const boardDrawn = once(() =>
         createElement(BoardLane, { key: 'lane', title: 'harbor', count: 1, columns: 2, children: createElement('div') }),
     ),
 )
+/** A board in lanes: the heads row, then one lane. */
+const lanesDrawn = once(() =>
+    draw(
+        Board,
+        { lanes: true, children: null },
+        createElement(BoardHeads, { key: 'heads', children: [createElement(BoardColumnHead, { key: 'h', title: 'Ready', count: 1 })] }),
+        createElement(BoardLane, { key: 'lane', title: 'harbor', count: 1, columns: 1, children: createElement('div') }),
+    ),
+)
 const selectedCardDrawn = once(() =>
     draw(
         Board,
@@ -6191,6 +6200,9 @@ const boardPartPieces = (elements: El[] = boardDrawn()): Record<string, El | und
         laneHead,
         laneToggle: elements.find((element) => element.tag === 'button' && element.attrs['aria-expanded'] !== undefined),
         lane: withClass(elements, /(?:^|\s)grid gap-3(?:\s|$)/),
+        layout: byData(elements, 'data-board-layout'),
+        heads: byData(elements, 'data-board-heads'),
+        headsCell: elements.find((element) => /w-\(--board-column\) shrink-0 border-b/.test(classesOf(element))),
     }
 }
 /** The zone's wash while a card is over it, and the drop line, are drawn only during a drag: read from the source. */
@@ -6234,11 +6246,16 @@ const BOARD_ADAPTER: Adapter = {
     },
     size: (size) => {
         if (size === 'column') return skip("its width is columnWidth's, and its corner the column paint's: read in more and the paints")
+        if (size === 'heads') return pieceWhere(boardPartPieces(lanesDrawn()).heads)
         return pieceWhere(boardPartPieces()[size])
     },
     paint: (_, name, state) => {
         if (name === 'zone' && state === 'dragging') return drawnAs(BOARD_OVER)
         if (name === 'dropLine') return drawnAs(DROP_LINE)
+        if (name === 'heads') {
+            const lanes = boardPartPieces(lanesDrawn())
+            return drawnAs(classesOf(lanes.heads), classesOf(lanes.headsCell))
+        }
         if (name === 'count' && state === 'over') return pieceWhere(boardPartPieces().count)
         if (name === 'count') return pieceWhere(boardPartPieces(plainColumnDrawn()).count)
         if (name === 'card' && state === 'selected') return pieceWhere(boardPartPieces(selectedCardDrawn()).card)
@@ -6265,7 +6282,11 @@ const BOARD_ADAPTER: Adapter = {
     more: () => [
         check('sizes.column.width', '288', /columnWidth = '([\d.]+)rem'/.exec(BOARD)?.[1] === '18' ? '288' : undefined),
         ...layoutChecks('board', {
-            columnGap: () => lengthOn(boardPartPieces().lane, lengthOf('gap-')),
+            columnGap: () => {
+                const board = lengthOn(boardPartPieces().layout, lengthOf('gap-'))
+                return board === lengthOn(boardPartPieces().lane, lengthOf('gap-')) ? board : undefined
+            },
+            laneGap: () => lengthOn(boardPartPieces(lanesDrawn()).layout, lengthOf('gap-')),
             dropLine: () => (/(?:^|\s)h-0\.5(?:\s|$)/.test(DROP_LINE) ? '2' : undefined),
             dragFade: () => /dragged && 'opacity-(\d+)'/.exec(BOARD)?.[1],
         }),

@@ -456,7 +456,7 @@ in (`geo`).
 
 | Component | Import | What it is | Story |
 | --- | --- | --- | --- |
-| **Board**, BoardDrop, DropLine, BoardItem, BoardGrip, BoardLane | `@winterop-com/sokkel-ui/board/Board` | A board of cards in drop zones, the ground a board's columns or lanes stand on. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--cards) |
+| **Board**, BoardDrop, DropLine, BoardItem, BoardGrip, BoardHeads, BoardLane | `@winterop-com/sokkel-ui/board/Board` | A board of cards in drop zones, the ground a board's columns or lanes stand on. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--cards) |
 | **BoardCard**, BoardLabel | `@winterop-com/sokkel-ui/board/BoardCard` | One work item on a board: its code in the code face, its title, its labels, and a foot with the due date, the counts of comments and checklist items, and the assignee. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--cards) |
 | **BoardColumn**, BoardColumnHead | `@winterop-com/sokkel-ui/board/BoardColumn` | One column of a board: its head, then its cards in a list that scrolls on its own, then an optional foot such as an "Add item" button. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--cards) |
 | **BoardItemPanel**, BoardChecklist | `@winterop-com/sokkel-ui/board/BoardItemPanel` | One work item of a board as a side panel's tab holds it: a head with its code over its title and a line of its column's chip and its labels, then its description, its fields, its checklist (`BoardChecklist`) and its activity, each a section of its own, drawn only when given. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board-item-panel--checklist) |

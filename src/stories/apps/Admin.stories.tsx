@@ -595,32 +595,30 @@ function RolesPage() {
                     description="Drag a member to another role to give it to them. The owner is set under Settings, so that column stays as it is."
                 >
                     <Board onMove={(move) => setPeople(giveRole(people, move))} columnWidth="11rem">
-                        <Row gap="md" align="start">
-                            {ROLE_IDS.map((id) => {
-                                const held = holders(people, id)
-                                return (
-                                    <BoardColumn
-                                        key={id}
-                                        id={id}
-                                        title={ROLE_LABEL[id]}
-                                        icon={<ShieldCheck className="size-4 text-muted-foreground" aria-hidden />}
-                                        count={held.length}
-                                        locked={id === 'owner'}
-                                        empty="No one"
-                                    >
-                                        {held.map((member) => (
-                                            <BoardCard
-                                                key={member.email}
-                                                id={member.email}
-                                                code={member.username}
-                                                title={member.name}
-                                                assignee={{ name: member.username, image: pictureOf(member.username) }}
-                                            />
-                                        ))}
-                                    </BoardColumn>
-                                )
-                            })}
-                        </Row>
+                        {ROLE_IDS.map((id) => {
+                            const held = holders(people, id)
+                            return (
+                                <BoardColumn
+                                    key={id}
+                                    id={id}
+                                    title={ROLE_LABEL[id]}
+                                    icon={<ShieldCheck className="size-4 text-muted-foreground" aria-hidden />}
+                                    count={held.length}
+                                    locked={id === 'owner'}
+                                    empty="No one"
+                                >
+                                    {held.map((member) => (
+                                        <BoardCard
+                                            key={member.email}
+                                            id={member.email}
+                                            code={member.username}
+                                            title={member.name}
+                                            assignee={{ name: member.username, image: pictureOf(member.username) }}
+                                        />
+                                    ))}
+                                </BoardColumn>
+                            )
+                        })}
                     </Board>
                 </Section>
             </Page>
