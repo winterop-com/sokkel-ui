@@ -17,7 +17,7 @@ import { destination } from '@winterop-com/sokkel-ui-tracking/geo'
 import type { Track as Report } from '@winterop-com/sokkel-ui-tracking/track'
 import type { FeatureCollection, Point } from 'geojson'
 import { useMemo, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import type { CaseView } from '../desk'
 import { counted } from '../format'
@@ -162,8 +162,8 @@ export function MapPage({ view, selected }: { view: CaseView; selected: string |
                 controls={CONTROLS}
                 selected={selected ?? null}
                 onSelectedChange={(id) => {
-                    if (id === null) go(`/cases/${caseId}/map`)
-                    else if (view.entityById.has(id)) go(`/cases/${caseId}/map/${id}`)
+                    if (id === null) navigate(`/cases/${caseId}/map`)
+                    else if (view.entityById.has(id)) navigate(`/cases/${caseId}/map/${id}`)
                 }}
                 notes={[`Zones reach ${String(REACH / 1000)} km round each site: a vessel or aircraft inside one goes on the timeline.`]}
                 file={`${caseId}-map`}

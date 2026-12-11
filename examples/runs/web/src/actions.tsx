@@ -8,7 +8,7 @@ import { ConfirmDialog } from '@winterop-com/sokkel-ui/DialogShell'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { cancelRun, deleteJob, onSettled, retryRun, saveJob, startRun } from './backend'
 import type { Job, Run } from './model'
 import { useConsole } from './state'
@@ -66,7 +66,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     const open = (run: Run) => {
         if (prefs.openRuns === 'page') {
             setHeld(null)
-            go(`/runs/${run.id}`)
+            navigate(`/runs/${run.id}`)
         } else {
             setHeld(run.id)
             setHidden(false)
@@ -164,7 +164,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
                         deleteJob(job, me)
                             .then(() => {
                                 toast.add({ title: `${job.name} deleted`, description: `${job.id} and its schedule are gone.` })
-                                go('/jobs')
+                                navigate('/jobs')
                             }, failed('Could not delete the job'))
                             .finally(() => {
                                 setBusy(false)

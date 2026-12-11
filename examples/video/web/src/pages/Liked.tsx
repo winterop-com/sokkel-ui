@@ -6,7 +6,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Play } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { videoById, type Video } from '../catalog'
 import { ratings, useRows } from '../data'
 import { plural } from '../format'
@@ -28,7 +28,7 @@ export function Liked() {
                     <Button
                         size="sm"
                         disabled={videos.length === 0}
-                        onClick={() => videos[0] !== undefined && go(watchHref(videos[0]).slice(1))}
+                        onClick={() => videos[0] !== undefined && navigate(watchHref(videos[0]).slice(1))}
                     >
                         <Play aria-hidden />
                         Play the latest

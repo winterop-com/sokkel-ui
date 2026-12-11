@@ -233,7 +233,7 @@ Nothing needs Node: every script runs its tools under bun (`bun --bun tsc`, `vit
   delay as a server would; `useStored` keys take the same prefix, and `storageKey` gives it to any
   other key the example keeps), `tidevann-shared/frame` (`useFrame`: the look, the window, the
   route, the themes the example carries and the palette's shared groups, Reset demo data among them,
-  asked before it runs), `tidevann-shared/router` (a hash route of its own), `tidevann-shared/mark`
+  asked before it runs; the route is the library's `useHashRoute`), `tidevann-shared/mark`
   and `tidevann-shared/vite` (`pagePolicyVite`, the page's Content Security Policy, and the mark as
   its icon, from `shared/favicon.svg`, so an example keeps no icon of its own). A change is
   kept in storage at once and only its answer waits, so a change made as the page leaves is kept; a

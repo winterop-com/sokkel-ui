@@ -20,7 +20,7 @@ import { ALTITUDE_BANDS } from '@winterop-com/sokkel-ui-tracking/adsb'
 import { INCIDENT_WORDS } from '@winterop-com/sokkel-ui-tracking/events'
 import { Bell, Crosshair, Layers, List, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { SPAN } from '../history'
 import { BAND_COLORS, ControlMap, LAYERS } from '../parts/ControlMap'
@@ -110,7 +110,7 @@ function Detail({ watch }: { watch: Watch }) {
             <PanelSection
                 title={source.label}
                 actions={
-                    <Button variant="outline" size="sm" onClick={() => go(`/sources/${source.id}`)}>
+                    <Button variant="outline" size="sm" onClick={() => navigate(`/sources/${source.id}`)}>
                         Open
                     </Button>
                 }

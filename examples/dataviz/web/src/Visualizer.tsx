@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react'
 import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 
 import { boards as boardStore, charts as chartStore, datasets as datasetStore, preferences } from './backend'
@@ -119,7 +119,7 @@ export function Visualizer({ frame }: { frame: Frame }) {
         hint: `${one.rows.length.toLocaleString('en-US')} rows`,
         icon: Database,
         keywords: one.columns.map((column) => column.name),
-        onSelect: () => go(`/datasets/${one.id}`),
+        onSelect: () => navigate(`/datasets/${one.id}`),
     }))
     const chartCommands: PaletteCommand[] = allCharts.map((chart) => ({
         id: `chart-${chart.id}`,
@@ -127,7 +127,7 @@ export function Visualizer({ frame }: { frame: Frame }) {
         hint: allDatasets.find((one) => one.id === chart.datasetId)?.name,
         icon: VIEW_ICONS[chart.spec.view],
         keywords: [chart.spec.view],
-        onSelect: () => go(`/charts/${chart.id}`),
+        onSelect: () => navigate(`/charts/${chart.id}`),
     }))
     const boardCommands: PaletteCommand[] = allBoards.flatMap((board) => [
         {
@@ -135,14 +135,14 @@ export function Visualizer({ frame }: { frame: Frame }) {
             label: board.name,
             hint: `${String(board.items.length)} charts`,
             icon: LayoutDashboard,
-            onSelect: () => go(`/boards/${board.id}`),
+            onSelect: () => navigate(`/boards/${board.id}`),
         },
         {
             id: `board-present-${board.id}`,
             label: `Present ${board.name}`,
             icon: Presentation,
             keywords: ['full screen', 'present'],
-            onSelect: () => go(`/boards/${board.id}/present`),
+            onSelect: () => navigate(`/boards/${board.id}/present`),
         },
     ])
     const actions: PaletteCommand[] = [
@@ -152,7 +152,7 @@ export function Visualizer({ frame }: { frame: Frame }) {
             label: 'New chart',
             hint: `From ${one.name}`,
             icon: Plus,
-            onSelect: () => go(`/build/${one.id}`),
+            onSelect: () => navigate(`/build/${one.id}`),
         })),
         { id: 'board-new', label: 'New board', icon: Plus, onSelect: () => setNewBoard(true) },
     ]
@@ -243,8 +243,8 @@ export function Visualizer({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />
@@ -262,7 +262,7 @@ export function Visualizer({ frame }: { frame: Frame }) {
             </Shell>
             {settings.open && <SettingsPage prefs={prefs} frame={frame} datasets={allDatasets} open onClose={settings.close} />}
             <ImportDialog open={importing} onOpenChange={setImporting} />
-            <BoardDialog open={newBoard} onOpenChange={setNewBoard} onMade={(made) => go(`/boards/${made.id}`)} />
+            <BoardDialog open={newBoard} onOpenChange={setNewBoard} onMade={(made) => navigate(`/boards/${made.id}`)} />
             <Toaster />
         </>
     )

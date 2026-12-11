@@ -9,7 +9,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { LayoutDashboard } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { ControlMap } from '../parts/ControlMap'
 import { SOURCE_ICONS } from '../parts/words'
@@ -71,7 +71,7 @@ export function Wall({ watch }: { watch: Watch }) {
             title="Control site"
             clock={clockTime(at, options.zone)}
             actions={
-                <Button variant="ghost" size="sm" onClick={() => go('/operator')}>
+                <Button variant="ghost" size="sm" onClick={() => navigate('/operator')}>
                     <LayoutDashboard aria-hidden />
                     Console
                 </Button>

@@ -7,7 +7,7 @@ import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { kindOf } from '@winterop-com/sokkel-ui/lib/kind'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { ME, personOf, post } from '../data'
 import { placeName } from '../format'
@@ -29,7 +29,7 @@ export function leaveCall(call: Call): void {
     const who = call.joined.length === 0 ? 'Nobody joined.' : `With ${call.joined.join(', ')}.`
     endCall()
     void post({ channel: call.channel, author: ME, text: `Call ended after ${String(minutes)} min. ${who}` })
-    go(`/c/${call.channel}`)
+    navigate(`/c/${call.channel}`)
 }
 
 /**
@@ -47,7 +47,7 @@ export function CallPage({ now }: { now: number }) {
                     <EmptyDescription>Start one from a conversation’s header or a person’s profile.</EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                    <Button variant="outline" onClick={() => go('/c/general')}>
+                    <Button variant="outline" onClick={() => navigate('/c/general')}>
                         Open #general
                     </Button>
                 </EmptyContent>

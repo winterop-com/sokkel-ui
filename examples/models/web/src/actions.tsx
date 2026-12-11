@@ -4,7 +4,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { FileText, HardDrive, MessageSquare } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { log, models as library, prefs as kept } from './data/backend'
 import { pathOf } from './data/disk'
@@ -16,7 +16,7 @@ import { useApp } from './state'
 
 /** Opens a new conversation with a model and goes to it. */
 export function chatWith(model: Model): void {
-    void startConversation(model).then((made) => go(`/chat/${made.id}`))
+    void startConversation(model).then((made) => navigate(`/chat/${made.id}`))
 }
 
 /** Takes models off the disk: unloads them, removes their files, and moves the default model on if it went. */

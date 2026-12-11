@@ -11,7 +11,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { TextLink } from '@winterop-com/sokkel-ui/TextLink'
 import { useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { indicators, validationRules } from '../data/backend'
 import { DATA_ELEMENTS, DATA_SET, dataElement, PERIODS, periodLabel, ROOT, type DataElement } from '../data/metadata'
@@ -103,7 +103,7 @@ export function DataElements({ selected }: { selected?: string }) {
                 columns={columns}
                 rows={shown}
                 rowKey={(one) => one.id}
-                onOpen={(one) => go(`/data-elements/${one.id}`)}
+                onOpen={(one) => navigate(`/data-elements/${one.id}`)}
                 opened={(one) => one.id === open?.id}
                 chevron
                 minWidth="56rem"
@@ -113,7 +113,7 @@ export function DataElements({ selected }: { selected?: string }) {
             <DetailSheet
                 open={open !== undefined}
                 onOpenChange={(next) => {
-                    if (!next) go('/data-elements')
+                    if (!next) navigate('/data-elements')
                 }}
                 title={open?.name ?? ''}
                 code={open?.id}

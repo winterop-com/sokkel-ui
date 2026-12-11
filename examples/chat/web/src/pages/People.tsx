@@ -10,7 +10,7 @@ import { kindOf } from '@winterop-com/sokkel-ui/lib/kind'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { MessageSquare, Phone } from 'lucide-react'
 import { Fragment } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { ME, PEOPLE, type Person } from '../data'
 import { excerpt, placeName, shortWhen } from '../format'
@@ -26,7 +26,7 @@ function localTime(person: Person): string {
 }
 
 /** Opens the conversation with a person. */
-const message = (id: string) => go(`/c/dm-${id}`)
+const message = (id: string) => navigate(`/c/dm-${id}`)
 
 /** Everyone in the workspace, each with a way to write to them. */
 export function People() {
@@ -91,7 +91,7 @@ export function Profile({ person }: { person: Person }) {
                                 disabled={call !== null && call.channel !== `dm-${person.id}`}
                                 onClick={() => {
                                     startCall(`dm-${person.id}`)
-                                    go('/call')
+                                    navigate('/call')
                                 }}
                             >
                                 <Phone aria-hidden />

@@ -6,7 +6,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Download, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { sizeOf } from '../backend'
 import { EPISODES } from '../catalog'
 import { EpisodeList, megabytes, Nothing } from '../parts'
@@ -47,7 +47,7 @@ export function Downloads() {
                     icon={<Download aria-hidden />}
                     title="No downloads"
                     action={
-                        <Button size="sm" variant="outline" onClick={() => go('/settings')}>
+                        <Button size="sm" variant="outline" onClick={() => navigate('/settings')}>
                             Settings
                         </Button>
                     }

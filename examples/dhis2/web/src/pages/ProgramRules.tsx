@@ -24,7 +24,7 @@ import { Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { programRules } from '../data/backend'
 import type { Value } from '../data/expression'
@@ -93,7 +93,7 @@ export function ProgramRules({ selected }: { selected?: string }) {
                 uid(`prr:new:${made}:${Date.now().toString(36)}`),
             )
             .then(
-                (one: ProgramRule) => go(`/program-rules/${one.id}`),
+                (one: ProgramRule) => navigate(`/program-rules/${one.id}`),
                 (failure: unknown) =>
                     toast.add({
                         type: 'error',
@@ -120,7 +120,7 @@ export function ProgramRules({ selected }: { selected?: string }) {
                     label="Program rules"
                     nodes={ordered.map((one) => ({ id: one.id, label: one.name, meta: String(one.priority) }))}
                     selected={saved === undefined ? [] : [saved.id]}
-                    onSelectedChange={(ids) => ids[0] !== undefined && go(`/program-rules/${ids[0]}`)}
+                    onSelectedChange={(ids) => ids[0] !== undefined && navigate(`/program-rules/${ids[0]}`)}
                     onMove={(id, _into, index) => reorder(id, index)}
                 />
             </SubNav>
@@ -199,7 +199,7 @@ function Editor({
         programRules.remove(saved.id).then(
             () => {
                 toast.add({ title: `${saved.name} deleted` })
-                go('/program-rules')
+                navigate('/program-rules')
             },
             (failure: unknown) =>
                 toast.add({

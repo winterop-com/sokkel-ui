@@ -8,7 +8,7 @@ import { Artwork } from '@winterop-com/sokkel-ui-media/Artwork'
 import { MediaCard, MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { Copy, ExternalLink, PencilLine, Plus, Trash2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { posterOf, sourceOf } from './media'
 import { lengthOf, lengthText, type Project } from './model'
 import { pictureAt } from './render'
@@ -84,7 +84,7 @@ export function ProjectsPage({
                                 }
                                 menu={
                                     <>
-                                        <DropdownMenuItem onClick={() => go(`/p/${project.id}`)}>
+                                        <DropdownMenuItem onClick={() => navigate(`/p/${project.id}`)}>
                                             <ExternalLink aria-hidden />
                                             Open
                                         </DropdownMenuItem>

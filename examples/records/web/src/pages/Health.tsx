@@ -13,7 +13,7 @@ import { Dot } from '@winterop-com/sokkel-ui/Dot'
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { households } from '../data/backend'
 import { checkMetadata, coverage, SEVERITY, type Finding, type Severity } from '../data/health'
@@ -152,7 +152,7 @@ export function Health() {
                                 rows={these}
                                 rowKey={(finding) => finding.id}
                                 groupBy="kind"
-                                onOpen={(finding) => finding.href !== undefined && go(finding.href.slice(1))}
+                                onOpen={(finding) => finding.href !== undefined && navigate(finding.href.slice(1))}
                                 chevron
                                 rowHeight="auto"
                                 minWidth="auto"

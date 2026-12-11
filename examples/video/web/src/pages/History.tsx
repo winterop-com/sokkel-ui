@@ -12,7 +12,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { videoById, type Video } from '../catalog'
 import { setPrefs, usePrefs, useRows, watched, type Watched } from '../data'
 import { plural } from '../format'
@@ -52,7 +52,7 @@ export function History({ clearing = false }: { clearing?: boolean }) {
     const clear = () => {
         void Promise.all(rows.map((row) => watched.remove(row.id))).then(() => toast.add({ title: 'Watch history cleared' }))
         setConfirming(false)
-        if (clearing) go('/history')
+        if (clearing) navigate('/history')
     }
     return (
         <Stack gap="lg">
@@ -124,7 +124,7 @@ export function History({ clearing = false }: { clearing?: boolean }) {
                 open={confirming}
                 onOpenChange={(open) => {
                     setConfirming(open)
-                    if (!open && clearing) go('/history')
+                    if (!open && clearing) navigate('/history')
                 }}
                 question="Clear watch history?"
                 detail="Every video you watched and where you stopped is forgotten. Your playlists and likes stay."

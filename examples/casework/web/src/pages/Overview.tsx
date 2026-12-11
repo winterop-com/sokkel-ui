@@ -9,7 +9,7 @@ import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { TagsField } from '@winterop-com/sokkel-ui/TagsField'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { cases, events, newId } from '../data'
 import type { CaseView, Desk } from '../desk'
@@ -161,9 +161,14 @@ export function Overview({ view, desk }: { view: CaseView; desk: Desk }) {
                                         ? 'good'
                                         : 'info',
                             ...(event.capture !== undefined
-                                ? { action: { label: 'Open', onClick: () => go(`/cases/${row.id}/evidence/${event.capture ?? ''}`) } }
+                                ? { action: { label: 'Open', onClick: () => navigate(`/cases/${row.id}/evidence/${event.capture ?? ''}`) } }
                                 : event.entity !== undefined
-                                  ? { action: { label: 'Open', onClick: () => go(`/cases/${row.id}/entities/${event.entity ?? ''}`) } }
+                                  ? {
+                                        action: {
+                                            label: 'Open',
+                                            onClick: () => navigate(`/cases/${row.id}/entities/${event.entity ?? ''}`),
+                                        },
+                                    }
                                   : {}),
                         }))}
                         head={false}

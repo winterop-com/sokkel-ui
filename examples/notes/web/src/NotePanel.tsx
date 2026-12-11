@@ -10,7 +10,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, 
 import { CalendarDays, FilePlus, FileText, FileX, Link2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import type { Note } from './model'
 import { useVault } from './state'
 import { unlinkedMentions } from './vault'
@@ -147,7 +147,7 @@ export function NotePanel({ note }: { note: Note }) {
                 ) : (
                     <Row gap="2xs" wrap>
                         {tags.map((tag) => (
-                            <Button key={tag} size="xs" variant="outline" onClick={() => go(`/tags/${encodeURIComponent(tag)}`)}>
+                            <Button key={tag} size="xs" variant="outline" onClick={() => navigate(`/tags/${encodeURIComponent(tag)}`)}>
                                 #{tag}
                             </Button>
                         ))}

@@ -8,7 +8,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Minimize2, MonitorPlay } from 'lucide-react'
 
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useNow } from '../clock'
 import { settings } from '../settings'
 import { clockOf, departuresFrom, holds, noticesFor, stationId, type Station } from '../sim/network'
@@ -25,7 +25,7 @@ export function Board({ station }: { station: Station }) {
                 title={station}
                 count={`${String(departures.length)} next departures`}
                 actions={
-                    <Button variant="outline" size="sm" onClick={() => go(`/stations/${stationId(station)}/wall`)}>
+                    <Button variant="outline" size="sm" onClick={() => navigate(`/stations/${stationId(station)}/wall`)}>
                         <MonitorPlay aria-hidden />
                         Show on a wall
                     </Button>
@@ -53,7 +53,7 @@ export function Wall({ station }: { station: Station }) {
                 mark={<TidevannMark />}
                 title={`${station} station`}
                 actions={
-                    <Button variant="ghost" size="sm" onClick={() => go(`/stations/${stationId(station)}`)}>
+                    <Button variant="ghost" size="sm" onClick={() => navigate(`/stations/${stationId(station)}`)}>
                         <Minimize2 aria-hidden />
                         Leave the wall
                     </Button>

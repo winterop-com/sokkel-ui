@@ -10,7 +10,7 @@ import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { BookOpen, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { describeWord, elementNames, evaluate, FUNCTIONS, VARIABLES, type Evaluation } from '../data/evaluate'
 import type { Resource } from '../data/model'
@@ -111,7 +111,7 @@ export function FhirPathPage({ subjectKey }: { subjectKey?: string }) {
     )
 
     const choose = (key: string) => {
-        if (subjectKey !== undefined) go('/fhirpath')
+        if (subjectKey !== undefined) navigate('/fhirpath')
         setChosen(key)
     }
 

@@ -36,7 +36,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { DAY, sizeOf } from './backend'
 import { episodeById, showById, type Episode } from './catalog'
 import { lengthOf } from './script'
@@ -157,11 +157,11 @@ export function EpisodeMenu({ id, label = 'More', all = false }: { id: string; l
                     </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => go(`/episode/${id}`)}>
+                <DropdownMenuItem onClick={() => navigate(`/episode/${id}`)}>
                     <Info aria-hidden />
                     Episode details
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => go(`/show/${episode.show}`)}>
+                <DropdownMenuItem onClick={() => navigate(`/show/${episode.show}`)}>
                     <Podcast aria-hidden />
                     Go to show
                 </DropdownMenuItem>
@@ -322,7 +322,7 @@ export function ShowGrid({ shows, label }: { shows: readonly string[]; label: st
                                 <DropdownMenuItem onClick={() => (followed ? state.unsubscribe(id) : state.subscribe(id))}>
                                     {followed ? 'Unfollow' : 'Follow'}
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => go(`/show/${id}`)}>Open show</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => navigate(`/show/${id}`)}>Open show</DropdownMenuItem>
                             </>
                         }
                     />

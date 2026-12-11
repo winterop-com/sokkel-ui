@@ -38,7 +38,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { Dialogs, sayRenamed } from './Dialogs'
 import { clock, day, wordCount, type Note } from './model'
@@ -211,7 +211,7 @@ export function Notes({ frame }: { frame: Frame }) {
                 },
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         { ...switcher('Recent', prefs.recent), rank: 4 },
         { ...switcher('All notes', byTitle), rank: 5 },
         ...frame.palette,
@@ -246,7 +246,7 @@ export function Notes({ frame }: { frame: Frame }) {
                 inFields: true,
                 label: 'Search the vault',
                 group: 'Notes',
-                run: () => go('/search'),
+                run: () => navigate('/search'),
             },
         ],
         [today, openDay],
@@ -341,7 +341,7 @@ export function Notes({ frame }: { frame: Frame }) {
                                     selected={chosen === undefined ? [] : [chosen]}
                                     onSelectedChange={([id]) => {
                                         if (id === undefined) return
-                                        if (id.startsWith('folder:')) go(`/folder/${id.slice('folder:'.length)}`)
+                                        if (id.startsWith('folder:')) navigate(`/folder/${id.slice('folder:'.length)}`)
                                         else open(id)
                                     }}
                                     defaultExpanded={['folder:runbooks', 'folder:jobs']}
@@ -364,9 +364,9 @@ export function Notes({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
-                                onSignOut={() => go('/notes')}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
+                                onSignOut={() => navigate('/notes')}
                             />
                         }
                     />
@@ -387,7 +387,7 @@ export function Notes({ frame }: { frame: Frame }) {
                                 }}
                                 onSeeAll={(query) => {
                                     setTopQuery('')
-                                    go(`/search/${encodeURIComponent(query)}`)
+                                    navigate(`/search/${encodeURIComponent(query)}`)
                                 }}
                                 renderPreview={(result: SearchResult) => {
                                     const found = vault.byId.get(result.id)
@@ -459,7 +459,7 @@ function Gone({ what }: { what: string }) {
                 <EmptyTitle>No {what} here</EmptyTitle>
                 <EmptyDescription>It was deleted, or the address is wrong.</EmptyDescription>
             </EmptyHeader>
-            <Button size="sm" variant="outline" onClick={() => go('/notes')}>
+            <Button size="sm" variant="outline" onClick={() => navigate('/notes')}>
                 All notes
             </Button>
         </Empty>

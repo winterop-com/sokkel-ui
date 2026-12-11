@@ -8,7 +8,7 @@ import { MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { DraggableTrackList } from '@winterop-com/sokkel-ui-media/DraggableTrackList'
 import { MicVocal, Play, Radio, Shuffle } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { ARTIST_BY_ID, albumsOfArtist, lengthOfSongs, minutes, songsOfArtist, STYLE_NAMES } from '../catalog'
 import { history, setFavorite, useRows, useStarred } from '../data'
 import { SONG_DRAG, SongActions, startRadio, useStarredSongs } from '../parts/actions'
@@ -27,7 +27,7 @@ export function Artist({ id }: { id: string }) {
     const plays = useRows(history)
     if (artist === undefined) {
         return (
-            <Nothing icon={MicVocal} title="No such artist" action={{ label: 'Go to the artists', onClick: () => go('/artists') }}>
+            <Nothing icon={MicVocal} title="No such artist" action={{ label: 'Go to the artists', onClick: () => navigate('/artists') }}>
                 They may have been taken out of the library.
             </Nothing>
         )

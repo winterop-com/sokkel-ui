@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useActions } from '../actions'
 import { runs as runStore } from '../backend'
 import { clock, counted, STATES, took } from '../model'
@@ -341,7 +341,7 @@ export function Overview() {
                         subtitle={counted(trouble.length, 'job')}
                         flush
                         actions={
-                            <Button size="xs" variant="ghost" onClick={() => go('/runs')}>
+                            <Button size="xs" variant="ghost" onClick={() => navigate('/runs')}>
                                 All runs
                             </Button>
                         }
@@ -370,7 +370,7 @@ export function Overview() {
                         subtitle="the last 24 hours"
                         flush
                         actions={
-                            <Button size="xs" variant="ghost" onClick={() => go('/runs')}>
+                            <Button size="xs" variant="ghost" onClick={() => navigate('/runs')}>
                                 All runs
                             </Button>
                         }
@@ -387,7 +387,7 @@ export function Overview() {
                         subtitle="on the schedules"
                         flush
                         actions={
-                            <Button size="xs" variant="ghost" onClick={() => go('/schedules')}>
+                            <Button size="xs" variant="ghost" onClick={() => navigate('/schedules')}>
                                 Schedules
                             </Button>
                         }
@@ -402,7 +402,7 @@ export function Overview() {
                             columns={fireColumns}
                             rows={fires}
                             rowKey={(fire) => fire.job}
-                            onOpen={(fire) => go(`/jobs/${fire.job}`)}
+                            onOpen={(fire) => navigate(`/jobs/${fire.job}`)}
                         />
                     </DashboardPanel>
                 )

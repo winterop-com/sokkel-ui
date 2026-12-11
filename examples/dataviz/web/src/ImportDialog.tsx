@@ -8,7 +8,7 @@ import { tableEditing } from '@winterop-com/sokkel-ui/table-editing'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { useEffect, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { datasets } from './backend'
 import { type Column, COLUMN_TYPES, type ColumnType, counted, freshId, now } from './model'
@@ -120,7 +120,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                     setBusy(false)
                     onOpenChange(false)
                     toast.add({ type: 'success', title: `${made.name} imported, ${counted(made.rows.length, 'row')}` })
-                    go(`/datasets/${made.id}`)
+                    navigate(`/datasets/${made.id}`)
                 },
                 () => setBusy(false),
             )

@@ -64,7 +64,7 @@ import {
 } from './data'
 import { Settings } from './Settings'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { TidevannMark } from 'tidevann-shared/mark'
 
@@ -370,10 +370,10 @@ export function TasksDemo({ frame }: { frame: Frame }) {
                 },
             ],
         },
-        ...placeCommands(groups.slice(0, 2), (href) => go(href.slice(1)), {
+        ...placeCommands(groups.slice(0, 2), (href) => navigate(href.slice(1)), {
             title: 'Lists',
         }),
-        ...placeCommands(groups.slice(2), (href) => go(href.slice(1))),
+        ...placeCommands(groups.slice(2), (href) => navigate(href.slice(1))),
         ...frame.palette,
     ]
 
@@ -427,8 +427,8 @@ export function TasksDemo({ frame }: { frame: Frame }) {
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
-                            onSettings={() => go('/settings')}
-                            onAppearance={() => go(APPEARANCE)}
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate(APPEARANCE)}
                         />
                     }
                 />

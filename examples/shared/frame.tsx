@@ -9,7 +9,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 
 import { resetAll } from './backend'
 import { useDesktopWindow } from './desktop'
-import { useRoute } from './router'
+import { useHashRoute } from '@winterop-com/sokkel-ui/hooks/use-hash-route'
 
 /** What every example's page is drawn with: the palette's shared groups, the window, the look and the route. */
 export interface Frame {
@@ -50,7 +50,7 @@ const BASE: readonly string[] = ['tidevann']
  * every render.
  */
 export function useFrame(carried: readonly string[] = BASE): Frame {
-    const route = useRoute()
+    const route = useHashRoute().path
     const appearance = useAppearance()
     const desktop = useDesktopWindow()
     const { settings, setSettings } = appearance

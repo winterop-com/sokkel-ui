@@ -17,7 +17,7 @@ import { useEffect, useState } from 'react'
 
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { alerts, LABEL_WORDS, ME } from './data'
 import { formatAgo, formatClock } from './format'
 import { acknowledge, Alerts } from './pages/Alerts'
@@ -196,14 +196,14 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     : []),
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Review',
             commands: CAMERAS.filter((spec) => watch.cameras.find((row) => row.id === spec.id)?.recordingSince != null).map((spec) => ({
                 id: `review-${spec.id}`,
                 label: `Review ${spec.name}`,
                 icon: Video,
-                onSelect: () => go(`/cameras/${spec.id}/review`),
+                onSelect: () => navigate(`/cameras/${spec.id}/review`),
             })),
         },
         ...frame.palette,
@@ -256,8 +256,8 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />
@@ -308,7 +308,7 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     themes={frame.themes}
                     section={settingsSection(frame.route)}
                     onTour={() => {
-                        go('/wall')
+                        navigate('/wall')
                         setTouring(true)
                     }}
                     onClose={overlay.close}

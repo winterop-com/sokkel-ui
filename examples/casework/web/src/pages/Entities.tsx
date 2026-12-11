@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@winterop-com/sokkel-u
 import { toMgrs } from '@winterop-com/sokkel-ui-tracking/geo'
 import { FileSearch, Link2, NotebookText, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { entities, events, links, newId, touch } from '../data'
 import type { CaseView, Desk } from '../desk'
@@ -144,7 +144,7 @@ export function Entities({ view, selected }: { view: CaseView; selected: string 
                         columns={COLUMNS}
                         rows={shown}
                         rowKey={(row) => row.id}
-                        onOpen={(row) => go(`/cases/${caseId}/entities/${row.id}`)}
+                        onOpen={(row) => navigate(`/cases/${caseId}/entities/${row.id}`)}
                         opened={(row) => row.id === selected}
                         searchBy={(row) =>
                             `${row.name} ${row.summary} ${row.tags.join(' ')} ${row.facts.map((fact) => fact.value).join(' ')}`
@@ -267,7 +267,7 @@ export function EntityPanel({ view, desk, id }: { view: CaseView; desk: Desk; id
             ])
             touch(entity.case)
             setRemoving(false)
-            go(`/cases/${entity.case}/entities`)
+            navigate(`/cases/${entity.case}/entities`)
         })
     }
     const details = (
@@ -325,7 +325,7 @@ export function EntityPanel({ view, desk, id }: { view: CaseView; desk: Desk; id
                     columns={LINK_COLUMNS(view, entity)}
                     rows={mine}
                     rowKey={(link) => link.id}
-                    onOpen={(link) => go(`/cases/${entity.case}/entities/${link.from === entity.id ? link.to : link.from}`)}
+                    onOpen={(link) => navigate(`/cases/${entity.case}/entities/${link.from === entity.id ? link.to : link.from}`)}
                     rowActions={(link) => [
                         {
                             id: 'unlink',
@@ -366,7 +366,7 @@ export function EntityPanel({ view, desk, id }: { view: CaseView; desk: Desk; id
                                     columns={CAPTURE_COLUMNS}
                                     rows={evidence}
                                     rowKey={(capture) => capture.id}
-                                    onOpen={(capture) => go(`/cases/${entity.case}/evidence/${capture.id}`)}
+                                    onOpen={(capture) => navigate(`/cases/${entity.case}/evidence/${capture.id}`)}
                                     empty="No capture names it yet."
                                 />
                             </PanelSection>
@@ -386,7 +386,7 @@ export function EntityPanel({ view, desk, id }: { view: CaseView; desk: Desk; id
                                     columns={NOTE_COLUMNS}
                                     rows={mentions}
                                     rowKey={(note) => note.id}
-                                    onOpen={(note) => go(`/cases/${entity.case}/notes/${note.id}`)}
+                                    onOpen={(note) => navigate(`/cases/${entity.case}/notes/${note.id}`)}
                                     empty={`No note links to [[${entity.name}]] yet.`}
                                 />
                             </PanelSection>

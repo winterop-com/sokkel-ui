@@ -38,7 +38,7 @@ import { useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { ALBUM_BY_ID, ALBUMS, ARTIST_BY_ID, ARTISTS, albumsOfArtist, SONGS, songOf, songsOfAlbum } from './catalog'
 import { downloads, favorites, playlists, setFavorite, setSettings, useRows, useSettings } from './data'
@@ -261,7 +261,7 @@ export function Music({ frame }: { frame: Frame }) {
                       onSelectedChange={([id]) => {
                           if (id === undefined) return
                           const [kind, ref] = id.split(':')
-                          go(kind === 'album' ? `/albums/${ref}` : `/artists/${ref}`)
+                          navigate(kind === 'album' ? `/albums/${ref}` : `/artists/${ref}`)
                       }}
                       defaultExpanded={[`artist:${album?.artist ?? artist?.id ?? ''}`]}
                   />
@@ -344,7 +344,7 @@ export function Music({ frame }: { frame: Frame }) {
                                 ]),
                       ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         {
             title: 'Playlists',
             commands: [{ id: 'new-playlist', label: 'New playlist', icon: ListPlus, onSelect: () => askNewPlaylist() }],
@@ -404,8 +404,8 @@ export function Music({ frame }: { frame: Frame }) {
     )
 
     const openSearch = (kind: string, id: string) => {
-        if (kind === 'artists') go(`/artists/${id}`)
-        else if (kind === 'albums') go(`/albums/${id}`)
+        if (kind === 'artists') navigate(`/artists/${id}`)
+        else if (kind === 'albums') navigate(`/albums/${id}`)
         else {
             // A song opens its album and plays it from that song.
             const found = SONGS.find((one) => one.id === id)
@@ -413,7 +413,7 @@ export function Music({ frame }: { frame: Frame }) {
             const ids = songsOfAlbum(found.album).map((one) => one.id)
             const on = ALBUM_BY_ID.get(found.album)
             playSongs(ids, ids.indexOf(found.id), { kind: 'album', label: on?.title ?? found.album, href: `/albums/${found.album}` })
-            go(`/albums/${found.album}`)
+            navigate(`/albums/${found.album}`)
         }
     }
 
@@ -453,8 +453,8 @@ export function Music({ frame }: { frame: Frame }) {
                                 name="ada"
                                 where="tidevann.example.org"
                                 collapsed={collapsed}
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                                 local
                             />
                         }
@@ -475,7 +475,7 @@ export function Music({ frame }: { frame: Frame }) {
                                 }}
                                 onSeeAll={(text) => {
                                     setQuery('')
-                                    go(`/search/${encodeURIComponent(text)}`)
+                                    navigate(`/search/${encodeURIComponent(text)}`)
                                 }}
                             />
                         }

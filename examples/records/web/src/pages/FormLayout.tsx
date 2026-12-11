@@ -9,7 +9,7 @@ import { FileText, Folder, FolderOpen, PenLine, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { arranged, layouts, resetLayout, saveLayout, type LayoutSection } from '../data/backend'
 import { formOf, questionsOf, type Form, type QuestionType } from '../data/forms'
@@ -110,7 +110,7 @@ export function FormLayout({ formId }: { formId: string }) {
             <PageHeader
                 title="Layout"
                 code={formId}
-                onBack={() => go(`/forms/${formId}`)}
+                onBack={() => navigate(`/forms/${formId}`)}
                 words={{ back: form?.title ?? 'The form' }}
                 description="The order the form asks its questions in. Drag a question within its section or into another, or a section among the sections; from the keyboard, Alt (Option) and the arrows move the focused row. Every fill of the form follows the order kept here."
                 actions={
@@ -127,7 +127,7 @@ export function FormLayout({ formId }: { formId: string }) {
                                 <RotateCcw aria-hidden />
                                 Reset
                             </Button>
-                            <Button size="sm" onClick={() => go(`/forms/${formId}`)}>
+                            <Button size="sm" onClick={() => navigate(`/forms/${formId}`)}>
                                 <PenLine aria-hidden />
                                 Fill in
                             </Button>

@@ -8,7 +8,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { ExternalLinkIcon, Pause, Play, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useActions } from '../actions'
 import { clock, counted, PROJECTS, type Job } from '../model'
 import { NewJobDialog } from '../NewJobDialog'
@@ -126,7 +126,7 @@ export function Jobs() {
     ]
 
     const menu = (job: JobRow): DataAction[] => [
-        { id: 'open', label: 'Open', icon: <ExternalLinkIcon />, onSelect: () => go(`/jobs/${job.id}`) },
+        { id: 'open', label: 'Open', icon: <ExternalLinkIcon />, onSelect: () => navigate(`/jobs/${job.id}`) },
         { id: 'run', label: 'Run now', icon: <Play />, onSelect: () => actions.runNow(job) },
         {
             id: 'pause',
@@ -169,7 +169,7 @@ export function Jobs() {
                     />
                 }
                 rowActions={menu}
-                onOpen={(job) => go(`/jobs/${job.id}`)}
+                onOpen={(job) => navigate(`/jobs/${job.id}`)}
                 words={{ rows: (count) => counted(count, 'job') }}
                 minWidth="56rem"
             />

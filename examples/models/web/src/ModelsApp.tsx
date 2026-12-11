@@ -33,7 +33,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { log } from './data/backend'
 import { bytes, counted, uptime } from './data/format'
@@ -84,10 +84,10 @@ function AppKeys({ newChat }: { newChat: () => void }) {
     useShortcuts(
         [
             { id: 'new-chat', key: 'n', label: 'New chat', group: 'Chat', run: newChat },
-            { id: 'go-library', key: 'l', label: 'Go to the models', group: 'Go to', run: () => go('/library') },
-            { id: 'go-chat', key: 'c', label: 'Go to the chat', group: 'Go to', run: () => go('/chat') },
-            { id: 'go-discover', key: 'd', label: 'Go to Discover', group: 'Go to', run: () => go('/discover') },
-            { id: 'go-runner', key: 'r', label: 'Go to the runner', group: 'Go to', run: () => go('/runner') },
+            { id: 'go-library', key: 'l', label: 'Go to the models', group: 'Go to', run: () => navigate('/library') },
+            { id: 'go-chat', key: 'c', label: 'Go to the chat', group: 'Go to', run: () => navigate('/chat') },
+            { id: 'go-discover', key: 'd', label: 'Go to Discover', group: 'Go to', run: () => navigate('/discover') },
+            { id: 'go-runner', key: 'r', label: 'Go to the runner', group: 'Go to', run: () => navigate('/runner') },
         ],
         [newChat],
     )
@@ -122,7 +122,10 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                     type: 'success',
                     title: `${pulled.name} is in the library`,
                     description: `${pulled.quant}, ${bytes(pulled.size)}`,
-                    actionProps: { children: 'Open', onClick: () => go(`/library/${`${pulled.name}-${pulled.quant}`.toLowerCase()}`) },
+                    actionProps: {
+                        children: 'Open',
+                        onClick: () => navigate(`/library/${`${pulled.name}-${pulled.quant}`.toLowerCase()}`),
+                    },
                 }),
             ),
         [],
@@ -174,8 +177,14 @@ export function ModelsApp({ frame }: { frame: Frame }) {
 
     const actions: PaletteCommand[] = [
         { id: 'new-chat', label: 'New chat', icon: MessageSquarePlus, hint: defaultModel?.name, onSelect: newChat },
-        { id: 'pull', label: 'Pull a model', icon: ArrowDownToLine, keywords: ['download', 'discover'], onSelect: () => go('/discover') },
-        { id: 'compare', label: 'Compare models', icon: Columns3, keywords: ['side by side'], onSelect: () => go('/compare/new') },
+        {
+            id: 'pull',
+            label: 'Pull a model',
+            icon: ArrowDownToLine,
+            keywords: ['download', 'discover'],
+            onSelect: () => navigate('/discover'),
+        },
+        { id: 'compare', label: 'Compare models', icon: Columns3, keywords: ['side by side'], onSelect: () => navigate('/compare/new') },
         status === 'up'
             ? { id: 'runner-stop', label: 'Stop the runner', icon: PowerOff, onSelect: toggleRunner }
             : { id: 'runner-start', label: 'Start the runner', icon: Power, onSelect: toggleRunner },
@@ -184,7 +193,7 @@ export function ModelsApp({ frame }: { frame: Frame }) {
             : []),
     ]
     const palette: PaletteGroup[] = [
-        ...placeCommands(groups, (href) => go(href.slice(1))),
+        ...placeCommands(groups, (href) => navigate(href.slice(1))),
         { title: 'Actions', rank: 4, commands: actions },
         {
             title: 'Models',
@@ -196,7 +205,7 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                 icon: Boxes,
                 hint: bytes(model.size),
                 keywords: [model.family, model.format, model.publisher, ...model.tags],
-                onSelect: () => go(`/library/${model.id}`),
+                onSelect: () => navigate(`/library/${model.id}`),
             })),
         },
         {
@@ -221,7 +230,7 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                     label: one.title,
                     icon: MessageSquare,
                     hint: app.modelOf(one.model)?.name ?? one.model,
-                    onSelect: () => go(`/chat/${one.id}`),
+                    onSelect: () => navigate(`/chat/${one.id}`),
                 })),
         },
         ...frame.palette,
@@ -264,7 +273,7 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                     <EmptyTitle>Nothing at this address</EmptyTitle>
                     <EmptyDescription>The app has no page at #/{settings.route.join('/')}.</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/library')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/library')}>
                     Go to the models
                 </Button>
             </Empty>
@@ -292,8 +301,8 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                             name="ada"
                             where="tidevann.example.org"
                             local
-                            onSettings={() => go('/settings')}
-                            onAppearance={() => go(APPEARANCE)}
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate(APPEARANCE)}
                         />
                     }
                 />
@@ -348,7 +357,7 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                                         Start the runner
                                     </DropdownMenuItem>
                                 )}
-                                <DropdownMenuItem onClick={() => go('/runner')}>
+                                <DropdownMenuItem onClick={() => navigate('/runner')}>
                                     <SquareTerminal aria-hidden />
                                     Open the runner
                                 </DropdownMenuItem>

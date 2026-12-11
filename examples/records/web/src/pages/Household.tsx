@@ -16,7 +16,7 @@ import { ArrowUpRight, ClipboardPlus, DoorOpen, FileJson, Trash2 } from 'lucide-
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { eventsOf, households, receipts, removeHousehold } from '../data/backend'
 import { formOf, PROGRAMS, questionsOf } from '../data/forms'
@@ -56,7 +56,7 @@ export function Household({ id }: { id: string }) {
                     title: 'Household removed',
                     description: `${home.identifier} is no longer in the register; its records stay on the server.`,
                 })
-                go('/people')
+                navigate('/people')
             },
             (failure: unknown) => {
                 setBusy(false)
@@ -99,7 +99,7 @@ export function Household({ id }: { id: string }) {
                             <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => go(`/forms/FRM-EXIT/for/${home.id}`)}
+                                onClick={() => navigate(`/forms/FRM-EXIT/for/${home.id}`)}
                                 reason={closed ? 'The household has left the survey.' : undefined}
                             >
                                 <DoorOpen aria-hidden />
@@ -107,7 +107,7 @@ export function Household({ id }: { id: string }) {
                             </Button>
                             <Button
                                 size="sm"
-                                onClick={() => go(`/forms/FRM-HOME/for/${home.id}`)}
+                                onClick={() => navigate(`/forms/FRM-HOME/for/${home.id}`)}
                                 reason={closed ? 'The household has left the survey, so it takes no more visits.' : undefined}
                             >
                                 <ClipboardPlus aria-hidden />

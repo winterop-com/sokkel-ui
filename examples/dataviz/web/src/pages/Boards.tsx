@@ -8,7 +8,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { PencilLine, Plus, Presentation, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { boards as boardStore, preferences } from '../backend'
 import { BoardDialog } from '../dialogs'
@@ -32,7 +32,7 @@ export function useDeleteBoard() {
                     setDeleting(null)
                     void boardStore.remove(gone.id).then(() => {
                         toast.add({ type: 'success', title: `${gone.name} deleted` })
-                        go('/boards')
+                        navigate('/boards')
                     })
                 },
             }}
@@ -120,7 +120,7 @@ export function BoardsPage({
                 rowLabel={(board) => board.name}
                 loading={loading}
                 onReorder={reorder}
-                onOpen={(board) => go(`/boards/${board.id}`)}
+                onOpen={(board) => navigate(`/boards/${board.id}`)}
                 chevron
                 rowActions={(board) => [
                     {
@@ -128,7 +128,7 @@ export function BoardsPage({
                         label: 'Present',
                         icon: <Presentation aria-hidden />,
                         inline: true,
-                        onSelect: () => go(`/boards/${board.id}/present`),
+                        onSelect: () => navigate(`/boards/${board.id}/present`),
                     },
                     { id: 'edit', label: 'Edit details', icon: <PencilLine aria-hidden />, onSelect: () => setEditing(board) },
                     { id: 'sep', separator: true },

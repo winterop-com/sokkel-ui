@@ -17,7 +17,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { tuneAlerts } from './alerts'
 import { alerts as alertsStore, prefs as prefsStore } from './collections'
 import { clock, formatRate } from './format'
@@ -200,7 +200,7 @@ export function Home({ frame }: { frame: Frame }) {
                 onGroupBy={(groupBy) => set({ groupBy })}
                 onShowOnMap={(address) => {
                     setSelected(`flow:${address}`)
-                    go('/map')
+                    navigate('/map')
                 }}
             />
         )
@@ -213,7 +213,7 @@ export function Home({ frame }: { frame: Frame }) {
                 onShowOnMap={(address) => {
                     setShownAt(null)
                     setSelected(`flow:${address}`)
-                    go('/map')
+                    navigate('/map')
                 }}
             />
         )
@@ -224,7 +224,7 @@ export function Home({ frame }: { frame: Frame }) {
                     <EmptyTitle>Nothing at this address</EmptyTitle>
                     <EmptyDescription>{`There is no page at #/${route.join('/')}.`}</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/map')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/map')}>
                     Open the map
                 </Button>
             </Empty>
@@ -246,8 +246,8 @@ export function Home({ frame }: { frame: Frame }) {
                             name="ada"
                             where="tidevann.example.org"
                             local
-                            onSettings={() => go('/settings')}
-                            onAppearance={() => go(APPEARANCE)}
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate(APPEARANCE)}
                         />
                     }
                 />

@@ -13,7 +13,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { newId, notes, touch } from '../data'
 import type { CaseView, Desk } from '../desk'
@@ -86,7 +86,7 @@ function NoteList({ view, desk }: { view: CaseView; desk: Desk }) {
                 columns={columns}
                 rows={view.notes}
                 rowKey={(row) => row.id}
-                onOpen={(row) => go(`/cases/${caseId}/notes/${row.id}`)}
+                onOpen={(row) => navigate(`/cases/${caseId}/notes/${row.id}`)}
                 defaultSort={{ column: 'updated', direction: 'desc' }}
                 searchBy={(row) => `${row.title} ${row.body}`}
                 empty="No note yet. New starts one."
@@ -110,7 +110,7 @@ function NoteList({ view, desk }: { view: CaseView; desk: Desk }) {
                         .then(() => {
                             touch(caseId)
                             setCreating(false)
-                            go(`/cases/${caseId}/notes/${id}`)
+                            navigate(`/cases/${caseId}/notes/${id}`)
                         })
                 }}
             />
@@ -144,7 +144,7 @@ function NoteEditor({ view, note, wrap }: { view: CaseView; note: NoteRow; wrap:
     ]
     const follow = (target: string) => {
         const to = resolve(view, target)
-        if (to !== undefined) go(to)
+        if (to !== undefined) navigate(to)
         else toast.add({ title: `Nothing in the case is called ${target}`, description: 'Add it as an entity to link to it.' })
     }
     return (
@@ -226,7 +226,7 @@ function NoteEditor({ view, note, wrap }: { view: CaseView; note: NoteRow; wrap:
                         keep.current = () => undefined
                         void notes.remove(note.id).then(() => {
                             setRemoving(false)
-                            go(`/cases/${caseId}/notes`)
+                            navigate(`/cases/${caseId}/notes`)
                         })
                     },
                 }}

@@ -17,7 +17,7 @@ import { useRef, useState } from 'react'
 
 import type { Frame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { dateOfMoment, type Incident, SERVICES, type ServiceId, SITE_BY_ID, type Subscriber, subscribers } from '../data'
 import { inWindow, useLive, worstOf } from '../live'
 import { UptimeList } from '../parts/UptimeList'
@@ -95,7 +95,7 @@ export function PublicPage({ frame }: { frame: Frame }) {
                             <BellRing aria-hidden />
                             Subscribe
                         </Button>
-                        <IconButton label="Open the board" onClick={() => go('/')}>
+                        <IconButton label="Open the board" onClick={() => navigate('/')}>
                             <LayoutDashboard aria-hidden />
                         </IconButton>
                     </>

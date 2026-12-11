@@ -9,7 +9,7 @@ import { Artwork } from '@winterop-com/sokkel-ui-media/Artwork'
 import { CloudDownload, Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { ALBUM_BY_ID, artistName, formatBytes, type Album } from '../catalog'
 import { downloads, useRows, type Download } from '../data'
 import { download, removeAllDownloads, removeDownload } from '../downloads'
@@ -113,7 +113,7 @@ export function Downloads() {
                 <Nothing
                     icon={CloudDownload}
                     title="Nothing downloaded yet"
-                    action={{ label: 'Browse the albums', onClick: () => go('/albums') }}
+                    action={{ label: 'Browse the albums', onClick: () => navigate('/albums') }}
                 >
                     Open an album and press Download to keep it on this device.
                 </Nothing>
@@ -122,7 +122,7 @@ export function Downloads() {
                     columns={COLUMNS}
                     rows={lines}
                     rowKey={(line) => line.album.id}
-                    onOpen={(line) => go(`/albums/${line.album.id}`)}
+                    onOpen={(line) => navigate(`/albums/${line.album.id}`)}
                     rowActions={(line) => [
                         { id: 'play', label: 'Play', icon: <Play />, onSelect: () => playAlbum(line.album) },
                         {

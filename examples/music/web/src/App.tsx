@@ -4,7 +4,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useEffect, useState } from 'react'
 
 import { useFrame } from 'tidevann-shared/frame'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { knowStations } from './catalog'
 import { loadKept, settings, stations } from './data'
 import { resumeDownloads } from './downloads'
@@ -60,7 +60,7 @@ export function App() {
     const ready = useStart()
     useTitle()
     useEffect(() => {
-        if (frame.route.length === 0) go('/albums')
+        if (frame.route.length === 0) navigate('/albums')
     }, [frame.route.length])
     return (
         <TooltipProvider>

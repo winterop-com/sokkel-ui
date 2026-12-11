@@ -34,7 +34,7 @@ import { useEffect, useState } from 'react'
 import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { addLabel, move, setStarred } from './actions'
 import { Composer, composeNew } from './compose'
@@ -99,7 +99,7 @@ function GlobalKeys() {
                 }[box],
                 label: `Go to ${MAILBOX_NAMES[box]}`,
                 group: 'Going',
-                run: () => go(`/${box}`),
+                run: () => navigate(`/${box}`),
             })),
         ],
         [],
@@ -200,7 +200,7 @@ function Mail({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 },
             ],
         },
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         ...frame.palette,
     ]
 
@@ -237,8 +237,8 @@ function Mail({ frame }: { frame: ReturnType<typeof useFrame> }) {
                                 <AccountMenu
                                     name="ada"
                                     where="ada@example.org"
-                                    onSettings={() => go('/settings')}
-                                    onAppearance={() => go(APPEARANCE)}
+                                    onSettings={() => navigate('/settings')}
+                                    onAppearance={() => navigate(APPEARANCE)}
                                     onShortcuts={() => setShortcutsOpen(true)}
                                 />
                             }

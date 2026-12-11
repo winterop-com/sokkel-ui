@@ -20,7 +20,7 @@ import {
     type Person,
 } from '../model'
 import { sha256Bytes } from '../sim'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 const CONFIDENCE_OPTIONS = CONFIDENCE_WORDS.slice(1).map((word, index) => ({ value: String(index + 1), label: word }))
 
@@ -83,7 +83,7 @@ export function NewCaseDialog({
                 noted(id, 'Case opened', `Opened by ${ME}.`)
                 setBusy(false)
                 onOpenChange(false)
-                go(`/cases/${id}`)
+                navigate(`/cases/${id}`)
             })
     }
     return (
@@ -155,7 +155,7 @@ export function NewEntityDialog({
             touch(caseId)
             setBusy(false)
             onOpenChange(false)
-            go(`/cases/${caseId}/entities/${id}`)
+            navigate(`/cases/${caseId}/entities/${id}`)
         })
     }
     return (

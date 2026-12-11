@@ -8,7 +8,7 @@ import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { ExternalLink, Pause, Play, RotateCcw, Search, Trash2, X } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { downloads as pulls } from '../data/backend'
 import { modelId } from '../data/catalog'
 import { bytes, counted, remaining, speed } from '../data/format'
@@ -36,7 +36,7 @@ function Control({ pull }: { pull: Download }) {
             <DownloadButton
                 state="kept"
                 size="sm"
-                onOpen={() => go(`/library/${modelId(pull.name, pull.quant)}`)}
+                onOpen={() => navigate(`/library/${modelId(pull.name, pull.quant)}`)}
                 words={{ kept: 'Open' }}
             />
         )
@@ -135,7 +135,7 @@ function actionsOf(pull: Download): DataAction[] {
             id: 'open',
             label: 'Open in the library',
             icon: <ExternalLink />,
-            onSelect: () => go(`/library/${modelId(pull.name, pull.quant)}`),
+            onSelect: () => navigate(`/library/${modelId(pull.name, pull.quant)}`),
         })
     if (!going(pull))
         list.push({ id: 'remove', label: 'Remove from the list', icon: <Trash2 />, onSelect: () => void pulls.remove(pull.id) })
@@ -163,7 +163,7 @@ export function DownloadsPage() {
                             <Trash2 aria-hidden />
                             Clear ended
                         </Button>
-                        <Button size="sm" onClick={() => go('/discover')}>
+                        <Button size="sm" onClick={() => navigate('/discover')}>
                             <Search aria-hidden />
                             Discover
                         </Button>
@@ -189,7 +189,7 @@ export function DownloadsPage() {
                 groupOrder={['going', 'ended']}
                 groupLabel={(key) => (key === 'going' ? 'Under way' : 'Ended')}
                 rowActions={actionsOf}
-                onOpen={(pull) => pull.state === 'done' && go(`/library/${modelId(pull.name, pull.quant)}`)}
+                onOpen={(pull) => pull.state === 'done' && navigate(`/library/${modelId(pull.name, pull.quant)}`)}
                 words={{ rows: (count) => counted(count, 'pull'), empty: 'Nothing has been pulled yet. Find a model in Discover.' }}
                 rowHeight="auto"
                 minWidth="60rem"

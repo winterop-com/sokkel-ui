@@ -23,7 +23,7 @@ import { UsageLine } from '@winterop-com/sokkel-ui/UsageLine'
 import { Bot, FileText, History as HistoryIcon, MessageSquarePlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { chatWith } from '../actions'
 import { conversations as talks } from '../data/backend'
 import { bytes, clock } from '../data/format'
@@ -198,13 +198,13 @@ function History({ current, framed = false }: { current: string | undefined; fra
             framed={framed}
             conversations={conversations.map((one) => ({ id: one.id, title: one.title, time: one.time, pinned: one.pinned }))}
             current={current}
-            onSelect={(id) => go(`/chat/${id}`)}
+            onSelect={(id) => navigate(`/chat/${id}`)}
             onRename={(id, title) => void talks.update(id, { title })}
             onPin={(id, pinned) => void talks.update(id, { pinned })}
             onDelete={(id) => {
                 stopConversation(id)
                 void talks.remove(id).then(() => {
-                    if (id === current) go('/chat')
+                    if (id === current) navigate('/chat')
                 })
             }}
         />

@@ -6,7 +6,7 @@ import { RelativeTime } from '@winterop-com/sokkel-ui/RelativeTime'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Hash } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useVault } from '../state'
 import { noteActions, noteColumns } from './AllNotes'
 
@@ -29,7 +29,7 @@ export function Tags({ tag }: { tag?: string }) {
                 <PageHeader
                     title={`#${tag}`}
                     count={`${String(notes.length)} ${notes.length === 1 ? 'note' : 'notes'}`}
-                    onBack={() => go('/tags')}
+                    onBack={() => navigate('/tags')}
                     description="The notes that carry this tag."
                 />
                 <DataTable
@@ -91,7 +91,7 @@ export function Tags({ tag }: { tag?: string }) {
                     rows={rows}
                     rowKey={(row) => row.id}
                     defaultSort={{ column: 'notes', direction: 'desc' }}
-                    onOpen={(row) => go(`/tags/${encodeURIComponent(row.id)}`)}
+                    onOpen={(row) => navigate(`/tags/${encodeURIComponent(row.id)}`)}
                     chevron
                     searchBy={(row) => `#${row.id}`}
                     searchField={{ placeholder: 'Filter' }}

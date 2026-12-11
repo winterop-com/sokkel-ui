@@ -23,7 +23,7 @@ import { useEffect, useState } from 'react'
 
 import { resetAll } from 'tidevann-shared/backend'
 import { settingsSection, type Frame } from 'tidevann-shared/frame'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { forgetClips, keptClipsSize, RENDITIONS, useClipCache } from '../clips'
 import { DEFAULT_PREFS, downloads, setPrefs, usePrefs, useRows, watched, type Prefs, type Quality } from '../data'
 import { bytesOf, plural } from '../format'
@@ -265,7 +265,7 @@ export function Settings({ frame, open, onClose }: { frame: Frame; open: boolean
                                     size="sm"
                                     variant="outline"
                                     disabled={history.rows.length === 0}
-                                    onClick={() => go('/history/clear')}
+                                    onClick={() => navigate('/history/clear')}
                                 >
                                     Clear
                                 </Button>
@@ -327,7 +327,7 @@ export function Settings({ frame, open, onClose }: { frame: Frame; open: boolean
                             title: 'Downloads',
                             description: `${plural(offline.rows.length, 'video')}, ${bytesOf(offline.rows.reduce((sum, one) => sum + one.bytes, 0))}, kept to watch without the site.`,
                             control: (
-                                <Button size="sm" variant="outline" onClick={() => go('/downloads')}>
+                                <Button size="sm" variant="outline" onClick={() => navigate('/downloads')}>
                                     Open
                                 </Button>
                             ),

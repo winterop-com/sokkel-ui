@@ -10,7 +10,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { ExternalLinkIcon, RotateCcwIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useActions } from './actions'
 import { outputsOf, runLog } from './logs'
 import { sayBy, stamp, took } from './model'
@@ -25,7 +25,7 @@ export function RunButtons({ run, page = true }: { run: LiveRun; page?: boolean 
     return (
         <Row gap="sm" wrap>
             {page && (
-                <Button size="sm" variant="outline" onClick={() => go(`/runs/${run.id}`)}>
+                <Button size="sm" variant="outline" onClick={() => navigate(`/runs/${run.id}`)}>
                     <ExternalLinkIcon aria-hidden />
                     Open page
                 </Button>

@@ -13,7 +13,7 @@ import { Plus, RotateCcw, Save, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { fromBase64, Refused, toBase64, type Resource } from '../data/model'
 import { LIBRARY_BASE } from '../data/seed'
@@ -95,7 +95,7 @@ export function CqlLibraries() {
         }).then(
             (made) => {
                 setBusy(false)
-                go(`/cql/${made.resource.id}`)
+                navigate(`/cql/${made.resource.id}`)
             },
             (failure: unknown) => {
                 setBusy(false)
@@ -129,7 +129,7 @@ export function CqlLibraries() {
                 columns={COLUMNS}
                 rows={libraries}
                 rowKey={(row) => row.id}
-                onOpen={(row) => go(`/cql/${row.resource.id}`)}
+                onOpen={(row) => navigate(`/cql/${row.resource.id}`)}
                 chevron
                 minWidth="44rem"
                 empty="The server holds no libraries. New makes one."
@@ -275,7 +275,7 @@ export function CqlEditor({ id }: { id: string }) {
             <PageHeader
                 title={String(stored?.resource.title ?? stored?.resource.name ?? key)}
                 code={stored === undefined ? undefined : `${String(stored.resource.name ?? '')}|${String(stored.resource.version ?? '')}`}
-                onBack={() => go('/cql')}
+                onBack={() => navigate('/cql')}
                 words={{ back: 'All libraries' }}
                 meta={
                     stored === undefined ? undefined : (
@@ -290,7 +290,7 @@ export function CqlEditor({ id }: { id: string }) {
                     missing ? undefined : (
                         <>
                             <ApiLink path={`/${key}`} copyValue={`${SERVER.base}/${key}`} />
-                            <Button size="sm" variant="outline" onClick={() => go(`/resources/${key}`)}>
+                            <Button size="sm" variant="outline" onClick={() => navigate(`/resources/${key}`)}>
                                 Library resource
                             </Button>
                             <Button

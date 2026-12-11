@@ -5,7 +5,7 @@ import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Page } from '@winterop-com/sokkel-ui/Shell'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { FORMS, KIND, PROGRAMS, questionCount, type Form, type FormKind } from '../data/forms'
 import { count, KindBadge, useFoot } from '../ui'
@@ -85,7 +85,7 @@ export function Forms() {
                             columns={PROGRAM_COLUMNS}
                             rows={FORMS.filter((form) => form.program === id)}
                             rowKey={(form) => form.id}
-                            onOpen={(form) => go(`/forms/${form.id}`)}
+                            onOpen={(form) => navigate(`/forms/${form.id}`)}
                             chevron
                             minWidth="auto"
                             rowHeight="auto"

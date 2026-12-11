@@ -9,7 +9,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { Download, Save } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { charts as chartStore, datasets as datasetStore } from '../backend'
 import { ChartView, isCharted } from '../ChartView'
@@ -64,7 +64,7 @@ export function SharedPage({ payload, prefs }: { payload: string; prefs: Prefere
                 (chart) => {
                     setSaving(false)
                     toast.add({ type: 'success', title: `${chart.name} and its data kept here` })
-                    go(`/charts/${chart.id}`)
+                    navigate(`/charts/${chart.id}`)
                 },
                 () => setSaving(false),
             )

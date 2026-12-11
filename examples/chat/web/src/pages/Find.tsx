@@ -11,7 +11,7 @@ import {
 } from '@winterop-com/sokkel-ui/lib/search'
 import { Hash, Lock, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { PEOPLE, type Channel, type Message } from '../data'
 import { excerpt, placeName, shortWhen } from '../format'
@@ -70,8 +70,8 @@ export function searchChat(channels: readonly Channel[], messages: readonly Mess
 
 /** Opens what a search found: a message where it was said, a conversation, or a person. */
 export function openFound(result: SearchResult, group: SearchGroup, messages: readonly Message[]): void {
-    if (group.kind === 'people') go(`/people/${result.id}`)
-    else if (group.kind === 'conversations') go(`/c/${result.id}`)
+    if (group.kind === 'people') navigate(`/people/${result.id}`)
+    else if (group.kind === 'conversations') navigate(`/c/${result.id}`)
     else {
         const message = messages.find((one) => one.id === result.id)
         if (message !== undefined) openMessage(message)

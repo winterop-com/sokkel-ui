@@ -3,7 +3,7 @@ import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Compass, Podcast } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { showById } from '../catalog'
 import { Nothing, ShowGrid } from '../parts'
 import { usePodcasts } from '../state'
@@ -16,7 +16,7 @@ export function Shows() {
         .map((show) => show.id)
         .sort((a, b) => (showById.get(a)?.title ?? a).localeCompare(showById.get(b)?.title ?? b))
     const discover = (
-        <Button size="sm" variant="outline" onClick={() => go('/discover')}>
+        <Button size="sm" variant="outline" onClick={() => navigate('/discover')}>
             <Compass aria-hidden />
             Discover
         </Button>

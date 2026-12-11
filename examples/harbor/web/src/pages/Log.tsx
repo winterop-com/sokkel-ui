@@ -9,7 +9,7 @@ import { TRACKING_WORDS } from '@winterop-com/sokkel-ui-tracking/affiliation'
 import type { TrackAffiliation, TrackKind } from '@winterop-com/sokkel-ui-tracking/track'
 import { useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { formatStamp } from '../format'
 import { eventsBetween, HOUR, MINUTE } from '../sim/world'
 import { picked, useWatch } from '../watch'
@@ -156,7 +156,7 @@ export function Log() {
                     if (line.track === undefined) return
                     picked.set(line.track)
                     followed.set(null)
-                    go('/watch')
+                    navigate('/watch')
                 }}
                 rowLabel={(line) => `${SAID[line.kind]}: ${line.name}`}
                 empty="Nothing in the log matches."

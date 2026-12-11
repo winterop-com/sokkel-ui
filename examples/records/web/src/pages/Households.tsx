@@ -9,7 +9,7 @@ import { StatusItem } from '@winterop-com/sokkel-ui/StatusLine'
 import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { eventsOf, households, receipts, type Household } from '../data/backend'
 import { formOf } from '../data/forms'
@@ -99,7 +99,7 @@ export function Households() {
                 actions={
                     <>
                         <ApiLink path={query.trim() === '' ? '/households' : `/households?identifier=${query.trim()}`} />
-                        <Button size="sm" onClick={() => go('/forms/FRM-ENROLL')}>
+                        <Button size="sm" onClick={() => navigate('/forms/FRM-ENROLL')}>
                             <UserPlus aria-hidden />
                             Register
                         </Button>
@@ -147,7 +147,7 @@ export function Households() {
                 columns={columns}
                 rows={shown}
                 rowKey={(home) => home.id}
-                onOpen={(home) => go(`/people/${home.id}`)}
+                onOpen={(home) => navigate(`/people/${home.id}`)}
                 chevron
                 minWidth="56rem"
                 words={filtered ? { empty: 'No household matches the search and the filters.' } : undefined}

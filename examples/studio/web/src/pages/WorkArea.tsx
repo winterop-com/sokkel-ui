@@ -16,7 +16,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { Ellipsis, FilePlus, Save, Sheet, X } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { PipelineEditor } from '../editors/PipelineEditor'
 import { QueryEditor } from '../editors/QueryEditor'
 import { SchemaEditor } from '../editors/SchemaEditor'
@@ -96,7 +96,7 @@ export function WorkArea({ tab }: { tab: string }) {
                     <EmptyTitle>Nothing here</EmptyTitle>
                     <EmptyDescription>The file was deleted, or the address is wrong.</EmptyDescription>
                 </EmptyHeader>
-                <Button size="sm" variant="outline" onClick={() => go('/')}>
+                <Button size="sm" variant="outline" onClick={() => navigate('/')}>
                     Back to the workspace
                 </Button>
             </Empty>

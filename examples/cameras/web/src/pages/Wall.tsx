@@ -8,7 +8,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { createStore, useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { Maximize2 } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { PLACE_WORDS } from '../data'
 import { factsOf } from '../facts'
 import { liveSource, stillOf, viewOf } from '../feed'
@@ -76,7 +76,7 @@ export function Wall() {
                 count={`${String(cameras.filter((camera) => camera.state === 'live' || camera.state === 'recording').length)} of ${String(cameras.length)} sending`}
                 actions={
                     open !== undefined && (
-                        <Button variant="outline" size="sm" onClick={() => go(`/cameras/${open.id}`)}>
+                        <Button variant="outline" size="sm" onClick={() => navigate(`/cameras/${open.id}`)}>
                             <Maximize2 aria-hidden />
                             Open {open.name}
                         </Button>

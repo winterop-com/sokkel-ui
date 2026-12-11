@@ -8,7 +8,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { CalendarPlus, Settings } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { dateOf, day, fromTemplate, longDay, wordCount, type Note } from '../model'
 import { useVault } from '../state'
 import { noteActions } from './AllNotes'
@@ -59,7 +59,7 @@ export function Daily() {
                 description={`A note a day, made from the template in ${folder}.`}
                 actions={
                     <>
-                        <Button size="sm" variant="ghost" onClick={() => go('/settings')}>
+                        <Button size="sm" variant="ghost" onClick={() => navigate('/settings')}>
                             <Settings />
                             Template
                         </Button>

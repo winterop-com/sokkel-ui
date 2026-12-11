@@ -15,7 +15,7 @@ import { RunGraph } from '@winterop-com/sokkel-ui-graph/RunGraph'
 import { Columns2, FileText, History, Maximize2, Play, Save, Square, Workflow } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { counted, type PipelineView, type WorkFile } from '../model'
 import {
     describeWord,
@@ -177,7 +177,7 @@ export function PipelineEditor({ file }: { file: WorkFile }) {
                                   id: 'pipeline-last',
                                   label: `Open run ${String(latest.number)}`,
                                   icon: History,
-                                  onSelect: () => go(`/runs/${latest.id}`),
+                                  onSelect: () => navigate(`/runs/${latest.id}`),
                               },
                           ]),
                 ],
@@ -419,7 +419,7 @@ export function PipelineEditor({ file }: { file: WorkFile }) {
                             label="Show"
                             end={
                                 latest === undefined ? undefined : (
-                                    <Button size="xs" variant="ghost" onClick={() => go(`/runs/${latest.id}`)}>
+                                    <Button size="xs" variant="ghost" onClick={() => navigate(`/runs/${latest.id}`)}>
                                         <History aria-hidden />
                                         Open run
                                     </Button>

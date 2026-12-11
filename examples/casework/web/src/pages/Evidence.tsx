@@ -17,7 +17,7 @@ import { download } from '@winterop-com/sokkel-ui/lib/download'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { CheckCheck, Download, FilePlus, FileSearch, Scale, ScanSearch, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { captures, findings, newId } from '../data'
 import type { CaseView } from '../desk'
@@ -147,7 +147,7 @@ export function Evidence({ view, selected }: { view: CaseView; selected: string 
                     selected={picked}
                     onSelectedChange={setChosen}
                     active={selected}
-                    onOpen={(entry) => go(`/cases/${caseId}/evidence/${entry.id}`)}
+                    onOpen={(entry) => navigate(`/cases/${caseId}/evidence/${entry.id}`)}
                     columns={CAPTURE_COLUMNS}
                     empty="No capture here yet. The collectors bring new ones in as they run."
                     words={{ owner: 'Collected by', modified: 'Captured' }}
@@ -293,7 +293,7 @@ export function CapturePanel({ view, id }: { view: CaseView; id: string }) {
                     <TagChips
                         tags={named.map((entity) => entity.name)}
                         variant="outline"
-                        onSelect={(_, index) => go(`/cases/${capture.case}/entities/${named[index]?.id ?? ''}`)}
+                        onSelect={(_, index) => navigate(`/cases/${capture.case}/entities/${named[index]?.id ?? ''}`)}
                     />
                 ) : (
                     <span className="text-muted-foreground">It names no entity of the case.</span>

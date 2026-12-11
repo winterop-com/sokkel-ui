@@ -5,7 +5,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { folders as folderRows, notes as noteRows, prefs as prefRows } from './backend'
 import { DEFAULT_PREFS, RECENT, badTitle, freeName, fromTemplate, type Folder, type Note, type Order, type Prefs, type View } from './model'
 import { folderAndBelow, foldersIn, indexVault, notesIn, renameLinks, type Vault } from './vault'
@@ -201,7 +201,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 
     const open = useCallback((id: string, at?: string) => {
         setHeading(at ?? null)
-        go(`/note/${id}`)
+        navigate(`/note/${id}`)
     }, [])
 
     const closeTab = useCallback(
@@ -213,7 +213,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
             const { [id]: _view, ...views } = mine.views
             const next = mine.active === id ? (tabs[Math.min(at, tabs.length - 1)] ?? null) : mine.active
             void setPrefs({ tabs, active: next, views })
-            if (mine.active === id && window.location.hash.startsWith('#/note/')) go(next === null ? '/notes' : `/note/${next}`)
+            if (mine.active === id && window.location.hash.startsWith('#/note/')) navigate(next === null ? '/notes' : `/note/${next}`)
         },
         [flush, setPrefs],
     )

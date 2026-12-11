@@ -13,7 +13,7 @@ import { Megaphone, MonitorPlay, Route, Settings as SettingsIcon, TrainFront } f
 
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { clockOf, holds, noticesFor, STATIONS, stationId, stationOf } from './sim/network'
 import { useNow } from './clock'
 import { Board, Wall } from './pages/Board'
@@ -83,12 +83,12 @@ function Departures({ frame }: { frame: ReturnType<typeof useFrame> }) {
                               id: 'wall',
                               label: `Show ${station} on a wall`,
                               icon: MonitorPlay,
-                              onSelect: () => go(`/stations/${stationId(station)}/wall`),
+                              onSelect: () => navigate(`/stations/${stationId(station)}/wall`),
                           },
                       ],
                   },
               ]),
-        ...placeCommands(groups, (href) => go(href.slice(1)), { title: 'Go to' }),
+        ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Go to' }),
         ...frame.palette,
     ]
     const page = missing ? (
@@ -118,8 +118,8 @@ function Departures({ frame }: { frame: ReturnType<typeof useFrame> }) {
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                onSettings={() => go('/settings')}
-                                onAppearance={() => go(APPEARANCE)}
+                                onSettings={() => navigate('/settings')}
+                                onAppearance={() => navigate(APPEARANCE)}
                             />
                         }
                     />

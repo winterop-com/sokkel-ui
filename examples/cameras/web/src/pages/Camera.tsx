@@ -16,7 +16,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/
 import { Circle, CircleOff, History, Moon, Move, Pencil, Plug, Power, Spline, Square, Trash2, Video } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { cameras, LABEL_WORDS, zones, type ZoneRow } from '../data'
 import { liveSource, setView, viewOf } from '../feed'
 import { formatClock } from '../format'
@@ -144,7 +144,7 @@ export function CameraPage({ id }: { id: string }) {
                 actions={
                     <Row gap="sm">
                         {row.recordingSince !== null && (
-                            <Button variant="outline" size="sm" onClick={() => go(`/cameras/${id}/review`)}>
+                            <Button variant="outline" size="sm" onClick={() => navigate(`/cameras/${id}/review`)}>
                                 <History aria-hidden />
                                 Review
                             </Button>

@@ -12,7 +12,7 @@ import { MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { DraggableTrackList } from '@winterop-com/sokkel-ui-media/DraggableTrackList'
 import { Disc3, ListPlus, MoreHorizontal, Pause, Play, Shuffle } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { ALBUM_BY_ID, ARTIST_BY_ID, albumsOfArtist, formatBytes, lengthOfSongs, minutes, songsOfAlbum } from '../catalog'
 import { downloads, setFavorite, useRows, useStarred } from '../data'
 import { download, removeDownload } from '../downloads'
@@ -33,7 +33,7 @@ export function Album({ id }: { id: string }) {
     const kept = useRows(downloads).find((row) => row.id === id)
     if (album === undefined) {
         return (
-            <Nothing icon={Disc3} title="No such album" action={{ label: 'Go to the albums', onClick: () => go('/albums') }}>
+            <Nothing icon={Disc3} title="No such album" action={{ label: 'Go to the albums', onClick: () => navigate('/albums') }}>
                 It may have been taken out of the library.
             </Nothing>
         )

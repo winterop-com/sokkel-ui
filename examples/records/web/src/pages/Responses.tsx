@@ -14,7 +14,7 @@ import { ArrowUpRight, Copy, RefreshCw, Send, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { forward, forwardAll, receipts, STATE_WORDS, STATES, withdraw, type Receipt, type ReceiptState } from '../data/backend'
 import { formOf, FORMS, isAnswered } from '../data/forms'
@@ -130,7 +130,7 @@ export function Responses({ state }: { state?: string }) {
         )
 
     const actions = (receipt: Receipt): DataAction[] => [
-        { id: 'page', label: 'Open the full page', icon: <ArrowUpRight />, onSelect: () => go(`/responses/${receipt.receipt}`) },
+        { id: 'page', label: 'Open the full page', icon: <ArrowUpRight />, onSelect: () => navigate(`/responses/${receipt.receipt}`) },
         {
             id: 'copy',
             label: 'Copy the receipt ID',
@@ -224,7 +224,7 @@ export function Responses({ state }: { state?: string }) {
                 <Segmented
                     label="State"
                     value={chosen}
-                    onValueChange={(next) => go(next === 'all' ? '/responses' : `/responses/in/${next}`)}
+                    onValueChange={(next) => navigate(next === 'all' ? '/responses' : `/responses/in/${next}`)}
                     options={[
                         { value: 'all', label: 'All', count: all.length },
                         ...STATES.map((one) => ({

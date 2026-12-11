@@ -9,7 +9,7 @@ import type { Bounds } from '@winterop-com/sokkel-ui-maps/geometry'
 import { Activity } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { type Site, SITES } from '../data'
 import { type LiveState, trigger, useLive } from '../live'
 import { SitesMap } from '../parts/SitesMap'
@@ -108,7 +108,7 @@ export function Regions() {
                         open={open}
                         selected={selected}
                         onSelectedChange={setSelected}
-                        onIncident={(incident) => go(`/incidents/${incident.id}`)}
+                        onIncident={(incident) => navigate(`/incidents/${incident.id}`)}
                         bounds={region === 'All' ? undefined : boundsOf(listed)}
                         className="h-full min-h-80"
                     />

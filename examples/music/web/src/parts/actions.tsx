@@ -16,7 +16,7 @@ import type { Track } from '@winterop-com/sokkel-ui-media/TrackList'
 import { Disc3, ListEnd, ListMusic, ListPlus, ListStart, MicVocal, MoreHorizontal, Plus, Radio, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { artistName, songOf, stationFrom } from '../catalog'
 import { addToPlaylist, newId, playlists, setFavorite, stations, useRows, useStarred } from '../data'
 import { enqueue, playStation } from '../player'
@@ -117,12 +117,12 @@ export function SongMenuItems({ song: id, extra, onAlbum = true }: { song: strin
             </DropdownMenuSub>
             <DropdownMenuSeparator />
             {onAlbum && !radio && (
-                <DropdownMenuItem onClick={() => go(`/albums/${song.album}`)}>
+                <DropdownMenuItem onClick={() => navigate(`/albums/${song.album}`)}>
                     <Disc3 aria-hidden />
                     Go to album
                 </DropdownMenuItem>
             )}
-            <DropdownMenuItem onClick={() => go(`/artists/${song.artist}`)}>
+            <DropdownMenuItem onClick={() => navigate(`/artists/${song.artist}`)}>
                 <MicVocal aria-hidden />
                 Go to {artistName(song.artist)}
             </DropdownMenuItem>

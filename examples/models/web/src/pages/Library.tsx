@@ -14,7 +14,7 @@ import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
 import { ArrowDownToLine, Cpu, MessageSquarePlus, PowerOff, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { chatWith, useDeleteModels } from '../actions'
 import { views } from '../data/backend'
 import { bytes, context, counted, day, GB, params } from '../data/format'
@@ -244,7 +244,7 @@ export function LibraryPage() {
                                 }, failed('Could not delete the view'))
                             }
                         />
-                        <Button size="sm" onClick={() => go('/discover')}>
+                        <Button size="sm" onClick={() => navigate('/discover')}>
                             <ArrowDownToLine aria-hidden />
                             Pull
                         </Button>
@@ -277,7 +277,7 @@ export function LibraryPage() {
                     </Button>
                 )}
                 rowActions={(model) => modelActions(model, loaded, (one) => removing.ask([one]))}
-                onOpen={(model) => go(`/library/${model.id}`)}
+                onOpen={(model) => navigate(`/library/${model.id}`)}
                 card={(model) => (
                     <ItemCard
                         title={model.name}
@@ -288,7 +288,7 @@ export function LibraryPage() {
                             { label: 'Size', value: bytes(model.size) },
                             { label: 'Context', value: context(model.context) },
                         ]}
-                        onSelect={() => go(`/library/${model.id}`)}
+                        onSelect={() => navigate(`/library/${model.id}`)}
                     />
                 )}
                 cardWidth="16rem"
@@ -296,7 +296,7 @@ export function LibraryPage() {
                 minWidth="56rem"
                 empty={
                     models.length === 0 ? (
-                        <Button size="sm" variant="outline" onClick={() => go('/discover')}>
+                        <Button size="sm" variant="outline" onClick={() => navigate('/discover')}>
                             <ArrowDownToLine aria-hidden />
                             Pull a first model
                         </Button>

@@ -17,7 +17,7 @@ import { Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import {
     OPERATORS,
@@ -122,7 +122,7 @@ function Editor({ saved }: { saved: ValidationRule }) {
         validationRules.remove(saved.id).then(
             () => {
                 toast.add({ title: `${saved.name} deleted` })
-                go('/validation-rules')
+                navigate('/validation-rules')
             },
             (failure: unknown) =>
                 toast.add({

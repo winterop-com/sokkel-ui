@@ -9,7 +9,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { ChartColumn, Download, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { charts as chartStore, datasets as datasetStore } from '../backend'
 import { counted, type Dataset, type SavedChart } from '../model'
@@ -51,7 +51,7 @@ export function useDeleteDataset(charts: readonly SavedChart[]) {
                     setDeleting(null)
                     void Promise.all([datasetStore.remove(gone.id), ...drawn.map((chart) => chartStore.remove(chart.id))]).then(() => {
                         toast.add({ type: 'success', title: `${gone.name} deleted` })
-                        go('/datasets')
+                        navigate('/datasets')
                     })
                 },
             }}
@@ -152,7 +152,7 @@ export function DatasetsPage({
                 loading={loading}
                 search={<SearchField value={query} onValueChange={setQuery} placeholder="Search" />}
                 defaultSort={{ column: 'name', direction: 'asc' }}
-                onOpen={(one) => go(`/datasets/${one.id}`)}
+                onOpen={(one) => navigate(`/datasets/${one.id}`)}
                 chevron
                 rowActions={(one) => [
                     {
@@ -160,7 +160,7 @@ export function DatasetsPage({
                         label: 'New chart',
                         icon: <ChartColumn aria-hidden />,
                         inline: true,
-                        onSelect: () => go(`/build/${one.id}`),
+                        onSelect: () => navigate(`/build/${one.id}`),
                     },
                     { id: 'csv', label: 'Download CSV', icon: <Download aria-hidden />, onSelect: () => downloadDataset(one) },
                     { id: 'sep', separator: true },

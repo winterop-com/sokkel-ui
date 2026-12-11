@@ -12,7 +12,7 @@ import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { ExternalLinkIcon, Pause, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useActions } from '../actions'
 import { saveJob } from '../backend'
 import { clock, counted, dayOf, sayDay, type Job } from '../model'
@@ -124,7 +124,7 @@ export function Schedules() {
         },
     ]
     const menu = (fire: Fire): DataAction[] => [
-        { id: 'open', label: 'Open job', icon: <ExternalLinkIcon />, onSelect: () => go(`/jobs/${fire.job.id}`) },
+        { id: 'open', label: 'Open job', icon: <ExternalLinkIcon />, onSelect: () => navigate(`/jobs/${fire.job.id}`) },
         { id: 'run', label: 'Run now', icon: <Play />, onSelect: () => actions.runNow(fire.job) },
         { id: 'pause', label: 'Pause the schedule', icon: <Pause />, onSelect: () => actions.togglePause(fire.job) },
     ]
@@ -217,7 +217,7 @@ export function Schedules() {
                         columns={asideColumns}
                         rows={[...paused, ...manual]}
                         rowKey={(job) => job.id}
-                        onOpen={(job) => go(`/jobs/${job.id}`)}
+                        onOpen={(job) => navigate(`/jobs/${job.id}`)}
                     />
                 </Section>
             )}
@@ -238,7 +238,7 @@ export function Schedules() {
                     />
                 }
                 rowActions={menu}
-                onOpen={(fire) => go(`/jobs/${fire.job.id}`)}
+                onOpen={(fire) => navigate(`/jobs/${fire.job.id}`)}
                 words={{ rows: (count) => counted(count, 'run'), empty: 'No schedule fires in this span.' }}
                 minWidth="40rem"
             />

@@ -2244,6 +2244,14 @@
             "types": "./dist/hooks/use-overlay.d.ts",
             "import": "./dist/hooks/use-overlay.js"
         },
+        "./hooks/use-hash-route": {
+            "types": "./dist/hooks/use-hash-route.d.ts",
+            "import": "./dist/hooks/use-hash-route.js"
+        },
+        "./hooks/use-hash-route.shared": {
+            "types": "./dist/hooks/use-hash-route.shared.d.ts",
+            "import": "./dist/hooks/use-hash-route.shared.js"
+        },
         "./hooks/use-overlay-route": {
             "types": "./dist/hooks/use-overlay-route.d.ts",
             "import": "./dist/hooks/use-overlay-route.js"

@@ -31,7 +31,7 @@ import { Eraser, ListOrdered, Send, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { arranged, day, households, layouts, Refused, submit, Unreachable } from '../data/backend'
 import {
@@ -233,7 +233,7 @@ function Filling({ form, householdId: givenHousehold, keepPlace }: { form: Form;
                     title: 'Filed',
                     description: `Stored as receipt ${receipt.receipt.slice(0, 12)}, not yet sent on to the register.`,
                 })
-                go(`/responses/${receipt.receipt}`)
+                navigate(`/responses/${receipt.receipt}`)
             },
             (failure: unknown) => {
                 setBusy(false)
@@ -294,7 +294,7 @@ function Filling({ form, householdId: givenHousehold, keepPlace }: { form: Form;
                             <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => go(`/forms/${form.id}/layout`)}
+                                onClick={() => navigate(`/forms/${form.id}/layout`)}
                                 reason={form.sections.length === 0 ? 'A grid of counts has no sections to order.' : undefined}
                             >
                                 <ListOrdered aria-hidden />

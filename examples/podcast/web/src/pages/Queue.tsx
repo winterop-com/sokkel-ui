@@ -7,7 +7,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { ListOrdered, ListX, SkipForward } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { episodeById } from '../catalog'
 import { EpisodeList, Nothing, spoken, useWide } from '../parts'
 import { lengthOf } from '../script'
@@ -66,7 +66,7 @@ export function Queue() {
                         icon={<ListOrdered aria-hidden />}
                         title="Nothing up next"
                         action={
-                            <Button size="sm" variant="outline" onClick={() => go('/inbox')}>
+                            <Button size="sm" variant="outline" onClick={() => navigate('/inbox')}>
                                 New episodes
                             </Button>
                         }

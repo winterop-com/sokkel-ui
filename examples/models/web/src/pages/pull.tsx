@@ -1,7 +1,7 @@
 import { DownloadButton } from '@winterop-com/sokkel-ui/DownloadButton'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { modelId, type CatalogEntry, type Variant } from '../data/catalog'
 import { bytes } from '../data/format'
 import type { Download } from '../data/model'
@@ -53,7 +53,7 @@ export function PullButton({
                 size={size}
                 compact={compact}
                 keptDetail={`In the library, ${bytes(kept.size)}`}
-                onOpen={() => go(`/library/${kept.id}`)}
+                onOpen={() => navigate(`/library/${kept.id}`)}
                 words={{ kept: 'In library' }}
             />
         )

@@ -9,7 +9,7 @@ import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { conceptText, quantityText, referenceText } from '../data/model'
 import { resources, SERVER, type Stored } from '../data/server'
@@ -137,7 +137,7 @@ export function Resources({ type }: { type: string }) {
                 actions={
                     <>
                         <ApiLink path={`/${type}`} copyValue={`${SERVER.base}/${type}`} />
-                        <Button size="sm" onClick={() => go(`/resources/${type}/new`)}>
+                        <Button size="sm" onClick={() => navigate(`/resources/${type}/new`)}>
                             <Plus aria-hidden />
                             New
                         </Button>
@@ -159,13 +159,13 @@ export function Resources({ type }: { type: string }) {
                             label: name,
                             count: all.filter((row) => row.type === name).length,
                         }))}
-                        onValueChange={(next) => go(`/resources/${next}`)}
+                        onValueChange={(next) => navigate(`/resources/${next}`)}
                     />
                 }
                 columns={columns}
                 rows={shown}
                 rowKey={(row) => row.id}
-                onOpen={(row) => go(`/resources/${row.id}`)}
+                onOpen={(row) => navigate(`/resources/${row.id}`)}
                 chevron
                 minWidth="48rem"
                 defaultSort={{ column: 'updated', direction: 'desc' }}

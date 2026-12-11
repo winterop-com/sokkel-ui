@@ -27,7 +27,7 @@ import { useUnsavedChanges } from '@winterop-com/sokkel-ui/UnsavedChanges'
 import { ChevronDown, Download, FileImage, FileSpreadsheet, LayoutDashboard, Plus, Save, Share2 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { boards as boardStore, charts as chartStore } from '../backend'
 import { ChartThumb, ChartView, isCharted, useShaped } from '../ChartView'
@@ -224,7 +224,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
                 toast.add({
                     type: 'success',
                     title: `${chart.name} added to ${board.name}`,
-                    actionProps: { children: 'Open', onClick: () => go(`/boards/${board.id}`) },
+                    actionProps: { children: 'Open', onClick: () => navigate(`/boards/${board.id}`) },
                 }),
             )
     }
@@ -273,7 +273,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
         setDraft((current) => (current === undefined ? current : { ...current, spec: { ...current.spec, ...patch } }))
     const setView = (view: ViewKind) => setSpec(fitView(dataset, spec, view))
     const leave = () => {
-        const back = () => go(chart === undefined ? `/datasets/${dataset.id}` : '/charts')
+        const back = () => navigate(chart === undefined ? `/datasets/${dataset.id}` : '/charts')
         if (!dirty) {
             back()
             return
@@ -621,7 +621,7 @@ export function BuilderPage({ datasets, boards, prefs, chart, datasetId }: Build
             {guard.dialog}
             <ShareDialog open={sharing} onOpenChange={setSharing} name={title} spec={spec} dataset={dataset} />
             {chart !== undefined && (
-                <BoardDialog open={newBoard} onOpenChange={setNewBoard} adding={chart} onMade={(made) => go(`/boards/${made.id}`)} />
+                <BoardDialog open={newBoard} onOpenChange={setNewBoard} adding={chart} onMade={(made) => navigate(`/boards/${made.id}`)} />
             )}
         </Page>
     )

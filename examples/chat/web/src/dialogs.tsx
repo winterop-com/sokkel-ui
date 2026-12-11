@@ -1,7 +1,7 @@
 import { ConfirmDialog } from '@winterop-com/sokkel-ui/DialogShell'
 import { PromptDialog } from '@winterop-com/sokkel-ui/PromptDialog'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { channels, messages, PEOPLE, type Channel } from './data'
 import { excerpt } from './format'
@@ -62,7 +62,7 @@ export function Dialogs() {
                         },
                         name,
                     )
-                    go(`/c/${made.id}`)
+                    navigate(`/c/${made.id}`)
                 }}
                 words={{ submit: 'Create' }}
             />

@@ -15,7 +15,6 @@
         "./geo/places.json": "./geo/places.json",
         "./geo/regions.json": "./geo/regions.json",
         "./mark": "./TidevannMark.tsx",
-        "./router": "./router.ts",
         "./vite": "./vite.ts"
     },
     "peerDependencies": {

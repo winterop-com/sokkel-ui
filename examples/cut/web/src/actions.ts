@@ -2,7 +2,7 @@
 
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { projects } from './collections'
 import { copyEdit, defaultTracks, type Edit, type Project } from './model'
 
@@ -19,7 +19,7 @@ export async function createProject(name: string): Promise<void> {
     try {
         const made = await projects.create({ name, owner: 'ada', created: now, updated: now, tracks: defaultTracks(), clips: [] })
         toast.add({ type: 'success', title: `${name} made` })
-        go(`/p/${made.id}`)
+        navigate(`/p/${made.id}`)
     } catch (error) {
         failed('Could not make the project')(error)
     }
@@ -43,7 +43,7 @@ export async function duplicateProject(project: Project): Promise<void> {
         toast.add({
             type: 'success',
             title: `${made.name} made`,
-            actionProps: { children: 'Open', onClick: () => go(`/p/${made.id}`) },
+            actionProps: { children: 'Open', onClick: () => navigate(`/p/${made.id}`) },
         })
     } catch (error) {
         failed('Could not duplicate the project')(error)

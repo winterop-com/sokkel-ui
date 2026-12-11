@@ -6,7 +6,7 @@ import { MediaGrid } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { DraggableTrackList } from '@winterop-com/sokkel-ui-media/DraggableTrackList'
 import { Play, Shuffle, Star } from 'lucide-react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { ALBUM_BY_ID, ALBUMS, ARTIST_BY_ID, songOf, type Song } from '../catalog'
 import { favorites, useRows } from '../data'
 import { SONG_DRAG, SongActions } from '../parts/actions'
@@ -45,7 +45,11 @@ export function Favorites() {
                 }
             />
             {empty && (
-                <Nothing icon={Star} title="Nothing starred yet" action={{ label: 'Browse the albums', onClick: () => go('/albums') }}>
+                <Nothing
+                    icon={Star}
+                    title="Nothing starred yet"
+                    action={{ label: 'Browse the albums', onClick: () => navigate('/albums') }}
+                >
                     Star a song, an album or an artist and it is kept here.
                 </Nothing>
             )}

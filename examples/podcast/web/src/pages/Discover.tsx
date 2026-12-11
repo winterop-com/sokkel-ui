@@ -7,7 +7,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { SearchX } from 'lucide-react'
 import { useState } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { CATEGORIES, categoryLabel, EPISODES, SHOWS, showById, type Category } from '../catalog'
 import { EpisodeList, Nothing, ShowGrid } from '../parts'
 import { usePodcasts } from '../state'
@@ -41,7 +41,7 @@ export function Discover({ category, initial }: { category: string; initial: str
     const path = (to: string, words: string) => `/discover/${to}${words.trim() === '' ? '' : `/${encodeURIComponent(words.trim())}`}`
     const route = (to: string, words: string) => {
         setQuery(words)
-        go(path(to, words))
+        navigate(path(to, words))
     }
     // Typing keeps the address current without a step in the history for every letter.
     const type = (words: string) => {

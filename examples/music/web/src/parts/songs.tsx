@@ -14,7 +14,7 @@ import type { Track } from '@winterop-com/sokkel-ui-media/TrackList'
 import { Download, ListEnd, ListPlus, ListStart, MicVocal, Radio, Shuffle, Star, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { go } from 'tidevann-shared/router'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { albumOf, artistName, songsOfAlbum, songsOfArtist, type Album, type Artist, type Song } from '../catalog'
 import { downloads, setFavorite, useRows, useStarred } from '../data'
 import { download } from '../downloads'
@@ -101,7 +101,7 @@ export function AlbumMenuItems({ album, page = false }: { album: Album; page?: b
                     Download
                 </DropdownMenuItem>
             )}
-            <DropdownMenuItem onClick={() => go(`/artists/${album.artist}`)}>
+            <DropdownMenuItem onClick={() => navigate(`/artists/${album.artist}`)}>
                 <MicVocal aria-hidden />
                 Go to {artistName(album.artist)}
             </DropdownMenuItem>
