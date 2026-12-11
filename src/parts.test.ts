@@ -191,6 +191,7 @@ import { TRANSFORM_SPACE_WORDS, TransformSpace } from '@winterop-com/sokkel-ui-s
 import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@winterop-com/sokkel-ui-scene/TransformTools'
 import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
+import { StatusServer } from '@winterop-com/sokkel-ui/StatusServer'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { ThemePicker, type ThemePickerProps } from '@winterop-com/sokkel-ui/ThemePicker'
 import { TIME_FIELD_WORDS, TimeField, type TimeFieldProps } from '@winterop-com/sokkel-ui/TimeField'
@@ -2428,10 +2429,15 @@ const STATUS_TONES: Record<string, StatusLineProps['tone']> = {
     toneError: 'error',
 }
 
+/** A status line with a server among its facts, in a state and with its name in the code face or not. */
+const serverLine = (state: string, code = false) =>
+    draw(StatusLine, { note: 'Ready', children: createElement(StatusServer, { name: 'api.example.org', state, code }) })
+const serverIn = (line: El[]) => line.find((element) => element.attrs['data-slot'] === 'status-server')
+
 const STATUS_LINE_ADAPTER: Adapter = {
-    wordObjects: {},
+    wordObjects: { SERVER_MENU_WORDS },
     complete: [],
-    words: {},
+    words: { up: 'SERVER_MENU_WORDS.up', down: 'SERVER_MENU_WORDS.down', checking: 'SERVER_MENU_WORDS.checking' },
     options: { tone: propValues(STATUS_LINE, 'StatusLineProps', 'tone') },
     size: (size) => {
         const line = statusLine({ live: true })
@@ -2441,6 +2447,12 @@ const STATUS_LINE_ADAPTER: Adapter = {
             liveDot: line.find((element) => classesOf(element).includes('bg-current') && classesOf(element).includes('relative')),
             facts: line.find((element) => classesOf(element).includes('max-w-[70%]')),
             item: line.find((element) => element.tag === 'span' && classesOf(element).includes('gap-1.5')),
+        }
+        if (size === 'server') return pieceWhere(serverIn(serverLine('down')))
+        if (size === 'serverDot') {
+            const server = serverLine('up')
+            const dot = server.find((element) => element.parent === serverIn(server) && element.attrs['data-slot'] === 'dot')
+            return pieceWhere(server.find((element) => element.parent === dot && classesOf(element).includes('rounded-full')))
         }
         return pieceWhere(drawn[size])
     },
@@ -2467,6 +2479,10 @@ const STATUS_LINE_ADAPTER: Adapter = {
             }
             case 'itemLabel':
                 return at(byText(line, 'span', 'run'))
+            case 'server': {
+                const server = serverLine('up', state === 'code')
+                return at(server.find((element) => element.text === 'api.example.org' && classesOf(element).includes('truncate')))
+            }
             default:
                 return undefined
         }
