@@ -6,7 +6,12 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.41.0** is the latest release (2026-12-11): the toast, the board and contrast. The toast and
+- **0.41.1** is the latest release (2026-12-11): row actions and a server in the status line.
+  `DataTable` draws an action on the row with its label (`inline: 'label'`), keeps the row's actions
+  shown with `inlineActions="always"` (a stacked row's too), and a `DataAction`'s `reason` says why
+  it is shut; `StatusServer` says the server among the status line's facts as `ServerMenu` does.
+  Contract 0.41.1.
+- **0.41.0** (2026-12-11): the toast, the board and contrast. The toast and
   the board are specified in the contract (stable) and checked by parts.test; `Board` lays out its
   own columns (breaking: drop your own row inside it), with `lanes`, `BoardHeads` and `align`; every
   text color pair reads at 4.5:1 in every theme, the contract's exception list emptied. Contract

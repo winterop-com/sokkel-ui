@@ -6,7 +6,7 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "e45a8b0",
+            "as_of": "16f204f",
             "note": "Drawn from the spec. The counts in its English words follow the app's locale (LocaleProvider) where the catalog does not say the word, as the catalog's words do."
         },
         "sokkel-egui": {
@@ -92,7 +92,7 @@
         "detail": {"type": "callback", "does": "A row's own detail under it."},
         "rowActions": {
             "type": "callback",
-            "does": "The row's menu: from the button at its end and on a right click. actionButton: always, hover or none. An action with inline is also drawn on the row: an icon button, or with inline label its label beside its icon, the end column as wide as the widest row's actions. inlineActions: hover (the default), the row's actions shown while the pointer is over it or the focus in it, or always. An action with a reason is shut and says why: under its label in the menu, in the help text in muted-foreground, and in its row button's tooltip."
+            "does": "The row's menu: from the button at its end and on a right click. actionButton: always, hover or none. An action with inline is also drawn on the row: an icon button, or with inline label its label beside its icon, the end column as wide as the widest row's actions. inlineActions: hover (the default), the row's actions shown while the pointer is over it or the focus in it, or always, when a stacked row draws them too, before its menu. An action with a reason is shut and says why: under its label in the menu, in the help text in muted-foreground, and in its row button's tooltip."
         },
         "rowTone": {"type": "callback", "does": "muted dims a row; critical and warning tint its ground."},
         "search": {"type": "node", "does": "The search field, first in the bar."},
