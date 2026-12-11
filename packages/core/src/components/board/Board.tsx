@@ -19,7 +19,9 @@ import { cn } from '../../lib/cn'
 import { useWords } from '../../lib/words'
 import { DragDrop, DragGrip, useDragItem, useDropTarget, type DragData, type DragGripProps, type DragHandleProps } from '../DragDrop'
 import { dragData, joinHandlers, dragPoint } from '../DragDrop.shared'
-import { BOARD_GRIP_PART, BOARD_LANE_PART, columnLanding, landingBefore } from './Board.shared'
+import { BOARD_ALIGN, BOARD_GRIP_PART, BOARD_LANE_PART, columnLanding, landingBefore, type BoardAlign } from './Board.shared'
+
+export { BOARD_ALIGN, type BoardAlign } from './Board.shared'
 
 export {
     BOARD_GRIP_MESSAGES,
@@ -115,6 +117,11 @@ export interface BoardProps {
      * apart. Without it the children are the columns, side by side 12 apart and as tall as the board.
      */
     lanes?: boolean
+    /**
+     * How tall the columns stand: `stretch` (the default) makes each as tall as the board, or on a
+     * board of no set height as the tallest; `start` keeps each only as tall as its cards.
+     */
+    align?: BoardAlign
     children: ReactNode
     className?: string
 }
@@ -136,7 +143,16 @@ export interface BoardProps {
  * is, a `locked` zone or column neither gives nor takes a card, and `canDrop` refuses any other
  * place, so no line shows where a card cannot go.
  */
-export function Board({ onMove, canDrop, onColumnMove, columnWidth = '18rem', lanes = false, children, className }: BoardProps) {
+export function Board({
+    onMove,
+    canDrop,
+    onColumnMove,
+    columnWidth = '18rem',
+    lanes = false,
+    align = 'stretch',
+    children,
+    className,
+}: BoardProps) {
     const kind = useId()
     const columnKind = `${kind}:column`
     const root = useRef<HTMLDivElement>(null)
@@ -243,7 +259,10 @@ export function Board({ onMove, canDrop, onColumnMove, columnWidth = '18rem', la
                     className={cn('relative min-h-0 overflow-auto', className)}
                     style={{ '--board-column': columnWidth } as CSSProperties}
                 >
-                    <div data-board-layout className={cn('flex w-max', lanes ? 'min-w-full flex-col gap-1' : 'h-full items-stretch gap-3')}>
+                    <div
+                        data-board-layout
+                        className={cn('flex w-max', lanes ? 'min-w-full flex-col gap-1' : cn('h-full gap-3', BOARD_ALIGN[align]))}
+                    >
                         {children}
                     </div>
                 </div>

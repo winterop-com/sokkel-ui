@@ -21,7 +21,7 @@ import { SERVER_MENU_WORDS, ServerMenu } from '@winterop-com/sokkel-ui/ServerMen
 import { SORTABLE_WORDS, SortableGrid, sortableStep } from '@winterop-com/sokkel-ui/Sortable'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
 import { Unfoldable } from '@winterop-com/sokkel-ui/Unfoldable'
-import { Board, BOARD_GRIP_WORDS, BOARD_LANE_WORDS, BoardHeads, BoardLane } from '@winterop-com/sokkel-ui/board/Board'
+import { Board, BOARD_ALIGN, BOARD_GRIP_WORDS, BOARD_LANE_WORDS, BoardHeads, BoardLane } from '@winterop-com/sokkel-ui/board/Board'
 import { BOARD_CARD_WORDS, BoardCard } from '@winterop-com/sokkel-ui/board/BoardCard'
 import { BOARD_COLUMN_WORDS, BoardColumn, BoardColumnHead } from '@winterop-com/sokkel-ui/board/BoardColumn'
 import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
@@ -6243,6 +6243,7 @@ const BOARD_ADAPTER: Adapter = {
     },
     options: {
         titleLines: skip('a number from 1 to 4, read by its TITLE_LINES map'),
+        align: Object.keys(BOARD_ALIGN),
     },
     size: (size) => {
         if (size === 'column') return skip("its width is columnWidth's, and its corner the column paint's: read in more and the paints")
