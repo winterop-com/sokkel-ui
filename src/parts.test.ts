@@ -103,7 +103,7 @@ import {
     SelectValue,
     type SelectTriggerProps,
 } from '@winterop-com/sokkel-ui/primitives/select'
-import { TOAST_WORDS } from '@winterop-com/sokkel-ui/primitives/toast'
+import { createToastManager, TOAST_WORDS, Toaster } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import {
     REACTION_BAR_WORDS,
@@ -3048,7 +3048,51 @@ const SELECT_ADAPTER: Adapter = {
 // Toast
 
 const TOAST = source('components/ui/toast.tsx')
-/** A toast is added on the client and stands in a portal, so nothing on the server draws one: its words, types and region are read from the source. */
+type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading' | undefined
+const toastsDrawn = new Map<string, El[]>()
+/**
+ * A toast of a type with every piece, drawn in the page: Toaster mounted, the toast added to its manager
+ * (kept until closed), and the region's markup read back, since the toasts stand in a portal on the body.
+ */
+function toastDrawn(type: ToastType = 'error'): El[] {
+    const known = toastsDrawn.get(String(type))
+    if (known !== undefined) return known
+    const manager = createToastManager()
+    const elements = live(createElement(Toaster, { toastManager: manager }), () => {
+        act(() => {
+            manager.add({
+                type,
+                timeout: 0,
+                title: 'import-orders failed',
+                description: 'validate rejected 37 rows.',
+                actionProps: { children: 'View run' },
+            })
+        })
+        return parse(document.querySelector('[data-slot="toast-viewport"]')?.outerHTML ?? '')
+    })
+    toastsDrawn.set(String(type), elements)
+    return elements
+}
+const slotted = (elements: El[], slot: string) => elements.find((element) => element.attrs['data-slot'] === slot)
+/** Each piece of a drawn toast, by its name in the spec. */
+const toastPieces = (type: ToastType = 'error'): Record<string, El | undefined> => {
+    const elements = toastDrawn(type)
+    const icon = slotted(elements, 'toast-icon')
+    return {
+        region: slotted(elements, 'toast-viewport'),
+        toast: slotted(elements, 'toast'),
+        content: slotted(elements, 'toast-content'),
+        icon,
+        mark: icon === undefined ? undefined : elements.find((element) => element.tag === 'svg' && element.parent === icon),
+        title: slotted(elements, 'toast-title'),
+        description: slotted(elements, 'toast-description'),
+        action: slotted(elements, 'toast-action'),
+        close: slotted(elements, 'toast-close'),
+    }
+}
+/** A length a class of the region or the toast sets through a custom property (`[--gap:0.75rem]`), in px. */
+const toastVar = (element: El | undefined, name: string) => numberIn(classesOf(element), new RegExp(`\\[--${name}:([\\d.]+)rem\\]`), 'rem')
+
 const TOAST_ADAPTER: Adapter = {
     wordObjects: { TOAST_WORDS },
     complete: ['TOAST_WORDS'],
@@ -3057,20 +3101,49 @@ const TOAST_ADAPTER: Adapter = {
         type: [...TOAST.matchAll(/type === '([a-z]+)'/g)].map((match) => match[1]),
         priority: skip("Base UI's own option, passed through toast.add"),
     },
-    size: () => skip('a preview part: its sizes are not checked yet'),
-    paint: () => skip('a preview part: its paints are not checked yet'),
+    size: (size, key) => {
+        const pieces = toastPieces()
+        if (size === 'region') return skip('insets and the widest it takes, read in more')
+        if (size === 'toast') return pieceWhere(pieces.content)
+        if (size === 'mark') return skip("the icon's 16 is set on its box for any svg without a size, read in more")
+        return pieceWhere(pieces[size])
+    },
+    paint: (group, name, state) => {
+        if (group === 'variants') {
+            const { mark } = toastPieces(name as ToastType)
+            return mark === undefined ? undefined : { layers: [classesOf(mark)], on: [], mark: classesOf(mark) }
+        }
+        const pieces = toastPieces()
+        if (name === 'mark') return skip('each type paints its mark: read under the variants')
+        return pieceWhere(pieces[name], state === 'focus' ? ['focus-visible'] : state === 'hover' ? ['hover'] : [])
+    },
     effect: () => skip('the toast states no effects'),
     keys: {
         'F6 (a toast is shown)': () =>
-            /aria-label=\{words\.region\}/.test(TOAST)
-                ? true
-                : "the region is not named by the toast's words, so F6 lands on an unnamed region",
-        'Tab (focus is in the toasts)': skip(
-            "Base UI's viewport moves focus among the toasts in a browser; nothing on the server draws one",
+            toastPieces().region?.attrs['aria-label'] === TOAST_WORDS.region ? true : "the region is not named by the toast's words",
+        'Tab (focus is in the toasts)': () => (focusable(toastPieces().toast) ? true : 'a toast takes no focus'),
+        'Escape (focus is in a toast)': skip(
+            "Base UI's toast closes on Escape it hears in a browser; happy-dom's focus is not followed here",
         ),
-        'Escape (focus is in a toast)': skip("Base UI's toast closes on Escape in a browser; nothing on the server draws one"),
         'Enter, Space (the action or the close has focus)': () =>
-            /render = <Button variant="ghost" size="sm" square \/>/.test(TOAST) ? true : 'the close is not a button',
+            toastPieces().close?.tag === 'button' && toastPieces().action?.tag === 'button'
+                ? true
+                : 'the action or the close is not a button',
+    },
+    more: () => {
+        const { region, toast, icon } = toastPieces()
+        const regionClasses = classesOf(region)
+        return [
+            check('sizes.region.padX', '16', numberIn(regionClasses, /(?:^|\s)inset-x-(\d+)(?:\s|$)/, 'step')),
+            check('sizes.region.padY', '16', numberIn(regionClasses, /(?:^|\s)bottom-(\d+)(?:\s|$)/, 'step')),
+            check('sizes.region.width', '384', /(?:^|\s)max-w-sm(?:\s|$)/.test(regionClasses) ? '384' : undefined),
+            check('sizes.mark.icon', '16', numberIn(classesOf(icon), /\]:size-(\d+)/, 'step')),
+            ...layoutChecks('toast', {
+                stackGap: () => toastVar(toast, 'gap'),
+                peek: () => toastVar(toast, 'peek'),
+                enter: () => numberIn(classesOf(toast), /\[transition:transform_(\d+)ms/),
+            }),
+        ]
     },
 }
 

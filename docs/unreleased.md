@@ -5,6 +5,9 @@ release and empties it.
 
 ## Changed
 
+- A toast's mark is in its type's ink, as a banner's tone is: success in `good-ink`, info in `info-ink`,
+  warning in `warning-ink` and error in `critical-ink` (it was `destructive`; the others were in the
+  card's ink). The card's edge names `border-border`, the color it already drew.
 - Text keeps 4.5:1 against what it stands on in every theme and scheme, as the design review of
   2026-12-10 decided. Several themes' inks move to hold it, each only as far as its lightness must:
   `primary-foreground`, `muted-foreground`, `critical-foreground`, `destructive`, `primary-ink`,
