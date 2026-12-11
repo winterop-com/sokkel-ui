@@ -10,7 +10,11 @@
             "as_of": "2cd5396",
             "note": "Board, BoardColumn and BoardCard in crates/core/src/widgets/board.rs: columns 288 wide on the muted ground with the head's icon, title and count, an empty column's words; cards with the title on up to three lines, the due date and the assignee, the menu behind a button shown on hover; a card dragged from anywhere fades, a copy follows the pointer and a line shows where it lands. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected, the grips and every key, locked zones and columns, canDrop and moving columns."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "4ab8d2b",
+            "note": "Board in crates/core/src/board.rs, as its cells say: columns of 34 with their heads, counts, limits and grips; cards with the code, menu, title on titleLines, labels and the foot; selected and focus; the empty zone's dashed box; lanes under a heads row, folded by their button; cards and columns carried by the keyboard past locked columns and those canDrop refuses, with the drop line. Not yet: a column's foot, carrying a card into another lane, and a pointer drag (a press opens a card, its menu or a lane's fold)."
+        }
     },
     "summary": "Work items as cards in columns, moved by drag and drop. Each column has a head (its icon, title and a count, which warns past the column's limit), its cards in a list that scrolls on its own, and an optional foot such as Add item. A card shows its code, its title on up to three lines, its labels, and a foot with the due date, the comment and checklist counts and the assignee; the whole card opens the item, and a menu sits at its head's end. A card drags from anywhere and from the keyboard by its grip: it fades where it was, a copy follows the pointer, and a line shows where it lands. With lanes, a header across the board heads each lane and folds it away, and each lane has a cell per column. The board holds no order of its own: it says each move and the app moves the card.",
     "sources": {
@@ -194,6 +198,81 @@
             "note": "Percent opacity of a card or column while it is carried, its copy following the pointer at full strength."
         }
     },
+    "cells": {
+        "gap": 1,
+        "width": "Each column 34 columns (columnWidth 288 px), a column apart (columnGap); only whole columns are drawn and the board scrolls across to the focused one, the first cut where the room is narrower than a column.",
+        "density": "The card's blank row above and below its pieces (12 px) and an empty zone's above and below its words (24 px) go at compact; nothing else changes.",
+        "pieces": {
+            "column": {"note": "On its paint's flat ground the board's whole height."},
+            "head": {
+                "rows": 1,
+                "padX": 1,
+                "note": "The icon and a column, the title in the body role (450 is not bold in a cell) cut first with the ellipsis, the count a column after it; with onColumnMove the grip at the row's end. The heads stay where they are; the cards under them scroll as one with the focus kept in view."
+            },
+            "count": {
+                "rows": 1,
+                "padX": 1,
+                "note": "A chip on its paint's ground: the count, or count/limit with a limit; past the limit on the over wash in warning-ink. Its tip (limit or over) is said in the status line."
+            },
+            "zone": {
+                "padX": 1,
+                "gap": 0,
+                "note": "The cards a column in from the column's sides, with no row between them (8 px)."
+            },
+            "card": {
+                "padX": 1,
+                "padY": {"regular": 1, "compact": 0},
+                "note": "A box in its paint's edge, corners by radius-surface, on card. Its rows, none between them: the code in muted-foreground with the menu's ellipsis at the row's end; the title; the labels; the foot. Selected draws the edge in primary; keyboard focus draws it in the focus outline's color. With no color, focus reverses the top edge and selection puts focus-mark down the start edge. Its whole is said in the status line while it has focus: the title, the due date in full, the counts, the assignee, the labels."
+            },
+            "cardTitle": {
+                "note": "The section-title role (bold) on up to titleLines rows, the last cut with the ellipsis."
+            },
+            "labels": {
+                "rows": 1,
+                "gap": 1,
+                "note": "Chips a column apart on one row; those that do not fit are left out, all of them said in the status line."
+            },
+            "cardFoot": {
+                "rows": 1,
+                "gap": 2,
+                "note": "clock and the due date (critical-ink once passed, warning-ink on the day), a glyph for the comment count (glyphs.json holds none yet; sokkel-tui draws its own), check and done/total (good-ink once all are done), two columns apart; the assignee's name at the row's end."
+            },
+            "menu": {"width": "3 columns: the ellipsis with 1 at each side, the focus ring beside it."},
+            "empty": {
+                "padY": {"regular": 1, "compact": 0},
+                "note": "The words in a dashed box (dashed-across, dashed-down) in its paint's edge and ink, at the middle row."
+            },
+            "dropLine": {
+                "rows": 1,
+                "note": "A row of rule-heavy in its paint where the carried card would land, the card drawn faded where it was (dragFade)."
+            },
+            "heads": {
+                "rows": 2,
+                "note": "With lanes: the heads row on its ground, then a row of rule in its paint under the columns; both stay in view."
+            },
+            "laneHead": {
+                "rows": 1,
+                "note": "The fold button (chevron-down open, chevron-right folded) with the focus ring beside it, a column, the title in the head role (bold), its count in muted-foreground. A lane's 4 px is no row; its cells are as tall as its tallest."
+            }
+        },
+        "glyphs": [
+            "box",
+            "chevron-down",
+            "chevron-right",
+            "ellipsis",
+            "grip-vertical",
+            "clock",
+            "check",
+            "dashed-across",
+            "dashed-down",
+            "rule",
+            "rule-heavy",
+            "focus-mark",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "A cell has no drag, so a card is carried by the keyboard only: Space on a card picks it up (its control and its grip are one stop in a cell), the arrows carry it (Up and Down in its zone, Left and Right to the next column that takes it, past a locked one or one canDrop refuses), Space or Enter lets it go, Escape puts it back; a card stays in its lane. A column is carried by its grip the same way. Not carried, the arrows move focus between the cards: one stop per card is many Tab presses."
+    },
     "states": {
         "rest": {"means": "Shown.", "reached": "drawn"},
         "hover": {
@@ -366,6 +445,12 @@
             "what": "much of the board not yet",
             "spec": "This spec.",
             "today": "As of 2cd5396, egui's board draws columns, their heads (icon, title, count without a limit), an empty column's words, and cards with the title, due date, assignee and a hover menu, dragged by the pointer. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected and onSelect, the grips and every key, locked, canDrop and onColumnMove."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "a column's foot and moves across lanes not yet",
+            "spec": "This spec.",
+            "today": "As of 4ab8d2b, sokkel-tui's board draws no column foot (Add item), keeps a carried card in its lane, and carries by the keyboard only: a press opens a card, its menu or a lane's fold."
         }
     ]
 }

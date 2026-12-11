@@ -6,7 +6,12 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.40.1** is the latest release (2026-12-09): fixes only. `VideoPlayer` keeps a Play pressed
+- **0.41.0** is the latest release (2026-12-11): the toast, the board and contrast. The toast and
+  the board are specified in the contract (stable) and checked by parts.test; `Board` lays out its
+  own columns (breaking: drop your own row inside it), with `lanes`, `BoardHeads` and `align`; every
+  text color pair reads at 4.5:1 in every theme, the contract's exception list emptied. Contract
+  0.41.0.
+- **0.40.1** (2026-12-09): fixes only. `VideoPlayer` keeps a Play pressed
   before its media comes, and its controls no longer overlap on phones; `PropertyRow` centers a
   one-line control on its label on phones. Contract 0.40.1.
 - **0.40.0** (2026-12-09): the scene editor round. New parts for inspectors
