@@ -19,7 +19,9 @@ import { cn } from '../../lib/cn'
 import { useWords } from '../../lib/words'
 import { DragDrop, DragGrip, useDragItem, useDropTarget, type DragData, type DragGripProps, type DragHandleProps } from '../DragDrop'
 import { dragData, joinHandlers, dragPoint } from '../DragDrop.shared'
-import { BOARD_GRIP_PART, BOARD_LANE_PART, columnLanding, landingBefore } from './Board.shared'
+import { BOARD_ALIGN, BOARD_GRIP_PART, BOARD_LANE_PART, columnLanding, landingBefore, type BoardAlign } from './Board.shared'
+
+export { BOARD_ALIGN, type BoardAlign } from './Board.shared'
 
 export {
     BOARD_GRIP_MESSAGES,
@@ -93,10 +95,6 @@ interface Place {
     card?: string
     zone: string
 }
-
-/** How a board's columns stand on its height. */
-export const BOARD_ALIGN = { stretch: 'items-stretch', start: 'items-start' } as const
-export type BoardAlign = keyof typeof BOARD_ALIGN
 
 export interface BoardProps {
     onMove?: (move: BoardMove) => void

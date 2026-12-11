@@ -27,7 +27,7 @@
         ]
     },
     "anatomy": {
-        "board": "The ground the columns or lanes stand on, and their layout: the columns side by side, 12 apart and as tall as the board (on a board of no set height, as tall as the tallest); with lanes, the heads then the lanes, 4 apart. It scrolls sideways when they are wider than the room, and while a card is dragged near an edge it scrolls that way.",
+        "board": "The ground the columns or lanes stand on, and their layout: the columns side by side, 12 apart and as tall as the board (on a board of no set height, as tall as the tallest), or with align start each as tall as its cards; with lanes, the heads then the lanes, 4 apart. It scrolls sideways when they are wider than the room, and while a card is dragged near an edge it scrolls that way.",
         "column": "One column, columnWidth wide, on a muted wash with corners by radius-surface: the head, the zone, then the foot. It is as tall as its cards up to the room it is given, and its zone scrolls on its own.",
         "head": "The column's icon, its title, and its count; at the end the app's actions, then the grip on a board that moves its columns.",
         "headTitle": "The column's title on one line, cut short.",
@@ -77,6 +77,12 @@
             "default": false,
             "does": "Lays the board out in lanes: the heads row, then each lane, stacked. Without it the board's children are its columns, laid side by side.",
             "sokkel-ui": "Board lanes; BoardHeads holds the heads"
+        },
+        "align": {
+            "values": ["stretch", "start"],
+            "default": "stretch",
+            "does": "How tall the columns stand: stretch makes each as tall as the board, or on a board of no set height as the tallest; start keeps each only as tall as its cards.",
+            "sokkel-ui": "Board align"
         },
         "limit": {
             "type": "number",

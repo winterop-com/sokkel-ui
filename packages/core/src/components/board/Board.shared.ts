@@ -47,3 +47,7 @@ export const BOARD_LANE_WORDS: BoardLaneWords = {
 
 /** Where a catalog holds a board lane's words. */
 export const BOARD_LANE_PART: WordsPart<BoardLaneWords> = { id: 'boardLane', words: BOARD_LANE_WORDS }
+
+/** How a board's columns stand on its height. */
+export const BOARD_ALIGN = { stretch: 'items-stretch', start: 'items-start' } as const
+export type BoardAlign = keyof typeof BOARD_ALIGN
