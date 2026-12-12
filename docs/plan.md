@@ -547,7 +547,14 @@ and is changed only through `words`.
 
 `bun run messages` writes each package's catalog, `messages/en.json`, from the parts: every word by
 id, a plain word quoted where ICU would read it otherwise; `--check` fails a catalog the parts no
-longer make. An app translates that file with any ICU tool and hands the result to
+longer make. Each package also ships translations beside it, one catalog per locale, written by
+hand: Norwegian Bokmål (`messages/nb.json`) and Filipino (`messages/fil.json`), each with the
+English it was made from (`messages/nb.from.json`). `--check` holds a translation to the English:
+an id the English lacks, an English id it lacks, a message that does not parse, one taking other
+arguments than the English, or one whose English changed since it was translated fails it. So a
+word added or reworded in English gets its translations in the same change, and `bun run messages
+--stamp nb <id>` records the English each new translation was made from. An app hands a
+shipped catalog, or one it translated from `en.json` itself with any ICU tool, to
 `LocaleProvider` with its `locale`; every part asks for its words through `useWords(PART, words)`,
 which gives the part's own `words` over the catalog's translation over the English. The catalog is
 read by the library's own ICU subset (`lib/message-format`: arguments, `plural` and `selectordinal`

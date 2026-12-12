@@ -227,6 +227,10 @@ and ask before acting.
   CI either: `release.yaml` runs the gates itself before it publishes.
 - A change that breaks or adds something an app uses notes it in `docs/unreleased.md`, in the same
   PR. A release copies that file into its notes and empties it.
+- A word added or reworded in English is translated in the same change, in every catalog the
+  packages ship (`messages/nb.json`, `messages/fil.json`), and `bun run messages --stamp <locale>
+  <id>` records the English it was made from. `bun run messages --check` fails a missing
+  translation and one whose English changed since.
 - Message ids (`<part>.<word>`, from each `*_WORDS` name) are public: apps and the other renderers
   translate by them, and a lost id falls back to English silently. Renaming or removing a word, or a
   `*_WORDS` constant, names each old id in `docs/unreleased.md` under Breaking (with its new id);
