@@ -5,14 +5,18 @@
  * otherwise, and a phrase taking arguments is its English message in `<NAME>_MESSAGES`. A phrase whose
  * message is null formats rather than says and is left out. Ids are sorted, so a part's words stand together.
  *
- * A package's translations sit beside it, one catalog per locale (`messages/nb.json`). `--check` holds
- * each to the English: it fails an id the English does not have, a message that does not parse, and a
- * message taking other arguments than the English; an id the translation lacks falls back to English
- * in the app, so it is listed and does not fail.
+ * A package's translations sit beside it, one catalog per locale (`messages/nb.json`), each with the
+ * English it was made from (`messages/nb.from.json`, by id). `--check` holds each to the English: it
+ * fails an id the English does not have, an English id it lacks, a message that does not parse, a
+ * message taking other arguments than the English, and a message whose English changed since it was
+ * translated, so a word added or reworded in English is translated in the same change.
  *
- *   bun scripts/messages.ts          write the catalogs
- *   bun scripts/messages.ts --check  fail when a catalog is not what the parts make, or a translation
- *                                    does not fit its English
+ *   bun scripts/messages.ts                     write the catalogs
+ *   bun scripts/messages.ts --check             fail when a catalog is not what the parts make, or a
+ *                                               translation does not fit its English
+ *   bun scripts/messages.ts --stamp nb [id...]  record that the nb messages `id...` were translated from
+ *                                               the English as it is now; with no ids, those with no
+ *                                               record yet
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -89,6 +93,23 @@ export const catalogPath = (pkg: PackageDir) => join(ROOT, 'packages', pkg, 'mes
 /** A translation's file name: a locale's BCP 47 tag, such as `nb.json` or `pt-BR.json`. */
 const TRANSLATION = /^(?!en\.json$)[a-z]{2,3}(-[A-Z][A-Za-z0-9]+)?\.json$/
 
+/** Where the English a translation was made from is kept: `nb.json` beside `nb.from.json`. */
+const fromPath = (dir: string, name: string) => join(dir, name.replace(/\.json$/, '.from.json'))
+
+function readCatalog(path: string): Record<string, unknown> {
+    return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>) : {}
+}
+
+/** A catalog as the files keep it: ids in the English's order, four spaces, a final newline. */
+function catalogText(catalog: Readonly<Record<string, unknown>>, english: Readonly<Record<string, string>>): string {
+    const ordered = Object.fromEntries(
+        Object.keys(english)
+            .filter((id) => id in catalog)
+            .map((id) => [id, catalog[id]]),
+    )
+    return `${JSON.stringify(ordered, null, 4)}\n`
+}
+
 /** The argument names a message takes, sorted. */
 function argumentsOf(message: string): string {
     return [...new Set(messageArguments(message))].sort().join(', ')
@@ -98,16 +119,16 @@ function argumentsOf(message: string): string {
  * What is wrong with the translations of a package whose English catalog is `english`: `failures`,
  * which `--check` fails, and `missing`, ids a translation lacks, which fall back to English.
  */
-export function checkTranslations(pkg: PackageDir, english: Readonly<Record<string, string>>): { failures: string[]; missing: string[] } {
+export function checkTranslations(pkg: PackageDir, english: Readonly<Record<string, string>>): string[] {
     const dir = join(ROOT, 'packages', pkg, 'messages')
     const failures: string[] = []
-    const missing: string[] = []
-    if (!existsSync(dir)) return { failures, missing }
+    if (!existsSync(dir)) return failures
     for (const name of readdirSync(dir)
         .filter((each) => TRANSLATION.test(each))
         .sort()) {
         const path = relative(ROOT, join(dir, name))
-        const translated = JSON.parse(readFileSync(join(dir, name), 'utf8')) as Record<string, unknown>
+        const translated = readCatalog(join(dir, name))
+        const from = readCatalog(fromPath(dir, name))
         for (const [id, message] of Object.entries(translated)) {
             const source = english[id]
             if (source === undefined) {
@@ -126,19 +147,56 @@ export function checkTranslations(pkg: PackageDir, english: Readonly<Record<stri
             }
             if (argumentsOf(message) !== argumentsOf(source)) {
                 failures.push(`${path}: ${id} takes {${argumentsOf(message)}}, the English {${argumentsOf(source)}}`)
+                continue
+            }
+            if (from[id] === undefined) failures.push(`${path}: ${id} has no record of the English it was made from`)
+            else if (from[id] !== source) {
+                failures.push(
+                    `${path}: ${id} was translated from ${JSON.stringify(from[id])}, and the English is now ${JSON.stringify(source)}`,
+                )
             }
         }
-        const lacking = Object.keys(english).filter((id) => !(id in translated))
-        if (lacking.length > 0)
-            missing.push(`${path} lacks ${lacking.length}: ${lacking.slice(0, 5).join(', ')}${lacking.length > 5 ? ', ...' : ''}`)
+        for (const id of Object.keys(english)) {
+            if (!(id in translated)) failures.push(`${path}: ${id} is not translated`)
+        }
     }
-    return { failures, missing }
+    return failures
+}
+
+/**
+ * Record that `locale`'s messages `ids` were translated from the English as it is now; with no ids,
+ * every translated message with no record yet. A record already there changes only when its id is named.
+ */
+export function stamp(pkg: PackageDir, english: Readonly<Record<string, string>>, locale: string, ids: readonly string[]): string[] {
+    const dir = join(ROOT, 'packages', pkg, 'messages')
+    const name = `${locale}.json`
+    if (!existsSync(join(dir, name))) return []
+    const translated = readCatalog(join(dir, name))
+    const path = fromPath(dir, name)
+    const from = readCatalog(path)
+    const stamped: string[] = []
+    for (const id of Object.keys(translated)) {
+        const source = english[id]
+        if (source === undefined) continue
+        if (ids.length > 0 ? ids.includes(id) : from[id] === undefined) {
+            from[id] = source
+            stamped.push(id)
+        }
+    }
+    writeFileSync(path, catalogText(from, english))
+    return stamped
 }
 
 if (import.meta.main) {
     const check = process.argv.includes('--check')
+    const stampAt = process.argv.indexOf('--stamp')
+    const stampLocale = stampAt === -1 ? undefined : process.argv[stampAt + 1]
+    const stampIds = stampAt === -1 ? [] : process.argv.slice(stampAt + 2)
+    if (stampAt !== -1 && (stampLocale === undefined || !TRANSLATION.test(`${stampLocale}.json`))) {
+        console.error('Name a locale to stamp: bun scripts/messages.ts --stamp nb [id...]')
+        process.exit(1)
+    }
     const stale: string[] = []
-    const lacking: string[] = []
     for (const pkg of PACKAGES) {
         const parts = await partsOf(pkg)
         const path = catalogPath(pkg)
@@ -147,9 +205,12 @@ if (import.meta.main) {
             continue
         }
         const english = catalogOf(parts)
-        const translations = checkTranslations(pkg, english)
-        stale.push(...translations.failures)
-        lacking.push(...translations.missing)
+        if (stampLocale !== undefined) {
+            const stamped = stamp(pkg, english, stampLocale, stampIds)
+            if (stamped.length > 0) console.log(`Stamped ${stamped.length} in ${pkg}/messages/${stampLocale}.from.json`)
+            continue
+        }
+        stale.push(...checkTranslations(pkg, english))
         const text = `${JSON.stringify(english, null, 4)}\n`
         const current = existsSync(path) ? readFileSync(path, 'utf8') : undefined
         if (current === text) continue
@@ -160,10 +221,9 @@ if (import.meta.main) {
             console.log(`Wrote ${relative(ROOT, path)}`)
         }
     }
-    if (lacking.length > 0) console.warn(`Words a translation lacks fall back to English:\n${lacking.join('\n')}`)
     if (stale.length > 0) {
         console.error(
-            `${stale.join('\n')}\nRun \`bun run messages\` for an English catalog, fix a translation by hand, and commit the result.`,
+            `${stale.join('\n')}\nRun \`bun run messages\` for an English catalog; translate a word by hand, then \`bun run messages --stamp <locale> <id>\`; and commit the result.`,
         )
         process.exit(1)
     }
