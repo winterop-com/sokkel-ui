@@ -6964,6 +6964,7 @@ const STAT_PANEL_ADAPTER: Adapter = {
     words: Object.fromEntries(Object.keys(STAT_PANEL_WORDS).map((key) => [key, `STAT_PANEL_WORDS.${key}`])),
     options: {
         colorMode: propValues(STAT_PANEL, 'StatPanelProps', 'colorMode'),
+        direction: propValues(STAT_PANEL, 'StatPanelProps', 'direction'),
         span: Object.keys(SPAN),
     },
     size: (size, key) => {
