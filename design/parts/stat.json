@@ -4,16 +4,16 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "11f3a2b"},
+        "sokkel-ui": {"state": "built", "as_of": "ecd7c5f"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "cb26531",
-            "note": "Drawn from the spec: the plain stat (dot, unit, change, note, trend) and the tile, a control only with href or selectable; a value is never cut."
+            "note": "Drawn from the spec: the plain stat (dot, unit, change, note, trend) and the tile, a control only with href or selectable; a value is never cut. Not yet: direction and the minus sign."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "f137bfe",
-            "note": "As proposal c11 reads it: the change's arrows are arrow-up and arrow-down, emphasis an opaque edge in the dot's color, a tile's focus its edge in ring."
+            "note": "As proposal c11 reads it: the change's arrows are arrow-up and arrow-down, emphasis an opaque edge in the dot's color, a tile's focus its edge in ring. Not yet: direction."
         }
     },
     "summary": "One number with what it counts: runs today, the failure rate, the median duration. A change against an earlier period stands beside it, inked by whether the change is good, which the app says, since a rise in failures and a rise in runs mean opposite things. A state's dot may lead the label; as a tile it stands on a card of its own and may be one control that goes to what it counts; emphasis edges the one tile that asks for work in its dot's color, and size lg draws the one hero figure larger than its neighbors.",
@@ -24,7 +24,7 @@
         "dot": "With dot: the color the app gives (a status's), small in plain, large in a tile.",
         "value": "The number in tabular figures, its unit and the change after it on one baseline, 8 apart; 4 more above it in a tile. plain: text.page at 500; tile: text.statistic; lg: text.statistic-hero.",
         "unit": "With unit: text.sm in muted-foreground.",
-        "change": "With change: an arrow up and right (or down and right for a change written with a minus), 14, then the change, text.xs at 450 in tabular figures, 2 apart: muted-foreground when good is not given, good when good, critical when not.",
+        "change": "With change: an arrow, 14: up and right, down and right, or across as direction says (without it, down and right for a change that starts with a minus, - or the minus sign − U+2212, else up and right), then the change, text.xs at 450 in tabular figures, 2 apart: muted-foreground when good is not given, good when good, critical when not.",
         "note": "With note: under the number; plain, text.xs in faint; in a tile, text.help in muted-foreground, wrapping evenly.",
         "trend": "With trend: a small chart under the number, such as a sparkline, 8 below it in all: the column's gap of 4 and 4 more."
     },
@@ -36,7 +36,12 @@
         "unit": {"type": "node", "does": "Its unit, after it."},
         "change": {
             "type": "text",
-            "does": "The change written for a reader: +12%, -0.4s; a minus turns the arrow down."
+            "does": "The change written for a reader: +12%, -0.4s, or as a locale writes it (−0.4). Its arrow by direction."
+        },
+        "direction": {
+            "values": ["up", "down", "flat"],
+            "does": "Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down when change starts with a minus (- or the minus sign −), else up; given where the written change does not say, such as (3) or a sign after the figure.",
+            "sokkel-ui": "StatProps direction"
         },
         "good": {"type": "boolean", "does": "Whether the change is an improvement; neutral when not given."},
         "note": {"type": "node", "does": "A short qualifier under the number: vs last week."},
@@ -128,5 +133,18 @@
             "emphasis is border-[color-mix(in_oklab,var(--stat-tone)_55%,transparent)], --stat-tone being the dot."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the change's direction",
+            "spec": "The arrow by direction (up, down, across when flat), else down for a leading - or −.",
+            "today": "As of 2cd5396: down only for a leading -, no direction."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "the change's direction",
+            "spec": "direction, flat drawn as arrow-right.",
+            "today": "As of 58c5083: down for a leading - or −; no direction."
+        }
+    ]
 }
