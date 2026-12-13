@@ -191,13 +191,20 @@ export const Gauges: StoryObj = {
     ),
 }
 
-/** Time series: lines over fading areas, percentiles with a threshold line, stacked areas, a legend table, and steps under a limit (`marks`), the axis reaching it. */
+/** Time series: lines over fading areas, the runs so far today written in the head beside the title against yesterday (`figure`), percentiles with a threshold line, stacked areas, a legend table, and steps under a limit (`marks`), the axis reaching it. */
 export const TimeSeries: StoryObj = {
     name: 'Time series',
     render: () => (
         <Ground title="Time series">
             <DashboardGrid dense>
-                <TimeSeriesPanel title="Runs and failures" subtitle="every 15 min" x={TIMES} series={RUN_SERIES} labelEvery={16} />
+                <TimeSeriesPanel
+                    title="Runs and failures"
+                    subtitle="every 15 min"
+                    figure={{ value: 81, change: '+40%', good: true, compared: 'vs. yesterday at this time' }}
+                    x={TIMES}
+                    series={RUN_SERIES}
+                    labelEvery={16}
+                />
                 <TimeSeriesPanel
                     title="Run duration"
                     info="Run duration at the 50th, 90th and 99th percentile."
@@ -232,19 +239,27 @@ export const TimeSeries: StoryObj = {
     ),
 }
 
-/** Bars stacked by state per hour, and a histogram of run durations with tall touching bars. */
+/** Bars stacked by state per hour, with the failures so far today in the head, and a histogram of run durations with tall touching bars. */
 export const Bars: StoryObj = {
     render: () => (
         <Ground title="Bars">
             <DashboardGrid dense>
-                <BarPanel title="Runs by state" subtitle="per hour" x={HOURS} series={STATE_SERIES} stacked labelEvery={3} />
+                <BarPanel
+                    title="Runs by state"
+                    subtitle="per hour"
+                    figure={{ value: 17, unit: 'failed', change: '\u22123', good: true, compared: 'vs. yesterday' }}
+                    x={HOURS}
+                    series={STATE_SERIES}
+                    stacked
+                    labelEvery={3}
+                />
                 <BarPanel title="Run duration" subtitle="distribution" x={BUCKETS} series={HISTOGRAM_SERIES} gap="tight" />
             </DashboardGrid>
         </Ground>
     ),
 }
 
-/** Runs per hour and duration bucket, on one hue and on a scale through three. */
+/** Runs per hour and duration bucket, on one hue and on a scale through three; and runs by weekday and hour read as a table, Monday on top (`firstRow`). */
 export const Heatmap: StoryObj = {
     render: () => (
         <Ground title="Heatmap">
@@ -259,6 +274,16 @@ export const Heatmap: StoryObj = {
                     scale={['chart-2', 'chart-3', 'warning', 'critical']}
                     labelEvery={3}
                 />
+                <HeatmapPanel
+                    title="Runs"
+                    subtitle="by weekday and hour"
+                    x={HOURS_OF_DAY}
+                    y={WEEKDAYS}
+                    firstRow="top"
+                    cells={WEEK_CELLS}
+                    labelEvery={3}
+                    span="full"
+                />
             </DashboardGrid>
         </Ground>
     ),
@@ -267,6 +292,14 @@ export const Heatmap: StoryObj = {
 const STATE_ORDER = [...RUN_STATES]
 const HOURS_OF_DAY = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`)
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+/** Runs by weekday and hour: busy on working days' mornings, quiet at night and at the weekend. */
+const WEEK_CELLS = WEEKDAYS.flatMap((_, day) =>
+    HOURS_OF_DAY.map((_, hour) => {
+        const working = day < 5 ? 1 : 0.3
+        const daytime = hour >= 7 && hour <= 18 ? 1 + ((hour * 7 + day * 3) % 5) / 4 : 0.2
+        return [hour, day, Math.round(12 * working * daytime)] as const
+    }),
+)
 
 /** Charts drawn from a month of runs where no other panel draws them: a ring of states, runs as points, and when they start. */
 export const ChartPanels: StoryObj = {

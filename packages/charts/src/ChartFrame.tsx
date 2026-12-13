@@ -15,6 +15,7 @@ import { ChartLegend, type LegendStat, type LegendWords } from './ChartLegend'
 import type { ChartHandle } from './EChart'
 import { FrameDataContext, type FrameData } from './frame-data'
 import { PanelFailure, StaleMark } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { PanelFigure, type PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
 import { PanelTools, usePanelTools } from '@winterop-com/sokkel-ui/dashboard/panel-tools'
 import { CHART_FRAME_PART } from './ChartFrame.shared'
 
@@ -68,6 +69,8 @@ export type ChartFrameViewProps = Pick<ChartFrameProps, 'data' | 'defaultView' |
 export interface ChartFrameProps {
     title?: ReactNode
     subtitle?: ReactNode
+    /** A headline figure in the head beside the title, dropping under it when the two do not fit one line, as `DashboardPanel`'s. */
+    figure?: PanelFigureProps
     /** What the panel shows, behind an info marker beside the title. */
     info?: ReactNode
     actions?: ReactNode
@@ -138,6 +141,7 @@ const SHORT_LEGEND = 6
 export function ChartFrame({
     title,
     subtitle,
+    figure,
     info,
     actions,
     menu,
@@ -277,13 +281,19 @@ export function ChartFrame({
                 <header
                     className={cn(
                         'flex min-h-8 shrink-0 items-center gap-1 pr-1.5 pl-3',
-                        (actions !== undefined || tools !== null) && 'flex-wrap',
+                        (actions !== undefined || tools !== null || figure !== undefined) && 'flex-wrap',
                     )}
                 >
                     <div
                         className={cn(
                             'flex min-h-8 min-w-0 items-center gap-1.5',
-                            actions !== undefined ? 'grow basis-40' : tools !== null ? 'grow basis-24' : 'flex-1',
+                            figure !== undefined
+                                ? 'shrink'
+                                : actions !== undefined
+                                  ? 'grow basis-40'
+                                  : tools !== null
+                                    ? 'grow basis-24'
+                                    : 'flex-1',
                         )}
                     >
                         {/* The title keeps its whole width while the subtitle gives up room, and truncates only past the head's. */}
@@ -299,6 +309,7 @@ export function ChartFrame({
                         )}
                         {subtitle !== undefined && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
                     </div>
+                    {figure !== undefined && <PanelFigure {...figure} className={cn('min-h-8', figure.className)} />}
                     <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
                         {actions}
                         {rows !== null && (

@@ -45,6 +45,26 @@ describe('dashboard panels', () => {
         frames.length = 0
     })
 
+    it('HeatmapPanel draws the first of y at the bottom, or at the top with firstRow', () => {
+        const order = (firstRow?: 'bottom' | 'top') => {
+            const frame = frameOf(<HeatmapPanel title="Runs" x={X} y={['Mon', 'Tue', 'Wed']} firstRow={firstRow} cells={[[0, 0, 3]]} />)
+            return (frame.children({} as never) as ReactElement<ChartSpec>).props.seriesOrder
+        }
+        expect([order(), order('top')]).toEqual([
+            ['Wed', 'Tue', 'Mon'],
+            ['Mon', 'Tue', 'Wed'],
+        ])
+    })
+
+    for (const [name, panel] of Object.entries(PANELS)) {
+        it(`${name} hands its figure to the frame's head`, () => {
+            const figure = { value: 81, change: '+40%', compared: 'vs. yesterday' }
+            const element = panel({})
+            const frame = frameOf({ ...element, props: { ...(element.props as object), figure } } as ReactElement)
+            expect(frame.figure).toEqual(figure)
+        })
+    }
+
     it("TimeSeriesPanel draws its marks as the chart spec's targets, beside its thresholds", () => {
         const marks = [{ value: 40, label: 'Limit', color: 'warning' }]
         const frame = frameOf(

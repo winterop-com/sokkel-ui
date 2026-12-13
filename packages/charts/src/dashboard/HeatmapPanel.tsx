@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
+import type { PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import { Chart } from '../Chart'
 import type { ChartSpec } from '../kinds'
@@ -18,12 +19,16 @@ export type HeatCell = readonly [x: number, y: number, value: number]
 export interface HeatmapPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
+    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
     /** Dropdown menu items, behind the panel's more button. */
     menu?: ReactNode
     x: readonly string[]
     y: readonly string[]
+    /** Where the first of `y` is drawn: at the bottom, as on a value axis, or at the top, as in a table (Monday over Tuesday). */
+    firstRow?: 'bottom' | 'top'
     cells: readonly HeatCell[]
     unit?: string
     decimals?: number
@@ -54,11 +59,13 @@ export interface HeatmapPanelProps extends ChartFrameViewProps {
 export function HeatmapPanel({
     title,
     subtitle,
+    figure,
     info,
     actions,
     menu,
     x,
     y,
+    firstRow = 'bottom',
     cells,
     unit,
     decimals,
@@ -90,8 +97,8 @@ export function HeatmapPanel({
             y: FIGURE,
             series: SERIES,
             order: x,
-            // The first of y is drawn at the bottom, as on a chart's value axis.
-            seriesOrder: [...y].reverse(),
+            // The chart draws the first of seriesOrder at the top.
+            seriesOrder: firstRow === 'top' ? y : [...y].reverse(),
             fieldNames,
             ...panelFormat(unit, decimals, format),
             min: 0,
@@ -99,12 +106,13 @@ export function HeatmapPanel({
             labelEvery,
             showScale,
         }),
-        [x, y, cells, fieldNames, unit, decimals, format, scale, labelEvery, showScale],
+        [x, y, firstRow, cells, fieldNames, unit, decimals, format, scale, labelEvery, showScale],
     )
     return (
         <ChartFrame
             title={title}
             subtitle={subtitle}
+            figure={figure}
             info={info}
             actions={actions}
             menu={menu}

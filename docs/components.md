@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 310 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 311 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -446,6 +446,7 @@ in (`geo`).
 | **DashboardEditActions** | `@winterop-com/sokkel-ui/dashboard/DashboardEdit` | A dashboard's edit buttons for its page header: Edit, and while editing Reset (shut while the layout is the default), Cancel and Done. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-drag-and-drop--list) |
 | **DashboardGrid**, PanelFailure, StaleMark, DashboardPanel, KpiRow | `@winterop-com/sokkel-ui/dashboard/DashboardGrid` | The grid a dashboard's panels sit in: twelve columns, a panel's span following the grid's own width, not the window's, so a dashboard beside a rail or a panel lays out for the room it has. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/charts-gauges--arc) |
 | **DashboardRow** | `@winterop-com/sokkel-ui/dashboard/DashboardRow` | A collapsible group of a dashboard's panels under a heading, such as Overview or Latency. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-dashboard-panels--key-figures) |
+| **PanelFigure** | `@winterop-com/sokkel-ui/dashboard/PanelFigure` | The figure a dashboard panel writes in its head beside the title, on one line at the title's height: the value at the head's text size and weight, its unit, the change with an arrow in good or critical ink, then what the change is against, quiet and cut short. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/charts-gauges--arc) (in DashboardGrid) |
 | **PanelTools**, PanelToolsProvider | `@winterop-com/sokkel-ui/dashboard/panel-tools` | The tools the grid around a panel gives its head; nothing outside an arranged grid. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-drag-and-drop--list) (in DashboardArrange) |
 | **ScoreTable** | `@winterop-com/sokkel-ui/dashboard/ScoreTable` | A scorecard: rows of places, teams or jobs against columns of periods or measures, each value colored by the band it falls in on a threshold scale, drawn by `DataTable`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/charts-scorecard--periods) |
 | **StatPanel** | `@winterop-com/sokkel-ui/dashboard/StatPanel` | One reading as a dashboard tile: a small title, the value written large, and optionally a trend drawn faintly behind it and a change against an earlier period. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/charts-tiles--targets) |

@@ -12,6 +12,15 @@ release and empties it.
 - `Stat` takes the same `direction`, and its arrow follows either minus sign when it is omitted.
   `deltaDirection` is exported from `Stat` too.
 
+- `DashboardPanel` and every chart panel (`TimeSeriesPanel`, `BarPanel`, `ComboPanel`,
+  `HeatmapPanel`, `RadarPanel`, `ChartPanel`, and `ChartFrame` under them) take `figure`, a headline
+  figure written in the head beside the title: `value`, `unit`, `change` with its arrow (`direction`,
+  else its sign), `good` for its ink, and `compared` (`vs. yesterday at this time`). It drops under
+  the title when the two do not fit one line. `PanelFigure` draws it, from
+  `@winterop-com/sokkel-ui/dashboard/PanelFigure`.
+- `HeatmapPanel` takes `firstRow`: `top` draws the first of `y` at the top, as a table reads
+  (Monday over Tuesday); `bottom`, the default, keeps it at the bottom as on a value axis.
+
 ## Fixed
 
 - `StatPanel`'s change and what it is against (`compared`) drop under the title when the two do not

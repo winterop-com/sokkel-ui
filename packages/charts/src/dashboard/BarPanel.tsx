@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
+import type { PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
@@ -16,6 +17,8 @@ import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 export interface BarPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
+    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
     /** Dropdown menu items, behind the panel's more button. */
@@ -56,6 +59,7 @@ export interface BarPanelProps extends ChartFrameViewProps {
 export function BarPanel({
     title,
     subtitle,
+    figure,
     info,
     actions,
     menu,
@@ -108,6 +112,7 @@ export function BarPanel({
         <ChartFrame
             title={title}
             subtitle={subtitle}
+            figure={figure}
             info={info}
             actions={actions}
             menu={menu}
