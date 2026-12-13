@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Columns } from '@winterop-com/sokkel-ui/Layout'
 import { Surface } from '@winterop-com/sokkel-ui/Section'
-import { FlowLines, LevelBars } from '@winterop-com/sokkel-ui/SignInArt'
+import { FlowLines, LevelBars, StreetRoute } from '@winterop-com/sokkel-ui/SignInArt'
 
 /** The art a sign-in screen's brand pane can carry, inked from the theme and moving slowly. */
 const meta: Meta = { title: 'Patterns/Sign in/Art', parameters: { frame: 'padded' } }
@@ -28,6 +28,19 @@ export const Lines: StoryObj = {
             {[3, 8, 15].map((seed) => (
                 <Surface key={seed} className="h-72 p-6">
                     <FlowLines seed={seed} />
+                </Surface>
+            ))}
+        </Columns>
+    ),
+}
+
+/** A street route through a small city, lit from a dot to a pin, at three seeds, filling its pane to the edges. */
+export const Streets: StoryObj = {
+    render: () => (
+        <Columns count={3} min="xs" gap="lg">
+            {[5, 11, 23].map((seed) => (
+                <Surface key={seed} className="h-96 overflow-hidden">
+                    <StreetRoute seed={seed} />
                 </Surface>
             ))}
         </Columns>

@@ -3,7 +3,7 @@ import { Eye } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { SignIn, type SignInValues } from '@winterop-com/sokkel-ui/SignIn'
-import { FlowLines, LevelBars } from '@winterop-com/sokkel-ui/SignInArt'
+import { FlowLines, LevelBars, StreetRoute } from '@winterop-com/sokkel-ui/SignInArt'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TidevannMark } from '../fixtures/TidevannMark'
 import { RunsPage } from '../RunsPage'
@@ -73,13 +73,13 @@ export const Password: StoryObj = { render: () => <Door /> }
 /** One field for an access token, over the level bars; a token starting tdv_ signs in. */
 export const Token: StoryObj = { render: () => <Door method="token" /> }
 
-/** Another way in under the rule: the public board, without an account. */
+/** Another way in under the rule: the public board, without an account; the brand pane carries a street route. */
 export const AnotherWay: StoryObj = {
     name: 'Another way',
     render: () => (
         <SignIn
             {...BRAND}
-            art={<LevelBars seed={12} />}
+            art={<StreetRoute seed={11} />}
             description="Sign in to run jobs, or look on without an account."
             alternatives={
                 <Button variant="outline">
