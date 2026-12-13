@@ -175,6 +175,13 @@
     }
 }
 
+/* A marker travelling a sign-in art's route from its start to its end; stopped motion leaves it on the start. */
+@keyframes route-travel {
+    to {
+        stroke-dashoffset: -100;
+    }
+}
+
 /* A graph edge carrying data: its dashes travel toward the reader, one dash period a cycle. */
 @keyframes graph-edge-flow {
     to {

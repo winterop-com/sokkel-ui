@@ -11,7 +11,6 @@ release and empties it.
   as well as `-`. `deltaDirection(delta)` is exported beside it.
 - `Stat` takes the same `direction`, and its arrow follows either minus sign when it is omitted.
   `deltaDirection` is exported from `Stat` too.
-
 - `DashboardPanel` and every chart panel (`TimeSeriesPanel`, `BarPanel`, `ComboPanel`,
   `HeatmapPanel`, `RadarPanel`, `ChartPanel`, and `ChartFrame` under them) take `figure`, a headline
   figure written in the head beside the title: `value`, `unit`, `change` with its arrow (`direction`,
@@ -20,6 +19,12 @@ release and empties it.
   `@winterop-com/sokkel-ui/dashboard/PanelFigure`.
 - `HeatmapPanel` takes `firstRow`: `top` draws the first of `y` at the top, as a table reads
   (Monday over Tuesday); `bottom`, the default, keeps it at the bottom as on a value axis.
+- `StreetRoute`, sign-in art beside `FlowLines` and `LevelBars` (`@winterop-com/sokkel-ui/SignInArt`):
+  a few streets of a city in the border's ink and one route along them lit in `color`, from a dot
+  to a pin with faint rings, flowing toward the pin while a marker travels it. `seed` picks the
+  city; `avenues`, `streets`, `rings`, `lit` and `flow` change it. It fills its box to the edges, the
+  route kept in the middle so a tall or a wide pane keeps it whole; motion stops under reduced
+  motion or with `flow={false}`.
 
 ## Fixed
 

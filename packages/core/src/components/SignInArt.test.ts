@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+
+import { HIGH, WIDE, crossing, streetMap } from './SignInArt.shared'
+
+describe('streetMap', () => {
+    it('draws the same city for the same seed, and another for another', () => {
+        expect(streetMap(11)).toEqual(streetMap(11))
+        expect(streetMap(11).route).not.toEqual(streetMap(12).route)
+    })
+
+    it('runs the route from low on the left to high on the right, turning at crossings', () => {
+        for (const seed of [1, 5, 11, 23, 40]) {
+            const { avenues, streets, route } = streetMap(seed)
+            const [startX, startY] = route[0]
+            const [endX, endY] = route[route.length - 1]
+            expect(endX).toBeGreaterThan(startX)
+            expect(endY).toBeLessThan(startY)
+            const corners = avenues.flatMap((avenue) => streets.map((street) => crossing(avenue, street)))
+            for (const [x, y] of route) expect(corners.some(([cx, cy]) => Math.hypot(cx - x, cy - y) < 0.01)).toBe(true)
+        }
+    })
+
+    it('keeps the route in the middle of the map, so a box of any shape that crops it keeps it whole', () => {
+        for (const seed of [1, 5, 11, 23, 40]) {
+            for (const [x, y] of streetMap(seed).route) {
+                expect(x).toBeGreaterThan(WIDE * 0.2)
+                expect(x).toBeLessThan(WIDE * 0.8)
+                expect(y).toBeGreaterThan(HIGH * 0.2)
+                expect(y).toBeLessThan(HIGH * 0.8)
+            }
+        }
+    })
+})

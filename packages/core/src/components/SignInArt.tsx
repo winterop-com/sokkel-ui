@@ -3,9 +3,10 @@
 import { useMemo, type CSSProperties } from 'react'
 
 import { cn } from '../lib/cn'
-import { type FlowEdge, type FlowNode, HIGH, NODE_H, NODE_W, WIDE, flowGraph, levelHeights, seeded } from './SignInArt.shared'
+import { type FlowEdge, type FlowNode, HIGH, NODE_H, NODE_W, WIDE, flowGraph, levelHeights, seeded, streetMap } from './SignInArt.shared'
 
-export { flowGraph, levelHeights, seeded } from './SignInArt.shared'
+export { crossing, flowGraph, levelHeights, seeded, streetMap } from './SignInArt.shared'
+export type { StreetLine, StreetMap } from './SignInArt.shared'
 
 const BAR = 8
 const BAR_GAP = 4
@@ -241,6 +242,160 @@ export function FlowLines({
                     </g>
                 )
             })}
+        </svg>
+    )
+}
+
+export interface StreetRouteProps {
+    seed?: number
+    /** How many long avenues cross the map. */
+    avenues?: number
+    /** How many cross streets run about square to them. */
+    streets?: number
+    /** How many faint rings around the route's end; 0 for none. */
+    rings?: number
+    /** Whether the route from the start to the end is lit. */
+    lit?: boolean
+    /** Whether the lit route flows toward its end, a marker travelling along it. */
+    flow?: boolean
+    /** The route's ink, any CSS color. */
+    color?: string
+    className?: string
+}
+
+/** The end pin's size, against a pin 35 tall. */
+const PIN = 1.5
+
+/** A map pin standing with its tip on x, y. */
+function pin(x: number, y: number): string {
+    const at = (dx: number, dy: number) => `${(x + dx * PIN).toFixed(1)} ${(y + dy * PIN).toFixed(1)}`
+    return `M${at(0, 0)} L${at(-9.5, -18.5)} A${String(11 * PIN)} ${String(11 * PIN)} 0 1 1 ${at(9.5, -18.5)} Z`
+}
+
+/** The streets' reach past the map's edges, so none ends inside the box. */
+const REACH = 400
+
+/**
+ * Art for a sign-in screen's brand pane: a few streets of a city, long avenues at a slight angle
+ * and cross streets about square to them with short side streets between, in the border's ink; and
+ * one route along them lit in `color` (the theme's primary by default), from a dot to a pin with
+ * faint rings around it, flowing toward the pin while a marker travels it. `seed` picks the city
+ * and the route, the same every time; `avenues` and `streets` how many, and `rings`, `lit` and
+ * `flow` take parts away. Motion stops when the system or the app asks for less, or with
+ * `flow={false}`. It fills its box, centered.
+ */
+export function StreetRoute({
+    seed = 5,
+    avenues: avenueCount = 6,
+    streets: streetCount = 5,
+    rings = 3,
+    lit = true,
+    flow = true,
+    color,
+    className,
+}: StreetRouteProps) {
+    const map = useMemo(() => streetMap(seed, { avenues: avenueCount, streets: streetCount }), [seed, avenueCount, streetCount])
+    const line = (points: readonly (readonly [number, number])[]) =>
+        points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+    const route = line(map.route)
+    const [startX, startY] = map.route[0]
+    const [endX, endY] = map.route[map.route.length - 1]
+    return (
+        <svg
+            data-slot="street-route"
+            viewBox={`0 0 ${String(WIDE)} ${String(HIGH)}`}
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden
+            style={inkStyle(color)}
+            className={cn('size-full', className)}
+        >
+            {map.avenues.map((avenue, index) => (
+                <path
+                    key={`avenue-${String(index)}`}
+                    d={line([
+                        [avenue.at - avenue.slope * REACH, -REACH],
+                        [avenue.at + avenue.slope * (HIGH + REACH), HIGH + REACH],
+                    ])}
+                    fill="none"
+                    strokeWidth={4}
+                    className="stroke-border"
+                />
+            ))}
+            {map.streets.map((street, index) => (
+                <path
+                    key={`street-${String(index)}`}
+                    d={line([
+                        [-REACH, street.at - street.slope * REACH],
+                        [WIDE + REACH, street.at + street.slope * (WIDE + REACH)],
+                    ])}
+                    fill="none"
+                    strokeWidth={2.5}
+                    className="stroke-border"
+                />
+            ))}
+            {map.sides.map(([x1, y1, x2, y2], index) => (
+                <path
+                    key={`side-${String(index)}`}
+                    d={line([
+                        [x1, y1],
+                        [x2, y2],
+                    ])}
+                    fill="none"
+                    strokeWidth={1.5}
+                    className="stroke-border/70"
+                />
+            ))}
+            {lit &&
+                Array.from({ length: Math.max(0, Math.round(rings)) }, (_, ring) => 44 + ring * 48).map((radius) => (
+                    <circle
+                        key={radius}
+                        cx={endX}
+                        cy={endY}
+                        r={radius}
+                        fill="none"
+                        strokeWidth={1.5}
+                        className="stroke-(--art-ink,var(--primary))/30"
+                    />
+                ))}
+            {lit && (
+                <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={route} strokeWidth={20} className="stroke-(--art-ink,var(--primary))/15" />
+                    <path d={route} strokeWidth={5} className="stroke-(--art-ink,var(--primary))/50" />
+                    {flow && (
+                        <>
+                            <path
+                                d={route}
+                                strokeWidth={5}
+                                strokeDasharray="14 10"
+                                className="animate-[line-flow_1.6s_linear_infinite] stroke-(--art-ink,var(--primary))"
+                            />
+                            <path
+                                d={route}
+                                pathLength={100}
+                                strokeWidth={20}
+                                strokeDasharray="0 100"
+                                className="animate-[route-travel_7s_linear_infinite] stroke-(--art-ink,var(--primary))"
+                            />
+                            <path
+                                d={route}
+                                pathLength={100}
+                                strokeWidth={9}
+                                strokeDasharray="0 100"
+                                className="animate-[route-travel_7s_linear_infinite] stroke-card"
+                            />
+                        </>
+                    )}
+                </g>
+            )}
+            <circle
+                cx={startX}
+                cy={startY}
+                r={10}
+                strokeWidth={4}
+                className={cn('fill-card', lit ? 'stroke-(--art-ink,var(--primary))' : 'stroke-border')}
+            />
+            <path d={pin(endX, endY)} className={lit ? 'fill-(--art-ink,var(--primary))' : 'fill-border'} />
+            <circle cx={endX} cy={endY - PIN * 24} r={PIN * 4.5} className="fill-card" />
         </svg>
     )
 }
