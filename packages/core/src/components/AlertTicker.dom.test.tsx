@@ -95,7 +95,7 @@ describe('AlertTicker', () => {
         expect(seen).toEqual([1, 2, 0])
     })
 
-    it('holds still while paused, with one alert, and where motion is reduced', () => {
+    it('holds still while paused and with one alert', () => {
         const paused = draw({ interval: 1000, paused: true })
         pass(5000)
         expect(paused.textContent).toContain('Weather warnings')
@@ -103,11 +103,14 @@ describe('AlertTicker', () => {
         const one = draw({ interval: 1000, items: ITEMS.slice(0, 1) })
         expect(vi.getTimerCount()).toBe(0)
         expect(one.textContent).toContain('Weather warnings')
-        act(() => root?.unmount())
+    })
+
+    it('still moves on where motion is reduced, swapping the alert without the slide', () => {
         document.documentElement.setAttribute('data-motion', 'off')
         const reduced = draw({ interval: 1000 })
-        pass(5000)
-        expect(reduced.textContent).toContain('Weather warnings')
+        pass(1000)
+        expect(reduced.textContent).toContain('Flights answers slowly')
+        expect(reduced.querySelector('[data-slot="alert-ticker-item"]')?.className).not.toContain('animate-in')
     })
 
     it('shows the index it is given and asks for the next rather than moving', () => {

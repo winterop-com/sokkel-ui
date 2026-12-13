@@ -289,17 +289,62 @@ export function loadStyle(url: string): Promise<StyleSpecification> {
     return pending
 }
 
+/** A size times `scale`: a number, or an expression's outputs, a zoom curve's stops each scaled. */
+function scaledSize(value: unknown, scale: number): unknown {
+    const times = (size: unknown) => (typeof size === 'number' ? size * scale : ['*', size, scale])
+    if (typeof value === 'number') return value * scale
+    if (Array.isArray(value)) {
+        const [op, ...rest] = value as unknown[]
+        if (op === 'interpolate' || op === 'interpolate-hcl' || op === 'interpolate-lab') {
+            const [how, input, ...stops] = rest
+            return [op, how, input, ...stops.map((stop, index) => (index % 2 === 1 ? times(stop) : stop))]
+        }
+        if (op === 'step') {
+            const [input, ...stops] = rest
+            return [op, input, ...stops.map((stop, index) => (index % 2 === 0 ? times(stop) : stop))]
+        }
+        return times(value)
+    }
+    if (typeof value === 'object' && value !== null && Array.isArray((value as { stops?: unknown }).stops)) {
+        const curve = value as { stops: [unknown, unknown][] }
+        return { ...curve, stops: curve.stops.map(([at, size]) => [at, typeof size === 'number' ? size * scale : size]) }
+    }
+    return value
+}
+
+/** A label layer with its text and icons `scale` times their size; text is 16 and an icon 1 where the layer sets none. */
+export function scaleLabels(layer: LayerSpecification, scale: number): LayerSpecification {
+    if (layer.type !== 'symbol' || scale === 1 || !(scale > 0)) return layer
+    const layout = layer.layout ?? {}
+    return {
+        ...layer,
+        layout: {
+            ...layout,
+            ...(layout['text-field'] !== undefined && { 'text-size': scaledSize(layout['text-size'] ?? 16, scale) }),
+            ...(layout['icon-image'] !== undefined && { 'icon-size': scaledSize(layout['icon-size'] ?? 1, scale) }),
+        },
+    } as LayerSpecification
+}
+
 /**
  * A basemap's style with the map's own layers carried over from the style before it: the ground,
  * the basemap's own layers, a veil that fades them, the map's layers, and the basemap's labels on
  * top. Place names are inked in the foreground over a halo in the ground color, so they read over
- * any data color, unless `inked` is false: then they keep the basemap's own colors. The projection and the sky the map set on the style before are kept, so a globe
+ * any data color, unless `inked` is false: then they keep the basemap's own colors. `labelScale`
+ * sizes the basemap's text and icons, so its names read from as far as the rest of a wall. The projection and the sky the map set on the style before are kept, so a globe
  * stays a globe over a new basemap.
  */
 export function composeStyle(
     basemap: StyleSpecification,
     previous: StyleSpecification | undefined,
-    { ground, ink, opacity, visible, inked = true }: { ground: string; ink: string; opacity: number; visible: boolean; inked?: boolean },
+    {
+        ground,
+        ink,
+        opacity,
+        visible,
+        inked = true,
+        labelScale = 1,
+    }: { ground: string; ink: string; opacity: number; visible: boolean; inked?: boolean; labelScale?: number },
 ): StyleSpecification {
     const own = (id: string) => id.startsWith('wui-') && !BASEMAP_IDS.has(id)
     // Text needs the basemap's glyph server; a layer of names waits for a basemap that has one.
@@ -328,6 +373,7 @@ export function composeStyle(
                   }
                 : layer,
         )
+        .map((layer) => scaleLabels(layer, labelScale))
     return {
         ...basemap,
         projection: previous?.projection ?? basemap.projection,

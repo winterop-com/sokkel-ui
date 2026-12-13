@@ -36,3 +36,16 @@ export function wallSeriesPath(values: readonly number[], width: number = SERIES
     if (values.length === 1) return `M0 ${y(values[0]).toFixed(1)} L${width.toFixed(1)} ${y(values[0]).toFixed(1)}`
     return values.map((value, index) => `${index === 0 ? 'M' : 'L'}${(index * step).toFixed(1)} ${y(value).toFixed(1)}`).join(' ')
 }
+
+/**
+ * A status wall's grid columns: as many as fit at `narrowest`, at most `columns` (each then at least
+ * its share of the row less the gaps, 0.75rem each), keeping empty places at a row's end unless `fill`.
+ */
+export function statusWallColumns(narrowest: string, fill: boolean, columns?: number): string {
+    const repeat = fill ? 'auto-fit' : 'auto-fill'
+    const tile = `min(${narrowest}, 100%)`
+    if (columns === undefined || !(columns >= 1)) return `repeat(${repeat}, minmax(${tile}, 1fr))`
+    const count = Math.floor(columns)
+    const share = `calc((100% - ${String(count - 1)} * var(--spacing) * 3) / ${String(count)})`
+    return `repeat(${repeat}, minmax(max(${tile}, ${share}), 1fr))`
+}

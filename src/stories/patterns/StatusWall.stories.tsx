@@ -55,6 +55,24 @@ export const Wall: StoryObj = {
     render: () => <StatusWall label="Sources">{WALL_SOURCES.map((each) => tile(each))}</StatusWall>,
 }
 
+/** Five tiles sharing the row with `fill`, where a wall that keeps its empty places would leave one at the row's end. */
+export const Fill: StoryObj = {
+    render: () => (
+        <StatusWall label="Sources" tile="sm" fill>
+            {WALL_SOURCES.slice(0, 5).map((each) => tile(each))}
+        </StatusWall>
+    ),
+}
+
+/** At most four tiles in a row with `columns`, on a screen whose layout is known; a narrow room still takes fewer. */
+export const Columns: StoryObj = {
+    render: () => (
+        <StatusWall label="Sources" tile="sm" columns={4}>
+            {WALL_SOURCES.map((each) => tile(each))}
+        </StatusWall>
+    ),
+}
+
 /** Tiles that are buttons: pressing one picks it, and the one picked is ringed. */
 export const Pick: StoryObj = {
     render: function Render() {

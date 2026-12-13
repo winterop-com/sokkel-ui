@@ -66,10 +66,10 @@ export interface AlertTickerProps {
 /**
  * The latest alerts in one strip, one row tall, one at a time: a dot in the alert's tone (pulsing
  * for a critical one), its words cut with an ellipsis, when it happened, and its place among the
- * alerts at the end. It moves to the next alert every `interval`, the new one sliding in, and
- * starts over after the last. It holds still while `paused`, while the pointer is over it or focus
- * is in it, where motion is reduced, and with one alert or none. With `onSelect` the alert shown is
- * a button.
+ * alerts at the end. It moves to the next alert every `interval`, the new one sliding in (swapped
+ * in place where motion is reduced), and starts over after the last. It holds still while `paused`,
+ * while the pointer is over it or focus is in it, and with one alert or none. With `onSelect` the
+ * alert shown is a button.
  */
 export function AlertTicker({
     items,
@@ -104,7 +104,7 @@ export function AlertTicker({
     useEffect(() => {
         changed.current = onIndexChange
     })
-    const still = paused || held || reduced || count < 2 || !(interval > 0)
+    const still = paused || held || count < 2 || !(interval > 0)
     useEffect(() => {
         if (still) return undefined
         const timer = setTimeout(() => {
@@ -124,7 +124,7 @@ export function AlertTicker({
             <span className="min-w-0 truncate">{item.text}</span>
         </>
     )
-    const slide = moved && 'animate-in duration-base ease-motion fade-in-0 slide-in-from-bottom-2'
+    const slide = moved && !reduced && 'animate-in duration-base ease-motion fade-in-0 slide-in-from-bottom-2'
     return (
         <section
             aria-label={label}

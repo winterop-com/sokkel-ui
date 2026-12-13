@@ -3,6 +3,9 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { pressPlace } from '../lib/shortcuts'
 
+/** How the kiosk sizes its type: as the page does, or to the screen, for a wall read across a room. */
+export type KioskScale = 'page' | 'room'
+
 /** The aside's width beside the stage: 16rem, 20rem or 24rem. */
 export type KioskAsideWidth = 'sm' | 'md' | 'lg'
 
@@ -32,6 +35,13 @@ export interface KioskProps {
     asideWidth?: KioskAsideWidth
     /** A strip along the bottom, such as an alert ticker. */
     foot?: ReactNode
+    /**
+     * `room` sizes the page's root type, and every size and space in rem with it, to the screen while
+     * the kiosk is shown: 20px at 1920 by 1080 and 40px at 3840 by 2160, the smaller of the width's and
+     * the height's share, never under the browser's own size, so one layout fills a full HD screen
+     * and a 4K one alike. `page`, the default, leaves the type as the page has it.
+     */
+    scale?: KioskScale
     /** Names the region for a screen reader. */
     label?: string
     className?: string
@@ -72,11 +82,25 @@ function scrollOnKeys(event: KeyboardEvent<HTMLElement>) {
  * sideways. Nobody points at a wall, so PageUp, PageDown, Home and End scroll it, or the aside
  * while focus is in it, where the focused stop does not take the key.
  */
-export function Kiosk({ mark, title, clock, actions, figures, children, aside, asideWidth = 'md', foot, label, className }: KioskProps) {
+export function Kiosk({
+    mark,
+    title,
+    clock,
+    actions,
+    figures,
+    children,
+    aside,
+    asideWidth = 'md',
+    foot,
+    scale = 'page',
+    label,
+    className,
+}: KioskProps) {
     return (
         <section
             aria-label={label}
             data-slot="kiosk"
+            data-kiosk-scale={scale === 'room' ? 'room' : undefined}
             onKeyDown={scrollOnKeys}
             className={cn(
                 '@container flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground',

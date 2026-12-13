@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { StatusTile, StatusWall, WALL_STATUS_CSS, WALL_STATUSES, wallSeriesPath } from './StatusWall'
+import { StatusTile, StatusWall, statusWallColumns, WALL_STATUS_CSS, WALL_STATUSES, wallSeriesPath } from './StatusWall'
 
 const NOW = Date.UTC(2026, 10, 20, 14, 30)
 
@@ -83,5 +83,13 @@ describe('StatusWall', () => {
         )
         expect(html).toContain('aria-label="Sources"')
         expect(html).toContain('minmax(min(18rem, 100%), 1fr)')
+    })
+
+    it("keeps empty places at a row's end, lets the tiles share it with fill, and caps a row at columns", () => {
+        expect(statusWallColumns('14rem', false)).toBe('repeat(auto-fill, minmax(min(14rem, 100%), 1fr))')
+        expect(statusWallColumns('14rem', true)).toBe('repeat(auto-fit, minmax(min(14rem, 100%), 1fr))')
+        expect(statusWallColumns('10rem', true, 5)).toBe(
+            'repeat(auto-fit, minmax(max(min(10rem, 100%), calc((100% - 4 * var(--spacing) * 3) / 5)), 1fr))',
+        )
     })
 })

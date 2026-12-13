@@ -34,6 +34,11 @@ export interface GaugePanelProps {
     /** The dial's box: `h-32` by default, and `h-28` on a phone. */
     bodyClassName?: string
     loading?: boolean
+    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    error?: boolean | string
+    technical?: string
+    onRetry?: () => void
+    stale?: boolean | string
     file?: string
     /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
     fullscreen?: boolean
@@ -68,6 +73,10 @@ export function GaugePanel({
     span = 'sixth',
     bodyClassName,
     loading,
+    error,
+    technical,
+    onRetry,
+    stale,
     file,
     fullscreen,
     expanded,
@@ -102,6 +111,10 @@ export function GaugePanel({
             expanded={expanded}
             onExpandedChange={onExpandedChange}
             loading={loading}
+            error={error}
+            technical={technical}
+            onRetry={onRetry}
+            stale={stale}
             bodyClassName={cn('h-32 max-md:h-28', bodyClassName)}
             words={words}
             className={cn(SPAN[span], span !== 'full' && '@max-2xl/dashboard:col-span-6', className)}

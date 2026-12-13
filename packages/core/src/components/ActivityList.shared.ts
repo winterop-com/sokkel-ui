@@ -8,10 +8,14 @@ export const ACTIVITY_WORDS: ActivityWords = {
     empty: 'Nothing new.',
     unread: 'unread',
     bell: (unread) => (unread > 0 ? `Activity, ${writeCount(unread)} unread` : 'Activity'),
+    more: (count) => `and ${writeCount(count)} more`,
 }
 
 /** Where a catalog holds an activity list's words, and the arguments its phrases name. */
-export const ACTIVITY_PART: WordsPart<ActivityWords> = { id: 'activity', words: ACTIVITY_WORDS, args: { bell: 'unread' } }
+export const ACTIVITY_PART: WordsPart<ActivityWords> = { id: 'activity', words: ACTIVITY_WORDS, args: { bell: 'unread', more: 'count' } }
 
 /** An activity list's phrases as ICU messages in English, for the catalog. */
-export const ACTIVITY_MESSAGES: WordMessages<ActivityWords> = { bell: '{unread, plural, =0 {Activity} other {Activity, {unread} unread}}' }
+export const ACTIVITY_MESSAGES: WordMessages<ActivityWords> = {
+    bell: '{unread, plural, =0 {Activity} other {Activity, {unread} unread}}',
+    more: 'and {count} more',
+}

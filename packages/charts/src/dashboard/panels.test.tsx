@@ -63,6 +63,14 @@ describe('dashboard panels', () => {
             const frame = frameOf({ ...element, props: { ...(element.props as object), figure } } as ReactElement)
             expect(frame.figure).toEqual(figure)
         })
+
+        it(`${name} hands a failed read and a stale mark to the frame`, () => {
+            const onRetry = () => undefined
+            const state = { error: 'The database did not answer.', technical: 'timeout after 30s', onRetry, stale: '5 minutes behind' }
+            const element = panel({})
+            const frame = frameOf({ ...element, props: { ...(element.props as object), ...state } } as ReactElement)
+            expect([frame.error, frame.technical, frame.onRetry, frame.stale]).toEqual([state.error, state.technical, onRetry, state.stale])
+        })
     }
 
     it("TimeSeriesPanel draws its marks as the chart spec's targets, beside its thresholds", () => {

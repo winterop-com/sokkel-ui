@@ -1,7 +1,16 @@
-import type { StyleSpecification } from 'maplibre-gl'
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
-import { composeStyle, DARK_BASEMAP, darkGround, inksLabels, LIGHT_BASEMAP, SATELLITE_BASEMAP, STREETS_BASEMAP } from './basemap'
+import {
+    composeStyle,
+    DARK_BASEMAP,
+    darkGround,
+    inksLabels,
+    LIGHT_BASEMAP,
+    SATELLITE_BASEMAP,
+    scaleLabels,
+    STREETS_BASEMAP,
+} from './basemap'
 
 const STYLE: StyleSpecification = {
     version: 8,
@@ -20,6 +29,64 @@ const STYLE: StyleSpecification = {
 }
 
 const place = (style: StyleSpecification) => style.layers.find((layer) => layer.id === 'place_city') as { paint: Record<string, unknown> }
+
+describe('a basemap label scale', () => {
+    const symbol = (layout: Record<string, unknown>) => ({ id: 'label', type: 'symbol', source: 's', layout }) as LayerSpecification
+    const sizes = (layer: LayerSpecification) => [layer.layout?.['text-size' as never], layer.layout?.['icon-size' as never]]
+
+    it('scales a set size, and the default where none is set', () => {
+        expect(sizes(scaleLabels(symbol({ 'text-field': 'x', 'text-size': 12 }), 2))[0]).toBe(24)
+        expect(sizes(scaleLabels(symbol({ 'text-field': 'x', 'icon-image': 'pin' }), 2))).toEqual([32, 2])
+    })
+
+    it("scales a zoom curve's outputs and leaves its stops", () => {
+        const curve = ['interpolate', ['linear'], ['zoom'], 3, 10, 8, ['get', 'size']]
+        expect(sizes(scaleLabels(symbol({ 'text-field': 'x', 'text-size': curve }), 2))[0]).toEqual([
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            3,
+            20,
+            8,
+            ['*', ['get', 'size'], 2],
+        ])
+        const step = ['step', ['zoom'], 10, 6, 14]
+        expect(sizes(scaleLabels(symbol({ 'text-field': 'x', 'text-size': step }), 2))[0]).toEqual(['step', ['zoom'], 20, 6, 28])
+        expect(
+            sizes(
+                scaleLabels(
+                    symbol({
+                        'text-field': 'x',
+                        'text-size': {
+                            stops: [
+                                [4, 10],
+                                [10, 16],
+                            ],
+                        },
+                    }),
+                    2,
+                ),
+            )[0],
+        ).toEqual({
+            stops: [
+                [4, 20],
+                [10, 32],
+            ],
+        })
+    })
+
+    it('leaves the labels as they are at 1, and every layer but a symbol', () => {
+        const layer = symbol({ 'text-field': 'x', 'text-size': 12 })
+        expect(scaleLabels(layer, 1)).toBe(layer)
+        const line = { id: 'road', type: 'line', source: 's' } as LayerSpecification
+        expect(scaleLabels(line, 2)).toBe(line)
+    })
+
+    it('reaches the basemap labels composeStyle draws', () => {
+        const drawn = composeStyle(STYLE, undefined, { ground: 'white', ink: 'black', opacity: 1, visible: true, labelScale: 2 })
+        expect(drawn.layers.find((layer) => layer.id === 'place_city')?.layout?.['text-size' as never]).toBe(32)
+    })
+})
 
 describe('place names over a basemap', () => {
     it('are inked in the tokens when the basemap is as dark as the scheme', () => {

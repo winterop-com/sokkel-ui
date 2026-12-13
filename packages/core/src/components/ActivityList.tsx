@@ -3,14 +3,26 @@
 import { Bell } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 
+import { useFitRows } from '../hooks/use-fit-rows'
 import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Count } from './Count'
+import { Link } from './Link'
 import { ACTIVITY_PART } from './ActivityList.shared'
 
 export { ACTIVITY_MESSAGES, ACTIVITY_PART, ACTIVITY_WORDS } from './ActivityList.shared'
+
+/**
+ * The one way to act on an item: a button calling `onClick`, or with `href` a link to the item's own
+ * page, which can open in a new tab or be copied; `onClick` is called on a link's press as well.
+ */
+export interface ActivityAction {
+    label: string
+    onClick?: () => void
+    href?: string
+}
 
 /** One thing that happened: what, when, how it reads, and the one way to act on it. */
 export interface ActivityItem {
@@ -23,7 +35,7 @@ export interface ActivityItem {
     icon?: ReactNode
     tone?: 'critical' | 'warning' | 'info' | 'good' | 'quiet'
     unread?: boolean
-    action?: { label: string; onClick: () => void }
+    action?: ActivityAction
 }
 
 export interface ActivityWords {
@@ -33,6 +45,8 @@ export interface ActivityWords {
     unread: string
     /** The bell's name, with the count of unread items. */
     bell: (unread: number) => string
+    /** The last line where items are left out: how many. */
+    more: (count: number) => string
 }
 
 const INK: Record<NonNullable<ActivityItem['tone']>, string> = {
@@ -53,6 +67,13 @@ export interface ActivityListProps {
      * panel whose head says what it holds, such as a dashboard panel.
      */
     head?: boolean
+    /**
+     * Fills the height it is given and draws only the items that fit it, the last line saying how
+     * many more there are, as a list on a wall that never scrolls.
+     */
+    fit?: boolean
+    /** Items the app leaves out beyond those given, counted in the last line's "and N more". */
+    more?: number
     className?: string
     words?: Partial<ActivityWords>
 }
@@ -63,12 +84,13 @@ export interface ActivityListProps {
  * such as opening the failed job or restoring what was deleted; acting on one marks it read.
  * Items stay until read. Arriving items are not announced; the bell's name says the count.
  */
-export function ActivityList({ items, onRead, onReadAll, head = true, className, words: given }: ActivityListProps) {
+export function ActivityList({ items, onRead, onReadAll, head = true, fit = false, more = 0, className, words: given }: ActivityListProps) {
     const words = useWords(ACTIVITY_PART, given)
+    const rows = useFitRows<HTMLUListElement>(items, fit, more)
     const unread = items.filter((item) => item.unread === true).length
     let group: string | undefined
     return (
-        <div className={cn('flex min-h-0 flex-col', className)}>
+        <div className={cn('flex min-h-0 flex-col', fit && 'h-full', className)}>
             {head && (
                 <div className="flex h-(--density-panel-head) shrink-0 items-center gap-2 border-b border-border px-3">
                     <p className="flex-1 text-[length:var(--table-head-size)] font-[number:var(--table-head-weight)]">
@@ -85,8 +107,8 @@ export function ActivityList({ items, onRead, onReadAll, head = true, className,
             {items.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">{words.empty}</p>
             ) : (
-                <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto p-1">
-                    {items.map((item) => {
+                <ul ref={rows.ref} className={cn('flex min-h-0 flex-1 flex-col p-1', fit ? 'overflow-hidden' : 'overflow-y-auto')}>
+                    {items.slice(0, rows.shown).map((item) => {
                         const heading = item.group !== undefined && item.group !== group ? item.group : undefined
                         group = item.group
                         return (
@@ -96,7 +118,13 @@ export function ActivityList({ items, onRead, onReadAll, head = true, className,
                                         {heading}
                                     </li>
                                 )}
-                                <li className={cn('flex items-start gap-2.5 rounded-md px-2 py-2', item.unread === true && 'bg-muted/60')}>
+                                <li
+                                    data-fit-row
+                                    className={cn(
+                                        'flex shrink-0 items-start gap-2.5 rounded-md px-2 py-2',
+                                        item.unread === true && 'bg-muted/60',
+                                    )}
+                                >
                                     {item.icon !== undefined && (
                                         <span
                                             className={cn('mt-0.5 flex size-4 shrink-0 [&_svg]:size-4', INK[item.tone ?? 'quiet'])}
@@ -116,8 +144,12 @@ export function ActivityList({ items, onRead, onReadAll, head = true, className,
                                         <Button
                                             variant="outline"
                                             size="xs"
+                                            {...(item.action.href !== undefined && {
+                                                nativeButton: false,
+                                                render: <Link href={item.action.href} />,
+                                            })}
                                             onClick={() => {
-                                                item.action?.onClick()
+                                                item.action?.onClick?.()
                                                 onRead?.(item.id)
                                             }}
                                         >
@@ -129,6 +161,11 @@ export function ActivityList({ items, onRead, onReadAll, head = true, className,
                             </Fragment>
                         )
                     })}
+                    {(rows.hidden > 0 || rows.measuring) && (
+                        <li data-slot="activity-more" data-fit-more className="shrink-0 px-2 py-1.5 text-xs text-muted-foreground">
+                            {words.more(rows.hidden)}
+                        </li>
+                    )}
                 </ul>
             )}
         </div>

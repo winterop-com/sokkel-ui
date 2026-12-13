@@ -3,6 +3,7 @@
 import { Bus, Info, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { useFitRows } from '../hooks/use-fit-rows'
 import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
 import { LineBadge, type LineHue } from './LineBadge'
@@ -15,6 +16,9 @@ export { DEPARTURE_BOARD_MESSAGES, DEPARTURE_BOARD_PART, DEPARTURE_BOARD_WORDS }
  * leaving from another track than planned.
  */
 export type DepartureStatus = 'onTime' | 'delayed' | 'cancelled' | 'replaced' | 'changed'
+
+/** How loud a departure is, beyond its status: something to watch, or something about to be lost. */
+export type DepartureTone = 'warning' | 'critical'
 
 /** One departure on the board. */
 export interface Departure {
@@ -35,6 +39,13 @@ export interface Departure {
     status?: DepartureStatus
     /** What the status means, in the app's words, such as which stretch is cancelled; in the status's color, in place of the stops. */
     note?: ReactNode
+    /**
+     * The row's own ink in place of the status's warning: its time, its mark and its note, the
+     * critical one's mark pulsing. Given to an on-time departure, it draws the mark and note too.
+     */
+    tone?: DepartureTone
+    /** The row's own word in the status column, in place of the board's word for its status. */
+    statusWord?: string
     /** Who runs it, such as an operator's mark, at the row's end. */
     operator?: ReactNode
 }
@@ -52,6 +63,8 @@ export interface DepartureBoardWords {
     via: string
     /** Said where there is nothing to leave. */
     empty: string
+    /** The last line where rows are left out: how many. */
+    more: (count: number) => string
 }
 
 /** `md` for a board in a page, `lg` for a screen on a wall read from across a hall. */
@@ -66,6 +79,13 @@ export interface DepartureBoardProps {
     /** Whether the stops are shown: they give way to the status's note either way. */
     showVia?: boolean
     size?: DepartureBoardSize
+    /**
+     * Fills the height it is given and draws only the rows that fit it, the last line saying how many
+     * more there are, as a board on a wall that never scrolls.
+     */
+    fit?: boolean
+    /** Departures the app leaves out beyond those given, counted in the last line's "and N more". */
+    more?: number
     words?: Partial<DepartureBoardWords>
     className?: string
 }
@@ -89,15 +109,24 @@ const TEXT: Record<DepartureBoardSize, { row: string; time: string; destination:
     },
 }
 
-/** The mark beside a status that changes the journey. */
-function StatusMark({ status, size }: { status: DepartureStatus; size: DepartureBoardSize }) {
-    if (status === 'onTime' || status === 'delayed') return null
-    const Icon = status === 'replaced' ? Bus : status === 'cancelled' ? TriangleAlert : Info
+/** Each tone's ink, for text and for a mark's ground. */
+const TONE_INK: Record<DepartureTone, { text: string; ground: string }> = {
+    warning: { text: 'text-warning-ink', ground: 'bg-warning-ink' },
+    critical: { text: 'text-critical-ink', ground: 'bg-critical-ink' },
+}
+
+/** The mark beside a status that changes the journey, or beside any departure given a tone. */
+function StatusMark({ status, tone, size }: { status: DepartureStatus; tone?: DepartureTone; size: DepartureBoardSize }) {
+    if (tone === undefined && (status === 'onTime' || status === 'delayed')) return null
+    const Icon = status === 'replaced' ? Bus : status === 'cancelled' || tone === 'critical' ? TriangleAlert : Info
     return (
         <span
             aria-hidden
+            data-slot="departure-mark"
             className={cn(
-                'flex shrink-0 items-center justify-center rounded-full bg-warning-ink text-background',
+                'flex shrink-0 items-center justify-center rounded-full text-background',
+                TONE_INK[tone ?? 'warning'].ground,
+                tone === 'critical' && 'animate-live',
                 size === 'lg' ? 'size-8' : 'size-6',
             )}
         >
@@ -114,10 +143,22 @@ function StatusMark({ status, size }: { status: DepartureStatus; size: Departure
  * means. A status that changes the journey is said in the warning color with its mark. In a narrow
  * room each row's stops and note go under where it goes; `lg` sets it for a wall.
  */
-export function DepartureBoard({ departures, subtitle, clock, showVia = true, size = 'md', words: given, className }: DepartureBoardProps) {
+export function DepartureBoard({
+    departures,
+    subtitle,
+    clock,
+    showVia = true,
+    size = 'md',
+    fit = false,
+    more = 0,
+    words: given,
+    className,
+}: DepartureBoardProps) {
     const words = useWords(DEPARTURE_BOARD_PART, given)
+    const rows = useFitRows<HTMLOListElement>(departures, fit, more)
     const text = TEXT[size]
     const said = (departure: Departure): string | undefined => {
+        if (departure.statusWord !== undefined) return departure.statusWord
         const status = departure.status ?? 'onTime'
         if (status === 'onTime') return undefined
         if (status === 'delayed') return departure.expected === undefined ? undefined : words.delayed(departure.expected)
@@ -127,12 +168,13 @@ export function DepartureBoard({ departures, subtitle, clock, showVia = true, si
     return (
         <section
             data-slot="departure-board"
-            className={cn('@container min-w-0 overflow-hidden rounded-surface bg-card text-card-foreground', className)}
+            className={cn('@container min-w-0 overflow-hidden rounded-surface bg-card text-card-foreground', fit && 'h-full', className)}
         >
             {/* One grid for the head and every row, so each column lines up down the board. */}
             <div
                 className={cn(
                     'grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] gap-x-3',
+                    fit && 'h-full grid-rows-[auto_minmax(0,1fr)]',
                     '@2xl:grid-cols-[auto_auto_minmax(0,1fr)_auto_minmax(2.5rem,auto)_minmax(0,1.2fr)_auto]',
                 )}
             >
@@ -150,21 +192,30 @@ export function DepartureBoard({ departures, subtitle, clock, showVia = true, si
                 {departures.length === 0 ? (
                     <p className="col-span-full px-3 py-6 text-center text-muted-foreground @3xl:px-4">{words.empty}</p>
                 ) : (
-                    <ol data-slot="departure-board-rows" className="col-span-full grid grid-cols-subgrid divide-y divide-border">
-                        {departures.map((departure) => {
+                    <ol
+                        ref={rows.ref}
+                        data-slot="departure-board-rows"
+                        className={cn(
+                            'col-span-full grid grid-cols-subgrid divide-y divide-border',
+                            fit && 'content-start overflow-hidden',
+                        )}
+                    >
+                        {departures.slice(0, rows.shown).map((departure) => {
                             const status = troubleOf(departure)
                             const word = said(departure)
                             const late = departure.expected !== undefined && status === 'delayed'
+                            const tone = departure.tone
+                            const ink = TONE_INK[tone ?? 'warning'].text
                             const aside =
-                                departure.note !== undefined && status !== 'onTime' ? (
-                                    <span className="text-warning-ink">{departure.note}</span>
+                                departure.note !== undefined && (status !== 'onTime' || tone !== undefined) ? (
+                                    <span className={ink}>{departure.note}</span>
                                 ) : showVia && departure.via !== undefined && departure.via.length > 0 ? (
                                     <span className="text-muted-foreground">
                                         {words.via} {departure.via.join(' · ')}
                                     </span>
                                 ) : undefined
                             const track = (
-                                <span className={cn('font-semibold tabular-nums', text.time, status === 'changed' && 'text-warning-ink')}>
+                                <span className={cn('font-semibold tabular-nums', text.time, status === 'changed' && ink)}>
                                     {departure.track}
                                 </span>
                             )
@@ -172,12 +223,14 @@ export function DepartureBoard({ departures, subtitle, clock, showVia = true, si
                                 <li
                                     key={departure.id}
                                     data-slot="departure"
+                                    data-fit-row
                                     data-status={status}
+                                    data-tone={tone}
                                     className={cn('col-span-full grid grid-cols-subgrid items-center px-3 @3xl:px-4', text.row)}
                                 >
-                                    <span className={cn('flex flex-col leading-tight tabular-nums', text.time)}>
+                                    <span className={cn('flex flex-col leading-tight tabular-nums', text.time, tone !== undefined && ink)}>
                                         <span className={cn(late && 'text-muted-foreground line-through')}>{departure.time}</span>
-                                        {late && <span className="text-warning-ink">{departure.expected}</span>}
+                                        {late && <span className={ink}>{departure.expected}</span>}
                                     </span>
                                     <span className="flex">
                                         {departure.line !== undefined && (
@@ -203,14 +256,11 @@ export function DepartureBoard({ departures, subtitle, clock, showVia = true, si
                                     </span>
                                     <span className="flex items-center justify-end gap-2">
                                         {word !== undefined && (
-                                            <span
-                                                aria-hidden
-                                                className={cn('hidden font-semibold text-warning-ink @2xl:inline', text.destination)}
-                                            >
+                                            <span aria-hidden className={cn('hidden font-semibold @2xl:inline', ink, text.destination)}>
                                                 {word}
                                             </span>
                                         )}
-                                        <StatusMark status={status} size={size} />
+                                        <StatusMark status={status} tone={tone} size={size} />
                                         <span className="@2xl:hidden">{track}</span>
                                     </span>
                                     <span className="hidden text-center @2xl:block">{track}</span>
@@ -220,6 +270,15 @@ export function DepartureBoard({ departures, subtitle, clock, showVia = true, si
                                 </li>
                             )
                         })}
+                        {(rows.hidden > 0 || rows.measuring) && (
+                            <li
+                                data-slot="departure-board-more"
+                                data-fit-more
+                                className={cn('col-span-full px-3 py-1.5 text-muted-foreground @3xl:px-4', text.aside)}
+                            >
+                                {words.more(rows.hidden)}
+                            </li>
+                        )}
                     </ol>
                 )}
             </div>
