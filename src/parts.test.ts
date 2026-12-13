@@ -15171,7 +15171,7 @@ const KIOSK_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
-    options: { asideWidth: unionIn(KIOSK, 'KioskAsideWidth') },
+    options: { asideWidth: unionIn(KIOSK, 'KioskAsideWidth'), scale: unionIn(KIOSK, 'KioskScale') },
     size: (size, key) => {
         const pieces = kioskPieces(KIOSKS().full)
         if (size === 'frame') return pieceWhere(pieces.column)
@@ -15383,6 +15383,7 @@ const DEPARTURE_BOARD_ADAPTER: Adapter = {
         delayed: ['DEPARTURE_BOARD_WORDS.delayed', (said: (time: string) => string, fill) => said(String(fill.time))],
         via: 'DEPARTURE_BOARD_WORDS.via',
         empty: 'DEPARTURE_BOARD_WORDS.empty',
+        more: ['DEPARTURE_BOARD_WORDS.more', (said: (count: number) => string, fill) => said(Number(fill.count))],
     },
     options: {
         size: [...(/export type DepartureBoardSize = ([^\n]+)/.exec(DEPARTURE_BOARD)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(

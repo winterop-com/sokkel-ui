@@ -6,14 +6,14 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5642edf"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "f03adfa",
-            "note": "DepartureBoard after sokkel-ui's layout: one grid for the head and rows, 7 columns from 672 of its own width and 4 below it, sides 12 widening to 16 from 768. The board is a region, its rows a list, and each row one list item that says the whole departure: time, line, destination, Track and its number, stops or note, operator, then the status."
+            "note": "DepartureBoard after sokkel-ui's layout: one grid for the head and rows, 7 columns from 672 of its own width and 4 below it, sides 12 widening to 16 from 768. The board is a region, its rows a list, and each row one list item that says the whole departure: time, line, destination, Track and its number, stops or note, operator, then the status. Not yet: tone, statusWord, fit and more."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "c927669",
-            "note": "As its cells note says, with the replacement-bus and middle-dot glyphs."
+            "note": "As its cells note says, with the replacement-bus and middle-dot glyphs. Not yet: tone, statusWord, fit and more."
         }
     },
     "summary": "A station's departures as its board shows them: a head with the title and the clock, then one row a departure with its time, line, destination, status, track and the stops it calls at.",
@@ -22,16 +22,17 @@
         "container": "A card rounded by radius-surface, its head and rows on one grid so each column lines up down the board.",
         "head": "A band in primary: the title in semibold, a second title beside it lighter (such as the same word in another language), the track column's head over the track column, and the clock at the end in tabular figures.",
         "row": "One departure, the rows a rule apart: the time (a late one struck through over its new time), the line's badge (parts/line-badge), the destination (struck through when cancelled), the status said in warning-ink with its mark, the track, and the stops it calls at in muted-foreground, which a troubled departure's note takes the place of, in warning-ink.",
-        "mark": "A round mark in warning-ink, its glyph in background, beside a status that changes the journey: a triangle when cancelled, a bus when replaced, an i when the track changed.",
+        "mark": "A round mark in warning-ink, its glyph in background, beside a status that changes the journey: a triangle when cancelled, a bus when replaced, an i when the track changed. A departure given a tone has it whatever its status, in that tone's ink: an i in warning, a triangle in critical, pulsing.",
         "empty": "Under the head, said in muted-foreground when nothing leaves.",
-        "status": "The status said in warning-ink in its own column, before its mark; in a narrow room said only to a screen reader.",
-        "via": "The stops it calls at, after the word via, joined by middle dots, in muted-foreground."
+        "status": "The status said in warning-ink in its own column, before its mark, or the departure's own statusWord in place of the board's word, in its tone's ink; in a narrow room said only to a screen reader.",
+        "via": "The stops it calls at, after the word via, joined by middle dots, in muted-foreground.",
+        "more": "Where rows are left out, a last line in muted-foreground saying how many: those that did not fit and those the app did not send."
     },
     "standsOn": {"default": "background"},
     "options": {
         "departures": {
             "type": "rows",
-            "does": "The departures, in the order shown: each with its time, an expected time when late, its line, destination, stops, track, status, a note on what the status means, and an operator's mark."
+            "does": "The departures, in the order shown: each with its time, an expected time when late, its line, destination, stops, track, status, a note on what the status means, an operator's mark, a tone (warning or critical) drawing its time, mark and note in that ink, and its own statusWord for the status column."
         },
         "subtitle": {"type": "text", "does": "A second title beside the first, lighter."},
         "clock": {"type": "text", "does": "The time, at the head's end."},
@@ -44,6 +45,16 @@
             "values": ["md", "lg"],
             "default": "md",
             "does": "md for a board in a page; lg for a screen on a wall, its rows 56 tall in the page title's text."
+        },
+        "fit": {
+            "type": "boolean",
+            "default": false,
+            "does": "Fills the height it is given and draws only the rows that fit it, then the line saying how many more, as a board on a wall that never scrolls."
+        },
+        "more": {
+            "type": "number",
+            "default": 0,
+            "does": "Departures the app leaves out beyond those given, counted in the last line."
         }
     },
     "sizes": {
@@ -72,16 +83,32 @@
         "narrow": {
             "means": "Under 42rem each row's stops or note go under its destination, the track at its end, and the status said only to a screen reader.",
             "reached": "a container under 42rem"
+        },
+        "warning": {
+            "means": "A departure to watch: its time, mark, word and note in warning-ink.",
+            "reached": "tone warning"
+        },
+        "critical": {
+            "means": "A departure about to be lost: its time, mark, word and note in critical-ink, its mark pulsing.",
+            "reached": "tone critical"
+        },
+        "fitted": {
+            "means": "Only the rows that fit the board's height, then the line saying how many more.",
+            "reached": "fit, with more rows than fit, or more above 0"
         }
     },
     "pieces": {
         "container": {"rest": {"ground": "card", "ink": "card-foreground", "radius": "radius-surface"}},
         "head": {"rest": {"ground": "primary", "ink": "primary-foreground"}},
         "row": {"rest": {"rule": "border"}},
-        "status": {"rest": {"ink": "warning-ink"}},
-        "mark": {"rest": {"ground": "warning-ink", "ink": "background"}},
+        "status": {"rest": {"ink": "warning-ink"}, "critical": {"ink": "critical-ink"}},
+        "mark": {
+            "rest": {"ground": "warning-ink", "ink": "background"},
+            "critical": {"ground": "critical-ink", "ink": "background"}
+        },
         "via": {"rest": {"ink": "muted-foreground"}},
-        "empty": {"rest": {"ink": "muted-foreground"}}
+        "empty": {"rest": {"ink": "muted-foreground"}},
+        "more": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [],
     "words": {
@@ -92,7 +119,8 @@
         "changed": "New track",
         "delayed": "New time {time}",
         "via": "via",
-        "empty": "No departures"
+        "empty": "No departures",
+        "more": "and {count} more"
     },
     "messages": {
         "title": {"id": "departureBoard.title", "en": "Departures"},
@@ -102,13 +130,17 @@
         "changed": {"id": "departureBoard.changed", "en": "New track"},
         "delayed": {"id": "departureBoard.delayed", "en": "New time {time}"},
         "via": {"id": "departureBoard.via", "en": "via"},
-        "empty": {"id": "departureBoard.empty", "en": "No departures"}
+        "empty": {"id": "departureBoard.empty", "en": "No departures"},
+        "more": {"id": "departureBoard.more", "en": "and {count} more"}
     },
-    "samples": {"delayed": [{"with": {"time": "12:16"}, "says": "New time 12:16"}]},
+    "samples": {
+        "delayed": [{"with": {"time": "12:16"}, "says": "New time 12:16"}],
+        "more": [{"with": {"count": 4}, "says": "and 4 more"}]
+    },
     "appText": {
         "subtitle": "A second title.",
         "clock": "The time.",
-        "departures": "Each departure's time, line, destination, stops, track and note."
+        "departures": "Each departure's time, line, destination, stops, track, note and status word."
     },
     "drift": [
         {
@@ -134,6 +166,18 @@
             "what": "the mark (the contrast round)",
             "spec": "warning-ink, its glyph in background.",
             "today": "As of f03adfa, warning, its glyph in background, below 4.5:1 in light."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "tone, statusWord, fit and more",
+            "spec": "A departure's tone and statusWord; fit with the line saying how many more.",
+            "today": "No tone or statusWord; every row drawn."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "tone, statusWord, fit and more",
+            "spec": "A departure's tone and statusWord; fit with the line saying how many more.",
+            "today": "No tone or statusWord; every row drawn."
         }
     ],
     "cells": {
