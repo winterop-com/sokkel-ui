@@ -70,3 +70,19 @@ export const Targets: StoryObj = {
         </Ground>
     ),
 }
+
+/** Six tiles a sixth wide, each change against yesterday: up, down written with the minus sign a locale uses (−), across with `direction` flat, and down with `direction` where the written change has no sign. Where a title and its change do not fit one line, the change drops under the title. */
+export const Changes: StoryObj = {
+    render: () => (
+        <Ground title="Today" columns={1}>
+            <DashboardGrid dense>
+                <StatPanel title="Runs" value={3526} delta="+4%" compared="vs yesterday" good />
+                <StatPanel title="Failed runs" value={41} delta={'−12 %'} compared="vs yesterday" good />
+                <StatPanel title="Median queue wait" value={1.8} unit="s" delta="0%" direction="flat" compared="vs yesterday" />
+                <StatPanel title="Rows imported by import-orders" value={182400} delta="+9%" compared="vs yesterday" good />
+                <StatPanel title="Digests sent" value={1204} delta="(3)" direction="down" compared="vs yesterday" good={false} />
+                <StatPanel title="Indexes rebuilt" value={12} delta="+1" compared="vs yesterday" info="Rebuilds by rebuild-index today." />
+            </DashboardGrid>
+        </Ground>
+    ),
+}

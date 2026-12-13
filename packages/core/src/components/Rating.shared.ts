@@ -2,7 +2,7 @@ import type { WordsPart, WordMessages } from '../lib/words'
 import type { RatingWords } from './Rating'
 
 export const RATING_WORDS: RatingWords = {
-    star: (count, total) => `${count.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} ${count === 1 ? 'star' : 'stars'}`,
+    star: (count, total) => `${count.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} ${total === 1 ? 'star' : 'stars'}`,
     rated: (stars, total) => `Rated ${stars} of ${total.toLocaleString('en-US')}`,
 }
 
@@ -15,6 +15,6 @@ export const RATING_PART: WordsPart<RatingWords> = {
 
 /** A rating's phrases as ICU messages in English, for the catalog. */
 export const RATING_MESSAGES: WordMessages<RatingWords> = {
-    star: '{count, plural, one {# of {total} star} other {# of {total} stars}}',
+    star: '{total, plural, one {{count} of # star} other {{count} of # stars}}',
     rated: 'Rated {stars} of {total}',
 }

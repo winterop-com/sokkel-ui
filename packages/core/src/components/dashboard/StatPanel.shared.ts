@@ -18,3 +18,9 @@ export const STAT_PANEL_PART: WordsPart<StatWords & PanelStateWords> = {
     words: STAT_PANEL_WORDS,
     from: [PANEL_STATE_PART],
 }
+
+/** Which way a written change goes: down when it starts with a minus, the hyphen-minus or the minus sign (U+2212) some locales write, else up. */
+export function deltaDirection(delta: string | undefined): 'up' | 'down' {
+    const sign = delta?.trimStart()[0]
+    return sign === '-' || sign === '−' ? 'down' : 'up'
+}

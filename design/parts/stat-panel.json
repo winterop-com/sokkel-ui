@@ -4,16 +4,16 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "8567f05"},
+        "sokkel-ui": {"state": "built", "as_of": "a0dce72"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ebf2a56",
-            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow, info, the value with format or decimals, unit, note, no data, and the target meter. Not yet: compared, the menu, href or onSelect, loading, error, stale."
+            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow, info, the value with format or decimals, unit, note, no data, and the target meter. Not yet: direction and the minus sign, the change under a narrow title, compared, the menu, href or onSelect, loading, error, stale."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "64f4b19",
-            "note": "In cells as proposal c4 reads it; the cells notes here say the same."
+            "note": "In cells as proposal c4 reads it; the cells notes here say the same. Not yet: a flat change (direction)."
         }
     },
     "summary": "One reading as a dashboard tile: a small title, the value written large with its unit, and optionally a trend drawn faintly behind it, a change against an earlier period in its tone, a note, and a meter toward a target. A threshold scale (or a fixed color token) picks the reading's color, which inks the value or fills the whole tile. A null value says there is no data, in neutral ink and without its trend. It shares the dashboard panel's states (parts/dashboard-panel): loading, failed in the value's place with Retry, stale marked under the value. A tile with href or onSelect is one link or button, its info and menu still their own.",
@@ -28,9 +28,9 @@
     "anatomy": {
         "tile": "The box: at least 112 tall (144 with a target meter), radius-surface, a 1px border edge on card in card-foreground, clipping. Filled by its tone (colorMode background): the tone as a diagonal gradient, no edge, in on-fill. It takes its span's columns (parts/dashboard-panel), a sixth by default.",
         "spark": "With sparkline and a value: the values as an area under a line, stretched across the tile's foot, 45 percent of its height (a quarter with a target), behind everything, in the value's ink (muted-foreground, the tone when inked, on-fill when filled) faded: the line at 70 percent, the area from 32 to 4 percent.",
-        "head": "The head row: at least 28 tall, 10 across, 4 over, its pieces 4 apart: the title, the change, info, the menu's button and an arranged grid's tools.",
+        "head": "The head row: at least 28 tall, 10 across, 4 over, its pieces 4 apart: the title, the change, info, the menu's button and an arranged grid's tools. The title and the change share its line while both fit whole; else the change, with what it is against, takes a line of its own under the title, the tools staying on the title's line.",
         "title": "The title in text.xs at weight 450, muted-foreground, at most two lines; one cut short gives its whole text on hover.",
-        "delta": "With delta and a value: an arrow (up unless the change starts with a minus, 14), the change in tabular figures at text.xs and 450, then what it is against (compared) at weight 400, cut short; titled with both. Its tone: good, critical when good is false, muted-foreground when good is not given.",
+        "delta": "With delta and a value: an arrow (14), up, down or across as direction says (without it, down when the change starts with a minus, - or the minus sign − U+2212, else up), then the change in tabular figures at text.xs and 450, then what it is against (compared) at weight 400, cut short; titled with both. Its tone: good, critical when good is false, muted-foreground when good is not given.",
         "tool": "info (a 12 info icon opening the tooltip with info, named words.info) and the menu's button (a 14 ellipsis, named and titled words.menu): 20 square, radius-md, in muted-foreground.",
         "value": "The reading, centered in the room under the head, 10 across and 28 under: written by format, else with decimals and grouped thousands (en-US), in text.statistic with tabular figures; the unit 4 after it at text.sm and 450, in muted-foreground unless inked or filled. A null value says words.noData in text.detail-title and muted-foreground, with no unit.",
         "unit": "With unit and a value: the unit 4 after the value on its baseline, at text.sm and weight 450, in muted-foreground unless inked or filled, when it takes the value's ink.",
@@ -70,7 +70,12 @@
         },
         "delta": {
             "type": "text",
-            "does": "The change written for a reader: +12%, -0.4s. An arrow down when it starts with a minus, else up."
+            "does": "The change written for a reader: +12%, -0.4s, or as a locale writes it (−12 %). Its arrow by direction."
+        },
+        "direction": {
+            "values": ["up", "down", "flat"],
+            "does": "Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down when delta starts with a minus (- or the minus sign −), else up; given where the written change does not say, such as (3) or a sign after the figure.",
+            "sokkel-ui": "StatPanelProps direction"
         },
         "compared": {"type": "text", "does": "What the change is against (vs yesterday), said after it."},
         "good": {
@@ -148,7 +153,7 @@
             },
             "head": {
                 "rows": 1,
-                "note": "The title, then the change at the row's end; a change that does not fit drops what it is against before the title is cut. info and the menu's button after it, 3 columns each."
+                "note": "The title, then the change at the row's end; a change that does not fit drops what it is against before the title is cut. info and the menu's button after it, 3 columns each. The change's arrow by direction: arrow-up, arrow-down, arrow-right when flat."
             },
             "value": {
                 "rows": 1,
@@ -172,6 +177,7 @@
             "rule-heavy",
             "arrow-up",
             "arrow-down",
+            "arrow-right",
             "info",
             "ellipsis",
             "focus-ring-start",
@@ -340,6 +346,18 @@
             "what": "a filled tile's ground (the contrast round)",
             "spec": "The ground is the tone's ink as a gradient (in dark, the tone mixed 45 then 34 percent into background); faded text in on-fill at 90 percent.",
             "today": "As of ebf2a56, drawn on the earlier gradient, the tone mixed 92 percent with on-fill (in dark, 80 and 62 percent into background), where on-fill fell below 4.5:1."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the change's direction and a narrow head",
+            "spec": "The arrow by direction (up, down, across when flat), else down for a leading - or −; the change under the title when the two do not fit one line whole.",
+            "today": "As of 2cd5396: down only for a leading -, no direction; the change on the title's line."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "a flat change",
+            "spec": "direction flat draws arrow-right.",
+            "today": "As of 58c5083: a signed change, its arrow up or down by its sign; no flat."
         }
     ]
 }

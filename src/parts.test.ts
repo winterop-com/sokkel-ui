@@ -6918,7 +6918,7 @@ const statPieces = (tile: El[]): Record<string, El | undefined> => {
         cover: byTag(tile, 'button'),
         head: byTag(tile, 'header'),
         title: byTag(tile, 'h3'),
-        delta: startingWith(tile, 'flex min-w-0 shrink items-center gap-0.5'),
+        delta: startingWith(tile, 'flex max-w-full min-w-0 items-center gap-0.5'),
         tool: byLabel(tile, STAT_PANEL_WORDS.menu),
         value,
         valueRoom: value?.parent,
@@ -6964,6 +6964,7 @@ const STAT_PANEL_ADAPTER: Adapter = {
     words: Object.fromEntries(Object.keys(STAT_PANEL_WORDS).map((key) => [key, `STAT_PANEL_WORDS.${key}`])),
     options: {
         colorMode: propValues(STAT_PANEL, 'StatPanelProps', 'colorMode'),
+        direction: propValues(STAT_PANEL, 'StatPanelProps', 'direction'),
         span: Object.keys(SPAN),
     },
     size: (size, key) => {

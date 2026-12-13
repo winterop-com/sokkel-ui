@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "d513a36"},
+        "sokkel-ui": {"state": "built", "as_of": "a0dce72"},
         "sokkel-egui": {"state": "built", "as_of": "f75a8a6"},
         "sokkel-tui": {
             "state": "built",
@@ -78,18 +78,16 @@
             "when": "a star has focus"
         }
     ],
-    "words": {
-        "star": {"one": "{count} of {total} star", "other": "{count} of {total} stars"},
-        "rated": "Rated {stars} of {total}"
-    },
+    "words": {"star": "{count} of {total} stars", "rated": "Rated {stars} of {total}"},
     "messages": {
-        "star": {"id": "rating.star", "en": "{count, plural, one {# of {total} star} other {# of {total} stars}}"},
+        "star": {"id": "rating.star", "en": "{total, plural, one {{count} of # star} other {{count} of # stars}}"},
         "rated": {"id": "rating.rated", "en": "Rated {stars} of {total}"}
     },
     "samples": {
         "star": [
-            {"with": {"count": 1, "total": 5}, "says": "1 of 5 star"},
-            {"with": {"count": 3, "total": 5}, "says": "3 of 5 stars"}
+            {"with": {"count": 1, "total": 5}, "says": "1 of 5 stars"},
+            {"with": {"count": 3, "total": 5}, "says": "3 of 5 stars"},
+            {"with": {"count": 1, "total": 1}, "says": "1 of 1 star"}
         ],
         "rated": [{"with": {"stars": "3.6", "total": 5}, "says": "Rated 3.6 of 5"}]
     },

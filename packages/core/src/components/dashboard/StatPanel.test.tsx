@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { DashboardPanel } from './DashboardGrid'
-import { StatPanel } from './StatPanel'
+import { deltaDirection, StatPanel } from './StatPanel'
 import { TooltipProvider } from '../ui/tooltip'
 
 const classesOf = (html: string, pattern: RegExp) => pattern.exec(html)?.[1].split(' ') ?? []
@@ -42,5 +42,35 @@ describe('StatPanel', () => {
         expect(plain).toContain('relative h-1.5 rounded-mini bg-muted')
         expect(filled).toContain('relative h-1.5 rounded-mini bg-on-fill/25')
         expect(plain + filled).not.toContain('bg-current/15')
+    })
+
+    it('points the change down for either minus, and as direction says when given', () => {
+        expect(['+12%', '-0.4s', '\u221212 %', ' \u22123', '0%', undefined].map(deltaDirection)).toEqual([
+            'up',
+            'down',
+            'down',
+            'down',
+            'up',
+            'up',
+        ])
+        const arrow = (props: { delta: string; direction?: 'up' | 'down' | 'flat' }) =>
+            /lucide-(arrow-[a-z-]+)/.exec(renderToStaticMarkup(<StatPanel title="Runs" value={3526} {...props} />))?.[1]
+        expect([
+            arrow({ delta: '\u221212 %' }),
+            arrow({ delta: '+4%' }),
+            arrow({ delta: '(3)', direction: 'down' }),
+            arrow({ delta: '0%', direction: 'flat' }),
+        ]).toEqual(['arrow-down-right', 'arrow-up-right', 'arrow-down-right', 'arrow-right'])
+    })
+
+    it('sets the title and the change in one wrapping line, the tools beside it', () => {
+        const html = renderToStaticMarkup(
+            <TooltipProvider>
+                <StatPanel title="Runs" value={3526} delta="+4%" compared="vs yesterday" info="Runs today." />
+            </TooltipProvider>,
+        )
+        const group = /<header[^>]*><div class="([^"]*)"><h3/.exec(html)?.[1].split(' ') ?? []
+        expect(['flex-wrap', 'flex-1', 'min-w-0'].every((name) => group.includes(name))).toBe(true)
+        expect(html.indexOf('vs yesterday')).toBeLessThan(html.indexOf('About this panel'))
     })
 })
