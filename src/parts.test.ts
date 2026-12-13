@@ -6795,7 +6795,7 @@ const panelPieces = (panel: El[]): Record<string, El | undefined> => {
         figure: startingWith(panel, 'flex min-w-0 items-center gap-1.5 text-xs'),
         figureValue: startingWith(panel, 'shrink-0 text-sm font-semibold'),
         figureUnit: panel.find((element) => element.tag === 'span' && element.text === 'runs'),
-        figureChange: startingWith(panel, 'flex shrink-0 items-center gap-0.5 font-medium'),
+        figureChange: startingWith(panel, 'flex shrink-0 items-center gap-0.5 text-xs font-medium'),
         figureCompared: panel.find((element) => element.tag === 'span' && element.text === 'vs. yesterday'),
         stale: startingWith(panel, 'flex min-w-0 shrink items-center gap-1 text-xs'),
         tools: expand?.parent,
