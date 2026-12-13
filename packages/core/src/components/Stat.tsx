@@ -1,16 +1,28 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Dot } from './Dot'
 import { Link } from './Link'
 
+/** Which way a written change goes: down when it starts with a minus, the hyphen-minus or the minus sign (U+2212) some locales write, else up. */
+export function deltaDirection(delta: string | undefined): 'up' | 'down' {
+    const sign = delta?.trimStart()[0]
+    return sign === '-' || sign === '\u2212' ? 'down' : 'up'
+}
+
 export interface StatProps {
     label: ReactNode
     value: ReactNode
     unit?: ReactNode
-    /** The change written for a reader: `+12%`, `-0.4s`. */
+    /** The change written for a reader: `+12%`, `-0.4s`, or as a locale writes it (`−12 %`). */
     change?: string
+    /**
+     * Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down
+     * if `change` starts with a minus (`-` or the minus sign `−`), else up; give it where the written
+     * change does not say, such as `(3)` or a sign after the figure.
+     */
+    direction?: 'up' | 'down' | 'flat'
     /** Whether the change is an improvement; leaves it neutral when omitted. */
     good?: boolean
     /** A short qualifier under the number: `vs last week`. */
@@ -49,6 +61,7 @@ export function Stat({
     value,
     unit,
     change,
+    direction,
     good,
     note,
     trend,
@@ -60,7 +73,7 @@ export function Stat({
     size = 'md',
     className,
 }: StatProps) {
-    const rising = change !== undefined && !change.startsWith('-')
+    const way = direction ?? deltaDirection(change)
     const tile = variant === 'tile'
     const interactive = href !== undefined || onSelect !== undefined
     const Cover = href !== undefined ? Link : 'button'
@@ -118,7 +131,13 @@ export function Stat({
                             good === undefined ? 'text-muted-foreground' : good ? 'text-good-ink' : 'text-critical-ink',
                         )}
                     >
-                        {rising ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
+                        {way === 'flat' ? (
+                            <ArrowRight className="size-3.5" aria-hidden />
+                        ) : way === 'down' ? (
+                            <ArrowDownRight className="size-3.5" aria-hidden />
+                        ) : (
+                            <ArrowUpRight className="size-3.5" aria-hidden />
+                        )}
                         {change}
                     </span>
                 )}

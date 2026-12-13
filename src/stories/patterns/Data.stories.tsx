@@ -212,7 +212,7 @@ function Numbers() {
                         label="Failure rate"
                         value="1.8"
                         unit="%"
-                        change="-0.4"
+                        change={'\u22120.4'}
                         good
                         note="vs yesterday"
                         trend={<Sparkline values={FAILURES} tone="good" label="Failure rate, last 14 days" />}
@@ -226,7 +226,7 @@ function Numbers() {
                         note="p50, last 24 hours"
                         trend={<Sparkline values={DURATIONS} tone="warning" label="Median duration, last 14 days" />}
                     />
-                    <Stat label="Jobs" value="18" note="3 paused" />
+                    <Stat label="Jobs" value="18" change="0" direction="flat" note="3 paused" />
                 </Columns>
             </Surface>
         </Ground>
@@ -463,7 +463,7 @@ export const SharedTerms: StoryObj = { name: 'Shared terms', render: () => <Spli
 export const Wide: StoryObj = { name: 'Wide values', render: () => <WideValues /> }
 /** The small size in a narrow inspector: values at the size of help text, tighter gaps, groups with counts. */
 export const Dense: StoryObj = { name: 'Dense', render: () => <DenseFacts /> }
-/** Four stats on a card, each with its change against yesterday, a note and a sparkline of the last 14 days. */
+/** Four stats on a card, with their changes against yesterday, notes and sparklines of the last 14 days: the failure rate's change written with the minus sign a locale writes (−), the jobs' held flat by `direction`. */
 export const Stats: StoryObj = { name: 'Stats', render: () => <Numbers /> }
 /**
  * Runs by state as tiles, each leading to the runs it counts. Queued is the one that asks for work:
