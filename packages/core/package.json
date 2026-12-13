@@ -1672,6 +1672,10 @@
             "types": "./dist/components/dashboard/ScoreTable.shared.d.ts",
             "import": "./dist/components/dashboard/ScoreTable.shared.js"
         },
+        "./dashboard/PanelFigure": {
+            "types": "./dist/components/dashboard/PanelFigure.d.ts",
+            "import": "./dist/components/dashboard/PanelFigure.js"
+        },
         "./dashboard/StatPanel": {
             "types": "./dist/components/dashboard/StatPanel.d.ts",
             "import": "./dist/components/dashboard/StatPanel.js"

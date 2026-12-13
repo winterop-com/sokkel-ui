@@ -10,6 +10,7 @@ import { Stat } from '../Stat'
 import { WindowedPane } from '../WindowedPane'
 import { Button } from '../ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu'
+import { PanelFigure, type PanelFigureProps } from './PanelFigure'
 import { PanelTools, usePanelTools } from './panel-tools'
 import { useWords } from '../../lib/words'
 import { DASHBOARD_PANEL_PART, SPAN } from './DashboardGrid.shared'
@@ -119,6 +120,8 @@ export interface PanelWords extends PanelStateWords {
 export interface DashboardPanelProps extends PanelStateProps {
     title: ReactNode
     subtitle?: ReactNode
+    /** A headline figure in the head beside the title, dropping under it when the two do not fit one line. */
+    figure?: PanelFigureProps
     span?: PanelSpan
     actions?: ReactNode
     /** Dropdown menu items, behind the panel's more button. */
@@ -148,6 +151,7 @@ export interface DashboardPanelProps extends PanelStateProps {
 export function DashboardPanel({
     title,
     subtitle,
+    figure,
     span = 'third',
     actions,
     menu,
@@ -197,13 +201,19 @@ export function DashboardPanel({
             <header
                 className={cn(
                     'flex min-h-10 shrink-0 items-center gap-2 border-b border-border px-3 py-1.5',
-                    tools !== null && 'flex-wrap',
+                    (tools !== null || figure !== undefined) && 'flex-wrap',
                 )}
             >
-                <div className={cn('flex min-w-0 items-baseline gap-2', tools !== null ? 'grow basis-32' : 'flex-1')}>
+                <div
+                    className={cn(
+                        'flex min-w-0 items-baseline gap-2',
+                        figure !== undefined ? 'shrink' : tools !== null ? 'grow basis-32' : 'flex-1',
+                    )}
+                >
                     <h3 className="truncate text-sm font-medium">{title}</h3>
                     {subtitle !== undefined && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
                 </div>
+                {figure !== undefined && <PanelFigure {...figure} className={cn('mr-auto', figure.className)} />}
                 {stale !== undefined && stale !== false && !failed && <StaleMark stale={stale} words={words} />}
                 {actions}
                 {/* The panel's tools and the grid's stay on one line together. */}

@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
+import type { PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import type { LegendStat } from '../ChartLegend'
 import { Chart } from '../Chart'
@@ -40,6 +41,8 @@ function comboAxis(axis: ComboAxis = {}): ChartAxis {
 export interface ComboPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
+    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
     /** Dropdown menu items, behind the panel's more button. */
@@ -77,6 +80,7 @@ export interface ComboPanelProps extends ChartFrameViewProps {
 export function ComboPanel({
     title,
     subtitle,
+    figure,
     info,
     actions,
     menu,
@@ -121,6 +125,7 @@ export function ComboPanel({
         <ChartFrame
             title={title}
             subtitle={subtitle}
+            figure={figure}
             info={info}
             actions={actions}
             menu={menu}

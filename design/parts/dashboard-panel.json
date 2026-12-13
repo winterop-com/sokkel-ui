@@ -8,12 +8,12 @@
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ebf2a56",
-            "note": "DashboardPanel draws the frame, the head with title and subtitle, actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Loading, empty, failed with Retry, and the stale mark are not drawn yet."
+            "note": "DashboardPanel draws the frame, the head with title and subtitle, actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Loading, empty, failed with Retry, and the stale mark are not drawn yet. Not yet: figure."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "83a2c31",
-            "note": "As proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). An arranged grid's tools as its cells note reads them (C35): after expand and the menu's button the grip (grip-vertical), configure where the app gives onConfigure (settings), the size tool (stretch-horizontal, ASCII =) and remove (x), each three columns, a Tab stop and named in the status line on focus, muted-foreground at rest, the tool's hover paint under the pointer and remove on button's destructive-hover paint there; the grip moving the panel a place on the arrows and on , and ., dashboardArrange.moved said until the next key, Enter and Space doing nothing on it, a press and drag carrying the panel live over the others; the size menu a dropdown of the widths the grid offers, the panel's own chosen, lined up at the tool's end; a narrow head giving the stale mark, the actions and the tools a second row, the panel's own tools left out first; none of them in the expanded dialog."
+            "note": "As proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). An arranged grid's tools as its cells note reads them (C35): after expand and the menu's button the grip (grip-vertical), configure where the app gives onConfigure (settings), the size tool (stretch-horizontal, ASCII =) and remove (x), each three columns, a Tab stop and named in the status line on focus, muted-foreground at rest, the tool's hover paint under the pointer and remove on button's destructive-hover paint there; the grip moving the panel a place on the arrows and on , and ., dashboardArrange.moved said until the next key, Enter and Space doing nothing on it, a press and drag carrying the panel live over the others; the size menu a dropdown of the widths the grid offers, the panel's own chosen, lined up at the tool's end; a narrow head giving the stale mark, the actions and the tools a second row, the panel's own tools left out first; none of them in the expanded dialog. Not yet: figure."
         }
     },
     "summary": "The frame every dashboard panel shares: a box on the card ground with a head holding the title, a quiet subtitle such as the range it covers, a stale mark, the app's actions and the panel's own tools (expand, the panel menu, an arranged grid's grip and size), then the content, padded or flush, and an optional foot. It spans part of a twelve-column grid by its own width. Loading dims the content under a bar; empty says so in the content's place; failed puts what failed and Retry there; stale keeps the content and marks the head. Loading, empty, failed and stale never stand in for each other. A chart panel and a time series panel stand in it; a stat tile (parts/stat-panel) draws a smaller head of its own on the same states.",
@@ -33,6 +33,11 @@
         "head": "The head row: at least 40 tall, 12 across and 6 down, a 1px border rule under it, its pieces 8 apart. With an arranged grid's tools it may wrap, the tools and actions taking a line of their own in a narrow panel.",
         "title": "The panel's title, cut short at the end, in text.sm at weight 450, then the subtitle 8 after it on its baseline.",
         "subtitle": "What the panel covers, such as its range, in text.xs and muted-foreground, cut short.",
+        "figure": "With figure: a headline figure after the title and subtitle, 8 after them on the title's line, its pieces 6 apart. The head wraps to drop it under the title when the two do not fit one line.",
+        "figureValue": "The figure's value in text.sm at weight 500, tabular figures, in the ink of the card.",
+        "figureUnit": "Its unit, 2 after the value, in text.xs and muted-foreground.",
+        "figureChange": "The change in text.xs at weight 450 with tabular figures, an arrow (14) before it: up and right, down and right, or across as direction says (without it, down and right for a change that starts with - or the minus sign U+2212, else up and right); in good-ink when good, critical-ink when not good, muted-foreground when good is omitted.",
+        "figureCompared": "What the change is against (compared), in text.xs and muted-foreground, cut short.",
         "stale": "With stale and not failed: a clock (12) and since when (stale's own words, else words.stale), in text.xs and warning-ink, cut short, its whole text on hover.",
         "actions": "The app's own controls in the head, after the stale mark.",
         "tools": "At the head's end, 8 apart: expand, the menu's button and an arranged grid's tools (the grip, the size and remove that PanelToolsProvider hands down).",
@@ -50,6 +55,11 @@
     "options": {
         "title": {"type": "node", "does": "The panel's title."},
         "subtitle": {"type": "node", "does": "What it covers, quiet beside the title, such as its range."},
+        "figure": {
+            "type": "node",
+            "does": "A headline figure in the head beside the title: value, unit, change, direction (up, down, flat), good and compared, such as 81 runs, +40% vs. yesterday at this time.",
+            "sokkel-ui": "DashboardPanelProps figure, PanelFigureProps"
+        },
         "span": {
             "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
             "default": "third",
@@ -205,6 +215,17 @@
         "head": {"rest": {"rule": "border", "note": "1 wide under the head."}},
         "title": {"rest": {"text": "text.sm", "weight": 450, "note": "In the ink of the card."}},
         "subtitle": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
+        "figureValue": {"rest": {"text": "text.sm", "weight": 500, "note": "In the ink of the card, tabular figures."}},
+        "figureUnit": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
+        "figureChange": {
+            "rest": {
+                "ink": "good-ink",
+                "text": "text.xs",
+                "weight": 450,
+                "note": "good-ink when good, critical-ink when not, muted-foreground when good is omitted."
+            }
+        },
+        "figureCompared": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
         "stale": {"rest": {"ink": "warning-ink", "text": "text.xs"}},
         "tool": {
             "rest": {"ground": "none", "ink": "muted-foreground", "radius": "radius-md"},
@@ -282,6 +303,18 @@
             "what": "gaps",
             "spec": "This spec.",
             "today": "As of ebf2a56, DashboardPanel has no loading (no bar after 300 ms, no body at half strength), no empty (only the chart panels write words.empty in their own body), no error with technical and Retry, and no stale mark. PanelWords holds expand, menu, close and away but not empty, failed, retry or stale. The head, its rules, the foot, the spans by grid width and the 176-wide menu match."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the head's figure",
+            "spec": "figure: value, unit, change with its arrow, compared, beside the title.",
+            "today": "No figure."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "the head's figure",
+            "spec": "figure: value, unit, change with its arrow, compared, beside the title.",
+            "today": "No figure."
         }
     ]
 }
