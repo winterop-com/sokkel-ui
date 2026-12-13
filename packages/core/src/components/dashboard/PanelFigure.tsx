@@ -35,7 +35,7 @@ export function PanelFigure({ value, unit, change, direction, good, compared, cl
             {change !== undefined && (
                 <span
                     className={cn(
-                        'flex shrink-0 items-center gap-0.5 font-medium tabular-nums',
+                        'flex shrink-0 items-center gap-0.5 text-xs font-medium tabular-nums',
                         good === undefined ? 'text-muted-foreground' : good ? 'text-good-ink' : 'text-critical-ink',
                     )}
                 >
@@ -49,7 +49,7 @@ export function PanelFigure({ value, unit, change, direction, good, compared, cl
                     {change}
                 </span>
             )}
-            {compared !== undefined && <span className="min-w-0 truncate text-muted-foreground">{compared}</span>}
+            {compared !== undefined && <span className="min-w-0 truncate text-xs text-muted-foreground">{compared}</span>}
         </span>
     )
 }
