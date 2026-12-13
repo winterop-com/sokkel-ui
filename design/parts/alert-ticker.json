@@ -6,17 +6,17 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "e5bcd38",
-            "note": "The slide eases up 8 and fades in over motion-base with motion-ease; the critical dot pulses as animate-live; both are still with motion off. The app holds the index through .index(&mut usize), and the response's moved and selected stand for onIndexChange and onSelect (.selectable(true))."
+            "note": "The slide eases up 8 and fades in over motion-base with motion-ease; the critical dot pulses as animate-live; both are still with motion off. The app holds the index through .index(&mut usize), and the response's moved and selected stand for onIndexChange and onSelect (.selectable(true)). Not yet: moving on where motion is reduced."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "f137bfe",
-            "note": "As proposal c15 reads it (no cells note): one row on card in its border-strong edge glyphs; the slide stepped in a column at a time on the app's clock; the critical pulse drawn still (principle 21)."
+            "note": "As proposal c15 reads it (no cells note): one row on card in its border-strong edge glyphs; the slide stepped in a column at a time on the app's clock; the critical pulse drawn still (principle 21). Not yet: moving on where motion is reduced."
         }
     },
-    "summary": "The latest alerts in one strip, one row tall, one at a time: a dot in the alert's tone, its words cut with an ellipsis, when it happened, and its place among the alerts at the end. It moves to the next alert every interval, the new one sliding in, and starts over after the last. It holds still while paused, under the pointer, with focus in it, where motion is reduced, and with one alert or none.",
+    "summary": "The latest alerts in one strip, one row tall, one at a time: a dot in the alert's tone, its words cut with an ellipsis, when it happened, and its place among the alerts at the end. It moves to the next alert every interval, the new one sliding in (swapped in place where motion is reduced), and starts over after the last. It holds still while paused, under the pointer, with focus in it, and with one alert or none.",
     "sources": {"sokkel-ui": ["packages/core/src/components/AlertTicker.tsx", "packages/core/src/components/Dot.tsx"]},
     "anatomy": {
         "container": "One row 40 tall on card with a border-strong edge, rounded by radius-surface, padded 12 at its sides, text.sm in card-foreground, its pieces 12 apart and centered, clipping what leaves it. A region named by label.",
@@ -58,12 +58,12 @@
     "states": {
         "rest": {"means": "An alert shown, standing still: the first frame always is."},
         "moving": {
-            "means": "A new alert sliding in from below, fading in.",
+            "means": "A new alert sliding in from below, fading in; where motion is reduced, swapped in place without the slide.",
             "reached": "the interval passing, the app's index changing, or a new alert taking the shown one's place"
         },
         "held": {
             "means": "The ticker holding the alert shown.",
-            "reached": "paused, the pointer over the strip, focus in it, motion reduced, fewer than two alerts, or an interval of 0 or less"
+            "reached": "paused, the pointer over the strip, focus in it, fewer than two alerts, or an interval of 0 or less"
         },
         "empty": {"means": "No alerts: the strip keeps its height and says so.", "reached": "no items"},
         "hover": {"means": "The pointer over an alert that is a button.", "reached": "pointer over, with onSelect"},
@@ -127,6 +127,18 @@
             "what": "reduced motion",
             "spec": "held: motion reduced",
             "today": "As of e5bcd38, egui cannot read the system's reduced-motion setting: the ticker holds and stills its pulse only when the app's Motion is Off (with Motion::System it runs)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "reduced motion",
+            "spec": "Where motion is reduced it still moves on every interval, the new alert swapped in place without the slide.",
+            "today": "Holds still where motion is reduced."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "reduced motion",
+            "spec": "Where motion is reduced it still moves on every interval, the new alert swapped in place without the slide.",
+            "today": "Holds still where motion is reduced."
         }
     ],
     "samples": {

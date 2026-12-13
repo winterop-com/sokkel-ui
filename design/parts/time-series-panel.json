@@ -88,7 +88,7 @@
         },
         "frame": {
             "type": "node",
-            "does": "The frame's options, passed through: title, subtitle, info, actions, menu, loading, empty, file, fullscreen, expanded with onExpandedChange, and the data view's data, defaultView, view and onViewChange (parts/dashboard-panel)."
+            "does": "The frame's options, passed through: title, subtitle, figure, info, actions, menu, loading, empty, error, technical, onRetry, stale, file, fullscreen, expanded with onExpandedChange, and the data view's data, defaultView, view and onViewChange (parts/dashboard-panel)."
         },
         "thresholdLayout": {
             "values": ["list", "bar"],

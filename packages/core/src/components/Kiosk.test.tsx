@@ -21,6 +21,17 @@ describe('Kiosk', () => {
         for (const word of ['mark', '14:30', 'leave', 'counters', 'sources', 'alerts']) expect(full).toContain(word)
     })
 
+    it('marks itself for the room scale only when asked', () => {
+        expect(renderToStaticMarkup(<Kiosk title="Tidevann">stage</Kiosk>)).not.toContain('data-kiosk-scale')
+        expect(
+            renderToStaticMarkup(
+                <Kiosk title="Tidevann" scale="room">
+                    stage
+                </Kiosk>,
+            ),
+        ).toContain('data-kiosk-scale="room"')
+    })
+
     it('puts the aside beside the stage at its width in a wide room, and under it otherwise', () => {
         const html = renderToStaticMarkup(
             <Kiosk title="Tidevann" aside="sources" asideWidth="lg">

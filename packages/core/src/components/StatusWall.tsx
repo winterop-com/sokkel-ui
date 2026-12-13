@@ -8,9 +8,9 @@ import { Chip } from './Chip'
 import { Dot } from './Dot'
 import { Freshness } from './Freshness'
 import { Link } from './Link'
-import { SERIES_HEIGHT, SERIES_WIDTH, STATUS_WALL_PART, WALL_STATUS_CSS, wallSeriesPath } from './StatusWall.shared'
+import { SERIES_HEIGHT, SERIES_WIDTH, STATUS_WALL_PART, WALL_STATUS_CSS, statusWallColumns, wallSeriesPath } from './StatusWall.shared'
 
-export { STATUS_WALL_PART, STATUS_WALL_WORDS, WALL_STATUSES, WALL_STATUS_CSS, wallSeriesPath } from './StatusWall.shared'
+export { STATUS_WALL_PART, STATUS_WALL_WORDS, WALL_STATUSES, WALL_STATUS_CSS, statusWallColumns, wallSeriesPath } from './StatusWall.shared'
 
 /** How a source on the wall is doing: answering, answering badly, not answering, or not known yet. */
 export type WallStatus = 'up' | 'degraded' | 'down' | 'unknown'
@@ -227,21 +227,26 @@ export interface StatusWallProps {
     label: string
     /** The narrowest a tile gets: 10rem (`sm`), 14rem (`md`, the default) or 18rem (`lg`). */
     tile?: keyof typeof TILE
+    /** Lets the tiles given share the row, so a few in a wide room leave no empty columns at its end. */
+    fill?: boolean
+    /** At most this many tiles in a row, each at least its share of the row; still fewer where the room is narrow. */
+    columns?: number
     className?: string
 }
 
 /**
- * A wall of status tiles: as many in a row as fit at the tile's narrowest, each as wide as its
- * share of the row and as tall as the tallest beside it, wrapping onto more rows and down to one
- * column in a narrow room, never scrolling sideways.
+ * A wall of status tiles: as many in a row as fit at the tile's narrowest (at most `columns`), each
+ * as wide as its share of the row and as tall as the tallest beside it, wrapping onto more rows and
+ * down to one column in a narrow room, never scrolling sideways. A row with room for more tiles than
+ * it has keeps their places empty at its end, or with `fill` shares itself among the tiles given.
  */
-export function StatusWall({ children, label, tile = 'md', className }: StatusWallProps) {
+export function StatusWall({ children, label, tile = 'md', fill = false, columns, className }: StatusWallProps) {
     return (
         <div
             role="group"
             aria-label={label}
             data-slot="status-wall"
-            style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${TILE[tile]}, 100%), 1fr))` }}
+            style={{ gridTemplateColumns: statusWallColumns(TILE[tile], fill, columns) }}
             className={cn('grid min-w-0 gap-3 [:where(&>*)]:min-w-0', className)}
         >
             {children}

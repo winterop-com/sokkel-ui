@@ -219,6 +219,12 @@ export interface MapViewProps {
     camera?: MapCamera
     /** The deepest zoom a fit goes to. */
     maxFitZoom?: number
+    /**
+     * How large the basemap's own names and symbols are drawn, as a multiple of their size: 2 on a
+     * wall at 3840 by 2160 draws them as at 1920 by 1080, beside legends and pins that grow with the
+     * root type. 1 by default.
+     */
+    labelScale?: number
     /** The id of the selected feature, when the caller holds the selection. */
     selected?: string | null
     defaultSelected?: string | null
@@ -479,6 +485,7 @@ export function MapView({
     bounds,
     camera,
     maxFitZoom = 12,
+    labelScale = 1,
     selected,
     defaultSelected = null,
     onSelectedChange,
@@ -939,6 +946,7 @@ export function MapView({
             opacity: basemapOpacity,
             visible: basemapVisible,
             inked: inksLabels(basemap, dark),
+            labelScale,
         }
         const apply = (style: StyleSpecification) => {
             if (cancelled) return
@@ -974,7 +982,7 @@ export function MapView({
         return () => {
             cancelled = true
         }
-    }, [map, scope, ready, styleKey, dark, reading, basemapOpacity, basemapVisible, detailData])
+    }, [map, scope, ready, styleKey, dark, reading, basemapOpacity, basemapVisible, detailData, labelScale])
 
     useEffect(() => {
         if (map === null || scope === null || !ready) return

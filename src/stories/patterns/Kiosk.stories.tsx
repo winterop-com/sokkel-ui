@@ -36,10 +36,11 @@ export const Frame: StoryObj = {
     ),
 }
 
-/** A whole wall: counters under the head, the stage with a status wall beside it, and the alert ticker along the bottom. In a narrow room it all stacks and scrolls down. */
-export const Wall: StoryObj = {
-    render: () => (
+/** The wall the stories below show, at the page's type or sized to the room. */
+function OperationsWall({ scale }: { scale?: 'page' | 'room' }) {
+    return (
         <Kiosk
+            scale={scale}
             className="h-svh"
             label="Operations wall"
             mark={<TidevannMark className="size-6" />}
@@ -89,5 +90,15 @@ export const Wall: StoryObj = {
         >
             <Stage />
         </Kiosk>
-    ),
+    )
 }
+
+/** A whole wall: counters under the head, the stage with a status wall beside it, and the alert ticker along the bottom. In a narrow room it all stacks and scrolls down. */
+export const Wall: StoryObj = { render: () => <OperationsWall /> }
+
+/**
+ * The same wall sized to the room: its type, and every size and space with it, grows with the
+ * screen, 20px at 1920 by 1080 and 40px at 3840 by 2160, so one layout fills a full HD screen and a
+ * 4K one alike. Never under the browser's own size, so a small window shows it as Wall does.
+ */
+export const Room: StoryObj = { render: () => <OperationsWall scale="room" /> }

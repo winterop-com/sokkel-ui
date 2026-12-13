@@ -14920,10 +14920,15 @@ const ALERT_TICKER_ADAPTER: Adapter = {
                 pass(20_000)
                 return moved.length === 0 ? 'held' : 'moves'
             })
+        // Where motion is reduced: whether it moves on, and whether the alert it moves to slides in.
         const reduced = () => {
             document.documentElement.setAttribute('data-motion', 'off')
             try {
-                return holds_({})
+                return tickerRuns({}, (box, moved, pass) => {
+                    pass(5_000)
+                    const slides = tickerItem(box)?.className.includes('animate-in') === true
+                    return `${moved.length === 0 ? 'held' : 'moves'} ${slides ? 'sliding' : 'swapped'}`
+                })
             } finally {
                 document.documentElement.removeAttribute('data-motion')
             }
@@ -15003,13 +15008,17 @@ const ALERT_TICKER_ADAPTER: Adapter = {
                 tickerTakesPlace(),
             ),
             check(
-                'states.held (paused, the pointer over the strip, focus in it, motion reduced, fewer than two alerts)',
-                'held held held held held',
+                'states.moving (where motion is reduced it still moves on, the new alert swapped in place without the slide)',
+                'moves swapped',
+                reduced(),
+            ),
+            check(
+                'states.held (paused, the pointer over the strip, focus in it, fewer than two alerts)',
+                'held held held held',
                 [
                     holds_({ paused: true }),
                     holds_({}, (box) => pointer(box.querySelector('[data-slot="alert-ticker"]'), 'pointerover')),
                     holds_({ onSelect: noop }, (box) => act(() => tickerItem(box)?.focus())),
-                    reduced(),
                     holds_({ items: TICKER_ITEMS.slice(0, 1) }),
                 ].join(' '),
             ),
@@ -15162,7 +15171,7 @@ const KIOSK_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
-    options: { asideWidth: unionIn(KIOSK, 'KioskAsideWidth') },
+    options: { asideWidth: unionIn(KIOSK, 'KioskAsideWidth'), scale: unionIn(KIOSK, 'KioskScale') },
     size: (size, key) => {
         const pieces = kioskPieces(KIOSKS().full)
         if (size === 'frame') return pieceWhere(pieces.column)
@@ -15374,6 +15383,7 @@ const DEPARTURE_BOARD_ADAPTER: Adapter = {
         delayed: ['DEPARTURE_BOARD_WORDS.delayed', (said: (time: string) => string, fill) => said(String(fill.time))],
         via: 'DEPARTURE_BOARD_WORDS.via',
         empty: 'DEPARTURE_BOARD_WORDS.empty',
+        more: ['DEPARTURE_BOARD_WORDS.more', (said: (count: number) => string, fill) => said(Number(fill.count))],
     },
     options: {
         size: [...(/export type DepartureBoardSize = ([^\n]+)/.exec(DEPARTURE_BOARD)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(

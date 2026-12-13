@@ -34,3 +34,32 @@ export const TwoLanguages: StoryObj = {
 
 /** Large, for a screen on a wall read from across a hall. */
 export const Wall: StoryObj = { render: () => <DepartureBoard departures={DEPARTURES} subtitle="Avganger" clock="11:55" size="lg" /> }
+
+/**
+ * Rows in their own tone and words: one about to leave in the critical ink, its mark pulsing, one
+ * filling up in the warning ink, each saying its state in its own word in the status column.
+ */
+export const Tones: StoryObj = {
+    render: () => (
+        <DepartureBoard
+            clock="11:58"
+            departures={[
+                { ...DEPARTURES[0], via: undefined, tone: 'critical', statusWord: 'Boarding', note: 'Doors close in one minute' },
+                { ...DEPARTURES[1], via: undefined, tone: 'warning', statusWord: 'Full', note: 'Standing room only' },
+                ...DEPARTURES.slice(6),
+            ]}
+        />
+    ),
+}
+
+/**
+ * Fitted to its room, as a board on a wall that never scrolls: the rows that fit, then how many more
+ * there are, counting twelve the app did not send. Resize the canvas and the count follows.
+ */
+export const Fitted: StoryObj = {
+    render: () => (
+        <div className="h-80">
+            <DepartureBoard departures={DEPARTURES} clock="11:55" fit more={12} />
+        </div>
+    ),
+}

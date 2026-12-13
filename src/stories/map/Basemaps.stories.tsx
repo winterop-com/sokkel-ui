@@ -22,12 +22,13 @@ import { regions } from './data'
 import { Page } from './Page'
 
 /** The regions over one basemap, which opens on the light or dark street map by the scheme unless given one; the switcher offers the World basemap too. */
-function Over({ title, basemap }: { title: string; basemap?: Basemap }) {
+function Over({ title, basemap, labelScale }: { title: string; basemap?: Basemap; labelScale?: number }) {
     return (
         <Page title={title} period="Fifteen regions">
             <MapView
                 label={`Regions over the ${title.toLowerCase()} basemap`}
                 defaultBasemap={basemap}
+                labelScale={labelScale}
                 basemaps={[...BASEMAPS, WORLD_BASEMAP]}
                 className="flex-1"
             >
@@ -117,6 +118,12 @@ export const Streets: StoryObj = {
     parameters: { frame: 'none' },
     name: 'Streets',
     render: () => <Over title="Streets" basemap={STREETS_BASEMAP} />,
+}
+/** The street map with its names and symbols drawn twice their size, as on a wall at 3840 by 2160 read from across a room. */
+export const LargeLabels: StoryObj = {
+    parameters: { frame: 'none' },
+    name: 'Large labels',
+    render: () => <Over title="Streets" basemap={STREETS_BASEMAP} labelScale={2} />,
 }
 /** NASA's Blue Marble mosaic, public domain, sharp to about a region's scale. */
 export const Satellite: StoryObj = {

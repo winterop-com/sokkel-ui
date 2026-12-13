@@ -2196,6 +2196,14 @@
             "types": "./dist/hooks/use-attachment-field.d.ts",
             "import": "./dist/hooks/use-attachment-field.js"
         },
+        "./hooks/use-auto-reload": {
+            "types": "./dist/hooks/use-auto-reload.d.ts",
+            "import": "./dist/hooks/use-auto-reload.js"
+        },
+        "./hooks/use-auto-reload.shared": {
+            "types": "./dist/hooks/use-auto-reload.shared.d.ts",
+            "import": "./dist/hooks/use-auto-reload.shared.js"
+        },
         "./hooks/use-clamped": {
             "types": "./dist/hooks/use-clamped.d.ts",
             "import": "./dist/hooks/use-clamped.js"
@@ -2232,6 +2240,22 @@
             "types": "./dist/hooks/use-dictation.shared.d.ts",
             "import": "./dist/hooks/use-dictation.shared.js"
         },
+        "./hooks/use-fit-rows": {
+            "types": "./dist/hooks/use-fit-rows.d.ts",
+            "import": "./dist/hooks/use-fit-rows.js"
+        },
+        "./hooks/use-fit-rows.shared": {
+            "types": "./dist/hooks/use-fit-rows.shared.d.ts",
+            "import": "./dist/hooks/use-fit-rows.shared.js"
+        },
+        "./hooks/use-hash-route": {
+            "types": "./dist/hooks/use-hash-route.d.ts",
+            "import": "./dist/hooks/use-hash-route.js"
+        },
+        "./hooks/use-hash-route.shared": {
+            "types": "./dist/hooks/use-hash-route.shared.d.ts",
+            "import": "./dist/hooks/use-hash-route.shared.js"
+        },
         "./hooks/use-highlighted-code": {
             "types": "./dist/hooks/use-highlighted-code.d.ts",
             "import": "./dist/hooks/use-highlighted-code.js"
@@ -2247,14 +2271,6 @@
         "./hooks/use-overlay": {
             "types": "./dist/hooks/use-overlay.d.ts",
             "import": "./dist/hooks/use-overlay.js"
-        },
-        "./hooks/use-hash-route": {
-            "types": "./dist/hooks/use-hash-route.d.ts",
-            "import": "./dist/hooks/use-hash-route.js"
-        },
-        "./hooks/use-hash-route.shared": {
-            "types": "./dist/hooks/use-hash-route.shared.d.ts",
-            "import": "./dist/hooks/use-hash-route.shared.js"
         },
         "./hooks/use-overlay-route": {
             "types": "./dist/hooks/use-overlay-route.d.ts",
@@ -2296,6 +2312,14 @@
             "types": "./dist/hooks/use-scroll-memory.d.ts",
             "import": "./dist/hooks/use-scroll-memory.js"
         },
+        "./hooks/use-scrub": {
+            "types": "./dist/hooks/use-scrub.d.ts",
+            "import": "./dist/hooks/use-scrub.js"
+        },
+        "./hooks/use-scrub.shared": {
+            "types": "./dist/hooks/use-scrub.shared.d.ts",
+            "import": "./dist/hooks/use-scrub.shared.js"
+        },
         "./hooks/use-search": {
             "types": "./dist/hooks/use-search.d.ts",
             "import": "./dist/hooks/use-search.js"
@@ -2335,6 +2359,10 @@
         "./hooks/use-uploads.shared": {
             "types": "./dist/hooks/use-uploads.shared.d.ts",
             "import": "./dist/hooks/use-uploads.shared.js"
+        },
+        "./hooks/use-wake-lock": {
+            "types": "./dist/hooks/use-wake-lock.d.ts",
+            "import": "./dist/hooks/use-wake-lock.js"
         },
         "./lib/ansi": {
             "types": "./dist/lib/ansi.d.ts",
@@ -2491,14 +2519,6 @@
         "./VectorField.shared": {
             "types": "./dist/components/VectorField.shared.d.ts",
             "import": "./dist/components/VectorField.shared.js"
-        },
-        "./hooks/use-scrub": {
-            "types": "./dist/hooks/use-scrub.d.ts",
-            "import": "./dist/hooks/use-scrub.js"
-        },
-        "./hooks/use-scrub.shared": {
-            "types": "./dist/hooks/use-scrub.shared.d.ts",
-            "import": "./dist/hooks/use-scrub.shared.js"
         }
     },
     "publishConfig": {

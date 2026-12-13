@@ -74,6 +74,14 @@
     html.dark {
         color-scheme: dark;
     }
+    /*
+     * A kiosk sized to the room: the root type, and every size and space in rem with it, grows with the
+     * screen, 20px at 1920 by 1080 and twice that at 3840 by 2160, the smaller of the width's and the
+     * height's share, never under the browser's own size.
+     */
+    html:has([data-kiosk-scale='room']) {
+        font-size: max(100%, min(calc(100vw / 96), calc(100vh / 54)));
+    }
     body {
         @apply bg-background font-sans text-sm text-foreground antialiased;
     }

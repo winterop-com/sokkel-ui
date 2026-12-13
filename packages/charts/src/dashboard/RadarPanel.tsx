@@ -40,6 +40,11 @@ export interface RadarPanelProps extends ChartFrameViewProps {
     span?: PanelSpan
     bodyClassName?: string
     loading?: boolean
+    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    error?: boolean | string
+    technical?: string
+    onRetry?: () => void
+    stale?: boolean | string
     empty?: boolean
     file?: string
     /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
@@ -76,6 +81,10 @@ export function RadarPanel({
     span = 'third',
     bodyClassName = 'h-64',
     loading,
+    error,
+    technical,
+    onRetry,
+    stale,
     empty,
     file,
     fullscreen,
@@ -120,6 +129,10 @@ export function RadarPanel({
             expanded={expanded}
             onExpandedChange={onExpandedChange}
             loading={loading}
+            error={error}
+            technical={technical}
+            onRetry={onRetry}
+            stale={stale}
             empty={empty}
             bodyClassName={bodyClassName}
             words={words}

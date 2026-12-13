@@ -6,14 +6,14 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "fbe73ef",
-            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is off. A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link."
+            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is off. A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link. Not yet: fill, columns."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "f137bfe",
-            "note": "As proposal c15 reads it: the glow under the head's rows, the series one row of spark-levels, unknown a plain box in border-strong (no dashed side), the flag an outline chip; the down pulse drawn still (principle 21)."
+            "note": "As proposal c15 reads it: the glow under the head's rows, the series one row of spark-levels, unknown a plain box in border-strong (no dashed side), the flag an outline chip; the down pulse drawn still (principle 21). Not yet: fill, columns."
         }
     },
     "summary": "A wall of data sources for a screen across a room. Each tile is one source: its name under a quiet caption, its status as a word with a dot, one large figure with its unit, a line of detail, its freshness, and its readings over time faint along the foot. The status colors the tile's edge and a glow under it: good while up, warning while degraded, critical and slowly pulsing while down, no color and a hollow dot while unknown. The wall fills each row with as many tiles as fit and wraps, never scrolling sideways.",
@@ -26,7 +26,7 @@
         ]
     },
     "anatomy": {
-        "wall": "A grid of tiles, 12 apart: as many equal columns as fit with no tile narrower than the wall's tile size (160, 224 or 288), one column where the room is narrower than that; the tiles of a row are as tall as the tallest. A group named by label.",
+        "wall": "A grid of tiles, 12 apart: as many equal columns as fit with no tile narrower than the wall's tile size (160, 224 or 288), one column where the room is narrower than that; the tiles of a row are as tall as the tallest. A group named by label; at most columns in a row when given, and with fill the tiles given share a row that has room for more.",
         "tile": "A column, 8 apart, on card with an edge, rounded by radius-surface, padded 12, in card-foreground. With onSelect or href the whole tile is one control under its pieces.",
         "edge": "Known statuses: the tile's edge is the status color mixed 45 percent into border, and a rule 2 thick in the status color runs along the top inside the edge. Unknown: a dashed border-strong edge and no rule.",
         "glow": "Known statuses: a wash 64 tall from the tile's top, the status color at 10 percent (up) or 18 percent (degraded, down) fading down to nothing. While down it breathes with the live pulse. None while unknown.",
@@ -49,6 +49,15 @@
             "values": ["sm", "md", "lg"],
             "default": "md",
             "does": "The wall: the narrowest a tile gets, 160, 224 or 288."
+        },
+        "fill": {
+            "type": "boolean",
+            "default": false,
+            "does": "The wall: the tiles given share the row, where a few in a wide room would leave empty places at its end."
+        },
+        "columns": {
+            "type": "number",
+            "does": "The wall: at most this many tiles in a row, each at least its share of the row less the gaps; fewer where the room is narrow."
         },
         "name": {"type": "node", "does": "The tile: the source's name."},
         "status": {"values": ["up", "degraded", "down", "unknown"], "does": "The tile: how the source is doing."},
@@ -171,5 +180,19 @@
             "The status color reaches the edge, the rule, the glow and the series as the tile's --wall-tone.",
             "The pulse is the animate-live utility, stilled where motion is reduced or turned off."
         ]
-    }
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "fill and columns",
+            "spec": "fill lets the tiles given share the row; columns caps a row at that many.",
+            "today": "No fill or columns: a row keeps its empty places."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "fill and columns",
+            "spec": "fill lets the tiles given share the row; columns caps a row at that many.",
+            "today": "No fill or columns: a row keeps its empty places."
+        }
+    ]
 }

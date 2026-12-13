@@ -446,13 +446,23 @@ function PanelStates() {
                     error
                     onRetry={() => undefined}
                 />
+                <TimeSeriesPanel
+                    title="Runs and failures"
+                    subtitle="every 15 min"
+                    x={[]}
+                    series={[]}
+                    span="full"
+                    error="The run history could not be read."
+                    technical="GET https://api.example.org/v1/runs?every=15m: 504 Gateway Timeout"
+                    onRetry={() => undefined}
+                />
             </DashboardGrid>
         </Ground>
     )
 }
 
 /**
- * Each way a panel can stand apart from its data, on a stat tile, a panel and a chart panel: no
+ * Each way a panel can stand apart from its data, on a stat tile, a panel, a chart panel and a time series panel: no
  * data, a failed query in its content's place with Retry and the raw message folded away, and
  * figures kept but stale, marked in the head with since when.
  */

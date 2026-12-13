@@ -59,6 +59,11 @@ export interface ComboPanelProps extends ChartFrameViewProps {
     span?: PanelSpan
     bodyClassName?: string
     loading?: boolean
+    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    error?: boolean | string
+    technical?: string
+    onRetry?: () => void
+    stale?: boolean | string
     empty?: boolean
     file?: string
     /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
@@ -95,6 +100,10 @@ export function ComboPanel({
     span = 'half',
     bodyClassName = 'h-56',
     loading,
+    error,
+    technical,
+    onRetry,
+    stale,
     empty,
     file,
     fullscreen,
@@ -137,6 +146,10 @@ export function ComboPanel({
             expanded={expanded}
             onExpandedChange={onExpandedChange}
             loading={loading}
+            error={error}
+            technical={technical}
+            onRetry={onRetry}
+            stale={stale}
             empty={empty}
             bodyClassName={bodyClassName}
             words={words}

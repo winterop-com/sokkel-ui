@@ -28,7 +28,7 @@ const ITEMS: ActivityItem[] = [
         text: <>{job('nightly-export')} failed 3 runs in a row</>,
         when: '2 hours ago',
         unread: true,
-        action: { label: 'Open', onClick: () => undefined },
+        action: { label: 'Open', href: '#/runs/nightly-export' },
     },
     {
         id: 'mention',
@@ -127,6 +127,18 @@ function InPanel() {
 
 /** The same list as a `SidePanel`'s content, where it can stay open beside the work; its head counts the unread. */
 export const InSidePanel: StoryObj = { name: 'Side panel', render: () => <InPanel /> }
+
+/**
+ * Fitted to its room, as a list on a wall that never scrolls: the items that fit, then how many more
+ * there are, counting twenty the app did not send. The failed run's Open is a link to its page.
+ */
+export const Fitted: StoryObj = {
+    render: () => (
+        <div className="h-72 max-w-md rounded-surface border border-border bg-card text-card-foreground">
+            <ActivityList items={ITEMS} fit more={20} />
+        </div>
+    ),
+}
 
 /** Everything read: no count on the bell, and Mark all read has nothing to do. */
 export const AllRead: StoryObj = {
