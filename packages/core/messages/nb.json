@@ -940,7 +940,7 @@
     "rail.resize": "Endre størrelse på navigasjonen",
     "rail.unread": "Ulest",
     "rating.rated": "Vurdert til {stars} av {total}",
-    "rating.star": "{count, plural, one {# av {total} stjerner} other {# av {total} stjerner}}",
+    "rating.star": "{total, plural, one {{count} av # stjerne} other {{count} av # stjerner}}",
     "reactionBar.label": "Reaksjoner",
     "reactionBar.more": "Flere reaksjoner",
     "reactionChips.count": "{label}, {count}",

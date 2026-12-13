@@ -6918,7 +6918,7 @@ const statPieces = (tile: El[]): Record<string, El | undefined> => {
         cover: byTag(tile, 'button'),
         head: byTag(tile, 'header'),
         title: byTag(tile, 'h3'),
-        delta: startingWith(tile, 'flex min-w-0 shrink items-center gap-0.5'),
+        delta: startingWith(tile, 'flex max-w-full min-w-0 items-center gap-0.5'),
         tool: byLabel(tile, STAT_PANEL_WORDS.menu),
         value,
         valueRoom: value?.parent,

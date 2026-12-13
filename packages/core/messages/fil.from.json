@@ -940,7 +940,7 @@
     "rail.resize": "Resize the navigation",
     "rail.unread": "Unread",
     "rating.rated": "Rated {stars} of {total}",
-    "rating.star": "{count, plural, one {# of {total} star} other {# of {total} stars}}",
+    "rating.star": "{total, plural, one {{count} of # star} other {{count} of # stars}}",
     "reactionBar.label": "Reactions",
     "reactionBar.more": "More reactions",
     "reactionChips.count": "{label}, {count}",

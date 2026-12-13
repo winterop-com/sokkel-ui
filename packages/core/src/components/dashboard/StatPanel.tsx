@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownRight, ArrowUpRight, Info, MoreHorizontal, RotateCw } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Info, MoreHorizontal, RotateCw } from 'lucide-react'
 import { useId, type CSSProperties, type ReactNode } from 'react'
 
 import { useClamped } from '../../hooks/use-clamped'
@@ -14,9 +14,9 @@ import { StaleMark, type PanelSpan, type PanelStateProps, type PanelStateWords }
 import { SPAN } from './DashboardGrid.shared'
 import { formatValue, thresholdColor, tokenVar, type Threshold } from './thresholds'
 import { useLocale, useWords } from '../../lib/words'
-import { STAT_PANEL_PART } from './StatPanel.shared'
+import { deltaDirection, STAT_PANEL_PART } from './StatPanel.shared'
 
-export { STAT_PANEL_PART, STAT_PANEL_WORDS } from './StatPanel.shared'
+export { deltaDirection, STAT_PANEL_PART, STAT_PANEL_WORDS } from './StatPanel.shared'
 
 export interface StatWords {
     noData: string
@@ -117,8 +117,14 @@ export interface StatPanelProps {
     colorMode?: 'value' | 'background' | 'none'
     /** The values behind the reading, drawn as a faint area. */
     sparkline?: readonly number[]
-    /** The change written for a reader: `+12%`, `-0.4s`. */
+    /** The change written for a reader: `+12%`, `-0.4s`, or as a locale writes it (`−12 %`). */
     delta?: string
+    /**
+     * Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down
+     * if `delta` starts with a minus (`-` or the minus sign `−`), else up; give it where the written
+     * change does not say, such as `(3)` or a sign after the figure.
+     */
+    direction?: 'up' | 'down' | 'flat'
     /** What the change is against, such as "vs yesterday": said after the change in the tile's head. */
     compared?: string
     /** Whether the change is an improvement; leaves it neutral when omitted. */
@@ -163,6 +169,7 @@ export function StatPanel({
     colorMode = 'value',
     sparkline,
     delta,
+    direction,
     compared,
     good,
     target,
@@ -187,7 +194,7 @@ export function StatPanel({
     const filled = colorMode === 'background' && tone !== undefined
     const inked = colorMode === 'value' && tone !== undefined
     const written = value === null ? words.noData : format !== undefined ? format(value) : formatValue(value, decimals, locale)
-    const rising = delta !== undefined && !delta.startsWith('-')
+    const way = direction ?? deltaDirection(delta)
     // A filled tile stands on its tone's ink (the tone where it has none), which on-fill reads on.
     const style =
         tone === undefined
@@ -238,35 +245,44 @@ export function StatPanel({
                     interactive && 'pointer-events-none relative z-10',
                 )}
             >
-                <h3
-                    ref={titleRef}
-                    title={clamped && typeof title === 'string' ? title : undefined}
-                    className={cn(
-                        'line-clamp-2 min-w-16 flex-1 text-xs font-medium break-words',
-                        filled ? 'text-on-fill/90' : 'text-muted-foreground',
-                    )}
-                >
-                    {title}
-                </h3>
-                {delta !== undefined && value !== null && (
-                    <span
-                        title={compared === undefined ? undefined : `${delta} ${compared}`}
+                {/* The title and the change share a line while both fit whole; else the change drops under the title, the tools staying beside it. */}
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-0.5">
+                    <h3
+                        ref={titleRef}
+                        title={clamped && typeof title === 'string' ? title : undefined}
                         className={cn(
-                            'flex min-w-0 shrink items-center gap-0.5 text-xs font-medium tabular-nums',
-                            filled
-                                ? 'text-on-fill/90'
-                                : good === undefined
-                                  ? 'text-muted-foreground'
-                                  : good
-                                    ? 'text-good-ink'
-                                    : 'text-critical-ink',
+                            'line-clamp-2 min-w-0 grow text-xs font-medium break-words',
+                            filled ? 'text-on-fill/90' : 'text-muted-foreground',
                         )}
                     >
-                        {rising ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
-                        <span className="shrink-0">{delta}</span>
-                        {compared !== undefined && <span className="ml-1 min-w-0 truncate font-normal">{compared}</span>}
-                    </span>
-                )}
+                        {title}
+                    </h3>
+                    {delta !== undefined && value !== null && (
+                        <span
+                            title={compared === undefined ? undefined : `${delta} ${compared}`}
+                            className={cn(
+                                'flex max-w-full min-w-0 items-center gap-0.5 text-xs font-medium tabular-nums',
+                                filled
+                                    ? 'text-on-fill/90'
+                                    : good === undefined
+                                      ? 'text-muted-foreground'
+                                      : good
+                                        ? 'text-good-ink'
+                                        : 'text-critical-ink',
+                            )}
+                        >
+                            {way === 'flat' ? (
+                                <ArrowRight className="size-3.5 shrink-0" aria-hidden />
+                            ) : way === 'down' ? (
+                                <ArrowDownRight className="size-3.5 shrink-0" aria-hidden />
+                            ) : (
+                                <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
+                            )}
+                            <span className="shrink-0">{delta}</span>
+                            {compared !== undefined && <span className="ml-1 min-w-0 truncate font-normal">{compared}</span>}
+                        </span>
+                    )}
+                </div>
                 {info !== undefined && (
                     <Tooltip>
                         <TooltipTrigger aria-label={words.info} className={tool}>

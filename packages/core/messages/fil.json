@@ -940,7 +940,7 @@
     "rail.resize": "Baguhin ang laki ng navigation",
     "rail.unread": "Hindi pa nababasa",
     "rating.rated": "Na-rate nang {stars} sa {total}",
-    "rating.star": "{count, plural, one {# sa {total} bituin} other {# sa {total} bituin}}",
+    "rating.star": "{total, plural, one {{count} sa # bituin} other {{count} sa # bituin}}",
     "reactionBar.label": "Mga reaksyon",
     "reactionBar.more": "Higit pang reaksyon",
     "reactionChips.count": "{label}, {count}",
