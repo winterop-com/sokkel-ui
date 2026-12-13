@@ -9,6 +9,8 @@ release and empties it.
   where the written `delta` does not say which way it goes (`(3)`, a sign after the figure). When
   omitted the arrow still follows the sign, now for the minus sign a locale writes (`−12 %`, U+2212)
   as well as `-`. `deltaDirection(delta)` is exported beside it.
+- `Stat` takes the same `direction`, and its arrow follows either minus sign when it is omitted.
+  `deltaDirection` is exported from `Stat` too.
 
 ## Fixed
 

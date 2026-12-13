@@ -10625,6 +10625,7 @@ const STAT_ADAPTER: Adapter = {
     options: {
         variant: propValues(STAT, 'StatProps', 'variant'),
         size: propValues(STAT, 'StatProps', 'size'),
+        direction: propValues(STAT, 'StatProps', 'direction'),
     },
     size: (size) => {
         const { plain, tile, lg } = STATS()
