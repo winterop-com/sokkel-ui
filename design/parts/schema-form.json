@@ -10,7 +10,11 @@
             "as_of": "8a06802",
             "note": "SchemaForm draws the grid layout and the inline one (SchemaFormLayout::Inline: a PropertyGroup of PropertyRows at the small size, each nested object a ComponentSection, a boolean a bare Switch, a number scrubbed by dragging its label), its issue marks, the gap the marks' strip keeps before the fields (marks, off for an inspector), and the vector, color, slider and reference widgets chosen as the web chooses them (x-widget, format color, a list of two to four numbers; the slider an editable inline SliderField on a number with both bounds; references narrowed by x-accept, or answered by the app's search with reference_search). An inline row's label carries its description on hover, a star when required and an untitled key in mono."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "edede76",
+            "note": "SchemaForm draws the grid (two columns from 64, nested objects boxed with their legend) and the inline rows (property rows, a section per object, bare controls, a switch). Strings, long text, numbers, choices and switches, plus the vector, color, slider and reference widgets; the rest is edited as JSON. Checks are shown once a field is left or the form submitted, with Use {fix}. Also the marks' strip, fold, fallbacks, requiredMark, Tab, the pointer and scrolling. Not yet: lists, records, multi-choice, maps and scalar unions as their own blocks; pattern; a color's alpha; field; loadReferences; the banner for a value it cannot check."
+        }
     },
     "summary": "A form drawn from a JSON Schema: a field for each property in the schema's order, labeled by its title (or its key in mono), its description as help, checked against the schema as it is filled in, each issue said by a colored edge and a mark at the end of its input. Strings, numbers, choices, switches, nested objects, lists, records, sets of choices, maps of scalars and choices of scalar types each get a control; anything else is edited as JSON. Some fields take a built-in widget the schema picks (a vector, a color, a slider, a reference). It lays its fields out as a form's grid, or as an inspector's compact rows.",
     "sources": {
@@ -199,6 +203,59 @@
         ]
     },
     "appText": {"form": "The schema's titles, descriptions and values."},
+    "cells": {
+        "gap": {"regular": 1, "compact": 0},
+        "width": "The width its container gives it: one column of fields below 64 columns (512 px), two from 64, less the marks' strip.",
+        "density": "Compact drops the blank row between the grid's fields and the blank rows inside a nested object's box; the inline rows have no row between them either way.",
+        "pieces": {
+            "form": {
+                "note": "Taller than its room, the form scrolls by the wheel and keeps the focused field in view; a field the top edge cuts is left out until scrolled in, as a cell cannot be half drawn."
+            },
+            "grid": {
+                "gap": {"regular": 1, "compact": 0},
+                "note": "Fields a blank row apart at regular (16 px), none at compact. From 64 columns (512 px) two columns 3 apart (20 px): short fields (numbers, choices, switches, dates, short text, the widgets) take one each, row by row in the schema's order; the rest span both and start a row."
+            },
+            "field": {
+                "note": "Each field is its part's frame: the label row, the control, the description as help under it, then with fallbacks Default is {value}. A boolean is the switch field (the note below). An issue is said once a field is left with a value, or every one once the form is submitted (a missing required field then too): the control's edge in its tone and the mark at its end as its part draws it. A control with no mark of its own (a select, a bare number, a switch, the vector, slider and reference widgets) keeps two columns at its end for it, its words said in the status line while it has focus; that mark is not a stop. A bound passed carries Use {fix}, pressed by Enter on a number field's open mark (parts/text-field's cells)."
+            },
+            "label": {
+                "note": "A star, or words.required, for a required field; the key beside a title that does not say it, in the hint's ink."
+            },
+            "section": {
+                "padX": 2,
+                "padY": {"regular": 1, "compact": 0},
+                "note": "In the grid: a box in the section's border edge with the surface's corners, its title as the legend in its top edge two columns in with a blank either side, the description under the edge, the fields two columns in (12 px), a blank row inside the top and the bottom at regular. Inline: a component section (parts/component-section), open at the start."
+            },
+            "rows": {
+                "gap": 0,
+                "note": "Property rows (parts/property-row) with no row between them (8 px), each control at sm and drawn bare: a text field's control (parts/text-field's bare form), a number field scrubbed by its row's label, a select's trigger, a bare switch at md, the widgets."
+            },
+            "block": {
+                "note": "Long text and JSON keep their block (the label row and the text area) across the row in the inline layout."
+            },
+            "marks": {
+                "width": "1 column: the form's last, a column before it kept clear.",
+                "note": "Each issue shown is its tone's mark at the strip's row that stands for its field's place in the whole form, as a scroller's marks do; a press on one goes to its field."
+            },
+            "more": {
+                "note": "One ghost sm button after the fields shown, words.more with chevron-down at its end, then words.fewer with chevron-up, the folded fields after it."
+            }
+        },
+        "glyphs": [
+            "status-dot",
+            "rule",
+            "box",
+            "chevron-down",
+            "chevron-up",
+            "circle-alert",
+            "triangle-alert",
+            "edge-start",
+            "edge-end",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "The switch (a boolean's control, sokkel-ui's Switch, drawn by the switch field and bare in the rows): one row, its track spacing-switch-width in columns, 4 (32 px), 3 at sm (24 px), every cell on primary while on and input while off; the dark scheme's input at 80 percent is a mix a cell cannot draw, so the token is drawn whole. Its thumb is status-dot in the thumb's ink (background in light; primary-foreground on and foreground off in dark) on the track's ground, in the track's first column while off and its last while on: a thumb drawn as a ground of its own loses its edge where it meets the page in its own color, and the dot keeps the whole track drawn. Without color: the dot at its place and rule in the other cells, the track in reverse video while on; focus is focus-ring-start and focus-ring-end in ring beside it, without color too, since reverse video is the on track's. Shut: the track on muted and the dot in faint, its place still saying on or off; where muted falls to the page's ground (sixteen colors) the track is drawn as without color, the dot and rule, in faint. Enter or Space turns it, as a button is pressed, and so does a press on it. The switch field is one row: the label in the body role, a note after it a column on in faint (default), the switch at the row's end; a press anywhere on the row turns it. What it does (explain) is said in the status line while it has focus, in place of the help mark's tooltip; a reason shuts it and is said on a row under the label in muted-foreground. An issue on it is the issue mark two columns from the end, the switch a column before it. From sokkel-tui's proposal, section c46. The checks are the renderer's own: a keyword it cannot check yet (pattern, which needs a regular expression engine) is said in its renderer state. From sokkel-tui's proposal, section c47."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "The checker is ajv, loaded when the first form is drawn; a page with a Content Security Policy needs 'unsafe-eval' for it.",

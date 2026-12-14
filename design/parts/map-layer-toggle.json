@@ -1,0 +1,73 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "map-layer-toggle",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+    },
+    "summary": "A button among a map's controls that shows or hides one layer: the layer's icon on the controls' card ground and shadow, pressed while the layer is shown, so its state reads at a glance over any basemap, the layer's name as its tooltip. For many layers with their opacity, a layer list is the panel.",
+    "sources": {"sokkel-ui": ["packages/maps/src/MapLayerToggle.tsx", "packages/maps/src/control.tsx"]},
+    "anatomy": {
+        "button": "One of the map's buttons (control-sm square, outline, card ground), in a corner, the top right under the map's own by default, named by the layer and its tooltip opening away from the corner.",
+        "icon": "The layer's mark, the app's, in the button's ink."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "label": {"type": "text", "does": "What the layer is, as the button's name and its tooltip."},
+        "icon": {"type": "node", "does": "The layer's mark, drawn in the button."},
+        "visible": {
+            "type": "boolean",
+            "does": "Whether the layer is shown, when the app holds it; the app hands the same to the layer."
+        },
+        "defaultVisible": {
+            "type": "boolean",
+            "default": true,
+            "does": "Whether the layer is shown at first, when the toggle holds it."
+        },
+        "onVisibleChange": {"type": "callback", "does": "Called with whether the layer is to be shown, at every press."},
+        "corner": {
+            "type": "text",
+            "values": ["top-left", "top-right", "bottom-left", "bottom-right"],
+            "default": "top-right",
+            "does": "Where it stands."
+        }
+    },
+    "sizes": {
+        "button": {
+            "height": "density.control-sm",
+            "width": "density.control-sm",
+            "radius": "radius-control",
+            "radiusMax": 12
+        }
+    },
+    "states": {
+        "rest": {"means": "The layer is hidden: the button not pressed."},
+        "on": {"means": "The layer is shown: the button pressed.", "reached": "a press, or visible"},
+        "hover": {"means": "The pointer is over it.", "reached": "pointer over"}
+    },
+    "pieces": {
+        "button": {
+            "rest": {"ground": "card", "ink": "foreground", "edge": "border", "dark": {"edge": "input"}},
+            "hover": {"ground": "hover"},
+            "on": {"ground": "accent", "ink": "accent-foreground", "edge": "primary"}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Shows the layer if it is hidden, hides it if it is shown.",
+            "when": "the button has focus"
+        }
+    ],
+    "words": {},
+    "appText": {"label": "The layer's name."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "A native button with aria-pressed, drawn by the control button the map's ruler and compass use; the layer's visible is the app's to set."
+        ]
+    },
+    "drift": []
+}

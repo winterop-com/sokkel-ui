@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1137c91"},
         "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
-        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "edede76",
+            "note": "Tiles, a chosen tile's heavy ring, keys, press, disabled; a swatch's picture is the app's to draw in its cells."
+        }
     },
     "summary": "One of a few pictures to choose, such as a sky, a basemap or a backdrop: a tile each, its picture over its name, as many to a row as the box holds, the chosen one ringed in primary. It is a radio group: the arrow keys move between the tiles and choose, and Tab enters at the chosen one. sokkel-ui's SwatchPicker; the maps add-on's BasemapGallery is one, three to a row.",
     "sources": {
@@ -99,6 +103,31 @@
     ],
     "words": {},
     "appText": {"label": "What the choice is called, such as Sky.", "options": "Each picture's label."},
+    "cells": {
+        "width": "The width its container gives it.",
+        "density": "Nothing changes: no blank row between the rows of tiles.",
+        "sizes": {"sm": {"padX": 1, "gap": 1}, "md": {"padX": 1, "gap": 1}, "lg": {"padX": 1, "gap": 1}},
+        "pieces": {
+            "grid": {
+                "gap": 1,
+                "note": "As many tiles to a row as fit at the size's least width (sm 64, md 88, lg 128 px: 8, 10 and 15 columns), a column apart (6 px), the row's rest shared evenly with the first tiles a column wider where it does not divide; a row with fewer pictures keeps its empty places (auto-fill). Rows of tiles with no blank row between them (6 px)."
+            },
+            "tile": {
+                "padX": 1,
+                "padY": 0,
+                "note": "A column of padding at each side and no padding row (4 px); the picture's ring, the picture inside it, then the name on the next row (4 px is no row). Hover lays the tile's hover paint's flat ground under its cells, the picture's aside. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column beside each side of the tile, on each of its rows (the gap holds them); without color the name in reverse video. Disabled: a cell has no opacity, so the names and the rings are faint, and no key or press acts."
+            },
+            "image": {
+                "note": "The ring is a box round the picture in the box glyphs (radius-mini is above 0: rounded corners) in the image's rest ring (foreground/15, its flat form); chosen, the heavy box in primary, for its 2 px. Inside it, a picture has no cell form (index.json's cell rules): the picker hands the app its cells, 4 by 3 by the cell's shape (round(w * 3 / 8) rows at w columns), terminal's ground until the app draws it, as the video parts' are. An image's address is not drawn: a renderer without a graphics protocol has nothing to draw it with."
+            },
+            "name": {
+                "rows": 1,
+                "note": "Cut with the ellipsis, in the help role, muted-foreground, chosen foreground (500 is not bold in a cell). Without color the chosen name is bold, since in ASCII the heavy box is the plain one and nothing else marks it there."
+            }
+        },
+        "glyphs": ["box", "ellipsis", "focus-ring-start", "focus-ring-end"],
+        "note": "Right and Down choose the next picture, Left and Up the one before, wrapping; Space chooses the focused one while none is chosen. The status line says the group's label and the focused picture's (Sky: Larkspur dusk), as a screen reader would. From sokkel-tui's proposal, section c50."
+    },
     "drift": [
         {
             "renderer": "sokkel-egui",

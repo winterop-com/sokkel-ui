@@ -4,11 +4,11 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
+        "sokkel-ui": {"state": "built", "as_of": "337943e"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The four tones on their wash with the rule under, the mark, the words wrapping and the actions at the end, and the shell's banner slot. Not yet: the icon option, the dismiss, the actions wrapping under the words, the alert and status announcement."
+            "state": "built",
+            "as_of": "9bb6d83",
+            "note": "The four tones on their wash with the rule under, the mark or the icon option, the words wrapping, the actions at the end, and the shell's banner slot; the dismiss (open(&mut bool)) named words.dismiss, the actions and the dismiss wrapping under the words at the row's end, critical said as an alert and the others as status."
         },
         "sokkel-tui": {
             "state": "built",
@@ -30,7 +30,7 @@
         "mark": "The tone's mark at the row's start, 16 square, in the strip's ink: a circled alert (critical), a triangle (warning), an info mark (info), a circled check (good); the app's own icon in its place where given.",
         "message": "The words the app gives (children), taking the room left. Never cut: below 256 of room the actions wrap under them, and a long line wraps.",
         "actions": "With actions: the app's controls (most often parts/button at sm, outline) at the row's end, 8 apart.",
-        "dismiss": "With onOpenChange: an icon button (parts/button, ghost, square at sm) with an x, last in the row, named words.dismiss, its tooltip the same; its ink the strip's at rest."
+        "dismiss": "With onOpenChange: an icon button (parts/button, ghost, square at sm) with an x, last in the row, named words.dismiss, its tooltip the same; its ink the strip's at rest. It goes with the actions at the row's end, and to a line's end when it wraps, with no actions too."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card"]},
@@ -67,7 +67,10 @@
         "message": {
             "note": "text.body, as its paint says; layout.messageBasis wide at least before the actions wrap under it."
         },
-        "actions": {"gap": 8, "note": "Pushed to the row's end, and to a line's end when they wrap."},
+        "actions": {
+            "gap": 8,
+            "note": "Pushed to the row's end with the dismiss after them, as one group, and to a line's end when they wrap; a dismiss with no actions goes to the line's end too."
+        },
         "dismiss": {
             "height": "density.control-sm",
             "width": "density.control-sm",
@@ -174,14 +177,10 @@
             "The dismiss is IconButton with text-current, so its icon wears the tone's ink; its label is its accessible name and its tooltip.",
             "Shell draws the banner slot as a shrink-0 box between the top bar and the page column, outside the scroller, so the banner neither scrolls nor covers the content.",
             "The words, the actions and the dismiss are given and drawn by the app; the banner holds no shown state of its own."
+        ],
+        "sokkel-egui": [
+            "Banner::open(&mut bool) draws the dismiss and sets it false when pressed, egui's form of open and onOpenChange.",
+            "The strip is said through AccessKit: an alert in the critical tone, a status in the others."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, Banner draws the tone's wash at 12 and its rule at 35 under it, the tone's mark (16) and the words in text.body in the tone's ink, padded 12 by 6, with the app's actions at the end 8 apart; the shell's banner slot holds it. Not yet: icon (the app's own mark), onDismiss with its dismiss button and words.dismiss, the actions and the dismiss wrapping under the words below 256 of room (the words narrow beside them instead), and the announcement (it names itself a Label, not an alert in critical or a status otherwise)."
-        }
-    ]
+    }
 }

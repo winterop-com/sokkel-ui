@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "8273aec"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "a917ce2",
-            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow by direction or the minus rule, compared, info, the value with format or decimals, unit, note, no data, and the target meter. The change shares the title's line while both fit whole, else drops under it and the tile grows by that line. Not yet: the menu, href or onSelect, loading, error, stale."
+            "as_of": "9bb6d83",
+            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow by direction or the minus rule, compared, info, the value with format or decimals, unit, note, no data, and the target meter; loading, failed with Retry, stale. The change shares the title's line while both fit whole, else drops under it and the tile grows by that line. Not yet: the menu, href or onSelect, title on two lines, sparkline at a quarter with a target, words.target."
         },
         "sokkel-tui": {
             "state": "built",
@@ -338,19 +338,13 @@
             "renderer": "sokkel-egui",
             "what": "not built yet",
             "spec": "This spec.",
-            "today": "As of ebf2a56, StatPanel draws the tile (112, 144 with a target meter), thresholds and color with colorMode value, background and none, the sparkline across the foot, the delta with its arrow in its tone, info, the value with format or decimals and grouped thousands, the unit, the note, no data, and the target meter. Not yet: compared after the delta, the menu, href and onSelect (the tile as one link or button), loading, error with Retry, stale; the title on one line cut short (spec up to two, its whole text on hover); the sparkline at 45 percent with a target too (spec a quarter); and words.target (Target is fixed)."
+            "today": "As of 9bb6d83, StatPanel draws the tile (112, 144 with a target meter), thresholds and color with colorMode value, background and none, the sparkline across the foot, the delta with its arrow in its tone and compared after it, info, the value with format or decimals and grouped thousands, the unit, the note, no data, the target meter, loading, error with Retry and stale. Not yet: the menu, href and onSelect (the tile as one link or button); the title on one line cut short (spec up to two, its whole text on hover); the sparkline at 45 percent with a target too (spec a quarter); and words.target (Target is fixed)."
         },
         {
             "renderer": "sokkel-egui",
             "what": "a filled tile's ground (the contrast round)",
             "spec": "The ground is the tone's ink as a gradient (in dark, the tone mixed 45 then 34 percent into background); faded text in on-fill at 90 percent.",
             "today": "As of ebf2a56, drawn on the earlier gradient, the tone mixed 92 percent with on-fill (in dark, 80 and 62 percent into background), where on-fill fell below 4.5:1."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the change's direction and a narrow head",
-            "spec": "The arrow by direction (up, down, across when flat), else down for a leading - or −; the change under the title when the two do not fit one line whole.",
-            "today": "As of 2cd5396: down only for a leading -, no direction; the change on the title's line."
         },
         {
             "renderer": "sokkel-tui",

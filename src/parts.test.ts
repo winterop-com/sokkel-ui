@@ -207,6 +207,8 @@ import { LINK_WORDS, LinkLayer, type LinkLayerProps, type MapLink } from '@winte
 import { ZoneLayer, type Zone, type ZoneLayerProps } from '@winterop-com/sokkel-ui-maps/ZoneLayer'
 import type { LngLat } from '@winterop-com/sokkel-ui-maps/geometry'
 import { MAP_COMPASS_WORDS, MapCompass } from '@winterop-com/sokkel-ui-maps/MapCompass'
+import { MapLayerToggle } from '@winterop-com/sokkel-ui-maps/MapLayerToggle'
+import { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'
 import { MAP_COORDINATES_WORDS, MapCoordinates, scaleBar } from '@winterop-com/sokkel-ui-maps/MapCoordinates'
 import { MAP_FOLLOW_WORDS, MapFollow } from '@winterop-com/sokkel-ui-maps/MapFollow'
 import { MAP_GO_TO_WORDS, MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
@@ -11809,6 +11811,83 @@ const MAP_FOLLOW_ADAPTER: Adapter = {
     },
 }
 
+// Map layer toggle
+
+const LAYER_TOGGLES = once(() => ({
+    rest: drawMap(createElement(MapLayerToggle, { label: 'Zones', icon: createElement('svg'), visible: false })),
+    on: drawMap(createElement(MapLayerToggle, { label: 'Zones', icon: createElement('svg'), visible: true })),
+}))
+const MAP_LAYER_TOGGLE_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: { corner: MAP_CORNERS },
+    size: () => pieceWhere(mapButton(LAYER_TOGGLES().rest)),
+    paint: (_, name, state) => {
+        if (name === 'icon') return skip("the app's icon, in the button's ink")
+        return pieceWhere(mapButton(state === 'on' ? LAYER_TOGGLES().on : LAYER_TOGGLES().rest), state === 'hover' ? ['hover'] : [])
+    },
+    effect: () => skip('a layer toggle states no effects'),
+    keys: {
+        'Enter, Space (the button has focus)': () => {
+            const asked: boolean[] = []
+            return liveMap(
+                createElement(MapLayerToggle, {
+                    label: 'Zones',
+                    icon: createElement('svg'),
+                    onVisibleChange: (next: boolean) => asked.push(next),
+                }),
+                (box) => {
+                    const button = box.querySelector('button')
+                    // A native button: a browser presses it on Enter and Space, and the press is a click.
+                    if (button === null) return 'no native button, which Enter and Space press'
+                    act(() => button.click())
+                    if (asked.at(-1) !== false || button.getAttribute('aria-pressed') !== 'false')
+                        return 'a press does not hide a shown layer'
+                    act(() => button.click())
+                    return asked.at(-1) === true && button.getAttribute('aria-pressed') === 'true'
+                        ? true
+                        : 'a press does not show a hidden layer'
+                },
+            )
+        },
+    },
+    more: () => {
+        const named = liveMap(
+            createElement(MapLayerToggle, { label: 'Zones', icon: createElement('svg') }),
+            (box) => box.querySelector('button')?.getAttribute('aria-label') ?? undefined,
+        )
+        return [check('options.label (the button is named for the layer)', 'Zones', named)]
+    },
+}
+
+// Map note
+
+const NOTES = once(() => drawMap(createElement(MapNote, { icon: createElement('svg'), children: 'Press the map to set the start' })))
+const notePieces = (elements: El[]) => {
+    const note = elements.find((element) => element.attrs.role === 'status')
+    const icon = elements.find((element) => element.tag === 'span' && element.parent === note && element.attrs['aria-hidden'] !== undefined)
+    return { note, icon }
+}
+const MAP_NOTE_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: { corner: MAP_CORNERS },
+    size: (_, key) => {
+        const { note, icon } = notePieces(NOTES())
+        if (key === 'icon') return pieceWhere(icon)
+        return pieceWhere(note)
+    },
+    paint: (_, name) => pieceWhere(notePieces(NOTES())[name === 'icon' ? 'icon' : 'note']),
+    effect: () => skip('a map note states no effects'),
+    keys: {},
+    more: () => {
+        const { note } = notePieces(NOTES())
+        return [check('states.rest (the note is a status, so a screen reader says it)', 'status', note?.attrs.role)]
+    },
+}
+
 // Map compass
 
 const COMPASS = once(() => drawMap(createElement(MapCompass, {})))
@@ -15965,6 +16044,8 @@ const ADAPTERS: Record<string, Adapter> = {
     'map-go-to': MAP_GO_TO_ADAPTER,
     'map-follow': MAP_FOLLOW_ADAPTER,
     'map-compass': MAP_COMPASS_ADAPTER,
+    'map-layer-toggle': MAP_LAYER_TOGGLE_ADAPTER,
+    'map-note': MAP_NOTE_ADAPTER,
     'zone-layer': ZONE_LAYER_ADAPTER,
     'coverage-layer': COVERAGE_LAYER_ADAPTER,
     'link-layer': LINK_LAYER_ADAPTER,

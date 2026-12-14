@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Both tones on the tone's 6 percent wash with the 2px rule, the end corners rounded, the mark and title, the detail 24 in with backticks in the code face, the technical details unfolding, actions 24 in. Not yet: the mark's ink, code chips, announcements."
+            "state": "built",
+            "as_of": "9bb6d83",
+            "note": "Both tones on the tone's 6 percent wash with the 2px rule, the end corners rounded, the mark in its kind's ink and the title, the detail 24 in with code chips, the technical details unfolding, actions 24 in; error said as an alert and warning as status."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -182,13 +182,5 @@
             "The technical details are an Unfoldable: a native button with aria-expanded, shut at first, the raw message in a pre.",
             "ProblemLine, which Problem also exports, says a problem in one line with no box; it is not this part."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "gaps",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, Problem draws the box, the head, the detail, the technical details and the actions as specified. Not yet: the mark in the tone itself (critical, warning) where the spec says critical-ink and warning-ink; a detail's backticked parts in the code face with no muted chip (radius-sm, padded 4); and the announcement (no alert for an error, no status for a warning)."
-        }
-    ]
+    }
 }

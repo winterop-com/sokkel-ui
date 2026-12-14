@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
+        "sokkel-ui": {"state": "built", "as_of": "3481d46"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "bf83556",
@@ -34,7 +34,7 @@
     "options": {
         "zones": {
             "type": "rows",
-            "does": "Each zone { id, area, tone?, fill?, edge?, label? }: the area an outline of positions (longitude, latitude) or a polygon or multipolygon, holes included. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest), or plain, drawn in muted-foreground."
+            "does": "Each zone { id, area, tone?, fill?, edge?, label? }: the area an outline of positions (longitude, latitude) or a polygon or multipolygon, holes included. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground."
         },
         "fill": {
             "type": "text",

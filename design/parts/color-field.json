@@ -126,5 +126,20 @@
     },
     "samples": {"areaValue": [{"with": {"saturation": 70, "brightness": 85}, "says": "Saturation 70%, brightness 85%"}]},
     "appText": {"label": "The field's label.", "swatch": "Each swatch's name."},
+    "cells": {
+        "rows": 2,
+        "padX": 1,
+        "width": "The width its column gives it, as parts/text-field.",
+        "density": "Nothing changes, as parts/text-field.",
+        "pieces": {
+            "container": {
+                "rows": 1,
+                "padX": 1,
+                "note": "parts/text-field's frame and one-row control. Drawn bare (a schema form's inline row, which draws its own label): the control's one row alone, its issue mark at its end, its label naming it in the status line."
+            }
+        },
+        "glyphs": ["edge-start", "edge-end", "circle-alert", "triangle-alert", "focus-ring-start", "focus-ring-end"],
+        "note": "rows counts the label and the control; bare, the control alone. Only the frame and its bare form are written here yet. From sokkel-tui's proposal, section c46."
+    },
     "drift": []
 }

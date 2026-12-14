@@ -10,7 +10,11 @@
             "as_of": "0bab1c0",
             "note": "PaneTabs draws the strip and its rule, small-capital tabs over the primary line, counts, disabled tabs with their hints, tabs standing as their icons (the label in a tooltip) when the labels do not fit, close by the button, a middle click, Delete or Backspace, the arrows (wrapping), Home, End, Enter and Space, the shown tab's actions (PaneAction, xs ghost squares) then the add button or add menu, the more menu and the app's own controls at the end, menus opening up from a bottom pane, the three sizes, and the shown tab's content under the strip (show_with) or the strip alone for a panel the app draws (show). renderTab is each tab's egui Response in PaneTabsResponse::tabs, which the app wraps (a drag, a context menu)."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "edede76",
+            "note": "Strip and heavy rule, counts, close, icons mode, actions, add, more, end columns. Not yet: middle-click close, renderTab."
+        }
     },
     "summary": "A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one in the foreground over a line in the primary ink, then at the strip's end an add button, a more button with the pane's menu, and the app's own end controls. It holds which tab shows, and either draws the shown tab's content under it as their tabpanel or composes with a panel the app draws. side-panel heads its tabs with it, and dock's tabs form is it at the bottom.",
     "sources": {
@@ -196,6 +200,50 @@
         "tabs": "Each tab's label, its icon, its count, its hint and its content.",
         "menu": "The pane's menu items.",
         "label": "The tablist's name."
+    },
+    "cells": {
+        "rows": 2,
+        "padX": 1,
+        "width": "The width its pane gives it.",
+        "density": "Nothing changes: the strip is two rows at every size.",
+        "sizes": {"xs": {"rows": 2, "padX": 1}, "sm": {"rows": 2, "padX": 1}, "md": {"rows": 2, "padX": 1}},
+        "pieces": {
+            "strip": {
+                "rows": 2,
+                "padX": 1,
+                "note": "The tabs' row, then a row of rule in the strip's rule color (28 to 36 px is one row). No ground of its own; a column in at each end (4 px)."
+            },
+            "tabs": {
+                "gap": 1,
+                "note": "Tabs a column apart (2 px). Where the labels do not fit and every tab has an icon, each tab is its icon and its count; otherwise the labels scroll sideways to the focused tab, else the shown one, with no scroll bar."
+            },
+            "tab": {
+                "padX": 1,
+                "note": "A column of padding at each end (6 to 10 px), the label in upper case in the help role (450 is not bold in a cell; the wide tracking has no cell form), then a column and the count. Rest muted-foreground, hover and shown foreground, disabled faint. Focus: the ring is inset, so focus-ring-start and focus-ring-end stand in the tab's own end columns, its padding; without color the tab in reverse video. As its icon, its label is said in the status line on focus or under the pointer, a disabled tab's hint after it."
+            },
+            "count": {"note": "In the tab's own ink: 70 percent of it has no cell form."},
+            "line": {
+                "note": "In the rule's row under the shown tab, rule-heavy in the line's primary, a column in from each side (6 px), so it spans the tab's words; in ASCII = beside the rule's -, so it reads without color."
+            },
+            "close": {
+                "width": "3 columns at a closable tab's end (24 px): a column, x in the close ink, its end column.",
+                "note": "The hover ground under the x. Out of the tab order; Delete or Backspace on the tab closes it. A terminal closes a tab by the main button and the keys only: the middle click is not read (parts/button's cells)."
+            },
+            "end": {
+                "gap": 1,
+                "note": "A column apart: the shown tab's actions, add and more, then the columns the app keeps for its own controls."
+            },
+            "add": {
+                "width": "parts/button's ghost icon button, plus: xs at xs and sm, sm at md, three columns either way."
+            },
+            "more": {
+                "width": "parts/button's ghost icon button, ellipsis: xs at xs and sm, sm at md, three columns either way.",
+                "note": "Its menu is parts/dropdown-menu, at least 23 columns (192 px), down from a side pane and up from a bottom one, at the strip's start on a left pane and its end otherwise."
+            },
+            "panel": {"note": "The rows under the rule."}
+        },
+        "glyphs": ["rule", "rule-heavy", "x", "plus", "ellipsis", "focus-ring-start", "focus-ring-end"],
+        "note": "No floating tooltip: a disabled tab's hint, an icon tab's label and the close button's words (words.close, with Delete) are said in the status line (principle 23). From sokkel-tui's proposal, section c49."
     },
     "rendererSpecific": {
         "sokkel-ui": [

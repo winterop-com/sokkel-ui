@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Loading, refused, missing, not answering, a part refused and empty, framed or not, both tones, the diagnostic with code chips, the problems, Try again with its arrow, words. Not yet: the problems' hanging indent, the mark at 10, headingLevel, announcements."
+            "state": "built",
+            "as_of": "9bb6d83",
+            "note": "Loading, refused, missing, not answering, a part refused and empty, framed or not, both tones, the diagnostic with code chips, the problems with a hanging indent, Try again with its arrow, words; the mark at 10, headingLevel as an AccessKit heading level, loading said politely, failure said as an alert (status for warning)."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
@@ -250,27 +250,8 @@
         "sokkel-egui": [
             "The app picks the state by its constructor (loading, refused, missing, unreachable, empty) rather than by an HTTP status; the headings are the same.",
             "show returns true when Try again was pressed; retry(true) draws it.",
-            "An empty state with more than a sentence is the app's own drawing in the state's place, such as Empty; the content is the app's own drawing too."
+            "An empty state with more than a sentence is the app's own drawing in the state's place, such as Empty; the content is the app's own drawing too.",
+            "heading_level(PageStateHeading::H1 or H2) gives the heading AccessKit's heading role at that level; Plain, the default, leaves it a line."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "problems",
-            "spec": "A bulleted list padded 16 at its start, its lines with nothing between them, a wrapped line starting under its own text.",
-            "today": "As of ebf2a56, each problem a line of its own after a bullet and two spaces, 4 apart; a wrapped line runs under the bullet."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "mark's place",
-            "spec": "2 below the row's top, its center at 10.",
-            "today": "As of ebf2a56, centered in a 22 tall slot, its center at 11."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, PageState draws loading, refused, missing, not answering, a part refused and empty, framed or not, in both tones, with the diagnostic (code on a muted chip), the problems and Try again with its turning arrow, and words as fields. Not yet: headingLevel (the heading as the page's h1 or a part's h2 for AccessKit), and the announcements (polite while loading and for a warning, an alert for a failure)."
-        }
-    ]
+    }
 }
