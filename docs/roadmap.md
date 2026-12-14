@@ -607,8 +607,13 @@ to `plan.md` when it ships.
   stories built from them. Round 2 has landed: the workspace frame (`PaneTabs`, `DockLayout`, the
   top bar's center, a shell with no rail). Round 3 has landed: the `scene` engine add-on on
   three.js (`SceneCanvas`, `ViewportOverlay`, `AxisGizmo`, `TransformTools`, `TransformSpace`) and
-  `examples/scene-editor`, which uses every part of the three rounds. Left: the existing examples
-  adopt the new parts where they fit.
+  `examples/scene-editor`, which uses every part of the three rounds. The other examples took them
+  up where they fit (2026-12-14): cut's editor docks its panes with the timeline across the bottom
+  and keeps its clip inspector in property rows; studio's step settings are an inline schema form,
+  its problems and run log stand in pane tabs, the schema editor's problems too, and a run's log is
+  a `LogView` shown by level and searched, where a line's step picks that step on the run's graph;
+  and the camera watch edits a zone in property rows. The forms with a sentence under each field (the metrics
+  panel editor, the chart builder, a widget's options) stay forms.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial

@@ -224,7 +224,7 @@ export function RunPage({ id }: { id: string }) {
                 }
                 second={
                     <Pane title="Log" meta={counted(run.log.length, 'line')}>
-                        <RunLog run={run} />
+                        <RunLog run={run} onStep={setChosen} />
                     </Pane>
                 }
             />
