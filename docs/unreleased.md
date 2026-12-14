@@ -95,6 +95,13 @@ release and empties it.
   whether one is given). `CheckboxField` takes `reason` too: its box stays in the tab order,
   `aria-disabled`, says why over the row, and has the reason as its description.
 
+- `issuePlacement="below"` on `Field` and the entry fields (`TextField`, the typed fields,
+  `SelectField`, `SecretField`, `TagsField`, `YesNoField`): the issues are said as lines under the
+  control, each in its tone's ink after its mark with its detail and actions, rather than behind the
+  issue mark, for a short form where the reason is the one thing to read; the control's description
+  names them (`describedBy` takes `issuesBelow`). `mark` stays the default. `IssuePlacement` is
+  exported from `Field`.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

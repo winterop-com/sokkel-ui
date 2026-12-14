@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { Field, type FieldWords, type RequiredMark } from './Field'
+import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from './Field'
 import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
@@ -51,6 +51,11 @@ export interface SelectFieldProps {
     /** Why the value is refused, as one critical issue. */
     error?: string | null
     issues?: readonly Issue[]
+    /**
+     * Where the issues are said: behind the issue mark at the select's end (`mark`), or as lines under
+     * the select in their ink (`below`), for a short form where the reason is the one thing to read.
+     */
+    issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     options: readonly SelectFieldOption[]
@@ -101,6 +106,7 @@ export function SelectField({
     fallback,
     error,
     issues = [],
+    issuePlacement,
     issueOpen,
     onIssueOpenChange,
     options,
@@ -147,6 +153,7 @@ export function SelectField({
             required={required}
             requiredMark={requiredMark}
             issues={all}
+            issuePlacement={issuePlacement}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
             reason={reason}
@@ -167,7 +174,13 @@ export function SelectField({
                     autoFocus={autoFocus}
                     aria-invalid={invalid}
                     aria-required={required === true || undefined}
-                    aria-describedby={describedBy(id, { help, description, fallback, reason })}
+                    aria-describedby={describedBy(id, {
+                        help,
+                        description,
+                        fallback,
+                        reason,
+                        issuesBelow: issuePlacement === 'below' && all.length > 0,
+                    })}
                     className={cn('w-full', mono && 'font-mono')}
                 >
                     {drawn ? <SelectValue placeholder={placeholder}>{shown}</SelectValue> : <SelectValue placeholder={placeholder} />}

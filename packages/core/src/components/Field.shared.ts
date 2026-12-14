@@ -18,7 +18,8 @@ export function shutBy(reason: unknown): boolean {
 
 /**
  * The `aria-describedby` a control in a `Field` takes, naming its description, its help, its
- * fallback and the reason it is shut; an issue speaks from its mark.
+ * fallback, the reason it is shut, and its issues when they are said under it; an issue behind the
+ * mark speaks from the mark.
  */
 export function describedBy(
     id: string,
@@ -27,10 +28,20 @@ export function describedBy(
         description,
         fallback,
         reason,
-    }: { help?: unknown; description?: unknown; fallback?: unknown; reason?: unknown; error?: string | null },
+        issuesBelow,
+    }: {
+        help?: unknown
+        description?: unknown
+        fallback?: unknown
+        reason?: unknown
+        /** The field says its issues under the control (`issuePlacement="below"`) and has one now. */
+        issuesBelow?: boolean
+        error?: string | null
+    },
 ): string | undefined {
     const ids = [
         description === undefined ? null : `${id}-description`,
+        issuesBelow === true ? `${id}-issues` : null,
         help === undefined ? null : `${id}-help`,
         fallback === undefined ? null : `${id}-fallback`,
         shutBy(reason) ? `${id}-reason` : null,
