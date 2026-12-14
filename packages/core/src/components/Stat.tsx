@@ -118,6 +118,7 @@ export function Stat({
             </span>
             <div className={cn(through, 'flex min-w-0 flex-wrap items-baseline gap-x-2', tile && 'mt-1')}>
                 <span
+                    data-slot="stat-value"
                     className={cn(
                         'min-w-0 text-balance wrap-break-word tabular-nums',
                         size === 'lg'
@@ -149,11 +150,18 @@ export function Stat({
                 )}
             </div>
             {note !== undefined && (
-                <span className={cn(through, tile ? 'text-help text-pretty text-muted-foreground' : 'text-xs text-muted-foreground')}>
+                <span
+                    data-slot="stat-note"
+                    className={cn(through, tile ? 'text-help text-pretty text-muted-foreground' : 'text-xs text-muted-foreground')}
+                >
                     {note}
                 </span>
             )}
-            {trend !== undefined && <div className={cn(through, 'mt-1')}>{trend}</div>}
+            {trend !== undefined && (
+                <div data-slot="stat-trend" className={cn(through, 'mt-1')}>
+                    {trend}
+                </div>
+            )}
         </div>
     )
 }

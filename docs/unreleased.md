@@ -150,6 +150,11 @@ release and empties it.
   `valueAs="instant"` too: the day an instant falls on in the zone, given back as that day's first
   moment there. `lib/dates` gains the conversions, `wallClockOf` and `instantOf`.
 
+- `KpiRow`'s `phone="scroll"`: below `md` the figures stand on one short line at a smaller size,
+  without their notes and trends, scrolling sideways with faded edges as `ChipBar` does, so a map
+  or a table under the row starts high on a phone; `wrap`, two to a line, stays the default. A
+  `Stat`'s value, note and trend carry `data-slot` (`stat-value`, `stat-note`, `stat-trend`).
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and
