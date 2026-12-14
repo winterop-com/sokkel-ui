@@ -489,6 +489,21 @@ export const Tiles: StoryObj = {
         </Columns>
     ),
 }
+/**
+ * Tiles with long values in a row of three: a word for an empty count and a large figure. A tile's
+ * value steps down a size when the tile is narrow and wraps at its spaces, so at a phone's width
+ * it stays inside its card.
+ */
+export const NarrowTiles: StoryObj = {
+    name: 'Narrow tiles',
+    render: () => (
+        <Columns count={3} min="xs" gap="md">
+            <Stat variant="tile" label="Last failure" value="Nothing yet" note="Since Monday" />
+            <Stat variant="tile" dot="var(--status-succeeded)" label="Rows exported" value="1,284,302" note="nightly-export" />
+            <Stat variant="tile" dot="var(--status-queued)" label="Queued" value={42} note="Waiting for a worker" emphasis size="lg" />
+        </Columns>
+    ),
+}
 /** A run's steps as a timeline in their tones, the last one still running, and a job's history of changes. */
 export const Timelines: StoryObj = { name: 'Timeline', render: () => <Events /> }
 /**
