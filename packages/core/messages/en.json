@@ -824,6 +824,7 @@
     "numberField.example": "As in {sample}.",
     "numberField.increase": "Increase",
     "numberField.over": "Enter {max} or less",
+    "numberField.places": "Enter at most {count, plural, one {# decimal} other {# decimals}}",
     "numberField.under": "Enter {min} or more",
     "numberField.unreadable": "Enter a number",
     "numberField.use": "Use {bound}",

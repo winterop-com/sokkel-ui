@@ -823,6 +823,7 @@
     "numberField.decrease": "Reduser",
     "numberField.example": "For eksempel {sample}.",
     "numberField.increase": "Øk",
+    "numberField.places": "Skriv inn høyst {count, plural, one {# desimal} other {# desimaler}}",
     "numberField.over": "Skriv inn {max} eller mindre",
     "numberField.under": "Skriv inn {min} eller mer",
     "numberField.unreadable": "Skriv inn et tall",

@@ -1,13 +1,13 @@
 {
     "forms": {
         "engines": ["dnd-kit"],
-        "start": 204.1,
+        "start": 204.4,
         "lazy": 112.5,
         "css": 48.4
     },
     "forms-lean": {
         "engines": ["dnd-kit"],
-        "start": 204.1,
+        "start": 204.4,
         "lazy": 112.5,
         "css": 24.9
     },

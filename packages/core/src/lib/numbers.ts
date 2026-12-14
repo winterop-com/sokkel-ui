@@ -81,6 +81,21 @@ function decimals(value: number): number {
     return point < 0 ? 0 : written.length - point - 1
 }
 
+/**
+ * A number with its point moved `places` to the right (to the left when negative), through its
+ * written form, so 1.005 moved 2 is 100.5 and not 100.49999: whole units to minor units and back.
+ */
+export function movePoint(value: number, places: number): number {
+    if (places === 0 || !Number.isFinite(value)) return value
+    const [digits, power = '0'] = String(value).split('e')
+    return Number(`${digits}e${String(Number(power) + places)}`)
+}
+
+/** Whether a number has no more than `places` decimals. */
+export function withinPlaces(value: number, places: number): boolean {
+    return Number.isInteger(movePoint(value, places))
+}
+
 /** A number kept within `min` and `max`, either of which may be missing. */
 export function clampNumber(value: number, min?: number, max?: number): number {
     return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value))

@@ -876,6 +876,14 @@
             "types": "./dist/components/MetaLine.d.ts",
             "import": "./dist/components/MetaLine.js"
         },
+        "./Money": {
+            "types": "./dist/components/Money.d.ts",
+            "import": "./dist/components/Money.js"
+        },
+        "./MoneyField": {
+            "types": "./dist/components/MoneyField.d.ts",
+            "import": "./dist/components/MoneyField.js"
+        },
         "./NavBar": {
             "types": "./dist/components/NavBar.d.ts",
             "import": "./dist/components/NavBar.js"
@@ -2439,6 +2447,10 @@
         "./lib/message-format": {
             "types": "./dist/lib/message-format.d.ts",
             "import": "./dist/lib/message-format.js"
+        },
+        "./lib/money": {
+            "types": "./dist/lib/money.d.ts",
+            "import": "./dist/lib/money.js"
         },
         "./lib/numbers": {
             "types": "./dist/lib/numbers.d.ts",

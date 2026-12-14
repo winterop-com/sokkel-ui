@@ -823,6 +823,7 @@
     "numberField.decrease": "Bawasan",
     "numberField.example": "Gaya ng {sample}.",
     "numberField.increase": "Dagdagan",
+    "numberField.places": "Maglagay ng hanggang {count, plural, one {# decimal} other {# decimal}}",
     "numberField.over": "Maglagay ng {max} o mas mababa",
     "numberField.under": "Maglagay ng {min} o mas mataas",
     "numberField.unreadable": "Maglagay ng numero",
