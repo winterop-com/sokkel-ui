@@ -41,6 +41,7 @@ import {
     ShellFootCell,
     ShellPalette,
     ShellPaletteOpen,
+    ShellPanelSlot,
     ShellPanelStrip,
     ShellPanelToggle,
     ShellRailAsk,
@@ -51,14 +52,25 @@ import {
     ShellTopSlot,
     ShellTrail,
     ShellTrailAsk,
+    type PanelHold,
     type RailMode,
     type ShellSlot,
     type StatedTrail,
 } from './shell-context'
 import { useWords } from '../lib/words'
-import { SHELL_PART, awaitHeading, focusedNow, headingMarks, watchInput } from './Shell.shared'
+import { SHELL_PANEL_PART, SHELL_PART, awaitHeading, focusedNow, headingMarks, watchInput } from './Shell.shared'
 
-export { SHELL_PART, SHELL_WORDS, awaitHeading, focusHeading, headingMarks, watchInput, overSearch } from './Shell.shared'
+export {
+    SHELL_PANEL_PART,
+    SHELL_PANEL_WORDS,
+    SHELL_PART,
+    SHELL_WORDS,
+    awaitHeading,
+    focusHeading,
+    headingMarks,
+    watchInput,
+    overSearch,
+} from './Shell.shared'
 
 export type { ShortcutGroup } from '../lib/shortcut-groups'
 export type { RailMode } from './shell-context'
@@ -301,6 +313,41 @@ export function Shell({
     const [topSlot, setTopTarget] = useSlot()
     const topShown = topSlot.shown
     const [headSlot, setHeadTarget] = useSlot()
+    // A screen's own side panel, drawn in place of `panel` while it is mounted, its open state held by the screen.
+    const [panelClaims, setPanelTarget] = useSlot()
+    const [holds, setHolds] = useState<Readonly<Record<string, PanelHold>>>({})
+    const panelTells = useRef(new Map<string, (open: boolean) => void>())
+    const hold = useCallback((id: string, held: PanelHold, onOpenChange: (open: boolean) => void) => {
+        panelTells.current.set(id, onOpenChange)
+        setHolds((now) => {
+            const was = now[id]
+            return was !== undefined && was.open === held.open && was.show === held.show && was.hide === held.hide
+                ? now
+                : { ...now, [id]: held }
+        })
+    }, [])
+    const claimPanel = panelClaims.claim
+    // A screen's hold goes with its claim.
+    const claimHeld = useCallback(
+        (id: string) => {
+            const release = claimPanel(id)
+            return () => {
+                release()
+                panelTells.current.delete(id)
+                setHolds((now) => Object.fromEntries(Object.entries(now).filter(([one]) => one !== id)))
+            }
+        },
+        [claimPanel],
+    )
+    const panelSlot = useMemo<ShellPanelSlot>(
+        () => ({ target: panelClaims.target, shown: panelClaims.shown, claim: claimHeld, hold }),
+        [panelClaims.target, panelClaims.shown, claimHeld, hold],
+    )
+    const screenPanel = panelClaims.shown
+    const screenHold = screenPanel === undefined ? undefined : holds[screenPanel]
+    const showPanel = screenHold?.show ?? words.showPanel
+    const hidePanel = screenHold?.hide ?? words.hidePanel
+    const hasPanel = panel !== undefined || screenPanel !== undefined
     // The trails screens state for the top bar while they are mounted, the latest last.
     const [trails, setTrails] = useState<readonly { id: string; stated: StatedTrail }[]>([])
     const stateTrail = useCallback((id: string, stated: StatedTrail) => {
@@ -332,19 +379,27 @@ export function Shell({
     const [footCell, setFootCell] = useState<HTMLDivElement | null>(null)
     const wide = useMedia(WIDE, true)
     const [ownOpen, setOwnOpen] = useState<boolean | null>(null)
-    const open = panelOpen ?? ownOpen ?? wide
+    const heldOpen = screenPanel === undefined ? panelOpen : screenHold?.open
+    const open = heldOpen ?? ownOpen ?? wide
     const roomy = useMedia(ROOMY, true)
-    const crowded = panel !== undefined && open && wide && !roomy
+    const crowded = hasPanel && open && wide && !roomy
     const setOpen = (next: boolean) => {
-        if (panelOpen === undefined) setOwnOpen(next)
-        onPanelOpenChange?.(next)
+        if (heldOpen === undefined) setOwnOpen(next)
+        if (screenPanel === undefined) onPanelOpenChange?.(next)
+        else panelTells.current.get(screenPanel)?.(next)
+    }
+    // A screen's panel, or the app's back again, starts as the shell starts a panel of its own.
+    const [panelSeen, setPanelSeen] = useState(screenPanel)
+    if (panelSeen !== screenPanel) {
+        setPanelSeen(screenPanel)
+        setOwnOpen(null)
     }
     // A panel opened over a narrow window closes when the window is widened to the column, and
     // is not carried back over the content when it narrows again.
     const [wasWide, setWasWide] = useState(wide)
     if (wasWide !== wide) {
         setWasWide(wide)
-        if (panelOpen === undefined) setOwnOpen(null)
+        if (heldOpen === undefined) setOwnOpen(null)
     }
     // With a foot or a bottom strip the frame is a grid, so the rail's foot can sit in the corner cell.
     const docked = bottom !== undefined || foot !== undefined
@@ -434,7 +489,7 @@ export function Shell({
     // The side panel's tabs, handed up for the strip, and the ids the strip and the panel share.
     const [stripTabs, setStripTabs] = useState<PanelTabs | null>(null)
     const stripBase = useId()
-    const stripping = panelStrip && panel !== undefined && mobile && stripTabs !== null && stripTabs.tabs.length > 0
+    const stripping = panelStrip && hasPanel && mobile && stripTabs !== null && stripTabs.tabs.length > 0
     const stripContext = useMemo<PanelStrip | undefined>(
         () =>
             panelStrip
@@ -444,7 +499,7 @@ export function Shell({
     )
     // A hidden rail opens as the drawer at every width.
     const drawerRef = useOverlay(drawer && !railNone && (mobile || railHidden), { onClose: closeDrawer })
-    const panelRef = useOverlay(panel !== undefined && !wide && open, { onClose: () => setOpen(false), inert: false })
+    const panelRef = useOverlay(hasPanel && !wide && open, { onClose: () => setOpen(false), inert: false })
     const [main, setMain] = useState<HTMLElement | null>(null)
     // The page's area, its head and its scroller, where its heading is looked for.
     const [page, setPage] = useState<HTMLElement | null>(null)
@@ -455,12 +510,12 @@ export function Shell({
     if (moved[0] !== routeKey) setMoved([routeKey, headingMarks(page), focusedNow()])
     useEffect(() => (page && moved[1] ? awaitHeading(page, moved[1], undefined, moved[2]) : undefined), [moved, page])
 
-    const toggle = panel !== undefined && !stripping && (
+    const toggle = hasPanel && !stripping && (
         <button
             type="button"
-            aria-label={open ? words.hidePanel : words.showPanel}
+            aria-label={open ? hidePanel : showPanel}
             aria-pressed={open}
-            title={open ? words.hidePanel : words.showPanel}
+            title={open ? hidePanel : showPanel}
             data-window-no-drag
             className={cn(
                 'absolute top-[calc(env(safe-area-inset-top)+(var(--spacing-shell-top)-var(--density-control))/2)] right-[calc(env(safe-area-inset-right)+0.5rem)] z-dialog flex size-(--density-control) items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
@@ -496,7 +551,7 @@ export function Shell({
                     data-window-drag={desktop === undefined ? undefined : ''}
                     className={cn(
                         'flex h-shell-top shrink-0 items-center gap-2 border-b border-border-strong bg-sidebar px-3 max-md:has-[[data-slot=top-bar-center]]:h-auto max-md:has-[[data-slot=top-bar-center]]:min-h-shell-top',
-                        panel !== undefined && !(open && wide) && !stripping && 'pr-12',
+                        hasPanel && !(open && wide) && !stripping && 'pr-12',
                         // The room for the window's buttons is the rail's to leave where a rail shows, and
                         // the top bar's where none does or a collapsed rail or a strip is narrower than it.
                         lights &&
@@ -544,7 +599,7 @@ export function Shell({
     )
     const panels = (
         <>
-            {panel !== undefined && wide && (
+            {hasPanel && wide && (
                 // The column eases between none and the panel's own width; the panel inside keeps its width throughout.
                 <div
                     inert={!open}
@@ -555,13 +610,14 @@ export function Shell({
                     )}
                 >
                     <div className="flex min-w-0 overflow-hidden">
-                        <div className="flex w-max">
-                            <ShellPanelToggle value>{panel}</ShellPanelToggle>
+                        {/* A screen's `ShellPanel` draws into this box, in place of `panel`, while it is mounted. */}
+                        <div ref={setPanelTarget} className="flex w-max">
+                            {screenPanel === undefined && <ShellPanelToggle value>{panel}</ShellPanelToggle>}
                         </div>
                     </div>
                 </div>
             )}
-            {panel !== undefined && !wide && (
+            {hasPanel && !wide && (
                 <div
                     ref={panelRef}
                     inert={!open}
@@ -575,12 +631,13 @@ export function Shell({
                 >
                     <button
                         type="button"
-                        aria-label={words.hidePanel}
+                        aria-label={hidePanel}
                         tabIndex={open ? undefined : -1}
                         className={cn('absolute inset-0 bg-scrim transition-opacity duration-base', open ? 'opacity-100' : 'opacity-0')}
                         onClick={() => setOpen(false)}
                     />
                     <div
+                        ref={setPanelTarget}
                         data-overlay
                         className={cn(
                             'absolute flex bg-sidebar pr-[env(safe-area-inset-right)] shadow-pop transition-transform duration-base ease-motion',
@@ -591,7 +648,7 @@ export function Shell({
                             open ? 'translate-0' : stripping ? 'translate-y-full' : 'translate-x-full',
                         )}
                     >
-                        <ShellPanelToggle value>{panel}</ShellPanelToggle>
+                        {screenPanel === undefined && <ShellPanelToggle value>{panel}</ShellPanelToggle>}
                     </div>
                 </div>
             )}
@@ -633,13 +690,15 @@ export function Shell({
                                 <ShellRailMode value={railMode ?? (crowded ? 'collapsed' : undefined)}>
                                     <ShellScroller value={main}>
                                         <ShellPanelStrip value={stripContext}>
-                                            <ShellTopSlot value={topSlot}>
-                                                <ShellHeadSlot value={headSlot}>
-                                                    <ShellTrailAsk value={stateTrail}>
-                                                        <CommandRegistry value={commandRegistry.registry}>{node}</CommandRegistry>
-                                                    </ShellTrailAsk>
-                                                </ShellHeadSlot>
-                                            </ShellTopSlot>
+                                            <ShellPanelSlot value={panelSlot}>
+                                                <ShellTopSlot value={topSlot}>
+                                                    <ShellHeadSlot value={headSlot}>
+                                                        <ShellTrailAsk value={stateTrail}>
+                                                            <CommandRegistry value={commandRegistry.registry}>{node}</CommandRegistry>
+                                                        </ShellTrailAsk>
+                                                    </ShellHeadSlot>
+                                                </ShellTopSlot>
+                                            </ShellPanelSlot>
                                         </ShellPanelStrip>
                                     </ShellScroller>
                                 </ShellRailMode>
@@ -821,6 +880,63 @@ export function ShellTop({ children }: ShellTopProps) {
     const id = useId()
     useBeforePaint(() => claim?.(id), [claim, id])
     return slot?.target && slot.shown === id ? createPortal(children, slot.target) : null
+}
+
+export interface ShellPanelProps {
+    /** The screen's side panel, a `SidePanel` with its detail. */
+    children: ReactNode
+    /** Whether the panel is open, held by the screen with `onOpenChange`. */
+    open?: boolean
+    /**
+     * Whether the panel starts open when `open` is not given. Left off too, the shell holds it as it
+     * holds a panel of its own: open on a wide window, closed on a narrow one.
+     */
+    defaultOpen?: boolean
+    /** Told when the panel's toggle, a press beside its sheet, Escape or a tab of the strip opens or closes it. */
+    onOpenChange?: (open: boolean) => void
+    /** The words of the panel's toggle, which name what it holds in place of the shell's. */
+    words?: Partial<ShellPanelWords>
+}
+
+export interface ShellPanelWords {
+    /** The toggle's name while the panel is closed. */
+    show: string
+    /** The toggle's name while the panel is open, and the press beside its sheet's. */
+    hide: string
+}
+
+/**
+ * Hands the shell a screen's side panel while the screen is mounted, in place of `Shell`'s `panel`,
+ * as `ShellTop` hands it the top bar: the screen keeps its detail with its state, and the shell
+ * stands it as its right column on a wide window and as its sheet on a narrow one, with the toggle
+ * in the window's corner (named by `words`) and the strip of `panelStrip`. `open` with
+ * `onOpenChange` holds whether it shows, so a list opens it on the row chosen and the screen closes
+ * it as the row goes; `defaultOpen` starts it so and the screen holds it from there; with neither
+ * the shell holds it, open on a wide window. The latest screen to hand one goes before an earlier
+ * one, and `panel` is back once none is mounted. Outside a `Shell` it draws nothing.
+ */
+export function ShellPanel({ children, open, defaultOpen, onOpenChange, words: given }: ShellPanelProps) {
+    const slot = useContext(ShellPanelSlot)
+    const words = useWords(SHELL_PANEL_PART, given)
+    const [own, setOwn] = useState(defaultOpen)
+    const held = open ?? own
+    const tell = useRef((next: boolean) => onOpenChange?.(next))
+    useEffect(() => {
+        tell.current = (next) => {
+            if (open === undefined && own !== undefined) setOwn(next)
+            onOpenChange?.(next)
+        }
+    })
+    const answer = useCallback((next: boolean) => tell.current(next), [])
+    const claim = slot?.claim
+    const hold = slot?.hold
+    const id = useId()
+    useBeforePaint(() => claim?.(id), [claim, id])
+    useBeforePaint(
+        () => hold?.(id, { open: held, show: words.show, hide: words.hide }, answer),
+        [hold, id, held, words.show, words.hide, answer],
+    )
+    return slot?.target && slot.shown === id ? createPortal(<ShellPanelToggle value>{children}</ShellPanelToggle>, slot.target) : null
 }
 
 export interface ShellHeadProps {

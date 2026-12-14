@@ -24,7 +24,7 @@ import { formatClock } from './format'
 import { Log } from './pages/Log'
 import { isNight, setNight, Settings } from './pages/Settings'
 import { Tasks } from './pages/Tasks'
-import { followTrack, shownAt, Watch, WatchPanel, WatchTimeline } from './pages/Watch'
+import { followTrack, shownAt, Watch, WatchTimeline } from './pages/Watch'
 import { Zones } from './pages/Zones'
 import { TaskDialog } from './parts/TaskDialog'
 import { setSettings } from './settings'
@@ -173,7 +173,6 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 paletteFilter="terms"
                 desktop={frame.desktop}
                 route={overlay.route.join('/')}
-                panel={place === 'watch' && !missing ? <WatchPanel /> : undefined}
                 bottom={place === 'watch' && !missing ? <WatchTimeline /> : undefined}
                 rail={
                     <Rail

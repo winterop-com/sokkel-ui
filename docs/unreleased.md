@@ -160,6 +160,13 @@ release and empties it.
   `steps.length`, the steps before it done and no longer pressable, no Back or Cancel, and the
   step's own `actions` as the footer's verbs (`WizardAfter`).
 
+- `ShellPanel` (`@winterop-com/sokkel-ui/Shell`): a screen hands the shell its side panel while it is
+  mounted, in place of `Shell`'s `panel`, as `ShellTop` does the top bar, so a page's detail stands as
+  the shell's right column on a wide window and as its sheet on a narrow one rather than under the
+  page. `open`, `defaultOpen` and `onOpenChange` hold it from the screen (left off, the shell holds it
+  as its own); `words` name its toggle (`shellPanel.show`, `shellPanel.hide`: "Show the details",
+  "Hide the details"). `panel` is back once no screen hands one.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

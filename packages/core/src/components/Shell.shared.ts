@@ -1,5 +1,5 @@
 import type { WordsPart } from '../lib/words'
-import type { HeadingMarks, ShellWords } from './Shell'
+import type { HeadingMarks, ShellPanelWords, ShellWords } from './Shell'
 
 export { overSearch } from '../lib/shortcuts'
 
@@ -88,3 +88,12 @@ export const SHELL_WORDS: ShellWords = {
 
 /** Where a catalog holds a shell's words. */
 export const SHELL_PART: WordsPart<ShellWords> = { id: 'shell', words: SHELL_WORDS }
+
+/** The words of a screen's side panel in English: its toggle's, in place of the shell's while it is shown. */
+export const SHELL_PANEL_WORDS: ShellPanelWords = {
+    show: 'Show the details',
+    hide: 'Hide the details',
+}
+
+/** Where a catalog holds a screen's side panel's words. */
+export const SHELL_PANEL_PART: WordsPart<ShellPanelWords> = { id: 'shellPanel', words: SHELL_PANEL_WORDS }

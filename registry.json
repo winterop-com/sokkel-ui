@@ -7822,7 +7822,7 @@
             "dependencies": [
                 "@winterop-com/sokkel-ui@0.41.6"
             ],
-            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { Shell, Page, ShellTop, ShellHead } from '@winterop-com/sokkel-ui/Shell'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { Shell, Page, ShellTop, ShellPanel, ShellHead } from '@winterop-com/sokkel-ui/Shell'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
             "categories": [
                 "Frame and navigation"
             ],
@@ -7833,6 +7833,7 @@
                     "Shell",
                     "Page",
                     "ShellTop",
+                    "ShellPanel",
                     "ShellHead"
                 ],
                 "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-shell--search-and-palette"

@@ -1233,6 +1233,8 @@
     "shell.openShortcuts": "Ipakita ang mga keyboard shortcut",
     "shell.panelTabs": "Panel",
     "shell.showPanel": "Ipakita ang panel",
+    "shellPanel.hide": "Itago ang mga detalye",
+    "shellPanel.show": "Ipakita ang mga detalye",
     "shortcutsDialog.general": "Pangkalahatan",
     "shortcutsDialog.sequence": "pagkatapos",
     "shortcutsDialog.title": "Mga keyboard shortcut",

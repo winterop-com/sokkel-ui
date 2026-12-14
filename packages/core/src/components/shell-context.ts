@@ -76,6 +76,23 @@ export interface ShellSlot {
     claim: (id: string) => () => void
 }
 
+/** What a screen states of the side panel it hands the shell: whether it is open, and its toggle's words. */
+export interface PanelHold {
+    /** Whether the panel is open; undefined leaves it to the shell. */
+    open: boolean | undefined
+    show: string
+    hide: string
+}
+
+/** The shell's side panel as a screen fills it with `ShellPanel`, and how the screen holds the panel's open state. */
+export interface ShellPanelSlot extends ShellSlot {
+    /** States the claim's panel, and what to tell when it opens or closes. */
+    hold: (id: string, held: PanelHold, onOpenChange: (open: boolean) => void) => void
+}
+
+/** The shell's side panel as a screen fills it with `ShellPanel`; undefined outside a shell. */
+export const ShellPanelSlot = createContext<ShellPanelSlot | undefined>(undefined)
+
 /** The shell's top bar as a screen fills it with `ShellTop`; undefined outside a shell. */
 export const ShellTopSlot = createContext<ShellSlot | undefined>(undefined)
 
