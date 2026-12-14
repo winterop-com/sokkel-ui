@@ -14,6 +14,12 @@ describe('Money', () => {
         expect(html).toContain('whitespace-nowrap')
     })
 
+    it('draws the sum it replaces struck through, said as one phrase', () => {
+        const html = renderToStaticMarkup(<Money value={7200} was={9000} currency="USD" />)
+        expect(html).toContain('<span class="sr-only">Was $90.00, now $72.00</span>')
+        expect(html).toMatch(/<s aria-hidden="true" class="text-muted-foreground">\$90.00<\/s>/)
+    })
+
     it('follows the provider’s locale', () => {
         const html = renderToStaticMarkup(
             <LocaleProvider locale="nb-NO">

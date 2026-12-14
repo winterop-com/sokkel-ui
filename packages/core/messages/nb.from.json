@@ -810,6 +810,7 @@
     "miniMonth.previous": "Previous month",
     "miniMonth.title": "{month, date, ::MMMMyyyy}",
     "miniMonth.weekday": "{date, date, ::EEEEE}",
+    "money.was": "Was {was}, now {now}",
     "navBar.menu": "Open the navigation",
     "navBar.navigation": "Main",
     "notFound.detail": "There is no page at {address}.",

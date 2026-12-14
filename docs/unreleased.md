@@ -16,6 +16,9 @@ release and empties it.
   where the locale puts it (`currency`, `exponent`, `display`, `locale`).
 - `NumberField`'s `places`: the most decimals a number takes, one typed with more said with the new
   word `numberField.places` and not taken.
+- `Money`'s `was`: the sum it replaces, drawn before it struck through in the muted ink and said to
+  a screen reader as one phrase, "Was $90.00, now $72.00" (`money.was`), for a lowered price in a
+  row's `aside`.
 
 ## Fixed
 

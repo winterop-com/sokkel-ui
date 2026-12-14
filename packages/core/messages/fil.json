@@ -810,6 +810,7 @@
     "miniMonth.previous": "Nakaraang buwan",
     "miniMonth.title": "{month, date, ::MMMMyyyy}",
     "miniMonth.weekday": "{date, date, ::EEEEE}",
+    "money.was": "Dati {was}, ngayon {now}",
     "navBar.menu": "Buksan ang navigation",
     "navBar.navigation": "Pangunahin",
     "notFound.detail": "Walang pahina sa {address}.",
