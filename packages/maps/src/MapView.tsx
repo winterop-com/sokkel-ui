@@ -566,6 +566,8 @@ export function MapView({
     const armed = useRef(false)
     const pendingStyle = useRef(true)
     const moved = useRef(false)
+    /** The hold a part such as a follow has on the camera, until it lets go or the camera is taken from it. */
+    const holder = useRef<object | null>(null)
     const lastFit = useRef('')
     /** The bounds the map last framed, so new ones can be told from the same ones again. */
     const framedOn = useRef<string | null>(null)
@@ -592,6 +594,15 @@ export function MapView({
     const [labels] = useState(labelRegistry)
     const holdCamera = useCallback(() => {
         moved.current = true
+        const hold = {}
+        holder.current = hold
+        return () => {
+            if (holder.current !== hold) return
+            holder.current = null
+            if (fixedNow.current) return
+            moved.current = false
+            fitNow.current(true)
+        }
     }, [])
     const leanNow = useRef(lean)
     const flightNow = useRef(flight)
@@ -663,12 +674,14 @@ export function MapView({
         [map, stage, corners, fitTarget, maxFitZoom],
     )
     const fitNow = useRef(fit)
+    const fixedNow = useRef(fixed)
     const shownBasemapRef = useRef(shownBasemap)
     const fallbackRef = useRef(fallbackBasemap)
     // Whether a tile of the basemap drawn has loaded, so a later failure is one tile's, not the basemap's.
     const tileLoaded = useRef(false)
     useEffect(() => {
         fitNow.current = fit
+        fixedNow.current = fixed
         shownBasemapRef.current = shownBasemap
         fallbackRef.current = fallbackBasemap
     })
@@ -791,6 +804,7 @@ export function MapView({
             }
             if (hit.entry.click?.(hit.feature) === true) {
                 moved.current = true
+                holder.current = null
                 return
             }
             const id: unknown = hit.feature.properties[ID_PROPERTY]
@@ -817,7 +831,10 @@ export function MapView({
             if ('originalEvent' in event && zoomedByHand(event.originalEvent as Event | undefined)) whole.current = null
         })
         instance.on('movestart', (event) => {
-            if ('originalEvent' in event && event.originalEvent !== undefined) moved.current = true
+            if ('originalEvent' in event && event.originalEvent !== undefined) {
+                moved.current = true
+                holder.current = null
+            }
             setIdle(false)
         })
         instance.on('dataloading', () => setIdle(false))
@@ -1105,7 +1122,10 @@ export function MapView({
         // A long way out or in takes longer, so the ground is not rushed past.
         const far = zoom === null ? 1 : Math.min(2.5, Math.max(1, Math.abs(zoom - map.getZoom()) / 3))
         const length = calm() ? 0 : MORPH_MS * Math.abs(target - from) * far
-        if (zoom !== null) moved.current = true
+        if (zoom !== null) {
+            moved.current = true
+            holder.current = null
+        }
         setIdle(false)
         const cancel = roll(map, {
             from,
@@ -1151,6 +1171,7 @@ export function MapView({
         const zoom = Math.max(map.getZoom(), options.zoom ?? 0)
         if (!here && zoom === map.getZoom() && inView(map, stage, corners, at)) return
         moved.current = true
+        holder.current = null
         map.flyTo({ center: at, zoom, speed: 0.9, curve: 1.42, easing: easeInOut })
     }, [map, stage, corners, ready, current])
 
@@ -1161,6 +1182,7 @@ export function MapView({
         if (!fixed) {
             if (framedOn.current !== null && framedOn.current !== boundsKey) {
                 moved.current = false
+                holder.current = null
                 fit(true)
             } else if (!moved.current) fit(false)
             framedOn.current = boundsKey
@@ -1283,6 +1305,7 @@ export function MapView({
                                                     container={scope}
                                                     onClick={() => {
                                                         moved.current = true
+                                                        holder.current = null
                                                         whole.current = null
                                                         map?.zoomIn()
                                                     }}
@@ -1294,6 +1317,7 @@ export function MapView({
                                                     container={scope}
                                                     onClick={() => {
                                                         moved.current = true
+                                                        holder.current = null
                                                         whole.current = null
                                                         map?.zoomOut()
                                                     }}
@@ -1308,6 +1332,7 @@ export function MapView({
                                                 container={scope}
                                                 onClick={() => {
                                                     moved.current = false
+                                                    holder.current = null
                                                     fit(true)
                                                 }}
                                             >

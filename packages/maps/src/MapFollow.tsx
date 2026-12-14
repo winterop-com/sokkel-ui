@@ -1,7 +1,8 @@
 'use client'
 
 import { LocateFixed, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import type { Map as MapLibreMap } from 'maplibre-gl'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
@@ -42,7 +43,8 @@ export interface MapFollowProps {
  * Keeps the map centered on one moving thing, such as the selected track, for as long as it is
  * drawn: each new position is eased to, the camera is held so the map no longer fits its layers,
  * and a banner in a corner says what is followed, with a button that lets it go. Dragging the map
- * lets it go too.
+ * lets it go too. A map without its size yet is gone in to once it has it. When the follow ends the
+ * map eases back to its `bounds` or its layers, unless the reader moved it meanwhile.
  */
 export function MapFollow({ position, name, onRelease, zoom, duration = 600, corner = 'top-left', className, words }: MapFollowProps) {
     const { map, corners, holdCamera } = useMapContext()
@@ -52,15 +54,40 @@ export function MapFollow({ position, name, onRelease, zoom, duration = 600, cor
         releaseNow.current = onRelease
     })
 
+    // A map drawn before it is given room (stacked under a split pane on a phone) cannot go in to a
+    // place yet: the first move waits for its size.
+    const [sized, setSized] = useState(() => hasSize(map))
+    useEffect(() => {
+        if (sized) return
+        const measure = () => {
+            if (hasSize(map)) setSized(true)
+        }
+        map.on('resize', measure)
+        measure()
+        return () => {
+            map.off('resize', measure)
+        }
+    }, [map, sized])
+
     const started = useRef(false)
+    const letGo = useRef<(() => void) | null>(null)
     const [lng, lat] = position
     useEffect(() => {
-        holdCamera()
+        letGo.current = holdCamera()
+        if (!sized) return
         const first = !started.current
         started.current = true
         if (first) map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), zoom ?? 0), duration: 500 })
         else map.easeTo({ center: [lng, lat], duration, easing: (t) => 1 - (1 - t) ** 2 })
-    }, [map, lng, lat, zoom, duration, holdCamera])
+    }, [map, sized, lng, lat, zoom, duration, holdCamera])
+    // The map takes its camera back when the follow ends, unless something moved it since.
+    useEffect(
+        () => () => {
+            letGo.current?.()
+            letGo.current = null
+        },
+        [],
+    )
 
     useEffect(() => {
         const release = () => releaseNow.current()
@@ -91,4 +118,10 @@ export function MapFollow({ position, name, onRelease, zoom, duration = 600, cor
         </div>,
         corners[corner],
     )
+}
+
+/** Whether the map's container has room to draw in. */
+function hasSize(map: MapLibreMap): boolean {
+    const container = map.getContainer()
+    return container.clientWidth > 0 && container.clientHeight > 0
 }

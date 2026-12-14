@@ -131,7 +131,7 @@ export function leanStylesheet(css: string, lists: readonly string[]): string | 
 
 /**
  * The plugin: put it before `tailwindcss()` in `plugins`. In the dev server a change to the app's
- * code that adds or drops an import of the library writes the stylesheet again.
+ * code that adds or drops an import of the library, a new file's included, writes the stylesheet again.
  */
 export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
     let config: ResolvedConfig | undefined
@@ -181,14 +181,17 @@ export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
                 return { code: lean, map: null }
             },
         },
-        handleHotUpdate({ file, server }) {
-            if (!CODE.test(file) || modules === undefined) return
+        // Hears of files added and removed as well as changed, since a new file may be the first to
+        // import a module.
+        hotUpdate({ file }) {
+            if (this.environment.name !== 'client' || !CODE.test(file) || modules === undefined) return
             const next = scan()
             if (next.join('\n') === modules.join('\n')) return
             modules = next
-            const stale = [...rewritten].flatMap((path) => [...(server.moduleGraph.getModulesByFile(path) ?? [])])
-            for (const module of stale) server.moduleGraph.invalidateModule(module)
-            if (stale.length > 0) server.ws.send({ type: 'full-reload' })
+            const graph = this.environment.moduleGraph
+            const stale = [...rewritten].flatMap((path) => [...(graph.getModulesByFile(path) ?? [])])
+            for (const module of stale) graph.invalidateModule(module)
+            if (stale.length > 0) this.environment.hot.send({ type: 'full-reload' })
         },
     }
 }

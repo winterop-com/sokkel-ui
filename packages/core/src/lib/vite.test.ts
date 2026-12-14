@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { createServer } from 'vite'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { importedModules, leanStylesheet } from './vite'
+import { importedModules, leanStylesheet, sokkelStyles } from './vite'
 
 describe('leanStylesheet', () => {
     it("puts styles-base.css and the lists in the core's styles.css place and takes the add-ons' out", () => {
@@ -62,5 +63,43 @@ describe('importedModules', () => {
             '@winterop-com/sokkel-ui/Rail',
             '@winterop-com/sokkel-ui/TopBar',
         ])
+    })
+})
+
+describe('sokkelStyles in the dev server', () => {
+    let root = ''
+    const write = (path: string, text: string) => {
+        mkdirSync(dirname(join(root, path)), { recursive: true })
+        writeFileSync(join(root, path), text)
+    }
+    afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+    it('takes in the styles of a module that a file added while it runs is the first to import', async () => {
+        root = realpathSync(mkdtempSync(join(tmpdir(), 'sokkel-styles-')))
+        const library = 'node_modules/@winterop-com/sokkel-ui'
+        write(
+            `${library}/package.json`,
+            JSON.stringify({
+                name: '@winterop-com/sokkel-ui',
+                exports: { './styles.css': './styles.css', './styles-base.css': './styles-base.css', './sources/*.css': './sources/*.css' },
+            }),
+        )
+        write(`${library}/styles.css`, '')
+        write(`${library}/styles-base.css`, '')
+        write(`${library}/sources/Rail.css`, '.rail { color: red }\n')
+        write(`${library}/sources/TopBar.css`, '.top-bar { color: red }\n')
+        write('src/app.css', "@import '@winterop-com/sokkel-ui/styles.css';\n")
+        write('src/main.ts', "import './app.css'\nimport { Rail } from '@winterop-com/sokkel-ui/Rail'\n")
+        const server = await createServer({ root, configFile: false, logLevel: 'silent', plugins: [sokkelStyles()], server: { port: 0 } })
+        try {
+            await server.listen()
+            const stylesheet = async () => (await server.transformRequest('/src/app.css'))?.code ?? ''
+            expect(await stylesheet()).toContain('.rail')
+            expect(await stylesheet()).not.toContain('.top-bar')
+            write('src/figures.ts', "import { TopBar } from '@winterop-com/sokkel-ui/TopBar'\n")
+            await expect.poll(stylesheet, { timeout: 4000, interval: 100 }).toContain('.top-bar')
+        } finally {
+            await server.close()
+        }
     })
 })

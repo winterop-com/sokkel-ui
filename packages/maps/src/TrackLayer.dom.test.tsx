@@ -130,7 +130,7 @@ function draw(
         selected,
         select: () => undefined,
         register: () => () => undefined,
-        holdCamera: () => undefined,
+        holdCamera: () => () => undefined,
         takeClicks: () => undefined,
         labels: REGISTRY,
     }
