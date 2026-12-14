@@ -7,9 +7,11 @@
  *
  *     bun run design-system                 # into dist/design-system/project
  *     bun run design-system --out <dir>     # into <dir>/project
+ *     bun run design-system --created <iso> # a re-sync: keep the artifact's creation date
  *
  * Everything under project/ is written fresh each run and comes out the same for the same commit,
- * save the sync date and `lastChange.at`, which say when it ran.
+ * save the sync date and `lastChange.at`, which say when it ran, and the creation date, which is
+ * when it ran unless `--created` gives the one the published artifact already has.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -55,6 +57,9 @@ const SHA = git('rev-parse', '--short', 'HEAD')
 const BRANCH = git('rev-parse', '--abbrev-ref', 'HEAD')
 const REF = `${BRANCH === 'HEAD' ? 'main' : BRANCH}@${SHA}`
 const NOW = new Date(process.env.SOURCE_DATE_EPOCH ? Number(process.env.SOURCE_DATE_EPOCH) * 1000 : Date.now())
+const createdArg = process.argv.indexOf('--created')
+const CREATED = createdArg === -1 ? NOW : new Date(process.argv[createdArg + 1] ?? '')
+if (Number.isNaN(CREATED.getTime())) throw new Error('--created takes an ISO date, such as 2026-12-14T08:26:24.122Z')
 
 const files = new Map<string, string | Buffer>()
 const notSynced: string[] = []
@@ -1160,7 +1165,7 @@ async function main(): Promise<void> {
             {
                 v: 3,
                 layout: 'files',
-                createdOnFiles: { v: 1, at: NOW.toISOString() },
+                createdOnFiles: { v: 1, at: CREATED.toISOString() },
                 editing: 'code',
                 title: TITLE,
                 namespace: NAMESPACE,
