@@ -64,6 +64,13 @@ release and empties it.
   shapes drawn small at its symbol's corner in its color, for what it is beyond its kind. A
   `MapLegendEntry`'s `shape` (and `MapLegendShape`) takes these shapes, so the legend keys them
   alike.
+- `MapNote` (`@winterop-com/sokkel-ui-maps/MapNote`): a short instruction or state in a map corner
+  (`corner`, the top left by default), on the card's ground with the controls' shadow so it reads
+  over any basemap, with an optional `icon`, announced as a status.
+- `MapLayerToggle` (`@winterop-com/sokkel-ui-maps/MapLayerToggle`): a button among the map's controls
+  that shows or hides one layer, its `icon` on the controls' ground, pressed while the layer is
+  shown and named by its `label`; hold it with `visible` and `onVisibleChange` and hand the same to
+  the layer's `visible` (`defaultVisible` when the toggle holds it).
 
 ## Fixed
 

@@ -128,6 +128,10 @@
             "types": "./dist/MapLayerList.shared.d.ts",
             "import": "./dist/MapLayerList.shared.js"
         },
+        "./MapLayerToggle": {
+            "types": "./dist/MapLayerToggle.d.ts",
+            "import": "./dist/MapLayerToggle.js"
+        },
         "./MapLegend": {
             "types": "./dist/MapLegend.d.ts",
             "import": "./dist/MapLegend.js"
@@ -135,6 +139,10 @@
         "./MapLegend.shared": {
             "types": "./dist/MapLegend.shared.d.ts",
             "import": "./dist/MapLegend.shared.js"
+        },
+        "./MapNote": {
+            "types": "./dist/MapNote.d.ts",
+            "import": "./dist/MapNote.js"
         },
         "./MapPopup": {
             "types": "./dist/MapPopup.d.ts",

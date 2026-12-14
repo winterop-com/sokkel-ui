@@ -1383,7 +1383,8 @@ detail card) shares one selection with the tree: the selected feature in `--map-
 features under it in `--map-highlight` through the layers' `highlighted` ids, the rest plain, and a
 `MapLegend` whose `entries` key them from `AREA_EMPHASIS` in the colors the layers paint. `bounds`
 frames the selection, and new bounds are eased to even after the reader has moved the map.
-`controls` picks the map's own buttons (zoom, fit, full screen, and a toggle to the globe); an app
+`controls` picks the map's own buttons (zoom, fit, full screen, and a toggle to the globe), and
+`MapLayerToggle` stands among them to show or hide one layer, `MapNote` a short instruction in a corner; an app
 that offers no basemap gets the ground alone and no network, and the map draws only a basemap it
 offers. Layers leave out features whose geometry cannot be read, and the map says how many in a
 note under it, after the app's own `notes`.
