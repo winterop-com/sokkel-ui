@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
+        "sokkel-ui": {"state": "built", "as_of": "c1a7fea"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "7406f14",
@@ -16,7 +16,7 @@
             "note": "NumberField: prefix and suffix, stepper shut at its bound, Up/Down (x10 with Shift), PageUp/PageDown, typed text read at once, bounds with Use {bound}, integer, NumberFormat, scrub by the label, bare, sizes, read only, disabled."
         }
     },
-    "summary": "A number typed in, written in one format with its unit before or after it, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
+    "summary": "A number typed in, written in one format with its unit before or after it, held to its places of decimals, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/NumberField.tsx",
@@ -32,7 +32,7 @@
         "field": "parts/text-field's frame around the control: the label with its hint and required mark, the description, the help and the fallback under it, and the issue mark with its popover. Drawn bare, the control alone, named by the label.",
         "label": "The field's label. With scrub it is the scrub handle: the cursor a sideways arrow, the page still scrolling up and down under a finger; drawn bare in a property row, the row's label is the handle instead (parts/property-row).",
         "control": "The frame: the prefix, the input, the suffix, then the frame's buttons at its end; focusing anywhere in it but a button focuses the input.",
-        "input": "The number written by format, in tabular figures; a number keyboard (numeric for whole numbers not below 0, decimal otherwise) on a phone.",
+        "input": "The number written by format, in tabular figures; a number keyboard (numeric for whole numbers, integer or places 0, not below 0, decimal otherwise) on a phone.",
         "prefix": "Text before the number, such as a currency, in muted-foreground, never selected.",
         "suffix": "Text after the number, such as its unit, in muted-foreground, never selected.",
         "stepper": "With stepper and while the field can be changed: two frame buttons, a minus named words.decrease and a plus named words.increase, that step the value and keep the focus in the input; each shut at its bound. Never in the tab order."
@@ -59,6 +59,10 @@
             "type": "boolean",
             "default": false,
             "does": "Only whole numbers: a fraction typed is said with words.whole and not taken."
+        },
+        "places": {
+            "type": "number",
+            "does": "The most decimals a number takes, such as 2 for a sum of money: one typed with more is said with words.places(places) and not taken. 0 is integer; the decimal keyboard on a phone while it is above 0."
         },
         "stepper": {"type": "boolean", "default": false, "does": "The minus and plus buttons at the frame's end."},
         "prefix": {"type": "text", "does": "Text before the number, such as $."},
@@ -155,7 +159,7 @@
             "effect": {"piece": "control", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         },
         "invalid": {
-            "means": "The worst issue is critical: text that is not a number (once the field is left), a fraction in an integer field, a number outside the bounds, or the app's error. The edge alone at rest.",
+            "means": "The worst issue is critical: text that is not a number (once the field is left), a fraction in an integer field, more decimals than places, a number outside the bounds, or the app's error. The edge alone at rest.",
             "reached": "an unreadable number left, a number out of bounds, error, or a critical issue"
         },
         "invalid+focus": {
@@ -208,6 +212,7 @@
         "warnings": {"one": "{count} warning", "other": "{count} warnings"},
         "unreadable": "Enter a number",
         "whole": "Enter a whole number",
+        "places": {"one": "Enter at most {count} decimal", "other": "Enter at most {count} decimals"},
         "example": "As in {sample}.",
         "under": "Enter {min} or more",
         "over": "Enter {max} or less",
@@ -223,6 +228,10 @@
         "warnings": {"id": "issueCount.warnings", "en": "{count, plural, one {# warning} other {# warnings}}"},
         "unreadable": {"id": "numberField.unreadable", "en": "Enter a number"},
         "whole": {"id": "numberField.whole", "en": "Enter a whole number"},
+        "places": {
+            "id": "numberField.places",
+            "en": "Enter at most {count, plural, one {# decimal} other {# decimals}}"
+        },
         "example": {"id": "numberField.example", "en": "As in {sample}."},
         "under": {"id": "numberField.under", "en": "Enter {min} or more"},
         "over": {"id": "numberField.over", "en": "Enter {max} or less"},
@@ -233,6 +242,11 @@
     "samples": {
         "errors": [{"with": {"count": 1}, "says": "1 error"}, {"with": {"count": 3}, "says": "3 errors"}],
         "warnings": [{"with": {"count": 1}, "says": "1 warning"}, {"with": {"count": 3}, "says": "3 warnings"}],
+        "places": [
+            {"with": {"count": 1}, "says": "Enter at most 1 decimal"},
+            {"with": {"count": 2}, "says": "Enter at most 2 decimals"},
+            {"with": {"count": 1200}, "says": "Enter at most 1,200 decimals"}
+        ],
         "example": [{"with": {"sample": "1250.5"}, "says": "As in 1250.5."}],
         "under": [{"with": {"min": "1"}, "says": "Enter 1 or more"}],
         "over": [{"with": {"max": "3600"}, "says": "Enter 3600 or less"}],

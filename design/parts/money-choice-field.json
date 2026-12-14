@@ -1,0 +1,77 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "money-choice-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+    },
+    "summary": "A sum of money chosen from a few or typed: the sums offered as one parts/segmented choice and Other last, which opens a parts/money-field under the choices with the focus in it. The value is in minor units either way; nothing is chosen until a press unless a value is given.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/MoneyChoiceField.tsx",
+            "packages/core/src/components/MoneyChoiceField.shared.ts",
+            "packages/core/src/components/MoneyField.tsx",
+            "packages/core/src/components/Segmented.tsx"
+        ]
+    },
+    "anatomy": {
+        "field": "parts/text-field's frame around the choices: the label with its hint and required mark, the description, and the help under the choices while Other is not chosen.",
+        "choices": "parts/segmented at md, filling the field's width: each sum offered written as parts/money writes it with trim (50 kr, $100), then words.other.",
+        "other": "While Other is chosen: a parts/money-field 12 under the choices, labeled words.amount, holding the value, held to min and max, the help under it; the focus goes to it when Other is pressed."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {
+            "type": "number",
+            "does": "The sum chosen or typed, in whole minor units, or null for none; held from outside with onValueChange, or started at defaultValue. A value none of the sums offered opens Other with it.",
+            "sokkel-ui": "value, defaultValue, onValueChange"
+        },
+        "amounts": {"type": "rows", "does": "The sums offered, in minor units, in order."},
+        "currency": {"type": "text", "does": "The currency, an ISO 4217 code."},
+        "exponent": {"type": "number", "does": "The digits after the decimal mark: the currency's own when left out."},
+        "display": {
+            "values": ["symbol", "narrowSymbol", "code", "none"],
+            "default": "symbol",
+            "does": "How the currency is named, in the choices and the typed field."
+        },
+        "locale": {"type": "text", "does": "The locale the sums are written in: the app's locale when left out."},
+        "min": {"type": "number", "does": "The least sum that may be typed, in minor units."},
+        "max": {"type": "number", "does": "The most that may be typed."},
+        "variant": {
+            "values": ["track", "tint", "outline", "solid"],
+            "default": "track",
+            "does": "parts/segmented's variant for the choices."
+        },
+        "required": {"type": "boolean", "default": false, "does": "Marks the label, and the typed field's."},
+        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used."},
+        "placeholder": {"type": "text", "does": "The typed field's placeholder."}
+    },
+    "layout": {"otherGap": 12},
+    "states": {
+        "none": {"means": "Nothing chosen: no option pressed.", "reached": "no value"},
+        "chosen": {"means": "A sum offered is the value: its option pressed.", "reached": "a value among amounts"},
+        "other": {
+            "means": "Other pressed, or a value none of the sums offered: Other pressed and the typed field under the choices.",
+            "reached": "a press on Other, or such a value"
+        }
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Moves through the options, then into the typed field while Other is chosen."},
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Chooses the focused option; Other moves the focus to the typed field.",
+            "when": "an option has focus"
+        }
+    ],
+    "words": {"other": "Other", "amount": "Other amount"},
+    "messages": {
+        "other": {"id": "moneyChoiceField.other", "en": "Other"},
+        "amount": {"id": "moneyChoiceField.amount", "en": "Other amount"}
+    },
+    "appText": {"label": "The field's label, hint, description and help."},
+    "drift": []
+}

@@ -148,6 +148,13 @@ import { CAMERA_CONTROL_WORDS, CameraControl, type CameraControlProps, type Came
 import { COLOR_FIELD_WORDS, COLOR_PICKER_WORDS, ColorField, ColorPicker } from '@winterop-com/sokkel-ui/ColorField'
 import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
 import { NUMBER_FIELD_WORDS } from '@winterop-com/sokkel-ui/NumberField.shared'
+import { LineItems } from '@winterop-com/sokkel-ui/LineItems'
+import { LINE_ITEMS_WORDS } from '@winterop-com/sokkel-ui/LineItems.shared'
+import { Money } from '@winterop-com/sokkel-ui/Money'
+import { MONEY_WORDS } from '@winterop-com/sokkel-ui/Money.shared'
+import { MoneyChoiceField } from '@winterop-com/sokkel-ui/MoneyChoiceField'
+import { MONEY_CHOICE_FIELD_WORDS } from '@winterop-com/sokkel-ui/MoneyChoiceField.shared'
+import { MoneyField } from '@winterop-com/sokkel-ui/MoneyField'
 import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
 import { PROPERTY_LABEL_WIDTH, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorField'
@@ -10115,7 +10122,7 @@ const CHOICES = once(() =>
     draw(ChoiceList, {
         options: [
             { value: 'paper', label: 'Paper', description: 'Light and warm' },
-            { value: 'steel', label: 'Steel' },
+            { value: 'steel', label: 'Steel', aside: '12' },
         ],
         value: 'paper',
         onValueChange: () => undefined,
@@ -10138,6 +10145,7 @@ const choicePieces = (chosen: boolean): Record<string, El | undefined> => {
             rows[0] === undefined
                 ? undefined
                 : elements.find((element) => within(element, rows[0]) && /\btext-xs\b/.test(classesOf(element))),
+        aside: inRow((element) => element.tag === 'span' && /\btabular-nums\b/.test(classesOf(element))),
     }
 }
 
@@ -11008,9 +11016,7 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {
-    'number-field': { 'words.NUMBER_FIELD_WORDS.places': 'spec change pending' },
-}
+const PENDING: Record<string, Record<string, string>> = {}
 
 // Markdown view
 
@@ -13851,6 +13857,7 @@ const NUMBER_FIELD_ADAPTER: Adapter = {
         ],
         unreadable: 'NUMBER_FIELD_WORDS.unreadable',
         whole: 'NUMBER_FIELD_WORDS.whole',
+        places: ['NUMBER_FIELD_WORDS.places', (said: (count: number) => string, fill) => said(Number(fill.count))],
         example: ['NUMBER_FIELD_WORDS.example', (said: (sample: string) => string, fill) => said(String(fill.sample))],
         under: ['NUMBER_FIELD_WORDS.under', (said: (min: string) => string, fill) => said(String(fill.min))],
         over: ['NUMBER_FIELD_WORDS.over', (said: (max: string) => string, fill) => said(String(fill.max))],
@@ -13879,6 +13886,172 @@ const NUMBER_FIELD_ADAPTER: Adapter = {
         check('options.size.default', 'md', /size = '(\w+)'/.exec(NUMBER_FIELD)?.[1]),
         check('layout.scrubSlop', '3', /SCRUB_SLOP = (\d+)/.exec(source('hooks/use-scrub.shared.ts'))?.[1]),
     ],
+}
+
+// Money, the money field, the money choice field and line items
+
+const MONEY_SOURCE = source('lib/money.ts')
+/** The values of one of lib/money's exported union types. */
+const moneyUnion = (name: string) =>
+    [...(new RegExp(`export type ${name} = ([^\\n]+)`).exec(MONEY_SOURCE)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
+const MONEY_FIELD = source('components/MoneyField.tsx')
+/** The money displays a field takes: lib/money's, less those the field's type leaves out. */
+const fieldDisplays = (text: string) => {
+    const left = [...(/display\?: Exclude<MoneyDisplay, ([^>]+)>/.exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
+    return moneyUnion('MoneyDisplay').filter((display) => !left.includes(display))
+}
+
+/** A money field in dollars drawn in the page at $5.00, a key pressed in its input, and the last sum it told. */
+const moneyAfter = (key: string, shiftKey = false): number | null | undefined => {
+    let told: number | null | undefined
+    live(
+        createElement(MoneyField, {
+            id: 'm',
+            label: 'Cap',
+            currency: 'USD',
+            defaultValue: 500,
+            onValueChange: (value: number | null) => (told = value),
+        }),
+        (box) => {
+            const input = box.querySelector('input')
+            act(() => {
+                input?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }))
+            })
+        },
+    )
+    return told
+}
+
+const MONEY_FIELD_ADAPTER: Adapter = {
+    ...NUMBER_FIELD_ADAPTER,
+    options: { size: FIELD_SIZES, display: fieldDisplays(MONEY_FIELD) },
+    keys: {
+        'ArrowUp, ArrowDown (the input has focus)': () => {
+            const up = moneyAfter('ArrowUp', true)
+            return up === 1500 ? true : `ArrowUp with Shift told ${String(up)}`
+        },
+        'PageUp, PageDown (the input has focus)': () => {
+            const down = moneyAfter('PageDown')
+            return down === -500 ? true : `PageDown told ${String(down)}`
+        },
+        Tab: () => (/tabIndex=\{-1\}/.test(NUMBER_FIELD) ? true : 'the stepper is in the tab order'),
+    },
+    more: () => {
+        const over = draw(MoneyField, { id: 'cap', label: 'Cap', currency: 'USD', max: 50000, value: 72000 })
+        const kroner = draw(MoneyField, { id: 'cap', label: 'Cap', currency: 'NOK', locale: 'nb-NO', value: 125050 })
+        const input = (elements: El[]) => elements.find((element) => element.tag === 'input')
+        return [
+            check(
+                'words.over (said with the bound in its currency)',
+                'Error: Enter $500.00 or less',
+                over.find((element) => element.attrs['aria-label']?.startsWith('Error:') === true)?.attrs['aria-label'],
+            ),
+            check('options.locale (its marks, with the currency decimals)', '1 250,50', input(kroner)?.attrs.value),
+            check(
+                'options.display (the mark after the number in nb-NO)',
+                'kr',
+                kroner.find((element, index, all) => element.tag === 'span' && all[index - 1] === input(kroner))?.text,
+            ),
+            check('options.display.default', 'symbol', /display = '(\w+)'/.exec(MONEY_FIELD)?.[1]),
+        ]
+    },
+}
+
+const MONEY_ADAPTER: Adapter = {
+    wordObjects: { MONEY_WORDS },
+    complete: ['MONEY_WORDS'],
+    words: { was: ['MONEY_WORDS.was', (said: (was: string, now: string) => string, fill) => said(String(fill.was), String(fill.now))] },
+    options: { display: moneyUnion('MoneyDisplay'), sign: moneyUnion('MoneySign') },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('money states no effects'),
+    keys: {},
+    more: () => {
+        const negative = draw(Money, { value: -124950, currency: 'USD' })
+        const lowered = draw(Money, { value: 7200, was: 9000, currency: 'USD' })
+        return [
+            check('options.value (written with the minus sign)', '−$1,249.50', negative[0]?.text),
+            check(
+                'options.value (in tabular figures on one line)',
+                'true',
+                String(/\btabular-nums\b/.test(classesOf(negative[0])) && /\bwhitespace-nowrap\b/.test(classesOf(negative[0]))),
+            ),
+            check(
+                'options.was (struck through in muted-foreground)',
+                'text-muted-foreground',
+                classesOf(lowered.find((element) => element.tag === 's')),
+            ),
+            check(
+                'words.was (said in place of the figures)',
+                'Was $90.00, now $72.00',
+                lowered.find((element) => classesOf(element) === 'sr-only')?.text,
+            ),
+        ]
+    },
+}
+
+const LINE_ITEMS_ADAPTER: Adapter = {
+    wordObjects: { LINE_ITEMS_WORDS },
+    complete: ['LINE_ITEMS_WORDS'],
+    words: { total: 'LINE_ITEMS_WORDS.total' },
+    options: { display: moneyUnion('MoneyDisplay') },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('line items state no effects'),
+    keys: {},
+    more: () => {
+        const lines = draw(LineItems, {
+            items: [
+                { label: 'Worker hours', amount: 5040 },
+                { label: 'Credit', amount: -1000 },
+            ],
+            currency: 'USD',
+        })
+        const sums = lines.filter((element) => element.tag === 'dd')
+        return [
+            check('options.items (a credit in good-ink)', 'true', String(/\btext-good-ink\b/.test(classesOf(sums[1])))),
+            check('options.total (the lines’ sum by default)', '$40.40', sums[2]?.text),
+        ]
+    },
+}
+
+const MONEY_CHOICE_FIELD = source('components/MoneyChoiceField.tsx')
+
+const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
+    wordObjects: { MONEY_CHOICE_FIELD_WORDS },
+    complete: ['MONEY_CHOICE_FIELD_WORDS'],
+    words: { other: 'MONEY_CHOICE_FIELD_WORDS.other', amount: 'MONEY_CHOICE_FIELD_WORDS.amount' },
+    options: {
+        display: fieldDisplays(MONEY_CHOICE_FIELD),
+        variant: [...(/export type SegmentedVariant = ([^\n]+)/.exec(SEGMENTED)?.[1].matchAll(/'(\w+)'/g) ?? [])].map((match) => match[1]),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('the money choice field states no effects'),
+    keys: {
+        // The options are Segmented's native buttons, each in the tab order, then the typed field's input.
+        Tab: () => (/tabIndex/.test(SEGMENTED) ? 'an option is out of the tab order' : true),
+        'Enter, Space (an option has focus)': () =>
+            live(createElement(MoneyChoiceField, { id: 'b', label: 'Budget', currency: 'USD', amounts: [5000] }), (box) => {
+                act(() => {
+                    ;[...box.querySelectorAll('button')].find((button) => button.textContent === 'Other')?.click()
+                })
+                const input = box.querySelector('input')
+                return input !== null && document.activeElement === input ? true : 'Other did not put the focus in the typed field'
+            }),
+    },
+    more: () => {
+        const chosen = draw(MoneyChoiceField, { id: 'b', label: 'Budget', currency: 'USD', amounts: [5000, 10050] })
+        const labels = chosen.filter((element) => element.tag === 'button').map((element) => element.text)
+        return [
+            check('options.amounts (whole sums trimmed, then Other)', '$50, $100.50, Other', labels.join(', ')),
+            check(
+                'options.value (nothing chosen until a press)',
+                '0',
+                String(chosen.filter((element) => element.attrs['aria-pressed'] === 'true').length),
+            ),
+        ]
+    },
 }
 
 // Slider field
@@ -16071,6 +16244,10 @@ const ADAPTERS: Record<string, Adapter> = {
     'property-row': PROPERTY_ROW_ADAPTER,
     'vector-field': VECTOR_FIELD_ADAPTER,
     'number-field': NUMBER_FIELD_ADAPTER,
+    'money-field': MONEY_FIELD_ADAPTER,
+    'money-choice-field': MONEY_CHOICE_FIELD_ADAPTER,
+    money: MONEY_ADAPTER,
+    'line-items': LINE_ITEMS_ADAPTER,
     'slider-field': SLIDER_FIELD_ADAPTER,
     tour: TOUR_ADAPTER,
     'notification-inbox': NOTIFICATION_INBOX_ADAPTER,

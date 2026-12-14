@@ -1,0 +1,73 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "money",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+    },
+    "summary": "A sum of money given in whole minor units of its currency, written in the locale with the currency's decimals and its symbol or code, a negative sum with the minus sign (U+2212), in tabular figures on one line, so a column of sums lines up: a stat's value, a table's cell, a row's aside. With was, the sum it replaces stands before it struck through, as a price lowered from 90 to 72.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Money.tsx",
+            "packages/core/src/components/Money.shared.ts",
+            "packages/core/src/lib/money.ts"
+        ]
+    },
+    "anatomy": {
+        "sum": "The sum as the locale writes it with the currency (formatMoney): $72.50 and −$15.00 in en-US, 72,50 kr in nb-NO, ¥1,250; in tabular figures, never broken across lines, in the ink and text of what holds it.",
+        "former": "With was: the sum it replaces, written the same way, before the sum and 6 apart on its baseline, struck through in muted-foreground. The sum after it is then in foreground, even in a muted aside. Both are hidden from a screen reader, which hears words.was instead."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover", "secondary"]},
+    "options": {
+        "value": {"type": "number", "does": "The sum in whole minor units: 7250 is 72.50 NOK."},
+        "currency": {"type": "text", "does": "The currency, an ISO 4217 code."},
+        "was": {
+            "type": "number",
+            "does": "The sum this one replaces, in the same minor units: drawn before it struck through, and said with words.was."
+        },
+        "exponent": {
+            "type": "number",
+            "does": "The digits after the decimal mark: the currency's own from ISO 4217 when left out."
+        },
+        "display": {
+            "values": ["symbol", "narrowSymbol", "code", "name", "none"],
+            "default": "symbol",
+            "does": "How the currency is named: its symbol as the locale writes it, a narrow symbol, its code, its name (1,249.50 Norwegian kroner), or nothing."
+        },
+        "sign": {
+            "values": ["auto", "always", "exceptZero"],
+            "default": "auto",
+            "does": "When the sum is written with a sign: a minus alone, a plus before a gain too (+$4.00, for a change), or a plus before a gain and no sign on nothing."
+        },
+        "trim": {
+            "type": "boolean",
+            "default": false,
+            "does": "A whole sum without its decimals: 50 kr rather than 50,00 kr; a sum with a fraction keeps them."
+        },
+        "locale": {"type": "text", "does": "The locale the sum is written in: the app's locale when left out."}
+    },
+    "sizes": {"former": {"gap": 6}},
+    "states": {
+        "rest": {"means": "The sum written."},
+        "former": {"means": "A sum with the one it replaces before it.", "reached": "was given"}
+    },
+    "pieces": {
+        "sum": {"rest": {"ink": "inherit", "note": "The ink of what holds it."}, "former": {"ink": "foreground"}},
+        "former": {"rest": {"ink": "muted-foreground", "note": "Struck through; drawn only with was."}}
+    },
+    "keyboard": [],
+    "words": {"was": "Was {was}, now {now}"},
+    "messages": {"was": {"id": "money.was", "en": "Was {was}, now {now}"}},
+    "samples": {"was": [{"with": {"was": "$90.00", "now": "$72.00"}, "says": "Was $90.00, now $72.00"}]},
+    "appText": {},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Each sum is written by Intl.NumberFormat with the currency style (formatMoney in lib/money), its minus part replaced by U+2212."
+        ]
+    },
+    "drift": []
+}
