@@ -383,6 +383,7 @@ const CORE_AREAS: Record<string, string> = {
     InlineField: 'Forms and inputs',
     NumberField: 'Forms and inputs',
     MoneyField: 'Forms and inputs',
+    MoneyChoiceField: 'Forms and inputs',
     PeopleFilter: 'Forms and inputs',
     PermissionMatrix: 'Forms and inputs',
     PropertyRow: 'Forms and inputs',

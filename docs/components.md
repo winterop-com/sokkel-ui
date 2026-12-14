@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 317 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 318 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -256,6 +256,7 @@ in (`geo`).
 | **InlineEdit**, InlineValue | `@winterop-com/sokkel-ui/InlineEdit` | A value shown as text that turns into an editor on a press, Enter or F2, and back once saved. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-inline-edit--field) |
 | **InlineField** | `@winterop-com/sokkel-ui/InlineField` | A label and its control on one row: the label quiet at the start, never shrinking or wrapping, and the control taking the rest of the row. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-inline-field--compose) |
 | **LevelBars**, FlowLines, StreetRoute | `@winterop-com/sokkel-ui/SignInArt` | Art for a sign-in screen's brand pane: a row of level bars, the run around the tallest peak lit in `color` (the theme's primary by default) and the rest in its muted ground, each breathing slowly at its own phase. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-sign-up--empty) |
+| **MoneyChoiceField** | `@winterop-com/sokkel-ui/MoneyChoiceField` | A sum of money chosen from a few, or typed: the sums offered as one segmented choice, whole sums written without their decimals, and Other last, which opens a `MoneyField` under the choices with the focus in it, its sum held to `min` and `max`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-money-choice-field--plain) |
 | **MoneyField** | `@winterop-com/sokkel-ui/MoneyField` | A sum of money typed in, held in whole minor units of its currency (øre, cents, yen): `value`, `min`, `max` and `step` are all minor units, so 7250 NOK is written `72.50`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-money-field--plain) |
 | **NumberField** | `@winterop-com/sokkel-ui/NumberField` | A number typed in, written in one format, with its unit before or after it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-number-field--plain) |
 | **PeopleFilter** | `@winterop-com/sokkel-ui/PeopleFilter` | People as overlapping avatars that filter a board or a list: pressing one shows only that person's items, more than one can be on, and once any is on the others fade until hovered. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--people) |
