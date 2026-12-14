@@ -4,13 +4,14 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { usePercent } from '../lib/percent'
+import { useLocale } from '../lib/words'
 
-/** One bar of a bar list: what it is called and its share, from 0 to 1. */
+/** One bar of a bar list: what it is called and its value, a share from 0 to 1 or up to the list's `max`. */
 export interface BarListItem {
     /** What names the bar to `active`; the label when left out. */
     id?: string
     label: string
-    /** The share, from 0 to 1. */
+    /** The value: a share from 0 to 1, or a value in any unit up to the list's `max`. */
     value: number
     /** The bar the answer is: drawn in the accent, the others quiet. */
     chosen?: boolean
@@ -20,7 +21,12 @@ export interface BarListItem {
 
 export interface BarListProps {
     items: readonly BarListItem[]
-    /** How a value is written; a whole percent in the locale by default. */
+    /**
+     * The value a full bar stands for, for values in any unit (a sum, a count, a duration) rather than
+     * shares: each bar is its value's part of it, held to 0 and a full bar. 1 by default.
+     */
+    max?: number
+    /** How a value is written; a whole percent in the locale by default, and with a `max` the number in the locale. */
     format?: (value: number) => string
     /** What the list is called, for a screen reader. */
     label?: string
@@ -34,7 +40,9 @@ export interface BarListProps {
 /**
  * Labeled bars, each a share from 0 to 1, such as how likely each class is, with the chosen one in
  * the accent and the rest quiet. Each value is written beside its bar, as a percent unless `format`
- * says otherwise. The labels, bars and values line up in three columns; a label too long for its
+ * says otherwise. Given `max`, the values are in any unit, a full bar standing for `max`, so a short
+ * run of sums or counts reads as bars without the charts package; `format` then writes each in its
+ * unit (`formatMoney` for a sum). The labels, bars and values line up in three columns; a label too long for its
  * room is cut short, as the bars keep at least two fifths of the width.
  *
  * An item's `note` is said after its value, in a fourth column the notes line up in, such as the
@@ -43,8 +51,10 @@ export interface BarListProps {
  * `active` and `onActiveChange` tie the list to something beside it, such as the boxes over an
  * image: the bar under the pointer is reported, and the active one is drawn on a wash.
  */
-export function BarList({ items, format: givenFormat, label, active, onActiveChange, className }: BarListProps) {
-    const format = usePercent(givenFormat)
+export function BarList({ items, max, format: givenFormat, label, active, onActiveChange, className }: BarListProps) {
+    const locale = useLocale()
+    const format = usePercent(givenFormat ?? (max === undefined ? undefined : (value) => value.toLocaleString(locale)))
+    const full = max !== undefined && max > 0 ? max : 1
     const noted = items.some((item) => item.note !== undefined && item.note !== null && item.note !== false)
     return (
         <ul
@@ -60,7 +70,7 @@ export function BarList({ items, format: givenFormat, label, active, onActiveCha
             {items.map((item) => {
                 const id = item.id ?? item.label
                 const chosen = item.chosen === true
-                const share = Number.isFinite(item.value) ? Math.min(1, Math.max(0, item.value)) : 0
+                const share = Number.isFinite(item.value) ? Math.min(1, Math.max(0, item.value / full)) : 0
                 return (
                     <li
                         key={id}
