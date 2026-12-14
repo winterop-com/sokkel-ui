@@ -1,10 +1,10 @@
 'use client'
 
-import type { CSSProperties, HTMLAttributes } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Field, type FieldWords, type RequiredMark } from './Field'
-import { describedBy } from './Field.shared'
+import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { Input } from './ui/input'
@@ -54,6 +54,11 @@ export interface TextFieldProps {
      * spinner at the control's end, and the focus stays in it.
      */
     busy?: boolean
+    /**
+     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, and the reason is its description, as a shut button's is.
+     */
+    reason?: ReactNode
     disabled?: boolean
     onValueChange?: (value: string) => void
     /** Enter pressed in a one-line input, unless it is busy. */
@@ -103,6 +108,7 @@ export function TextField({
     autoComplete,
     readOnly,
     busy = false,
+    reason,
     disabled,
     onValueChange,
     onEnter,
@@ -121,13 +127,13 @@ export function TextField({
         placeholder,
         autoFocus,
         readOnly: readOnly === true || busy || undefined,
-        disabled,
+        disabled: disabled === true || shutBy(reason) || undefined,
         onBlur,
         'aria-busy': busy || undefined,
         spellCheck: mono ? false : undefined,
         'aria-invalid': invalid,
         'aria-required': required === true || undefined,
-        'aria-describedby': describedBy(id, { help, description, fallback }),
+        'aria-describedby': describedBy(id, { help, description, fallback, reason }),
     }
     return (
         <Field
@@ -144,6 +150,7 @@ export function TextField({
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
             busy={busy}
+            reason={reason}
             className={className}
             words={words}
             mono={monoLabel}

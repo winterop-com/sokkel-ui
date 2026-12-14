@@ -12,9 +12,10 @@ import { IssueMark, type Issue, type IssueWords } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { Label } from './ui/label'
 import { Spinner } from './ui/spinner'
-import { FIELD_PART } from './Field.shared'
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import { FIELD_PART, shutBy } from './Field.shared'
 
-export { FIELD_PART, FIELD_WORDS, describedBy } from './Field.shared'
+export { FIELD_PART, FIELD_WORDS, describedBy, shutBy } from './Field.shared'
 
 /** The words a field says: the required word, and what its issue mark says before each message. */
 export interface FieldWords extends IssueWords {
@@ -51,6 +52,12 @@ export interface FieldProps {
     onIssueOpenChange?: (open: boolean) => void
     /** The app is working on the value, such as saving it: a spinner at the control's end, before the issue mark. */
     busy?: boolean
+    /**
+     * Why the value cannot be changed now. Given, the field is shut and says it on hover, on focus and
+     * on a tap, and the reason is the control's description: the field that holds the control
+     * disables it and names `${id}-reason` in its `aria-describedby` (`describedBy` with `reason`).
+     */
+    reason?: ReactNode
     /** A part beside the label, after the hint: a badge, a link to the docs. */
     note?: ReactNode
     /** The label names a key, so it is drawn in the code face. */
@@ -112,6 +119,7 @@ export function Field({
     issueOpen,
     onIssueOpenChange,
     busy = false,
+    reason,
     note,
     mono = false,
     keyHint = false,
@@ -152,6 +160,33 @@ export function Field({
             {tone !== null && <IssueMark issues={issues} open={issueOpen} onOpenChange={onIssueOpenChange} words={words} />}
         </div>
     )
+    const reasonId = `${id}-reason`
+    // A shut control is reached by its wrapper, which hears every pointer over the control and holds the focus for it.
+    const held = shutBy(reason) ? (
+        <>
+            <Tooltip tap>
+                <TooltipTrigger
+                    render={<div />}
+                    tabIndex={0}
+                    role="group"
+                    aria-label={label}
+                    aria-describedby={reasonId}
+                    aria-disabled
+                    data-slot="field-shut"
+                    className="min-w-0 cursor-not-allowed rounded-control outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid [&_*]:pointer-events-none"
+                >
+                    {control}
+                </TooltipTrigger>
+                <TooltipContent>{reason}</TooltipContent>
+            </Tooltip>
+            {/* The reason unseen and always drawn, for the descriptions to point at, as a shut button keeps it. */}
+            <span id={reasonId} aria-hidden className="sr-only">
+                {reason}
+            </span>
+        </>
+    ) : (
+        control
+    )
     return (
         <div
             className={cn(lined ? 'grid min-w-0' : 'flex min-w-0 flex-col gap-1.5', className)}
@@ -186,7 +221,7 @@ export function Field({
             ) : (
                 lined && <span aria-hidden />
             )}
-            {lined ? <div className="min-w-0 pt-1.5">{control}</div> : control}
+            {lined ? <div className="min-w-0 pt-1.5">{held}</div> : held}
             {help !== undefined || fallback !== undefined ? (
                 <div className={cn('flex min-w-0 flex-col gap-0.5 text-help text-muted-foreground', lined && 'pt-1.5')}>
                     {help !== undefined && <p id={`${id}-help`}>{help}</p>}

@@ -8,7 +8,7 @@ import { POPUP } from '../lib/popup'
 import { useWords } from '../lib/words'
 import { Chip } from './Chip'
 import { Field, type FieldProps, type FieldWords } from './Field'
-import { describedBy } from './Field.shared'
+import { describedBy, shutBy } from './Field.shared'
 import { addTags, markAfter, TAGS_FIELD_PART } from './TagsField.shared'
 
 export { TAGS_FIELD_MESSAGES, TAGS_FIELD_PART, TAGS_FIELD_WORDS } from './TagsField.shared'
@@ -60,13 +60,14 @@ export function TagsField({
     max,
     normalize = (text) => text.trim(),
     placeholder,
-    disabled = false,
+    disabled: off = false,
     words: given,
     error,
     issues,
     ...field
 }: TagsFieldProps) {
     const words = useWords(TAGS_FIELD_PART, given)
+    const disabled = off || shutBy(field.reason)
     const [own, setOwn] = useState<readonly string[]>(defaultValue)
     const tags = value ?? own
     const [text, setText] = useState('')

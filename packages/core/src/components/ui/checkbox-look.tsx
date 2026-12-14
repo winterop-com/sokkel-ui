@@ -12,7 +12,10 @@ export interface PlainCheckboxProps {
     indeterminate?: boolean
     onCheckedChange?: (checked: boolean) => void
     disabled?: boolean
+    /** Shut but still reached by the keyboard, so it can say why: `aria-disabled`, and a press does nothing. */
+    shut?: boolean
     'aria-label'?: string
+    'aria-describedby'?: string
     className?: string
 }
 
@@ -21,7 +24,15 @@ export interface PlainCheckboxProps {
  * form's own label: a press on the label presses it, and Space or Enter does from the keyboard. It
  * carries none of Base UI's checkbox, so a forms page that draws only these never loads it.
  */
-export function PlainCheckbox({ checked, indeterminate = false, onCheckedChange, disabled, className, ...rest }: PlainCheckboxProps) {
+export function PlainCheckbox({
+    checked,
+    indeterminate = false,
+    onCheckedChange,
+    disabled,
+    shut = false,
+    className,
+    ...rest
+}: PlainCheckboxProps) {
     // Base UI marks an indeterminate box as that alone, and a box as checked or unchecked otherwise.
     const state = indeterminate ? { 'data-indeterminate': '' } : checked ? { 'data-checked': '' } : { 'data-unchecked': '' }
     return (
@@ -30,11 +41,14 @@ export function PlainCheckbox({ checked, indeterminate = false, onCheckedChange,
             role="checkbox"
             aria-checked={indeterminate ? 'mixed' : checked}
             disabled={disabled}
+            aria-disabled={shut || undefined}
             data-slot="checkbox"
             {...state}
             {...rest}
             className={cn(CHECKBOX, className)}
-            onClick={() => onCheckedChange?.(!checked)}
+            onClick={() => {
+                if (!shut) onCheckedChange?.(!checked)
+            }}
         >
             {(checked || indeterminate) && (
                 <span data-slot="checkbox-indicator" {...state} className={CHECKBOX_INDICATOR}>
