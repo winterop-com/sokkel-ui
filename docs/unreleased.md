@@ -167,6 +167,11 @@ release and empties it.
   as its own); `words` name its toggle (`shellPanel.show`, `shellPanel.hide`: "Show the details",
   "Hide the details"). `panel` is back once no screen hands one.
 
+## Changed
+
+- `SceneCanvas`'s `unavailable` words (`sceneCanvas.unavailable`) say "This view cannot draw the
+  scene.", naming no browser or engine; an app that set its own is unchanged.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and
