@@ -130,6 +130,13 @@ release and empties it.
   finger tall on a phone; `href` for another address, `plain` without the link. For a
   `DescriptionList`'s fact or a table's cell.
 
+- `CodeReadout` (`@winterop-com/sokkel-ui/CodeReadout`): a short code shown to be read out or typed
+  by hand elsewhere, large in the code face with its characters spaced and, with `group`, set in
+  groups; its `label` over it with a copy button at its end, a `note` under it, `size="lg"` for the
+  one thing on a screen to read, `variant="tile"` on a card. A screen reader hears it a character
+  at a time. `expired` draws a code that no longer works quiet, without the copy button, and says
+  so beside the label (`codeReadout.expired`).
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

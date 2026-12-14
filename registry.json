@@ -1294,6 +1294,27 @@
             }
         },
         {
+            "name": "code-readout",
+            "type": "registry:component",
+            "title": "CodeReadout",
+            "description": "A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code: large in the code face, its characters spaced and, with `group`, set in groups, with its label over it, a button that copies it at the label's end, and a `note` under it.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { CodeReadout } from '@winterop-com/sokkel-ui/CodeReadout'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Data display"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/CodeReadout",
+                "exports": [
+                    "CodeReadout"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-code-readout--plain"
+            }
+        },
+        {
             "name": "color-field",
             "type": "registry:component",
             "title": "ColorField",

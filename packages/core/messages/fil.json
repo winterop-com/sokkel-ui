@@ -289,6 +289,7 @@
     "codeBlock.copied": "Nakopya",
     "codeBlock.copy": "Kopyahin",
     "codeEditor.leave": "Nag-i-indent ang Tab. Pindutin ang Escape, pagkatapos ay Tab, para lumipat.",
+    "codeReadout.expired": "Nag-expire na",
     "colorField.clear": "I-clear",
     "colorField.example": "Magsulat ng anim na hex digit pagkatapos ng #, o rgb(r, g, b).",
     "colorField.pick": "Pumili ng kulay",

@@ -289,6 +289,7 @@
     "codeBlock.copied": "Kopiert",
     "codeBlock.copy": "Kopier",
     "codeEditor.leave": "Tab rykker inn. Trykk Esc og deretter Tab for å gå videre.",
+    "codeReadout.expired": "Utløpt",
     "colorField.clear": "Tøm",
     "colorField.example": "Skriv seks heksadesimale sifre etter #, eller rgb(r, g, b).",
     "colorField.pick": "Velg en farge",
