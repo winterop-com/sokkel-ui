@@ -1148,6 +1148,14 @@
             "types": "./dist/components/ServerMenu.shared.d.ts",
             "import": "./dist/components/ServerMenu.shared.js"
         },
+        "./Setup": {
+            "types": "./dist/components/Setup.d.ts",
+            "import": "./dist/components/Setup.js"
+        },
+        "./Setup.shared": {
+            "types": "./dist/components/Setup.shared.d.ts",
+            "import": "./dist/components/Setup.shared.js"
+        },
         "./SettingRow": {
             "types": "./dist/components/SettingRow.d.ts",
             "import": "./dist/components/SettingRow.js"
@@ -1207,6 +1215,14 @@
         "./SignInArt.shared": {
             "types": "./dist/components/SignInArt.shared.d.ts",
             "import": "./dist/components/SignInArt.shared.js"
+        },
+        "./SignUp": {
+            "types": "./dist/components/SignUp.d.ts",
+            "import": "./dist/components/SignUp.js"
+        },
+        "./SignUp.shared": {
+            "types": "./dist/components/SignUp.shared.d.ts",
+            "import": "./dist/components/SignUp.shared.js"
         },
         "./SliderField": {
             "types": "./dist/components/SliderField.d.ts",

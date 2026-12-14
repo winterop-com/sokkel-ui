@@ -7559,6 +7559,27 @@
             }
         },
         {
+            "name": "setup",
+            "type": "registry:component",
+            "title": "Setup",
+            "description": "The screen a fresh installation opens on, to set it up and make its first account: `SignUp`'s form with the app's own `fields` first under a heading of their own (such as the service's name and address), then the account's name, email address and new password under theirs, beside the same brand pane.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { Setup } from '@winterop-com/sokkel-ui/Setup'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Forms and inputs"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/Setup",
+                "exports": [
+                    "Setup"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-setup--fresh"
+            }
+        },
+        {
             "name": "shell",
             "type": "registry:component",
             "title": "Shell",
@@ -7687,7 +7708,28 @@
                     "FlowLines",
                     "StreetRoute"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-sign-in--password"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-sign-up--empty"
+            }
+        },
+        {
+            "name": "sign-up",
+            "type": "registry:component",
+            "title": "SignUp",
+            "description": "A sign-up screen, `SignIn`'s twin for making an account: the same brand pane with its art, mark, name and facts beside a centered form of the person's name, an email address and a new password, with the password's show button and its rule under it (`minLength`, 8 by default), `autocomplete=\"new-password\"` so the browser offers to make one and keep it.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { SignUp } from '@winterop-com/sokkel-ui/SignUp'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Forms and inputs"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/SignUp",
+                "exports": [
+                    "SignUp"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-sign-up--empty"
             }
         },
         {

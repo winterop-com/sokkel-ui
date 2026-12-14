@@ -5,6 +5,15 @@ release and empties it.
 
 ## Added
 
+- `SignUp` (`@winterop-com/sokkel-ui/SignUp`), the sign-in screen's twin for making an account: the
+  same brand pane beside a name, an email address and a new password with its rule shown
+  (`minLength`, 8 by default) and `autocomplete="new-password"`, checked before sending, each issue
+  shown once its field is left. The app's own `fields` (each a `SignUpField` with an optional
+  `check`) stand first; `issues` shows the server's refusals by field; `busy`, `error` and `ready` as
+  on `SignIn`; `signInHref` or `onSignIn` draws the link back to signing in.
+- `Setup` (`@winterop-com/sokkel-ui/Setup`), the screen a fresh installation opens on: `SignUp` with
+  the installation's own `fields` under one heading and the first account under another, its own
+  words (`setup.*`) for the title and the verb.
 - `SignIn` takes `identifier="email"`: the first field asks for an email address, named "Email"
   (`signIn.email`), drawn with the email keyboard and checked as an address, still `autocomplete`
   `username` for the password manager. It reaches the app as `values.user` as before, so nothing
@@ -32,3 +41,5 @@ release and empties it.
   it meanwhile; it no longer stays where the follow left it.
 - `sokkelStyles()` hears of files added while the dev server runs, so a new file that is the first
   to import a library module gets that module's styles without a restart.
+- An input in an `InputGroup` that says `aria-invalid` no longer draws its own ring inside the
+  group's while it has the focus.

@@ -90,6 +90,8 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/schema/MapField': "`SchemaForm`'s key/value table for a map of scalars",
         'components/schema/MapField.shared': SHARED,
         'components/schema/patterns': "the checker's schema patterns, each tested only as far as it answers quickly",
+        'components/door': 'the two panes and the form parts `SignIn`, `SignUp` and `Setup` share; their props are exported by each',
+        'components/door.shared': SHARED,
         'components/drag-parts':
             'what `RailDrops` and `RepeatedDrag` hand the rail and a `RepeatedGroup` to drag with, so neither part loads the drag engine itself',
         'components/settings-parts':
@@ -411,6 +413,8 @@ const CORE_AREAS: Record<string, string> = {
     UnsavedChanges: 'Forms and inputs',
     SignIn: 'Forms and inputs',
     SignInArt: 'Forms and inputs',
+    SignUp: 'Forms and inputs',
+    Setup: 'Forms and inputs',
     // Data: tables, lists, trees and values.
     ActivityList: 'Data display',
     BarList: 'Data display',
