@@ -4867,6 +4867,27 @@
             }
         },
         {
+            "name": "one-time-code-field",
+            "type": "registry:component",
+            "title": "OneTimeCodeField",
+            "description": "A short code typed into its places, such as the one-time code a sign-in sends: a `Field` with the places inside, wired as `TextField` is.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { OneTimeCodeField } from '@winterop-com/sokkel-ui/OneTimeCodeField'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Forms and inputs"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/OneTimeCodeField",
+                "exports": [
+                    "OneTimeCodeField"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-inputs-one-time-code-field--plain"
+            }
+        },
+        {
             "name": "page-header",
             "type": "registry:component",
             "title": "PageHeader",
