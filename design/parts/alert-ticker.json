@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0c39160"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "e5bcd38",
-            "note": "The slide eases up 8 and fades in over motion-base with motion-ease; the critical dot pulses as animate-live; both are still with motion off. The app holds the index through .index(&mut usize), and the response's moved and selected stand for onIndexChange and onSelect (.selectable(true)). Not yet: moving on where motion is reduced."
+            "state": "built",
+            "as_of": "a917ce2",
+            "note": "The slide eases up 8 and fades in over motion-base with motion-ease; the critical dot pulses as animate-live; both are still with motion off. The app holds the index through .index(&mut usize), and the response's moved and selected stand for onIndexChange and onSelect (.selectable(true)). With motion off it still moves on every interval, the next alert swapped in place."
         },
         "sokkel-tui": {
             "state": "built",

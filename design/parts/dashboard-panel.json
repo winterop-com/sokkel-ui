@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "c591e75"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "DashboardPanel draws the frame, the head with title and subtitle, actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Loading, empty, failed with Retry, and the stale mark are not drawn yet. Not yet: figure."
+            "as_of": "a917ce2",
+            "note": "DashboardPanel draws the frame, the head with title and subtitle, a PanelFigure beside the title (dropping under it when the two do not fit), actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Not yet: loading, empty, failed with Retry, and the stale mark."
         },
         "sokkel-tui": {
             "state": "built",
@@ -134,7 +134,7 @@
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row whatever its px height: the title, the subtitle one column after it, the stale mark, the app's actions, then the tools at its end; a rule row of tees in border under it. With an arranged grid's tools it wraps as the web's does: where the head's room less its padding is under 15 columns (the title group's 128 px) and a column, the stale mark, the actions and the tools, the title and the subtitle keep the first row and the rest take a second, the stale mark at its start and the tools at its end, the rule under both. A panel too narrow for every tool even then leaves tools out from the start, the panel's own (expand, then the menu's button) before the arranged grid's, so moving, sizing and removing stay reachable (open questions, C35)."
+                "note": "One row whatever its px height: the title, the subtitle one column after it, the stale mark, the app's actions, then the tools at its end; a rule row of tees in border under it. With an arranged grid's tools it wraps as the web's does: where the head's room less its padding is under 15 columns (the title group's 128 px) and a column, the stale mark, the actions and the tools, the title and the subtitle keep the first row and the rest take a second, the stale mark at its start and the tools at its end, the rule under both. A panel too narrow for every tool even then leaves tools out from the start, the panel's own (expand, then the menu's button) before the arranged grid's, so moving, sizing and removing stay reachable (open questions, C35). A figure (figure) follows the title and the subtitle a column apart: the value in the label role in the card's ink, the unit a column after it in muted-foreground, the change with its arrow (arrow-up, arrow-down, arrow-right when flat) a column after that in good-ink, critical-ink or muted-foreground, then what it is against in muted-foreground, cut with the ellipsis. Where the title, the subtitle and the whole figure do not fit before the actions and the tools, the figure takes a row of its own under the title, from the head's start, the stale mark after it, the tools staying on the title's row; with an arranged grid's tools in a narrow head the rows are the title's, the figure's, then the tools', the rule under all. From sokkel-tui's proposal, section c41."
             },
             "tool": {
                 "width": "3 columns each: the icon with a column either side; one column between tools.",
@@ -177,7 +177,10 @@
             "stretch-horizontal",
             "x",
             "focus-ring-start",
-            "focus-ring-end"
+            "focus-ring-end",
+            "arrow-up",
+            "arrow-down",
+            "arrow-right"
         ]
     },
     "states": {

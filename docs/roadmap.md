@@ -6,7 +6,11 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.41.5** is the latest release (2026-12-14): wall screens. `Kiosk`'s `scale="room"` sizes the
+- **0.41.6** is the latest release (2026-12-14): `Button`'s `href`, a real link drawn as a button
+  (`ActivityList`'s action and `Pagination`'s page links use it), `WizardView`'s `width` for a step
+  that needs the room, and `registry.json`, the parts and hooks in the shadcn registry schema.
+  Contract 0.41.6.
+- **0.41.5** (2026-12-14): wall screens. `Kiosk`'s `scale="room"` sizes the
   type to the screen, `useWakeLock` keeps it awake and `useAutoReload` takes a new build;
   `DepartureBoard` and `ActivityList` `fit` their rows to their height (`useFitRows`), departures
   take `tone` and `statusWord`, `StatusWall` takes `fill` and `columns`, `MapView` takes
