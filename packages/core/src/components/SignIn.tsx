@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, CircleAlert, Eye, EyeOff, Globe, KeyRound, Lock, User } from 'lucide-react'
+import { ArrowRight, AtSign, CircleAlert, Eye, EyeOff, Globe, KeyRound, Lock, User } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { useThemeName } from '../hooks/use-theme-name'
@@ -47,6 +47,7 @@ export {
 /** What a person typed to sign in; the fields the form does not ask for stay empty. */
 export interface SignInValues {
     server: string
+    /** The first credential: a username, or an email address where `identifier` is `email`. */
     user: string
     password: string
     token: string
@@ -70,6 +71,9 @@ export interface SignInProbe {
     version?: ReactNode
 }
 
+/** What the first credential is: a username, or an email address. */
+export type SignInIdentifier = 'username' | 'email'
+
 /** What may be left empty: the password alone, or the credentials altogether, for a server that needs none. */
 export type SignInOptional = 'password' | 'credentials'
 
@@ -80,6 +84,10 @@ export interface SignInWords {
     user: string
     /** A placeholder in the username field; none by default, as the label names it. */
     userHint: string
+    /** The first field's label where it asks for an email address (`identifier="email"`). */
+    email: string
+    /** A placeholder in the email field; none by default, as the label names it. */
+    emailHint: string
     password: string
     /** A placeholder in the password field; none by default. */
     passwordHint: string
@@ -223,6 +231,12 @@ export interface SignInProps {
     description?: ReactNode
     method?: 'password' | 'token'
     /**
+     * What the first credential is: a `username` (the default) or an `email` address, which the field
+     * then names, asks for with the email keyboard and checks as one. Either way it reaches the app as
+     * `values.user`.
+     */
+    identifier?: SignInIdentifier
+    /**
      * The server's address over the credentials: `true` asks for it in a field; `looking` says a
      * server is being looked for in the field's place and holds the submit; `found` puts a link to
      * connect to a different server there, which brings the field back.
@@ -277,7 +291,7 @@ export interface SignInProps {
  * and `name` large at its foot, and a few `facts` under them, such as the instance and the
  * version. It is dark in every scheme, in the theme's own dark tokens, unless `brandScheme` is
  * `page`. The form pane, centered, opens with an `eyebrow` in the primary ink, the title and a
- * `description`, then the fields: a username and password with the password's show button, or one
+ * `description`, then the fields: a username (or an email address, `identifier="email"`) and password with the password's show button, or one
  * token field (`method`), or the app's own fields as `children`, each field led by an icon unless
  * `icons` is off. `optional` lets the password, or every credential, be left empty, for a server
  * that needs none. `error` says why the last try was refused, over the submit, and puts focus in the
@@ -327,6 +341,7 @@ export function SignIn({
     eyebrow,
     description,
     method = 'password',
+    identifier = 'username',
     server = false,
     onChangeServer,
     probe,
@@ -384,6 +399,7 @@ export function SignIn({
     }
     const serverField = server === true || (server === 'found' && asked)
     const credentialsOptional = optional === 'credentials'
+    const email = identifier === 'email'
     const filled =
         (children === undefined
             ? signInReady(values, { method, server: serverField, optional })
@@ -649,15 +665,16 @@ export function SignIn({
                                     <>
                                         <IconInput
                                             id={`${id}-user`}
-                                            label={words.user}
-                                            icon={icon(<User aria-hidden />)}
+                                            label={email ? words.email : words.user}
+                                            icon={icon(email ? <AtSign aria-hidden /> : <User aria-hidden />)}
+                                            type={email ? 'email' : 'text'}
                                             optional={credentialsOptional}
                                             autoFocus={opening === 'user'}
                                             autoComplete="username"
-                                            name="username"
+                                            name={email ? 'email' : 'username'}
                                             required={!credentialsOptional}
                                             inputRef={input('user')}
-                                            placeholder={words.userHint}
+                                            placeholder={email ? words.emailHint : words.userHint}
                                             value={values.user}
                                             onChange={set('user')}
                                             held={busy}

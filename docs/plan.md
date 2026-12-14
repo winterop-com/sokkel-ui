@@ -859,7 +859,8 @@ stands a finger tall there, which holds both lines.
 
 `SignIn` is every app's door: a brand pane, dark in every scheme on `--brand-ground`, with art over
 its upper part and the mark, the name and a few facts at its foot, beside a centered form of a
-username and password (or a token, or the app's own fields), an optional server address, an error
+username (or an email address, `identifier="email"`) and password (or a token, or the app's own
+fields), an optional server address, an error
 over the submit and other ways in under a rule. The seam between the panes drags, and its width can
 be kept in the browser; the form rises into place as it opens, with focus in its first empty field,
 and the username can be kept in the browser once a sign-in goes through. A try under way holds the

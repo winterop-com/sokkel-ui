@@ -124,6 +124,19 @@ describe('SignIn', () => {
         expect(field(draw({ optional: 'password' }), 'password')).not.toContain('required')
     })
 
+    it('asks for an email address in the first field when told to, still as the username for the password manager', () => {
+        const page = draw({ identifier: 'email' })
+        const email = field(page, 'email')
+        expect(email).toContain('type="email"')
+        expect(email).toContain('autoComplete="username"')
+        expect(email).toContain('required=""')
+        expect(page).toContain('>Email<')
+        expect(page).toContain('lucide-at-sign')
+        expect(page).not.toContain('lucide-user')
+        expect(draw({ identifier: 'email', words: { email: 'Work email' } })).toContain('>Work email<')
+        expect(field(draw(), 'username')).toContain('type="text"')
+    })
+
     it('puts focus in the first field, or the first one empty, unless told not to', () => {
         expect(field(draw(), 'username')).toContain('autofocus')
         expect(field(draw(), 'password')).not.toContain('autofocus')

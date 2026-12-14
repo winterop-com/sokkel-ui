@@ -1227,6 +1227,8 @@
     "signIn.asking": "asking",
     "signIn.busy": "Signing in",
     "signIn.changeServer": "Connect to a different server",
+    "signIn.email": "Email",
+    "signIn.emailHint": "",
     "signIn.hide": "Hide the password",
     "signIn.looking": "Looking for a server",
     "signIn.noAnswer": "no answer",

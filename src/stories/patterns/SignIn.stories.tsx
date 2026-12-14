@@ -37,6 +37,19 @@ export const Password: StoryObj = {
     },
 }
 
+/** An email address in the first field rather than a username, named and checked as one. */
+export const Email: StoryObj = {
+    render: () => (
+        <SignIn
+            {...BRAND}
+            art={<FlowLines seed={8} />}
+            identifier="email"
+            defaultValues={{ user: 'ada@example.org' }}
+            onSubmit={() => undefined}
+        />
+    ),
+}
+
 /** One field for an access token, with the server's address above it, over the level bars. */
 export const Token: StoryObj = {
     render: () => (

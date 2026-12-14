@@ -1227,6 +1227,8 @@
     "signIn.asking": "nagtatanong",
     "signIn.busy": "Nagsa-sign in",
     "signIn.changeServer": "Kumonekta sa ibang server",
+    "signIn.email": "Email",
+    "signIn.emailHint": "",
     "signIn.hide": "Itago ang password",
     "signIn.looking": "Naghahanap ng server",
     "signIn.noAnswer": "walang sagot",
