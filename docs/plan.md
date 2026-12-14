@@ -660,7 +660,7 @@ own. `AGENTS.md` says it in full and `src/rules.test.ts` fails a part that stray
 
 Shell, Rail, AppBar, SubNav, Page, PageHeader, PaneHeader, Toolbar, Section, Surface, the layout
 components (Stack, Row, Columns, Split, Fill), SplitPane, Field, TextField, SelectField, DateField, TimeField,
-DateTimeField, NumberField, InlineField, PropertyGroup, PropertyRow, VectorField, SliderField, CheckboxField, CheckboxList, ChoiceList,
+DateTimeField, NumberField, MoneyField, Money, InlineField, PropertyGroup, PropertyRow, VectorField, SliderField, CheckboxField, CheckboxList, ChoiceList,
 CodeField, SwitchField, SearchField, QuickAdd, FileField, FilterChip, FilterBar, SavedViews, FormBar, InlineEdit,
 SelectionBar, DataTable, StatusChip, Chip, PersonAvatar, PersonRow, MetaLine, DueText, AttachmentList,
 IconButton, StarButton, SplitButton, DownloadButton, AccountMenu, SidePanel, DialogShell,
@@ -713,6 +713,14 @@ it. The display format is a prop (`format`, `clock`, a number's `format` and `pa
 `localeNumber` for a locale's marks) until the `locale` provider comes. The date fields pick from
 the calendar, loaded on first use; `SchemaForm` draws numbers with `NumberField` and keeps the
 browser's own date input, since the calendar would put the forms page past its budget.
+
+Money is held as whole minor units of its currency (cents, øre, yen), never as a float of whole
+units, and written by one module, `lib/money`: `formatMoney` writes a sum in the locale with the
+currency's own decimals (from `Intl`, or an `exponent` given), its symbol or code where the locale
+puts it, and a negative sum with the minus sign (U+2212); `moneyNumber` writes and reads a field's
+sum. `Money` draws a sum in tabular figures on one line, for a stat, a table's cell or a row's aside,
+and `MoneyField` is `NumberField` in minor units, its currency's mark beside the number and a sum
+finer than one minor unit refused (`NumberField`'s `places`).
 
 An inspector's rows are `PropertyRow`s in a `PropertyGroup`: each property's name in a label column
 the group sets to one width (`labelWidth`, a step of the spacing scale, as a CSS variable the rows

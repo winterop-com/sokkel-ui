@@ -3,7 +3,7 @@
 import { Minus, Plus } from 'lucide-react'
 
 import { useWords } from '../lib/words'
-import { readNumber, stepNumber, writeNumber } from '../lib/numbers'
+import { readNumber, stepNumber, withinPlaces, writeNumber } from '../lib/numbers'
 import { TypedField, type EntryFieldProps } from './entry'
 import { FRAME_BUTTON, type FieldSize } from './entry.shared'
 import { type FieldWords } from './Field'
@@ -19,6 +19,8 @@ export interface NumberFieldWords extends FieldWords {
     unreadable: string
     /** Said when a field of whole numbers is given a fraction. */
     whole: string
+    /** Said when a number has more decimals than the field's `places`. */
+    places: (count: number) => string
     /** How a number is written, from one written that way. */
     example: (sample: string) => string
     /** Said of a number under `min`. */
@@ -38,6 +40,8 @@ export interface NumberFieldProps extends EntryFieldProps<number> {
     step?: number
     /** Only whole numbers: a fraction typed is said and not taken. */
     integer?: boolean
+    /** The most decimals a number takes, such as 2 for a sum of money: one typed with more is said and not taken. `0` is `integer`. */
+    places?: number
     /** Buttons at the input's end that step the value down and up. */
     stepper?: boolean
     /** Text before the number, such as a currency: `$`. */
@@ -61,7 +65,8 @@ export interface NumberFieldProps extends EntryFieldProps<number> {
 /**
  * A number typed in, written in one format, with its unit before or after it. What is typed is
  * read by `parse` and written again by `format` once the field is left; text that is not a number
- * (or a fraction in an `integer` field) keeps the value as it was and is said. A number outside
+ * (or a fraction in an `integer` field, or more decimals than `places`) keeps the value as it was and
+ * is said. A number outside
  * `min` and `max` is kept and said, with an action that puts in the bound.
  *
  * The up and down arrows step the value by `step`, ten steps with Shift or Page Up and Page Down,
@@ -71,7 +76,8 @@ export interface NumberFieldProps extends EntryFieldProps<number> {
  */
 export function NumberField({
     step = 1,
-    integer = false,
+    integer: wholeOnly = false,
+    places,
     stepper = false,
     format = writeNumber,
     parse = readNumber,
@@ -82,6 +88,8 @@ export function NumberField({
 }: NumberFieldProps) {
     const words = useWords(NUMBER_FIELD_PART, said)
     const { min, max } = field
+    const integer = wholeOnly || places === 0
+    const fits = (number: number) => (integer ? Number.isInteger(number) : places === undefined || withinPlaces(number, places))
     const by = (entry: { value: number | null; set: (value: number) => void }, steps: number) =>
         entry.set(stepNumber(entry.value, steps, { step, min, max }))
     return (
@@ -92,13 +100,13 @@ export function NumberField({
             scrub={scrub ? { step } : undefined}
             read={(text) => {
                 const number = parse(text)
-                return number === null || (integer && !Number.isInteger(number)) ? null : number
+                return number === null || !fits(number) ? null : number
             }}
             write={format}
             before={(value, other) => value < other}
             unreadable={(text) => ({
                 tone: 'critical',
-                text: integer && parse(text) !== null ? words.whole : words.unreadable,
+                text: parse(text) === null ? words.unreadable : integer ? words.whole : words.places(places ?? 0),
                 detail: words.example(format(integer ? 1250 : 1250.5)),
             })}
             bounds={words}

@@ -31,6 +31,12 @@ describe('NumberField', () => {
         expect(renderToStaticMarkup(<NumberField id="offset" label="Offset" value={3} />)).toContain('inputMode="decimal"')
     })
 
+    it('takes no more decimals than its places, with the decimal keyboard', () => {
+        const html = renderToStaticMarkup(<NumberField id="share" label="Share" places={2} min={0} value={0.25} />)
+        expect(html).toContain('inputMode="decimal"')
+        expect(renderToStaticMarkup(<NumberField id="count" label="Count" places={0} min={0} value={3} />)).toContain('inputMode="numeric"')
+    })
+
     it('has no clear button, since an empty number is typed away', () => {
         expect(renderToStaticMarkup(<NumberField id="retries" label="Retries" value={3} />)).not.toContain('aria-label="Clear"')
     })

@@ -9,6 +9,13 @@ release and empties it.
   (`signIn.email`), drawn with the email keyboard and checked as an address, still `autocomplete`
   `username` for the password manager. It reaches the app as `values.user` as before, so nothing
   that reads `values.user` changes.
+- Money in minor units: `lib/money` (`formatMoney`, `currencyExponent`, `currencyMark`,
+  `moneyNumber`, `toMinor`, `toMajor`) writes a sum in the locale with its currency's decimals and a
+  true minus sign; `Money` draws one in tabular figures, for a `Stat`'s value or a table's cell; and
+  `MoneyField` is a number field for a sum held in minor units, with its currency's symbol or code
+  where the locale puts it (`currency`, `exponent`, `display`, `locale`).
+- `NumberField`'s `places`: the most decimals a number takes, one typed with more said with the new
+  word `numberField.places` and not taken.
 
 ## Fixed
 

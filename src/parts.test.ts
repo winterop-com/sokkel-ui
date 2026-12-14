@@ -11006,7 +11006,9 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {}
+const PENDING: Record<string, Record<string, string>> = {
+    'number-field': { 'words.NUMBER_FIELD_WORDS.places': 'spec change pending' },
+}
 
 // Markdown view
 
