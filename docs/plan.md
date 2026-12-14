@@ -881,7 +881,9 @@ server that needs none. An app that finds its server itself says so in the serve
 (`looking`), then offers a link to a different server (`found`) that brings the field back; with the
 values held from outside (`values`, `onValuesChange`) it asks a typed address as it is typed, and
 `probe` says in the brand pane what answered there, its version or no answer. On a phone the brand
-pane is a bar over the form. The art that ships, `LevelBars` and `FlowLines`, is drawn from a seed in the
+pane is a bar over the form. The art that ships, `LevelBars` and `FlowLines` (a chart and a
+pipeline), `StreetRoute` (a route through a city's streets) and `Contours` (a still contour map of a
+few hills, the ring under the summit lit, for a service about places), is drawn from a seed in the
 theme's primary and muted inks and holds still when motion is reduced; an app may pass its own.
 
 `SignUp` is its twin for making an account, on the same two panes: the person's name, an email

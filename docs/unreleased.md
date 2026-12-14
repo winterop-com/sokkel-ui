@@ -5,6 +5,11 @@ release and empties it.
 
 ## Added
 
+- `Contours` in `@winterop-com/sokkel-ui/SignInArt`: a calm contour map for a sign-in screen's brand
+  pane, beside `FlowLines` and `LevelBars`, for a service about places. A few soft hills from a
+  `seed` (`levels`, `hills`) in the border's ink over a faint grid (`grid`), the line ringing the
+  summit lit in the theme's primary or `color` with a dot on the summit (`lit`); it holds still and
+  fills its box to the edges. `contourMap` gives the lines as data.
 - `SignUp` (`@winterop-com/sokkel-ui/SignUp`), the sign-in screen's twin for making an account: the
   same brand pane beside a name, an email address and a new password with its rule shown
   (`minLength`, 8 by default) and `autocomplete="new-password"`, checked before sending, each issue

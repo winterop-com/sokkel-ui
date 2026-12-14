@@ -3,10 +3,22 @@
 import { useMemo, type CSSProperties } from 'react'
 
 import { cn } from '../lib/cn'
-import { type FlowEdge, type FlowNode, HIGH, NODE_H, NODE_W, WIDE, flowGraph, levelHeights, seeded, streetMap } from './SignInArt.shared'
+import {
+    type FlowEdge,
+    type FlowNode,
+    HIGH,
+    NODE_H,
+    NODE_W,
+    WIDE,
+    contourMap,
+    flowGraph,
+    levelHeights,
+    seeded,
+    streetMap,
+} from './SignInArt.shared'
 
-export { crossing, flowGraph, levelHeights, seeded, streetMap } from './SignInArt.shared'
-export type { StreetLine, StreetMap } from './SignInArt.shared'
+export { contourMap, crossing, flowGraph, levelHeights, seeded, streetMap } from './SignInArt.shared'
+export type { ContourMap, StreetLine, StreetMap } from './SignInArt.shared'
 
 const BAR = 8
 const BAR_GAP = 4
@@ -396,6 +408,85 @@ export function StreetRoute({
             />
             <path d={pin(endX, endY)} className={lit ? 'fill-(--art-ink,var(--primary))' : 'fill-border'} />
             <circle cx={endX} cy={endY - PIN * 24} r={PIN * 4.5} className="fill-card" />
+        </svg>
+    )
+}
+
+export interface ContoursProps {
+    seed?: number
+    /** How many contour lines, from the lowest to the highest. */
+    levels?: number
+    /** How many hills the country has, the tallest in the middle. */
+    hills?: number
+    /** Whether the line ringing the summit is lit, with a dot on the summit. */
+    lit?: boolean
+    /** Whether a faint grid of meridians and parallels lies under the lines. */
+    grid?: boolean
+    /** The lit line's ink, any CSS color. */
+    color?: string
+    className?: string
+}
+
+/** The grid's step, in the map's units. */
+const GRATICULE = 80
+
+/**
+ * Art for a sign-in screen's brand pane, for a service about places: a quiet contour map of a few
+ * soft hills, the lines in the border's ink growing stronger toward the tops over a faint grid of
+ * meridians and parallels, and the line ringing the summit lit in `color` (the theme's primary by
+ * default) with a dot on the summit. `seed` picks the country, the same every time; `levels` and
+ * `hills` how many, and `lit` and `grid` take parts away. It holds still. It fills its box to the
+ * edges, centered on the summit's middle third.
+ */
+export function Contours({ seed = 9, levels = 9, hills = 4, lit = true, grid = true, color, className }: ContoursProps) {
+    const map = useMemo(() => contourMap(seed, { levels, hills }), [seed, levels, hills])
+    const count = map.levels.length
+    const [summitX, summitY] = map.summit
+    return (
+        <svg
+            data-slot="contours"
+            viewBox={`0 0 ${String(WIDE)} ${String(HIGH)}`}
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden
+            style={inkStyle(color)}
+            className={cn('size-full', className)}
+        >
+            {grid && (
+                <g strokeWidth={1} className="stroke-border/40">
+                    {Array.from({ length: Math.floor(WIDE / GRATICULE) + 1 }, (_, index) => (
+                        <line key={`x-${String(index)}`} x1={index * GRATICULE} y1={-HIGH} x2={index * GRATICULE} y2={2 * HIGH} />
+                    ))}
+                    {Array.from({ length: Math.floor(HIGH / GRATICULE) + 1 }, (_, index) => (
+                        <line key={`y-${String(index)}`} x1={-WIDE} y1={index * GRATICULE} x2={2 * WIDE} y2={index * GRATICULE} />
+                    ))}
+                </g>
+            )}
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                {map.levels.map((path, index) =>
+                    lit && index === map.lit ? null : (
+                        <path
+                            key={index}
+                            d={path}
+                            strokeWidth={index % 3 === 2 ? 2 : 1.25}
+                            className="stroke-border"
+                            // Higher lines stand out more, as a relief shades toward its tops.
+                            strokeOpacity={0.45 + (0.55 * (index + 1)) / count}
+                        />
+                    ),
+                )}
+                {lit && count > 0 && (
+                    <>
+                        <path d={map.levels[map.lit]} strokeWidth={8} className="stroke-(--art-ink,var(--primary))/15" />
+                        <path d={map.levels[map.lit]} strokeWidth={2.5} className="stroke-(--art-ink,var(--primary))" />
+                    </>
+                )}
+            </g>
+            {lit && (
+                <>
+                    <circle cx={summitX} cy={summitY} r={16} className="fill-(--art-ink,var(--primary))/15" />
+                    <circle cx={summitX} cy={summitY} r={6} className="fill-(--art-ink,var(--primary))" />
+                </>
+            )}
         </svg>
     )
 }

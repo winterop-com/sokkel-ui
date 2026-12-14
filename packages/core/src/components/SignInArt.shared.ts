@@ -178,3 +178,128 @@ export function streetMap(seed: number, { avenues: wantedAvenues = 6, streets: w
     const route = corners.map((corner) => crossing(avenues[corner.avenue], streets[corner.street]))
     return { avenues, streets, sides, route }
 }
+
+/** A contour map: each level's lines as one SVG path, the level lit, and the summit the lit line rings. */
+export interface ContourMap {
+    /** One path per level, from the lowest to the highest; each a run of short segments. */
+    levels: string[]
+    /** The index of the level drawn lit, the one ringing the summit. */
+    lit: number
+    /** The highest point, in the map's box. */
+    summit: readonly [number, number]
+}
+
+/** The contours' reach past the map's edges, so none ends inside a box that crops it. */
+const CONTOUR_REACH = 120
+
+/** The grid the heights are read on, in the map's units. */
+const CONTOUR_CELL = 10
+
+/**
+ * A quiet hill country for a sign-in screen's art: a few soft hills (`hills`, the tallest in the
+ * map's middle third) over a gentle tilt, cut into `levels` contour lines with marching squares, the
+ * same for the same seed. The level that rings the summit closest under its top is the lit one.
+ */
+export function contourMap(
+    seed: number,
+    { levels: wanted = 9, hills: hillCount = 4 }: { levels?: number; hills?: number } = {},
+): ContourMap {
+    const levels = Math.max(1, Math.round(wanted))
+    const random = seeded(seed)
+    const hills = Array.from({ length: Math.max(1, Math.round(hillCount)) }, (_, index) => {
+        const first = index === 0
+        return {
+            x: first ? WIDE * (0.38 + random() * 0.24) : random() * WIDE,
+            y: first ? HIGH * (0.36 + random() * 0.28) : random() * HIGH,
+            spreadX: 90 + random() * (first ? 120 : 160),
+            spreadY: 80 + random() * (first ? 100 : 140),
+            angle: random() * Math.PI,
+            height: first ? 1 : 0.3 + random() * 0.45,
+        }
+    })
+    const tilt = { x: (random() - 0.5) * 0.4, y: (random() - 0.5) * 0.4 }
+    const heightAt = (x: number, y: number) =>
+        hills.reduce((sum, hill) => {
+            const dx = x - hill.x
+            const dy = y - hill.y
+            const cos = Math.cos(hill.angle)
+            const sin = Math.sin(hill.angle)
+            const u = (dx * cos + dy * sin) / hill.spreadX
+            const v = (dy * cos - dx * sin) / hill.spreadY
+            return sum + hill.height * Math.exp(-(u * u + v * v))
+        }, 0) +
+        tilt.x * (x / WIDE - 0.5) +
+        tilt.y * (y / HIGH - 0.5)
+    const left = -CONTOUR_REACH
+    const top = -CONTOUR_REACH
+    const columns = Math.ceil((WIDE + 2 * CONTOUR_REACH) / CONTOUR_CELL) + 1
+    const rows = Math.ceil((HIGH + 2 * CONTOUR_REACH) / CONTOUR_CELL) + 1
+    const grid: number[][] = Array.from({ length: rows }, (_, row) =>
+        Array.from({ length: columns }, (_, column) => heightAt(left + column * CONTOUR_CELL, top + row * CONTOUR_CELL)),
+    )
+    let low = Infinity
+    let high = -Infinity
+    let summit: readonly [number, number] = [WIDE / 2, HIGH / 2]
+    for (let row = 0; row < rows; row++)
+        for (let column = 0; column < columns; column++) {
+            const value = grid[row][column]
+            low = Math.min(low, value)
+            if (value > high) {
+                high = value
+                summit = [left + column * CONTOUR_CELL, top + row * CONTOUR_CELL]
+            }
+        }
+    const span = high - low || 1
+    const thresholds = Array.from({ length: levels }, (_, index) => low + (span * (index + 1)) / (levels + 1))
+    const point = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
+    const paths = thresholds.map((level) => {
+        const parts: string[] = []
+        for (let row = 0; row < rows - 1; row++) {
+            for (let column = 0; column < columns - 1; column++) {
+                const x = left + column * CONTOUR_CELL
+                const y = top + row * CONTOUR_CELL
+                const a = grid[row][column]
+                const b = grid[row][column + 1]
+                const c = grid[row + 1][column + 1]
+                const d = grid[row + 1][column]
+                const shape = (a > level ? 8 : 0) | (b > level ? 4 : 0) | (c > level ? 2 : 0) | (d > level ? 1 : 0)
+                if (shape === 0 || shape === 15) continue
+                const along = (from: number, to: number) => (level - from) / (to - from)
+                const north = point(x + CONTOUR_CELL * along(a, b), y)
+                const east = point(x + CONTOUR_CELL, y + CONTOUR_CELL * along(b, c))
+                const south = point(x + CONTOUR_CELL * along(d, c), y + CONTOUR_CELL)
+                const west = point(x, y + CONTOUR_CELL * along(a, d))
+                const pairs: Record<number, [string, string][]> = {
+                    1: [[west, south]],
+                    2: [[south, east]],
+                    3: [[west, east]],
+                    4: [[north, east]],
+                    5: [
+                        [west, north],
+                        [south, east],
+                    ],
+                    6: [[north, south]],
+                    7: [[west, north]],
+                    8: [[west, north]],
+                    9: [[north, south]],
+                    10: [
+                        [west, south],
+                        [north, east],
+                    ],
+                    11: [[north, east]],
+                    12: [[west, east]],
+                    13: [[south, east]],
+                    14: [[west, south]],
+                }
+                for (const [from, to] of pairs[shape]) parts.push(`M${from}L${to}`)
+            }
+        }
+        return parts.join('')
+    })
+    // The lit line rings the summit alone: a level over every other hill's top, close under the summit.
+    const others = Math.max(-Infinity, ...hills.slice(1).map((hill) => heightAt(hill.x, hill.y)))
+    const under = thresholds.findLastIndex((level) => level < high - span * 0.12)
+    const alone = thresholds.findIndex((level) => level > others + span * 0.03 && level < high)
+    const lit = Math.max(0, alone === -1 ? under : Math.max(alone, under))
+    return { levels: paths, lit, summit }
+}

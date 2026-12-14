@@ -3,7 +3,7 @@ import { Radio } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { SignIn, type SignInProbe, type SignInValues } from '@winterop-com/sokkel-ui/SignIn'
-import { FlowLines, LevelBars } from '@winterop-com/sokkel-ui/SignInArt'
+import { Contours, FlowLines, LevelBars } from '@winterop-com/sokkel-ui/SignInArt'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TidevannMark } from '../fixtures/TidevannMark'
 
@@ -37,16 +37,10 @@ export const Password: StoryObj = {
     },
 }
 
-/** An email address in the first field rather than a username, named and checked as one. */
+/** An email address in the first field rather than a username, named and checked as one, over a contour map. */
 export const Email: StoryObj = {
     render: () => (
-        <SignIn
-            {...BRAND}
-            art={<FlowLines seed={8} />}
-            identifier="email"
-            defaultValues={{ user: 'ada@example.org' }}
-            onSubmit={() => undefined}
-        />
+        <SignIn {...BRAND} art={<Contours />} identifier="email" defaultValues={{ user: 'ada@example.org' }} onSubmit={() => undefined} />
     ),
 }
 

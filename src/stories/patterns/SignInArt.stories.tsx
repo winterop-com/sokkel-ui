@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Columns } from '@winterop-com/sokkel-ui/Layout'
 import { Surface } from '@winterop-com/sokkel-ui/Section'
-import { FlowLines, LevelBars, StreetRoute } from '@winterop-com/sokkel-ui/SignInArt'
+import { Contours, FlowLines, LevelBars, StreetRoute } from '@winterop-com/sokkel-ui/SignInArt'
 
 /** The art a sign-in screen's brand pane can carry, inked from the theme and moving slowly. */
 const meta: Meta = { title: 'Patterns/Sign in/Art', parameters: { frame: 'padded' } }
@@ -41,6 +41,20 @@ export const Streets: StoryObj = {
             {[5, 11, 23].map((seed) => (
                 <Surface key={seed} className="h-96 overflow-hidden">
                     <StreetRoute seed={seed} />
+                </Surface>
+            ))}
+        </Columns>
+    ),
+}
+
+/** A quiet contour map of a few hills, the line ringing the summit lit, at three seeds, filling its pane to the edges. */
+export const Contour: StoryObj = {
+    name: 'Contours',
+    render: () => (
+        <Columns count={3} min="xs" gap="lg">
+            {[9, 17, 33].map((seed) => (
+                <Surface key={seed} className="h-96 overflow-hidden">
+                    <Contours seed={seed} />
                 </Surface>
             ))}
         </Columns>
