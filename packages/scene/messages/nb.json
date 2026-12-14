@@ -11,7 +11,7 @@
     "sceneCanvas.label": "3D-visning",
     "sceneCanvas.loading": "Laster 3D-visningen",
     "sceneCanvas.retry": "Prøv igjen",
-    "sceneCanvas.unavailable": "Denne nettleseren kan ikke tegne scenen fordi WebGL ikke er tilgjengelig.",
+    "sceneCanvas.unavailable": "Denne visningen kan ikke tegne scenen.",
     "transformSpace.label": "Rom",
     "transformSpace.local": "Lokalt",
     "transformSpace.world": "Globalt",

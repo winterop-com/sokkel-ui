@@ -116,6 +116,11 @@ release and empties it.
   keyboard or `characters="alphanumeric"`, `autocomplete="one-time-code"`, `groups` such as `[3, 3]`,
   `onComplete` once every place is filled. Its issues are said under the places by default.
 
+## Changed
+
+- `SceneCanvas`'s `unavailable` words (`sceneCanvas.unavailable`) say "This view cannot draw the
+  scene.", naming no browser or engine; an app that set its own is unchanged.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

@@ -5,7 +5,7 @@ import type { SceneCanvasWords, SceneSnap, SceneTransform } from './SceneCanvas'
 export const SCENE_CANVAS_WORDS: SceneCanvasWords = {
     label: '3D viewport',
     loading: 'Loading the 3D view',
-    unavailable: 'This browser cannot draw the scene, because WebGL is not available.',
+    unavailable: 'This view cannot draw the scene.',
     failed: 'The 3D engine could not be loaded.',
     retry: 'Try again',
 }

@@ -11,7 +11,7 @@
     "sceneCanvas.label": "3D viewport",
     "sceneCanvas.loading": "Nilo-load ang 3D view",
     "sceneCanvas.retry": "Subukan muli",
-    "sceneCanvas.unavailable": "Hindi maipakita ng browser na ito ang eksena dahil hindi available ang WebGL.",
+    "sceneCanvas.unavailable": "Hindi maipakita ng view na ito ang eksena.",
     "transformSpace.label": "Space",
     "transformSpace.local": "Local",
     "transformSpace.world": "World",
