@@ -289,36 +289,66 @@ export interface Kpi {
 
 export interface KpiRowProps {
     items: readonly Kpi[]
+    /**
+     * How the row sits below `md`: `wrap`, two figures to a line with their notes; `scroll`, every
+     * figure on one short line at a smaller size without its note or trend, the line scrolling
+     * sideways with faded edges, so what stands under it starts high on a phone.
+     */
+    phone?: 'wrap' | 'scroll'
     className?: string
 }
 
+/** A scrolling row's figure below `md`: its value a size down, its note and trend left out. */
+const COMPACT =
+    'max-md:shrink-0 max-md:gap-0.5 max-md:px-3 max-md:py-2 max-md:**:data-[slot=stat-value]:text-base max-md:**:data-[slot=stat-note]:hidden max-md:**:data-[slot=stat-trend]:hidden'
+
 /**
- * A row of key figures across a dashboard's top, each a stat divided from the next. The row wraps
- * to two columns on a phone, the last of an odd number of figures taking the whole width of its line.
+ * A row of key figures across a dashboard's top, each a stat divided from the next. On a phone the
+ * row wraps to two columns, the last of an odd number of figures taking the whole width of its
+ * line; `phone="scroll"` keeps the figures on one short line there instead, smaller and without
+ * their notes, scrolling sideways with faded edges as `ChipBar` does.
  */
-export function KpiRow({ items, className }: KpiRowProps) {
+export function KpiRow({ items, phone = 'wrap', className }: KpiRowProps) {
+    const scroll = phone === 'scroll'
+    const columns = { '--kpi-columns': `repeat(${items.length}, minmax(0, 1fr))` } as React.CSSProperties
+    const stats = items.map((item) => (
+        <Stat
+            key={item.id}
+            label={item.label}
+            value={item.value}
+            unit={item.unit}
+            change={item.change}
+            good={item.good}
+            note={item.note}
+            trend={item.trend}
+            className={
+                scroll
+                    ? cn('border-r border-border p-4 last:border-r-0', COMPACT)
+                    : // On a phone's two columns the box's own border closes the right column and the last line.
+                      'border-r border-b border-border p-4 max-md:last:border-b-0 max-md:odd:last:col-span-2 max-md:odd:last:border-r-0 max-md:even:border-r-0 md:border-b-0 md:last:border-r-0 max-md:[&:nth-last-child(2):nth-child(odd)]:border-b-0'
+            }
+        />
+    ))
+    if (scroll)
+        return (
+            <div className={cn('overflow-hidden rounded-surface border border-border-strong bg-card', className)}>
+                <div
+                    className="flex scroll-fade-x scrollbar-none overflow-x-auto overscroll-x-contain md:grid md:grid-cols-(--kpi-columns) md:overflow-visible"
+                    style={columns}
+                >
+                    {stats}
+                </div>
+            </div>
+        )
     return (
         <div
             className={cn(
                 'grid grid-cols-2 overflow-hidden rounded-surface border border-border-strong bg-card md:grid-cols-(--kpi-columns)',
                 className,
             )}
-            style={{ '--kpi-columns': `repeat(${items.length}, minmax(0, 1fr))` } as React.CSSProperties}
+            style={columns}
         >
-            {items.map((item) => (
-                <Stat
-                    key={item.id}
-                    label={item.label}
-                    value={item.value}
-                    unit={item.unit}
-                    change={item.change}
-                    good={item.good}
-                    note={item.note}
-                    trend={item.trend}
-                    // On a phone's two columns the box's own border closes the right column and the last line.
-                    className="border-r border-b border-border p-4 max-md:last:border-b-0 max-md:odd:last:col-span-2 max-md:odd:last:border-r-0 max-md:even:border-r-0 md:border-b-0 md:last:border-r-0 max-md:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
-                />
-            ))}
+            {stats}
         </div>
     )
 }

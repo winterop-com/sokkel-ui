@@ -116,6 +116,29 @@ export const KeyFigures: StoryObj = {
 }
 
 /**
+ * The same five figures with `phone="scroll"`: across a wide screen as before, and below `md` on one
+ * short line at a smaller size without their notes, scrolling sideways with faded edges, so what
+ * stands under the row starts high on a phone.
+ */
+export const KeyFiguresScroll: StoryObj = {
+    name: 'Key figures, scrolling',
+    render: () => (
+        <Ground title="Key figures">
+            <KpiRow
+                phone="scroll"
+                items={[
+                    { id: 'runs', label: 'Runs today', value: '3,526', change: '+6%', good: true },
+                    { id: 'success', label: 'Success rate', value: '99.3', unit: '%', change: '+0.4 pts', good: true },
+                    { id: 'median', label: 'Median run', value: '4.2', unit: 's', change: '+0.3s', good: false },
+                    { id: 'queue', label: 'Queued', value: '30', note: 'on 4 workers' },
+                    { id: 'failed', label: 'Failed', value: '2', note: 'nightly-export, sync-inventory' },
+                ]}
+            />
+        </Ground>
+    ),
+}
+
+/**
  * Stat tiles: values inked by thresholds, tiles filled by them, a trend behind the value, a change,
  * and one with no data. The median's title is cut short by its tile and given whole on hover.
  */
