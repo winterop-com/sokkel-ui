@@ -155,6 +155,11 @@ release and empties it.
   or a table under the row starts high on a phone; `wrap`, two to a line, stays the default. A
   `Stat`'s value, note and trend carry `data-slot` (`stat-value`, `stat-note`, `stat-trend`).
 
+- `WizardView` and `WizardDialog` take `after`, a step past the finish, such as the progress of
+  what the finish started: named last among the steps, and shown once `current` is
+  `steps.length`, the steps before it done and no longer pressable, no Back or Cancel, and the
+  step's own `actions` as the footer's verbs (`WizardAfter`).
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

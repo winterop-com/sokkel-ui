@@ -254,6 +254,65 @@ export function useNewJob(start: number) {
     return { step, setStep, why, count, finish, body }
 }
 
+/** The step after a new job's finish: its first run under way, with the verbs that step offers. */
+export const FIRST_RUN = { id: 'first-run', label: 'First run', description: 'The job running once now' }
+
+/** The first run's progress, held still so the step draws the same each time. */
+export function FirstRun({ rows = 412 }: { rows?: number }) {
+    return (
+        <Stack gap="sm">
+            <Progress value={(rows / 1204) * 100}>
+                <ProgressLabel className="font-normal">Running sync-inventory</ProgressLabel>
+                <ProgressValue className="font-mono">{() => `${rows.toLocaleString('en')} of 1,204 rows`}</ProgressValue>
+            </Progress>
+            <p className="text-xs text-muted-foreground">The job is made; leaving this page leaves the run to carry on.</p>
+        </Stack>
+    )
+}
+
+/**
+ * A new job's steps with one after the finish: once made, the wizard moves on to the job's first
+ * run, the steps before it done and no longer pressable, and its own verbs in place of Back.
+ */
+export function NewJobWizardAfter({ start = NEW_JOB_STEPS.length }: { start?: number }) {
+    const [open, setOpen] = useState(true)
+    const job = useNewJob(start)
+    return (
+        <Behind
+            action="New job"
+            onAction={() => {
+                job.setStep(0)
+                setOpen(true)
+            }}
+        >
+            <WizardDialog
+                open={open}
+                onOpenChange={setOpen}
+                title="New job in harbor"
+                steps={NEW_JOB_STEPS}
+                current={job.step}
+                onCurrentChange={job.setStep}
+                why={job.why}
+                count={job.step < NEW_JOB_STEPS.length ? job.count : undefined}
+                finish={job.finish(() => job.setStep(NEW_JOB_STEPS.length))}
+                after={{
+                    ...FIRST_RUN,
+                    actions: (
+                        <>
+                            <Button variant="outline" onClick={() => job.setStep(0)}>
+                                New job
+                            </Button>
+                            <Button onClick={() => setOpen(false)}>Open job</Button>
+                        </>
+                    ),
+                }}
+            >
+                {job.step >= NEW_JOB_STEPS.length ? <FirstRun /> : job.body}
+            </WizardDialog>
+        </Behind>
+    )
+}
+
 /** A new job in five steps, ending on a review of everything chosen; a done step can be pressed to go back to it. */
 export function NewJobWizard() {
     const [open, setOpen] = useState(true)
