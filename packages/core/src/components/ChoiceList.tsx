@@ -12,6 +12,8 @@ export interface Choice<T extends string> {
     label: ReactNode
     /** A line under the label: what choosing it means. */
     description?: ReactNode
+    /** A value at the row's end in tabular figures, such as a price or a count, so the values line up down the list. */
+    aside?: ReactNode
 }
 
 export interface ChoiceListProps<T extends string> {
@@ -28,7 +30,8 @@ export interface ChoiceListProps<T extends string> {
 /**
  * Pick one of a few choices, each a row with its radio, its name and a line saying what it means.
  * The whole row is pressable and the chosen one is filled, so the choice reads at a glance where a
- * bare radio would be easy to miss.
+ * bare radio would be easy to miss. A choice's `aside` stands at the row's end in tabular figures,
+ * such as its price (a `Money`) or a count, level with its name.
  */
 export function ChoiceList<T extends string>({ options, value, onValueChange, label, labelledBy, className }: ChoiceListProps<T>) {
     return (
@@ -52,6 +55,16 @@ export function ChoiceList<T extends string>({ options, value, onValueChange, la
                         <span className={cn(typeof choice.label === 'string' && 'font-medium')}>{choice.label}</span>
                         {choice.description !== undefined && <span className="text-xs text-muted-foreground">{choice.description}</span>}
                     </span>
+                    {choice.aside !== undefined && (
+                        <span
+                            className={cn(
+                                'flex shrink-0 items-center gap-2 text-muted-foreground tabular-nums',
+                                choice.description !== undefined && 'self-start',
+                            )}
+                        >
+                            {choice.aside}
+                        </span>
+                    )}
                 </label>
             ))}
         </RadioGroup>

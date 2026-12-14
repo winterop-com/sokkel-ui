@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { ChoiceList } from '@winterop-com/sokkel-ui/ChoiceList'
+import { Money } from '@winterop-com/sokkel-ui/Money'
 import { PersonRow } from '@winterop-com/sokkel-ui/PersonRow'
 import { pictureOf } from '../fixtures/portraits'
 
@@ -46,5 +47,29 @@ export const People: StoryObj = {
                 }))}
             />
         )
+    },
+}
+
+const PLANS = [
+    { value: 'starter', label: 'Starter', description: 'One project, nightly runs.', aside: <Money value={1900} currency="USD" /> },
+    {
+        value: 'team',
+        label: 'Team',
+        description: 'Five projects, hourly runs.',
+        aside: <Money value={7200} was={9000} currency="USD" />,
+    },
+    {
+        value: 'workspace',
+        label: 'Workspace',
+        description: 'Every project, runs on demand.',
+        aside: <Money value={21000} was={24000} currency="USD" />,
+    },
+] as const
+
+/** A value at each row's end, a price here, two of them lowered: the prices line up down the list. */
+export const Aside: StoryObj = {
+    render: function Render() {
+        const [plan, setPlan] = useState<(typeof PLANS)[number]['value']>('team')
+        return <ChoiceList label="Plan" options={PLANS} value={plan} onValueChange={setPlan} className="max-w-md" />
     },
 }
