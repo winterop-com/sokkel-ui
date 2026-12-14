@@ -297,7 +297,7 @@
                 "exports": [
                     "Banner"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-attachment-list--files"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-feedback--banners"
             }
         },
         {
@@ -432,7 +432,7 @@
                 "exports": [
                     "Agenda"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--agenda"
             }
         },
         {
@@ -453,7 +453,7 @@
                 "exports": [
                     "DayAgenda"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--day-agenda"
             }
         },
         {
@@ -474,7 +474,7 @@
                 "exports": [
                     "DayStrip"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--day-strip"
             }
         },
         {
@@ -516,7 +516,7 @@
                 "exports": [
                     "EventPopover"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--agenda"
             }
         },
         {
@@ -558,7 +558,7 @@
                 "exports": [
                     "MonthGrid"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--mini-month"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--month-grid"
             }
         },
         {
@@ -621,7 +621,7 @@
                 "exports": [
                     "WeekGrid"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-event-details--meeting"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-calendar--week-grid"
             }
         },
         {
@@ -705,7 +705,7 @@
                 "exports": [
                     "Callout"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-surface--tones"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-feedback--callouts"
             }
         },
         {
@@ -1121,7 +1121,7 @@
                 "exports": [
                     "CheckList"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-feedback--banners"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-feedback--checks"
             }
         },
         {
@@ -1419,7 +1419,7 @@
                 "exports": [
                     "ConfirmCard"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-assistant-reply--card"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-chat--held"
             }
         },
         {
@@ -1505,7 +1505,7 @@
                 "exports": [
                     "CopyButton"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-controls--playground"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-controls--copy"
             }
         },
         {
@@ -1784,7 +1784,7 @@
                 "exports": [
                     "VariablesBar"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-dashboard-panels--key-figures"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-dashboard-panels--variables-story"
             }
         },
         {
@@ -1892,7 +1892,7 @@
                     "DescriptionList",
                     "DescriptionListGroup"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-inline-code--in-text"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data--description"
             }
         },
         {
@@ -2383,7 +2383,7 @@
                     "FileTile",
                     "FileGrid"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-navigation-tabs--variants"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-files--list"
             }
         },
         {
@@ -2404,7 +2404,7 @@
                 "exports": [
                     "FilePreview"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-files--kinds"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-files--previews"
             }
         },
         {
@@ -3014,7 +3014,7 @@
                 "exports": [
                     "ImageLightbox"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-app-controls--scheme"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-app-controls--image"
             }
         },
         {
@@ -3207,7 +3207,7 @@
                 "exports": [
                     "JsonTree"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-side-panel--tabs"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data--tree"
             }
         },
         {
@@ -3254,7 +3254,7 @@
                     "Split",
                     "Fill"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/media-audio-player--slider"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-layout--stack-of-rows"
             }
         },
         {
@@ -3428,7 +3428,7 @@
                 "exports": [
                     "LogView"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-layout-resizable--variants"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data--log"
             }
         },
         {
@@ -3805,7 +3805,7 @@
                 "exports": [
                     "PeriodSlider"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-layers--layer-panel"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-layers--period"
             }
         },
         {
@@ -4373,7 +4373,7 @@
                 "exports": [
                     "UpNext"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/media-video--paused-frame"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/media-video--up-next-cover"
             }
         },
         {
@@ -4797,7 +4797,7 @@
                 "exports": [
                     "PeopleFilter"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--cards"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-board--people"
             }
         },
         {
@@ -4839,7 +4839,7 @@
                 "exports": [
                     "PermissionMatrix"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-access--secret"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-access--permissions"
             }
         },
         {
@@ -4924,7 +4924,7 @@
                 "exports": [
                     "PlainMarkdown"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-docs--callout"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-docs--plain-text"
             }
         },
         {
@@ -6659,7 +6659,7 @@
                 "exports": [
                     "Problem"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-feedback--banners"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-feedback--problems"
             }
         },
         {
@@ -6745,7 +6745,7 @@
                     "ProseText",
                     "ProblemLine"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-states--read"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-states--text"
             }
         },
         {
@@ -7558,7 +7558,7 @@
                 "exports": [
                     "ShortcutsDialog"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-app-controls--scheme"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-app-controls--keys"
             }
         },
         {
@@ -8011,7 +8011,7 @@
                 "exports": [
                     "TableOfContents"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-docs--callout"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-docs--contents"
             }
         },
         {
@@ -8244,7 +8244,7 @@
                 "exports": [
                     "Timeline"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-detail-pane--facts"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data--timelines"
             }
         },
         {
@@ -8265,7 +8265,7 @@
                 "exports": [
                     "ToolCalls"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-assistant-reply--card"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-chat--tools"
             }
         },
         {
@@ -8434,7 +8434,7 @@
                 "exports": [
                     "TreeSelect"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-tree--trees"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-tree--select"
             }
         },
         {
@@ -8476,7 +8476,7 @@
                 "exports": [
                     "Unfoldable"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-states--read"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-states--unfold"
             }
         },
         {
@@ -8519,7 +8519,7 @@
                     "UploadTray",
                     "DropZone"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-files--kinds"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-files--tray"
             }
         },
         {

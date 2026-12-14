@@ -692,6 +692,8 @@ interface StoryFile {
     title: string
     /** The first story the file exports, which the link opens. */
     first: string
+    /** Every story the file exports, by its export name and the name it is shown by. */
+    stories?: { exported: string; name: string }[]
     /** The library modules it imports, by their import paths. */
     imports: Set<string>
 }
@@ -701,13 +703,18 @@ export function libraryImports(source: string): string[] {
     return [...source.matchAll(/from '(@winterop-com\/sokkel-ui[^']*)'/g)].map((match) => match[1])
 }
 
-/** A story file's title and first story, or undefined when it has no title or no story. */
-export function readStoryFile(source: string): { title: string; first: string } | undefined {
+/** A story file's title, first story and every story, or undefined when it has no title or no story. */
+export function readStoryFile(source: string): { title: string; first: string; stories: { exported: string; name: string }[] } | undefined {
     const meta = /^const meta\b[^=]*=\s*\{[\s\S]*?\btitle:\s*'([^']+)'/m.exec(source)
     if (!meta) return undefined
     const first = /^export (?:const|function) ([A-Z]\w*)/m.exec(source)
     if (!first) return undefined
-    return { title: meta[1], first: first[1] }
+    // A story's shown name is its `name` when it opens with one, else the one Storybook makes from its export.
+    const stories = [...source.matchAll(/^export const ([A-Z]\w*)[^=\n]*=\s*\{\s*(?:name:\s*'([^']+)')?/gm)].map((match) => ({
+        exported: match[1],
+        name: match[2] ?? storyName(match[1]),
+    }))
+    return { title: meta[1], first: first[1], stories }
 }
 
 /** The library modules a story file draws, its own imports and those of the local files it imports. */
@@ -730,10 +737,14 @@ function drawnModules(path: string, seen = new Set<string>()): Set<string> {
 /** A letter-only key for comparing a component name with a story title: `Data table` and `DataTable` match. */
 const key = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '')
 
+/** The story in a file named for a component, by the name it is shown by: Patterns/Feedback's Banner shows Banner. */
+const namedFor = (story: StoryFile, name: string) => story.stories?.find((one) => key(one.name) === key(name))
+
 /**
  * The story that best shows a module: one whose title names it, then one whose file is named for
- * it, then one whose title is part of its name or holds it, then the story file outside the app
- * compositions that draws it among the fewest library modules.
+ * it, then a story of its own name in another file (opened at that story), then one whose title is
+ * part of its name or holds it, then the story file outside the app compositions that draws it
+ * among the fewest library modules.
  */
 export function pickStory(module: string, name: string, stories: (StoryFile & { file: string })[]): StoryFile | undefined {
     const showing = stories.filter((story) => story.imports.has(module))
@@ -742,11 +753,14 @@ export function pickStory(module: string, name: string, stories: (StoryFile & { 
         // A title may join the words a module runs together with "and": Drag and drop shows DragDrop.
         if (key(leaf) === key(name) || key(leaf.replace(/\band\b/gi, '')) === key(name)) return 0
         if (key(basename(story.file).replace(/\.stories\.tsx?$/, '')) === key(name)) return 1
+        if (namedFor(story, name) && !story.title.startsWith('Apps/')) return 1.5
         if (key(name).includes(key(leaf)) || key(leaf).includes(key(name))) return 2
         if (story.title.startsWith('Apps/')) return 4
         return 3
     }
-    return showing.sort((a, b) => score(a) - score(b) || a.imports.size - b.imports.size || a.title.localeCompare(b.title))[0]
+    const best = showing.sort((a, b) => score(a) - score(b) || a.imports.size - b.imports.size || a.title.localeCompare(b.title))[0]
+    if (best === undefined || score(best) !== 1.5) return best
+    return { ...best, first: namedFor(best, name)?.exported ?? best.first }
 }
 
 function files(dir: string): string[] {

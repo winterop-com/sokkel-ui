@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { exportedComponents, firstSentence, importPath, storyId, storyName } from './components-index'
+import { exportedComponents, firstSentence, importPath, pickStory, storyId, storyName } from './components-index'
 
 const CORE_EXPORTS = {
     './styles.css': './src/styles/index.css',
@@ -97,5 +97,35 @@ describe('storyId', () => {
         expect(storyName('HTTPError')).toBe('HTTP Error')
         expect(storyId('Patterns/Data table', 'Rows10k')).toBe('patterns-data-table--rows-10-k')
         expect(storyId('Primitives/Inputs/InputOTP', 'Variants')).toBe('primitives-inputs-inputotp--variants')
+    })
+})
+
+describe('pickStory by a story of its name', () => {
+    const file = (title: string, stories: string[], imports: string[], path: string) => ({
+        title,
+        first: stories[0],
+        stories: stories.map((exported) => ({ exported, name: exported })),
+        imports: new Set(imports),
+        file: path,
+    })
+
+    it('opens a story named for the component in a file named for something else', () => {
+        const module = '@winterop-com/sokkel-ui/Banner'
+        const picked = pickStory(module, 'Banner', [
+            file('Patterns/Attachment list', ['Files'], [module], 'AttachmentList.stories.tsx'),
+            file('Patterns/Feedback', ['Toasts', 'Banner'], [module, 'a', 'b'], 'Feedback.stories.tsx'),
+        ])
+        expect(picked?.title).toBe('Patterns/Feedback')
+        expect(picked?.first).toBe('Banner')
+    })
+
+    it('still prefers a file titled for the component', () => {
+        const module = '@winterop-com/sokkel-ui/Callout'
+        const picked = pickStory(module, 'Callout', [
+            file('Patterns/Feedback', ['Callout'], [module], 'Feedback.stories.tsx'),
+            file('Patterns/Callout', ['Tones'], [module], 'Callout.stories.tsx'),
+        ])
+        expect(picked?.title).toBe('Patterns/Callout')
+        expect(picked?.first).toBe('Tones')
     })
 })
