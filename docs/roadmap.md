@@ -667,11 +667,13 @@ to `plan.md` when it ships.
   `TagsField`, the meter, `Rating`, `Tour` and `NotificationInbox`. The camera watch
   (`examples/cameras`, 2026-11-30) wears the video parts together, with the inbox, the tags field
   and the tour; it found the tour's step without a target drawn nowhere, fixed in the same change.
-- **Size budgets guide, they are not a wall.** `size/budget.json` holds the dashboard start at
-  214.6 kB and forms at 198.0 kB start and 67.5 kB lazy; both are full (tailwind-merge 3.7.1 added
-  about 0.4 kB to each start, 2026-11-26). A change trims what it adds
-  itself; when it is worth its size, its PR raises the budget it needs with the reason, rather than
-  reworking unrelated parts to fit. `ChartFrame`'s data view no longer costs the dashboard's start
+- **Size budgets guide, they are not a wall.** `size/budget.json` holds each test app's start, lazy
+  and CSS sizes a little over what they measure: as of 0.41.6 the dashboard starts at 212.0 kB of
+  214.8, forms at 204.0 of 204.1, the map at 174.4 of 174.6, and every CSS budget sits 0.2 kB over
+  its size. `release.yaml` runs `bun run size`, so a budget a change fills stops the release (0.41.5
+  stopped there once). A change trims what it adds itself; when it is worth its size, its PR raises
+  the budget it needs with the reason, to the measured size plus 0.2 kB, rather than reworking
+  unrelated parts to fit. `ChartFrame`'s data view no longer costs the dashboard's start
   anything worth a loader: built without it, the start is 214.0 kB against 214.1 (2026-11-24).
 - **Smaller start bundles, where it stands.** Every library only some parts need is an optional
   peer, and the heavy ones, Base UI's menu among them, load on first use. The palette's list is the
