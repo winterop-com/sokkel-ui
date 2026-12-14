@@ -98,6 +98,20 @@ export const Steps: StoryObj = {
     },
 }
 
+/**
+ * Boxes shut with a `reason`: each says why on hover, on a tap and on focus, staying in the tab
+ * order, and a screen reader hears the reason as the box's description.
+ */
+export const Shut: StoryObj = {
+    render: () => (
+        <Stack gap="2xs" className="max-w-md">
+            <CheckboxField label="Tell ada when it finishes" defaultChecked reason="ada turned off notices for harbor." />
+            <CheckboxField label="Keep the logs of failed runs" reason="Logs are kept for every project on this plan." />
+            <CheckboxField label="Run it again tomorrow" />
+        </Stack>
+    ),
+}
+
 /** The acknowledgement a destructive step waits on, framed in the critical tone. */
 export const Critical: StoryObj = {
     render: function Render() {

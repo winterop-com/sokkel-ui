@@ -15,3 +15,14 @@ describe('CheckboxField', () => {
         expect(box.split(' ')).not.toContain('disabled:opacity-disabled')
     })
 })
+
+describe('a CheckboxField with a reason', () => {
+    it('keeps its box in the tab order, shut, with the reason as its description', () => {
+        const html = renderToStaticMarkup(<CheckboxField label="Keep the logs" reason="Logs are kept on this plan." />)
+        const box = /<button[^>]*>/.exec(html)?.[0] ?? ''
+        expect(box).toContain('aria-disabled="true"')
+        expect(box).not.toMatch(/\sdisabled=""/)
+        const described = /aria-describedby="([^"]+)"/.exec(box)?.[1]
+        expect(html).toContain(`<span id="${described ?? 'none'}" aria-hidden="true" class="sr-only">Logs are kept on this plan.</span>`)
+    })
+})

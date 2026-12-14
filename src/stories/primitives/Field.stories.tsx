@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { DateField } from '@winterop-com/sokkel-ui/DateField'
 import { Field as IssueField } from '@winterop-com/sokkel-ui/Field'
+import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
+import { SelectField } from '@winterop-com/sokkel-ui/SelectField'
+import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Checkbox } from '@winterop-com/sokkel-ui/primitives/checkbox'
 import {
@@ -230,6 +234,43 @@ function ServiceFormDemo() {
             </Stack>
         </Surface>
     )
+}
+
+/**
+ * Fields shut with a `reason`, as a shut button is: each control is disabled, and its reason shows
+ * over it on hover, on a tap and on focus, the shut field standing in the tab order so a keyboard
+ * reaches it, and a screen reader hears the reason as the control's description.
+ */
+export const Shut: StoryObj = {
+    render: () => (
+        <Stack gap="lg" className="max-w-sm">
+            <TextField
+                id="shut-name"
+                label="Name"
+                defaultValue="nightly-export"
+                reason="A running job keeps its name until the run ends."
+            />
+            <NumberField
+                id="shut-retries"
+                label="Retries"
+                integer
+                stepper
+                defaultValue={3}
+                reason="Only an owner of harbor can change the retries."
+            />
+            <DateField id="shut-from" label="Starts" defaultValue="2026-11-02" reason="The schedule started on this day." />
+            <SelectField
+                id="shut-worker"
+                label="Runs on"
+                options={[
+                    { value: 'worker', label: 'worker' },
+                    { value: 'scheduler', label: 'scheduler' },
+                ]}
+                defaultValue="worker"
+                reason="The scheduler holds every job on the worker while it is upgraded."
+            />
+        </Stack>
+    ),
 }
 
 /** A service's form built from fields: name, base URL, auth kind, TLS and timeout, its code checked as it is typed. */

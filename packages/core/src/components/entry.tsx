@@ -7,7 +7,7 @@ import { useScrub } from '../hooks/use-scrub'
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { Field, type FieldWords, type RequiredMark } from './Field'
-import { describedBy } from './Field.shared'
+import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { PropertyRowScrub } from './property-row-scrub'
@@ -152,6 +152,11 @@ export interface EntryFieldProps<V> {
     placeholder?: string
     /** The value set in the code face, as keys and stamps are. */
     mono?: boolean
+    /**
+     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, and the reason is its description, as a shut button's is.
+     */
+    reason?: ReactNode
     disabled?: boolean
     readOnly?: boolean
     autoFocus?: boolean
@@ -223,7 +228,8 @@ export function TypedField<V extends string | number>({
     max,
     placeholder,
     mono = false,
-    disabled,
+    reason,
+    disabled: off,
     readOnly,
     autoFocus,
     onBlur,
@@ -246,6 +252,7 @@ export function TypedField<V extends string | number>({
     scrub,
 }: TypedFieldProps<V>) {
     const frame = useRef<HTMLDivElement>(null)
+    const disabled = off === true || shutBy(reason) || undefined
     const under = (at: V) => min !== undefined && before(at, min)
     const over = (at: V) => max !== undefined && before(max, at)
     const entry = useEntry({ value, defaultValue, onValueChange, read, write, wrong: (at) => under(at) || over(at) })
@@ -336,7 +343,7 @@ export function TypedField<V extends string | number>({
                 aria-label={bare && label !== '' ? label : undefined}
                 aria-invalid={tone === 'critical' || undefined}
                 aria-required={required || undefined}
-                aria-describedby={describedBy(id, { help, description, fallback })}
+                aria-describedby={describedBy(id, { help, description, fallback, reason: bare ? undefined : reason })}
                 onChange={(event) => entry.type(event.target.value)}
                 onFocus={onReach}
                 onBlur={() => {
@@ -366,6 +373,7 @@ export function TypedField<V extends string | number>({
             words={fieldWords}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
+            reason={reason}
             className={className}
         >
             {input}

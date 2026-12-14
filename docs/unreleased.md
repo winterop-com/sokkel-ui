@@ -75,6 +75,14 @@ release and empties it.
   zone-layer, coverage-layer and link-layer, and a track-layer track's mark, with design/ pinned at
   sokkel-design's round for them.
 
+- `reason` on the entry fields, as `Button` and `SwitchField` take it: `TextField`, `NumberField`
+  (and so `MoneyField`), `DateField`, `TimeField`, `DateTimeField`, `ColorField`, `SelectField`,
+  `SecretField`, `TagsField`, `YesNoField` and `Field` itself. Given, the field is shut and says why on
+  hover, on a tap and on focus: the shut control stands in the tab order as a group named by its
+  label, and the reason is the control's description (`describedBy` takes `reason`; `shutBy` says
+  whether one is given). `CheckboxField` takes `reason` too: its box stays in the tab order,
+  `aria-disabled`, says why over the row, and has the reason as its description.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

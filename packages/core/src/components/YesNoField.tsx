@@ -4,6 +4,7 @@ import { Eraser } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Field, type FieldWords } from './Field'
+import { shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { Segmented } from './Segmented'
@@ -40,6 +41,11 @@ export interface YesNoFieldProps {
     issues?: readonly Issue[]
     /** Offers only Yes, for a question whose No is never kept: unanswered stands for it. */
     yesOnly?: boolean
+    /**
+     * Why the answer cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, as a shut button does.
+     */
+    reason?: ReactNode
     disabled?: boolean
     className?: string
     words?: Partial<YesNoFieldWords>
@@ -62,11 +68,13 @@ export function YesNoField({
     error,
     issues,
     yesOnly = false,
-    disabled,
+    reason,
+    disabled: off,
     className,
     words: given,
 }: YesNoFieldProps) {
     const words = useWords(YES_NO_FIELD_PART, given)
+    const disabled = off === true || shutBy(reason)
     const chosen = value === null ? '' : value ? 'yes' : 'no'
     const tone = worst([...(error === undefined || error === null ? [] : [{ tone: 'critical' as const, text: error }]), ...(issues ?? [])])
     const options = [{ value: 'yes', label: words.yes }, ...(yesOnly ? [] : [{ value: 'no', label: words.no }])]
@@ -80,6 +88,7 @@ export function YesNoField({
             help={help}
             error={error}
             issues={issues}
+            reason={reason}
             className={className}
         >
             {/* The choice wears the issue's edge itself, the row keeping the mark's room at its end. */}
