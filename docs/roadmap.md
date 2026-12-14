@@ -745,10 +745,6 @@ Should:
   1.0, and add the render check in WebKit and Firefox for the platforms Chromium does not cover
   (the layout check already runs in both with `make layout-engines`, outside CI).
 
-- **A design system for decks and mockups.** Built from the repo itself (the tokens, the
-  component screenshots and `docs/components.md`), so slides and mockups made with AI design tools
-  match the apps. Never a hand-kept copy.
-
 ## Not planned
 
 - Accessibility audits, axe gates in CI and contrast scoring.
