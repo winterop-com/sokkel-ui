@@ -30,6 +30,7 @@ function fakeMap() {
     const container = document.createElement('div')
     container.append(canvas)
     const set: FeatureCollection[] = []
+    const states = new Map<string, boolean>()
     const map = {
         on: (name: string, handler: (event: unknown) => void) => {
             handlers.set(name, (handlers.get(name) ?? new Set()).add(handler))
@@ -61,7 +62,9 @@ function fakeMap() {
         getLayersOrder: () => [...layers.keys()],
         setLayoutProperty: () => undefined,
         setPaintProperty: () => undefined,
-        setFeatureState: () => undefined,
+        setFeatureState: ({ id }: { id: string }, state: Record<string, boolean>) => {
+            if ('selected' in state) states.set(id, state.selected)
+        },
         getContainer: () => document.body,
         queryRenderedFeatures: ([[x0, y0], [x1, y1]]: [[number, number], [number, number]]) =>
             SITES.features
@@ -77,7 +80,7 @@ function fakeMap() {
         for (const handler of handlers.get(name) ?? []) handler({ ...event, preventDefault: () => (prevented = true) })
         return prevented
     }
-    return { map: map as unknown as MapContextValue['map'], layers, sources, images, set, fire, canvas, container }
+    return { map: map as unknown as MapContextValue['map'], layers, sources, images, set, fire, canvas, container, states }
 }
 
 const SITES: FeatureCollection = {
@@ -227,5 +230,24 @@ describe('moving points by hand', () => {
             ['juniper', 6.02, 59],
             ['juniper', 6.02, 61.4],
         ])
+    })
+})
+
+describe('things drawn as several points', () => {
+    const kind = (feature: { properties: Record<string, unknown> | null }) => (feature.properties?.kind === 'other' ? undefined : 'pair')
+
+    it('draws every point of the selected thing selected, and the others not', () => {
+        const fake = draw({ group: kind }, 'pair')
+        expect(fake.states).toEqual(
+            new Map([
+                ['harbor', true],
+                ['juniper', true],
+            ]),
+        )
+    })
+
+    it('draws a point selected by its own id as before', () => {
+        const fake = draw({ group: kind }, 'larkspur')
+        expect(fake.states).toEqual(new Map([['larkspur', true]]))
     })
 })

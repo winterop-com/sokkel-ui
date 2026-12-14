@@ -22,6 +22,8 @@ export interface MapLayerEntry {
     tolerance: number
     /** The layer's own features by id, which is what selection reports back. */
     features: ReadonlyMap<string, Feature>
+    /** The thing each feature is a part of, by its id: a press on the feature selects the thing. */
+    groups?: ReadonlyMap<string, string>
     /** The extent of what the layer draws, which the map fits to. */
     bounds: Bounds | null
     /** How many of the layer's features have a geometry it could not read, and so does not draw. */
@@ -41,8 +43,10 @@ export interface MapContextValue {
     dark: boolean
     /** Advances whenever the theme changes, so a layer knows to resolve its colors again. */
     reading: number
+    /** The id of the selected feature, or of the thing several features are parts of. */
     selected: string | null
-    select: (id: string | null) => void
+    /** Selects a feature or a thing by its id, reporting `feature` as the one picked, or the first that id names. */
+    select: (id: string | null, feature?: Feature) => void
     register: (key: string, entry: MapLayerEntry) => () => void
     /**
      * Marks the camera as held, as a move by the reader does, so the map no longer fits its layers on

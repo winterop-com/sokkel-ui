@@ -66,6 +66,11 @@ export interface MapLink {
      * layer's `flow`, light runs along it faster, more often and brighter the busier it is. Half unless given.
      */
     rate?: number
+    /**
+     * The id of the thing it is a part of: features of this and other layers that name the same thing
+     * are selected as one, a press on any of them selecting the thing, and all take the selection's look.
+     */
+    group?: string
 }
 
 /** The words a link layer says. */
@@ -203,7 +208,7 @@ export function LinkLayer({
     arc = false,
     flow = false,
 }: LinkLayerProps) {
-    const { map, overlay, selected, scope, reading, dark } = useMapContext()
+    const { map, overlay, scope, reading, dark } = useMapContext()
     const { measured } = useWords(LINK_PART, words)
     const locale = useLocale()
     const links = useSameContent(given)
@@ -229,7 +234,7 @@ export function LinkLayer({
         [flowing, scope, tonesKey, reading],
     )
 
-    useGeoJsonLayer({
+    const { chosen } = useGeoJsonLayer({
         id,
         data: data.links,
         colors: palette,
@@ -288,7 +293,7 @@ export function LinkLayer({
     })
 
     const chips = useProjectedPoints(map, data.measures, visible)
-    const placed = placeClear(chips, measureBox, selected, useTakenLabels(LABEL_RANK.link))
+    const placed = placeClear(chips, measureBox, chosen[0] ?? null, useTakenLabels(LABEL_RANK.link))
     useLabelBoxes(`wui-${id}`, LABEL_RANK.link, visible ? placed.map(measureBox) : [])
     if (!visible || placed.length === 0) return null
     return createPortal(

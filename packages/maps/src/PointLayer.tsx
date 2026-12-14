@@ -115,6 +115,13 @@ export interface PointLayerProps {
      * the layer is given new data, which an app that keeps the position hands it.
      */
     onPositionChange?: (id: string, position: LngLat) => void
+    /**
+     * Where the thing each feature is a part of is read, as an id: features of this and other layers
+     * that name the same thing are selected as one, a press on any of them selecting the thing (its
+     * id becomes the map's `selected`), and all of them take the selection's look. A function is
+     * read with the data.
+     */
+    group?: FeatureAccessor
 }
 
 /** A light's core for its color: the color lifted toward starlight, so the middle of its halo burns brighter than its edge. */
@@ -337,23 +344,31 @@ export function PointLayer({
     highlighted,
     draggable = false,
     onPositionChange,
+    group,
 }: PointLayerProps) {
     const { map, scope, overlay, selected, dark } = useMapContext()
     const locale = useLocale()
     // A function written inline is new each render: the points take their shapes again when the data changes.
     const shapeKey = typeof shape === 'function' ? 'by-feature' : shape
+    const groupKey = typeof group === 'function' ? 'by-feature' : group
     const prepared = useMemo(
         () =>
-            prepareData(data, idProperty, (feature) => {
-                const sized = size === undefined ? undefined : readValue(feature, size.value)
-                return {
-                    [CLASS_PROPERTY]:
-                        scale === undefined ? 0 : (classOf(scale, value === undefined ? undefined : readValue(feature, value)) ?? -1),
-                    [SIZE_PROPERTY]: typeof sized === 'number' ? sized : null,
-                    [SHAPE_PROPERTY]: shapeOf(typeof shape === 'function' ? shape(feature) : shape),
-                }
-            }),
-        [data, idProperty, scale, value, size, shapeKey],
+            prepareData(
+                data,
+                idProperty,
+                (feature) => {
+                    const sized = size === undefined ? undefined : readValue(feature, size.value)
+                    return {
+                        [CLASS_PROPERTY]:
+                            scale === undefined ? 0 : (classOf(scale, value === undefined ? undefined : readValue(feature, value)) ?? -1),
+                        [SIZE_PROPERTY]: typeof sized === 'number' ? sized : null,
+                        [SHAPE_PROPERTY]: shapeOf(typeof shape === 'function' ? shape(feature) : shape),
+                    }
+                },
+                undefined,
+                group,
+            ),
+        [data, idProperty, scale, value, size, shapeKey, groupKey],
     )
     // Points of other shapes than the circle are drawn as distance-field symbols, all of them, in the layer the circles would be.
     const shaped = shape !== 'circle' && !glow
@@ -401,7 +416,7 @@ export function PointLayer({
 
     const base = pointRadius(size, radius)
 
-    const { source } = useGeoJsonLayer({
+    const { source, chosen } = useGeoJsonLayer({
         id,
         data: shown,
         source:
@@ -582,7 +597,7 @@ export function PointLayer({
     const taken = useTakenLabels(LABEL_RANK.point)
     const box = (point: RenderedPoint) => pointLabelBox(point, names.get(point.key)?.offset ?? 0)
     const inLine = [...points].sort((a, b) => (names.get(a.key)?.order ?? 0) - (names.get(b.key)?.order ?? 0))
-    const placed = named ? placeNames(inLine, box, selected, taken, groundAt(map)) : []
+    const placed = named ? placeNames(inLine, box, chosen[0] ?? null, taken, groundAt(map)) : []
     useLabelBoxes(source, LABEL_RANK.point, placed.map(box))
     const pointed =
         hovered === null || placed.some((point) => point.key === hovered) ? undefined : points.find((point) => point.key === hovered)
@@ -598,7 +613,7 @@ export function PointLayer({
                     className={cn(
                         'absolute -translate-y-1/2 rounded-mini bg-card/80 px-1 text-2xs leading-tight whitespace-nowrap text-foreground',
                         name.key === hovered && 'z-10 bg-card font-medium',
-                        name.key === selected && 'bg-card font-medium ring-1 ring-map-selection',
+                        chosen.includes(name.key) && 'bg-card font-medium ring-1 ring-map-selection',
                     )}
                     style={{ left: name.x + (names.get(name.key)?.offset ?? 0), top: name.y }}
                 >

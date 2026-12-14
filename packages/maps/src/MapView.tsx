@@ -225,9 +225,16 @@ export interface MapViewProps {
      * root type. 1 by default.
      */
     labelScale?: number
-    /** The id of the selected feature, when the caller holds the selection. */
+    /**
+     * The id of the selected feature, when the caller holds the selection; or of a thing whose parts
+     * the layers name by their `group`, every part of it then drawn selected.
+     */
     selected?: string | null
     defaultSelected?: string | null
+    /**
+     * Called with what is selected and its feature: a press on a feature that is a part of a thing
+     * selects the thing, with the feature pressed; a thing selected otherwise comes with its first part.
+     */
     onSelectedChange?: (id: string | null, feature: Feature | null) => void
     /**
      * Flies to the selected feature when the selection changes: a short way is eased and a long way
@@ -292,6 +299,19 @@ const CORNER_CLASS: Record<MapCorner, string> = {
 
 /** The margin a fit leaves around the data, beyond whatever the overlays in the corners take. */
 const FIT_MARGIN = 24
+
+/** The feature an id names among the layers' own, or the first that is a part of the thing it names. */
+function featureOf(entries: ReadonlyMap<string, MapLayerEntry>, id: string | null): Feature | null {
+    if (id === null) return null
+    for (const entry of entries.values()) {
+        const own = entry.features.get(id)
+        if (own !== undefined) return own
+    }
+    for (const entry of entries.values()) {
+        for (const [part, group] of entry.groups ?? []) if (group === id) return entry.features.get(part) ?? null
+    }
+    return null
+}
 
 /** Whether the page wears the dark scheme; false on a server, where there is no document. */
 function isDark(): boolean {
@@ -573,13 +593,9 @@ export function MapView({
     const framedOn = useRef<string | null>(null)
 
     const select = useCallback(
-        (id: string | null) => {
-            let feature: Feature | null = null
-            if (id !== null) {
-                for (const entry of entries.current.values()) feature ??= entry.features.get(id) ?? null
-            }
+        (id: string | null, picked?: Feature) => {
             if (selected === undefined) setHeldSelection(id)
-            onSelectedChange?.(id, feature)
+            onSelectedChange?.(id, picked ?? featureOf(entries.current, id))
         },
         [selected, onSelectedChange],
     )
@@ -809,8 +825,10 @@ export function MapView({
             }
             const id: unknown = hit.feature.properties[ID_PROPERTY]
             if (typeof id !== 'string') return
-            pickedOnMap.current = { id, at: performance.now() }
-            selectNow.current(id)
+            // A feature that is a part of a thing selects the thing.
+            const thing = hit.entry.groups?.get(id) ?? id
+            pickedOnMap.current = { id: thing, at: performance.now() }
+            selectNow.current(thing, hit.entry.features.get(id))
         })
         instance.on('mousemove', (event) => {
             if (clickTaker.current !== null) {
@@ -1164,8 +1182,7 @@ export function MapView({
         pickedOnMap.current = null
         const here = pick !== null && pick.id === current && performance.now() - pick.at < 1000
         if (here && options.picks !== true) return
-        let feature: Feature | null = null
-        for (const entry of entries.current.values()) feature ??= entry.features.get(current) ?? null
+        const feature = featureOf(entries.current, current)
         const at = feature === null ? null : anchorOf(feature)
         if (at === null) return
         const zoom = Math.max(map.getZoom(), options.zoom ?? 0)

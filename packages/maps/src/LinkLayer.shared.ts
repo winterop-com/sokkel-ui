@@ -141,6 +141,7 @@ export function linkData(
 ): LinkData {
     const features: Feature<LineString>[] = []
     const byId = new Map<string, Feature>()
+    const groups = new Map<string, string>()
     const measures: PlacedText[] = []
     let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity]
     for (const link of links) {
@@ -154,6 +155,7 @@ export function linkData(
         }
         features.push(feature)
         byId.set(link.id, feature)
+        if (link.group !== undefined) groups.set(link.id, link.group)
         for (const [lng, lat] of line) {
             west = Math.min(west, lng)
             east = Math.max(east, lng)
@@ -171,7 +173,13 @@ export function linkData(
     }
     const bounds: Bounds | null = features.length === 0 ? null : [west, south, east, north]
     return {
-        links: { collection: { type: 'FeatureCollection', features }, byId, bounds, unreadable: links.length - features.length },
+        links: {
+            collection: { type: 'FeatureCollection', features },
+            byId,
+            bounds,
+            unreadable: links.length - features.length,
+            groups: groups.size === 0 ? undefined : groups,
+        },
         measures,
     }
 }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Feature, FeatureCollection, Point } from 'geojson'
-import { Move } from 'lucide-react'
+import { MousePointerClick, Move, Waypoints } from 'lucide-react'
 import { useState } from 'react'
 
 import { Columns } from '@winterop-com/sokkel-ui/Layout'
@@ -8,6 +8,7 @@ import { Columns } from '@winterop-com/sokkel-ui/Layout'
 import { BoundaryLayer } from '@winterop-com/sokkel-ui-maps/BoundaryLayer'
 import type { LngLat } from '@winterop-com/sokkel-ui-maps/geometry'
 import { MapLegend, type MapLegendEntry } from '@winterop-com/sokkel-ui-maps/MapLegend'
+import { LinkLayer, type MapLink } from '@winterop-com/sokkel-ui-maps/LinkLayer'
 import { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'
 import { MapPopup } from '@winterop-com/sokkel-ui-maps/MapPopup'
 import { MapOverlay, MapView } from '@winterop-com/sokkel-ui-maps/MapView'
@@ -143,6 +144,55 @@ function Movable() {
     )
 }
 
+/** Jobs that carry data from one site to another, each drawn as its two ends and the line between them. */
+const TRANSFERS: { job: string; from: [string, LngLat]; to: [string, LngLat] }[] = [
+    { job: 'nightly-export', from: ['Oslo', [10.75, 59.91]], to: ['Bergen', [5.32, 60.39]] },
+    { job: 'sync-inventory', from: ['Trondheim', [10.4, 63.43]], to: ['Tromsø', [18.96, 69.65]] },
+    { job: 'send-digest', from: ['Stavanger', [5.73, 58.97]], to: ['Kristiansand', [8.0, 58.15]] },
+]
+
+const ENDS: FeatureCollection<Point, { name: string; job: string; end: 'from' | 'to' }> = {
+    type: 'FeatureCollection',
+    features: TRANSFERS.flatMap(({ job, from, to }) =>
+        (
+            [
+                ['from', from],
+                ['to', to],
+            ] as const
+        ).map(([end, [name, at]]) => ({
+            type: 'Feature' as const,
+            id: `${job}-${end}`,
+            properties: { name, job, end },
+            geometry: { type: 'Point' as const, coordinates: at },
+        })),
+    ),
+}
+
+const ROUTES: MapLink[] = TRANSFERS.map(({ job, from, to }) => ({ id: `${job}-route`, from: from[1], to: to[1], group: job }))
+
+function Transfers() {
+    const [selected, setSelected] = useState<string | null>('sync-inventory')
+    return (
+        <Page title="Transfers" period="Where each job carries its data">
+            <MapView label="Transfers" selected={selected} onSelectedChange={(id) => setSelected(id)} className="flex-1">
+                <LinkLayer id="routes" links={ROUTES} path="great-circle" />
+                <PointLayer
+                    id="ends"
+                    data={ENDS}
+                    color="var(--chart-1)"
+                    radius={5}
+                    label="name"
+                    group="job"
+                    shape={(end) => (end.properties?.end === 'to' ? 'square' : 'circle')}
+                />
+                <MapNote icon={selected === null ? <MousePointerClick /> : <Waypoints />}>
+                    {selected === null ? 'Press a site or a line to choose its job' : `${selected} chosen`}
+                </MapNote>
+            </MapView>
+        </Page>
+    )
+}
+
 function Sized({ cluster }: { cluster: boolean }) {
     return (
         <Page title="Capacity" period="People each site holds">
@@ -203,6 +253,12 @@ export const Shapes: StoryObj = { name: 'Shapes', render: () => <Shaped /> }
  * the selected one nudges with the arrow keys; the note says where the last one was set down.
  */
 export const Draggable: StoryObj = { name: 'Draggable', render: () => <Movable /> }
+/**
+ * Jobs each drawn as three features in two layers, the site it starts from, the site it ends at and
+ * the line between them, named by one `group`: a press on any of them chooses the job, and all
+ * three take the selection's look.
+ */
+export const Grouped: StoryObj = { name: 'Grouped', render: () => <Transfers /> }
 /** Sites sized by capacity, area growing with the value. */
 export const SizedByValue: StoryObj = { name: 'Sized', render: () => <Sized cluster={false} /> }
 /** The same sites gathered into counted clusters, which zoom in when clicked. */
