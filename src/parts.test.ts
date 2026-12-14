@@ -1031,6 +1031,7 @@ function variantKeys(text: string, group: string): string[] {
 /** The sources whose named types a prop may take its values from. */
 const SOURCES_FOR_TYPES = [
     source('components/shell-context.ts'),
+    source('components/Shell.tsx'),
     source('components/PaneTabs.tsx'),
     source('components/TopBar.tsx'),
     source('components/Field.tsx'),
