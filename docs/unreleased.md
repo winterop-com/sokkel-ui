@@ -124,6 +124,12 @@ release and empties it.
   keyboard or `characters="alphanumeric"`, `autocomplete="one-time-code"`, `groups` such as `[3, 3]`,
   `onComplete` once every place is filled. Its issues are said under the places by default.
 
+- `PhoneNumber` (`@winterop-com/sokkel-ui/PhoneNumber`): a phone number as a value, written as given
+  in tabular figures after a phone glyph, and a `tel:` link that calls it (its separators taken out,
+  `telHref`), named "Call" and the number for a screen reader (`phoneNumber.call`), its hit area a
+  finger tall on a phone; `href` for another address, `plain` without the link. For a
+  `DescriptionList`'s fact or a table's cell.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

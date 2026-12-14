@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 319 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 320 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 24 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -330,6 +330,7 @@ in (`geo`).
 | **Money** | `@winterop-com/sokkel-ui/Money` | A sum of money given in minor units, written in the locale with its currency's decimals and its symbol or code, a negative sum with the minus sign (U+2212), in tabular figures and never broken across lines, so a column of sums in a table or a ledger lines up. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-money--plain) |
 | **PersonAvatar**, PresenceDot | `@winterop-com/sokkel-ui/PersonAvatar` | A person as a badge of their picture, or of their initials on a wash of their color: an assignee, an attendee, an author. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-person-avatar--sizes) |
 | **PersonRow** | `@winterop-com/sokkel-ui/PersonRow` | A person as a row names them: their picture, their username in the code face over a second line (an email, a team), and an optional `aside` at the row's end, such as their role or a control that changes it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-person-row--people) |
+| **PhoneNumber** | `@winterop-com/sokkel-ui/PhoneNumber` | A phone number as a value: written as given, in tabular figures and never broken across lines, after a phone glyph, and a `tel:` link that calls it on a phone, named "Call" and the number for a screen reader. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-phone-number--plain) |
 | **PictureZones** | `@winterop-com/sokkel-ui/PictureZones` | The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as lines, each in its tone with its name at its first point. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-picture-zones--zones) |
 | **PlaybackTimeline** | `@winterop-com/sokkel-ui/PlaybackTimeline` | A time to look back at what happened, such as the tracks on a map an hour ago: an axis with day and hour ticks on the zone's clock, the live edge marked, a strip of activity over it (counts in plain SVG bars), and a playhead to drag or move with the keys. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-playback-timeline--live) |
 | **ProfileRow** | `@winterop-com/sokkel-ui/ProfileRow` | Someone a page is about, in one line: their picture, their name over a short fact (followers, a team, a role) and an action beside them, such as Follow. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-profile-row--person) |

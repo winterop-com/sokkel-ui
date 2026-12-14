@@ -917,6 +917,7 @@
     "personAvatar.presence.active": "Aktiv",
     "personAvatar.presence.away": "Borte",
     "personAvatar.presence.offline": "Frakoblet",
+    "phoneNumber.call": "Ring {phone}",
     "pictureZones.cursor": "Markør {across, number} % fra venstre, {down, number} % fra toppen",
     "pictureZones.drawing": "Klikk eller trykk Enter for å legge til punkter; Enter på det siste punktet fullfører",
     "pictureZones.placed": "Punkt {place, number} plassert",

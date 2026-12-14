@@ -917,6 +917,7 @@
     "personAvatar.presence.active": "Aktibo",
     "personAvatar.presence.away": "Wala",
     "personAvatar.presence.offline": "Offline",
+    "phoneNumber.call": "Tawagan ang {phone}",
     "pictureZones.cursor": "Cursor sa {across, number}% pahalang, {down, number}% pababa",
     "pictureZones.drawing": "Mag-click o pindutin ang Enter para magdagdag ng mga point; tatapusin ito ng Enter sa huling point",
     "pictureZones.placed": "Nailagay ang point {place, number}",

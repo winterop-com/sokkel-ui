@@ -928,6 +928,14 @@
             "types": "./dist/components/OneTimeCodeField.shared.d.ts",
             "import": "./dist/components/OneTimeCodeField.shared.js"
         },
+        "./PhoneNumber": {
+            "types": "./dist/components/PhoneNumber.d.ts",
+            "import": "./dist/components/PhoneNumber.js"
+        },
+        "./PhoneNumber.shared": {
+            "types": "./dist/components/PhoneNumber.shared.d.ts",
+            "import": "./dist/components/PhoneNumber.shared.js"
+        },
         "./PageHeader": {
             "types": "./dist/components/PageHeader.d.ts",
             "import": "./dist/components/PageHeader.js"
