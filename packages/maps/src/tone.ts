@@ -4,20 +4,22 @@ import type { TrackAffiliation } from './TrackLayer'
 
 /**
  * The color an overlay on a map is drawn in: a track affiliation's, so a zone, a sensor's cover or a
- * link reads as the side it belongs to, or `plain` for what belongs to no side.
+ * link reads as the side it belongs to; `primary` for what belongs to the app itself, such as the
+ * area it serves; or `plain` for what belongs to no side.
  */
-export type MapTone = TrackAffiliation | 'plain'
+export type MapTone = TrackAffiliation | 'primary' | 'plain'
 
 /** Every tone, in the order a legend lists them. */
-export const MAP_TONES: readonly MapTone[] = ['friend', 'hostile', 'neutral', 'unknown', 'pending', 'plain']
+export const MAP_TONES: readonly MapTone[] = ['friend', 'hostile', 'neutral', 'unknown', 'pending', 'primary', 'plain']
 
-/** The color each tone is drawn in: the affiliations' tokens, and the muted foreground for plain. */
+/** The color each tone is drawn in: the affiliations' tokens, the primary token, and the muted foreground for plain. */
 export const MAP_TONE_COLORS: Record<MapTone, string> = {
     friend: 'var(--track-friend)',
     hostile: 'var(--track-hostile)',
     neutral: 'var(--track-neutral)',
     unknown: 'var(--track-unknown)',
     pending: 'var(--track-pending)',
+    primary: 'var(--primary)',
     plain: 'var(--muted-foreground)',
 }
 

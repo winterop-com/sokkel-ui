@@ -7,9 +7,9 @@ import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { useOptionalMapContext } from './context'
 import { NO_DATA_BACKGROUND, NO_DATA_POINT_COLOR, classLabels, scaleColors, type ClassWords, type ColorScale } from './scale'
-import { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, legendNarrow, legendOpen } from './MapLegend.shared'
+import { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, legendNarrow, legendOpen, legendSwatch } from './MapLegend.shared'
 
-export { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, MAP_LEGEND_WORDS, legendNarrow, legendOpen } from './MapLegend.shared'
+export { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, MAP_LEGEND_WORDS, legendNarrow, legendOpen, legendSwatch } from './MapLegend.shared'
 
 /** One line of a legend that keys something other than a scale, such as the selection's emphasis. */
 export interface MapLegendEntry {
@@ -18,6 +18,12 @@ export interface MapLegendEntry {
     color: string
     /** The swatch's edge, for what the map draws with an outline of its own color. */
     edge?: string
+    /**
+     * How much of `color` the inside of an area or a point carries, from 0 to 1, as a layer's `fill`
+     * draws it: the swatch is that wash over the card, inside an edge of `edge`, or of the full
+     * color when no edge is given.
+     */
+    fill?: number
     /** A round swatch for points, a square one for areas or a stroke for lines; the legend's `shape` when not given. */
     shape?: MapLegendShape
 }
@@ -214,7 +220,7 @@ export function MapLegend({
                 <ul className={cn('space-y-1', (headed || !list) && 'mt-2')}>
                     {lines.map((line, index) => (
                         <li key={line.label} className="flex items-center gap-2">
-                            <Swatch background={line.color} edge={line.edge} shape={line.shape ?? shape} />
+                            <Swatch {...legendSwatch(line, line.shape ?? shape)} shape={line.shape ?? shape} />
                             <span className="tabular-nums">{line.label}</span>
                             <Count value={counts?.[index]} />
                         </li>

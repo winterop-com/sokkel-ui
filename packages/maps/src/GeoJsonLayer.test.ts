@@ -97,4 +97,16 @@ describe('a GeoJSON layer', () => {
         expect(geoJsonEntry('Rivers', 'var(--chart-2)', 'line')).toEqual({ label: 'Rivers', color: 'var(--chart-2)', shape: 'line' })
         expect(geoJsonEntry('Towns', 'var(--chart-1)', 'point')).toEqual({ label: 'Towns', color: 'var(--chart-1)', shape: 'point' })
     })
+
+    test("keys a layer drawn faint by the wash it shows: its fill and its outline at the layer's opacity", () => {
+        expect(geoJsonEntry('Parks', 'var(--chart-3)', 'area', 0.2, 0.5)).toEqual({
+            label: 'Parks',
+            color: 'color-mix(in oklab, var(--chart-3) 10%, var(--card))',
+            edge: 'color-mix(in oklab, var(--chart-3) 50%, var(--card))',
+            shape: 'area',
+        })
+        expect(geoJsonEntry('Rivers', 'var(--chart-2)', 'line', undefined, 0.6).color).toBe(
+            'color-mix(in oklab, var(--chart-2) 60%, var(--card))',
+        )
+    })
 })

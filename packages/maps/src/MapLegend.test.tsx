@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { LEGEND_COLLAPSE_BELOW, MapLegend, legendNarrow, legendOpen } from './MapLegend'
+import { LEGEND_COLLAPSE_BELOW, MapLegend, legendNarrow, legendOpen, legendSwatch } from './MapLegend'
 import { classLabels, sequentialScale } from './scale'
 
 describe('legendOpen', () => {
@@ -38,5 +38,28 @@ describe('MapLegend', () => {
         expect(said).toContain('260 og over')
         expect(said).toContain('Ingen data')
         expect(classLabels(sequentialScale({ breaks: [] }), { all: 'Alle verdier' })).toEqual(['Alle verdier'])
+    })
+})
+
+describe('legendSwatch', () => {
+    it('is the color and edge as given without a fill', () => {
+        expect(legendSwatch({ label: 'Harbor', color: 'var(--primary)', edge: 'var(--card)' }, 'area')).toEqual({
+            background: 'var(--primary)',
+            edge: 'var(--card)',
+        })
+    })
+
+    it('is the wash a fill draws over the card, inside an edge of the full color', () => {
+        expect(legendSwatch({ label: 'Harbor', color: 'var(--primary)', fill: 0.12 }, 'area')).toEqual({
+            background: 'color-mix(in oklab, var(--primary) 12%, var(--card))',
+            edge: 'var(--primary)',
+        })
+        expect(legendSwatch({ label: 'Harbor', color: 'var(--primary)', fill: 0.12, edge: 'var(--border)' }, 'point').edge).toBe(
+            'var(--border)',
+        )
+    })
+
+    it('draws a line as a stroke of the full color whatever its fill', () => {
+        expect(legendSwatch({ label: 'Route', color: 'var(--chart-2)', fill: 0.2 }, 'line')).toEqual({ background: 'var(--chart-2)' })
     })
 })

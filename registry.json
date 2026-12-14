@@ -3856,7 +3856,7 @@
             "name": "maps-zone-layer",
             "type": "registry:component",
             "title": "ZoneLayer",
-            "description": "Areas on the map, each in its tone (a track affiliation's color, or plain): its inside a light wash of the tone, diagonal lines in it (a pattern made in code) or nothing, inside a solid or a dashed edge, and its label written at its middle, unless it would cover another zone's label or a track's label (the selected zone's is placed first, and always).",
+            "description": "Areas on the map, each in its tone (a track affiliation's color, primary for the app's own, or plain): its inside a light wash of the tone, diagonal lines in it (a pattern made in code) or nothing, inside a solid or a dashed edge, and its label written at its middle, unless it would cover another zone's label or a track's label (the selected zone's is placed first, and always).",
             "dependencies": [
                 "@winterop-com/sokkel-ui@0.41.6",
                 "@winterop-com/sokkel-ui-maps@0.41.6"
