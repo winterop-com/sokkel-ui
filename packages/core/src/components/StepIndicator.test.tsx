@@ -84,4 +84,19 @@ describe('WizardView', () => {
         expect(page).not.toContain('>Back</button>')
         expect(page).toContain('>Cancel</button>')
     })
+
+    it("keeps a form's measure by default, and widens the page for a step that needs the room", () => {
+        const draw = (width?: 'form' | 'wide' | 'full') =>
+            renderToStaticMarkup(
+                <WizardView title="New job" steps={STEPS} current={0} onCurrentChange={() => undefined} finish={finish} width={width}>
+                    <p>Body</p>
+                </WizardView>,
+            )
+        expect(draw()).toContain('max-w-3xl')
+        expect(draw('wide')).toContain('max-w-6xl')
+        const full = draw('full')
+        expect(full).not.toContain('max-w-3xl')
+        expect(full).toContain('min-h-full')
+        expect(full).toMatch(/data-slot="wizard-body" class="[^"]*flex-1/)
+    })
 })

@@ -478,7 +478,7 @@ function railAt(place: string): RailGroup[] {
  * dialog, down the side (or along the top), the step's body under the page's title, and Cancel,
  * Back and Next across the foot, Next shut with its reason while the step is not ready.
  */
-function NewJobPage({ layout }: { layout?: 'side' | 'top' }) {
+function NewJobPage({ layout, width }: { layout?: 'side' | 'top'; width?: 'form' | 'wide' | 'full' }) {
     const [collapsed, setCollapsed] = useState(false)
     const job = useNewJob(1)
     return (
@@ -509,6 +509,7 @@ function NewJobPage({ layout }: { layout?: 'side' | 'top' }) {
                     title="New job in harbor"
                     description="A job runs its steps on a schedule and keeps every run."
                     layout={layout}
+                    width={width}
                     steps={NEW_JOB_STEPS}
                     current={job.step}
                     onCurrentChange={job.setStep}
@@ -680,6 +681,9 @@ export const NewJob: StoryObj = { name: 'New job', render: () => <NewJobPage /> 
 
 /** The same page with its steps along the top, over the step's body. */
 export const NewJobTop: StoryObj = { name: 'Steps on top', render: () => <NewJobPage layout="top" /> }
+
+/** The same page given its whole width (`width="full"`), as a step that is a map or a board takes it. */
+export const NewJobWide: StoryObj = { name: 'Full width step', render: () => <NewJobPage width="full" /> }
 
 /**
  * The frame every app has, all at once: the rail of places, the command palette open on its

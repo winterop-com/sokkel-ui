@@ -8,12 +8,12 @@
         "sokkel-egui": {
             "state": "partial",
             "as_of": "2cd5396",
-            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours). Not yet: destructiveHover, opensMenu, invalid, keyboard-only focus ring."
+            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours). Not yet: destructiveHover, opensMenu, invalid, keyboard-only focus ring. Not yet: href."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "248f24e",
-            "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is."
+            "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is. Not yet: href."
         }
     },
     "summary": "A button: words, an icon and words, or an icon alone named by its label. A button that cannot act says why; a busy one keeps its place and its focus.",
@@ -56,6 +56,10 @@
             "type": "boolean",
             "default": false,
             "does": "Work a press started is under way: the spinner shows, presses are ignored, focus and look are kept."
+        },
+        "href": {
+            "type": "text",
+            "does": "Where it goes: the button is then a link drawn as a button, a real anchor that Enter follows, a middle click opens in a new tab and a screen reader names a link; Space does not follow it. With reason or busy it is drawn as the shut button, since a link cannot be shut."
         },
         "reason": {
             "type": "text",

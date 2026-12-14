@@ -11,9 +11,9 @@
             "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow, info, the value with format or decimals, unit, note, no data, and the target meter. Not yet: direction and the minus sign, the change under a narrow title, compared, the menu, href or onSelect, loading, error, stale."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "64f4b19",
-            "note": "In cells as proposal c4 reads it; the cells notes here say the same. Not yet: a flat change (direction)."
+            "state": "built",
+            "as_of": "1ede106",
+            "note": "In cells as proposal c4 reads it; the cells notes here say the same. The arrow by direction, arrow-right when flat, else down for a leading - or U+2212; where the title and the change with compared do not fit one row whole, the change takes a second row under the title (proposal c41)."
         }
     },
     "summary": "One reading as a dashboard tile: a small title, the value written large with its unit, and optionally a trend drawn faintly behind it, a change against an earlier period in its tone, a note, and a meter toward a target. A threshold scale (or a fixed color token) picks the reading's color, which inks the value or fills the whole tile. A null value says there is no data, in neutral ink and without its trend. It shares the dashboard panel's states (parts/dashboard-panel): loading, failed in the value's place with Retry, stale marked under the value. A tile with href or onSelect is one link or button, its info and menu still their own.",

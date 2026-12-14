@@ -300,6 +300,9 @@ export function WizardDialog({
     )
 }
 
+/** How wide a wizard page's body runs. */
+export type WizardWidth = 'form' | 'wide' | 'full'
+
 export interface WizardViewProps {
     title: string
     /** A sentence under the title: what the steps make. */
@@ -315,6 +318,13 @@ export interface WizardViewProps {
     onCancel?: () => void
     /** Where the steps stand: down the side (the default), or along the top over the step's body. */
     layout?: 'side' | 'top'
+    /**
+     * How wide the page around the step's body runs: `form` (the default) keeps a form's reading
+     * measure, `wide` takes more for a table or a board, and `full` takes the whole room, its body
+     * filling the height too, for a step that is a map or a canvas. Set it for the current step, so
+     * the form steps keep their measure.
+     */
+    width?: WizardWidth
     /** A note in the footer: how much is filled in, when the draft was kept. */
     footer?: ReactNode
     /** The current step's `IssueCount`, beside the verbs. */
@@ -325,6 +335,9 @@ export interface WizardViewProps {
     words?: Partial<WizardViewWords>
 }
 
+/** The page's width for each of `WizardView`'s widths; `full` stretches to the scroller's height. */
+const PAGE_WIDTH: Record<WizardWidth, string> = { form: 'max-w-3xl', wide: 'max-w-6xl', full: 'min-h-full' }
+
 /**
  * A form filled in a step at a time, laid out as a page of the app inside `Shell`, with the moves
  * of `WizardDialog`: the steps down the side in a `SubNav` (or along the top with `layout="top"`),
@@ -333,7 +346,8 @@ export interface WizardViewProps {
  * pressed to go back to it. `onCancel` adds Cancel at the footer's start.
  *
  * Below the `lg` breakpoint the steps stand along the top whatever the layout, with only the
- * current one named on a phone.
+ * current one named on a phone. `width` widens the page for a step that needs the room, such as a
+ * map: `wide`, or `full` with the body filling the rest of the page's height.
  */
 export function WizardView({
     title,
@@ -345,6 +359,7 @@ export function WizardView({
     why,
     onCancel,
     layout = 'side',
+    width = 'form',
     footer,
     count,
     children,
@@ -371,7 +386,7 @@ export function WizardView({
                     </SubNav>
                 )}
                 <div className="min-w-0 flex-1 overflow-y-auto">
-                    <Page className="max-w-3xl">
+                    <Page className={PAGE_WIDTH[width]}>
                         <PageHeader title={title} description={description} />
                         <StepIndicator
                             steps={steps}
@@ -380,7 +395,9 @@ export function WizardView({
                             words={{ step: words.step }}
                             className={cn('border-y border-border py-2.5', side && 'lg:hidden')}
                         />
-                        <div className="flex flex-col gap-4">{children}</div>
+                        <div data-slot="wizard-body" className={cn('flex flex-col gap-4', width === 'full' && 'min-h-0 flex-1')}>
+                            {children}
+                        </div>
                     </Page>
                 </div>
             </div>

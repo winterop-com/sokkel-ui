@@ -53,16 +53,35 @@ export type PaginationLinkProps = {
 } & Pick<React.ComponentProps<typeof Button>, 'size' | 'square'> &
     React.ComponentProps<'a'>
 
-function PaginationLink({ className, isActive, size = 'md', square = true, ...props }: PaginationLinkProps) {
+function PaginationLink({ className, isActive, size = 'md', square = true, href, children, ...props }: PaginationLinkProps) {
+    if (href === undefined) {
+        return (
+            <Button
+                variant={isActive ? 'outline' : 'ghost'}
+                size={size}
+                square={square}
+                className={cn(className)}
+                nativeButton={false}
+                render={<Link aria-current={isActive ? 'page' : undefined} data-slot="pagination-link" data-active={isActive} {...props} />}
+            >
+                {children}
+            </Button>
+        )
+    }
     return (
         <Button
             variant={isActive ? 'outline' : 'ghost'}
             size={size}
             square={square}
             className={cn(className)}
-            nativeButton={false}
-            render={<Link aria-current={isActive ? 'page' : undefined} data-slot="pagination-link" data-active={isActive} {...props} />}
-        />
+            href={href}
+            aria-current={isActive ? 'page' : undefined}
+            data-slot="pagination-link"
+            data-active={isActive}
+            {...(props as Omit<React.ComponentProps<typeof Button>, 'href'>)}
+        >
+            {children}
+        </Button>
     )
 }
 

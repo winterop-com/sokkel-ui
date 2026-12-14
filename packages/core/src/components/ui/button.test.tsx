@@ -156,3 +156,38 @@ describe('Button size', () => {
         expect(own).not.toContain('max-md:after:size-finger')
     })
 })
+
+describe('Button href', () => {
+    it('is a link drawn as a button: an anchor with no button role', () => {
+        const html = renderToStaticMarkup(
+            <Button variant="outline" size="sm" href="/runs/nightly-export">
+                View run
+            </Button>,
+        )
+        expect(html).toMatch(/^<a /)
+        expect(html).toContain('href="/runs/nightly-export"')
+        expect(html).toContain('data-slot="button"')
+        expect(html).not.toContain('role="button"')
+        expect(html).not.toContain('type="button"')
+    })
+
+    it('passes target and rel to the link', () => {
+        const html = renderToStaticMarkup(
+            <Button href="https://example.org/docs" target="_blank" rel="noreferrer">
+                Docs
+            </Button>,
+        )
+        expect(html).toContain('target="_blank"')
+        expect(html).toContain('rel="noreferrer"')
+    })
+
+    it('is drawn as the shut button while it has a reason, since a link cannot be shut', () => {
+        const html = renderToStaticMarkup(
+            <Button href="/runs" reason="No runs yet">
+                View runs
+            </Button>,
+        )
+        expect(html).toMatch(/^<button /)
+        expect(html).not.toContain('href=')
+    })
+})

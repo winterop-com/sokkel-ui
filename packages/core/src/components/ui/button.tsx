@@ -3,9 +3,10 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { type VariantProps } from 'class-variance-authority'
 
-import { Children, isValidElement, useId, type ReactNode } from 'react'
+import { Children, isValidElement, useId, type AnchorHTMLAttributes, type ReactNode } from 'react'
 
 import { FINGER_HIT, takesFinger } from '../../lib/finger'
+import { Link } from '../Link'
 import { cn } from '../../lib/utils'
 import { Spinner } from './spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
@@ -42,6 +43,12 @@ export type ButtonProps = ButtonPrimitive.Props &
         reasonSide?: 'top' | 'bottom' | 'left' | 'right'
         /** Work a press started is under way: a spinner in place of a leading icon, or before the label, and presses ignored until it ends. */
         busy?: boolean
+        /** Where it goes: the button is then a link drawn as a button, which opens in a new tab and can be copied. */
+        href?: string
+        /** A link's `target`, with `href`. */
+        target?: string
+        /** A link's `rel`, with `href`. */
+        rel?: string
     }
 
 /**
@@ -54,6 +61,9 @@ export type ButtonProps = ButtonPrimitive.Props &
  * comes before the label, the label stays, and the button is shut, `aria-busy` and `aria-disabled`,
  * keeping its focus and its look while it ignores presses. `destructiveHover` gives any variant the
  * critical tint under the pointer, for a button that destroys but should not shout until pointed at.
+ * `href` makes it a link drawn as a button: a real anchor (through the app's `LinkProvider`) that
+ * Enter follows, a middle click opens in a new tab and a screen reader names a link. A link cannot
+ * be shut, so with `reason` or `busy` it is drawn as the shut button instead.
  */
 function Button({
     className,
@@ -66,6 +76,9 @@ function Button({
     focusableWhenDisabled,
     busy = false,
     destructiveHover = false,
+    href,
+    target,
+    rel,
     children,
     ...props
 }: ButtonProps) {
@@ -75,7 +88,24 @@ function Button({
     const parts = busy ? Children.toArray(children) : []
     // The spinner stands in for a leading icon: an element before the label, or an icon-only button's icon.
     const lead = isValidElement(parts[0]) && (parts.length > 1 || square === true)
-    const finger = SMALL.has(size ?? 'md') && takesFinger(props.render, className)
+    const finger = SMALL.has(size ?? 'md') && takesFinger(href === undefined ? props.render : undefined, className)
+    if (href !== undefined && !held && !busy && disabled !== true) {
+        const { nativeButton: _native, render: _render, type: _type, ...anchor } = props
+        return (
+            <Link
+                data-slot="button"
+                data-button-size={size ?? 'md'}
+                data-square={square || undefined}
+                {...(anchor as AnchorHTMLAttributes<HTMLAnchorElement>)}
+                href={href}
+                target={target}
+                rel={rel}
+                className={cn(buttonVariants({ variant, size, square, destructiveHover }), finger && FINGER_HIT, className)}
+            >
+                {children}
+            </Link>
+        )
+    }
     const button = (
         <ButtonPrimitive
             data-slot="button"
