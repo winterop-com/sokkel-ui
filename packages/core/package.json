@@ -804,6 +804,14 @@
             "types": "./dist/components/Letter.shared.d.ts",
             "import": "./dist/components/Letter.shared.js"
         },
+        "./LineItems": {
+            "types": "./dist/components/LineItems.d.ts",
+            "import": "./dist/components/LineItems.js"
+        },
+        "./LineItems.shared": {
+            "types": "./dist/components/LineItems.shared.d.ts",
+            "import": "./dist/components/LineItems.shared.js"
+        },
         "./Link": {
             "types": "./dist/components/Link.d.ts",
             "import": "./dist/components/Link.js"

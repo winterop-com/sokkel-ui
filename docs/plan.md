@@ -720,7 +720,8 @@ currency's own decimals (from `Intl`, or an `exponent` given), its symbol or cod
 puts it, and a negative sum with the minus sign (U+2212); `moneyNumber` writes and reads a field's
 sum. `Money` draws a sum in tabular figures on one line, for a stat, a table's cell or a row's aside,
 and `MoneyField` is `NumberField` in minor units, its currency's mark beside the number and a sum
-finer than one minor unit refused (`NumberField`'s `places`).
+finer than one minor unit refused (`NumberField`'s `places`); `Money`'s `was` strikes through the sum it replaces. `LineItems`
+lists lines of money with their total, a credit in the good ink and a rule before the total.
 
 An inspector's rows are `PropertyRow`s in a `PropertyGroup`: each property's name in a label column
 the group sets to one width (`labelWidth`, a step of the spacing scale, as a CSS variable the rows

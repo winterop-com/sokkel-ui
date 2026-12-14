@@ -739,6 +739,7 @@
     "leave.question": "Leave without saving?",
     "letter.attached": "Has attachments",
     "letter.to": "to {names}",
+    "lineItems.total": "Total",
     "loading.label": "Loading",
     "loading.page": "Loading the page",
     "logView.clear": "Clear",

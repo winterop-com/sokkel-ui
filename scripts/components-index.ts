@@ -425,6 +425,7 @@ const CORE_AREAS: Record<string, string> = {
     DataTable: 'Data display',
     DescriptionList: 'Data display',
     Money: 'Data display',
+    LineItems: 'Data display',
     Dot: 'Data display',
     DueText: 'Data display',
     Highlight: 'Data display',

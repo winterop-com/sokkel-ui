@@ -35,6 +35,9 @@ release and empties it.
 - `MapLegendEntry` takes `fill`, how much of its color an area's or a point's inside carries, so a
   layer drawn as a faint wash is keyed by that wash inside an edge of the color, not the solid
   color; `geoJsonEntry` takes the layer's `opacity` after its `fill` for the same.
+- `LineItems`: lines of money with their total, as a bill lists them: each sum at the right in
+  tabular figures, a negative one in the good ink with the minus sign, a rule before the total (the
+  lines' sum, or `total`) in the strong weight, and a `note` under it (`lineItems.total`).
 
 ## Fixed
 
