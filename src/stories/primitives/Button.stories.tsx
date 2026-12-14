@@ -156,6 +156,31 @@ export const Reason: StoryObj = {
     ),
 }
 
+/**
+ * `href` makes a button a link drawn as one: a real anchor that a middle click opens in a new tab and
+ * a screen reader names a link, for an action that goes to a page rather than doing something there.
+ */
+export const AsLink: StoryObj = {
+    name: 'As link',
+    render: () => (
+        <Row gap="md" align="stretch" wrap>
+            <Specimen label="href">
+                <Button href="#/runs/nightly-export">View runs</Button>
+            </Specimen>
+            <Specimen label="href outline">
+                <Button variant="outline" href="#/jobs/sync-inventory">
+                    Open sync-inventory
+                </Button>
+            </Specimen>
+            <Specimen label="href target">
+                <Button variant="ghost" href="https://example.org/docs" target="_blank" rel="noreferrer">
+                    Docs
+                </Button>
+            </Specimen>
+        </Row>
+    ),
+}
+
 /** `destructiveHover` on each quiet variant: the button stays quiet until pointed at, then takes the critical tint. */
 export const DestructiveHover: StoryObj = {
     name: 'Destructive hover',

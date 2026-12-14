@@ -11,9 +11,9 @@
             "note": "The slide eases up 8 and fades in over motion-base with motion-ease; the critical dot pulses as animate-live; both are still with motion off. The app holds the index through .index(&mut usize), and the response's moved and selected stand for onIndexChange and onSelect (.selectable(true)). Not yet: moving on where motion is reduced."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c15 reads it (no cells note): one row on card in its border-strong edge glyphs; the slide stepped in a column at a time on the app's clock; the critical pulse drawn still (principle 21). Not yet: moving on where motion is reduced."
+            "state": "built",
+            "as_of": "1ede106",
+            "note": "As proposal c15 reads it (no cells note): one row on card in its border-strong edge glyphs; the slide stepped in a column at a time on the app's clock, the alert swapped in whole where motion is reduced (reduced_motion); the critical pulse drawn still (principle 21)."
         }
     },
     "summary": "The latest alerts in one strip, one row tall, one at a time: a dot in the alert's tone, its words cut with an ellipsis, when it happened, and its place among the alerts at the end. It moves to the next alert every interval, the new one sliding in (swapped in place where motion is reduced), and starts over after the last. It holds still while paused, under the pointer, with focus in it, and with one alert or none.",

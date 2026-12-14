@@ -9,7 +9,6 @@ import { useWords } from '../lib/words'
 import { Button } from './ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Count } from './Count'
-import { Link } from './Link'
 import { ACTIVITY_PART } from './ActivityList.shared'
 
 export { ACTIVITY_MESSAGES, ACTIVITY_PART, ACTIVITY_WORDS } from './ActivityList.shared'
@@ -144,10 +143,7 @@ export function ActivityList({ items, onRead, onReadAll, head = true, fit = fals
                                         <Button
                                             variant="outline"
                                             size="xs"
-                                            {...(item.action.href !== undefined && {
-                                                nativeButton: false,
-                                                render: <Link href={item.action.href} />,
-                                            })}
+                                            href={item.action.href}
                                             onClick={() => {
                                                 item.action?.onClick?.()
                                                 onRead?.(item.id)

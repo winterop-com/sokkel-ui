@@ -97,6 +97,7 @@ describe('ActivityList', () => {
         const link = host.querySelector('a')
         expect(link?.getAttribute('href')).toBe('#/runs/0')
         expect(link?.textContent).toBe('View')
+        expect(link?.hasAttribute('role')).toBe(false)
         act(() => link?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))
         expect(read).toEqual(['0'])
     })
