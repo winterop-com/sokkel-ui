@@ -1372,7 +1372,8 @@ Each map layer is one GeoJSON source with hover and selection as feature state, 
 areas or points draw and answer the cursor with no work per feature in React. `BoundaryLayer`
 simplifies heavy geometry once as it arrives (`simplify`) and names its areas (`label`) in a symbol
 layer that maplibre declutters, the larger areas placed first; names need a basemap with fonts.
-`PointLayer` gathers points into counted clusters, and the map fits whatever its layers draw.
+`PointLayer` gathers points into counted clusters and draws a point as a circle, a square or a
+diamond (`shape`), and the map fits whatever its layers draw.
 `GeoJsonLayer` draws any GeoJSON by its geometry, polygons as fills inside outlines, lines as lines
 and points as circles, a geometry collection part by part as one feature, in one color or a scale's
 by a property; `geoJsonEntry` keys it in a `MapLegend`, which draws a line's swatch as a stroke.

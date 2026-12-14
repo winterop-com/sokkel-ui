@@ -6,6 +6,7 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { useOptionalMapContext } from './context'
+import type { PointShape } from './PointLayer'
 import { NO_DATA_BACKGROUND, NO_DATA_POINT_COLOR, classLabels, scaleColors, type ClassWords, type ColorScale } from './scale'
 import { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, legendNarrow, legendOpen, legendSwatch } from './MapLegend.shared'
 
@@ -24,12 +25,18 @@ export interface MapLegendEntry {
      * color when no edge is given.
      */
     fill?: number
-    /** A round swatch for points, a square one for areas or a stroke for lines; the legend's `shape` when not given. */
+    /**
+     * A round swatch for points, a square one for areas or a stroke for lines, or a point's shape
+     * (`PointLayer`'s `shape`, a track's `mark`); the legend's `shape` when not given.
+     */
     shape?: MapLegendShape
 }
 
-/** What a legend's swatches stand for: areas, points or lines. */
-export type MapLegendShape = 'area' | 'point' | 'line'
+/**
+ * What a legend's swatches stand for: areas, points or lines, or points in a shape a `PointLayer`
+ * or a track's mark draws (a circle is a point).
+ */
+export type MapLegendShape = 'area' | 'point' | 'line' | PointShape
 
 function Swatch({ background, edge, shape }: { background: string; edge?: string; shape: MapLegendShape }) {
     if (shape === 'line') return <span aria-hidden className="h-0.75 w-3 shrink-0 rounded-mini" style={{ background }} />
@@ -37,9 +44,14 @@ function Swatch({ background, edge, shape }: { background: string; edge?: string
         <span
             aria-hidden
             className={cn(
-                'size-3 shrink-0',
+                'shrink-0',
                 edge === undefined ? 'ring-1 ring-foreground/15 ring-inset' : 'border-2',
-                shape === 'point' ? 'rounded-full' : 'rounded-mini',
+                shape === 'point' || shape === 'circle'
+                    ? 'size-3 rounded-full'
+                    : shape === 'area'
+                      ? 'size-3 rounded-mini'
+                      : 'mx-px size-2.5 rounded-mini',
+                shape === 'diamond' && 'rotate-45',
             )}
             style={{ background, borderColor: edge }}
         />

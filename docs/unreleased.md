@@ -58,6 +58,12 @@ release and empties it.
 - `DataTable`'s `stackLabel` names a `secondary` fact on a stacked card when it is `true` or a word,
   written after the value as a unit is ("3 runs · $240.75 total"); a word is said in the column's
   name's place, on a line too. Without it a fact stays unnamed, as before.
+- `PointLayer` takes `shape`: `circle` (the default), `square` or `diamond` for every point, or a
+  function giving each point's shape from its feature, so a kind reads without leaning on color
+  alone; a square and a diamond take the area of the point's circle. A track takes `mark`, the same
+  shapes drawn small at its symbol's corner in its color, for what it is beyond its kind. A
+  `MapLegendEntry`'s `shape` (and `MapLegendShape`) takes these shapes, so the legend keys them
+  alike.
 
 ## Fixed
 

@@ -4,7 +4,7 @@ import type { LngLat, Bounds } from './geometry'
 import type { Feature, Point, LineString } from 'geojson'
 import { ID_PROPERTY } from './context.shared'
 import { type PreparedData, type RenderedPoint, type PixelBox } from './layer'
-import { nearLongitude, overlaps } from './layer.shared'
+import { distanceField, nearLongitude, overlaps } from './layer.shared'
 import { distance, bearing as bearingTo, EARTH_RADIUS, normalizeBearing } from './geodesy'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import { TRACK_OUTLINES } from '@winterop-com/sokkel-ui/lib/tracks'
@@ -91,6 +91,7 @@ export function pointFeature(track: Track, at: LngLat, heading: number | undefin
             heading: heading !== undefined && Number.isFinite(heading) ? heading : 0,
             label: track.label ?? null,
             band: track.band ?? null,
+            mark: track.mark ?? null,
         },
     }
 }
@@ -312,63 +313,25 @@ export const ICON = 48
 /** How far the distance field runs either side of a symbol's edge, in device pixels. */
 const ICON_BUFFER = 4
 
-/**
- * A symbol drawn as a signed distance field, which maplibre colors with `icon-color` and rings with
- * `icon-halo-color`: the shape is painted, then each pixel takes its distance to the shape's edge,
- * 0.75 of full at the edge as maplibre reads it, rising inside and falling outside.
- */
+/** A kind's symbol as a signed distance field, so one image takes any color and a ring. */
 function symbolImage(kind: TrackKind): ImageData {
-    const canvas = document.createElement('canvas')
-    canvas.width = ICON
-    canvas.height = ICON
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-    if (context === null) return new ImageData(ICON, ICON)
-    context.beginPath()
-    if (kind === 'sensor') {
-        context.lineWidth = 5
-        context.arc(24, 24, 14, 0, Math.PI * 2)
-        context.stroke()
+    return distanceField(ICON, ICON_BUFFER, (context) => {
         context.beginPath()
-        context.arc(24, 24, 4.5, 0, Math.PI * 2)
-        context.fill()
-    } else {
-        const [first, ...rest] = TRACK_OUTLINES[kind]
-        context.moveTo(first[0], first[1])
-        for (const [x, y] of rest) context.lineTo(x, y)
-        context.closePath()
-        context.fill()
-    }
-    const alpha = context.getImageData(0, 0, ICON, ICON).data
-    const inside = new Uint8Array(ICON * ICON)
-    for (let index = 0; index < inside.length; index += 1) inside[index] = alpha[index * 4 + 3] > 127 ? 1 : 0
-    const edges: [number, number][] = []
-    for (let y = 0; y < ICON; y += 1) {
-        for (let x = 0; x < ICON; x += 1) {
-            const here = inside[y * ICON + x]
-            const differs =
-                (x > 0 && inside[y * ICON + x - 1] !== here) ||
-                (x < ICON - 1 && inside[y * ICON + x + 1] !== here) ||
-                (y > 0 && inside[(y - 1) * ICON + x] !== here) ||
-                (y < ICON - 1 && inside[(y + 1) * ICON + x] !== here)
-            if (differs) edges.push([x, y])
+        if (kind === 'sensor') {
+            context.lineWidth = 5
+            context.arc(24, 24, 14, 0, Math.PI * 2)
+            context.stroke()
+            context.beginPath()
+            context.arc(24, 24, 4.5, 0, Math.PI * 2)
+            context.fill()
+        } else {
+            const [first, ...rest] = TRACK_OUTLINES[kind]
+            context.moveTo(first[0], first[1])
+            for (const [x, y] of rest) context.lineTo(x, y)
+            context.closePath()
+            context.fill()
         }
-    }
-    const image = new ImageData(ICON, ICON)
-    for (let y = 0; y < ICON; y += 1) {
-        for (let x = 0; x < ICON; x += 1) {
-            let nearest = Infinity
-            for (const [ex, ey] of edges) nearest = Math.min(nearest, (ex - x) ** 2 + (ey - y) ** 2)
-            const reach = Math.max(0, Math.sqrt(nearest) - 0.5)
-            const signed = inside[y * ICON + x] === 1 ? -reach : reach
-            const value = 1 - (signed / ICON_BUFFER + 0.25)
-            const at = (y * ICON + x) * 4
-            image.data[at] = 0
-            image.data[at + 1] = 0
-            image.data[at + 2] = 0
-            image.data[at + 3] = Math.round(255 * Math.min(1, Math.max(0, value)))
-        }
-    }
-    return image
+    })
 }
 
 const SYMBOLS = new Map<TrackKind, ImageData>()
