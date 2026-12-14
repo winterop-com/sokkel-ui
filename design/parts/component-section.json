@@ -10,7 +10,11 @@
             "as_of": "9bd58c9",
             "note": "ComponentSection draws the header with its fold, the chevron turning from right to down over motion-fast, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "fb4d3f3",
+            "note": "ComponentSection: chevron, enabled box, icon, title, more menu, folding, body and rule, off state dimmed to faint."
+        }
     },
     "summary": "One component of the thing an inspector shows, such as a light or an audio source: a header with a chevron that folds the body, an optional box that turns the component on and off, the component's icon and title, and its more menu, over the component's rows. A press anywhere on the header folds it, save on the box and the menu. While the component is off its title is muted and its body dimmed, still there to edit. sokkel-ui's ComponentSection, beside InspectorSection, which stays a plain titled section.",
     "sources": {
@@ -101,6 +105,49 @@
         "enabled": {"id": "componentSection.enabled", "en": "Enabled"}
     },
     "appText": {"title": "The component's name, such as Audio source.", "menu": "Each entry's label."},
+    "cells": {
+        "padX": 1,
+        "width": "The width its container gives it.",
+        "density": "Nothing changes: no row over, under or between the body's rows.",
+        "pieces": {
+            "header": {
+                "rows": 1,
+                "padX": 1,
+                "gap": 1,
+                "note": "One row on its ground: the chevron, the box, the icon, the title, and the menu at the end. A press anywhere else on the header folds it."
+            },
+            "chevron": {
+                "width": "1 column: chevron-right folded, chevron-down open.",
+                "note": "Focus is focus-ring-start and focus-ring-end either side of it."
+            },
+            "box": {
+                "width": "1 column: checkbox-on in primary, checkbox-off in muted-foreground.",
+                "note": "Focus is focus-ring-start and focus-ring-end either side of it."
+            },
+            "title": {"note": "In the body role: 500 is not bold in a cell. Off, in its off ink."},
+            "menu": {"width": "parts/button's xs ghost icon button: ellipsis."},
+            "body": {
+                "padX": 1,
+                "gap": 0,
+                "note": "The rows a column in at each side, no row over, under or between them. Off: the body's inks in faint, the cells form of disabled-opacity, as a cell has no opacity."
+            },
+            "section": {
+                "rows": 1,
+                "note": "A rule row in the section's rule under the body, or under the header while folded."
+            }
+        },
+        "glyphs": [
+            "chevron-right",
+            "chevron-down",
+            "checkbox-on",
+            "checkbox-off",
+            "ellipsis",
+            "rule",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "From sokkel-tui's proposal, section c45."
+    },
     "drift": [
         {
             "renderer": "sokkel-tui",

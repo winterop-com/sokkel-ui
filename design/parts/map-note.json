@@ -1,0 +1,51 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "map-note",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+    },
+    "summary": "A short instruction or state over a map, in a corner: on the card's ground with the shadow the map's own controls have, so it reads over any basemap, and announced as a status as it changes. A note under the map, out of the way, is the map's own notes.",
+    "sources": {"sokkel-ui": ["packages/maps/src/MapNote.tsx"]},
+    "anatomy": {
+        "note": "A box in its corner, the top left by default: card ground, rounded by radius-control, padded 8 across and 4 down, the surface's elevation and a 1 ring in foreground at 10 percent; the app's words in text.xs in card-foreground, wrapping.",
+        "icon": "The app's mark before the words, 14 square in muted-foreground, 6 apart; hidden from a screen reader."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "children": {"type": "node", "does": "What the note says: a short instruction or state."},
+        "icon": {"type": "node", "does": "A mark before the words."},
+        "corner": {
+            "type": "text",
+            "values": ["top-left", "top-right", "bottom-left", "bottom-right"],
+            "default": "top-left",
+            "does": "Where it stands."
+        }
+    },
+    "sizes": {"note": {"padX": 8, "padY": 4, "gap": 6, "icon": 14, "text": "text.xs", "radius": "radius-control"}},
+    "states": {"rest": {"means": "The note is shown."}},
+    "pieces": {
+        "note": {
+            "rest": {
+                "ground": "card",
+                "ink": "card-foreground",
+                "text": "text.xs",
+                "radius": "radius-control",
+                "ring": {"color": "foreground/10", "width": 1}
+            }
+        },
+        "icon": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [],
+    "words": {},
+    "appText": {"children": "What the note says."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "role=status, so a screen reader says the note as it changes; portalled into the corner's stack, under what stands there before it."
+        ]
+    },
+    "drift": []
+}

@@ -10,7 +10,11 @@
             "as_of": "9bd58c9",
             "note": "VectorField draws two, three or four axes, each behind a tag in its axis color that scrubs it, the sizes, disabled and read-only, and each axis named for the screen reader. Below breakpoint-md the axes wrap (two side by side, three one under another, four two by two) behind tags 28 wide."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "fb4d3f3",
+            "note": "VectorField: 2 to 4 axes behind their tags, wrapping below 10 columns an axis, Tab between axes, tag scrub, an emptied axis keeps its number, precision, read only, disabled."
+        }
     },
     "summary": "Two, three or four numbers in one row, as an inspector writes a position, a rotation or a scale: each axis a number field behind a tag in its axis color, which a drag sideways scrubs.",
     "sources": {
@@ -132,5 +136,27 @@
         "z": {"id": "vectorField.z", "en": "Z"},
         "w": {"id": "vectorField.w", "en": "W"}
     },
-    "appText": {"label": "What the vector is: Position, Rotation, Scale."}
+    "appText": {"label": "What the vector is: Position, Rotation, Scale."},
+    "cells": {
+        "rows": 1,
+        "gap": 1,
+        "width": "The width its container gives it, the axes sharing it a column apart (4 px).",
+        "density": "Nothing changes: each axis is one row.",
+        "pieces": {
+            "container": {
+                "gap": 1,
+                "note": "Below 10 columns an axis (the tag and a six-figure number) the axes wrap as the phone's do: two side by side, three stacked, four two by two. 10 columns an axis is the wrap point, since a part in a terminal does not know the breakpoint."
+            },
+            "tag": {
+                "width": "3 columns (16 px rounds to two, and one letter centers only in an odd width), at every width.",
+                "note": "The letter centered on its axis's ground. It is the axis's scrub handle, a step a column as parts/number-field's scrub; read only and disabled it does not scrub."
+            },
+            "field": {
+                "rows": 1,
+                "note": "A bare parts/number-field with no start edge, as the web squares it against the tag. An emptied axis keeps its number and is written again once left."
+            }
+        },
+        "glyphs": ["edge-end"],
+        "note": "From sokkel-tui's proposal, section c44."
+    }
 }

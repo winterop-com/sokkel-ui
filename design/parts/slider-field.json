@@ -10,7 +10,11 @@
             "as_of": "7532ea1",
             "note": "SliderField draws the stacked and the inline forms with unit, format and help, editable (a number box for the value) and the sizes; inline, the slider fills its row; the slider's arrows, Page Up, Page Down, Home and End."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "fb4d3f3",
+            "note": "SliderField: stacked and inline, the value or an editable box, track and thumb, keys, press and drag on the track, unit and format, sizes, disabled."
+        }
     },
     "summary": "A number chosen on a slider, its value written out in figures beside it or, with editable, in a number box that can be typed in; stacked under its name, or inline in a row that names it.",
     "sources": {
@@ -93,5 +97,28 @@
     ],
     "words": {},
     "appText": {"label": "The setting's name.", "help": "A sentence under the slider."},
+    "cells": {
+        "padX": 1,
+        "width": "The width its container gives it.",
+        "density": "Nothing changes: the name, the slider and the help are one row each.",
+        "pieces": {
+            "container": {
+                "note": "Stacked: the name's row, the slider's row under it (its 8 px is no row), the help under that. Inline, one row: the slider, a column, then the value right aligned in 8 columns (64 px), or with editable the box, 11 columns at md (96 px) and 8 at sm and xs (64 px); the slider at least 10 columns (80 px)."
+            },
+            "name": {"rows": 1, "note": "Stacked only: the name in the label role, the value at the row's end."},
+            "slider": {
+                "rows": 1,
+                "note": "A column at each end for the thumb's focus ring; between them rule-heavy in primary up to the thumb and rule after it in the slider's ground drawn as an ink, the thumb status-dot in ring at the value's column, the first column min and the last max. Focus is focus-ring-start and focus-ring-end in ring either side of the thumb, reverse video without color. Disabled draws all three in faint."
+            },
+            "value": {"width": "8 columns (64 px), right aligned, inline; at the name row's end stacked."},
+            "box": {
+                "width": "11 columns at md (96 px), 8 at sm and xs (64 px).",
+                "note": "A bare parts/number-field with the unit as its suffix; Tab goes from the thumb to the box, a number past a bound taken as the bound."
+            },
+            "help": {"rows": 1, "note": "Stacked only, under the slider."}
+        },
+        "glyphs": ["rule", "rule-heavy", "status-dot", "focus-ring-start", "focus-ring-end", "edge-start", "edge-end"],
+        "note": "The thumb is status-dot, and the track filled up to it rule-heavy. From sokkel-tui's proposal, section c44."
+    },
     "drift": []
 }

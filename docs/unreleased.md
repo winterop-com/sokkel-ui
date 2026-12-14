@@ -71,6 +71,9 @@ release and empties it.
   that shows or hides one layer, its `icon` on the controls' ground, pressed while the layer is
   shown and named by its `label`; hold it with `visible` and `onVisibleChange` and hand the same to
   the layer's `visible` (`defaultVisible` when the toggle holds it).
+- The contract's map-note and map-layer-toggle (preview), map-follow's camera, the primary tone of
+  zone-layer, coverage-layer and link-layer, and a track-layer track's mark, with design/ pinned at
+  sokkel-design's round for them.
 
 ## Fixed
 

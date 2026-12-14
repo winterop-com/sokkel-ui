@@ -171,7 +171,7 @@
                 "width": "1 column, 1 from the control's end, in the issue's tone; the value's room ends 3 columns before the end while an issue shows, so the form never changes height (principle 12)."
             },
             "issuePopover": {
-                "note": "Its issues are said in the status line while the control has focus, in a renderer without floating boxes (principle 23)."
+                "note": "Its issues are said in the status line while the control has focus, in a renderer without floating boxes (principle 23). An issue's action (parts/number-field's, parts/time-field's and parts/date-field's Use {bound}) is pressed from the keyboard by Enter on the mark while the popover is open; Space on the mark opens and closes it. From sokkel-tui's proposal, section c43."
             },
             "help": {"rows": 1, "note": "Under the control, wrapped; never replaced by an issue."},
             "control": {"rows": 1}
@@ -185,7 +185,7 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "rows counts the label and the control; a description and help add their own lines. The control's edge is edge-start and edge-end at its ends, inside its padding, in the edge's flat color for its state (the focus edge, the invalid edge), [ and ] in ASCII (T3, decided); focus-ring-start and focus-ring-end beside it only where the control has no focus edge of its own (T4)."
+        "note": "rows counts the label and the control; a description and help add their own lines. The control's edge is edge-start and edge-end at its ends, inside its padding, in the edge's flat color for its state (the focus edge, the invalid edge), [ and ] in ASCII (T3, decided); focus-ring-start and focus-ring-end beside it only where the control has no focus edge of its own (T4). Drawn bare (a schema form's inline row, which draws its own label): the control's one row alone, its issue mark at its end, its label naming it in the status line. From sokkel-tui's proposal, section c46."
     },
     "states": {
         "rest": {"means": "Empty with its placeholder, or holding a value."},

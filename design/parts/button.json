@@ -7,13 +7,13 @@
         "sokkel-ui": {"state": "built", "as_of": "3b72eb8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "2cd5396",
-            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours). Not yet: destructiveHover, opensMenu, invalid, keyboard-only focus ring. Not yet: href."
+            "as_of": "98e64d3",
+            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours), and href (Button::href: Role::Link; a press or Enter opens it here, a middle click or the command key in a new tab, Space does not; shut with reason or busy). Not yet: destructiveHover, opensMenu, invalid, keyboard-only focus ring."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "248f24e",
-            "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is. Not yet: href."
+            "state": "built",
+            "as_of": "1e1f151",
+            "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is; href (Button::href) drawn as the button, Enter alone following it (Button::follows, the address for the app) and its address in the status line, the shut button with reason or busy."
         }
     },
     "summary": "A button: words, an icon and words, or an icon alone named by its label. A button that cannot act says why; a busy one keeps its place and its focus.",
@@ -217,7 +217,7 @@
             }
         },
         "glyphs": ["spinner", "edge-start", "edge-end", "focus-ring-start", "focus-ring-end"],
-        "note": "One row leaves no room for an edge above and below: a variant with an edge (outline) draws it as edge-start and edge-end at its ends, inside padX, in the edge's flat color ([ and ] in ASCII); one whose edge is none draws neither (T3, decided). Keyboard focus is focus-ring-start and focus-ring-end in ring in the cell beside each end, outside its width, in the 1-column gap between buttons; without color, reverse video (T4, decided). In a section's head, a popover, a card or the rail, read the paints' flatOn for that surface (alsoStandsOn)."
+        "note": "One row leaves no room for an edge above and below: a variant with an edge (outline) draws it as edge-start and edge-end at its ends, inside padX, in the edge's flat color ([ and ] in ASCII); one whose edge is none draws neither (T3, decided). Keyboard focus is focus-ring-start and focus-ring-end in ring in the cell beside each end, outside its width, in the 1-column gap between buttons; without color, reverse video (T4, decided). In a section's head, a popover, a card or the rail, read the paints' flatOn for that surface (alsoStandsOn). With href: a link button is drawn as the button, cell for cell. Enter alone follows it, handing the address to the app (a terminal has no anchor, and an OSC 8 hyperlink would let the terminal open it past the app, so none is drawn); there is no middle click and no new tab, so target and rel have no counterpart. While it has focus and can be followed, the status line says its address, after an icon button's label; with reason or busy it is the shut button and never followed."
     },
     "states": {
         "rest": {"means": "Nothing is happening to it."},

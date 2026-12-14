@@ -32,7 +32,7 @@ export function MapNote({ children, icon, corner = 'top-left', className }: MapN
             )}
         >
             {icon !== undefined && (
-                <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">
+                <span aria-hidden className="flex size-3.5 shrink-0 text-muted-foreground [&_svg]:size-full">
                     {icon}
                 </span>
             )}
