@@ -276,6 +276,14 @@
             "types": "./dist/components/CodeEditor.shared.d.ts",
             "import": "./dist/components/CodeEditor.shared.js"
         },
+        "./CodeReadout": {
+            "types": "./dist/components/CodeReadout.d.ts",
+            "import": "./dist/components/CodeReadout.js"
+        },
+        "./CodeReadout.shared": {
+            "types": "./dist/components/CodeReadout.shared.d.ts",
+            "import": "./dist/components/CodeReadout.shared.js"
+        },
         "./CodeField": {
             "types": "./dist/components/CodeField.d.ts",
             "import": "./dist/components/CodeField.js"
