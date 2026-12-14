@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest'
 import { coverageData, ringDistance, sweepMesh, type RangeRings, type SensorCone } from './CoverageLayer'
 import { bearing, distance } from './geodesy'
 import type { LngLat } from './geometry'
+import { MAP_TONES } from './tone'
 
 const RADAR: LngLat = [5.27, 60.4]
 const WEST: SensorCone = { id: 'radar', position: RADAR, range: 60_000, bearing: 270, width: 90, tone: 'friend' }
@@ -116,7 +117,7 @@ describe('a sweep', () => {
     test('turns a disc round from north, wrapping at a whole turn', () => {
         const mesh = sweepMesh([ROUND])
         const [, , angle, , turn, wrap, tone] = vertexOf(mesh, 7 * 180 + 6)
-        expect([angle, turn, wrap, tone]).toEqual([360, 360, 360, 5])
+        expect([angle, turn, wrap, tone]).toEqual([360, 360, 360, MAP_TONES.indexOf('plain')])
     })
 
     test('leaves out a cone it cannot read', () => {

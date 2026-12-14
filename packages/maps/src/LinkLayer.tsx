@@ -23,7 +23,7 @@ import {
 } from './layer'
 import { LABEL_RANK, placeClear, state } from './layer.shared'
 import { SELECTION_COLOR } from './scale'
-import { MAP_TONE_COLORS, toneColor, type MapTone } from './tone'
+import { MAP_TONE_COLORS, MAP_TONES, toneColor, type MapTone } from './tone'
 import { ARC_HEIGHT, DEFAULT_RATE, FLOW_LINE, FLOW_WIDTH, LINK_PART, flowMesh, linkData, measureBox } from './LinkLayer.shared'
 
 export {
@@ -97,7 +97,7 @@ const FLOW_PROGRAM: GlProgram = {
 in vec4 a_ends;
 in vec4 a_corner;
 in vec2 a_look;
-uniform vec3 u_colors[6];
+uniform vec3 u_colors[${MAP_TONES.length}];
 uniform vec2 u_viewport;
 uniform float u_width;
 out float v_along;

@@ -103,6 +103,7 @@ const COLORS: Record<MapTone, string> = {
     unknown: 'var(--status-running)',
     neutral: 'var(--status-cancelled)',
     hostile: 'var(--status-failed)',
+    primary: 'var(--primary)',
     plain: 'var(--muted-foreground)',
 }
 const LEGEND = [

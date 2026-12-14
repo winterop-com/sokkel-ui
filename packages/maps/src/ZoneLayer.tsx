@@ -80,13 +80,13 @@ const FILLED: Record<ZoneFill, ExpressionSpecification> = {
 }
 
 /**
- * Areas on the map, each in its tone (a track affiliation's color, or plain): its inside a light
- * wash of the tone, diagonal lines in it (a pattern made in code) or nothing, inside a solid or a
- * dashed edge, and its label written at its middle, unless it would cover another zone's label or a
- * track's label (the selected zone's is placed first, and always). The zone under the pointer
- * deepens; the selected one (the map's `selected`, picked by a click) is edged in the selection color.
- * With `glow`, a soft blurred line in the zone's tone stands just outside its edge, one more line
- * layer and no animation.
+ * Areas on the map, each in its tone (a track affiliation's color, primary for the app's own, or
+ * plain): its inside a light wash of the tone, diagonal lines in it (a pattern made in code) or
+ * nothing, inside a solid or a dashed edge, and its label written at its middle, unless it would
+ * cover another zone's label or a track's label (the selected zone's is placed first, and always).
+ * The zone under the pointer deepens; the selected one (the map's `selected`, picked by a click) is
+ * edged in the selection color. With `glow`, a soft blurred line in the zone's tone stands just
+ * outside its edge, one more line layer and no animation.
  */
 export function ZoneLayer({
     id,

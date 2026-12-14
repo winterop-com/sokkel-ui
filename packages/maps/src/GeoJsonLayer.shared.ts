@@ -37,10 +37,11 @@ export function prepareGeoJson(
 
 /**
  * A legend line keying what a GeoJSON layer draws in one color, as the map paints it: an area as its
- * light fill inside its outline, a line as a stroke, a point as a dot. Give `fill` when the layer is
- * given one.
+ * light fill inside its outline, a line as a stroke, a point as a dot. Give `fill` and `opacity` when
+ * the layer is given them, so the swatch is the wash the map shows.
  */
-export function geoJsonEntry(label: string, color: string, kind: GeometryKind = 'area', fill = GEOJSON_FILL): MapLegendEntry {
-    if (kind !== 'area') return { label, color, shape: kind }
-    return { label, color: `color-mix(in oklab, ${color} ${Math.round(fill * 100)}%, var(--card))`, edge: color, shape: 'area' }
+export function geoJsonEntry(label: string, color: string, kind: GeometryKind = 'area', fill = GEOJSON_FILL, opacity = 1): MapLegendEntry {
+    const faded = (share: number) => (share >= 1 ? color : `color-mix(in oklab, ${color} ${Math.round(share * 100)}%, var(--card))`)
+    if (kind !== 'area') return { label, color: faded(opacity), shape: kind }
+    return { label, color: faded(fill * opacity), edge: faded(opacity), shape: 'area' }
 }

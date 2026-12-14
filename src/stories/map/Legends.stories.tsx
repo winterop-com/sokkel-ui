@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Feature } from 'geojson'
 
+import { geoJsonEntry } from '@winterop-com/sokkel-ui-maps/GeoJsonLayer'
 import { MapLegend } from '@winterop-com/sokkel-ui-maps/MapLegend'
 import { AREA_EMPHASIS, categoricalScale, classCounts, divergingScale, sequentialScale } from '@winterop-com/sokkel-ui-maps/scale'
 import { figures, places, regions, sites } from './data'
@@ -87,6 +88,15 @@ function Legends() {
             />
             <MapLegend title="Land cover" scale={land} />
             <MapLegend
+                title="Areas"
+                entries={[
+                    { label: 'Harbor waters', color: 'var(--primary)', fill: 0.12 },
+                    { label: 'Survey area', color: 'var(--chart-3)', fill: 0.2 },
+                    geoJsonEntry('National parks', 'var(--chart-1)', 'area', 0.28, 0.6),
+                ]}
+                className="w-48"
+            />
+            <MapLegend
                 title="Selection"
                 entries={[
                     { label: 'Selected region', ...AREA_EMPHASIS.selected },
@@ -102,7 +112,8 @@ const meta: Meta = { title: 'Maps/Legends', parameters: { frame: 'padded' } }
 export default meta
 
 /**
- * Categorical, sequential and diverging legends, as ramps and as lists with counts and no data, and
- * the key to the selection's emphasis in the colors plain boundaries draw it in.
+ * Categorical, sequential and diverging legends, as ramps and as lists with counts and no data, areas
+ * keyed by the faint wash their layers draw (`fill`), and the key to the selection's emphasis in the
+ * colors plain boundaries draw it in.
  */
 export const All: StoryObj = { name: 'Legends', render: () => <Legends /> }

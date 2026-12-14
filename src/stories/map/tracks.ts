@@ -323,8 +323,19 @@ export function useWatchClock(running = true, step = 1): number {
     return minute
 }
 
-/** The areas the watch keeps: an anchorage, a closed area round the hostile contact's waters, a patrol box, a survey area and the pilots' boarding ground. */
+/** The areas the watch keeps: the harbor's own waters, an anchorage, a closed area round the hostile contact's waters, a patrol box, a survey area and the pilots' boarding ground. */
 export const ZONES: Zone[] = [
+    {
+        id: 'harbor-waters',
+        label: 'Harbor waters',
+        tone: 'primary',
+        area: [
+            [5.0, 60.22],
+            [5.45, 60.22],
+            [5.45, 60.58],
+            [5.0, 60.58],
+        ],
+    },
     {
         id: 'anchorage',
         label: 'Anchorage',

@@ -28,6 +28,13 @@ release and empties it.
 - `Money`'s `was`: the sum it replaces, drawn before it struck through in the muted ink and said to
   a screen reader as one phrase, "Was $90.00, now $72.00" (`money.was`), for a lowered price in a
   row's `aside`.
+- The maps' tones (`MapTone`, which `ZoneLayer`, `CoverageLayer` and `LinkLayer` take) gain
+  `primary`, drawn in the primary token, for what belongs to the app itself, such as the area it
+  serves; `zoneLegendEntry` keys it as the other tones. A `Record<MapTone, string>` written out in
+  full needs a `primary` color too; the layers' `colors` stay partial.
+- `MapLegendEntry` takes `fill`, how much of its color an area's or a point's inside carries, so a
+  layer drawn as a faint wash is keyed by that wash inside an edge of the color, not the solid
+  color; `geoJsonEntry` takes the layer's `opacity` after its `fill` for the same.
 
 ## Fixed
 

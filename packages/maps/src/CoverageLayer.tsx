@@ -11,7 +11,7 @@ import { toneTriples } from './effects.shared'
 import { type DistanceUnit } from './geodesy'
 import type { LngLat } from './geometry'
 import { useGeoJsonLayer, useProjectedPoints, useSameContent, type PlacedText, type PreparedData } from './layer'
-import { MAP_TONE_COLORS, toneColor, type MapTone } from './tone'
+import { MAP_TONE_COLORS, MAP_TONES, toneColor, type MapTone } from './tone'
 import { CONE_FADE, CONE_FILL, SWEEP, SWEEP_EDGE, coverageData, sweepMesh } from './CoverageLayer.shared'
 
 export { CONE_FADE, CONE_FILL, SWEEP, SWEEP_EDGE, coverageData, ringDistance, sweepMesh } from './CoverageLayer.shared'
@@ -75,7 +75,7 @@ const SWEEP_PROGRAM: GlProgram = {
 in vec2 a_pos;
 in vec4 a_sweep;
 in vec2 a_look;
-uniform vec3 u_colors[6];
+uniform vec3 u_colors[${MAP_TONES.length}];
 out vec4 v_sweep;
 out vec3 v_color;
 out float v_start;
