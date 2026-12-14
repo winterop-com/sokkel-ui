@@ -77,6 +77,10 @@ release and empties it.
 
 ## Fixed
 
+- A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and
+  its value steps down a size when the tile is narrow (`text-page` below 8rem, then `text-base`;
+  `size="lg"` to `text-statistic` below 12rem) and wraps at its spaces, breaking within a word only
+  when nothing else fits. A tile takes the width it is given, as in `Columns`, not its value's.
 - `mapsVite()` resolves maplibre's worker from the maps package, so the map engine loads in the
   dev server under isolated installs (`bun install --linker isolated`) without the app listing
   `maplibre-gl` itself.
