@@ -1233,6 +1233,8 @@
     "shell.openShortcuts": "Vis tastatursnarveiene",
     "shell.panelTabs": "Panel",
     "shell.showPanel": "Vis panelet",
+    "shellPanel.hide": "Skjul detaljene",
+    "shellPanel.show": "Vis detaljene",
     "shortcutsDialog.general": "Generelt",
     "shortcutsDialog.sequence": "deretter",
     "shortcutsDialog.title": "Tastatursnarveier",

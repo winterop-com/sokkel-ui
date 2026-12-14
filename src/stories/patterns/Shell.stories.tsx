@@ -21,7 +21,7 @@ import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Search as SiteSearch, type SearchSource } from '@winterop-com/sokkel-ui/Search'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { PanelSection, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
-import { Page, Shell, ShellHead, ShellTop, useRailMode, useShellTrail, type RailMode } from '@winterop-com/sokkel-ui/Shell'
+import { Page, Shell, ShellHead, ShellPanel, ShellTop, useRailMode, useShellTrail, type RailMode } from '@winterop-com/sokkel-ui/Shell'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { Timeline, type TimelineEvent } from '@winterop-com/sokkel-ui/Timeline'
@@ -248,6 +248,64 @@ function HeadScreen() {
 }
 
 /**
+ * The runs screen handing the shell its side panel with `ShellPanel`: the chosen run's details stand
+ * as the shell's right column on a wide window and as its sheet on a narrow one. The screen holds
+ * whether it is open, so opening a row opens it on that run, and the toggle in the window's corner,
+ * named for the run, closes it.
+ */
+function PanelScreen() {
+    const [chosen, setChosen] = useState(RUNS[2]?.id)
+    const [open, setOpen] = useState(true)
+    const run = RUNS.find((one) => one.id === chosen)
+    return (
+        <>
+            <Page className="h-full">
+                <PageHeader title="Runs" description="Every run of every job in harbor, newest first." />
+                <DataTable
+                    columns={COLUMNS}
+                    rows={RUNS}
+                    rowKey={(one) => one.id}
+                    onOpen={(one) => {
+                        setChosen(one.id)
+                        setOpen(true)
+                    }}
+                    opened={(one) => open && one.id === chosen}
+                    minWidth="36rem"
+                    className="min-h-0 flex-1"
+                />
+            </Page>
+            {run !== undefined && (
+                <ShellPanel open={open} onOpenChange={setOpen} words={{ show: 'Show the run', hide: 'Hide the run' }}>
+                    <SidePanel
+                        tabs={[
+                            {
+                                id: 'run',
+                                label: run.id,
+                                content: (
+                                    <PanelSection title={run.job}>
+                                        <DescriptionList
+                                            items={[
+                                                { term: 'State', value: <StatusChip status={run.state} /> },
+                                                { term: 'Project', value: run.project },
+                                                { term: 'Started by', value: run.by },
+                                                { term: 'Started', value: startedAt(run.ago) },
+                                                { term: 'Took', value: `${String(run.duration)} s`, numeric: true },
+                                                { term: 'Records', value: run.records.toLocaleString('en-US'), numeric: true },
+                                            ]}
+                                        />
+                                        <Timeline events={stepsOf(run)} />
+                                    </PanelSection>
+                                ),
+                            },
+                        ]}
+                    />
+                </ShellPanel>
+            )}
+        </>
+    )
+}
+
+/**
  * Runs as a work page: the list of runs and the chosen run's detail, each a pane of the page's own,
  * beside the rail. While it is shown it asks the shell for the rail in `mode`, which the shell gives
  * back as the app holds it when the page goes. On a phone the panes stand one over the other.
@@ -313,6 +371,7 @@ function Frame({
     screenTop = false,
     screenTrail = false,
     screenHead = false,
+    screenPanel = false,
 }: {
     banner?: ReactNode
     contentKey?: number
@@ -326,6 +385,7 @@ function Frame({
     screenTop?: boolean
     screenTrail?: boolean
     screenHead?: boolean
+    screenPanel?: boolean
 }) {
     const [sheetUp, setSheetUp] = useState(true)
     const [collapsed, setCollapsed] = useState(start)
@@ -413,6 +473,8 @@ function Frame({
                     <TrailScreen run={RUNS[0]} />
                 ) : screenHead && place === 'runs' ? (
                     <HeadScreen />
+                ) : screenPanel && place === 'runs' ? (
+                    <PanelScreen />
                 ) : (
                     <Page className="h-full">
                         <PageHeader title={labelOf(place)} description="Every run of every job in harbor, newest first." />
@@ -692,6 +754,13 @@ export const ScreenTop: StoryObj = { name: 'Screen top bar', render: () => <Fram
  * The scroller's thin track keeps its room, so the head and the runs end at one right edge.
  */
 export const ScreenHead: StoryObj = { name: 'Screen head', render: () => <Frame screenHead /> }
+
+/**
+ * A screen that hands the shell its side panel with `ShellPanel`: the run chosen in the list stands
+ * as the right column on a wide window and as the sheet on a narrow one, held open by the screen and
+ * closed by the toggle in the window's corner. Leaving Runs takes the panel with it.
+ */
+export const ScreenPanel: StoryObj = { name: 'Screen panel', render: () => <Frame screenPanel /> }
 
 function DesktopFrame({ collapsed: start = false, player = false }: { collapsed?: boolean; player?: boolean }) {
     const [collapsed, setCollapsed] = useState(start)

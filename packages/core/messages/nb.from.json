@@ -1233,6 +1233,8 @@
     "shell.openShortcuts": "Show the keyboard shortcuts",
     "shell.panelTabs": "Panel",
     "shell.showPanel": "Show the panel",
+    "shellPanel.hide": "Hide the details",
+    "shellPanel.show": "Show the details",
     "shortcutsDialog.general": "General",
     "shortcutsDialog.sequence": "then",
     "shortcutsDialog.title": "Keyboard shortcuts",

@@ -2,6 +2,7 @@ import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PlaybackTimeline } from '@winterop-com/sokkel-ui/PlaybackTimeline'
 import { PanelSection, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
+import { ShellPanel } from '@winterop-com/sokkel-ui/Shell'
 import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { TrackCard } from '@winterop-com/sokkel-ui/TrackCard'
 import { TrackRoster } from '@winterop-com/sokkel-ui/TrackRoster'
@@ -95,7 +96,11 @@ function taskLinks(rows: readonly Task[], tracks: readonly Track[]): MapLink[] {
     })
 }
 
-/** The console: the roster beside the map, sharing the picked track, at the moment shown. */
+/**
+ * The console: the roster beside the map, sharing the picked track, at the moment shown, with the
+ * picked track's panel handed to the shell: its right column on a wide window, its sheet on a narrow
+ * one. Left to the shell until a track is picked, it opens on each track picked.
+ */
 export function Watch() {
     const watch = useWatch()
     const picture = useShownPicture()
@@ -106,39 +111,50 @@ export function Watch() {
     const tracks = useMemo(() => picture.tracks.map((track) => mapTrack(track, watch.options)), [picture.tracks, watch.options])
     const links = useMemo(() => taskLinks(watch.tasks ?? [], picture.tracks), [watch.tasks, picture.tracks])
     const following = tracks.find((track) => track.id === follow)
+    const [panelOpen, setPanelOpen] = useState<boolean | undefined>(undefined)
+    const [seen, setSeen] = useState(selected)
+    if (seen !== selected) {
+        setSeen(selected)
+        if (selected !== null) setPanelOpen(true)
+    }
     return (
-        <SplitPane
-            className="h-full"
-            defaultShare={0.3}
-            minShare={0.2}
-            maxShare={0.5}
-            narrow="second"
-            first={
-                <TrackRoster
-                    framed={false}
-                    className="h-full"
-                    tracks={roster}
-                    now={picture.at}
-                    selected={selected}
-                    onSelect={(id) => picked.set(id)}
-                    onAffiliationChange={(id, affiliation) => judge(watch, id, affiliation)}
-                />
-            }
-            second={
-                <WatchMap
-                    label="Harbor watch"
-                    className="h-full"
-                    tracks={tracks}
-                    zones={watch.zones ?? []}
-                    links={links}
-                    options={watch.options}
-                    selected={selected}
-                    onSelectedChange={(id) => picked.set(id)}
-                    following={following}
-                    onRelease={() => followed.set(null)}
-                />
-            }
-        />
+        <>
+            <SplitPane
+                className="h-full"
+                defaultShare={0.3}
+                minShare={0.2}
+                maxShare={0.5}
+                narrow="second"
+                first={
+                    <TrackRoster
+                        framed={false}
+                        className="h-full"
+                        tracks={roster}
+                        now={picture.at}
+                        selected={selected}
+                        onSelect={(id) => picked.set(id)}
+                        onAffiliationChange={(id, affiliation) => judge(watch, id, affiliation)}
+                    />
+                }
+                second={
+                    <WatchMap
+                        label="Harbor watch"
+                        className="h-full"
+                        tracks={tracks}
+                        zones={watch.zones ?? []}
+                        links={links}
+                        options={watch.options}
+                        selected={selected}
+                        onSelectedChange={(id) => picked.set(id)}
+                        following={following}
+                        onRelease={() => followed.set(null)}
+                    />
+                }
+            />
+            <ShellPanel open={panelOpen} onOpenChange={setPanelOpen} words={{ show: 'Show the track', hide: 'Hide the track' }}>
+                <WatchPanel />
+            </ShellPanel>
+        </>
     )
 }
 
@@ -174,7 +190,7 @@ function Facts({ track, zones }: { track: Track; zones: readonly ZoneRow[] }) {
 }
 
 /** The side panel: the picked track's card, facts and tasks, and every open task. */
-export function WatchPanel() {
+function WatchPanel() {
     const watch = useWatch()
     const picture = useShownPicture()
     const selected = useStore(picked)
