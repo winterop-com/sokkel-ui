@@ -152,6 +152,10 @@ import { LineItems } from '@winterop-com/sokkel-ui/LineItems'
 import { LINE_ITEMS_WORDS } from '@winterop-com/sokkel-ui/LineItems.shared'
 import { Money } from '@winterop-com/sokkel-ui/Money'
 import { MONEY_WORDS } from '@winterop-com/sokkel-ui/Money.shared'
+import { OneTimeCodeField } from '@winterop-com/sokkel-ui/OneTimeCodeField'
+import { PHONE_NUMBER_WORDS, PhoneNumber } from '@winterop-com/sokkel-ui/PhoneNumber'
+import { CODE_READOUT_WORDS, CodeReadout } from '@winterop-com/sokkel-ui/CodeReadout'
+import { COUNTDOWN_WORDS, Countdown } from '@winterop-com/sokkel-ui/Countdown'
 import { MoneyChoiceField } from '@winterop-com/sokkel-ui/MoneyChoiceField'
 import { MONEY_CHOICE_FIELD_WORDS } from '@winterop-com/sokkel-ui/MoneyChoiceField.shared'
 import { MoneyField } from '@winterop-com/sokkel-ui/MoneyField'
@@ -188,7 +192,7 @@ import { PROMPT_DIALOG_WORDS, PromptDialog, type PromptDialogProps } from '@wint
 import { REPEATED_GROUP_WORDS, RepeatedGroup, type RepeatedGroupProps } from '@winterop-com/sokkel-ui/RepeatedGroup'
 import { SettingRow } from '@winterop-com/sokkel-ui/SettingRow'
 import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/SettingsDialog'
-import { Shell, SHELL_WORDS, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
+import { Shell, SHELL_PANEL_WORDS, SHELL_WORDS, ShellPanel, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
@@ -14015,6 +14019,250 @@ const LINE_ITEMS_ADAPTER: Adapter = {
     },
 }
 
+// One-time code field
+
+const ONE_TIME_CODE_FIELD = source('components/OneTimeCodeField.tsx')
+
+const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
+    wordObjects: { FIELD_WORDS },
+    complete: ['FIELD_WORDS'],
+    words: {
+        required: 'FIELD_WORDS.required',
+        issueCritical: 'FIELD_WORDS.issueCritical',
+        issueWarning: 'FIELD_WORDS.issueWarning',
+        errors: [
+            'IssueCount.errors',
+            (_: never, fill) => draw(IssueCount, { critical: Number(fill.count), list: [] })[0]?.attrs['aria-label'] ?? '',
+        ],
+        warnings: [
+            'IssueCount.warnings',
+            (_: never, fill) => draw(IssueCount, { critical: 0, warning: Number(fill.count), list: [] })[0]?.attrs['aria-label'] ?? '',
+        ],
+    },
+    options: {
+        characters: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'characters'),
+        requiredMark: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'requiredMark'),
+        issuePlacement: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'issuePlacement'),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        Tab: () =>
+            live(createElement(OneTimeCodeField, { id: 'code', label: 'Code' }), (box) => {
+                const inputs = box.querySelectorAll('input')
+                const places = [...box.querySelectorAll('[data-slot=input-otp-slot]')]
+                if (inputs.length !== 1) return `${String(inputs.length)} inputs, not one`
+                return places.some((place) => place.hasAttribute('tabindex')) ? 'a place is in the tab order' : true
+            }),
+    },
+    more: () =>
+        live(createElement(OneTimeCodeField, { id: 'code', label: 'Code', groups: [3, 3], error: 'That code is wrong' }), (box) => {
+            const input = box.querySelector('input')
+            const places = [...box.querySelectorAll('[data-slot=input-otp-slot]')]
+            return [
+                check('options.length (six places by default)', '6', String(places.length)),
+                check('options.groups (a dash between two groups of three)', '1', String(box.querySelectorAll('[role=separator]').length)),
+                check(
+                    'options.characters (the phone offers the code from a message)',
+                    'one-time-code',
+                    input?.getAttribute('autocomplete') ?? undefined,
+                ),
+                check('options.characters.digits (the number keyboard)', 'numeric', input?.getAttribute('inputmode') ?? undefined),
+                check(
+                    'options.issues (the error edges every place)',
+                    'true',
+                    String(places.length > 0 && places.every((place) => place.getAttribute('aria-invalid') === 'true')),
+                ),
+                check(
+                    'options.issuePlacement.below (the error said under the places)',
+                    'true',
+                    String((box.textContent ?? '').includes('That code is wrong')),
+                ),
+            ]
+        }),
+}
+
+// Phone number
+
+const PHONE_NUMBER_ADAPTER: Adapter = {
+    wordObjects: { PHONE_NUMBER_WORDS },
+    complete: ['PHONE_NUMBER_WORDS'],
+    words: { call: ['PHONE_NUMBER_WORDS.call', (said: (phone: string) => string, fill) => said(String(fill.phone))] },
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        // A native link: a browser follows it on Enter.
+        'Enter (the link has focus)': () => {
+            const link = draw(PhoneNumber, { value: '+47 22 33 44 55' }).find((element) => element.tag === 'a')
+            return link?.attrs.href?.startsWith('tel:') === true ? true : 'no native link to the number'
+        },
+    },
+    more: () => {
+        const linked = draw(PhoneNumber, { value: '+47 (22) 33-44.55' })
+        const link = linked.find((element) => element.tag === 'a')
+        const plain = draw(PhoneNumber, { value: '+47 22 33 44 55', plain: true })
+        return [
+            check('options.href (the tel: address, its separators taken out)', 'tel:+4722334455', link?.attrs.href),
+            check('words.call (the link named for a screen reader)', 'Call +47 (22) 33-44.55', link?.attrs['aria-label']),
+            check('options.plain (no link)', '0', String(plain.filter((element) => element.tag === 'a').length)),
+        ]
+    },
+}
+
+// Code readout
+
+const CODE_READOUT = source('components/CodeReadout.tsx')
+
+const CODE_READOUT_ADAPTER: Adapter = {
+    wordObjects: { CODE_READOUT_WORDS },
+    complete: ['CODE_READOUT_WORDS'],
+    words: { expired: 'CODE_READOUT_WORDS.expired', copy: 'CODE_READOUT_WORDS.copy', copied: 'CODE_READOUT_WORDS.copied' },
+    options: {
+        size: propValues(CODE_READOUT, 'CodeReadoutProps', 'size'),
+        variant: propValues(CODE_READOUT, 'CodeReadoutProps', 'variant'),
+    },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        // CopyButton's native button: a browser presses it on Enter and Space.
+        'Enter, Space (the copy button has focus)': () => {
+            const button = draw(CodeReadout, { value: '481226', label: 'Pairing code' }).find((element) => element.tag === 'button')
+            return button?.attrs['aria-label'] === CODE_READOUT_WORDS.copy ? true : 'no native copy button'
+        },
+    },
+    more: () => {
+        const grouped = draw(CodeReadout, { value: '481226', label: 'Pairing code', group: 3 })
+        const expired = draw(CodeReadout, { value: '481226', label: 'Pairing code', expired: true })
+        const shown = grouped.find((element) => element.attrs['aria-hidden'] !== undefined && /\bfont-mono\b/.test(classesOf(element)))
+        return [
+            check(
+                'options.group (the characters in groups)',
+                '481 226',
+                grouped
+                    .filter((element) => element.parent === shown)
+                    .map((element) => element.text)
+                    .join(' '),
+            ),
+            check(
+                'options.value (said one character at a time)',
+                '4 8 1 2 2 6',
+                grouped.find((element) => classesOf(element) === 'sr-only')?.text,
+            ),
+            check('options.expired (no copy button)', '0', String(expired.filter((element) => element.tag === 'button').length)),
+            check('options.expired (the word beside the label)', 'Expired', byText(expired, 'span', CODE_READOUT_WORDS.expired)?.text),
+        ]
+    },
+}
+
+// Countdown
+
+const COUNTDOWN = source('components/Countdown.tsx')
+
+const COUNTDOWN_ADAPTER: Adapter = {
+    wordObjects: { COUNTDOWN_WORDS },
+    complete: ['COUNTDOWN_WORDS'],
+    words: {
+        left: ['COUNTDOWN_WORDS.left', (said: (remaining: string) => string, fill) => said(String(fill.remaining))],
+        ended: 'COUNTDOWN_WORDS.ended',
+    },
+    options: { shape: propValues(COUNTDOWN, 'CountdownProps', 'shape') },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {},
+    more: () => {
+        const at = (now: string) =>
+            draw(Countdown, { start: '2026-11-02T09:00:00Z', end: '2026-11-02T09:02:00Z', now, label: 'Code works for' })
+        const meter = (elements: El[]) => elements.find((element) => element.attrs.role === 'progressbar')
+        const tone = (elements: El[]) => elements.find((element) => element.attrs['data-tone'] !== undefined)?.attrs['data-tone']
+        const running = at('2026-11-02T09:01:18Z')
+        const critical = at('2026-11-02T09:01:55Z')
+        const ended = at('2026-11-02T09:03:00Z')
+        return [
+            check('words.left (the time as a clock writes it, rounded up)', '0:42 left', meter(running)?.attrs['aria-valuetext']),
+            check('options.start (the share of the span left)', '35', meter(running)?.attrs['aria-valuenow']),
+            check(
+                'options.critical (critical in the last 10 seconds)',
+                'running critical',
+                `${String(tone(running))} ${String(tone(critical))}`,
+            ),
+            check('words.ended (in place of the time)', 'Time is up', meter(ended)?.attrs['aria-valuetext']),
+        ]
+    },
+}
+
+// Shell panel
+
+/** A shell with a screen's panel, on a window as wide as `width`, open as `open` holds it. */
+function withScreenPanel<T>(width: number, open: boolean, look: (box: HTMLElement, told: boolean[]) => T): T {
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+        const found = /\((min|max)-width:\s*([\d.]+)(px|rem)\)/.exec(query)
+        const at = found === null ? 0 : Number(found[2]) * (found[3] === 'rem' ? 16 : 1)
+        const matches = found !== null && (found[1] === 'min' ? width >= at : width <= at)
+        return { matches, media: query, addEventListener: noop, removeEventListener: noop } as unknown as MediaQueryList
+    })
+    const told: boolean[] = []
+    function Screen() {
+        const [shown, setShown] = useState(open)
+        return createElement(
+            Shell,
+            { rail: null, children: undefined },
+            createElement(ShellPanel, {
+                open: shown,
+                onOpenChange: (next: boolean) => {
+                    told.push(next)
+                    setShown(next)
+                },
+                children: 'Run 1842',
+            }),
+        )
+    }
+    try {
+        return live(createElement(Screen), (box) => look(box, told))
+    } finally {
+        media.mockRestore()
+    }
+}
+
+const SHELL_PANEL_ADAPTER: Adapter = {
+    wordObjects: { SHELL_PANEL_WORDS },
+    complete: ['SHELL_PANEL_WORDS'],
+    words: { show: 'SHELL_PANEL_WORDS.show', hide: 'SHELL_PANEL_WORDS.hide' },
+    options: {},
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        // The shell's toggle is a native button: a browser presses it on Enter and Space.
+        'Enter, Space (the panel toggle has focus)': () =>
+            withScreenPanel(1440, true, (box, told) => {
+                const toggle = box.querySelector('button[aria-pressed]')
+                if (!(toggle instanceof HTMLButtonElement)) return 'no native toggle'
+                act(() => toggle.click())
+                return told.join(' ') === 'false' && toggle.getAttribute('aria-pressed') === 'false'
+                    ? true
+                    : 'a press does not close the panel'
+            }),
+        'Escape (the panel is open as a sheet)': () =>
+            withScreenPanel(390, true, (box, told) => {
+                press(box.querySelector('[data-overlay]'), 'Escape')
+                return told.join(' ') === 'false' ? true : 'Escape does not close the sheet'
+            }),
+    },
+    more: () =>
+        withScreenPanel(1440, true, (box) => {
+            const toggle = box.querySelector('button[aria-pressed]')
+            return [
+                check('options.children (drawn in the shell’s panel)', 'true', String((box.textContent ?? '').includes('Run 1842'))),
+                check('words.hide (the toggle’s name while open)', SHELL_PANEL_WORDS.hide, toggle?.getAttribute('aria-label') ?? undefined),
+            ]
+        }),
+}
+
 const MONEY_CHOICE_FIELD = source('components/MoneyChoiceField.tsx')
 
 const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
@@ -16248,6 +16496,11 @@ const ADAPTERS: Record<string, Adapter> = {
     'money-choice-field': MONEY_CHOICE_FIELD_ADAPTER,
     money: MONEY_ADAPTER,
     'line-items': LINE_ITEMS_ADAPTER,
+    'one-time-code-field': ONE_TIME_CODE_FIELD_ADAPTER,
+    'phone-number': PHONE_NUMBER_ADAPTER,
+    'code-readout': CODE_READOUT_ADAPTER,
+    countdown: COUNTDOWN_ADAPTER,
+    'shell-panel': SHELL_PANEL_ADAPTER,
     'slider-field': SLIDER_FIELD_ADAPTER,
     tour: TOUR_ADAPTER,
     'notification-inbox': NOTIFICATION_INBOX_ADAPTER,
