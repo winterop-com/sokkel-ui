@@ -1,7 +1,7 @@
 /** The parts every editor page draws with: a pane with its head, the editor's pane that pops out into a window, and a run's log. */
 
-import { CodeEditor, type CodeMark } from '@winterop-com/sokkel-ui/CodeEditor'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
+import { LOG_LEVELS, LogView, type LogLine } from '@winterop-com/sokkel-ui/LogView'
 import { PaneHeader } from '@winterop-com/sokkel-ui/PaneHeader'
 import { WindowedPane, WindowedPaneButton } from '@winterop-com/sokkel-ui/WindowedPane'
 import type { ReactNode } from 'react'
@@ -70,42 +70,41 @@ export function EditorPane({
     )
 }
 
-/** Seconds from the run's start, as the log's lines lead with: +1.204s. */
-const offset = (ms: number) => `+${(ms / 1000).toFixed(3)}s`.padStart(9)
+/** Seconds from the run's start, as the log's lines are timed: +1.204s. */
+const offset = (ms: number) => `+${(ms / 1000).toFixed(3)}s`
 
-/** A run's log as text, a line each, with the step that wrote it. */
-export function logText(run: Run): string {
-    const width = Math.max(4, ...run.steps.map((step) => step.id.length))
-    return run.log.map((line) => `${offset(line.at)}  ${(line.step ?? 'run').padEnd(width)}  ${line.text}`).join('\n')
+const LEVELS = { info: 'info', warn: 'warning', error: 'error' } as const
+
+/** A run's log as the log's lines: each timed from the run's start, with its level and the step that wrote it. */
+export function logLines(run: Run): LogLine[] {
+    return run.log.map((line) => ({
+        at: offset(line.at),
+        level: LEVELS[line.level],
+        source: line.step ?? 'run',
+        sourceLink: line.step !== null,
+        text: line.text,
+    }))
 }
 
-/** The log's marks: every line of the step that failed washed, its errors saying why on hover, and warnings. */
-export function logMarks(run: Run): CodeMark[] {
-    return run.log.flatMap((line, index): CodeMark[] => {
-        const at = index + 1
-        if (line.level === 'error') return [{ line: at, tone: 'error', message: run.failed?.reason ?? line.text }]
-        if (run.failed !== undefined && line.step === run.failed.step) return [{ line: at, tone: 'error' }]
-        if (line.level === 'warn') return [{ line: at, tone: 'warning' }]
-        return []
-    })
-}
-
-/** A run's log, read-only, with the failing step marked. */
-export function RunLog({ run }: { run: Run }) {
+/**
+ * A run's log, its errors and warnings inked, shown by level and searched from its bar; with
+ * `onStep`, a line's step is a button that hands it there.
+ */
+export function RunLog({ run, onStep }: { run: Run; onStep?: (step: string) => void }) {
     const { prefs } = useStudio()
     return (
-        <CodeEditor
+        <LogView
             key={run.id}
-            label={`Log of run ${String(run.number)}`}
-            variant="pane"
-            size="sm"
-            value={logText(run)}
-            marks={logMarks(run)}
-            readOnly
+            lines={logLines(run)}
+            follow
             wrap={prefs.wrap}
-            lineNumbers={prefs.lineNumbers}
-            activeLine={prefs.lineWash ? 'always' : true}
-            search
+            numbered={prefs.lineNumbers}
+            framed={false}
+            filter
+            defaultQuery=""
+            defaultLevels={LOG_LEVELS}
+            onSource={onStep}
+            className="h-full"
         />
     )
 }

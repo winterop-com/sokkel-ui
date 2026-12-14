@@ -1,6 +1,6 @@
 import { CodeEditor, useSharedText, type CodeProblem, type CodeRange } from '@winterop-com/sokkel-ui/CodeEditor'
 import { JSON_SCHEMA_2020_12 } from '@winterop-com/sokkel-ui/json-schema'
-import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
+import { PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
 import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { useCommands } from '@winterop-com/sokkel-ui/hooks/use-commands'
@@ -165,38 +165,44 @@ export function SchemaEditor({ file }: { file: WorkFile }) {
                         </Pane>
                     }
                     second={
-                        <Pane
-                            title={
-                                <Segmented<Below>
-                                    size="sm"
-                                    label="Show the problems of"
-                                    value={below}
-                                    onValueChange={setBelow}
-                                    options={[
-                                        { value: 'value', label: 'Value', count: valueProblems.length },
-                                        { value: 'schema', label: 'Schema', count: problems.length },
-                                    ]}
-                                />
-                            }
-                        >
-                            {below === 'schema' ? (
-                                <Problems
-                                    problems={problems}
-                                    onReveal={(problem) => setReveal({ from: problem.from, to: problem.to })}
-                                    empty="The schema is valid JSON Schema 2020-12."
-                                />
-                            ) : (
-                                <Problems
-                                    problems={valueProblems}
-                                    onReveal={(problem) => setRevealValue({ from: problem.from, to: problem.to })}
-                                    empty={
-                                        schema === undefined
-                                            ? 'Fix the schema first; the value is tried once it is valid.'
-                                            : 'The value passes the schema.'
-                                    }
-                                />
-                            )}
-                        </Pane>
+                        <PaneTabs
+                            tabs={[
+                                {
+                                    id: 'value',
+                                    label: 'Value problems',
+                                    count: valueProblems.length,
+                                    content: (
+                                        <Problems
+                                            problems={valueProblems}
+                                            onReveal={(problem) => setRevealValue({ from: problem.from, to: problem.to })}
+                                            empty={
+                                                schema === undefined
+                                                    ? 'Fix the schema first; the value is tried once it is valid.'
+                                                    : 'The value passes the schema.'
+                                            }
+                                        />
+                                    ),
+                                },
+                                {
+                                    id: 'schema',
+                                    label: 'Schema problems',
+                                    count: problems.length,
+                                    content: (
+                                        <Problems
+                                            problems={problems}
+                                            onReveal={(problem) => setReveal({ from: problem.from, to: problem.to })}
+                                            empty="The schema is valid JSON Schema 2020-12."
+                                        />
+                                    ),
+                                },
+                            ]}
+                            value={below}
+                            onValueChange={(id) => setBelow(id as Below)}
+                            side="bottom"
+                            size="sm"
+                            label="Problems"
+                            className="h-full"
+                        />
                     }
                 />
             }

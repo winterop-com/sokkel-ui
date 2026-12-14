@@ -4,15 +4,16 @@ import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { DetectionOverlay } from '@winterop-com/sokkel-ui/DetectionOverlay'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
+import { PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { PictureZones, type PictureZone, type PicturePoint } from '@winterop-com/sokkel-ui/PictureZones'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { PanelSection, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
-import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { VideoFollow } from '@winterop-com/sokkel-ui/VideoFollow'
 import { createStore, useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { VideoPlayer } from '@winterop-com/sokkel-ui/media/VideoPlayer'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
+import { Input } from '@winterop-com/sokkel-ui/primitives/input'
 import { Circle, CircleOff, History, Moon, Move, Pencil, Plug, Power, Spline, Square, Trash2, Video } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
@@ -273,22 +274,37 @@ function LabelChips({ zone }: { zone: ZoneRow }) {
     )
 }
 
-/** The chosen zone's name, tone and what it watches for, and the way to remove it. */
+/** The chosen zone's name, tone and what it watches for, each in an inspector row, and the way to remove it. */
 function ZoneEditor({ zone }: { zone: ZoneRow }) {
     return (
         <Stack gap="md">
-            <TextField id="zone-name" label="Name" value={zone.name} onValueChange={(name) => void zones.update(zone.id, { name })} />
-            <Segmented
-                label="Tone"
-                value={zone.tone}
-                onValueChange={(tone) => void zones.update(zone.id, { tone })}
-                options={[
-                    { value: 'primary', label: 'Count' },
-                    { value: 'warning', label: 'Warn' },
-                    { value: 'critical', label: 'Alert' },
-                ]}
-            />
-            <LabelChips zone={zone} />
+            <PropertyGroup>
+                <PropertyRow label="Name" htmlFor="zone-name">
+                    <Input
+                        id="zone-name"
+                        className="h-(--density-control-sm) px-2 md:text-xs"
+                        value={zone.name}
+                        onChange={(event) => void zones.update(zone.id, { name: event.target.value })}
+                    />
+                </PropertyRow>
+                <PropertyRow label="Tone">
+                    <Segmented
+                        label="Tone"
+                        size="sm"
+                        fill
+                        value={zone.tone}
+                        onValueChange={(tone) => void zones.update(zone.id, { tone })}
+                        options={[
+                            { value: 'primary', label: 'Count' },
+                            { value: 'warning', label: 'Warn' },
+                            { value: 'critical', label: 'Alert' },
+                        ]}
+                    />
+                </PropertyRow>
+                <PropertyRow label="Watches for">
+                    <LabelChips zone={zone} />
+                </PropertyRow>
+            </PropertyGroup>
             <Row gap="sm">
                 <Button variant="outline" size="sm" onClick={() => chosenZone.set(undefined)}>
                     Done
