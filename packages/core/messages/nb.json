@@ -1227,6 +1227,8 @@
     "signIn.asking": "spør",
     "signIn.busy": "Logger inn",
     "signIn.changeServer": "Koble til en annen server",
+    "signIn.email": "E-post",
+    "signIn.emailHint": "",
     "signIn.hide": "Skjul passordet",
     "signIn.looking": "Ser etter en server",
     "signIn.noAnswer": "ingen svar",

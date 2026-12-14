@@ -9,6 +9,8 @@ export const SIGN_IN_WORDS: SignInWords = {
     serverHint: 'https://example.org',
     user: 'Username',
     userHint: '',
+    email: 'Email',
+    emailHint: '',
     password: 'Password',
     passwordHint: '',
     token: 'Access token',
