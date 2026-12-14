@@ -54,7 +54,7 @@ in (`geo`).
 
 - [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 318 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
-- [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 22 modules
+- [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 23 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
 - [`@winterop-com/sokkel-ui-terminal`](#winterop-com-sokkel-ui-terminal): 2 modules
 - [`@winterop-com/sokkel-ui-scene`](#winterop-com-sokkel-ui-scene): 5 modules
@@ -542,6 +542,7 @@ in (`geo`).
 | **GeoJsonLayer** | `@winterop-com/sokkel-ui-maps/GeoJsonLayer` | Any GeoJSON on the map, drawn by its geometry in the theme's colors: polygons as a light fill inside an outline, lines as lines over a casing in the card color, points as circles ringed in it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-geojson--one-color) |
 | **GridLayer** | `@winterop-com/sokkel-ui-maps/GridLayer` | Gridded values, such as rainfall or temperature, drawn as one image over the grid's bounds with every cell in its class color and cells without a value left clear, its rows placed at their latitudes in Web Mercator. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-legends--all) |
 | **LinkLayer** | `@winterop-com/sokkel-ui-maps/LinkLayer` | Lines between two positions, each in its tone over a casing in the card color: straight on the map, or along the great circle, solid or dashed, and with `measure` a chip midway saying the distance and the bearing from where it starts, as the ruler's does, unless it would cover another link's chip, a track's label or a zone's label (the selected link's is placed first, and always). | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-effects--glowing-zones) |
+| **MapArea** | `@winterop-com/sokkel-ui-maps/MapArea` | A tool to draw an area on the map and then adjust it by hand, in the selection's ink. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note) |
 | **MapCompass** | `@winterop-com/sokkel-ui-maps/MapCompass` | A compass among the map's buttons: its needle points north as the map is turned, and a press turns the map back to north. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |
 | **MapCoordinates** | `@winterop-com/sokkel-ui-maps/MapCoordinates` | Where the cursor is on the map, latitude first (`60.3913° N, 5.3221° E`), or Offscreen while it is off the map, after a scale bar of a round length that follows the zoom. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |
 | **MapFollow** | `@winterop-com/sokkel-ui-maps/MapFollow` | Keeps the map centered on one moving thing, such as the selected track, for as long as it is drawn: each new position is eased to, the camera is held so the map no longer fits its layers, and a banner in a corner says what is followed, with a button that lets it go. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |
