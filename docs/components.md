@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 316 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 317 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -364,6 +364,7 @@ in (`geo`).
 | **ErrorBoundary** | `@winterop-com/sokkel-ui/ErrorBoundary` | Catches a failure thrown while drawing its content, such as an address it cannot read or a value of the wrong shape, and draws it as a failed page (`PageState`) in the content's place, with its message and Try again, so the rest of the app stays. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-error-boundary--caught) |
 | **IconButton** | `@winterop-com/sokkel-ui/IconButton` | A button that shows only an icon. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-actions-icon-button--actions) |
 | **LoadingBar**, PageProgress, LoadingOverlay, ListSkeleton, Pending | `@winterop-com/sokkel-ui/Loading` | A thin bar for a wait: filled to `value` (0 to 100) when the progress is known, a sliding segment when it is not. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-loading--bars) |
+| **NoAccess** | `@winterop-com/sokkel-ui/NoAccess` | The full-window screen for an account that is signed in but cannot use the app, drawn outside the shell: the app's bar with its `mark` and `name`, and under it, centered, a title saying there is no access and the `reason` why, who is signed in (`account`, with a `detail` such as the address and the `image`, or else the initial), and Sign out, with an `action` of the app's beside it, such as asking for access. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-no-access--plain) |
 | **NotFound** | `@winterop-com/sokkel-ui/NotFound` | The page an app draws for an address none of its pages answers, in place of drawing its first page as if nothing were wrong: what the address was, and a link to the first page. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-not-found--address) |
 | **NotificationInbox** | `@winterop-com/sokkel-ui/NotificationInbox` | What the app has told the viewer, behind a bell in the top bar: the bell carries how many are unread, and opens a list of the notices, newest first as the app gives them, each with its tone's mark, its title, a line and when it came, the unread ones marked with a dot and set on a wash. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-notification-inbox--bell) |
 | **PageState** | `@winterop-com/sokkel-ui/PageState` | The states a read lands in, kept distinct all the way to the screen: loading, failed, empty, and the content. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-states--read) |
