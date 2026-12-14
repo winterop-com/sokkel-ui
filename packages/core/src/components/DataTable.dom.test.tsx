@@ -483,6 +483,19 @@ describe('a stacked card', () => {
         expect(onOpen).toHaveBeenCalledTimes(1)
     })
 
+    it('names a secondary fact after its value with `stackLabel`, and leaves one without it unnamed', async () => {
+        const facts: DataColumn<Job>[] = [
+            ...columns,
+            { id: 'runs', header: 'Runs', width: '4rem', stack: 'secondary', stackLabel: 'runs', cell: () => 3 },
+            { id: 'took', header: 'Took', width: '4rem', stack: 'secondary', stackLabel: true, cell: () => '75s' },
+            { id: 'by', header: 'By', width: '4rem', stack: 'secondary', cell: () => 'ada' },
+        ]
+        const at = await mount(<DataTable columns={facts} rows={jobs} rowKey={(job) => job.id} />)
+        const card = at.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+        expect(card?.className).toContain('group/card')
+        expect(card?.textContent).toContain('3 runs·75s Took·ada')
+    })
+
     it('grows to its own height from the least a primary value takes, so a short one leaves no blank space', async () => {
         const at = await mount(<DataTable columns={leads} rows={jobs} rowKey={(job) => job.id} />)
         const card = at.querySelector<HTMLElement>('[data-row="sync-inventory"]')

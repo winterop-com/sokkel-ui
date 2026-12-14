@@ -55,6 +55,9 @@ release and empties it.
 - `BarList`'s `max`: values in any unit (a sum, a count) rather than shares, a full bar standing for
   `max`, each written by `format` or as a number in the locale, so a short run of sums reads as bars
   without the charts package.
+- `DataTable`'s `stackLabel` names a `secondary` fact on a stacked card when it is `true` or a word,
+  written after the value as a unit is ("3 runs · $240.75 total"); a word is said in the column's
+  name's place, on a line too. Without it a fact stays unnamed, as before.
 
 ## Fixed
 
