@@ -1,5 +1,6 @@
 'use client'
 
+import { CircleAlert, TriangleAlert } from 'lucide-react'
 import { useContext, type ReactNode } from 'react'
 
 import { SCRUB_HANDLE } from '../hooks/use-scrub.shared'
@@ -30,6 +31,9 @@ export interface FieldWords extends IssueWords {
  */
 export type RequiredMark = 'star' | 'word'
 
+/** Where a field says its issues: behind the mark at the control's end, or as lines under the control. */
+export type IssuePlacement = 'mark' | 'below'
+
 export interface FieldProps {
     id: string
     label: string
@@ -47,6 +51,13 @@ export interface FieldProps {
     /** Why the value is refused, as one critical issue; shown only once it is set. */
     error?: string | null
     issues?: readonly Issue[]
+    /**
+     * Where the issues are said: `mark`, behind the issue mark at the control's end, so the form keeps
+     * its height; `below`, as lines of the field under the control, each in its tone's ink with its
+     * detail and actions, for a short form where the reason is the one thing to read. The edge is
+     * drawn either way.
+     */
+    issuePlacement?: IssuePlacement
     /** Whether the mark's message is open, for a form's count to open it. */
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
@@ -94,7 +105,9 @@ function focusUnlabelable(id: string) {
  * A problem with the value is the library's issue mark at the control's end, with the control's
  * edge in the issue's color: `error` for one refusal, `issues` for several or for a warning. The
  * message opens from the mark, so nothing is inserted under the field and a form never changes
- * height; a form counts its issues beside its verb with `IssueCount`.
+ * height; a form counts its issues beside its verb with `IssueCount`. `issuePlacement="below"` says
+ * them instead as lines under the control, in their ink, for a short form where the reason is the
+ * one thing to read: the form then grows by those lines while they show.
  *
  * The control is passed as children and takes `id` itself; `describedBy(id, …)` gives it the
  * `aria-describedby` that points at the description and the help.
@@ -116,6 +129,7 @@ export function Field({
     fallback,
     error,
     issues: issuesGiven = [],
+    issuePlacement = 'mark',
     issueOpen,
     onIssueOpenChange,
     busy = false,
@@ -131,6 +145,8 @@ export function Field({
     const words = useWords(FIELD_PART, given)
     const issues: Issue[] = [...(error === undefined || error === null ? [] : [{ tone: 'critical' as const, text: error }]), ...issuesGiven]
     const tone = worst(issues)
+    const marked = tone !== null && issuePlacement === 'mark'
+    const below = tone !== null && issuePlacement === 'below'
     const rows = useContext(FieldRows)
     const lined = rows !== null
     // The control keeps one place in the tree whether or not it has issues, so an issue coming or
@@ -139,8 +155,8 @@ export function Field({
         <div
             className={cn(
                 'relative min-w-0',
-                (tone !== null || busy) && '[&>:first-child:not([data-field-edge=own])]:pr-9',
-                tone !== null && busy && '[&>:first-child:not([data-field-edge=own])]:pr-16',
+                (marked || busy) && '[&>:first-child:not([data-field-edge=own])]:pr-9',
+                marked && busy && '[&>:first-child:not([data-field-edge=own])]:pr-16',
                 tone !== null && FIELD_EDGE[tone],
             )}
         >
@@ -150,14 +166,14 @@ export function Field({
                     data-slot="field-busy"
                     className={cn(
                         'pointer-events-none absolute inset-y-0 my-auto flex size-(--density-control-sm) items-center justify-center text-muted-foreground',
-                        tone === null ? 'right-1' : 'right-[calc(var(--density-control-sm)+--spacing(1))]',
+                        marked ? 'right-[calc(var(--density-control-sm)+--spacing(1))]' : 'right-1',
                     )}
                     aria-hidden
                 >
                     <Spinner className="size-3.5" role="presentation" aria-label={undefined} />
                 </span>
             )}
-            {tone !== null && <IssueMark issues={issues} open={issueOpen} onOpenChange={onIssueOpenChange} words={words} />}
+            {marked && <IssueMark issues={issues} open={issueOpen} onOpenChange={onIssueOpenChange} words={words} />}
         </div>
     )
     const reasonId = `${id}-reason`
@@ -222,14 +238,60 @@ export function Field({
                 lined && <span aria-hidden />
             )}
             {lined ? <div className="min-w-0 pt-1.5">{held}</div> : held}
-            {help !== undefined || fallback !== undefined ? (
+            {below || help !== undefined || fallback !== undefined ? (
                 <div className={cn('flex min-w-0 flex-col gap-0.5 text-help text-muted-foreground', lined && 'pt-1.5')}>
+                    {below && <IssueLines id={`${id}-issues`} issues={issues} words={words} />}
                     {help !== undefined && <p id={`${id}-help`}>{help}</p>}
                     {fallback !== undefined && <p id={`${id}-fallback`}>{fallback}</p>}
                 </div>
             ) : (
                 lined && <span aria-hidden />
             )}
+        </div>
+    )
+}
+
+const LINE_INK = { critical: 'text-critical-ink', warning: 'text-warning-ink' } as const
+const LINE_ICON = { critical: CircleAlert, warning: TriangleAlert } as const
+
+/**
+ * A field's issues said under its control, each a line in its tone's ink after its mark, with its
+ * detail quiet under it and its actions after; a screen reader hears each after "Error: " or
+ * "Warning: ", as the mark says them.
+ */
+function IssueLines({ id, issues, words }: { id: string; issues: readonly Issue[]; words: IssueWords }) {
+    return (
+        <div id={id} className="flex min-w-0 flex-col gap-1">
+            {issues.map((issue, index) => {
+                const Mark = LINE_ICON[issue.tone]
+                return (
+                    <div key={index} className="flex min-w-0 items-start gap-1.5">
+                        <Mark className={cn('mt-0.5 size-3.5 shrink-0', LINE_INK[issue.tone])} aria-hidden />
+                        <div className="flex min-w-0 flex-col gap-0.5">
+                            <p className={cn('text-pretty', LINE_INK[issue.tone])}>
+                                <span className="sr-only">{issue.tone === 'critical' ? words.issueCritical : words.issueWarning}</span>
+                                {issue.text}
+                            </p>
+                            {issue.detail !== undefined && <p>{issue.detail}</p>}
+                            {issue.actions !== undefined && issue.actions.length > 0 && (
+                                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                                    {issue.actions.map((action, at) => (
+                                        <button
+                                            key={at}
+                                            type="button"
+                                            onClick={action.onClick}
+                                            className="flex items-center gap-1 rounded-sm text-xs text-foreground underline decoration-border-strong underline-offset-3 outline-none hover:decoration-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid [&_svg]:size-3"
+                                        >
+                                            {action.icon}
+                                            {action.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )
+            })}
         </div>
     )
 }

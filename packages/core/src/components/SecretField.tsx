@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type HTMLInputAutoCompleteAttribute
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
 import { FRAME_BUTTON } from './entry.shared'
-import { Field, type FieldWords, type RequiredMark } from './Field'
+import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from './Field'
 import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
@@ -53,6 +53,12 @@ export interface SecretFieldProps {
     error?: string | null
     issues?: readonly Issue[]
     issueOpen?: boolean
+    /**
+     * Where the issues are said: behind the issue mark at the input's end (`mark`), or as lines under
+     * the input in their ink (`below`), for a short form where the reason is the one thing to read.
+     */
+    issuePlacement?: IssuePlacement
+
     onIssueOpenChange?: (open: boolean) => void
     /**
      * The new secret typed, or undefined while there is none: the one set is left as it is, or,
@@ -112,6 +118,7 @@ export function SecretField({
     requiredMark,
     error,
     issues: given = [],
+    issuePlacement,
     issueOpen,
     onIssueOpenChange,
     value,
@@ -188,7 +195,12 @@ export function SecretField({
                         disabled={disabled}
                         aria-label={bare && label !== '' ? label : undefined}
                         aria-invalid={tone === 'critical' || undefined}
-                        aria-describedby={describedBy(id, { help, description, reason: bare ? undefined : reason })}
+                        aria-describedby={describedBy(id, {
+                            help,
+                            description,
+                            reason: bare ? undefined : reason,
+                            issuesBelow: !bare && issuePlacement === 'below' && issues.length > 0,
+                        })}
                         onChange={(event) => onValueChange?.(event.target.value === '' ? undefined : event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape' && sealed && editable) {
@@ -263,6 +275,7 @@ export function SecretField({
             requiredMark={requiredMark}
             words={words}
             issues={issues}
+            issuePlacement={issuePlacement}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
             reason={reason}

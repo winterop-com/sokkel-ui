@@ -150,7 +150,12 @@ export function TagsField({
                         aria-autocomplete="list"
                         aria-activedescendant={marked >= 0 && marked < offered.length ? `${list}-${String(marked)}` : undefined}
                         aria-required={field.required || undefined}
-                        aria-describedby={describedBy(field.id, field)}
+                        aria-describedby={describedBy(field.id, {
+                            ...field,
+                            issuesBelow:
+                                field.issuePlacement === 'below' &&
+                                (((error ?? refused) !== null && (error ?? refused) !== undefined) || (issues ?? []).length > 0),
+                        })}
                         onChange={(event) => {
                             const next = event.target.value
                             if (next.includes(',')) {

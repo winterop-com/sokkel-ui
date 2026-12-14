@@ -3,7 +3,7 @@
 import { Eraser } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Field, type FieldWords } from './Field'
+import { Field, type FieldWords, type IssuePlacement } from './Field'
 import { shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
@@ -39,6 +39,8 @@ export interface YesNoFieldProps {
     help?: ReactNode
     error?: string | null
     issues?: readonly Issue[]
+    /** Where the issues are said: behind the mark at the choice's end (`mark`), or as lines under it in their ink (`below`). */
+    issuePlacement?: IssuePlacement
     /** Offers only Yes, for a question whose No is never kept: unanswered stands for it. */
     yesOnly?: boolean
     /**
@@ -67,6 +69,7 @@ export function YesNoField({
     help,
     error,
     issues,
+    issuePlacement = 'mark',
     yesOnly = false,
     reason,
     disabled: off,
@@ -88,11 +91,15 @@ export function YesNoField({
             help={help}
             error={error}
             issues={issues}
+            issuePlacement={issuePlacement}
             reason={reason}
             className={className}
         >
             {/* The choice wears the issue's edge itself, the row keeping the mark's room at its end. */}
-            <span data-field-edge="own" className={cn('flex min-w-0 flex-wrap items-center gap-2', tone !== null && 'pr-9')}>
+            <span
+                data-field-edge="own"
+                className={cn('flex min-w-0 flex-wrap items-center gap-2', tone !== null && issuePlacement === 'mark' && 'pr-9')}
+            >
                 <Segmented
                     id={id}
                     size="md"

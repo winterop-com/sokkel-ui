@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
+import { NumberField } from '@winterop-com/sokkel-ui/NumberField'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
 
 const meta: Meta = { title: 'Primitives/Inputs/Text field', parameters: { frame: 'column' } }
@@ -152,6 +153,28 @@ export const WithError: StoryObj = {
                 mono
                 words={{ issueCritical: 'Feil: ', issueWarning: 'Advarsel: ' }}
             />
+        </Stack>
+    ),
+}
+
+/**
+ * Issues said under the input with `issuePlacement="below"`, for a short form where the reason is
+ * the one thing to read: a refusal from the server in the critical ink, and a number over its bound
+ * with the action that puts in the bound. The edge is drawn as with the mark.
+ */
+export const ErrorBelow: StoryObj = {
+    name: 'Error below',
+    render: () => (
+        <Stack gap="lg" className="max-w-md">
+            <TextField
+                id="below-code"
+                label="Invite code"
+                defaultValue="harbor-4812"
+                mono
+                error="This code has expired. Ask ada for a new one."
+                issuePlacement="below"
+            />
+            <NumberField id="below-retries" label="Retries" integer min={0} max={10} defaultValue={14} issuePlacement="below" />
         </Stack>
     ),
 }
