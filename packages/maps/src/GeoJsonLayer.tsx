@@ -44,6 +44,13 @@ export interface GeoJsonLayerProps {
     interactive?: boolean
     /** The ids of features drawn at the middle emphasis, between the selected one and the rest. */
     highlighted?: readonly string[]
+    /**
+     * Where the thing each feature is a part of is read, as an id: features of this and other layers
+     * that name the same thing are selected as one, a press on any of them selecting the thing (its
+     * id becomes the map's `selected`), and all of them take the selection's look. A function is
+     * read with the data.
+     */
+    group?: FeatureAccessor
 }
 
 const IS: Record<GeometryKind, FilterSpecification> = {
@@ -80,8 +87,15 @@ export function GeoJsonLayer({
     visible = true,
     interactive = true,
     highlighted,
+    group,
 }: GeoJsonLayerProps) {
-    const prepared = useMemo(() => prepareGeoJson(data, { idProperty, scale, value }), [data, idProperty, scale, value])
+    // A function written inline is new each render: the features take their things again when the data changes.
+    const groupKey = typeof group === 'function' ? 'by-feature' : group
+    const prepared = useMemo(
+        () => prepareGeoJson(data, { idProperty, scale, value, group }),
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- a group function is read with the data
+        [data, idProperty, scale, value, groupKey],
+    )
     const plain = scale === undefined
     const classes = plain ? [color] : scaleColors(scale)
     const colors = {

@@ -87,6 +87,7 @@ export function zoneCenter(geometry: Polygon | MultiPolygon): LngLat {
 export function zoneData(zones: readonly Zone[], fill: ZoneFill = 'solid', edge: ZoneEdge = 'solid'): ZoneData {
     const features: Feature[] = []
     const byId = new Map<string, Feature>()
+    const groups = new Map<string, string>()
     const labels: PlacedText[] = []
     let bounds: Bounds | null = null
     for (const zone of zones) {
@@ -106,6 +107,7 @@ export function zoneData(zones: readonly Zone[], fill: ZoneFill = 'solid', edge:
         }
         features.push(feature)
         byId.set(zone.id, feature)
+        if (zone.group !== undefined) groups.set(zone.id, zone.group)
         const rings = geometry.type === 'Polygon' ? [geometry.coordinates[0]] : geometry.coordinates.map((each) => each[0])
         for (const [lng, lat] of rings.flat()) {
             bounds =
@@ -116,7 +118,13 @@ export function zoneData(zones: readonly Zone[], fill: ZoneFill = 'solid', edge:
         if (zone.label !== undefined && zone.label !== '') labels.push({ key: zone.id, at: zoneCenter(geometry), text: zone.label })
     }
     return {
-        zones: { collection: { type: 'FeatureCollection', features }, byId, bounds, unreadable: zones.length - features.length },
+        zones: {
+            collection: { type: 'FeatureCollection', features },
+            byId,
+            bounds,
+            unreadable: zones.length - features.length,
+            groups: groups.size === 0 ? undefined : groups,
+        },
         labels,
     }
 }

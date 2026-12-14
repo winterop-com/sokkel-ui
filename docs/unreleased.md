@@ -69,6 +69,13 @@ release and empties it.
   under it, lifted a little while held, and Escape puts it back) or, with a point selected and the
   map's canvas focused, by the arrow keys (Shift for a longer step). The app hears where each was set
   down and keeps it in its data; until the layer is given new data the point stays where it was put.
+- One thing drawn as several features on a map, such as two points and the line between them, is
+  selected as one: `PointLayer` and `GeoJsonLayer` take `group` (where each feature's thing is
+  read, a property's name or a function), and a `Zone` and a `MapLink` take `group` (the thing's
+  id). A press on any part selects the thing, so `MapView`'s `selected` and `onSelectedChange` carry
+  the thing's id (with the feature pressed, or the thing's first part when it is selected otherwise),
+  and every part of it, in every layer, takes the selection's look; `flyToSelected` flies to its
+  first part. A feature of no group is selected by its own id as before.
 - `MapNote` (`@winterop-com/sokkel-ui-maps/MapNote`): a short instruction or state in a map corner
   (`corner`, the top left by default), on the card's ground with the controls' shadow so it reads
   over any basemap, with an optional `icon`, announced as a status.

@@ -23,11 +23,12 @@ import { resolveColors } from './color'
 import { useMapContext } from './context'
 import { ID_PROPERTY } from './context.shared'
 import { type Bounds, type LngLat } from './geometry'
-import { nearLongitude, setPaint } from './layer.shared'
+import { chosenIds, nearLongitude, setPaint } from './layer.shared'
 
 export {
     CLASS_PROPERTY,
     LABEL_RANK,
+    chosenIds,
     classColor,
     groundAt,
     hatchImage,
@@ -51,6 +52,8 @@ export interface PreparedData {
     bounds: Bounds | null
     /** How many features were left out because their geometry could not be read. */
     unreadable: number
+    /** The thing each feature is a part of, by its id, for those that are one: picked and drawn selected as one. */
+    groups?: ReadonlyMap<string, string>
 }
 
 interface LayerOptions<C extends string> {
@@ -86,7 +89,7 @@ interface LayerOptions<C extends string> {
  * fitting, the selected feature carries the `selected` feature state and the highlighted ones the
  * `highlighted` state.
  */
-export function useGeoJsonLayer<C extends string>(options: LayerOptions<C>): { source: string } {
+export function useGeoJsonLayer<C extends string>(options: LayerOptions<C>): { source: string; chosen: readonly string[] } {
     const { map, scope, reading, selected, register } = useMapContext()
     const source = `wui-${options.id}`
     const colorKey = JSON.stringify(options.colors)
@@ -189,7 +192,7 @@ export function useGeoJsonLayer<C extends string>(options: LayerOptions<C>): { s
     }, [map, source, visible])
 
     const { interactive, tolerance } = options
-    const { byId, bounds, unreadable } = options.data
+    const { byId, bounds, unreadable, groups } = options.data
     useEffect(() => {
         const { hitLayers, click } = latest.current
         return register(source, {
@@ -197,19 +200,24 @@ export function useGeoJsonLayer<C extends string>(options: LayerOptions<C>): { s
             hitLayers: interactive ? hitLayers(source) : [],
             tolerance,
             features: byId,
+            groups,
             bounds,
             unreadable,
             click: click === undefined ? undefined : (feature) => click(feature, source),
         })
-    }, [register, source, interactive, tolerance, byId, bounds, unreadable])
+    }, [register, source, interactive, tolerance, byId, groups, bounds, unreadable])
 
+    // The features drawn selected: the one the selection names, and every one of the thing it names.
+    const chosen = useMemo(() => chosenIds(selected, byId, groups), [selected, byId, groups])
+    const chosenKey = chosen.join('\n')
     useEffect(() => {
-        if (selected === null || !byId.has(selected)) return
-        map.setFeatureState({ source, id: selected }, { selected: true })
+        const ids = chosenKey === '' ? [] : chosenKey.split('\n')
+        for (const id of ids) map.setFeatureState({ source, id }, { selected: true })
         return () => {
-            if (map.getSource(source) !== undefined) map.setFeatureState({ source, id: selected }, { selected: false })
+            if (map.getSource(source) === undefined) return
+            for (const id of ids) map.setFeatureState({ source, id }, { selected: false })
         }
-    }, [map, source, selected, byId])
+    }, [map, source, chosenKey])
 
     const highlightKey = (options.highlighted ?? []).join('\n')
     useEffect(() => {
@@ -221,7 +229,7 @@ export function useGeoJsonLayer<C extends string>(options: LayerOptions<C>): { s
         }
     }, [map, source, highlightKey, byId])
 
-    return { source }
+    return { source, chosen }
 }
 
 /** A point a layer draws, where it stands on the map's canvas, with what is written beside it. */

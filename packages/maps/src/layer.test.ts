@@ -1,6 +1,8 @@
 import { describe, expect, test, vi } from 'vitest'
 
-import { LABEL_RANK, labelRegistry, nearLongitude, placeClear, type RenderedPoint } from './layer'
+import { LABEL_RANK, chosenIds, labelRegistry, nearLongitude, placeClear, prepareData, type RenderedPoint } from './layer'
+import { linkData } from './LinkLayer'
+import { zoneData } from './ZoneLayer'
 import { measureBox } from './LinkLayer'
 import { placeLabels, trackLabelBox } from './TrackLayer'
 import { zoneLabelBox } from './ZoneLayer'
@@ -69,5 +71,70 @@ describe('a longitude beside another', () => {
         expect(nearLongitude(180.1, -179)).toBeCloseTo(-179.9, 9)
         expect(nearLongitude(10, 20)).toBe(10)
         expect(nearLongitude(10, 380)).toBeCloseTo(370, 9)
+    })
+})
+
+describe('things drawn as several features', () => {
+    const point = (id: string, pair?: string) => ({
+        type: 'Feature' as const,
+        id,
+        properties: { pair },
+        geometry: { type: 'Point' as const, coordinates: [5, 60] },
+    })
+
+    test("a layer reads each feature's thing, and keeps none for features of none", () => {
+        const data = prepareData(
+            { type: 'FeatureCollection', features: [point('north', 'span'), point('south', 'span'), point('alone')] },
+            undefined,
+            () => ({}),
+            undefined,
+            'pair',
+        )
+        expect(data.groups).toEqual(
+            new Map([
+                ['north', 'span'],
+                ['south', 'span'],
+            ]),
+        )
+        expect(prepareData({ type: 'FeatureCollection', features: [point('alone')] }, undefined, () => ({})).groups).toBeUndefined()
+    })
+
+    test('the features drawn selected are the one named, or every part of the thing named', () => {
+        const data = prepareData(
+            { type: 'FeatureCollection', features: [point('north', 'span'), point('south', 'span'), point('alone')] },
+            undefined,
+            () => ({}),
+            undefined,
+            'pair',
+        )
+        expect(chosenIds('span', data.byId, data.groups)).toEqual(['north', 'south'])
+        expect(chosenIds('alone', data.byId, data.groups)).toEqual(['alone'])
+        expect(chosenIds('north', data.byId, data.groups)).toEqual(['north'])
+        expect(chosenIds(null, data.byId, data.groups)).toEqual([])
+    })
+
+    test('zones and links name their thing', () => {
+        const zones = zoneData([
+            {
+                id: 'quay',
+                area: [
+                    [5, 60],
+                    [5.1, 60],
+                    [5.1, 60.1],
+                ],
+                group: 'span',
+            },
+            {
+                id: 'lone',
+                area: [
+                    [6, 60],
+                    [6.1, 60],
+                    [6.1, 60.1],
+                ],
+            },
+        ])
+        expect(zones.zones.groups).toEqual(new Map([['quay', 'span']]))
+        const links = linkData([{ id: 'route', from: [5, 60], to: [6, 61], group: 'span' }])
+        expect(links.links.groups).toEqual(new Map([['route', 'span']]))
     })
 })

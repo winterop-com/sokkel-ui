@@ -1375,7 +1375,9 @@ layer that maplibre declutters, the larger areas placed first; names need a base
 `PointLayer` gathers points into counted clusters and draws a point as a circle, a square or a
 diamond (`shape`), and the map fits whatever its layers draw. With `draggable` a reader moves its
 points by hand, by pointer, finger or the arrow keys, through maplibre's own events (no drawing
-library on top), and `onPositionChange` hands the app where each was set down.
+library on top), and `onPositionChange` hands the app where each was set down. A thing drawn as
+several features, in one layer or several, names itself in each by `group`, and the map selects it
+as one: a press on any part selects the thing's id, and every part takes the selection's look.
 `GeoJsonLayer` draws any GeoJSON by its geometry, polygons as fills inside outlines, lines as lines
 and points as circles, a geometry collection part by part as one feature, in one color or a scale's
 by a property; `geoJsonEntry` keys it in a `MapLegend`, which draws a line's swatch as a stroke.

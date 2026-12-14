@@ -44,6 +44,11 @@ export interface Zone {
     edge?: ZoneEdge
     /** Written at its middle. */
     label?: string
+    /**
+     * The id of the thing it is a part of: features of this and other layers that name the same thing
+     * are selected as one, a press on any of them selecting the thing, and all take the selection's look.
+     */
+    group?: string
 }
 
 /** Zones as the map draws them: one feature each carrying its tone, fill and edge, and the labels at their middles. */
@@ -100,13 +105,13 @@ export function ZoneLayer({
     interactive = true,
     glow = false,
 }: ZoneLayerProps) {
-    const { map, overlay, selected } = useMapContext()
+    const { map, overlay } = useMapContext()
     const zones = useSameContent(given)
     const data = useMemo(() => zoneData(zones, fill, edge), [zones, fill, edge])
     const palette = { ...MAP_TONE_COLORS, ...colors, card: 'var(--card)', selection: SELECTION_COLOR }
     const hatch = (tone: MapTone) => `wui-${id}-hatch-${tone}`
 
-    useGeoJsonLayer({
+    const { chosen } = useGeoJsonLayer({
         id,
         data: data.zones,
         colors: palette,
@@ -194,7 +199,7 @@ export function ZoneLayer({
     })
 
     const names = useProjectedPoints(map, data.labels, labels && visible)
-    const placed = placeClear(names, zoneLabelBox, selected, useTakenLabels(LABEL_RANK.zone))
+    const placed = placeClear(names, zoneLabelBox, chosen[0] ?? null, useTakenLabels(LABEL_RANK.zone))
     useLabelBoxes(`wui-${id}`, LABEL_RANK.zone, visible ? placed.map(zoneLabelBox) : [])
     if (!visible || placed.length === 0) return null
     return createPortal(
@@ -204,7 +209,7 @@ export function ZoneLayer({
                 aria-hidden
                 className={cn(
                     'absolute -translate-x-1/2 -translate-y-1/2 rounded-mini bg-card/80 px-1 text-2xs leading-tight font-medium whitespace-nowrap text-foreground',
-                    name.key === selected && 'bg-card ring-1 ring-map-selection',
+                    chosen.includes(name.key) && 'bg-card ring-1 ring-map-selection',
                 )}
                 style={{ left: name.x, top: name.y }}
             >
