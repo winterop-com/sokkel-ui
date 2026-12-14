@@ -3559,7 +3559,7 @@
                 "exports": [
                     "MapGoTo"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note"
             }
         },
         {
@@ -3647,7 +3647,7 @@
                 "exports": [
                     "MapNote"
                 ],
-                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note"
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-points--categorical"
             }
         },
         {
@@ -3692,6 +3692,28 @@
                     "MapRuler"
                 ],
                 "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks"
+            }
+        },
+        {
+            "name": "map-search",
+            "type": "registry:component",
+            "title": "MapSearch",
+            "description": "A place search over the map: what is typed goes to the app's own `search`, as `Search` asks it (after a pause in typing, an older query aborted), and the places it answers are listed under the field with their line and fact.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6",
+                "@winterop-com/sokkel-ui-maps@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-maps` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { MapSearch } from '@winterop-com/sokkel-ui-maps/MapSearch'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Maps"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-maps",
+                "import": "@winterop-com/sokkel-ui-maps/MapSearch",
+                "exports": [
+                    "MapSearch"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note"
             }
         },
         {

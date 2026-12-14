@@ -48,6 +48,8 @@
     "mapPopup.close": "Isara",
     "mapRuler.measure": "Sukatin ang distansya",
     "mapRuler.measured": "{distance} · {bearing}",
+    "mapSearch.placeholder": "Maghanap ng mga lugar",
+    "mapSearch.places": "Mga lugar",
     "periodSlider.next": "Susunod na period",
     "periodSlider.pause": "I-pause",
     "periodSlider.play": "I-play",

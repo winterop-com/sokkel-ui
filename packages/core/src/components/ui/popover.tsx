@@ -17,7 +17,8 @@ function PopoverTrigger({ ...props }: PopoverTriggerProps) {
 }
 
 export type PopoverContentProps = PopoverPrimitive.Popup.Props &
-    Pick<PopoverPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'anchor' | 'collisionPadding'>
+    Pick<PopoverPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'anchor' | 'collisionPadding'> &
+    Pick<PopoverPrimitive.Portal.Props, 'container'>
 
 function PopoverContent({
     className,
@@ -27,10 +28,11 @@ function PopoverContent({
     sideOffset = 4,
     anchor,
     collisionPadding,
+    container,
     ...props
 }: PopoverContentProps) {
     return (
-        <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Portal container={container}>
             <PopoverPrimitive.Positioner
                 anchor={anchor}
                 align={align}
