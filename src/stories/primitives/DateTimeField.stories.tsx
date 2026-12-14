@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { DateField } from '@winterop-com/sokkel-ui/DateField'
 import { DateTimeField } from '@winterop-com/sokkel-ui/DateTimeField'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 
@@ -61,6 +62,43 @@ export const Bounds: StoryObj = {
             />
         </Stack>
     ),
+}
+
+/**
+ * The value as an instant (`valueAs="instant"`), read on Oslo's wall clock: the morning Oslo falls
+ * back from summer time, where 02:30 comes twice and is its first, and the instant the field gives
+ * under it. A day field beside it gives the first moment of its day in the zone.
+ */
+export const Instant: StoryObj = {
+    render: function Render() {
+        const [at, setAt] = useState<string | null>('2026-10-25T00:30:00Z')
+        const [on, setOn] = useState<string | null>('2026-11-08T23:00:00Z')
+        return (
+            <Stack gap="lg" className="max-w-sm">
+                <DateTimeField
+                    id="instant-at"
+                    label="Run sync-inventory at"
+                    zone="Europe/Oslo"
+                    zoneLabel="Oslo time"
+                    valueAs="instant"
+                    value={at}
+                    onValueChange={setAt}
+                    help={`Sent as ${at ?? 'nothing'}`}
+                    today={TODAY}
+                />
+                <DateField
+                    id="instant-on"
+                    label="Archive harbor on"
+                    zone="Europe/Oslo"
+                    valueAs="instant"
+                    value={on}
+                    onValueChange={setOn}
+                    help={`Sent as ${on ?? 'nothing'}`}
+                    today={TODAY}
+                />
+            </Stack>
+        )
+    },
 }
 
 /** The calendar and the times open, the times before the bound shut on its day. */

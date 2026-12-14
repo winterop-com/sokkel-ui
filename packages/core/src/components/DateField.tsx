@@ -10,6 +10,7 @@ import { DayPick } from './day-pick'
 import { prefetchCalendar } from './day-pick.shared'
 import { Picker, useOpen } from './pickers'
 import { DATE_FIELD_PART } from './DateField.shared'
+import { zoned } from './DateTimeField.shared'
 
 export { DATE_FIELD_MESSAGES, DATE_FIELD_PART, DATE_FIELD_WORDS } from './DateField.shared'
 
@@ -40,6 +41,14 @@ export interface DateFieldProps extends EntryFieldProps<string> {
     today?: string
     /** The weekday the calendar's weeks start on: 1 for Monday, 0 for Sunday. */
     weekStartsOn?: 0 | 1
+    /** The IANA zone a day is read in when `valueAs="instant"`: `Europe/Oslo`, `UTC`. */
+    zone?: string
+    /**
+     * What the value is: `day`, a day with no zone (`2026-11-09`); or `instant`, an ISO 8601
+     * instant, read as its day in `zone` and given as that day's first moment there
+     * (`2026-11-08T23:00:00Z` for 9 November in Oslo). The value, `min` and `max` are then instants.
+     */
+    valueAs?: 'day' | 'instant'
     /** Whether the calendar is open, held from outside with `onOpenChange`. */
     open?: boolean
     /** Whether the calendar starts open when `open` is not given. */
@@ -54,7 +63,8 @@ export interface DateFieldProps extends EntryFieldProps<string> {
  * by that format alone (a pasted ISO date always reads), and written in it again once the field is
  * left; text that is not a date keeps the value as it was and is said. A date outside `min` and
  * `max` is kept and said, with an action that puts in the bound, and the calendar offers none.
- * An optional field empties with a clear button.
+ * An optional field empties with a clear button. `valueAs="instant"` takes and gives an instant
+ * instead, the day it falls on in `zone` and that day's first moment there.
  *
  * The calendar, and the date library under it, load the first time the field is pointed at or
  * focused, so a page without a date field carries neither. Alt and the down arrow open it from the
@@ -64,14 +74,17 @@ export function DateField({
     format = ISO_DATE,
     today,
     weekStartsOn,
+    zone,
+    valueAs = 'day',
     open,
     defaultOpen,
     onOpenChange,
     words: said,
     placeholder,
-    ...field
+    ...given
 }: DateFieldProps) {
     const words = useWords(DATE_FIELD_PART, said)
+    const field = valueAs === 'instant' && zone !== undefined ? { ...given, ...zoned(given, zone, false, true) } : given
     const [opened, setOpened] = useOpen(open, defaultOpen, onOpenChange)
     return (
         <TypedField

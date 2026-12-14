@@ -19,9 +19,9 @@ import { DayPick } from './day-pick'
 import { prefetchCalendar } from './day-pick.shared'
 import { Picker, TimeList, useOpen } from './pickers'
 import { useWords } from '../lib/words'
-import { DATE_TIME_FIELD_PART } from './DateTimeField.shared'
+import { DATE_TIME_FIELD_PART, zoned } from './DateTimeField.shared'
 
-export { DATE_TIME_FIELD_MESSAGES, DATE_TIME_FIELD_PART, DATE_TIME_FIELD_WORDS } from './DateTimeField.shared'
+export { DATE_TIME_FIELD_MESSAGES, DATE_TIME_FIELD_PART, DATE_TIME_FIELD_WORDS, zoned } from './DateTimeField.shared'
 
 export type { EntryFieldProps } from './entry'
 
@@ -56,8 +56,20 @@ export interface DateTimeFieldProps extends EntryFieldProps<string> {
     seconds?: boolean
     /** The minutes between the times the list offers. */
     step?: number
-    /** The zone the moment is read in, written after it: `UTC`. Words only; the value carries no zone. */
+    /**
+     * The zone the moment is read in, written after it: `UTC`, `Europe/Oslo`. Words only unless
+     * `valueAs="instant"`, when it is the IANA zone the wall clock is converted in.
+     */
     zone?: string
+    /** Written after the moment in place of `zone`, such as `Oslo time`. */
+    zoneLabel?: string
+    /**
+     * What the value is: `wall`, a time on the wall clock with no zone (`2026-11-09T02:00`); or
+     * `instant`, an ISO 8601 instant (`2026-11-09T01:00:00Z`), read from and written to the wall
+     * clock in `zone`, across its changes of offset: a time the clock skips moves on by the gap, and
+     * one it shows twice is the first. The value, `min` and `max` are then instants.
+     */
+    valueAs?: 'wall' | 'instant'
     /** The day the calendar marks as today, as `YYYY-MM-DD`; the clock's day when omitted. A time picked first lands on it. */
     today?: string
     /** The weekday the calendar's weeks start on: 1 for Monday, 0 for Sunday. */
@@ -74,7 +86,7 @@ export interface DateTimeFieldProps extends EntryFieldProps<string> {
  * A date and a time typed as one, with a calendar and a list of times beside it to pick from. The
  * value is a moment on the wall clock with no zone, `YYYY-MM-DDTHH:mm` (with `:ss` when `seconds`),
  * as an HTML `datetime-local` input holds it: the zone it is read in is the app's to know and to
- * name with `zone`. The date is written in `format` and the time on the field's clock, a space
+ * name with `zone`; `valueAs="instant"` makes it an instant instead, converted in `zone`. The date is written in `format` and the time on the field's clock, a space
  * between them; text that is not both keeps the value as it was and is said. A moment outside `min`
  * and `max` is kept and said, with an action that puts in the bound, and the picker offers none.
  *
@@ -88,6 +100,8 @@ export function DateTimeField({
     seconds = false,
     step = 30,
     zone,
+    zoneLabel,
+    valueAs = 'wall',
     today,
     weekStartsOn,
     open,
@@ -95,10 +109,11 @@ export function DateTimeField({
     onOpenChange,
     words: said,
     placeholder,
-    ...field
+    ...given
 }: DateTimeFieldProps) {
     const words = useWords(DATE_TIME_FIELD_PART, said)
     const time: TimeFormat = { clock, seconds, periods: words.periods }
+    const field = valueAs === 'instant' && zone !== undefined ? { ...given, ...zoned(given, zone, seconds) } : given
     const [opened, setOpened] = useOpen(open, defaultOpen, onOpenChange)
     const [min, max] = [fitSeconds(field.min, seconds), fitSeconds(field.max, seconds)]
     const within = (moment: string) =>
@@ -110,7 +125,7 @@ export function DateTimeField({
             min={min}
             max={max}
             placeholder={placeholder ?? `${format.toLowerCase()} ${clock === 24 ? 'hh:mm' : `h:mm ${words.periods[0]}`}`}
-            suffix={zone}
+            suffix={zoneLabel ?? zone}
             read={(text) => readDateTime(text, format, time)}
             write={write}
             before={isBefore}

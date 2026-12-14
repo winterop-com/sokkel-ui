@@ -183,3 +183,65 @@ export function writeDay(date: Date, options: Intl.DateTimeFormatOptions): strin
     }
     return format.format(date)
 }
+
+/** The parts of a moment on the wall clock of `zone`, as numbers. */
+function wallParts(ms: number, zone: string): number[] {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+    }).formatToParts(ms)
+    const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((one) => one.type === type)?.value ?? 0)
+    return [part('year'), part('month'), part('day'), part('hour'), part('minute'), part('second')]
+}
+
+/** How far `zone`'s wall clock runs ahead of UTC at a moment, in milliseconds. */
+function offsetAt(ms: number, zone: string): number {
+    const [year, month, day, hour, minute, second] = wallParts(ms, zone)
+    return Date.UTC(year, month - 1, day, hour, minute, second) - Math.floor(ms / 1000) * 1000
+}
+
+/** A moment, `Date.parse`d from an ISO 8601 instant such as `2026-03-29T01:30:00Z`, or null. */
+function instantMs(instant: string): number | null {
+    const ms = Date.parse(instant)
+    return Number.isNaN(ms) ? null : ms
+}
+
+/**
+ * An ISO 8601 instant on `zone`'s wall clock, as the fields carry a moment: `YYYY-MM-DDTHH:mm`, with
+ * `:ss` when `seconds`; null for text that is not an instant. `zone` is an IANA zone (`Europe/Oslo`)
+ * or `UTC`.
+ */
+export function wallClockOf(instant: string, zone: string, seconds = false): string | null {
+    const ms = instantMs(instant)
+    if (ms === null) return null
+    const [year, month, day, hour, minute, second] = wallParts(ms, zone).map((part) => String(part).padStart(2, '0'))
+    return `${year.padStart(4, '0')}-${month}-${day}T${hour}:${minute}${seconds ? `:${second}` : ''}`
+}
+
+/**
+ * The instant a time on `zone`'s wall clock (`YYYY-MM-DDTHH:mm`, `:ss` optional, or a day alone for
+ * its first moment) stands for, as an ISO 8601 instant in UTC: `2026-03-29T01:30:00Z`. A time the
+ * clock skips when it springs forward is moved on by the gap, as a clock that missed the change
+ * would be (02:30 on the day Oslo goes from 02:00 to 03:00 is 03:30); a time the clock shows twice
+ * when it falls back is its first, before the change.
+ */
+export function instantOf(wall: string, zone: string): string | null {
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(wall)
+    if (match === null) return null
+    const [year, month, day, hour, minute, second] = match.slice(1).map((part) => Number(part ?? 0))
+    const local = Date.UTC(year, month - 1, day, hour, minute, second)
+    const before = offsetAt(local - 86_400_000, zone)
+    const after = offsetAt(local + 86_400_000, zone)
+    const fits = (ms: number) => offsetAt(ms, zone) === local - ms
+    const earlier = local - Math.max(before, after)
+    const later = local - Math.min(before, after)
+    // The first of the two the clock shows, else the one it shows, else past the gap at the offset before it.
+    const ms = fits(earlier) ? earlier : fits(later) ? later : local - before
+    return new Date(ms).toISOString().replace('.000Z', 'Z')
+}
