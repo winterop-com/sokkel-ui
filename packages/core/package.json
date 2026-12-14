@@ -920,6 +920,14 @@
             "types": "./dist/components/NumberField.shared.d.ts",
             "import": "./dist/components/NumberField.shared.js"
         },
+        "./OneTimeCodeField": {
+            "types": "./dist/components/OneTimeCodeField.d.ts",
+            "import": "./dist/components/OneTimeCodeField.js"
+        },
+        "./OneTimeCodeField.shared": {
+            "types": "./dist/components/OneTimeCodeField.shared.d.ts",
+            "import": "./dist/components/OneTimeCodeField.shared.js"
+        },
         "./PageHeader": {
             "types": "./dist/components/PageHeader.d.ts",
             "import": "./dist/components/PageHeader.js"

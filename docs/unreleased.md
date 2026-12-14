@@ -102,6 +102,12 @@ release and empties it.
   names them (`describedBy` takes `issuesBelow`). `mark` stays the default. `IssuePlacement` is
   exported from `Field`.
 
+- `OneTimeCodeField` (`@winterop-com/sokkel-ui/OneTimeCodeField`): a short code typed into its
+  places, such as a sign-in's one-time code, wired as `TextField` is (label, `hint`, `description`,
+  `help`, `required`, `error` and `issues`, `reason`): `length` places (6), digits only with the number
+  keyboard or `characters="alphanumeric"`, `autocomplete="one-time-code"`, `groups` such as `[3, 3]`,
+  `onComplete` once every place is filled. Its issues are said under the places by default.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and
