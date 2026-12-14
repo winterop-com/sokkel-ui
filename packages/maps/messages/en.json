@@ -48,6 +48,8 @@
     "mapPopup.close": "Close",
     "mapRuler.measure": "Measure a distance",
     "mapRuler.measured": "{distance} · {bearing}",
+    "mapSearch.placeholder": "Search places",
+    "mapSearch.places": "Places",
     "periodSlider.next": "Next period",
     "periodSlider.pause": "Pause",
     "periodSlider.play": "Play",

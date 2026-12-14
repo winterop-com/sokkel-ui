@@ -48,6 +48,8 @@
     "mapPopup.close": "Lukk",
     "mapRuler.measure": "Mål en avstand",
     "mapRuler.measured": "{distance} · {bearing}",
+    "mapSearch.placeholder": "Søk etter steder",
+    "mapSearch.places": "Steder",
     "periodSlider.next": "Neste periode",
     "periodSlider.pause": "Pause",
     "periodSlider.play": "Spill av",

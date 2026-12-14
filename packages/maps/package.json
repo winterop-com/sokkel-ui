@@ -168,6 +168,14 @@
             "types": "./dist/MapRuler.shared.d.ts",
             "import": "./dist/MapRuler.shared.js"
         },
+        "./MapSearch": {
+            "types": "./dist/MapSearch.d.ts",
+            "import": "./dist/MapSearch.js"
+        },
+        "./MapSearch.shared": {
+            "types": "./dist/MapSearch.shared.d.ts",
+            "import": "./dist/MapSearch.shared.js"
+        },
         "./MapView": {
             "types": "./dist/MapView.d.ts",
             "import": "./dist/MapView.js"

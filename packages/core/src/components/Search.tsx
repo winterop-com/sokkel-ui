@@ -226,6 +226,11 @@ export interface SearchProps {
     minQuery?: number
     /** Whether `/` focuses the field. Only one field on a page should take it. */
     shortcut?: boolean
+    /**
+     * The element the results are drawn in, the page's body unless given: the element a search
+     * stands over, such as a map, so the results show in its full screen too and keep inside it.
+     */
+    container?: HTMLElement | null
     className?: string
     words?: Partial<SearchWords>
 }
@@ -264,6 +269,7 @@ export function Search({
     debounce,
     minQuery = 1,
     shortcut = true,
+    container,
     className,
     words: wordsGiven,
 }: SearchProps) {
@@ -387,6 +393,7 @@ export function Search({
             <PopoverContent
                 ref={popup}
                 anchor={anchor}
+                container={container}
                 align="start"
                 sideOffset={6}
                 initialFocus={false}

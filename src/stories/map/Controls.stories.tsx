@@ -1,17 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Feature } from 'geojson'
-import { MapPin, MousePointerClick, Spline, SquareDashed } from 'lucide-react'
+import { Building2, Map as MapIcon, MapPin, MousePointerClick, Spline, SquareDashed } from 'lucide-react'
 import { useState } from 'react'
 
 import { BoundaryLayer } from '@winterop-com/sokkel-ui-maps/BoundaryLayer'
 import { distance } from '@winterop-com/sokkel-ui-maps/geodesy'
+import { boundsOf } from '@winterop-com/sokkel-ui-maps/geometry'
 import { boxArea, circleArea, MapArea, type DrawnArea, type MapAreaShape } from '@winterop-com/sokkel-ui-maps/MapArea'
+import { MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
 import { MapLayerToggle } from '@winterop-com/sokkel-ui-maps/MapLayerToggle'
 import { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'
+import { MapSearch, type MapPlace } from '@winterop-com/sokkel-ui-maps/MapSearch'
 import { MapView } from '@winterop-com/sokkel-ui-maps/MapView'
 import { PointLayer } from '@winterop-com/sokkel-ui-maps/PointLayer'
 import { categoricalScale } from '@winterop-com/sokkel-ui-maps/scale'
-import { places, regions, sites } from './data'
+import { places, regionName, regions, sites } from './data'
 import { Page } from './Page'
 
 const status = categoricalScale([
@@ -73,6 +76,48 @@ function Area({ shape }: { shape: MapAreaShape }) {
     )
 }
 
+/** The story's own geocoder: the regions, framed by their bounds, and the sites, flown to. */
+const GAZETTEER: MapPlace[] = [
+    ...regions.features.map((region) => ({
+        id: `region-${String(region.id)}`,
+        title: region.properties.name,
+        detail: 'Region',
+        icon: MapIcon,
+        bounds: boundsOf([{ type: 'FeatureCollection' as const, features: [region] }]) ?? undefined,
+    })),
+    ...places.features.map((place) => ({
+        id: `site-${String(place.id)}`,
+        title: place.properties.name,
+        detail: `Site in ${regionName[place.properties.region]}`,
+        icon: Building2,
+        position: place.geometry.coordinates as [number, number],
+    })),
+]
+
+/** Places whose name starts a word with what is typed, the first eight. */
+const findPlaces = (query: string) =>
+    GAZETTEER.filter((place) =>
+        place.title
+            .toLowerCase()
+            .split(/\s+/)
+            .some((word) => word.startsWith(query.toLowerCase())),
+    ).slice(0, 8)
+
+function PlaceSearch() {
+    const [chosen, setChosen] = useState<MapPlace | null>(null)
+    return (
+        <Page title="Sites" period="Find a place by its name">
+            <MapView label="Sites" className="flex-1">
+                <BoundaryLayer id="regions" data={regions} interactive={false} />
+                <PointLayer id="sites" data={places} scale={status} value={statusOf} radius={4} />
+                <MapSearch search={findPlaces} onSelect={setChosen} />
+                <MapGoTo />
+                {chosen !== null && <MapNote corner="bottom-left">{`${chosen.title} · ${chosen.detail ?? ''}`}</MapNote>}
+            </MapView>
+        </Page>
+    )
+}
+
 function Toggles() {
     const [sitesShown, setSitesShown] = useState(true)
     const [regionsShown, setRegionsShown] = useState(true)
@@ -100,5 +145,10 @@ export const WithNote: StoryObj = { name: 'Note', render: () => <Note /> }
 export const AreaBox: StoryObj = { name: 'Area', render: () => <Area shape="box" /> }
 /** The same with a circle, its center moving it and the handle on its edge setting its radius. */
 export const AreaCircle: StoryObj = { name: 'Circle area', render: () => <Area shape="circle" /> }
+/**
+ * A place search over the map beside the coordinates field: what is typed goes to the story's own
+ * geocoder, and a region chosen is framed by its bounds while a site is flown to.
+ */
+export const SearchPlaces: StoryObj = { name: 'Place search', render: () => <PlaceSearch /> }
 /** Two layers each shown or hidden by a button among the map's controls, pressed while the layer is shown. */
 export const LayerToggles: StoryObj = { name: 'Layer toggles', render: () => <Toggles /> }

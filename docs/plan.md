@@ -1380,7 +1380,8 @@ several features, in one layer or several, names itself in each by `group`, and 
 as one: a press on any part selects the thing's id, and every part takes the selection's look.
 `MapArea` draws an area by hand on the same events, a box corner to corner or a circle from its
 center, adjusted by handles that are buttons over the map, so a finger and the keyboard reach them
-as a pointer does.
+as a pointer does. `MapSearch` sends what is typed to the app's own geocoder through the core's
+`Search` and flies to the place chosen, beside `MapGoTo`, which takes coordinates.
 `GeoJsonLayer` draws any GeoJSON by its geometry, polygons as fills inside outlines, lines as lines
 and points as circles, a geometry collection part by part as one feature, in one color or a scale's
 by a property; `geoJsonEntry` keys it in a `MapLegend`, which draws a line's swatch as a stroke.

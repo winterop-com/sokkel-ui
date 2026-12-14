@@ -84,6 +84,14 @@ release and empties it.
   Delete on one clears it. Hold it with `area`, `defaultArea` and `onAreaChange(area)`, a
   `DrawnArea` with its outline as `positions`, its `bounds`, its `center` and a circle's `radius` in
   meters (`mapArea.*` words). `boxArea` and `circleArea` make one to open on.
+- `MapSearch` (`@winterop-com/sokkel-ui-maps/MapSearch`): a place search over the map, beside
+  `MapGoTo` in the top left by default. What is typed goes to the app's own `search` (a
+  `MapPlaceSearch`, answering at once or with a promise, its signal aborted when a newer query
+  replaces it), and the places it finds (`MapPlace`, a search result with a `position` or `bounds`)
+  are listed under the field; choosing one frames its bounds or flies to its position (`zoom`),
+  holds the camera and calls `onSelect(place)`. The app brings the geocoder (`mapSearch.*` words).
+- `Search` and `PopoverContent` take `container`, the element the results are drawn in, so a search
+  over a map shows its results in the map's full screen too.
 - `MapNote` (`@winterop-com/sokkel-ui-maps/MapNote`): a short instruction or state in a map corner
   (`corner`, the top left by default), on the card's ground with the controls' shadow so it reads
   over any basemap, with an optional `icon`, announced as a status.
