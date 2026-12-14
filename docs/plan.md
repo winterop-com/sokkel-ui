@@ -1447,7 +1447,7 @@ bounds) once drawn and each time it comes to rest, for an app that reads a feed 
 The tools around such a map are parts in its corners, each taking only what it needs from the map's
 context: `MapRuler` (it takes the map's clicks while on, through `takeClicks`), `MapCoordinates` with
 its scale bar, `MapGoTo`, `MapFollow` (it holds the camera through `holdCamera`, so the map stops
-fitting its layers) and `MapCompass` for a map made with `rotate`. Their arithmetic is in `geodesy`,
+fitting its layers, and lets go of it when it ends, the map easing back to its frame) and `MapCompass` for a map made with `rotate`. Their arithmetic is in `geodesy`,
 on a sphere of the earth's mean radius, which is within half a percent of the ellipsoid at the
 distances a console measures. What a tracking domain adds beyond drawing (symbol sets, grid
 references, feed formats) belongs in a domain add-on, never here.

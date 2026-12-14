@@ -11278,7 +11278,7 @@ function liveMap<T>(part: ReactElement, look: (box: HTMLElement, fake: FakeMap) 
         selected: null,
         select: () => undefined,
         register: () => () => undefined,
-        holdCamera: () => undefined,
+        holdCamera: () => () => undefined,
         takeClicks: () => undefined,
         labels: labelRegistry(),
         ...context,
@@ -11784,6 +11784,11 @@ const MAP_FOLLOW_ADAPTER: Adapter = {
         const eased = liveMap(
             createElement(MapFollow, { position: [5.32, 60.39], name: 'Patrol 7', onRelease: () => (released += 1) }),
             (box, fake) => {
+                // The page lays nothing out: the map is given its size, which the first move waits for.
+                const container = fake.map.getContainer()
+                Object.defineProperty(container, 'clientWidth', { value: 800 })
+                Object.defineProperty(container, 'clientHeight', { value: 600 })
+                fake.fire('resize')
                 fake.fire('dragstart')
                 act(() => box.querySelector('button')?.click())
                 return fake.calls.find((call) => call.method === 'easeTo')?.options.center

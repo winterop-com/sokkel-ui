@@ -67,7 +67,7 @@ describe('a zone layer on a map whose style keeps changing', () => {
             selected: null,
             select: () => undefined,
             register: () => () => undefined,
-            holdCamera: () => undefined,
+            holdCamera: () => () => undefined,
             takeClicks: () => undefined,
             labels: labelRegistry(),
         }
@@ -130,7 +130,7 @@ describe('a zone layer on a map whose style keeps changing', () => {
             selected: null,
             select: () => undefined,
             register: () => () => undefined,
-            holdCamera: () => undefined,
+            holdCamera: () => () => undefined,
             takeClicks: () => undefined,
             labels: labelRegistry(),
         }

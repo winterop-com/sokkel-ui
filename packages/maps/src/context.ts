@@ -44,8 +44,12 @@ export interface MapContextValue {
     selected: string | null
     select: (id: string | null) => void
     register: (key: string, entry: MapLayerEntry) => () => void
-    /** Marks the camera as held, as a move by the reader does, so the map no longer fits its layers on its own. */
-    holdCamera: () => void
+    /**
+     * Marks the camera as held, as a move by the reader does, so the map no longer fits its layers on
+     * its own. What it returns lets go: the map eases back to its bounds or its layers, unless the
+     * reader or another part moved it since.
+     */
+    holdCamera: () => () => void
     /**
      * Hands every click on the map to a tool, such as a ruler, in place of selecting what lies under
      * it, until it is called with null; the cursor is a crosshair meanwhile.
