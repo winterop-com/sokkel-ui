@@ -137,6 +137,12 @@ release and empties it.
   at a time. `expired` draws a code that no longer works quiet, without the copy button, and says
   so beside the label (`codeReadout.expired`).
 
+- `Countdown` (`@winterop-com/sokkel-ui/Countdown`): the time left before a deadline, a bar (or with
+  `shape="ring"` a small ring) that empties by itself from `start` to `end` with the time left as a
+  clock writes it, in the critical tone for its last `critical` seconds (10), quiet and saying so
+  once the time is up (`countdown.ended`), when it calls `onExpire` once. The app gives the two
+  moments and keeps no timer; `now` draws it at a fixed moment, as a story does.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and

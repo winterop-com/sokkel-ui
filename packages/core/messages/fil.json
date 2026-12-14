@@ -368,6 +368,8 @@
     "conversationHistory.unpin": "I-unpin",
     "copyButton.copied": "Nakopya",
     "copyButton.copy": "Kopyahin",
+    "countdown.ended": "Ubos na ang oras",
+    "countdown.left": "{remaining} na lang",
     "cron.at": "sa {times}",
     "cron.both": "{days}, kapag tumapat sa {weekdays}",
     "cron.daily": "araw-araw {time}",

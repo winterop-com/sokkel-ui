@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 321 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 322 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 24 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -308,6 +308,7 @@ in (`geo`).
 | **CodeReadout** | `@winterop-com/sokkel-ui/CodeReadout` | A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code: large in the code face, its characters spaced and, with `group`, set in groups, with its label over it, a button that copies it at the label's end, and a `note` under it. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-code-readout--plain) |
 | **ConsequenceList** | `@winterop-com/sokkel-ui/ConsequenceList` | What goes with the thing an action removes or changes, a row per kind with its count, under a heading that says what happens to them. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-dialogs--confirm) |
 | **Count** | `@winterop-com/sokkel-ui/Count` | A count of what is waiting, such as unread messages, on the critical color, or with `tone="quiet"` how many entries a group holds. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-marks--counts) |
+| **Countdown** | `@winterop-com/sokkel-ui/Countdown` | The time left before a deadline: a bar (or a small ring) that empties by itself from `start` to `end`, and the time left as a clock writes it, in the critical tone for its last `critical` seconds and quiet once the time is up, when it says so and calls `onExpire`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-countdown--bar) |
 | **DataTable**, TableCellFill, DataTableGroup | `@winterop-com/sokkel-ui/DataTable` | A table for rows of any number: sorting, selection with a bulk bar, a column menu, child rows, column widths, and the keyboard. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-table--short-list) |
 | **DepartureBoard** | `@winterop-com/sokkel-ui/DepartureBoard` | The departures from a station, as its board shows them: a head with the title (and a second one beside it) and the clock, then one row a departure, in the order given: the time (a late one's struck through beside its new time), the line's badge, where it goes, how it runs, the track, and where it calls on the way, which a cancelled, replaced or changed departure gives up to what that means. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-departure-board--empty) |
 | **DescriptionList**, DescriptionListGroup | `@winterop-com/sokkel-ui/DescriptionList` | Facts about one thing as terms and values: a run's state and duration, a service's base URL. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data--description) |

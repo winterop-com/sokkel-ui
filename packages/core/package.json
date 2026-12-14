@@ -352,6 +352,14 @@
             "types": "./dist/components/ConversationHistory.shared.d.ts",
             "import": "./dist/components/ConversationHistory.shared.js"
         },
+        "./Countdown": {
+            "types": "./dist/components/Countdown.d.ts",
+            "import": "./dist/components/Countdown.js"
+        },
+        "./Countdown.shared": {
+            "types": "./dist/components/Countdown.shared.d.ts",
+            "import": "./dist/components/Countdown.shared.js"
+        },
         "./CopyButton": {
             "types": "./dist/components/CopyButton.d.ts",
             "import": "./dist/components/CopyButton.js"
