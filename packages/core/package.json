@@ -892,6 +892,14 @@
             "types": "./dist/components/Money.shared.d.ts",
             "import": "./dist/components/Money.shared.js"
         },
+        "./MoneyChoiceField": {
+            "types": "./dist/components/MoneyChoiceField.d.ts",
+            "import": "./dist/components/MoneyChoiceField.js"
+        },
+        "./MoneyChoiceField.shared": {
+            "types": "./dist/components/MoneyChoiceField.shared.d.ts",
+            "import": "./dist/components/MoneyChoiceField.shared.js"
+        },
         "./MoneyField": {
             "types": "./dist/components/MoneyField.d.ts",
             "import": "./dist/components/MoneyField.js"

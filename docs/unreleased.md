@@ -41,6 +41,10 @@ release and empties it.
 - `LineItems`: lines of money with their total, as a bill lists them: each sum at the right in
   tabular figures, a negative one in the good ink with the minus sign, a rule before the total (the
   lines' sum, or `total`) in the strong weight, and a `note` under it (`lineItems.total`).
+- `MoneyChoiceField`: a sum chosen from a few (`amounts`, in minor units) as one segmented choice, or
+  typed: Other opens a `MoneyField` under the choices with the focus in it, held to `min` and `max`;
+  nothing is chosen until a press unless a value is given (`moneyChoiceField.other`,
+  `moneyChoiceField.amount`).
 
 ## Fixed
 

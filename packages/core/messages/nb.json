@@ -812,6 +812,8 @@
     "miniMonth.title": "{month, date, ::MMMMyyyy}",
     "miniMonth.weekday": "{date, date, ::EEEEE}",
     "money.was": "Var {was}, nå {now}",
+    "moneyChoiceField.amount": "Annet beløp",
+    "moneyChoiceField.other": "Annet",
     "navBar.menu": "Åpne navigasjonen",
     "navBar.navigation": "Hovedmeny",
     "noAccess.reason": "Denne kontoen kan ikke bruke denne appen. Be en administrator om tilgang, eller logg inn med en annen konto.",
