@@ -4,7 +4,7 @@ import { CircleAlertIcon } from 'lucide-react'
 import type { CSSProperties, Dispatch, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, RefObject, SetStateAction } from 'react'
 
 import { cn } from '../lib/cn'
-import { STACK_EDIT_HEIGHT, columnName } from '../lib/table'
+import { STACK_EDIT_HEIGHT, columnName, stackName } from '../lib/table'
 import {
     draftOf,
     EDIT_WORDS,
@@ -452,10 +452,10 @@ export const tableEditing: TableEditing = {
             >
                 {label && (
                     <span
-                        title={table.labelCut.has(column.id) ? columnName(column) : undefined}
+                        title={table.labelCut.has(column.id) ? stackName(column) : undefined}
                         className="w-(--stack-label) shrink-0 truncate text-muted-foreground"
                     >
-                        {columnName(column)}
+                        {stackName(column)}
                     </span>
                 )}
                 {isOpen(table, entry, column) ? (
