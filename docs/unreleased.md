@@ -58,6 +58,28 @@ release and empties it.
   `moneyChoiceField.amount`).
 - `ChoiceList`'s choices take `aside`: a value at the row's end in tabular figures, such as a price
   (a `Money`, with `was` for a lowered one) or a count, lined up down the list.
+- `BarList`'s `max`: values in any unit (a sum, a count) rather than shares, a full bar standing for
+  `max`, each written by `format` or as a number in the locale, so a short run of sums reads as bars
+  without the charts package.
+- `DataTable`'s `stackLabel` names a `secondary` fact on a stacked card when it is `true` or a word,
+  written after the value as a unit is ("3 runs · $240.75 total"); a word is said in the column's
+  name's place, on a line too. Without it a fact stays unnamed, as before.
+- `PointLayer` takes `shape`: `circle` (the default), `square` or `diamond` for every point, or a
+  function giving each point's shape from its feature, so a kind reads without leaning on color
+  alone; a square and a diamond take the area of the point's circle. A track takes `mark`, the same
+  shapes drawn small at its symbol's corner in its color, for what it is beyond its kind. A
+  `MapLegendEntry`'s `shape` (and `MapLegendShape`) takes these shapes, so the legend keys them
+  alike.
+- `MapNote` (`@winterop-com/sokkel-ui-maps/MapNote`): a short instruction or state in a map corner
+  (`corner`, the top left by default), on the card's ground with the controls' shadow so it reads
+  over any basemap, with an optional `icon`, announced as a status.
+- `MapLayerToggle` (`@winterop-com/sokkel-ui-maps/MapLayerToggle`): a button among the map's controls
+  that shows or hides one layer, its `icon` on the controls' ground, pressed while the layer is
+  shown and named by its `label`; hold it with `visible` and `onVisibleChange` and hand the same to
+  the layer's `visible` (`defaultVisible` when the toggle holds it).
+- The contract's map-note and map-layer-toggle (preview), map-follow's camera, the primary tone of
+  zone-layer, coverage-layer and link-layer, and a track-layer track's mark, with design/ pinned at
+  sokkel-design's round for them.
 
 ## Fixed
 

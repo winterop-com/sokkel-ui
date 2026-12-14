@@ -43,6 +43,7 @@ describe('track data', () => {
             heading: 90,
             label: 'Pilot 4',
             band: null,
+            mark: null,
         })
         expect(tracks.collection.features[1].properties?.heading).toBe(0)
         expect(tracks.collection.features[1].properties?.label).toBeNull()

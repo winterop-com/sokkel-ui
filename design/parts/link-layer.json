@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
+        "sokkel-ui": {"state": "built", "as_of": "3481d46"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d22cf9d",
@@ -34,7 +34,7 @@
     "options": {
         "links": {
             "type": "rows",
-            "does": "Each link { id, from, to, tone?, path?, dashed?, measure?, rate? }: the rate how busy it is, from 0 to 1 (0.5 unless given), which the flow reads. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest), or plain, drawn in muted-foreground."
+            "does": "Each link { id, from, to, tone?, path?, dashed?, measure?, rate? }: the rate how busy it is, from 0 to 1 (0.5 unless given), which the flow reads. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground."
         },
         "path": {
             "type": "text",

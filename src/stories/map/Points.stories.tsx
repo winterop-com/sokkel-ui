@@ -5,10 +5,10 @@ import { useState } from 'react'
 import { Columns } from '@winterop-com/sokkel-ui/Layout'
 
 import { BoundaryLayer } from '@winterop-com/sokkel-ui-maps/BoundaryLayer'
-import { MapLegend } from '@winterop-com/sokkel-ui-maps/MapLegend'
+import { MapLegend, type MapLegendEntry } from '@winterop-com/sokkel-ui-maps/MapLegend'
 import { MapPopup } from '@winterop-com/sokkel-ui-maps/MapPopup'
 import { MapOverlay, MapView } from '@winterop-com/sokkel-ui-maps/MapView'
-import { PointLayer } from '@winterop-com/sokkel-ui-maps/PointLayer'
+import { PointLayer, type PointShape } from '@winterop-com/sokkel-ui-maps/PointLayer'
 import { categoricalScale, classCounts, colorOf } from '@winterop-com/sokkel-ui-maps/scale'
 import { NUMBER, places, regionName, regions, sites } from './data'
 import { Page } from './Page'
@@ -72,6 +72,35 @@ function Status() {
     )
 }
 
+/** Each status's shape, so the statuses read apart without their colors. */
+const STATUS_SHAPES: Record<string, PointShape> = { open: 'circle', closed: 'square', planned: 'diamond' }
+const shapeOf = (place: Feature) => STATUS_SHAPES[statusOf(place) ?? '']
+const SHAPE_ENTRIES: MapLegendEntry[] = status.categories.map((category) => ({
+    label: category.label,
+    color: category.color,
+    shape: STATUS_SHAPES[category.value],
+}))
+
+function Shaped() {
+    return (
+        <Page title="Sites" period="By status, November 2026">
+            <MapView label="Sites by status" className="flex-1">
+                <BoundaryLayer id="regions" data={regions} interactive={false} />
+                <PointLayer id="sites" data={places} scale={status} value={statusOf} shape={shapeOf} radius={4.5} />
+                <MapOverlay corner="bottom-left">
+                    <MapLegend
+                        title="Status"
+                        description={`${places.features.length} sites`}
+                        entries={SHAPE_ENTRIES}
+                        counts={tally.counts}
+                        className="w-44"
+                    />
+                </MapOverlay>
+            </MapView>
+        </Page>
+    )
+}
+
 function Sized({ cluster }: { cluster: boolean }) {
     return (
         <Page title="Capacity" period="People each site holds">
@@ -125,6 +154,8 @@ export default meta
 
 /** Sites colored by status, with the count in each class and one site's popup open. */
 export const Categorical: StoryObj = { name: 'Categories', render: () => <Status /> }
+/** The same sites shaped by status as well as colored, a circle, a square or a diamond, keyed in the legend in the same shapes. */
+export const Shapes: StoryObj = { name: 'Shapes', render: () => <Shaped /> }
 /** Sites sized by capacity, area growing with the value. */
 export const SizedByValue: StoryObj = { name: 'Sized', render: () => <Sized cluster={false} /> }
 /** The same sites gathered into counted clusters, which zoom in when clicked. */

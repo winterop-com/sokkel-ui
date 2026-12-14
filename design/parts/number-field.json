@@ -10,7 +10,11 @@
             "as_of": "7406f14",
             "note": "NumberField draws the labeled field, required or optional, with min and max said and the issue mark's action that puts in the bound, integer, the stepper, prefix and suffix, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift), PageUp and PageDown, scrub (by the label, or by a property row's label), the sizes, disabled and read-only. onIssueChange is own_issue, a slot the field puts its own issue in each frame it is drawn (told at once, the bound with it), and the app's issues edge a bare field."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "fb4d3f3",
+            "note": "NumberField: prefix and suffix, stepper shut at its bound, Up/Down (x10 with Shift), PageUp/PageDown, typed text read at once, bounds with Use {bound}, integer, NumberFormat, scrub by the label, bare, sizes, read only, disabled."
+        }
     },
     "summary": "A number typed in, written in one format with its unit before or after it, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
     "sources": {
@@ -237,6 +241,32 @@
     "appText": {
         "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
         "error": "Why the app refuses the value."
+    },
+    "cells": {
+        "rows": 2,
+        "padX": 1,
+        "width": "The width its column gives it, as parts/text-field.",
+        "density": "Nothing changes: the label and the control are one row each, as parts/text-field.",
+        "sizes": {"xs": {"rows": 1, "padX": 1}, "sm": {"rows": 1, "padX": 1}, "md": {"rows": 1, "padX": 1}},
+        "pieces": {
+            "control": {
+                "rows": 1,
+                "padX": 1,
+                "note": "parts/text-field's frame and one-row control at xs, sm and md alike: edge-start and edge-end at its ends in the edge's flat color for its state."
+            },
+            "prefix": {"width": "Its text and a column before the number, in muted-foreground."},
+            "suffix": {"width": "Its text after the number, a column before the stepper, in muted-foreground."},
+            "stepper": {
+                "width": "minus and plus at the control's end, a column each with a column before it, as parts/time-field's frame buttons stand.",
+                "note": "Shut at the bound it reaches: drawn in the stepper's faded ink, no press. Never a stop: its words (decrease, increase) are said in the status line while the pointer is on a button."
+            },
+            "label": {
+                "note": "With scrub the label is the handle, underlined while it scrubs (the cell's underline; the web's cursor has no cell form). A press on it and a drag sideways moves the number a step a column, the cells reading of a step a pixel, as a pixel is less than a column; the drag starts once the pointer leaves the column it pressed, so a press and a release in place focuses the input. A terminal's pointer carries no Shift, so the tenth of a step is not reached by a drag."
+            },
+            "input": {"note": "A terminal has one face: mono draws as the rest do."}
+        },
+        "glyphs": ["edge-start", "edge-end", "minus", "plus", "circle-alert", "triangle-alert"],
+        "note": "rows counts the label and the control; bare, the control alone. The issue mark and its popover are parts/text-field's, and so is the way its action (Use {bound}) is pressed from the keyboard: Enter on the mark while the popover is open, Space opening and closing it. From sokkel-tui's proposal, section c43."
     },
     "drift": []
 }

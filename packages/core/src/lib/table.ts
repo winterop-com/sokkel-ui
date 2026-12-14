@@ -26,6 +26,11 @@ export function columnName(column: { header: string; band?: string }): string {
     return column.band === undefined ? column.header : `${column.band} · ${column.header}`
 }
 
+/** A column's name on a stacked card: the word its `stackLabel` gives, else its name. */
+export function stackName(column: { header: string; band?: string; stackLabel?: boolean | string }): string {
+    return typeof column.stackLabel === 'string' ? column.stackLabel : columnName(column)
+}
+
 /** A run of side-by-side columns under one band head, or under none: the band, where the run starts, and how many columns it spans. */
 export interface ColumnBand {
     band: string | undefined

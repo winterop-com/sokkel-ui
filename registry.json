@@ -3563,6 +3563,28 @@
             }
         },
         {
+            "name": "map-layer-toggle",
+            "type": "registry:component",
+            "title": "MapLayerToggle",
+            "description": "A button among the map's controls that shows or hides one layer: the layer's icon on the controls' card ground and shadow, pressed while the layer is shown, so its state reads at a glance over any basemap, with the layer's name as its tooltip.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6",
+                "@winterop-com/sokkel-ui-maps@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-maps` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { MapLayerToggle } from '@winterop-com/sokkel-ui-maps/MapLayerToggle'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Maps"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-maps",
+                "import": "@winterop-com/sokkel-ui-maps/MapLayerToggle",
+                "exports": [
+                    "MapLayerToggle"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note"
+            }
+        },
+        {
             "name": "map-legend",
             "type": "registry:component",
             "title": "MapLegend",
@@ -3582,6 +3604,28 @@
                     "MapLegend"
                 ],
                 "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-legends--all"
+            }
+        },
+        {
+            "name": "map-note",
+            "type": "registry:component",
+            "title": "MapNote",
+            "description": "A short instruction or state over the map, in a corner: on the card's ground with the shadow the map's own controls have, so it reads over any basemap, and announced as a status as it changes.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6",
+                "@winterop-com/sokkel-ui-maps@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-maps` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Maps"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-maps",
+                "import": "@winterop-com/sokkel-ui-maps/MapNote",
+                "exports": [
+                    "MapNote"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note"
             }
         },
         {
@@ -3833,7 +3877,7 @@
             "name": "maps-point-layer",
             "type": "registry:component",
             "title": "PointLayer",
-            "description": "Points on the map, as circles colored by a scale or one color and sized by a value or one radius, each ringed in the card color so neighbors stay apart.",
+            "description": "Points on the map, as circles (or squares and diamonds, by `shape`) colored by a scale or one color and sized by a value or one radius, each ringed in the card color so neighbors stay apart.",
             "dependencies": [
                 "@winterop-com/sokkel-ui@0.41.6",
                 "@winterop-com/sokkel-ui-maps@0.41.6"

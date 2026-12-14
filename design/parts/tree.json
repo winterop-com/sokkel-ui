@@ -10,7 +10,11 @@
             "as_of": "72342c8",
             "note": "Tree draws one choice, none, or several (boxes with a dash on a branch, or replace with Cmd and Shift), rename in place with its refusal, row toggles reached by Tab from the focused row alone, the tree one tab stop, a query with its match marked, icons, meta, lazy levels (loadChildren as Tree::lazy: the loading, failed with Try again, and empty rows; childrenVersion), the app's search over the whole hierarchy with each answer's trail, its searching, failed and empty notes, trails, unavailable rows with their reason, openOnChoose, cut at the end or before the tail, the row menu from its button and a right-click, drag moves with order's bands and a closed branch opening after 600 ms held, moves from the keyboard with Alt and the arrows said in words.moved, onDrop with accepts and nodeOf (a DragData from egui's drag and drop, or carried from the keyboard by another part's grip). Not yet: a single choice made outside does not open the tree down to it; the row's words do not fade under the actions button; every row is drawn, none windowed, so a tree of tens of thousands of rows is slow; a screen reader can focus only the tree's one stop, egui having no focusable-but-not-tabbable widget, and reaches the other rows with the arrows."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "edede76",
+            "note": "One, several or no choices; query, search and lazy levels; row toggles and the row menu; rename (F2); moves by , . < >. Not yet: drag moves, order, onDrop, accepts, nodeOf; double- and right-click; modifiers with a press."
+        }
     },
     "summary": "A hierarchy a reader opens a level at a time (regions, folders, teams, a scene's objects): one row per visible node, indented by its level, with a toggle on each branch, the node's icon, its label and a short fact at its end. It chooses one row, several (with checkboxes, or as an editor's hierarchy does, with Shift and Cmd), or none. A query keeps the matches under their ancestors, marked; a large hierarchy loads a level when it is first opened and answers a search over the whole of it. As a file tree a row carries a menu, toggles such as show and lock at its end, renames in place (a refused name keeps the field open and says why under it), and moves by drag or from the keyboard. tree-select draws it in its popup.",
     "sources": {
@@ -425,6 +429,78 @@
         "refusal": "Why a name was refused, from onRename.",
         "actions": "The row menu's items.",
         "rowToggles": "Each toggle's label and icons."
+    },
+    "cells": {
+        "rows": 1,
+        "width": "The width its container gives it.",
+        "density": "Nothing changes: every row is one row whatever its 32 px.",
+        "pieces": {
+            "tree": {
+                "note": "Only the rows in view are drawn, as a terminal always does; virtualFrom and overscan have no cells meaning."
+            },
+            "row": {
+                "rows": 1,
+                "gap": 1,
+                "note": "One row. The first column is indentStart's 4 px and holds focus-mark in ring on the row with keyboard focus, the tree's form of the rowFocus ring (an inset ring needs two rows); a column at the end (8 px). Two columns of indent a level (16 px), then the toggle, the icon and a column (the 6 px gap), the checkbox and a column in multiple choice with toggle, the label, then the shut row's reason and the meta at the end, a column apart. Hover and the chosen wash ground the whole row; the chosen row in reverse video without color, as 450 is not bold in a cell. A press on the toggle opens or closes, on the checkbox adds or takes away (as Cmd does), on the row chooses; a terminal's pointer carries no Shift or Cmd, so a run and one more are Shift with the arrows, and Space."
+            },
+            "toggle": {"width": "2 columns: chevron-right closed, chevron-down open, blank on a leaf."},
+            "icon": {"width": "1 column, and a column after it."},
+            "checkbox": {"width": "1 column (checkbox-on, checkbox-off, checkbox-mixed), and a column after it."},
+            "label": {
+                "note": "Cut at its end with the ellipsis, or with cut middle before the tail labelTail finds, keeping at least four characters of the head (else the end cut), the cells head minimum as the web's. The whole label, the trail, the reason and the meta are said in the status line while the row has focus (principle 23): no floating tooltip."
+            },
+            "match": {
+                "note": "On the match's flat wash; in sixteen colors and without color underlined too, since the wash can fall to the row's own ground there."
+            },
+            "reason": {"width": "At most half the room left, a column before the meta."},
+            "rowToggles": {
+                "width": "3 columns each, an xs quiet square button: a column, the glyph, a column.",
+                "note": "The focus ring in its two side columns. Every toggle keeps its room so the meta lines up; a set one always shows, an unset one on hover or focus. They step four columns left (24 px) while the actions button shows."
+            },
+            "actions": {
+                "width": "The last 3 columns: ellipsis with a column either side.",
+                "note": "Shown while the row has hover, focus or its menu open, over the row's words (the web's fade). Tab from the focused row reaches the toggles, then the actions button, then leaves: it is a stop of its own, as a terminal has no context-menu key and the right button is the terminal's own (parts/button's cells), so the right-click's menu is not a terminal's and the button is the menu's keyboard way."
+            },
+            "renameField": {
+                "rows": 1,
+                "note": "The label's room up to the meta becomes parts/text-field's one-row control on the renameField ground, edge-start and edge-end in its edge (primary, critical once refused). A terminal's pointer reports no time, so a double-click is not read: F2 and the menu's Rename open it."
+            },
+            "refusal": {
+                "note": "A box (radius-sm's rounded corners) under the row in the refusal's paints, from the row's indent to the tree's end, over the rows below, or above the row where there is no room under it."
+            },
+            "dropLine": {
+                "note": "The row's underline in primary from its indent to its end, an overline where the drop is before it and the terminal draws one."
+            },
+            "dropInside": {
+                "note": "A box in ring round the branch's row (over the rows above and under it), or round the whole tree."
+            },
+            "loadingRow": {"note": "The spinner in the toggle's place, then words.loading."},
+            "failedRow": {
+                "note": "words.failed in the failed ink, rotate-cw and words.retry at its end: a stop of its own that the arrows reach and Enter retries, as the retry button is focusable on the web."
+            },
+            "emptyRow": {"note": "words.emptyBranch at the first child's label."},
+            "note": {
+                "note": "In place of the rows: words.searching after the spinner, words.searchFailed with the retry, or words.empty centered with a blank row above and under at regular, as parts/tree-select's note."
+            },
+            "announcer": {"note": "words.moved is said once in the status line, the live region's place."}
+        },
+        "glyphs": [
+            "focus-mark",
+            "chevron-right",
+            "chevron-down",
+            "checkbox-on",
+            "checkbox-off",
+            "checkbox-mixed",
+            "ellipsis",
+            "spinner",
+            "rotate-cw",
+            "edge-start",
+            "edge-end",
+            "box",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "Moves from the keyboard: , and . move the row a place in its level (index.json's cell rules); > moves it into the branch above and < out beside its parent, the cells keys for Alt with Right and Left (index.json's cell rules). From sokkel-tui's proposal, section c48."
     },
     "rendererSpecific": {
         "sokkel-ui": [

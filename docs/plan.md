@@ -1374,7 +1374,8 @@ Each map layer is one GeoJSON source with hover and selection as feature state, 
 areas or points draw and answer the cursor with no work per feature in React. `BoundaryLayer`
 simplifies heavy geometry once as it arrives (`simplify`) and names its areas (`label`) in a symbol
 layer that maplibre declutters, the larger areas placed first; names need a basemap with fonts.
-`PointLayer` gathers points into counted clusters, and the map fits whatever its layers draw.
+`PointLayer` gathers points into counted clusters and draws a point as a circle, a square or a
+diamond (`shape`), and the map fits whatever its layers draw.
 `GeoJsonLayer` draws any GeoJSON by its geometry, polygons as fills inside outlines, lines as lines
 and points as circles, a geometry collection part by part as one feature, in one color or a scale's
 by a property; `geoJsonEntry` keys it in a `MapLegend`, which draws a line's swatch as a stroke.
@@ -1384,7 +1385,8 @@ detail card) shares one selection with the tree: the selected feature in `--map-
 features under it in `--map-highlight` through the layers' `highlighted` ids, the rest plain, and a
 `MapLegend` whose `entries` key them from `AREA_EMPHASIS` in the colors the layers paint. `bounds`
 frames the selection, and new bounds are eased to even after the reader has moved the map.
-`controls` picks the map's own buttons (zoom, fit, full screen, and a toggle to the globe); an app
+`controls` picks the map's own buttons (zoom, fit, full screen, and a toggle to the globe), and
+`MapLayerToggle` stands among them to show or hide one layer, `MapNote` a short instruction in a corner; an app
 that offers no basemap gets the ground alone and no network, and the map draws only a basemap it
 offers. Layers leave out features whose geometry cannot be read, and the map says how many in a
 note under it, after the app's own `notes`.

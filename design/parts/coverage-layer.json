@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "0e3eea8"},
+        "sokkel-ui": {"state": "built", "as_of": "3481d46"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d22cf9d",
@@ -35,7 +35,7 @@
     "options": {
         "cones": {
             "type": "rows",
-            "does": "Each cone { id, position, range, bearing?, width?, tone? }: the range in meters, the bearing in degrees from north (0), the width in degrees (360). Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest), or plain, drawn in muted-foreground."
+            "does": "Each cone { id, position, range, bearing?, width?, tone? }: the range in meters, the bearing in degrees from north (0), the width in degrees (360). Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground."
         },
         "rings": {
             "type": "rows",

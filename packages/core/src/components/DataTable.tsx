@@ -56,7 +56,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { GROUP_HEAD_TEXT, STACK_EDIT_HEIGHT, TABLE_HEAD_ROW, TABLE_HEAD_TEXT, columnBands, columnName } from '../lib/table'
+import { GROUP_HEAD_TEXT, STACK_EDIT_HEIGHT, TABLE_HEAD_ROW, TABLE_HEAD_TEXT, columnBands, stackName } from '../lib/table'
 import { EDIT_PART, type CellAt, type EditedValue, type EditOption, type EditorKind, type EditValue } from '../lib/edit'
 import type { CellEdit, CellFocus, OpenCell, TableEditing, TableEditingContext } from './table-editing'
 import type { RowDropAt, TableRowDrag } from './table-reorder'
@@ -277,8 +277,13 @@ export interface DataColumn<T> {
      * and the code is never cut. The cell reads `stacked` from `useTableCell` to choose its shape.
      */
     stackTitle?: 'line' | 'free'
-    /** Whether the column's line in a stacked card starts with its name; without it the value takes the whole line. */
-    stackLabel?: boolean
+    /**
+     * How a stacked card names the column. A line starts with its name unless this is `false`, when
+     * the value takes the whole line. A `secondary` fact is unnamed unless this is `true` or a word,
+     * when the name follows the value as a unit does ("3 runs · $240.75 total"). A word is said in
+     * the name's place, such as a lowercase unit.
+     */
+    stackLabel?: boolean | string
     /**
      * Makes the column's cells editable, in a table given `editing`: the editor, the value it starts
      * from and the save, which runs for each cell on its own. In a stacked card the column's line is a
@@ -2252,7 +2257,10 @@ export function DataTable<T>({
                             ·
                         </span>
                     )}
-                    <span className={cn('min-w-0 truncate', index === facts.length - 1 ? 'shrink' : 'shrink-0')}>{value}</span>
+                    <span className={cn('min-w-0 truncate', index === facts.length - 1 ? 'shrink' : 'shrink-0')}>
+                        {value}
+                        {column.stackLabel !== undefined && column.stackLabel !== false && ` ${stackName(column)}`}
+                    </span>
                 </Fragment>
             ))}
         </div>
@@ -2302,10 +2310,10 @@ export function DataTable<T>({
                         >
                             {column.stackLabel !== false && (
                                 <span
-                                    title={labels.cut.has(column.id) ? columnName(column) : undefined}
+                                    title={labels.cut.has(column.id) ? stackName(column) : undefined}
                                     className="w-(--stack-label) shrink-0 truncate text-muted-foreground"
                                 >
-                                    {columnName(column)}
+                                    {stackName(column)}
                                 </span>
                             )}
                             {/* Text is cut short itself with the whole of it in its title; a part such as a chip and a code keeps its own shape. */}
@@ -3105,7 +3113,7 @@ export function DataTable<T>({
                                         (column) =>
                                             column.stackLabel !== false && (
                                                 <span key={column.id} data-label={column.id} className="block w-max whitespace-nowrap">
-                                                    {columnName(column)}
+                                                    {stackName(column)}
                                                 </span>
                                             ),
                                     )}

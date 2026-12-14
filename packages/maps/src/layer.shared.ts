@@ -182,3 +182,45 @@ export function nearLongitude(lng: number, to: number): number {
     const apart = lng - to
     return apart >= -180 && apart <= 180 ? lng : to + ((((apart + 180) % 360) + 360) % 360) - 180
 }
+
+/**
+ * A shape as a signed distance field, which maplibre colors with `icon-color` and rings with
+ * `icon-halo-color`: `draw` paints the shape on a square canvas `size` device pixels a side, then
+ * each pixel takes its distance to the shape's edge, 0.75 of full at the edge as maplibre reads it,
+ * rising inside and falling to nothing `buffer` device pixels outside.
+ */
+export function distanceField(size: number, buffer: number, draw: (context: CanvasRenderingContext2D) => void): ImageData {
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (context === null) return new ImageData(size, size)
+    draw(context)
+    const alpha = context.getImageData(0, 0, size, size).data
+    const inside = new Uint8Array(size * size)
+    for (let index = 0; index < inside.length; index += 1) inside[index] = alpha[index * 4 + 3] > 127 ? 1 : 0
+    const edges: [number, number][] = []
+    for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+            const here = inside[y * size + x]
+            const differs =
+                (x > 0 && inside[y * size + x - 1] !== here) ||
+                (x < size - 1 && inside[y * size + x + 1] !== here) ||
+                (y > 0 && inside[(y - 1) * size + x] !== here) ||
+                (y < size - 1 && inside[(y + 1) * size + x] !== here)
+            if (differs) edges.push([x, y])
+        }
+    }
+    const image = new ImageData(size, size)
+    for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+            let nearest = Infinity
+            for (const [ex, ey] of edges) nearest = Math.min(nearest, (ex - x) ** 2 + (ey - y) ** 2)
+            const reach = Math.max(0, Math.sqrt(nearest) - 0.5)
+            const signed = inside[y * size + x] === 1 ? -reach : reach
+            const value = 1 - (signed / buffer + 0.25)
+            image.data[(y * size + x) * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, value)))
+        }
+    }
+    return image
+}

@@ -10,7 +10,11 @@
             "as_of": "f2f85ae",
             "note": "TransformSpace is in the add-on crate sokkel-egui-scene: one toggle with the globe and World, or the box and Local (pressed, muted), switched by a click, Enter or Space, its tooltip naming it; the sm and md sizes, value, defaultValue and onValueChange, and the canvas's space when drawn over a SceneCanvas."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "edede76",
+            "note": "World or Local button, in the scene crate. Not yet: the icons from glyphs.json (proposal c51)."
+        }
     },
     "summary": "The switch between world and local axes for a viewport's handles: one button that says which is in use, World with a globe or Local with a box, and switches to the other when pressed; drawn pressed while local. Inside a scene-canvas and without value it shows and sets the canvas's space; elsewhere it holds the space itself or follows value. sokkel-ui's TransformSpace, in the scene add-on, on the core's toggle.",
     "sources": {
@@ -86,6 +90,27 @@
         "local": {"id": "transformSpace.local", "en": "Local"}
     },
     "appText": {},
+    "cells": {
+        "rows": 1,
+        "padX": 1,
+        "gap": 1,
+        "width": "As wide as its icon, a column and its word, a column of padding each side.",
+        "density": "Nothing changes: it is one row.",
+        "sizes": {"sm": {"rows": 1, "padX": 1, "gap": 1}, "md": {"rows": 1, "padX": 1, "gap": 1}},
+        "pieces": {
+            "button": {
+                "rows": 1,
+                "padX": 1,
+                "gap": 1,
+                "note": "One row at sm and md: a column of padding each side, the icon (globe for world, box for local), a column (4 px), the word in the help role at sm and the body role at md (500 is not bold in a cell). Pressed (local) on its flat muted, bold without color. Focus as parts/transform-tools' tool: focus-ring-start and focus-ring-end in ring beside each end; without color in reverse video."
+            },
+            "tooltip": {
+                "note": "No floating box: the status line says the label and the space's word (Space: World), as a tooltip would (principle 23)."
+            }
+        },
+        "glyphs": ["globe", "box", "focus-ring-start", "focus-ring-end"],
+        "note": "From sokkel-tui's proposal, section c51."
+    },
     "drift": [
         {
             "renderer": "sokkel-tui",

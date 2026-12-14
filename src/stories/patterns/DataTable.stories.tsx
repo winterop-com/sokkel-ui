@@ -644,6 +644,7 @@ const ACCOUNT_COLUMNS: DataColumn<Account>[] = [
         align: 'end',
         cell: (account) => account.tokens.length,
         stack: 'secondary',
+        stackLabel: 'tokens',
     },
 ]
 
@@ -680,7 +681,8 @@ function AccountList({ framed = true }: { framed?: boolean }) {
  * for an opened account). The disclosure names its account (`expandLabel`), in its tooltip too; the
  * account column is as wide as its widest name (`width: 'content'`) and the about line shares the
  * rest. Margaret's account is switched off and dimmed, as are revoked and expired tokens
- * (`rowTone`); a token about to expire is tinted.
+ * (`rowTone`); a token about to expire is tinted. Stacked on a phone, the count of tokens is named
+ * after it (`stackLabel: 'tokens'`).
  */
 export const AccountTokens: StoryObj = { name: 'Account tokens', render: () => <AccountList /> }
 

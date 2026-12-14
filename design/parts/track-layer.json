@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "67997fe"},
+        "sokkel-ui": {"state": "built", "as_of": "b8d1a86"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "bf83556",
@@ -33,7 +33,7 @@
     "options": {
         "tracks": {
             "type": "rows",
-            "does": "Each track { id, position (lon, lat), heading?, speed? (meters a second), affiliation, kind, label?, trail?, band? }. The affiliation is friend, hostile, neutral, unknown or pending; the kind vessel, aircraft, vehicle, sensor, satellite or other."
+            "does": "Each track { id, position (lon, lat), heading?, speed? (meters a second), affiliation, kind, label?, trail?, band?, mark? }. The affiliation is friend, hostile, neutral, unknown or pending; the kind vessel, aircraft, vehicle, sensor, satellite or other. The mark is circle, square or diamond: a small shape at the symbol's upper right in the track's color, ringed in card as the symbol is, for what the track is beyond its kind, such as a square for a vehicle carrying a load; a legend keys it with a swatch of the same shape."
         },
         "trails": {"type": "boolean", "default": true, "does": "Draws each track's trail."},
         "labels": {"type": "boolean", "default": true, "does": "Writes each track's label beside it."},
@@ -212,7 +212,8 @@
             "The frames stop when nothing moves, when the page is hidden and when the map is off the screen; motion is reduced by useReducedMotion.",
             "Labels and cluster counts are written in the map's overlay, since a basemap without fonts writes no text: labels where the layer draws its tracks, counts where the map draws its clusters.",
             "Selection and hover are feature state, so they stay on as the sources are told of moves.",
-            "trackLegendEntries and trackCounts key the affiliations in a MapLegend; plotCourse and courseAt give a track's course and where it is drawn along it."
+            "trackLegendEntries and trackCounts key the affiliations in a MapLegend; plotCourse and courseAt give a track's course and where it is drawn along it.",
+            "A mark is a second symbol layer over the tracks, its images the point shapes PointLayer draws (distance fields made in code), not turned with the heading."
         ]
     },
     "drift": [

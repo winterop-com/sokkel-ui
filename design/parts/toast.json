@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "1217812"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "2cd5396",
-            "note": "Drawn: the five types with their marks, title, description, one action and the close; the timeout held while pointed at; limit 3, the stack peeking 12 and 10 percent smaller, the open column 12 apart; the 500 ms motion and the swipe. Not yet: the marks in their type's ink, the region's name and its keys (F6, Tab, Escape), priority and its announcement, and motion stilled when reduced."
+            "as_of": "9bb6d83",
+            "note": "Drawn: the five types with their marks in their type's ink, title, description, one action and the close; limit 3, the stack peeking 12 and 10 percent smaller, the open column 12 apart; the 500 ms motion, stilled when motion is off, and the swipe; a region named by words.region, F6 to the newest toast, Tab and Escape, priority (high is an alert dialog, said assertively), timers held on hover and focus. Not yet: the hidden alert itself (an assertive node stands in; proposal f3)."
         },
         "sokkel-tui": {"state": "built", "as_of": "4ab8d2b"}
     },
@@ -19,7 +19,8 @@
             "packages/core/src/components/ui/toast.shared.ts",
             "packages/core/src/components/ui/button.tsx",
             "packages/core/src/components/ui/spinner.tsx"
-        ]
+        ],
+        "sokkel-egui": ["crates/core/src/widgets/toast.rs (Toast, Toaster, ToastPriority, ToasterWords)"]
     },
     "anatomy": {
         "region": "Where the toasts stand: the window's bottom end corner, 16 in from the bottom and the end, at most 384 wide; below 640 it spans the window less 16 at each side. Named words.region, announced politely as toasts arrive, and reached from anywhere with F6.",
@@ -244,14 +245,19 @@
             "The window in the background holds the timers too, and a touch outside the toasts lets them run again.",
             "The stack is drawn with CSS custom properties Base UI sets on each toast (--toast-index, --toast-height, --toast-offset-y and the swipe's movement), and the motion with transitions on transform, opacity and height.",
             "The close's hit area is an after box 8 beyond it (after:-inset-2)."
+        ],
+        "sokkel-egui": [
+            "Through AccessKit: the region has the region role with a polite liveness and is named words.region; each toast is a dialog node (an alert dialog at high priority) named by its title and described by its description; a high priority toast has an assertive liveness of its own in place of the hidden alert.",
+            "egui moves the focus before a part hears the key: Tab past the last toast, or Shift Tab before the first, rests on the next control for one frame before the focus goes back to where F6 took it from, and Escape is heard as the focus leaves the toast it was in.",
+            "The motion and the swipe come to rest at once while egui's animation time is 0 (motion off)."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "marks, keys and announcement not yet",
-            "spec": "This spec.",
-            "today": "As of 2cd5396 (crates/core/src/widgets/toast.rs), Toaster draws the marks in popover-foreground and error's in destructive; there is no region word, no F6, Tab or Escape and no focus on a toast; priority is not taken and nothing is announced; the motion runs when motion is reduced. ToasterWords has close only."
+            "what": "the hidden alert",
+            "spec": "A high priority toast is also said through a hidden alert while focus is outside the toasts.",
+            "today": "As of 9bb6d83, the high priority toast's own node is assertive in place of the hidden alert (proposal f3)."
         }
     ]
 }

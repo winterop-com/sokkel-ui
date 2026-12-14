@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "c591e75"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "a917ce2",
-            "note": "DashboardPanel draws the frame, the head with title and subtitle, a PanelFigure beside the title (dropping under it when the two do not fit), actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans. Not yet: loading, empty, failed with Retry, and the stale mark."
+            "state": "built",
+            "as_of": "9bb6d83",
+            "note": "DashboardPanel draws the frame, the head with title and subtitle, a PanelFigure beside the title (dropping under it when the two do not fit), actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans; loading (dimmed with a sliding bar after 300 ms), empty, failed with Retry and technical details, and the stale mark with since."
         },
         "sokkel-tui": {
             "state": "built",
@@ -301,18 +301,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "gaps",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, DashboardPanel has no loading (no bar after 300 ms, no body at half strength), no empty (only the chart panels write words.empty in their own body), no error with technical and Retry, and no stale mark. PanelWords holds expand, menu, close and away but not empty, failed, retry or stale. The head, its rules, the foot, the spans by grid width and the 176-wide menu match."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the head's figure",
-            "spec": "figure: value, unit, change with its arrow, compared, beside the title.",
-            "today": "No figure."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "the head's figure",

@@ -21,6 +21,8 @@ import type { LngLat } from './geometry'
 import { useGeoJsonLayer, useLabelBoxes, useProjectedPoints, useRenderedPoints, type PlacedText, type PreparedData } from './layer'
 import { LABEL_RANK, state, groundAt } from './layer.shared'
 import { SELECTION_COLOR } from './scale'
+import type { PointShape } from './PointLayer'
+import { SHAPE_RADIUS, shapeImages } from './PointLayer.shared'
 import {
     BAND_TONES,
     COAST,
@@ -96,6 +98,11 @@ export interface Track {
      * and its trail are painted in that band's color in place of the affiliation's.
      */
     band?: string
+    /**
+     * A small mark at the symbol's upper right in the track's color, for what it is beyond its kind,
+     * such as a square for a vehicle carrying goods; keyed in a legend by a swatch of that shape.
+     */
+    mark?: PointShape
 }
 
 /** The names of the affiliations and the kinds, which a legend of the tracks says. */
@@ -112,6 +119,15 @@ export interface TrackData {
 }
 /** How long a moving track takes to settle onto a new report, in milliseconds, unless the layer says. */
 const BLEND = 1_000
+
+/** A track's mark's radius as a share of the symbol's size. */
+const MARK_SHARE = 0.17
+
+/** How far right and up a mark stands from its track's point, in the mark image's own pixels: at the symbol's corner. */
+const MARK_OFFSET = (0.4 / MARK_SHARE) * SHAPE_RADIUS
+
+/** Each kind's symbol and each mark's shape, drawn once for every map. */
+const trackImages = () => ({ ...symbols(), ...shapeImages() })
 
 /** How a layer moves its tracks: whether it moves them on, for how long, and how long each settles. */
 export interface TrackPace {
@@ -781,6 +797,7 @@ function trackStage(
                 if (mover.headed) put(changeOf(heads, track.id), 'affiliation', track.affiliation)
             }
             if (was.kind !== track.kind) put(changeOf(points, track.id), 'kind', track.kind)
+            if (was.mark !== track.mark) put(changeOf(points, track.id), 'mark', track.mark ?? null)
             if (was.label !== track.label) {
                 put(changeOf(points, track.id), 'label', track.label ?? null)
                 named = true
@@ -1015,6 +1032,7 @@ export function TrackLayer({
     })
 
     const iconSize = reach(size / (ICON / 2), on.scale)
+    const markSize = reach((size * MARK_SHARE) / SHAPE_RADIUS, on.scale)
     const { source } = useGeoJsonLayer({
         id,
         data: data.tracks,
@@ -1028,7 +1046,7 @@ export function TrackLayer({
                       clusterProperties: { hostile: ['+', ['case', ['==', ['get', 'affiliation'], 'hostile'], 1, 0]] },
                   },
         colors: layerColors,
-        images: symbols,
+        images: trackImages,
         sdf: true,
         holdData: true,
         interactive,
@@ -1135,6 +1153,24 @@ export function TrackLayer({
                         'icon-halo-width': 1.25,
                     },
                 },
+                {
+                    id: `${source}-mark`,
+                    type: 'symbol',
+                    source,
+                    filter: ['all', single, ['==', ['typeof', ['get', 'mark']], 'string']],
+                    layout: {
+                        'icon-image': ['concat', 'wui-point-', ['get', 'mark']],
+                        'icon-size': markSize,
+                        'icon-offset': [MARK_OFFSET, -MARK_OFFSET],
+                        'icon-allow-overlap': true,
+                        'icon-ignore-placement': true,
+                    },
+                    paint: {
+                        'icon-color': color,
+                        'icon-halo-color': resolved.ring,
+                        'icon-halo-width': 1.25,
+                    },
+                },
             ]
             if (clusterOptions !== undefined) {
                 layers.push({
@@ -1155,10 +1191,11 @@ export function TrackLayer({
     })
 
     // The symbols' size is a layout property, which the layer sets itself when it changes.
-    const iconKey = JSON.stringify(iconSize)
+    const iconKey = JSON.stringify([iconSize, markSize])
     useEffect(() => {
-        if (map.getLayer(`${source}-symbol`) === undefined) return
-        map.setLayoutProperty(`${source}-symbol`, 'icon-size', JSON.parse(iconKey) as number | ExpressionSpecification)
+        const [symbol, mark] = JSON.parse(iconKey) as (number | ExpressionSpecification)[]
+        if (map.getLayer(`${source}-symbol`) !== undefined) map.setLayoutProperty(`${source}-symbol`, 'icon-size', symbol)
+        if (map.getLayer(`${source}-mark`) !== undefined) map.setLayoutProperty(`${source}-mark`, 'icon-size', mark)
     }, [map, source, iconKey])
 
     const moving = motion !== false && !reduced

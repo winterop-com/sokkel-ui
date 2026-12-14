@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "de9aaf0"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Drawn: the inverted box (12 by 6, radius-md, text.help, at most 320) 6 from its trigger, its arrow, 500 ms under the pointer, at once on keyboard focus, and tap with tip-hold. Not yet: side and align (always under), key caps, a delay group, Escape and the finger hit area."
+            "as_of": "9bb6d83",
+            "note": "Drawn: the inverted box (12 by 6, radius-md, text.help, at most 320) 6 from its trigger, its arrow, 500 ms under the pointer, at once on keyboard focus, and tap with tip-hold; side (top, bottom, left, right, inline-start, inline-end) and align with fallbacks, top by default, key caps, delay group, Escape. Not yet: the finger hit area on a trigger the app draws (proposal f2)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -30,7 +30,7 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control the tooltip speaks for. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size.",
+        "trigger": "The control the tooltip speaks for. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size. The hit area is the trigger's own, given by the part that draws it (parts/button and the other parts that draw a trigger), not something the tooltip adds.",
         "box": "The line on the foreground ground in the background's ink: one line as wide as its words up to 320, then wrapping. Beside the trigger, above it by default, 6 away, centered on it, so the arrow clears the trigger.",
         "arrow": "A 10 square turned 45 degrees at the box's edge toward the trigger, in the box's ground.",
         "keys": "The key that does the same, after the words: a small key cap on a wash of the background over the box's ground."
@@ -90,7 +90,10 @@
             "note": "Turned 45 degrees, half of it out past the box's edge."
         },
         "keys": {"height": 20, "padX": 4, "text": "text.badge", "radius": "radius-sm", "note": "At least 20 wide."},
-        "trigger": {"phoneHitArea": "spacing-finger"}
+        "trigger": {
+            "phoneHitArea": "spacing-finger",
+            "note": "The trigger's own hit area, as the part that draws the trigger gives it (parts/button's phoneHitArea and phoneMinHeight)."
+        }
     },
     "layout": {
         "maxWidth": 320,
@@ -166,29 +169,24 @@
             "The rail's collapsed entries (parts/rail) and SwitchField's help mark show in this tooltip too; no part draws a tooltip of its own."
         ],
         "sokkel-egui": [
-            "tooltip(response, text) shows it under a resting pointer or with keyboard focus; tooltip_shown(response, text) shows it whatever the pointer does.",
-            "egui's Popup with PopupKind::Tooltip.",
-            "Hover comes from last frame's rects; the delay counts from the first frame the pointer is over the trigger."
+            "Tooltip::new(text) with side, align and keys, shown with .show(response); tooltip(response, text) and tooltip_shown(response, text) are its short forms, and tooltip_group shares one delay group among the tooltips inside it.",
+            "egui's Popup with PopupKind::Tooltip, moved to the other side where there is no room.",
+            "Hover comes from last frame's rects; the delay counts from the first frame the pointer is over the trigger.",
+            "The tooltip is laid on a Response after its trigger was laid out and sensed, so it cannot widen what the trigger takes; the library's controls take a finger on a phone themselves (proposal f2)."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "side",
-            "spec": "Above the trigger by default, centered; side and align as options.",
-            "today": "As of ebf2a56, tooltip() always draws under the trigger (RectAlign::BOTTOM); no side or align option. Its 6 gap (since c82bd69) is the spec's."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "arrow",
             "spec": "A 10 square turned 45 degrees, half of it out past the box's edge.",
-            "today": "As of ebf2a56, a triangle 10 wide at the box's edge, 5 out toward the trigger."
+            "today": "As of 9bb6d83, a triangle 10 wide at the box's edge, 5 out toward the trigger."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, the tooltip draws the box on the foreground ground in the background's ink, radius-md, padded 12 by 6, text.help, at most 320 wide, with its arrow, after 500 ms under the pointer or at once on keyboard focus, and held tip-hold after a tap. Not yet: keys, side and align, a delay group, Escape, and the finger hit area below 768."
+            "what": "finger hit area",
+            "spec": "The trigger's own spacing-finger hit area below 768.",
+            "today": "As of 9bb6d83, the library's controls take a finger themselves (a button grows to spacing-finger; IconButton's xs keeps its size with a finger-square hit area); a trigger the app draws has what the app gives it, since the tooltip cannot widen it (proposal f2)."
         }
     ]
 }
