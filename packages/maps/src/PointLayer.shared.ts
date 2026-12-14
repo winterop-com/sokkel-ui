@@ -1,10 +1,34 @@
 import type { ExpressionSpecification } from 'maplibre-gl'
-import { type RenderedPoint, type PixelBox } from './layer'
+import { ID_PROPERTY } from './context.shared'
+import type { LngLat } from './geometry'
+import { type RenderedPoint, type PixelBox, type PreparedData } from './layer'
 import { distanceField, state, overlaps } from './layer.shared'
 import type { PointShape, PointSize } from './PointLayer'
 
 /** The feature property a layer stores each point's size value under. */
 export const SIZE_PROPERTY = '__size'
+
+/** The feature property that marks the point held up while it is dragged. */
+export const LIFTED_PROPERTY = '__lifted'
+
+/**
+ * A layer's points drawn where the reader moved them, the `lifted` one marked as held; the same
+ * data when none moved and none is held. What the points are, and the bounds the map fits, stay.
+ */
+export function withPositions(data: PreparedData, positions: ReadonlyMap<string, LngLat>, lifted: string | null): PreparedData {
+    if (positions.size === 0 && lifted === null) return data
+    const features = data.collection.features.map((feature) => {
+        const id = feature.properties?.[ID_PROPERTY] as string
+        const at = positions.get(id)
+        if (at === undefined && id !== lifted) return feature
+        return {
+            ...feature,
+            geometry: at === undefined ? feature.geometry : { type: 'Point' as const, coordinates: at },
+            properties: { ...feature.properties, [LIFTED_PROPERTY]: id === lifted },
+        }
+    })
+    return { ...data, collection: { ...data.collection, features } }
+}
 
 /** The feature property a layer stores each point's shape under. */
 export const SHAPE_PROPERTY = '__shape'
