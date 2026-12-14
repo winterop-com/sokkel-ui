@@ -382,6 +382,7 @@ const CORE_AREAS: Record<string, string> = {
     InlineEdit: 'Forms and inputs',
     InlineField: 'Forms and inputs',
     NumberField: 'Forms and inputs',
+    PhoneNumber: 'Data display',
     OneTimeCodeField: 'Forms and inputs',
     MoneyField: 'Forms and inputs',
     MoneyChoiceField: 'Forms and inputs',
