@@ -28,7 +28,7 @@
     },
     "map": {
         "engines": ["maplibre"],
-        "start": 174.4,
+        "start": 174.6,
         "lazy": 341.6,
         "css": 58.9
     },
