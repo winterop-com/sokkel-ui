@@ -368,6 +368,8 @@
     "conversationHistory.unpin": "Unpin",
     "copyButton.copied": "Copied",
     "copyButton.copy": "Copy",
+    "countdown.ended": "Time is up",
+    "countdown.left": "{remaining} left",
     "cron.at": "at {times}",
     "cron.both": "{days}, when it falls {weekdays}",
     "cron.daily": "every day {time}",

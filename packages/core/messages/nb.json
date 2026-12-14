@@ -368,6 +368,8 @@
     "conversationHistory.unpin": "Løsne",
     "copyButton.copied": "Kopiert",
     "copyButton.copy": "Kopier",
+    "countdown.ended": "Tiden er ute",
+    "countdown.left": "{remaining} igjen",
     "cron.at": "kl. {times}",
     "cron.both": "{days}, når dagen faller {weekdays}",
     "cron.daily": "hver dag {time}",
