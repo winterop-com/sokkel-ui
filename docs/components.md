@@ -54,7 +54,7 @@ in (`geo`).
 
 - [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 318 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
-- [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
+- [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 22 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
 - [`@winterop-com/sokkel-ui-terminal`](#winterop-com-sokkel-ui-terminal): 2 modules
 - [`@winterop-com/sokkel-ui-scene`](#winterop-com-sokkel-ui-scene): 5 modules
@@ -547,7 +547,9 @@ in (`geo`).
 | **MapFollow** | `@winterop-com/sokkel-ui-maps/MapFollow` | Keeps the map centered on one moving thing, such as the selected track, for as long as it is drawn: each new position is eased to, the camera is held so the map no longer fits its layers, and a banner in a corner says what is followed, with a button that lets it go. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |
 | **MapGoTo** | `@winterop-com/sokkel-ui-maps/MapGoTo` | A small field over the map that takes a position as "lat, lon" (`60.39, 5.32`, or with hemisphere letters, `60.39 N, 5.32 E`) and flies there on Enter, holding the camera from then on. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |
 | **MapLayerList** | `@winterop-com/sokkel-ui-maps/MapLayerList` | The map's layers as a panel of cards, topmost first: each with its name and a button that shows or hides it, its legend on an inset ground, and its opacity under a rule. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-geojson--one-color) |
+| **MapLayerToggle** | `@winterop-com/sokkel-ui-maps/MapLayerToggle` | A button among the map's controls that shows or hides one layer: the layer's icon on the controls' card ground and shadow, pressed while the layer is shown, so its state reads at a glance over any basemap, with the layer's name as its tooltip. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note) |
 | **MapLegend** | `@winterop-com/sokkel-ui-maps/MapLegend` | The key to a map's colors, in a card, or bare inside a panel that frames it already. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-legends--all) |
+| **MapNote** | `@winterop-com/sokkel-ui-maps/MapNote` | A short instruction or state over the map, in a corner: on the card's ground with the shadow the map's own controls have, so it reads over any basemap, and announced as a status as it changes. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note) |
 | **MapPopup** | `@winterop-com/sokkel-ui-maps/MapPopup` | A card over the map, pointing at a feature or a position: a title, rows of names and values, and an optional action. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-geojson--one-color) |
 | **MapRuler** | `@winterop-com/sokkel-ui-maps/MapRuler` | A ruler over the map: while it is on, a click sets its first point, the line follows the cursor to wherever the second click sets the other, and a chip at the line's middle says the distance along the great circle and the bearing from the first point (`38.1 km · 047°`). | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |
 | **MapView**, MapOverlay | `@winterop-com/sokkel-ui-maps/MapView` | A maplibre map over a basemap, with its layers and overlays as children. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-camera--fly-to) |
