@@ -161,7 +161,9 @@ of the core's parts (`scripts/design-system/parts.ts`) bundled as one script on 
 with React from the page and the core's stylesheet, each with a live preview in Tidevann's data, a
 guide from its doc comment, `docs/components.md` and its props, and its types. The add-ons, the
 other themes, the compact density and the other text sizes stay out, as its brand book says.
-`--out <dir>` writes it elsewhere. It is published by hand, marked as synced from code.
+`--out <dir>` writes it elsewhere. It is published by hand, marked as synced from code; a re-sync
+passes `--created <iso>`, the published artifact's `createdOnFiles.at`, so it keeps its creation
+date, and uploads only the files that changed, `design-system.json` last.
 
 ## The design contract
 
