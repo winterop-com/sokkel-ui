@@ -88,6 +88,14 @@
             "types": "./dist/LinkLayer.shared.d.ts",
             "import": "./dist/LinkLayer.shared.js"
         },
+        "./MapArea": {
+            "types": "./dist/MapArea.d.ts",
+            "import": "./dist/MapArea.js"
+        },
+        "./MapArea.shared": {
+            "types": "./dist/MapArea.shared.d.ts",
+            "import": "./dist/MapArea.shared.js"
+        },
         "./MapCompass": {
             "types": "./dist/MapCompass.d.ts",
             "import": "./dist/MapCompass.js"

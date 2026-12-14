@@ -76,6 +76,14 @@ release and empties it.
   the thing's id (with the feature pressed, or the thing's first part when it is selected otherwise),
   and every part of it, in every layer, takes the selection's look; `flyToSelected` flies to its
   first part. A feature of no group is selected by its own id as before.
+- `MapArea` (`@winterop-com/sokkel-ui-maps/MapArea`): a tool to draw an area on a map and adjust
+  it by hand, in the selection's ink. Its button (or `active`) starts drawing: a drag with a pointer
+  or a finger draws a box corner to corner, or a circle out from its center (`shape`), the map holding
+  still meanwhile, and Enter draws one in the middle of the view. Handles then adjust it, dragged or
+  focused and moved with the arrow keys: a box's corners and middle, a circle's center and edge;
+  Delete on one clears it. Hold it with `area`, `defaultArea` and `onAreaChange(area)`, a
+  `DrawnArea` with its outline as `positions`, its `bounds`, its `center` and a circle's `radius` in
+  meters (`mapArea.*` words). `boxArea` and `circleArea` make one to open on.
 - `MapNote` (`@winterop-com/sokkel-ui-maps/MapNote`): a short instruction or state in a map corner
   (`corner`, the top left by default), on the card's ground with the controls' shadow so it reads
   over any basemap, with an optional `icon`, announced as a status.
