@@ -45,6 +45,7 @@ jobs:
             - run: bun run test
             - run: bun scripts/build-tokens.ts --check
             - run: bun run components -- --check
+            - run: bun run registry -- --check
             - run: bun run messages -- --check
             - run: bun run message-ids -- --check
             - run: bun run emoji-data -- --check

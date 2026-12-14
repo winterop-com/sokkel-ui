@@ -743,9 +743,6 @@ Should:
 - **A design system for decks and mockups.** Built from the repo itself (the tokens, the
   component screenshots and `docs/components.md`), so slides and mockups made with AI design tools
   match the apps. Never a hand-kept copy.
-- **A machine-readable registry.** `llms.txt` and `docs/components.md` point agents at the parts;
-  what remains is a form agent tools read directly (a shadcn-style registry), each item pointing at
-  the package, none shipping a copy.
 
 ## Not planned
 

@@ -214,6 +214,7 @@ first in its `<head>`. Given the same defaults as `useAppearance`, it starts in 
 ## Docs
 
 - [Component index](https://github.com/winterop-com/sokkel-ui/blob/main/docs/components.md): every exported component by package and area, with its import path, what it is and a story that shows it
+- [Registry](https://winterop-com.github.io/sokkel-ui/r/registry.json): the same parts and the hooks in the shadcn registry schema, one item each at `https://winterop-com.github.io/sokkel-ui/r/<name>.json` (`data-table`, `primitives-button`, `chart`, `use-copy`); an item names the packages at the current version as its `dependencies` and the path to import it by in `meta.import`, and carries no files, so nothing is copied
 - [README](https://github.com/winterop-com/sokkel-ui/blob/main/README.md): what is in the library, install, styles, themes and optional peer dependencies
 - [Charts](https://github.com/winterop-com/sokkel-ui/blob/main/docs/charts.md): how charts are drawn from rows, the kinds and the fields they read
 - [Plan](https://github.com/winterop-com/sokkel-ui/blob/main/docs/plan.md): what the library holds and why
