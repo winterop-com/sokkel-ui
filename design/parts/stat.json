@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "d9d91c0"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "cb26531",
-            "note": "Drawn from the spec: the plain stat (dot, unit, change, note, trend) and the tile, a control only with href or selectable; a value is never cut. Not yet: direction and the minus sign."
+            "state": "built",
+            "as_of": "a917ce2",
+            "note": "Drawn from the spec: the plain stat (dot, unit, change with its arrow by direction, else down for a leading - or U+2212, note, trend) and the tile, a control only with href or selectable; a value is never cut."
         },
         "sokkel-tui": {
             "state": "built",

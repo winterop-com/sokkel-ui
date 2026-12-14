@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0c39160"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "fbe73ef",
-            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is off. A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link. Not yet: fill, columns."
+            "state": "built",
+            "as_of": "a917ce2",
+            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is off. A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link. fill and columns as status_wall_columns (sokkel-ui's statusWallColumns)."
         },
         "sokkel-tui": {
             "state": "built",
