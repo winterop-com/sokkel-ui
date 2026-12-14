@@ -45,6 +45,8 @@ release and empties it.
   typed: Other opens a `MoneyField` under the choices with the focus in it, held to `min` and `max`;
   nothing is chosen until a press unless a value is given (`moneyChoiceField.other`,
   `moneyChoiceField.amount`).
+- `ChoiceList`'s choices take `aside`: a value at the row's end in tabular figures, such as a price
+  (a `Money`, with `was` for a lowered one) or a count, lined up down the list.
 
 ## Fixed
 
