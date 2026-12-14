@@ -59,7 +59,11 @@ export function Banner({ tone = 'info', icon, actions, open = true, onOpenChange
             <p className="min-w-0 flex-1 basis-3xs text-sm">{children}</p>
             {actions !== undefined && <div className="ms-auto flex shrink-0 items-center gap-2">{actions}</div>}
             {onOpenChange !== undefined && (
-                <IconButton label={words.dismiss} className="shrink-0 text-current" onClick={() => onOpenChange(false)}>
+                <IconButton
+                    label={words.dismiss}
+                    className={cn('shrink-0 text-current', actions === undefined && 'ms-auto')}
+                    onClick={() => onOpenChange(false)}
+                >
                     <X aria-hidden />
                 </IconButton>
             )}
