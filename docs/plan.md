@@ -882,6 +882,15 @@ values held from outside (`values`, `onValuesChange`) it asks a typed address as
 pane is a bar over the form. The art that ships, `LevelBars` and `FlowLines`, is drawn from a seed in the
 theme's primary and muted inks and holds still when motion is reduced; an app may pass its own.
 
+`SignUp` is its twin for making an account, on the same two panes: the person's name, an email
+address and a new password with its rule under it (`minLength`) and `autocomplete="new-password"`,
+and a link back to signing in. Each field is checked as it stands and its issue shows at its end once
+it is left, every issue at once when the form is sent with any, so `onSubmit` hears only values that
+pass; the server's own refusals (`issues`, by field) show at once. The app's own `fields` stand
+first, each with an optional `check`. `Setup` is the screen a fresh installation opens on, built on
+it: the installation's own fields under a heading, then the first account under another, with no
+link to signing in.
+
 DataTable is the one table, for five rows or fifty thousand: only the rows in view are drawn, at
 the density's one row height, so 50k rows sort, scroll and select at once; rows that grow to fit
 their cells are an option for short listings. It sorts from its heads, selects with a bulk bar or

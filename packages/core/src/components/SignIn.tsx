@@ -1,26 +1,16 @@
 'use client'
 
-import { ArrowRight, AtSign, CircleAlert, Eye, EyeOff, Globe, KeyRound, Lock, User } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AtSign, Globe, KeyRound, Lock, User } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { useThemeName } from '../hooks/use-theme-name'
+import { type DesktopWindow } from '../lib/desktop'
 import { cn } from '../lib/cn'
-import { useTrafficLights, type DesktopWindow } from '../lib/desktop'
-import { trafficLightsStyle, windowPressHandler } from '../lib/desktop.shared'
-import { useDesktopFullscreen } from '../lib/fullscreen'
-import { readStored, writeStored } from '../lib/stored'
 import { CheckboxField } from './CheckboxField'
-import { Field } from './Field'
-import { ResizeHandle } from './ResizeHandle'
-import { Alert, AlertDescription } from './ui/alert'
-import { Button } from './ui/button'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './ui/input-group'
+import { Door, DoorAlternatives, DoorHead, DoorInput, DoorSubmit, doorRise } from './door'
 import { Spinner } from './ui/spinner'
 import { useWords } from '../lib/words'
 import {
-    BRAND_MIN,
     SIGN_IN_PART,
-    keptWidth,
     openingField,
     refusedField,
     rememberSettles,
@@ -117,7 +107,6 @@ export interface SignInWords {
 }
 
 const EMPTY: SignInValues = { server: '', user: '', password: '', token: '', remember: false }
-const FORM_ROOM = 480
 
 /** What the form asks for: the way in, whether a server address is typed, and what may be left empty. */
 export interface SignInAsks {
@@ -129,84 +118,6 @@ export interface SignInAsks {
 
 /** A field of the form's own. */
 export type SignInField = 'server' | 'user' | 'password' | 'token'
-
-/** A text input with an icon at its start, when given, and, for a secret, a button at its end that shows it. */
-function IconInput({
-    id,
-    label,
-    icon,
-    value,
-    onChange,
-    placeholder,
-    type = 'text',
-    secret = false,
-    mono = false,
-    optional = false,
-    autoFocus,
-    autoComplete,
-    name,
-    required = false,
-    held,
-    inputRef,
-    words,
-}: {
-    id: string
-    label: string
-    icon: ReactNode
-    value: string
-    onChange: (value: string) => void
-    placeholder: string
-    type?: string
-    secret?: boolean
-    mono?: boolean
-    optional?: boolean
-    autoFocus?: boolean
-    autoComplete?: string
-    name: string
-    required?: boolean
-    /** While a try is under way: the field keeps focus but takes no typing. */
-    held: boolean
-    inputRef: (input: HTMLInputElement | null) => void
-    words: SignInWords
-}) {
-    const [shown, setShown] = useState(false)
-    return (
-        <Field id={id} label={label} hint={optional ? words.optional : undefined}>
-            <InputGroup className={cn('h-11', held && 'opacity-50')}>
-                {icon !== null && <InputGroupAddon className="pl-3.5">{icon}</InputGroupAddon>}
-                <InputGroupInput
-                    ref={inputRef}
-                    id={id}
-                    name={name}
-                    type={secret && !shown ? 'password' : type}
-                    value={value}
-                    placeholder={placeholder}
-                    autoFocus={autoFocus}
-                    autoComplete={autoComplete}
-                    required={required}
-                    readOnly={held}
-                    aria-disabled={held || undefined}
-                    spellCheck={mono || secret ? false : undefined}
-                    className={cn('h-full', icon === null ? 'pl-3.5' : 'pl-2', mono && 'font-mono')}
-                    onChange={(event) => onChange(event.target.value)}
-                />
-                {secret && (
-                    <InputGroupAddon align="inline-end" className="pr-2">
-                        <InputGroupButton
-                            size="xs"
-                            square
-                            aria-label={shown ? words.hide : words.show}
-                            aria-pressed={shown}
-                            onClick={() => setShown(!shown)}
-                        >
-                            {shown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-                        </InputGroupButton>
-                    </InputGroupAddon>
-                )}
-            </InputGroup>
-        </Field>
-    )
-}
 
 export interface SignInProps {
     /** The app's mark, drawn in the current ink. */
@@ -367,18 +278,6 @@ export function SignIn({
 }: SignInProps) {
     const words = useWords(SIGN_IN_PART, given)
     const id = useId()
-    const theme = useThemeName()
-    const root = useRef<HTMLDivElement>(null)
-    const brand = useRef<HTMLElement>(null)
-    const [dragged, setDragged] = useState<number | null>(() => (widthKey === undefined ? null : keptWidth(readStored(widthKey))))
-    const drag = (width: number) => {
-        setDragged(width)
-        if (widthKey !== undefined) writeStored(widthKey, String(width))
-    }
-    const undrag = () => {
-        setDragged(null)
-        if (widthKey !== undefined) writeStored(widthKey, null)
-    }
     const [own, setOwn] = useState<SignInValues>(() => {
         const kept = rememberKey === undefined ? '' : rememberedUser(rememberKey)
         return { ...EMPTY, ...(kept === '' ? {} : { user: kept, remember: true }), ...defaultValues }
@@ -445,7 +344,6 @@ export function SignIn({
         },
         [],
     )
-    const firstFact = facts[0]
     const icon = (node: ReactNode) => (icons ? node : null)
     /** What the probe heard, as the brand pane and the phone's bar say it. */
     const heard =
@@ -467,280 +365,173 @@ export function SignIn({
                   ...(heard === undefined || heard === null ? [] : [{ label: words.probeVersion, value: heard }]),
                   ...facts,
               ]
-    const dark = brandScheme === 'dark'
-    const windowDrag = desktop === undefined ? undefined : ''
-    const lights = useTrafficLights(desktop)
-    useDesktopFullscreen(desktop)
-    const maxBrand = () => Math.max(BRAND_MIN, (root.current?.offsetWidth ?? BRAND_MIN + FORM_ROOM) - FORM_ROOM)
-
-    /** Each part of the form rises a beat after the one before. */
-    const rise = (step: number): { className?: string; style?: CSSProperties } =>
-        reveal ? { className: 'animate-[rise-in_420ms_ease-out_both]', style: { animationDelay: `${String(step * 60)}ms` } } : {}
-
-    const markBox = (size: 'large' | 'small') =>
-        mark === undefined ? null : (
-            <span
-                className={cn(
-                    'flex shrink-0 items-center justify-center',
-                    markTile && 'rounded-surface bg-primary text-primary-foreground',
-                    size === 'large' ? 'size-18 [&_svg]:size-10' : 'size-10 [&_svg]:size-6',
-                )}
-            >
-                {mark}
+    /** What the phone's bar says at its end: what the probe heard, or the first fact's value. */
+    const bar =
+        probe === undefined ? undefined : (
+            <span className="flex min-w-0 flex-1 basis-0 items-baseline justify-end gap-2 font-mono text-xs text-muted-foreground">
+                <span className="min-w-0 truncate">{probe.server}</span>
+                {heard !== undefined && heard !== null && <span className="shrink-0">{heard}</span>}
             </span>
         )
-
-    /** The brand's ground, dark in every scheme when asked, in the document's theme; the wide pane and the phone's bar alike. */
-    const ground = (node: ReactNode, wrap: string) =>
-        dark ? (
-            <div className={cn('dark scheme-dark', wrap)}>
-                <div data-theme-scope={theme} className="flex size-full bg-brand-ground text-foreground">
-                    {node}
-                </div>
-            </div>
-        ) : (
-            <div className={cn('flex bg-brand-ground text-foreground', wrap)}>{node}</div>
-        )
+    const rise = doorRise(reveal)
 
     return (
-        <div
-            ref={root}
-            data-slot="sign-in"
-            className={cn('@container flex min-h-svh w-full bg-background text-foreground', className)}
-            style={{ ...trafficLightsStyle(desktop), '--brand-width': brandWidth } as CSSProperties}
-            onMouseDown={windowPressHandler(desktop)}
+        <Door
+            slot="sign-in"
+            mark={mark}
+            markTile={markTile}
+            name={name}
+            art={art}
+            facts={shownFacts}
+            bar={bar}
+            brandWidth={brandWidth}
+            brandScheme={brandScheme}
+            resizable={resizable}
+            widthKey={widthKey}
+            desktop={desktop}
+            seam={words.seam}
+            className={className}
         >
-            <div className="flex w-full flex-1 flex-col @3xl:flex-row">
-                {ground(
-                    <header
-                        data-window-drag={windowDrag}
-                        className={cn(
-                            'flex w-full items-center gap-3 border-b border-border px-5 py-4',
-                            lights && 'ps-(--spacing-traffic-lights)',
-                        )}
-                    >
-                        {markBox('small')}
-                        <span className="min-w-0 truncate text-detail-title">{name}</span>
-                        {/* The fact takes only the room the name leaves, so the name is cut short last. */}
-                        {probe !== undefined ? (
-                            <span className="flex min-w-0 flex-1 basis-0 items-baseline justify-end gap-2 font-mono text-xs text-muted-foreground">
-                                <span className="min-w-0 truncate">{probe.server}</span>
-                                {heard !== undefined && heard !== null && <span className="shrink-0">{heard}</span>}
-                            </span>
-                        ) : (
-                            firstFact !== undefined && (
-                                <span className="min-w-0 flex-1 basis-0 truncate text-right font-mono text-xs text-muted-foreground">
-                                    {firstFact.value}
-                                </span>
-                            )
-                        )}
-                    </header>,
-                    'shrink-0 @3xl:hidden',
-                )}
-                <aside
-                    ref={brand}
-                    data-window-drag={windowDrag}
-                    className="hidden shrink-0 @3xl:flex @3xl:w-(--brand-width) @3xl:max-w-[calc(100%-30rem)] @3xl:min-w-80"
-                    // The dragged width sits on the pane's own style, where the seam's drag writes it, so a reset clears both.
-                    style={dragged === null ? undefined : { width: dragged }}
-                >
-                    {ground(
-                        <div className="flex size-full flex-col gap-10 p-12">
-                            <div className="flex min-h-0 flex-1 items-end">{art}</div>
-                            <div className="flex flex-col gap-8">
-                                <div className="flex min-w-0 items-center gap-5">
-                                    {markBox('large')}
-                                    <span className="min-w-0 text-brand-name wrap-break-word">{name}</span>
-                                </div>
-                                {shownFacts.length > 0 && (
-                                    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-10 gap-y-1">
-                                        {shownFacts.map((fact, index) => (
-                                            <div key={index} className="contents">
-                                                <dt className="text-help text-muted-foreground">{fact.label}</dt>
-                                                <dd className="min-w-0 truncate font-mono text-xs leading-5">{fact.value}</dd>
-                                            </div>
-                                        ))}
-                                    </dl>
-                                )}
-                            </div>
-                        </div>,
-                        'size-full',
+            <form
+                className="flex w-full max-w-md flex-col gap-5"
+                aria-busy={busy}
+                onSubmit={(event) => {
+                    event.preventDefault()
+                    if (!ready) return
+                    if (rememberKey !== undefined) {
+                        const keep = !remember || values.remember
+                        // Forgetting happens at once; keeping waits until the try has gone through.
+                        if (!keep) rememberUser(rememberKey, '')
+                        pending.current = keep ? { user: values.user.trim(), error } : null
+                    }
+                    onSubmit(values)
+                }}
+            >
+                <DoorHead eyebrow={eyebrow} title={words.title} description={description} rise={rise(0)} />
+                <div className={cn('flex flex-col gap-4', rise(1).className)} style={rise(1).style}>
+                    {serverField && (
+                        <DoorInput
+                            id={`${id}-server`}
+                            label={words.server}
+                            icon={icon(<Globe aria-hidden />)}
+                            type="url"
+                            mono
+                            autoFocus={asked || opening === 'server'}
+                            autoComplete="url"
+                            name="server"
+                            required
+                            inputRef={input('server')}
+                            placeholder={words.serverHint}
+                            value={values.server}
+                            onValueChange={set('server')}
+                            held={busy}
+                            words={words}
+                        />
                     )}
-                </aside>
-                {resizable && (
-                    <ResizeHandle
-                        target={brand}
-                        size={dragged ?? undefined}
-                        onSize={drag}
-                        min={BRAND_MIN}
-                        max={maxBrand()}
-                        onReset={undrag}
-                        label={words.seam}
-                        className="hidden @3xl:block"
-                    />
-                )}
-                <main className="flex min-w-0 flex-1 justify-start px-5 py-8 @3xl:items-center @3xl:justify-center @3xl:p-12">
-                    <form
-                        className="flex w-full max-w-md flex-col gap-5"
-                        aria-busy={busy}
-                        onSubmit={(event) => {
-                            event.preventDefault()
-                            if (!ready) return
-                            if (rememberKey !== undefined) {
-                                const keep = !remember || values.remember
-                                // Forgetting happens at once; keeping waits until the try has gone through.
-                                if (!keep) rememberUser(rememberKey, '')
-                                pending.current = keep ? { user: values.user.trim(), error } : null
-                            }
-                            onSubmit(values)
-                        }}
-                    >
-                        <div className={cn('flex flex-col gap-1.5', rise(0).className)} style={rise(0).style}>
-                            {eyebrow !== undefined && <p className="text-eyebrow text-primary-ink uppercase">{eyebrow}</p>}
-                            <h1 className="text-welcome-title">{words.title}</h1>
-                            {description !== undefined && <p className="text-sm text-muted-foreground">{description}</p>}
-                        </div>
-                        <div className={cn('flex flex-col gap-4', rise(1).className)} style={rise(1).style}>
-                            {serverField && (
-                                <IconInput
-                                    id={`${id}-server`}
-                                    label={words.server}
-                                    icon={icon(<Globe aria-hidden />)}
-                                    type="url"
-                                    mono
-                                    autoFocus={asked || opening === 'server'}
-                                    autoComplete="url"
-                                    name="server"
-                                    required
-                                    inputRef={input('server')}
-                                    placeholder={words.serverHint}
-                                    value={values.server}
-                                    onChange={set('server')}
+                    {server === 'looking' && (
+                        <p role="status" className="flex items-center gap-2 text-help text-muted-foreground">
+                            <Spinner className="size-3.5" aria-hidden />
+                            {words.looking}
+                        </p>
+                    )}
+                    {server === 'found' && !asked && (
+                        <p className="flex text-help">
+                            <button
+                                type="button"
+                                disabled={busy}
+                                className="rounded-mini text-primary-ink underline-offset-2 outline-none hover:underline focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid disabled:opacity-disabled"
+                                onClick={() => {
+                                    setAsked(true)
+                                    onChangeServer?.()
+                                }}
+                            >
+                                {words.changeServer}
+                            </button>
+                        </p>
+                    )}
+                    {children ??
+                        (method === 'token' ? (
+                            <DoorInput
+                                id={`${id}-token`}
+                                label={words.token}
+                                icon={icon(<KeyRound aria-hidden />)}
+                                secret
+                                mono
+                                optional={credentialsOptional}
+                                autoFocus={opening === 'token'}
+                                autoComplete="current-password"
+                                name="token"
+                                required={!credentialsOptional}
+                                inputRef={input('token')}
+                                placeholder={words.tokenHint}
+                                value={values.token}
+                                onValueChange={set('token')}
+                                held={busy}
+                                words={words}
+                            />
+                        ) : (
+                            <>
+                                <DoorInput
+                                    id={`${id}-user`}
+                                    label={email ? words.email : words.user}
+                                    icon={icon(email ? <AtSign aria-hidden /> : <User aria-hidden />)}
+                                    type={email ? 'email' : 'text'}
+                                    optional={credentialsOptional}
+                                    autoFocus={opening === 'user'}
+                                    autoComplete="username"
+                                    name={email ? 'email' : 'username'}
+                                    required={!credentialsOptional}
+                                    inputRef={input('user')}
+                                    placeholder={email ? words.emailHint : words.userHint}
+                                    value={values.user}
+                                    onValueChange={set('user')}
                                     held={busy}
                                     words={words}
                                 />
-                            )}
-                            {server === 'looking' && (
-                                <p role="status" className="flex items-center gap-2 text-help text-muted-foreground">
-                                    <Spinner className="size-3.5" aria-hidden />
-                                    {words.looking}
-                                </p>
-                            )}
-                            {server === 'found' && !asked && (
-                                <p className="flex text-help">
-                                    <button
-                                        type="button"
-                                        disabled={busy}
-                                        className="rounded-mini text-primary-ink underline-offset-2 outline-none hover:underline focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid disabled:opacity-disabled"
-                                        onClick={() => {
-                                            setAsked(true)
-                                            onChangeServer?.()
-                                        }}
-                                    >
-                                        {words.changeServer}
-                                    </button>
-                                </p>
-                            )}
-                            {children ??
-                                (method === 'token' ? (
-                                    <IconInput
-                                        id={`${id}-token`}
-                                        label={words.token}
-                                        icon={icon(<KeyRound aria-hidden />)}
-                                        secret
-                                        mono
-                                        optional={credentialsOptional}
-                                        autoFocus={opening === 'token'}
-                                        autoComplete="current-password"
-                                        name="token"
-                                        required={!credentialsOptional}
-                                        inputRef={input('token')}
-                                        placeholder={words.tokenHint}
-                                        value={values.token}
-                                        onChange={set('token')}
-                                        held={busy}
-                                        words={words}
-                                    />
-                                ) : (
-                                    <>
-                                        <IconInput
-                                            id={`${id}-user`}
-                                            label={email ? words.email : words.user}
-                                            icon={icon(email ? <AtSign aria-hidden /> : <User aria-hidden />)}
-                                            type={email ? 'email' : 'text'}
-                                            optional={credentialsOptional}
-                                            autoFocus={opening === 'user'}
-                                            autoComplete="username"
-                                            name={email ? 'email' : 'username'}
-                                            required={!credentialsOptional}
-                                            inputRef={input('user')}
-                                            placeholder={email ? words.emailHint : words.userHint}
-                                            value={values.user}
-                                            onChange={set('user')}
-                                            held={busy}
-                                            words={words}
-                                        />
-                                        <IconInput
-                                            id={`${id}-password`}
-                                            label={words.password}
-                                            icon={icon(<Lock aria-hidden />)}
-                                            secret
-                                            optional={optional !== undefined}
-                                            autoFocus={opening === 'password'}
-                                            autoComplete="current-password"
-                                            name="password"
-                                            required={optional === undefined}
-                                            inputRef={input('password')}
-                                            placeholder={words.passwordHint}
-                                            value={values.password}
-                                            onChange={set('password')}
-                                            held={busy}
-                                            words={words}
-                                        />
-                                    </>
-                                ))}
-                            {remember && (
-                                <CheckboxField
-                                    label={words.remember}
-                                    checked={values.remember}
-                                    onCheckedChange={(checked) => change({ remember: checked })}
-                                    disabled={busy}
+                                <DoorInput
+                                    id={`${id}-password`}
+                                    label={words.password}
+                                    icon={icon(<Lock aria-hidden />)}
+                                    secret
+                                    optional={optional !== undefined}
+                                    autoFocus={opening === 'password'}
+                                    autoComplete="current-password"
+                                    name="password"
+                                    required={optional === undefined}
+                                    inputRef={input('password')}
+                                    placeholder={words.passwordHint}
+                                    value={values.password}
+                                    onValueChange={set('password')}
+                                    held={busy}
+                                    words={words}
                                 />
-                            )}
-                        </div>
-                        <div className={cn('flex flex-col gap-3', rise(2).className)} style={rise(2).style}>
-                            {failed && (
-                                <Alert variant="destructive">
-                                    <CircleAlert aria-hidden />
-                                    <AlertDescription className="text-destructive">{error}</AlertDescription>
-                                </Alert>
-                            )}
-                            {/* A shut submit stays focusable, so focus is kept through a try. */}
-                            <Button
-                                type="submit"
-                                size="lg"
-                                aria-disabled={!ready || undefined}
-                                className={cn('h-11 w-full', busy && 'cursor-progress')}
-                            >
-                                {busy && <Spinner data-icon="inline-start" />}
-                                {busy ? words.busy : words.submit}
-                                {!busy && <ArrowRight data-icon="inline-end" aria-hidden />}
-                            </Button>
-                        </div>
-                        {alternatives !== undefined && (
-                            <div className={cn('flex flex-col gap-5', rise(3).className)} style={rise(3).style}>
-                                <div className="flex items-center gap-3 text-help text-muted-foreground">
-                                    <span className="h-px flex-1 bg-border" />
-                                    {words.or}
-                                    <span className="h-px flex-1 bg-border" />
-                                </div>
-                                <div className="flex flex-col gap-2 *:h-11 *:w-full">{alternatives}</div>
-                            </div>
-                        )}
-                        {footer !== undefined && <div className="text-help text-muted-foreground">{footer}</div>}
-                    </form>
-                </main>
-            </div>
-        </div>
+                            </>
+                        ))}
+                    {remember && (
+                        <CheckboxField
+                            label={words.remember}
+                            checked={values.remember}
+                            onCheckedChange={(checked) => change({ remember: checked })}
+                            disabled={busy}
+                        />
+                    )}
+                </div>
+                <DoorSubmit
+                    error={error}
+                    failed={failed}
+                    busy={busy}
+                    ready={ready}
+                    label={words.submit}
+                    busyLabel={words.busy}
+                    rise={rise(2)}
+                />
+                {alternatives !== undefined && (
+                    <DoorAlternatives or={words.or} rise={rise(3)}>
+                        {alternatives}
+                    </DoorAlternatives>
+                )}
+                {footer !== undefined && <div className="text-help text-muted-foreground">{footer}</div>}
+            </form>
+        </Door>
     )
 }
