@@ -95,6 +95,21 @@ a module in neither the map nor that list, a private module in the map, an impor
 map does not export from the packages, the stories, the examples, the tools or the docs, and a
 component without its `<Component>Props`.
 
+Agents find the parts three ways, all made from the packages: `llms.txt` (the packages, how to
+install and import them, the rules an app follows), `docs/components.md` (every exported component
+with its import path, what it is and a story, written by `bun run components`) and `registry.json`,
+the same parts and the hooks in the shadcn registry schema, for agent tools that read a registry.
+`bun run registry` writes it from what the components index reads. An item is one module, named by
+its import path (`data-table`, `primitives-button`, `chart`, `media-bar`, `use-copy`), of type
+`registry:ui` for a primitive, `registry:component` for any other part and `registry:hook` for a
+hook, with the first sentence of its doc comment, the published packages at the current version as
+its `dependencies` (the core, and the add-on it is in), and its package, import path, exports and
+story in `meta`. No item carries `files`: a registry's CLI installs the package, and the item's
+`docs` show the import, so nothing is copied into an app. Pages serves it beside Storybook, at
+`r/registry.json`, with an item's own file at `r/<name>.json`. CI and the release fail when
+`registry.json` is not what the sources make (`bun run registry -- --check`), so the release PR that
+moves the version runs `bun run registry` with it.
+
 Each package carries the library alone: `dist/`, the sources beside it and its styles (the core
 also its tokens), with no stories, story fixtures or tests. Each package's `styles.css` (every
 package but the domain add-ons, which draw no components and have none) is Tailwind source that

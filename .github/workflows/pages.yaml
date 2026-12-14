@@ -1,7 +1,8 @@
 name: storybook
 
 # Publishes main's Storybook on every push to main, without waiting for CI (as merges do not), and
-# beside it, under examples/, every example's web app with an index of them. The examples never
+# beside it, under r/, the shadcn registry of the parts, and under examples/, every example's web app
+# with an index of them. The examples never
 # hold Storybook back: when they fail to build, Storybook is published without them and the run
 # still fails, on its last step, so the failure shows.
 on:
@@ -35,6 +36,8 @@ jobs:
             - run: npm install -g "bun@$(cat .bun-version)"
             - run: bun install --frozen-lockfile
             - run: bun run build-storybook
+            # The shadcn registry beside it, under r/: registry.json and an item file for each part.
+            - run: bun run registry -- --out storybook-static/r
             # chromium takes each example's still for the index; without it the index has cards without stills.
             - id: browser
               continue-on-error: true
