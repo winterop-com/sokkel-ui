@@ -64,6 +64,11 @@ release and empties it.
   shapes drawn small at its symbol's corner in its color, for what it is beyond its kind. A
   `MapLegendEntry`'s `shape` (and `MapLegendShape`) takes these shapes, so the legend keys them
   alike.
+- `PointLayer` takes `draggable` and `onPositionChange(id, position)`: a reader moves its points,
+  every one or those a function passes, by dragging with a pointer or a finger (the point follows
+  under it, lifted a little while held, and Escape puts it back) or, with a point selected and the
+  map's canvas focused, by the arrow keys (Shift for a longer step). The app hears where each was set
+  down and keeps it in its data; until the layer is given new data the point stays where it was put.
 - `MapNote` (`@winterop-com/sokkel-ui-maps/MapNote`): a short instruction or state in a map corner
   (`corner`, the top left by default), on the card's ground with the controls' shadow so it reads
   over any basemap, with an optional `icon`, announced as a status.

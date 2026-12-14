@@ -1373,7 +1373,9 @@ areas or points draw and answer the cursor with no work per feature in React. `B
 simplifies heavy geometry once as it arrives (`simplify`) and names its areas (`label`) in a symbol
 layer that maplibre declutters, the larger areas placed first; names need a basemap with fonts.
 `PointLayer` gathers points into counted clusters and draws a point as a circle, a square or a
-diamond (`shape`), and the map fits whatever its layers draw.
+diamond (`shape`), and the map fits whatever its layers draw. With `draggable` a reader moves its
+points by hand, by pointer, finger or the arrow keys, through maplibre's own events (no drawing
+library on top), and `onPositionChange` hands the app where each was set down.
 `GeoJsonLayer` draws any GeoJSON by its geometry, polygons as fills inside outlines, lines as lines
 and points as circles, a geometry collection part by part as one feature, in one color or a scale's
 by a property; `geoJsonEntry` keys it in a `MapLegend`, which draws a line's swatch as a stroke.
