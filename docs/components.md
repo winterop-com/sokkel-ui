@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 315 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 316 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 20 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -321,6 +321,7 @@ in (`geo`).
 | **ItemHeading** | `@winterop-com/sokkel-ui/ItemHeading` | The heading of one thing, as `ItemCard` draws it: its name, or its code when it has none, with the code drawn once in the code face, under the name (`stacked`) or beside it on one line (`inline`). | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-item-heading--stacked) |
 | **JsonTree** | `@winterop-com/sokkel-ui/JsonTree` | A JSON value as a tree that folds: objects and lists open to `open` levels deep, and a folded one shows how many entries it holds. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data--tree) |
 | **LineBadge** | `@winterop-com/sokkel-ui/LineBadge` | A transit line's code in its color: a small solid block, as a departure board, a timetable or a notice names a line. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-line-badge--one) |
+| **LineItems** | `@winterop-com/sokkel-ui/LineItems` | Lines of money with their total, as a bill or a receipt lists them: each line's label (with a `detail` under it) and its sum at the right in tabular figures, so the sums line up at their last digit. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-line-items--short) |
 | **ListingBar** | `@winterop-com/sokkel-ui/ListingBar` | The bar over a listing, as `DataTable` draws its own: the search and the count on the first line, the tools on a line of their own under them, wrapping from the left edge. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-listing-bar--short) |
 | **ListRow**, ListRows | `@winterop-com/sokkel-ui/ListRow` | One row of a list that is not a table: a title over a muted second line, an optional `icon` before them and an `aside` at the end. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-list-row--plain) |
 | **MetaLine** | `@winterop-com/sokkel-ui/MetaLine` | Small facts about a thing on one line, joined by a separator: an artist and a year, a count of views and an age. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-meta-line--facts) |

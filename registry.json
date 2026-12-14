@@ -3300,6 +3300,27 @@
             }
         },
         {
+            "name": "line-items",
+            "type": "registry:component",
+            "title": "LineItems",
+            "description": "Lines of money with their total, as a bill or a receipt lists them: each line's label (with a `detail` under it) and its sum at the right in tabular figures, so the sums line up at their last digit.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { LineItems } from '@winterop-com/sokkel-ui/LineItems'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Data display"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/LineItems",
+                "exports": [
+                    "LineItems"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-line-items--short"
+            }
+        },
+        {
             "name": "link",
             "type": "registry:component",
             "title": "Link",

@@ -739,6 +739,7 @@
     "leave.question": "Vil du forlate uten å lagre?",
     "letter.attached": "Har vedlegg",
     "letter.to": "til {names}",
+    "lineItems.total": "Totalt",
     "loading.label": "Laster",
     "loading.page": "Laster siden",
     "logView.clear": "Tøm",
