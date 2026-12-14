@@ -4696,6 +4696,27 @@
             }
         },
         {
+            "name": "no-access",
+            "type": "registry:component",
+            "title": "NoAccess",
+            "description": "The full-window screen for an account that is signed in but cannot use the app, drawn outside the shell: the app's bar with its `mark` and `name`, and under it, centered, a title saying there is no access and the `reason` why, who is signed in (`account`, with a `detail` such as the address and the `image`, or else the initial), and Sign out, with an `action` of the app's beside it, such as asking for access.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.41.6"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { NoAccess } from '@winterop-com/sokkel-ui/NoAccess'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Actions, dialogs and feedback"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/NoAccess",
+                "exports": [
+                    "NoAccess"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-no-access--plain"
+            }
+        },
+        {
             "name": "not-found",
             "type": "registry:component",
             "title": "NotFound",

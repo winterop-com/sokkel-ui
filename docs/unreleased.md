@@ -14,6 +14,9 @@ release and empties it.
 - `Setup` (`@winterop-com/sokkel-ui/Setup`), the screen a fresh installation opens on: `SignUp` with
   the installation's own `fields` under one heading and the first account under another, its own
   words (`setup.*`) for the title and the verb.
+- `NoAccess` (`@winterop-com/sokkel-ui/NoAccess`), the full-window screen for a signed-in account
+  that cannot use the app: the app's bar (`mark`, `name`), the `reason`, who is signed in (`account`,
+  `detail`, `image`) and Sign out (`onSignOut`, `busy`), with the app's own `action` beside it.
 - `SignIn` takes `identifier="email"`: the first field asks for an email address, named "Email"
   (`signIn.email`), drawn with the email keyboard and checked as an address, still `autocomplete`
   `username` for the password manager. It reaches the app as `values.user` as before, so nothing

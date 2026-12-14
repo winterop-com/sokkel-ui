@@ -920,6 +920,14 @@
             "types": "./dist/components/PageHeader.shared.d.ts",
             "import": "./dist/components/PageHeader.shared.js"
         },
+        "./NoAccess": {
+            "types": "./dist/components/NoAccess.d.ts",
+            "import": "./dist/components/NoAccess.js"
+        },
+        "./NoAccess.shared": {
+            "types": "./dist/components/NoAccess.shared.d.ts",
+            "import": "./dist/components/NoAccess.shared.js"
+        },
         "./NotFound": {
             "types": "./dist/components/NotFound.d.ts",
             "import": "./dist/components/NotFound.js"

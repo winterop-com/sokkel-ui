@@ -892,6 +892,10 @@ first, each with an optional `check`. `Setup` is the screen a fresh installation
 it: the installation's own fields under a heading, then the first account under another, with no
 link to signing in.
 
+`NoAccess` is the full-window screen, outside the shell, for an account that is signed in but cannot
+use the app: the app's bar, then the reason, who is signed in, and Sign out, with an `action` of the
+app's beside it, such as asking for access.
+
 DataTable is the one table, for five rows or fifty thousand: only the rows in view are drawn, at
 the density's one row height, so 50k rows sort, scroll and select at once; rows that grow to fit
 their cells are an option for short listings. It sorts from its heads, selects with a bulk bar or
