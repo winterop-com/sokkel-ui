@@ -25,7 +25,7 @@ import {
 import { useState, type ReactNode } from 'react'
 
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
-import { Rail, type RailEntry, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
+import { Rail, RailTabs, type RailEntry, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
@@ -37,7 +37,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { routerLink } from '../fixtures/router'
 import { pictureOf } from '../fixtures/portraits'
 import { TidevannMark } from '../fixtures/TidevannMark'
-import { Row } from '@winterop-com/sokkel-ui/Layout'
+import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /**
  * The app's navigation down the left of the window. As a strip it is the narrow column a team chat
@@ -284,6 +284,20 @@ export const Counts: StoryObj = {
         <Frame>
             <Rail variant="strip" mark={<TidevannMark className="size-5" />} name="Tidevann" groups={strip(true)} foot={STRIP_FOOT} />
         </Frame>
+    ),
+}
+
+/**
+ * The rail's places as a phone's tab bar along the foot of the window, each its icon over its label,
+ * Home shown on the accent's wash, with the counts and the dot at the icons' corners. `Shell` draws it
+ * from the rail's own groups with `phoneNav="tabs"`.
+ */
+export const Tabs: StoryObj = {
+    globals: { viewport: { value: 'w390', isRotated: false } },
+    render: () => (
+        <Stack gap="none" justify="end" className="h-svh bg-background">
+            <RailTabs groups={strip(true)} count={5} label="Places" />
+        </Stack>
     ),
 }
 

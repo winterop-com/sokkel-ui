@@ -1228,6 +1228,7 @@
     "shell.openPalette": "Open the command palette",
     "shell.openShortcuts": "Show the keyboard shortcuts",
     "shell.panelTabs": "Panel",
+    "shell.places": "Places",
     "shell.showPanel": "Show the panel",
     "shortcutsDialog.general": "General",
     "shortcutsDialog.sequence": "then",

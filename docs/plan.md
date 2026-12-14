@@ -340,7 +340,9 @@ draws one. A screen that knows only its trail states it with `useShellTrail(trai
 the `TopBar` in `Shell`'s `top` draws it in place of its own, keeping its search, palette button and
 actions. A `PageHeader` inside the shell states its `trail` the same way rather than drawing it
 (`trailInTop`, the default there), so a page never draws a second trail; outside a shell it draws
-the trail over its title. A screen's head that stays in view while its content scrolls, its `PageHeader` and tabs,
+the trail over its title. With `phoneNav="tabs"` a phone also finds the rail's first places
+(`phoneTabs`) in a tab bar along the window's foot (`RailTabs`), fed from the rail's own groups,
+its ground running on under the home indicator; the whole rail stays in the drawer. A screen's head that stays in view while its content scrolls, its `PageHeader` and tabs,
 goes in `ShellHead`, held above the shell's scroller in the page's inset over a rule (`inset={false}`
 for a head that draws its own edges), the content still the one scroller `useScrollMemory` follows.
 That scroller's bar is `--scrollbar-width` (10px) on a solid track that keeps its room whether or

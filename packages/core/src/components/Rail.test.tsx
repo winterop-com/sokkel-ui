@@ -2,7 +2,8 @@ import { Disc3, Radio } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { Rail, RAIL_SIZE, railShows, railViewAfter, type RailBody, type RailGroup, type RailState } from './Rail'
+import { Rail, RAIL_SIZE, RailTabs, railShows, railViewAfter, type RailBody, type RailGroup, type RailState } from './Rail'
+import { railTabs, samePlaces } from './Rail.shared'
 import { ShellDrawer } from './shell-context'
 
 const GROUPS: RailGroup[] = [
@@ -290,5 +291,48 @@ describe('Rail strip without labels', () => {
 
     it('puts a count over the icon, as the collapsed rail does', () => {
         expect(strip()).toMatch(/aria-label="Saved"[\s\S]*?ring-sidebar[^>]*>3</)
+    })
+})
+
+describe('RailTabs', () => {
+    const places: RailGroup[] = [
+        {
+            id: 'listen',
+            entries: [
+                { id: 'library', label: 'Library', icon: Disc3, href: '#library', active: true },
+                { id: 'radio', label: 'Radio', icon: Radio, href: '#radio', count: 3 },
+                { id: 'plain', label: 'Plain', href: '#plain' },
+            ],
+        },
+        {
+            id: 'more',
+            entries: [
+                { id: 'more', label: 'More', icon: Radio, entries: [{ id: 'saved', label: 'Saved', href: '#saved', active: false }] },
+            ],
+        },
+    ]
+
+    it('holds the first places with an icon that lead somewhere, as many as it is told', () => {
+        expect(railTabs(places, 4).map((entry) => entry.id)).toEqual(['library', 'radio'])
+        expect(railTabs(places, 1).map((entry) => entry.id)).toEqual(['library'])
+    })
+
+    it('marks the place shown and names the bar', () => {
+        const page = renderToStaticMarkup(<RailTabs groups={places} label="Places" />)
+        expect(page).toContain('aria-label="Places"')
+        expect(page).toMatch(/<a [^>]*href="#library"[^>]*aria-current="page"|<a [^>]*aria-current="page"[^>]*href="#library"/)
+        expect(page).not.toMatch(/href="#radio"[^>]*aria-current/)
+        expect(page).toContain('>3<')
+        expect(page).not.toContain('Plain')
+    })
+
+    it('tells the same places from changed ones', () => {
+        const again = places.map((group) => ({ ...group, entries: group.entries.map((entry) => ({ ...entry })) }))
+        expect(samePlaces(places, again)).toBe(true)
+        const moved = places.map((group) => ({
+            ...group,
+            entries: group.entries.map((entry) => ({ ...entry, active: entry.id === 'radio' })),
+        }))
+        expect(samePlaces(places, moved)).toBe(false)
     })
 })
