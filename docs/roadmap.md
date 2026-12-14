@@ -6,7 +6,13 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.41.4** is the latest release (2026-12-13): a headline figure in a panel's head (`figure` on
+- **0.41.5** is the latest release (2026-12-14): wall screens. `Kiosk`'s `scale="room"` sizes the
+  type to the screen, `useWakeLock` keeps it awake and `useAutoReload` takes a new build;
+  `DepartureBoard` and `ActivityList` `fit` their rows to their height (`useFitRows`), departures
+  take `tone` and `statusWord`, `StatusWall` takes `fill` and `columns`, `MapView` takes
+  `labelScale`, the typed chart panels show a failed read, and an activity's action can be a link;
+  `AlertTicker` moves on under reduced motion. Contract 0.41.5.
+- **0.41.4** (2026-12-13): a headline figure in a panel's head (`figure` on
   `DashboardPanel` and the chart panels), `HeatmapPanel`'s `firstRow`, `StreetRoute` sign-in art,
   and `direction` on `Stat` and `StatPanel`, whose arrows now read the minus sign U+2212; fixed:
   `StatPanel`'s narrow head and `Rating`'s plural. Contract 0.41.4.

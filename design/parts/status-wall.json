@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "f0e8943"},
+        "sokkel-ui": {"state": "built", "as_of": "0c39160"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "fbe73ef",
