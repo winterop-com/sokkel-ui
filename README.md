@@ -69,6 +69,9 @@ around in the app.
   `--radius`, and give the frame's parts their own look: section and page heads, a table's head and
   zebra, the editor's ground and gutter, the scroll bars, the shell's foot and the palette's insets.
   `$parts` in `tokens.json` lists each of those tokens and what it changes.
+- `bun run design-system` writes the library's look as a Design System artifact for decks and
+  mockups (the tokens, fonts, a brand book and live previews of thirty parts) into
+  `dist/design-system/project/`, built from the repository each time.
 
 ## Storybook
 

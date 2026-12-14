@@ -152,6 +152,17 @@ raises its budget in the same PR. The forms page imports only the core package, 
 page the maps package and the music page the media package. `forms-lean` is the forms page on
 `styles-base.css` and its modules' lists of sources, so the lean path is measured too.
 
+The design system for decks and mockups is made from the repository too, never kept by hand.
+`bun run design-system` writes the files of a Design System artifact (the format AI design tools
+read when they build slides and mockups) into `dist/design-system/project/`: tidevann's tokens in
+light and dark from `tokens.json`, with a usage note on each and every text pair it names checked
+at 4.5:1 in both schemes; the faces the core ships; a brand book and a themes section; and thirty
+of the core's parts (`scripts/design-system/parts.ts`) bundled as one script on `window.Sokkel`
+with React from the page and the core's stylesheet, each with a live preview in Tidevann's data, a
+guide from its doc comment, `docs/components.md` and its props, and its types. The add-ons, the
+other themes, the compact density and the other text sizes stay out, as its brand book says.
+`--out <dir>` writes it elsewhere. It is published by hand, marked as synced from code.
+
 ## The design contract
 
 sokkel-design (`winterop-com/sokkel-design`) is the contract sokkel-ui and the native renderer both
