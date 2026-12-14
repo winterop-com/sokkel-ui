@@ -45,7 +45,7 @@ import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { WizardView } from '@winterop-com/sokkel-ui/StepIndicator'
 import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
-import { NEW_JOB_STEPS, useNewJob } from '../dialogs/flows'
+import { FIRST_RUN, FirstRun, NEW_JOB_STEPS, useNewJob } from '../dialogs/flows'
 import { RunsListing } from '../RunsListing'
 import { RUN_FIELDS, WEEK_RUNS } from '../fixtures/weekRuns'
 import { DAY, lanesFrom, NOW } from '../fixtures/schedules'
@@ -478,9 +478,9 @@ function railAt(place: string): RailGroup[] {
  * dialog, down the side (or along the top), the step's body under the page's title, and Cancel,
  * Back and Next across the foot, Next shut with its reason while the step is not ready.
  */
-function NewJobPage({ layout, width }: { layout?: 'side' | 'top'; width?: 'form' | 'wide' | 'full' }) {
+function NewJobPage({ layout, width, after = false }: { layout?: 'side' | 'top'; width?: 'form' | 'wide' | 'full'; after?: boolean }) {
     const [collapsed, setCollapsed] = useState(false)
-    const job = useNewJob(1)
+    const job = useNewJob(after ? NEW_JOB_STEPS.length : 1)
     return (
         <TooltipProvider>
             <Shell
@@ -514,12 +514,27 @@ function NewJobPage({ layout, width }: { layout?: 'side' | 'top'; width?: 'form'
                     current={job.step}
                     onCurrentChange={job.setStep}
                     why={job.why}
-                    count={job.count}
-                    finish={job.finish(() => job.setStep(0))}
+                    count={job.step < NEW_JOB_STEPS.length ? job.count : undefined}
+                    finish={job.finish(() => job.setStep(after ? NEW_JOB_STEPS.length : 0))}
+                    after={
+                        after
+                            ? {
+                                  ...FIRST_RUN,
+                                  actions: (
+                                      <>
+                                          <Button variant="outline" size="sm" onClick={() => job.setStep(0)}>
+                                              New job
+                                          </Button>
+                                          <Button size="sm">Open job</Button>
+                                      </>
+                                  ),
+                              }
+                            : undefined
+                    }
                     onCancel={() => job.setStep(0)}
-                    footer="Draft saved"
+                    footer={after && job.step >= NEW_JOB_STEPS.length ? undefined : 'Draft saved'}
                 >
-                    {job.body}
+                    {after && job.step >= NEW_JOB_STEPS.length ? <FirstRun /> : job.body}
                 </WizardView>
             </Shell>
         </TooltipProvider>
@@ -684,6 +699,9 @@ export const NewJobTop: StoryObj = { name: 'Steps on top', render: () => <NewJob
 
 /** The same page given its whole width (`width="full"`), as a step that is a map or a board takes it. */
 export const NewJobWide: StoryObj = { name: 'Full width step', render: () => <NewJobPage width="full" /> }
+
+/** `after`: the new job made, its first run shown as a step past the finish with its own verbs. */
+export const NewJobAfter: StoryObj = { name: 'After the finish', render: () => <NewJobPage after /> }
 
 /**
  * The frame every app has, all at once: the rail of places, the command palette open on its
