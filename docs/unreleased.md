@@ -52,6 +52,9 @@ release and empties it.
   `moneyChoiceField.amount`).
 - `ChoiceList`'s choices take `aside`: a value at the row's end in tabular figures, such as a price
   (a `Money`, with `was` for a lowered one) or a count, lined up down the list.
+- `BarList`'s `max`: values in any unit (a sum, a count) rather than shares, a full bar standing for
+  `max`, each written by `format` or as a number in the locale, so a short run of sums reads as bars
+  without the charts package.
 
 ## Fixed
 

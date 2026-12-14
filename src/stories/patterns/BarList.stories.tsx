@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { BarList, type BarListItem } from '@winterop-com/sokkel-ui/BarList'
+import { formatMoney } from '@winterop-com/sokkel-ui/lib/money'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@winterop-com/sokkel-ui/primitives/card'
 
 /**
  * Labeled bars, each a share from 0 to 1, the chosen one in the accent and the rest quiet, with
- * the value written beside each bar as a percent unless a format says otherwise.
+ * the value written beside each bar as a percent unless a format says otherwise; given a `max`,
+ * values in any unit.
  */
 const meta: Meta = { title: 'Patterns/Bar list', parameters: { frame: 'padded' } }
 export default meta
@@ -73,6 +75,29 @@ export const Counts: StoryObj = {
                 note: `${language.translated.toLocaleString('en-US')} of ${STRINGS.toLocaleString('en-US')} strings`,
             }))}
             className="max-w-xl"
+        />
+    ),
+}
+
+const WEEK = [
+    { day: 'Mon', spent: 4210 },
+    { day: 'Tue', spent: 5890 },
+    { day: 'Wed', spent: 3075 },
+    { day: 'Thu', spent: 7240 },
+    { day: 'Fri', spent: 6120 },
+    { day: 'Sat', spent: 980 },
+    { day: 'Sun', spent: 0 },
+]
+
+/** Sums rather than shares: a week's spend on harbor by day, the largest a full bar, each written in dollars. */
+export const Sums: StoryObj = {
+    render: () => (
+        <BarList
+            label="Spend by day"
+            max={Math.max(...WEEK.map((day) => day.spent))}
+            format={(cents) => formatMoney(cents, 'USD')}
+            items={WEEK.map((day) => ({ label: day.day, value: day.spent, chosen: day.day === 'Thu' }))}
+            className="max-w-sm"
         />
     ),
 }
