@@ -143,6 +143,13 @@ release and empties it.
   once the time is up (`countdown.ended`), when it calls `onExpire` once. The app gives the two
   moments and keeps no timer; `now` draws it at a fixed moment, as a story does.
 
+- `DateTimeField`'s `valueAs="instant"`: with an IANA `zone`, the value (and `min` and `max`) is an
+  ISO 8601 instant (`2026-10-25T00:30:00Z`), shown and typed on that zone's wall clock across its
+  changes of offset: a time the clock skips moves on by the gap, one it shows twice is the first.
+  `zoneLabel` writes other words after the moment than the zone's id. `DateField` takes `zone` and
+  `valueAs="instant"` too: the day an instant falls on in the zone, given back as that day's first
+  moment there. `lib/dates` gains the conversions, `wallClockOf` and `instantOf`.
+
 ## Fixed
 
 - A `Stat` tile's value no longer runs out of a narrow tile: the tile measures its own width, and
