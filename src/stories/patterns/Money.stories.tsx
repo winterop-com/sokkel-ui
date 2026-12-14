@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { ListRow } from '@winterop-com/sokkel-ui/ListRow'
 import { Money } from '@winterop-com/sokkel-ui/Money'
 import { Stat } from '@winterop-com/sokkel-ui/Stat'
 
@@ -20,6 +21,21 @@ export const Plain: StoryObj = {
             <Money value={-2500} currency="USD" />
             <Money value={400} currency="USD" sign="always" />
         </Stack>
+    ),
+}
+
+/** A sum with the one it replaces before it, struck through: plans for a project, two of them lowered this month. */
+export const Former: StoryObj = {
+    render: () => (
+        <div className="max-w-sm">
+            <ListRow title="Starter" detail="One project, nightly runs" aside={<Money value={1900} currency="USD" />} />
+            <ListRow title="Team" detail="Five projects, hourly runs" aside={<Money value={7200} was={9000} currency="USD" />} />
+            <ListRow
+                title="Workspace"
+                detail="Every project, runs on demand"
+                aside={<Money value={21000} was={24000} currency="USD" trim />}
+            />
+        </div>
     ),
 }
 

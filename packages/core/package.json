@@ -880,6 +880,10 @@
             "types": "./dist/components/Money.d.ts",
             "import": "./dist/components/Money.js"
         },
+        "./Money.shared": {
+            "types": "./dist/components/Money.shared.d.ts",
+            "import": "./dist/components/Money.shared.js"
+        },
         "./MoneyField": {
             "types": "./dist/components/MoneyField.d.ts",
             "import": "./dist/components/MoneyField.js"
