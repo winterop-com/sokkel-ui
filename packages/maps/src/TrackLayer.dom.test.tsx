@@ -515,3 +515,23 @@ describe('a track layer on a map', () => {
         expect(label?.style.left).toBe('-17988px')
     })
 })
+
+describe("a track's mark", () => {
+    it('draws a mark of its shape at the corner of a track that has one, and none at one that has not', () => {
+        draw({ tracks: [{ ...PATROL, kind: 'vehicle', mark: 'square' }, SURVEY] })
+        const features = fake.sources.get('wui-watch')?.features ?? []
+        expect(features.map((feature) => feature.properties?.mark)).toEqual(['square', null])
+        const mark = fake.layers.get('wui-watch-mark')
+        expect(mark?.type).toBe('symbol')
+        expect(mark?.layout?.['icon-image']).toEqual(['concat', 'wui-point-', ['get', 'mark']])
+    })
+
+    it('tells the map when a track takes a mark', () => {
+        draw({ tracks: [PATROL] })
+        draw({ tracks: [{ ...PATROL, mark: 'diamond' }] })
+        const changed = told('watch')
+            .flatMap((diff) => diff.update ?? [])
+            .flatMap((update) => update.addOrUpdateProperties ?? [])
+        expect(changed).toContainEqual({ key: 'mark', value: 'diamond' })
+    })
+})

@@ -3833,7 +3833,7 @@
             "name": "maps-point-layer",
             "type": "registry:component",
             "title": "PointLayer",
-            "description": "Points on the map, as circles colored by a scale or one color and sized by a value or one radius, each ringed in the card color so neighbors stay apart.",
+            "description": "Points on the map, as circles (or squares and diamonds, by `shape`) colored by a scale or one color and sized by a value or one radius, each ringed in the card color so neighbors stay apart.",
             "dependencies": [
                 "@winterop-com/sokkel-ui@0.41.6",
                 "@winterop-com/sokkel-ui-maps@0.41.6"

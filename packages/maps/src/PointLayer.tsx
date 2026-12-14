@@ -1,6 +1,6 @@
 'use client'
 
-import type { FeatureCollection } from 'geojson'
+import type { Feature, FeatureCollection } from 'geojson'
 import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -21,9 +21,23 @@ import {
 } from './layer'
 import { CLASS_PROPERTY, LABEL_RANK, classColor, groundAt, prepareData, readValue, state } from './layer.shared'
 import { HIGHLIGHT_COLOR, NO_DATA_POINT_COLOR, SELECTION_COLOR, classOf, scaleColors, type ColorScale } from './scale'
-import { SIZE_PROPERTY, placeNames, pointFill, pointLabelBox, pointRadius, radiusOf } from './PointLayer.shared'
+import {
+    SHAPE_PROPERTY,
+    SHAPE_RADIUS,
+    SIZE_PROPERTY,
+    placeNames,
+    pointFill,
+    pointLabelBox,
+    pointRadius,
+    radiusOf,
+    shapeImages,
+    shapeOf,
+} from './PointLayer.shared'
 
-export { placeNames, pointFill, pointLabelBox, pointRadius, radiusOf } from './PointLayer.shared'
+export { POINT_SHAPES, placeNames, pointFill, pointLabelBox, pointRadius, radiusOf, shapeOf } from './PointLayer.shared'
+
+/** What a point is drawn as, so a kind reads by its shape as well as its color. */
+export type PointShape = 'circle' | 'square' | 'diamond'
 
 export type { FeatureAccessor } from './layer'
 
@@ -49,6 +63,14 @@ export interface PointLayerProps {
     /** The radius in pixels when points are not sized by a value. */
     radius?: number
     size?: PointSize
+    /**
+     * What every point is drawn as, or each point's shape from its feature (a circle where it gives
+     * none): a square and a diamond take the area of the circle of the point's radius. A point grows
+     * in the selection color only as a circle; a shape is marked by its ring. Lights (`glow`) are
+     * always round. A function is read with the data, and whether the layer draws anything but
+     * circles is read once.
+     */
+    shape?: PointShape | ((feature: Feature) => PointShape | undefined)
     /** Gathers nearby points into counted clusters, which zoom in when clicked. Read once. */
     cluster?: boolean | { radius?: number; maxZoom?: number }
     /**
@@ -133,8 +155,8 @@ function compact(locale: string): Intl.NumberFormat {
 }
 
 /**
- * Points on the map, as circles colored by a scale or one color and sized by a value or one
- * radius, each ringed in the card color so neighbors stay apart. Clustered points gather into
+ * Points on the map, as circles (or squares and diamonds, by `shape`) colored by a scale or one
+ * color and sized by a value or one radius, each ringed in the card color so neighbors stay apart. Clustered points gather into
  * circles carrying their count. The selected point grows in the selection color and the
  * `highlighted` ones take the highlight color: as their fill when the layer has one color, as
  * their ring when a scale colors them. A point whose position cannot be read is left out and
@@ -150,6 +172,7 @@ export function PointLayer({
     color = 'var(--chart-2)',
     radius = 5,
     size,
+    shape = 'circle',
     cluster = false,
     glow = false,
     label,
@@ -161,6 +184,8 @@ export function PointLayer({
 }: PointLayerProps) {
     const { map, overlay, selected } = useMapContext()
     const locale = useLocale()
+    // A function written inline is new each render: the points take their shapes again when the data changes.
+    const shapeKey = typeof shape === 'function' ? 'by-feature' : shape
     const prepared = useMemo(
         () =>
             prepareData(data, idProperty, (feature) => {
@@ -169,10 +194,13 @@ export function PointLayer({
                     [CLASS_PROPERTY]:
                         scale === undefined ? 0 : (classOf(scale, value === undefined ? undefined : readValue(feature, value)) ?? -1),
                     [SIZE_PROPERTY]: typeof sized === 'number' ? sized : null,
+                    [SHAPE_PROPERTY]: shapeOf(typeof shape === 'function' ? shape(feature) : shape),
                 }
             }),
-        [data, idProperty, scale, value, size],
+        [data, idProperty, scale, value, size, shapeKey],
     )
+    // Points of other shapes than the circle are drawn as distance-field symbols, all of them, in the layer the circles would be.
+    const shaped = shape !== 'circle' && !glow
     const plain = scale === undefined
     const classes = plain ? [color] : scaleColors(scale)
     const clusterOptions = cluster === false ? undefined : cluster === true ? {} : cluster
@@ -198,6 +226,8 @@ export function PointLayer({
                 ? undefined
                 : { cluster: true, clusterRadius: clusterOptions.radius ?? 40, clusterMaxZoom: clusterOptions.maxZoom ?? 11 },
         colors,
+        images: shaped ? shapeImages : undefined,
+        sdf: shaped,
         interactive,
         visible,
         highlighted,
@@ -236,28 +266,56 @@ export function PointLayer({
                     },
                 })
             }
-            layers.push({
-                id: `${source}-circle`,
-                type: 'circle',
-                source,
-                filter: ['!', ['has', 'point_count']],
-                layout: { 'circle-sort-key': ['-', 0, ['to-number', ['get', SIZE_PROPERTY], 0]] },
-                paint: {
-                    'circle-color': core,
-                    'circle-radius': grown,
-                    'circle-opacity': 0.95 * opacity,
-                    'circle-stroke-opacity': opacity,
-                    'circle-stroke-color': plain
-                        ? resolved.ring
-                        : ['case', state('selected'), resolved.selection, state('highlighted'), resolved.highlight, resolved.ring],
-                    'circle-stroke-width': glow
-                        ? 0
-                        : plain
-                          ? ['case', state('selected'), 2, 1.25]
-                          : ['case', state('selected'), 2.5, state('highlighted'), 2, 1.25],
-                    'circle-pitch-alignment': glow ? 'map' : 'viewport',
-                },
-            })
+            const ring = plain
+                ? resolved.ring
+                : ([
+                      'case',
+                      state('selected'),
+                      resolved.selection,
+                      state('highlighted'),
+                      resolved.highlight,
+                      resolved.ring,
+                  ] as ExpressionSpecification)
+            const ringWidth: ExpressionSpecification = plain
+                ? ['case', state('selected'), 2, 1.25]
+                : ['case', state('selected'), 2.5, state('highlighted'), 2, 1.25]
+            if (shaped)
+                layers.push({
+                    id: `${source}-circle`,
+                    type: 'symbol',
+                    source,
+                    filter: ['!', ['has', 'point_count']],
+                    layout: {
+                        'icon-image': ['concat', 'wui-point-', ['get', SHAPE_PROPERTY]],
+                        'icon-size': typeof base === 'number' ? base / SHAPE_RADIUS : ['/', base, SHAPE_RADIUS],
+                        'icon-allow-overlap': true,
+                        'icon-ignore-placement': true,
+                        'symbol-sort-key': ['-', 0, ['to-number', ['get', SIZE_PROPERTY], 0]],
+                    },
+                    paint: {
+                        'icon-color': fill,
+                        'icon-opacity': 0.95 * opacity,
+                        'icon-halo-color': ring,
+                        'icon-halo-width': ringWidth,
+                    },
+                })
+            else
+                layers.push({
+                    id: `${source}-circle`,
+                    type: 'circle',
+                    source,
+                    filter: ['!', ['has', 'point_count']],
+                    layout: { 'circle-sort-key': ['-', 0, ['to-number', ['get', SIZE_PROPERTY], 0]] },
+                    paint: {
+                        'circle-color': core,
+                        'circle-radius': grown,
+                        'circle-opacity': 0.95 * opacity,
+                        'circle-stroke-opacity': opacity,
+                        'circle-stroke-color': ring,
+                        'circle-stroke-width': glow ? 0 : ringWidth,
+                        'circle-pitch-alignment': glow ? 'map' : 'viewport',
+                    },
+                })
             if (clusterOptions !== undefined) {
                 layers.push({
                     id: `${source}-cluster`,

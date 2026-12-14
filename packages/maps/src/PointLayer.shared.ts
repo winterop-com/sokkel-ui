@@ -1,10 +1,66 @@
 import type { ExpressionSpecification } from 'maplibre-gl'
 import { type RenderedPoint, type PixelBox } from './layer'
-import { state, overlaps } from './layer.shared'
-import type { PointSize } from './PointLayer'
+import { distanceField, state, overlaps } from './layer.shared'
+import type { PointShape, PointSize } from './PointLayer'
 
 /** The feature property a layer stores each point's size value under. */
 export const SIZE_PROPERTY = '__size'
+
+/** The feature property a layer stores each point's shape under. */
+export const SHAPE_PROPERTY = '__shape'
+
+/** Every shape a point is drawn as, in the order a legend lists them. */
+export const POINT_SHAPES: readonly PointShape[] = ['circle', 'square', 'diamond']
+
+/** A shape as given, or a circle for one it does not know. */
+export function shapeOf(shape: unknown): PointShape {
+    return (POINT_SHAPES as readonly unknown[]).includes(shape) ? (shape as PointShape) : 'circle'
+}
+
+/** The size of a shape's image on a side, in device pixels at twice the CSS pixel. */
+const SHAPE_ICON = 56
+
+/** How far a shape's image reaches its circle's radius, in CSS pixels at an `icon-size` of 1. */
+export const SHAPE_RADIUS = 7
+
+/** The name of a shape's image on the map. */
+export const shapeImage = (shape: PointShape) => `wui-point-${shape}`
+
+const SHAPES = new Map<PointShape, ImageData>()
+
+/**
+ * Each shape as a distance field, drawn once for every map: a circle of `SHAPE_RADIUS`, and a
+ * square and a diamond of the same area, so no shape weighs more than another.
+ */
+export function shapeImages(): Record<string, ImageData> {
+    const middle = SHAPE_ICON / 2
+    const radius = SHAPE_RADIUS * 2
+    return Object.fromEntries(
+        POINT_SHAPES.map((shape) => {
+            let image = SHAPES.get(shape)
+            if (image === undefined) {
+                image = distanceField(SHAPE_ICON, 10, (context) => {
+                    context.beginPath()
+                    if (shape === 'circle') context.arc(middle, middle, radius, 0, Math.PI * 2)
+                    else if (shape === 'square') {
+                        const half = (radius * Math.sqrt(Math.PI)) / 2
+                        context.rect(middle - half, middle - half, half * 2, half * 2)
+                    } else {
+                        const reach = radius * Math.sqrt(Math.PI / 2)
+                        context.moveTo(middle, middle - reach)
+                        context.lineTo(middle + reach, middle)
+                        context.lineTo(middle, middle + reach)
+                        context.lineTo(middle - reach, middle)
+                        context.closePath()
+                    }
+                    context.fill()
+                })
+                SHAPES.set(shape, image)
+            }
+            return [shapeImage(shape), image]
+        }),
+    )
+}
 
 /**
  * A point's radius: one radius without `size`, or its value's square root drawn from one end of the

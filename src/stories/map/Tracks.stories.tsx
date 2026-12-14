@@ -166,6 +166,28 @@ function Altitude() {
     )
 }
 
+/** What a few tracks carry or tow beyond their kinds, each as a mark of its own shape. */
+const MARKS: Record<string, Pick<Track, 'mark'> & { what: string }> = {
+    'shore-3': { mark: 'square', what: 'Carrying a load' },
+    'contact-9': { mark: 'diamond', what: 'Under tow' },
+}
+
+function Marked() {
+    const tracks = useMemo(() => watchAt(0, false).map((track) => ({ ...track, mark: MARKS[track.id]?.mark })), [])
+    return (
+        <Watch title="Harbor watch" description="What a few tracks carry, marked at their corners">
+            <TrackLayer id="tracks" tracks={tracks} />
+            <MapOverlay corner="bottom-right">
+                <MapLegend
+                    title="Marks"
+                    entries={Object.values(MARKS).map(({ mark, what }) => ({ label: what, color: 'var(--foreground)', shape: mark }))}
+                    className="w-40"
+                />
+            </MapOverlay>
+        </Watch>
+    )
+}
+
 /** Whether a position lies in a box of west, south, east and north. */
 const inside = ([lng, lat]: readonly [number, number], [west, south, east, north]: MapViewport['bounds']) =>
     lng >= west && lng <= east && lat >= south && lat <= north
@@ -390,6 +412,8 @@ export const Tracks: StoryObj = { name: 'Tracks', render: () => <Plain trails={f
 export const Trails: StoryObj = { name: 'Trails', render: () => <Plain trails /> }
 /** Flights read from a readsb answer, each painted by its altitude band in place of its affiliation, with a legend counting each band. */
 export const Altitudes: StoryObj = { name: 'Altitude', render: () => <Altitude /> }
+/** Tracks with a mark beside their symbols for what they carry, keyed by swatches of the marks' shapes. */
+export const Marks: StoryObj = { name: 'Marks', render: () => <Marked /> }
 /** One contact picked: ringed in the selection color, its name marked, and its card open over it. */
 export const Picked: StoryObj = { name: 'Selected', render: () => <Selected /> }
 /** Two hundred and forty tracks gathered into counted clusters, a cluster ringed when it holds a hostile track; a click zooms in. */
