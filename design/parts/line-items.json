@@ -1,0 +1,74 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "line-items",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+    },
+    "summary": "Lines of money with their total, as a bill or a receipt lists them: each line's label and its sum at the right in tabular figures, a negative sum (a credit, a discount) in the good ink with the minus sign, a rule before the total in the strong weight, and a note under it such as the tax the total includes.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/LineItems.tsx",
+            "packages/core/src/components/LineItems.shared.ts",
+            "packages/core/src/lib/money.ts"
+        ]
+    },
+    "anatomy": {
+        "list": "A description list in two columns, the labels taking the room and the sums as wide as the widest, 6 between lines and 16 across; text.sm.",
+        "label": "A line's label, wrapping.",
+        "detail": "With a line's detail: a line under its label, such as how the sum was made, in text.help and muted-foreground.",
+        "amount": "A line's sum as parts/money writes it, at the column's end in tabular figures, on one line, so the sums line up at their last digit; a negative one in good-ink.",
+        "total": "After a rule in border, 4 more above it and 10 below it: words.total (or the app's totalLabel) and the total, the lines' sum unless given, both at 600.",
+        "note": "With note: a line under the list, 6 below it, in text.help and muted-foreground."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "items": {
+            "type": "rows",
+            "does": "The lines, in order: { id?, label, detail?, amount } with amount in whole minor units."
+        },
+        "currency": {"type": "text", "does": "The currency every line is in, an ISO 4217 code."},
+        "total": {
+            "type": "number",
+            "does": "The total in minor units: the lines' sum when left out; null draws no total."
+        },
+        "totalLabel": {"type": "node", "does": "What the total is called, in words.total's place."},
+        "note": {"type": "node", "does": "A line under the total, such as the tax it includes."},
+        "exponent": {"type": "number", "does": "The digits after the decimal mark: the currency's own when left out."},
+        "display": {
+            "values": ["symbol", "narrowSymbol", "code", "name", "none"],
+            "default": "symbol",
+            "does": "How the currency is named, as parts/money's display."
+        },
+        "locale": {"type": "text", "does": "The locale the sums are written in: the app's locale when left out."},
+        "label": {"type": "text", "does": "The list's accessible name."}
+    },
+    "sizes": {
+        "list": {"gap": 16, "note": "Across; 6 between lines."},
+        "total": {"padY": 10, "note": "10 below the rule; 4 more above the rule than between lines."}
+    },
+    "states": {
+        "rest": {"means": "The lines and the total."},
+        "credit": {"means": "A line whose sum is below zero.", "reached": "amount < 0"}
+    },
+    "pieces": {
+        "label": {"rest": {"ink": "foreground"}},
+        "detail": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "amount": {"rest": {"ink": "foreground"}, "credit": {"ink": "good-ink"}},
+        "total": {"rest": {"ink": "foreground", "rule": "border", "weight": 600}},
+        "note": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
+    },
+    "keyboard": [],
+    "words": {"total": "Total"},
+    "messages": {"total": {"id": "lineItems.total", "en": "Total"}},
+    "appText": {
+        "label": "Each line's label and detail.",
+        "totalLabel": "The total's name where Total does not fit, such as Due.",
+        "note": "What the total holds."
+    },
+    "drift": []
+}

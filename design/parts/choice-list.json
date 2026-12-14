@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "11f3a2b"},
+        "sokkel-ui": {"state": "built", "as_of": "d118b29"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "cb26531",
@@ -25,12 +25,13 @@
         "row": "One choice, the whole of it pressable: the radio, then the label over the description; padded 10 across and 8 down, 12 between the radio and the words, rounded by radius-control. The chosen row is filled.",
         "radio": "The choice's radio, 16 square and round: an edge in input, filled in primary with a dot in primary-foreground while chosen. Set at the top with a description, 2 down, level with the label's first line.",
         "label": "The choice's name, text.sm at 450 where it is words; a richer row (a person, a theme's sample) as the app draws it.",
-        "description": "A line under the label: what choosing it means, text.xs in muted-foreground."
+        "description": "A line under the label: what choosing it means, text.xs in muted-foreground.",
+        "aside": "With a choice's aside: a value at the row's end, 12 after the words, in tabular figures and muted-foreground, level with the label (at the top with a description), never shrunk, so a price (parts/money, with was for a lowered one) or a count lines up down the list."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["popover", "card"]},
     "options": {
-        "options": {"type": "rows", "does": "The choices, in order: { value, label, description? }."},
+        "options": {"type": "rows", "does": "The choices, in order: { value, label, description?, aside? }."},
         "value": {"type": "text", "does": "The chosen value."},
         "onValueChange": {"type": "callback", "does": "Called with the value chosen."},
         "label": {"type": "text", "does": "The list's accessible name, where no visible heading names it."}
@@ -68,7 +69,8 @@
                 "note": "Where the label is words; in the ink of what it stands on."
             }
         },
-        "description": {"rest": {"ink": "muted-foreground", "text": "text.xs"}}
+        "description": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
+        "aside": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [
         {

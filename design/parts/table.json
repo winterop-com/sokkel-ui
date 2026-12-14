@@ -44,7 +44,7 @@
         "grip": "With onReorder, while the rows are drawn as given: a grip leading the row's first cell (in a card its title line, before the box) that a press and a drag take; no tab stop.",
         "groupHead": "A row over each group: fold control, select box, label, count, each column's aggregate.",
         "detail": "A row's own detail, under it across the table's width.",
-        "card": "A row stacked as a card on a narrow box: leads, the title, a labeled line per column, the secondary facts on its last line, its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A card whose primary value may take more than one line (stackLines), or whose title is free (stackTitle free), is as tall as its values take.",
+        "card": "A row stacked as a card on a narrow box: leads, the title, a labeled line per column, the secondary facts on its last line (each named after its value when its column's stackLabel is true or a word), its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A card whose primary value may take more than one line (stackLines), or whose title is free (stackTitle free), is as tall as its values take.",
         "gridCard": "In the grid view: the app's card for each row, at least cardWidth wide and cardHeight tall, as many a line as fit, 16 apart, 16 in from the box's sides and top.",
         "cardDetail": "A stacked card's detail, under its card.",
         "dropLine": "The line where a dragged row lands, 2 tall.",
@@ -58,7 +58,7 @@
     "options": {
         "columns": {
             "type": "columns",
-            "does": "Each column: id, header, width (a track such as 8rem or minmax(12rem,1fr), or content: as wide as its widest cell and its head on one line, a sortable head with room for its sort arrow, up to maxWidth, never narrower than its head's longest word), cell, align (start, center, end), sortValue, hideable, resizable, stack (lead, line, primary, secondary, none; a primary value takes up to stackLines lines, two by default), band, aggregate, fill, edit."
+            "does": "Each column: id, header, width (a track such as 8rem or minmax(12rem,1fr), or content: as wide as its widest cell and its head on one line, a sortable head with room for its sort arrow, up to maxWidth, never narrower than its head's longest word), cell, align (start, center, end), sortValue, hideable, resizable, stack (lead, line, primary, secondary, none; a primary value takes up to stackLines lines, two by default), stackLabel (a line's name, or false for none; a secondary fact unnamed unless true or a word, when the name follows the value as a unit does, 3 runs; a word said in the name's place), band, aggregate, fill, edit."
         },
         "rows": {"type": "rows", "does": "The rows, with rowKey giving each a stable key."},
         "variant": {
