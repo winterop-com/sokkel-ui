@@ -4,20 +4,9 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {
-            "state": "built",
-            "as_of": "4f73f48"
-        },
-        "sokkel-egui": {
-            "state": "missing",
-            "as_of": "ca6e860",
-            "note": "Not built yet."
-        },
-        "sokkel-tui": {
-            "state": "missing",
-            "as_of": "fe1be36",
-            "note": "Not built yet."
-        }
+        "sokkel-ui": {"state": "built", "as_of": "4f73f48"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
     },
     "summary": "Where a long video stands among its chapters, at the picture's upper right: the chapter's number over how many there are (3 / 10, the number strong and the count muted), its title letter-spaced in capitals in the accent's ink, and under them a bar of one short segment per chapter, those played light, the one playing in the accent and those to come dim, on a dark translucent ground. In a video player it follows the playhead through the chapters it is given; outside one it takes a position, or the chapter as an index and a count. A screen reader hears it as one line: Chapter 3 of 10: The harbor at dawn.",
     "sources": {
@@ -35,46 +24,26 @@
         "segments": "One segment per chapter, in a row from the start, 2 apart (4 from lg): each 4 tall, rounded by radius-mini, of the same short width (by size), narrowing together where the badge is narrower, never below 2. Played: terminal-foreground. Playing: the tone's mark. To come: terminal-foreground at 25%.",
         "reading": "What a screen reader hears, words.chapterOf with the number, the count and the title; with a title that is not plain text, words.chapterOf without one, then the title."
     },
-    "standsOn": {
-        "default": "terminal"
-    },
+    "standsOn": {"default": "terminal"},
     "options": {
         "chapters": {
             "type": "rows",
             "does": "The chapters, each its title and the second it starts at, as chapter-list takes them; the one playing is the last started by the playhead (chapterIndex)."
         },
-        "position": {
-            "type": "number",
-            "does": "Where it stands, in seconds, in place of the player's playhead."
-        },
+        "position": {"type": "number", "does": "Where it stands, in seconds, in place of the player's playhead."},
         "index": {
             "type": "number",
             "does": "The chapter playing, counted from 0, in place of finding it from chapters."
         },
-        "count": {
-            "type": "number",
-            "does": "How many chapters there are: as many as chapters holds by default."
-        },
-        "title": {
-            "type": "node",
-            "does": "The title of the chapter playing: its title in chapters by default."
-        },
+        "count": {"type": "number", "does": "How many chapters there are: as many as chapters holds by default."},
+        "title": {"type": "node", "does": "The title of the chapter playing: its title in chapters by default."},
         "tone": {
-            "values": [
-                "primary",
-                "neutral",
-                "warning",
-                "critical"
-            ],
+            "values": ["primary", "neutral", "warning", "critical"],
             "default": "primary",
             "does": "The title's ink and the playing segment's mark, as lower-third's tone."
         },
         "size": {
-            "values": [
-                "sm",
-                "md",
-                "lg"
-            ],
+            "values": ["sm", "md", "lg"],
             "default": "md",
             "does": "How large it is drawn; each size steps up the type scale as the player grows."
         }
@@ -110,19 +79,11 @@
             "value": 8,
             "note": "From the picture's top and end edges; 12 from a player as wide as lg, 24 from 4xl."
         },
-        "segmentHeight": {
-            "value": 4,
-            "note": "6 from 4xl in md, from lg in lg."
-        },
-        "segmentGap": {
-            "value": 2,
-            "note": "4 from a player as wide as lg."
-        }
+        "segmentHeight": {"value": 4, "note": "6 from 4xl in md, from lg in lg."},
+        "segmentGap": {"value": 2, "note": "4 from a player as wide as lg."}
     },
     "states": {
-        "rest": {
-            "means": "A chapter is playing: the badge in its corner."
-        },
+        "rest": {"means": "A chapter is playing: the badge in its corner."},
         "none": {
             "means": "Nothing is drawn.",
             "reached": "before the first chapter starts, or with no chapter at the index given"
@@ -136,33 +97,12 @@
                 "note": "mark is the playing segment's ground; ink the title's."
             }
         },
-        "neutral": {
-            "rest": {
-                "mark": "terminal-muted",
-                "ink": "terminal-foreground"
-            }
-        },
-        "warning": {
-            "rest": {
-                "mark": "terminal-warning",
-                "ink": "terminal-warning"
-            }
-        },
-        "critical": {
-            "rest": {
-                "mark": "terminal-critical",
-                "ink": "terminal-critical"
-            }
-        }
+        "neutral": {"rest": {"mark": "terminal-muted", "ink": "terminal-foreground"}},
+        "warning": {"rest": {"mark": "terminal-warning", "ink": "terminal-warning"}},
+        "critical": {"rest": {"mark": "terminal-critical", "ink": "terminal-critical"}}
     },
     "pieces": {
-        "container": {
-            "rest": {
-                "ground": "terminal/80",
-                "ink": "terminal-foreground",
-                "radius": "radius-surface"
-            }
-        },
+        "container": {"rest": {"ground": "terminal/80", "ink": "terminal-foreground", "radius": "radius-surface"}},
         "count": {
             "rest": {
                 "ink": "terminal-foreground",
@@ -170,12 +110,7 @@
                 "note": "The number; the slash and the count in terminal-muted at 400."
             }
         },
-        "title": {
-            "rest": {
-                "weight": 500,
-                "note": "In the tone's ink, in capitals, letter-spaced 0.18em."
-            }
-        },
+        "title": {"rest": {"weight": 500, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
         "segments": {
             "rest": {
                 "ground": "terminal-foreground/25",
@@ -185,10 +120,7 @@
         }
     },
     "keyboard": [],
-    "words": {
-        "chapterOf": "Chapter {number} of {count}",
-        "chapterOfTitled": "Chapter {number} of {count}: {title}"
-    },
+    "words": {"chapterOf": "Chapter {number} of {count}", "chapterOfTitled": "Chapter {number} of {count}: {title}"},
     "messages": {
         "chapterOf": {
             "id": "chapterBadge.chapterOf",
@@ -200,29 +132,15 @@
         }
     },
     "samples": {
-        "chapterOf": [
-            {
-                "with": {
-                    "number": 3,
-                    "count": 10
-                },
-                "says": "Chapter 3 of 10"
-            }
-        ],
+        "chapterOf": [{"with": {"number": 3, "count": 10}, "says": "Chapter 3 of 10"}],
         "chapterOfTitled": [
             {
-                "with": {
-                    "number": 3,
-                    "count": 10,
-                    "title": "The harbor at dawn"
-                },
+                "with": {"number": 3, "count": 10, "title": "The harbor at dawn"},
                 "says": "Chapter 3 of 10: The harbor at dawn"
             }
         ]
     },
-    "appText": {
-        "title": "The chapter's title, from chapters or given."
-    },
+    "appText": {"title": "The chapter's title, from chapters or given."},
     "rendererSpecific": {
         "sokkel-ui": [
             "It goes in VideoPlayer's overlay, which spans the player, and places itself there; it reads the playhead through useVideoPicture and useVideoTime, and finds the chapter with chapterIndex over chapterStarts(chapters).",

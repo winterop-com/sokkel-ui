@@ -4,20 +4,9 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {
-            "state": "built",
-            "as_of": "4f73f48"
-        },
-        "sokkel-egui": {
-            "state": "missing",
-            "as_of": "ca6e860",
-            "note": "Not built yet."
-        },
-        "sokkel-tui": {
-            "state": "missing",
-            "as_of": "fe1be36",
-            "note": "Not built yet."
-        }
+        "sokkel-ui": {"state": "built", "as_of": "4f73f48"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
     },
     "summary": "A title over a video, as a documentary names who or what is on screen: a card at the picture's lower left, a solid bar in the accent down its start edge, a small kicker letter-spaced in capitals in the accent's ink and a large bold headline under it, on a dark translucent ground so it reads over any picture. It shows while the app holds it open, or while the player's playhead is within a span, sliding in from its start edge, and keeps above what the player draws at its bottom: the controls while they show, and two lines of captions while a caption track is on.",
     "sources": {
@@ -34,34 +23,20 @@
         "headline": "The large line, the app's: at 600 in terminal-foreground, balanced over as many lines as it needs and broken in a long word.",
         "held": "What the player draws at its bottom, which the card keeps above: the controls while they show (16 spacing steps), and while a caption track is on two lines of captions at the caption size the viewer chose over where the captions sit. sokkel-ui's player publishes it as --video-bottom-held. Captions keep their own line under the card rather than moving."
     },
-    "standsOn": {
-        "default": "terminal"
-    },
+    "standsOn": {"default": "terminal"},
     "options": {
         "headline": {
             "type": "node",
             "does": "The large line: who or what is on screen, such as Juniper → Larkspur · 2024."
         },
-        "kicker": {
-            "type": "node",
-            "does": "The small line over it, such as Same project, new name, drawn in capitals."
-        },
+        "kicker": {"type": "node", "does": "The small line over it, such as Same project, new name, drawn in capitals."},
         "tone": {
-            "values": [
-                "primary",
-                "neutral",
-                "warning",
-                "critical"
-            ],
+            "values": ["primary", "neutral", "warning", "critical"],
             "default": "primary",
             "does": "The accent: the theme's own on the terminal ground, or plain, worrying or bad news; the bar and the kicker take it. Each ink reads at 4.5:1 on the terminal ground in every theme."
         },
         "size": {
-            "values": [
-                "sm",
-                "md",
-                "lg"
-            ],
+            "values": ["sm", "md", "lg"],
             "default": "md",
             "does": "How large it is drawn; each size steps up the type scale as the player grows, so it keeps its share of the picture in full screen."
         },
@@ -73,10 +48,7 @@
             "type": "number",
             "does": "Where it shows from, in seconds of the video it is drawn over, read off the player it is in."
         },
-        "to": {
-            "type": "number",
-            "does": "Where it hides again, in seconds: up to, not into, this second."
-        },
+        "to": {"type": "number", "does": "Where it hides again, in seconds: up to, not into, this second."},
         "onOpenChange": {
             "type": "callback",
             "does": "Heard with true as the playhead enters the span and false as it leaves it, when the app does not hold open."
@@ -113,25 +85,18 @@
             "value": 8,
             "note": "From the picture's start edge and from what the player holds at its bottom; 12 from a player as wide as lg, 24 from 4xl."
         },
-        "bar": {
-            "value": 4,
-            "note": "The bar's width; 6 from a 4xl player."
-        },
+        "bar": {"value": 4, "note": "The bar's width; 6 from a 4xl player."},
         "enter": {
             "value": "motion-base",
             "note": "Sliding 16 in from its start edge and fading in, eased out; it slides back out as it hides. At once under reduced motion."
         }
     },
     "states": {
-        "rest": {
-            "means": "Shown: the card in its corner."
-        },
+        "rest": {"means": "Shown: the card in its corner."},
         "hidden": {
             "means": "Not shown: faded out and slid 16 toward its start edge, out of the reading order.",
             "reached": "open false, or the playhead outside from and to, or a span with no player to read",
-            "effect": {
-                "opacity": 0
-            }
+            "effect": {"opacity": 0}
         }
     },
     "variants": {
@@ -142,53 +107,19 @@
                 "note": "mark is the bar's ground; ink the kicker's."
             }
         },
-        "neutral": {
-            "rest": {
-                "mark": "terminal-muted",
-                "ink": "terminal-foreground"
-            }
-        },
-        "warning": {
-            "rest": {
-                "mark": "terminal-warning",
-                "ink": "terminal-warning"
-            }
-        },
-        "critical": {
-            "rest": {
-                "mark": "terminal-critical",
-                "ink": "terminal-critical"
-            }
-        }
+        "neutral": {"rest": {"mark": "terminal-muted", "ink": "terminal-foreground"}},
+        "warning": {"rest": {"mark": "terminal-warning", "ink": "terminal-warning"}},
+        "critical": {"rest": {"mark": "terminal-critical", "ink": "terminal-critical"}}
     },
     "pieces": {
-        "container": {
-            "rest": {
-                "ground": "terminal/80",
-                "ink": "terminal-foreground",
-                "radius": "radius-surface"
-            }
-        },
-        "kicker": {
-            "rest": {
-                "weight": 500,
-                "note": "In the tone's ink, in capitals, letter-spaced 0.18em."
-            }
-        },
-        "headline": {
-            "rest": {
-                "ink": "terminal-foreground",
-                "weight": 600
-            }
-        }
+        "container": {"rest": {"ground": "terminal/80", "ink": "terminal-foreground", "radius": "radius-surface"}},
+        "kicker": {"rest": {"weight": 500, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
+        "headline": {"rest": {"ink": "terminal-foreground", "weight": 600}}
     },
     "keyboard": [],
     "words": {},
     "messages": {},
-    "appText": {
-        "headline": "The large line: who or what is on screen.",
-        "kicker": "The small line over it."
-    },
+    "appText": {"headline": "The large line: who or what is on screen.", "kicker": "The small line over it."},
     "rendererSpecific": {
         "sokkel-ui": [
             "It goes in VideoPlayer's overlay, which spans the player, and places itself there; the player sets --video-bottom-held on its root, calc(where the captions sit + 2 × 1.35 × the caption size) while a caption track is on, else the controls' 16 spacing steps while they show, else 0, and the card's bottom is that plus its inset, eased as it changes.",
