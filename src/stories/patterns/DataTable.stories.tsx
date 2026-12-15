@@ -62,6 +62,7 @@ import { tableEditing } from '@winterop-com/sokkel-ui/table-editing'
 import { makeRuns, makeRunTree, startedAt, type TableRun, took, type TreeRow } from '../fixtures/tableRuns'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
+import { formatMessage } from '@winterop-com/sokkel-ui/lib/message-format'
 
 /**
  * A table for many rows. Only the rows in view are drawn, so the 10k and 50k tables scroll like
@@ -644,7 +645,8 @@ const ACCOUNT_COLUMNS: DataColumn<Account>[] = [
         align: 'end',
         cell: (account) => account.tokens.length,
         stack: 'secondary',
-        stackLabel: 'tokens',
+        stackLabel: (_, account) =>
+            formatMessage('{count, plural, =0 {No tokens} one {# token} other {# tokens}}', { count: account.tokens.length }),
     },
 ]
 
@@ -681,8 +683,9 @@ function AccountList({ framed = true }: { framed?: boolean }) {
  * for an opened account). The disclosure names its account (`expandLabel`), in its tooltip too; the
  * account column is as wide as its widest name (`width: 'content'`) and the about line shares the
  * rest. Margaret's account is switched off and dimmed, as are revoked and expired tokens
- * (`rowTone`); a token about to expire is tinted. Stacked on a phone, the count of tokens is named
- * after it (`stackLabel: 'tokens'`).
+ * (`rowTone`); a token about to expire is tinted. Stacked on a phone, the count of tokens is said
+ * as a plural that follows it, "No tokens", "1 token", "2 tokens" (a `stackLabel` function with
+ * `formatMessage`).
  */
 export const AccountTokens: StoryObj = { name: 'Account tokens', render: () => <AccountList /> }
 

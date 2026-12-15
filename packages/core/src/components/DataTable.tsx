@@ -56,7 +56,16 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
-import { GROUP_HEAD_TEXT, STACK_EDIT_HEIGHT, TABLE_HEAD_ROW, TABLE_HEAD_TEXT, columnBands, stackName } from '../lib/table'
+import {
+    GROUP_HEAD_TEXT,
+    STACK_EDIT_HEIGHT,
+    TABLE_HEAD_ROW,
+    TABLE_HEAD_TEXT,
+    columnBands,
+    stackFactNamed,
+    stackLineNamed,
+    stackName,
+} from '../lib/table'
 import { EDIT_PART, type CellAt, type EditedValue, type EditOption, type EditorKind, type EditValue } from '../lib/edit'
 import type { CellEdit, CellFocus, OpenCell, TableEditing, TableEditingContext } from './table-editing'
 import type { RowDropAt, TableRowDrag } from './table-reorder'
@@ -281,9 +290,14 @@ export interface DataColumn<T> {
      * How a stacked card names the column. A line starts with its name unless this is `false`, when
      * the value takes the whole line. A `secondary` fact is unnamed unless this is `true` or a word,
      * when the name follows the value as a unit does ("3 runs · $240.75 total"). A word is said in
-     * the name's place, such as a lowercase unit.
+     * the name's place, such as a lowercase unit. A function says the whole fact, value and name,
+     * from the value the cell draws and the row, so it can follow the value: "1 run", "3 runs",
+     * "No runs" (a plural from `formatMessage` in `lib/message-format`). A line it says takes the
+     * whole line, unnamed, left blank as an empty value's is; a fact it says nothing for (`null`,
+     * `undefined`, `false` or `''`) is left out of the facts. A column being edited keeps its name
+     * and its field.
      */
-    stackLabel?: boolean | string
+    stackLabel?: boolean | string | ((value: ReactNode, row: T) => ReactNode)
     /**
      * Makes the column's cells editable, in a table given `editing`: the editor, the value it starts
      * from and the save, which runs for each cell on its own. In a stacked card the column's line is a
@@ -2243,6 +2257,16 @@ export function DataTable<T>({
     const saidIn = (listed: boolean) => (value: ReactNode) =>
         !listed || (value !== null && value !== undefined && value !== false && value !== '')
 
+    /** What a stacked card says for a column: its cell, or the whole fact its `stackLabel` function says. */
+    const stackValue = (column: DataColumn<T>, row: T): ReactNode => {
+        const value = column.cell(row)
+        return typeof column.stackLabel === 'function' ? column.stackLabel(value, row) : value
+    }
+
+    /** Whether a stacked row draws a fact: as `saidIn`, and never one its `stackLabel` function says nothing for. */
+    const factSaidIn = (listed: boolean) => (column: DataColumn<T>, value: ReactNode) =>
+        saidIn(listed || typeof column.stackLabel === 'function')(value)
+
     /** The secondary facts in one muted line, the last of them giving way when the line is short. */
     const factsLine = (facts: { column: DataColumn<T>; value: ReactNode }[], listed: boolean, height: string, indent?: CSSProperties) => (
         <div
@@ -2259,7 +2283,7 @@ export function DataTable<T>({
                     )}
                     <span className={cn('min-w-0 truncate', index === facts.length - 1 ? 'shrink' : 'shrink-0')}>
                         {value}
-                        {column.stackLabel !== undefined && column.stackLabel !== false && ` ${stackName(column)}`}
+                        {stackFactNamed(column) && ` ${stackName(column)}`}
                     </span>
                 </Fragment>
             ))}
@@ -2292,14 +2316,17 @@ export function DataTable<T>({
     const stackedLines = (entry: FlatRow<T>, listed: boolean) => {
         const indent: CSSProperties | undefined = listed && opens ? { paddingLeft: `${String(entry.depth * 1.25 + 1.5)}rem` } : undefined
         const said = saidIn(listed)
-        const facts = stackParts.facts.map((column) => ({ column, value: column.cell(entry.row) })).filter(({ value }) => said(value))
+        const factSaid = factSaidIn(listed)
+        const facts = stackParts.facts
+            .map((column) => ({ column, value: stackValue(column, entry.row) }))
+            .filter(({ column, value }) => factSaid(column, value))
         return (
             <>
                 {primaryLines(entry, listed, indent)}
                 {stackParts.lines.map((column) => {
                     if (column.edit !== undefined && edits !== undefined)
                         return inColumn(column.id, editing?.line(edits, entry, column, listed, indent))
-                    const value = column.cell(entry.row)
+                    const value = stackValue(column, entry.row)
                     if (!said(value)) return null
                     return (
                         <div
@@ -2308,7 +2335,7 @@ export function DataTable<T>({
                             className={cn('flex min-w-0 gap-2 text-xs', listed ? 'items-baseline' : 'min-h-5 items-center')}
                             style={indent}
                         >
-                            {column.stackLabel !== false && (
+                            {stackLineNamed(column) && (
                                 <span
                                     title={labels.cut.has(column.id) ? stackName(column) : undefined}
                                     className="w-(--stack-label) shrink-0 truncate text-muted-foreground"
@@ -2344,10 +2371,14 @@ export function DataTable<T>({
         const isOpen = (column: DataColumn<T>) => edits !== undefined && editing?.isOpen(edits, entry, column) === true
         const valueOf = (column: DataColumn<T>) =>
             column.edit !== undefined && edits !== undefined ? editing?.value(edits, entry, column) : column.cell(entry.row)
-        const said = saidIn(listed)
+        const factSaid = factSaidIn(listed)
         const facts = stackParts.facts
-            .filter((column) => said(column.cell(entry.row)))
-            .map((column) => ({ column, value: valueOf(column) }))
+            .filter((column) => factSaid(column, stackValue(column, entry.row)))
+            .map((column) => ({
+                column,
+                value:
+                    column.edit !== undefined && edits !== undefined ? editing?.value(edits, entry, column) : stackValue(column, entry.row),
+            }))
         const open = stackParts.facts.find(isOpen)
         return (
             <div className="flex min-w-0 items-start gap-2 text-sm">
@@ -2699,7 +2730,7 @@ export function DataTable<T>({
                 ))}
                 {stackParts.lines.map((column, line) => (
                     <div key={column.id} className={cn('flex min-w-0 items-center gap-2', item ? 'h-4' : 'min-h-5')}>
-                        {column.stackLabel !== false && bar('w-16 shrink-0')}
+                        {stackLineNamed(column) && bar('w-16 shrink-0')}
                         {bar(PLACEHOLDER_WIDTHS[(index + line + 1) % PLACEHOLDER_WIDTHS.length])}
                     </div>
                 ))}
@@ -3111,7 +3142,7 @@ export function DataTable<T>({
                                     <span className="block w-48" />
                                     {stackParts.lines.map(
                                         (column) =>
-                                            column.stackLabel !== false && (
+                                            (stackLineNamed(column) || (column.stackLabel !== false && column.edit !== undefined)) && (
                                                 <span key={column.id} data-label={column.id} className="block w-max whitespace-nowrap">
                                                     {stackName(column)}
                                                 </span>
