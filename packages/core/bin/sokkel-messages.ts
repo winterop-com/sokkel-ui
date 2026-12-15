@@ -17,6 +17,14 @@
  * changed since it was translated, so a word added or reworded in English is translated in the same
  * change.
  *
+ * A machine-drafted translation counts as unverified until a person who speaks the language checks
+ * it. `--verify nb [id...]` records that check in `messages/nb.verified.json`: by id, the English and
+ * the translation as they were when verified (`{ "from": ..., "text": ... }`). An entry counts only
+ * while both still match, as Weblate and Crowdin drop an approval when either side changes; `--check`
+ * warns of one that no longer does, a stale verification, without failing. `--status` gives, per
+ * locale, how many ids are translated, stale (their English changed since they were stamped) and
+ * verified.
+ *
  *   sokkel-messages [--parts <glob>]... [--out <dir>]                  write the English catalog
  *   sokkel-messages [--parts <glob>]... [--out <dir>] --check          fail when the catalog is not what
  *                                                                      the parts make, or a translation
@@ -26,6 +34,13 @@
  *                                                                      were translated from the English
  *                                                                      as it is now; with no ids, those
  *                                                                      with no record yet
+ *   sokkel-messages [--parts <glob>]... [--out <dir>] --verify nb [id...]
+ *                                                                      record that a speaker checked the
+ *                                                                      nb messages `id...` against the
+ *                                                                      English as both are now; with no
+ *                                                                      ids, every translated message
+ *   sokkel-messages [--parts <glob>]... [--out <dir>] --status         count each locale's translated,
+ *                                                                      stale and verified messages
  *
  * `--parts` defaults to every .ts and .tsx module under src, and `--out` to messages, both from the
  * working directory. Test and story modules are skipped, and so is anything under node_modules. Each module
@@ -103,6 +118,15 @@ const TRANSLATION = /^(?!en\.json$)[a-z]{2,3}(-[A-Z][A-Za-z0-9]+)?\.json$/
 
 /** Where the English a translation was made from is kept: `nb.json` beside `nb.from.json`. */
 const fromPath = (dir: string, name: string) => join(dir, name.replace(/\.json$/, '.from.json'))
+
+/** Where the record of verified translations is kept: `nb.json` beside `nb.verified.json`. */
+const verifiedPath = (dir: string, name: string) => join(dir, name.replace(/\.json$/, '.verified.json'))
+
+/** What a speaker checked: the English and the translation as they were then. */
+export interface VerifiedEntry {
+    from: string
+    text: string
+}
 
 function readCatalog(path: string): Record<string, unknown> {
     return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>) : {}
@@ -228,8 +252,103 @@ export function stamp(dir: string, english: Readonly<Record<string, string>>, lo
     return stamped
 }
 
-/** What a run does: write the English (the default), check it and the translations, or stamp a locale. */
-export type MessagesMode = { check: true } | { check?: false; stamp?: { locale: string; ids: readonly string[] } }
+/** The translation catalogs in `dir`, by file name (`nb.json`), sorted. */
+const translationsIn = (dir: string) =>
+    existsSync(dir)
+        ? readdirSync(dir)
+              .filter((each) => TRANSLATION.test(each))
+              .sort()
+        : []
+
+/**
+ * Record that a person who speaks `locale` checked its messages `ids` in `dir` against the English, as
+ * both are now; with no ids, every translated message. Gives the ids verified; writes nothing when
+ * none is.
+ */
+export function verify(dir: string, english: Readonly<Record<string, string>>, locale: string, ids: readonly string[]): string[] {
+    const name = `${locale}.json`
+    if (!existsSync(join(dir, name))) return []
+    const translated = readCatalog(join(dir, name))
+    const path = verifiedPath(dir, name)
+    const verified = readCatalog(path)
+    const done: string[] = []
+    for (const [id, text] of Object.entries(translated)) {
+        const source = english[id]
+        if (source === undefined || typeof text !== 'string') continue
+        if (ids.length === 0 || ids.includes(id)) {
+            verified[id] = { from: source, text } satisfies VerifiedEntry
+            done.push(id)
+        }
+    }
+    if (done.length > 0) writeFileSync(path, catalogText(verified, english))
+    return done
+}
+
+/** Whether a recorded verification still holds: its English and its translation are both as they were. */
+const holds = (entry: unknown, source: string | undefined, text: unknown): boolean =>
+    typeof entry === 'object' &&
+    entry !== null &&
+    source !== undefined &&
+    (entry as VerifiedEntry).from === source &&
+    (entry as VerifiedEntry).text === text
+
+/** The verifications in `dir` that no longer hold, said for a person; `root` is what paths are named relative to. */
+export function staleVerifications(dir: string, english: Readonly<Record<string, string>>, root: string): string[] {
+    const stale: string[] = []
+    for (const name of translationsIn(dir)) {
+        const path = relative(root, verifiedPath(dir, name))
+        const translated = readCatalog(join(dir, name))
+        for (const [id, entry] of Object.entries(readCatalog(verifiedPath(dir, name)))) {
+            const source = english[id]
+            const text = translated[id]
+            if (holds(entry, source, text)) continue
+            const { from, text: was } = (typeof entry === 'object' && entry !== null ? entry : {}) as Partial<VerifiedEntry>
+            if (source === undefined) stale.push(`${path}: ${id} is not an English message id`)
+            else if (typeof text !== 'string') stale.push(`${path}: ${id} is no longer translated`)
+            else if (from !== source)
+                stale.push(`${path}: ${id} was verified against ${JSON.stringify(from)}, and the English is now ${JSON.stringify(source)}`)
+            else stale.push(`${path}: ${id} was verified as ${JSON.stringify(was)}, and the translation is now ${JSON.stringify(text)}`)
+        }
+    }
+    return stale
+}
+
+/** How far one locale's catalog has come: ids translated, stale (English changed since stamped) and verified, of the English's. */
+export interface TranslationStatus {
+    locale: string
+    english: number
+    translated: number
+    stale: number
+    verified: number
+}
+
+/** Each translation in `dir`, counted against the English catalog `english`. */
+export function translationStatus(dir: string, english: Readonly<Record<string, string>>): TranslationStatus[] {
+    return translationsIn(dir).map((name) => {
+        const translated = readCatalog(join(dir, name))
+        const from = readCatalog(fromPath(dir, name))
+        const verified = readCatalog(verifiedPath(dir, name))
+        const ids = Object.keys(translated).filter((id) => english[id] !== undefined && typeof translated[id] === 'string')
+        return {
+            locale: name.replace(/\.json$/, ''),
+            english: Object.keys(english).length,
+            translated: ids.length,
+            stale: ids.filter((id) => from[id] !== undefined && from[id] !== english[id]).length,
+            verified: ids.filter((id) => holds(verified[id], english[id], translated[id])).length,
+        }
+    })
+}
+
+/**
+ * What a run does: write the English (the default), check it and the translations, count each
+ * locale's progress, stamp a locale or record a speaker's check of one.
+ */
+export type MessagesMode =
+    | { check?: undefined }
+    | { check: true }
+    | { status: true }
+    | { stamp: { locale: string; ids: readonly string[] } }
+    | { verify: { locale: string; ids: readonly string[] } }
 
 /**
  * Write, check or stamp the catalogs in `dir` for `parts`, logging what it writes; gives what `--check`
@@ -239,16 +358,32 @@ export function runCatalogs(parts: readonly FoundPart[], dir: string, mode: Mess
     const path = join(dir, 'en.json')
     if (parts.length === 0) return existsSync(path) ? [`${relative(root, path)} is there, but no part has words`] : []
     const english = catalogOf(parts)
-    if (!mode.check && mode.stamp !== undefined) {
+    if ('stamp' in mode) {
         const stamped = stamp(dir, english, mode.stamp.locale, mode.stamp.ids)
         if (stamped.length > 0) console.log(`Stamped ${stamped.length} in ${relative(root, fromPath(dir, `${mode.stamp.locale}.json`))}`)
         return []
     }
+    if ('verify' in mode) {
+        const verified = verify(dir, english, mode.verify.locale, mode.verify.ids)
+        if (verified.length > 0) {
+            console.log(`Verified ${verified.length} in ${relative(root, verifiedPath(dir, `${mode.verify.locale}.json`))}`)
+        }
+        return []
+    }
+    if ('status' in mode) {
+        for (const each of translationStatus(dir, english)) {
+            console.log(
+                `${relative(root, join(dir, `${each.locale}.json`))}: ${each.translated} of ${each.english} translated, ${each.stale} stale, ${each.verified} verified`,
+            )
+        }
+        return []
+    }
+    for (const stale of staleVerifications(dir, english, root)) console.warn(`Stale verification: ${stale}`)
     const problems = checkTranslations(dir, english, root)
     const text = `${JSON.stringify(english, null, 4)}\n`
     const current = existsSync(path) ? readFileSync(path, 'utf8') : undefined
     if (current === text) return problems
-    if (mode.check) problems.push(`${relative(root, path)} is not what the parts make`)
+    if ('check' in mode && mode.check) problems.push(`${relative(root, path)} is not what the parts make`)
     else {
         mkdirSync(dir, { recursive: true })
         writeFileSync(path, text)
@@ -260,31 +395,58 @@ export function runCatalogs(parts: readonly FoundPart[], dir: string, mode: Mess
 /** Whether `locale` names a translation catalog: a BCP 47 tag other than `en`. */
 export const isLocale = (locale: string | undefined): locale is string => locale !== undefined && TRANSLATION.test(`${locale}.json`)
 
-const USAGE = `Usage: sokkel-messages [--parts <glob>]... [--out <dir>] [--check | --stamp <locale> [id...]]
+/**
+ * The mode the flags in `args` name (`--check`, `--status`, `--stamp <locale> [id...]` or
+ * `--verify <locale> [id...]`, at most one), or what is wrong with them; `command` is how the
+ * messages say to run it.
+ */
+export function readMode(args: readonly string[], command: string): MessagesMode | string {
+    const modes: MessagesMode[] = []
+    for (let index = 0; index < args.length; index++) {
+        const arg = args[index] as string
+        if (arg === '--check') modes.push({ check: true })
+        else if (arg === '--status') modes.push({ status: true })
+        else if (arg === '--stamp' || arg === '--verify') {
+            const locale = args[index + 1]
+            if (!isLocale(locale)) return `Name a locale to ${arg.slice(2)}: ${command} ${arg} nb [id...]`
+            index++
+            const ids: string[] = []
+            while (index + 1 < args.length && !(args[index + 1] as string).startsWith('--')) ids.push(args[++index] as string)
+            modes.push(arg === '--stamp' ? { stamp: { locale, ids } } : { verify: { locale, ids } })
+        } else return `Unknown argument ${arg}`
+    }
+    if (modes.length > 1) return 'Give one of --check, --status, --stamp and --verify'
+    return modes[0] ?? {}
+}
+
+const USAGE = `Usage: sokkel-messages [--parts <glob>]... [--out <dir>] [--check | --status | --stamp <locale> [id...] | --verify <locale> [id...]]
 
   --parts <glob>   modules to find <NAME>_PART in (repeatable; default src/**/*.{ts,tsx})
   --out <dir>      where messages/en.json and the translations are (default messages)
   --check          fail when en.json is not what the parts make, or a translation does not fit its English
                    (another argument, a message that does not parse, a plural branch the locale never
-                   chooses, or English changed since it was stamped)
+                   chooses, or English changed since it was stamped); warn of a stale verification
+  --status         count each locale's messages: translated, stale (English changed since stamped)
+                   and verified
   --stamp <locale> [id...]
                    record the English the locale's messages were translated from: the ids named, or
-                   with none, those with no record yet`
+                   with none, those with no record yet
+  --verify <locale> [id...]
+                   record that a person who speaks the locale checked its messages, against the
+                   English and the translation as they are now: the ids named, or with none, every
+                   translated message`
 
 async function main(args: readonly string[]): Promise<number> {
     const globs: string[] = []
     let out = 'messages'
-    let check = false
-    let stampLocale: string | undefined
-    let stampIds: string[] | undefined
+    const rest: string[] = []
     for (let index = 0; index < args.length; index++) {
         const arg = args[index] as string
         const next = args[index + 1]
         if (arg === '--help' || arg === '-h') {
             console.log(USAGE)
             return 0
-        } else if (arg === '--check') check = true
-        else if (arg === '--parts' || arg === '--out') {
+        } else if (arg === '--parts' || arg === '--out') {
             if (next === undefined || next.startsWith('--')) {
                 console.error(`${arg} takes a value\n\n${USAGE}`)
                 return 1
@@ -292,22 +454,11 @@ async function main(args: readonly string[]): Promise<number> {
             if (arg === '--parts') globs.push(next)
             else out = next
             index++
-        } else if (arg === '--stamp') {
-            if (!isLocale(next)) {
-                console.error(`Name a locale to stamp: sokkel-messages --stamp nb [id...]\n\n${USAGE}`)
-                return 1
-            }
-            stampLocale = next
-            stampIds = []
-            index++
-            while (index + 1 < args.length && !(args[index + 1] as string).startsWith('--')) stampIds.push(args[++index] as string)
-        } else {
-            console.error(`Unknown argument ${arg}\n\n${USAGE}`)
-            return 1
-        }
+        } else rest.push(arg)
     }
-    if (check && stampLocale !== undefined) {
-        console.error(`Give --check or --stamp, not both\n\n${USAGE}`)
+    const mode = readMode(rest, 'sokkel-messages')
+    if (typeof mode === 'string') {
+        console.error(`${mode}\n\n${USAGE}`)
         return 1
     }
     const cwd = process.cwd()
@@ -317,11 +468,6 @@ async function main(args: readonly string[]): Promise<number> {
         console.error(`No module exports a <NAME>_PART in ${patterns.join(', ')}`)
         return 1
     }
-    const mode: MessagesMode = check
-        ? { check: true }
-        : stampLocale === undefined
-          ? {}
-          : { stamp: { locale: stampLocale, ids: stampIds ?? [] } }
     const problems = runCatalogs(parts, resolve(cwd, out), mode, cwd)
     if (problems.length > 0) {
         console.error(

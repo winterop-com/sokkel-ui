@@ -596,13 +596,23 @@ whose English changed since it was translated fails it. A branch is `other`, `=N
 locale's `Intl.PluralRules` categories for that kind, so `few` fails in Norwegian, which has only
 `one` and `other` for counts and only `other` for ordinals, and the English is held to English's. So a
 word added or reworded in English gets its translations in the same change, and `bun run messages
---stamp nb <id>` records the English each new translation was made from. That tool ships in the core
-as the bin `sokkel-messages`, which an app runs over its own words, kept in the same shape (a
-`<NAME>_PART` and `<NAME>_MESSAGES` beside each `<NAME>_WORDS`):
-`sokkel-messages --parts 'src/**/*.{ts,tsx}' --out messages` writes `messages/en.json`, and `--check`
-and `--stamp nb [id...]` work as here (`--parts` repeats, and both default to those values). It runs
-with bun, which reads the TypeScript it imports, so an app needs bun installed, and its parts in
-modules bun can import on their own (the `.shared` modules, with plain values). A word an app's part
+--stamp nb <id>` records the English each new translation was made from.
+
+A translation drafted by a machine counts as unverified until a person who speaks the language
+checks it. `bun run messages --verify nb [id...]` records that check in `messages/nb.verified.json`:
+by id, the English and the translation as they stood (`{ "from": ..., "text": ... }`), every
+translated message when no id is named. An entry counts only while both still match, as Weblate and
+Crowdin drop an approval when either side changes; `--check` warns of one that no longer does, a
+stale verification, and does not fail on it. `--status` prints, per package and locale, how many
+messages are translated, stale (their English changed since they were stamped) and verified. Only a
+speaker runs `--verify`; an agent never marks a translation verified.
+
+The tool behind `bun run messages` ships in the core as the bin `sokkel-messages`, which an app runs
+over its own words, kept in the same shape (a `<NAME>_PART` and `<NAME>_MESSAGES` beside each
+`<NAME>_WORDS`): `sokkel-messages --parts 'src/**/*.{ts,tsx}' --out messages` writes
+`messages/en.json`, and `--check`, `--stamp nb [id...]`, `--verify nb [id...]` and `--status` work
+as here (`--parts` repeats, and both flags default to those values). It runs with bun, which reads
+the TypeScript it imports, so an app needs bun installed, and its parts in modules bun can import on their own (the `.shared` modules, with plain values). A word an app's part
 takes unchanged from a library part it names in `from` stays under the library's id and out of the
 app's catalog. An app hands a shipped catalog, or one it translated from `en.json` itself with any
 ICU tool, to `LocaleProvider` with its `locale`; every part asks for its words through `useWords(PART, words)`,
