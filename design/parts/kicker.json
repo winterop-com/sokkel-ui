@@ -1,0 +1,51 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "kicker",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "The small line over a slide's headline, as a broadcast title has one: letter-spaced as the eyebrow role is, in capitals, at 600, in the accent's ink on the terminal ground or a tone's. Every slide layout draws its kicker with it, and a lower third's kicker reads the same.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/presentation/src/Kicker.tsx",
+            "packages/presentation/src/slide-look.ts",
+            "packages/presentation/src/LowerThird.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "container": "One line of the app's words at text.base (16 on the stage), at 600, in capitals, letter-spaced 0.18em, in the tone's ink."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "children": {"type": "node", "does": "The words, such as Harbor · 2026, drawn in capitals."},
+        "tone": {
+            "values": ["primary", "neutral", "warning", "critical"],
+            "default": "primary",
+            "does": "The ink: the theme's accent on the terminal ground, or plain, worrying or bad news, as lower-third's tones; each reads at 4.5:1 on the terminal ground."
+        }
+    },
+    "states": {"rest": {"means": "The line drawn."}},
+    "variants": {
+        "primary": {"rest": {"ink": "terminal-accent"}},
+        "neutral": {"rest": {"ink": "terminal-foreground"}},
+        "warning": {"rest": {"ink": "terminal-warning"}},
+        "critical": {"rest": {"ink": "terminal-critical"}}
+    },
+    "pieces": {
+        "container": {"rest": {"weight": 600, "note": "In capitals, letter-spaced 0.18em (the eyebrow role's)."}}
+    },
+    "appText": {"children": "The kicker's words."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Its ink is lower-third's tone classes (VIDEO_OVERLAY_TONE_CLASSES), so a slide's kicker and a lower third's match."
+        ]
+    },
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}

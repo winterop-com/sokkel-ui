@@ -1,0 +1,170 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "deck",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "A slide deck for a talk someone gives and an explainer that plays to a narration, from one set of slides. Each slide is laid out on a 16:9 stage at one size and scaled to the room the deck has, so its type keeps its share from a phone to a wall; the stage is dark in either scheme. Driven live, it goes on a step or a slide at a key, goes full screen, and shows a presenter view with the next slide, the speaker notes and the time; played timed, a cue at each second sets the slide and step, and captions run under the slide in the viewer's caption settings. A progress line runs along the stage's foot.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/presentation/src/Deck.tsx",
+            "packages/presentation/src/Deck.shared.ts",
+            "packages/presentation/src/slide-step.tsx",
+            "packages/presentation/src/slide-look.ts",
+            "packages/core/src/components/media/captions.ts",
+            "packages/core/src/lib/fullscreen.ts"
+        ]
+    },
+    "anatomy": {
+        "container": "A focusable region named Slides: the stage, then the controls under it, 8 apart. In full screen it fills the screen, the stage alone for the audience on the terminal ground.",
+        "stage": "A 16:9 box, rounded by radius-surface outside full screen, on the terminal ground in the dark scheme, a theme scope of its own; the slide is laid out on a canvas of 64 by 36 rem and scaled, centered, to fit it, with the slide's overlay, the deck's overlay, the caption and the progress line on the canvas.",
+        "caption": "The caption at the position, while captions are on: centered, at most 85% wide, inset from the stage's foot by max(16, 2.5% of the stage), in the viewer's caption settings (size, ink, ground, edge) as the video player draws them. The smallest caption size is the reader's, kept whatever the stage's scale.",
+        "held": "While captions are on, the stage publishes the height two caption lines hold at its foot (sokkel-ui's --video-bottom-held), which a lower-third on a slide or in the overlay keeps above, as on a video.",
+        "progress": "A line 4 tall along the stage's foot, terminal-foreground/15, filled in terminal-accent as far through the deck's steps as it stands.",
+        "controls": "Under the stage: previous and next, the counter (3 / 8, the number in terminal-foreground), and at the end the captions toggle (when the deck has captions), the presenter view toggle and full screen; ghost icon buttons at sm. Hidden in the audience's full screen, where a press on the stage goes on and a press in its start third goes back.",
+        "presenter": "The presenter view: the stage at two thirds and an aside at one third from a deck as wide as 3xl (stacked under it narrower): the next stop as a small stage (or a dashed box saying End of the deck), the notes in a scrolling column at text.page-sized reading text, and a facts line (Slide 3 of 8, Step 1 of 2, Elapsed 12:34 from the app's clock)."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "slides": {
+            "type": "rows",
+            "does": "The slides: each its content, its number of steps, its notes, its title for a screen reader and an overlay of its own."
+        },
+        "slide": {"type": "number", "does": "The slide shown, from 0, held by the app."},
+        "defaultSlide": {"type": "number", "does": "The slide shown first when the deck holds it."},
+        "onSlideChange": {
+            "type": "callback",
+            "does": "Heard with the slide as it changes, by a key, a button or a cue."
+        },
+        "step": {"type": "number", "does": "The slide's step, from 0, held by the app."},
+        "defaultStep": {"type": "number", "does": "The step shown first when the deck holds it."},
+        "onStepChange": {"type": "callback", "does": "Heard with the step as it changes."},
+        "view": {
+            "values": ["audience", "presenter"],
+            "default": "audience",
+            "does": "The audience's view, the slide alone, or the presenter's, with the next slide, the notes and the time; with defaultView and onViewChange."
+        },
+        "cues": {"type": "rows", "does": "For timed playback: a slide and step at each second, in order."},
+        "position": {
+            "type": "number",
+            "does": "The seconds into the narration, from the app's clock or a media element; with cues, the cue in force sets the slide and step."
+        },
+        "onSeek": {
+            "type": "callback",
+            "does": "Asked for a second when a key or a button moves a timed deck: the next or the previous cue's start, the first or the last."
+        },
+        "captions": {
+            "type": "rows",
+            "does": "Captions for timed playback: words from a second up to, not into, another."
+        },
+        "overlay": {"type": "node", "does": "Drawn over every slide on the stage, such as a chapter-badge."},
+        "elapsed": {
+            "type": "number",
+            "does": "The seconds since the talk began, from the app's clock, shown in the presenter view."
+        },
+        "progress": {"type": "boolean", "default": true, "does": "Whether the progress line shows."},
+        "controls": {"type": "boolean", "default": true, "does": "Whether the controls show under the stage."},
+        "fill": {
+            "type": "boolean",
+            "does": "Whether the stage fills the deck's height rather than keeping 16:9 at its width, the slide letterboxed in it."
+        },
+        "foot": {"type": "node", "does": "Drawn under the controls, such as a narration's player."}
+    },
+    "layout": {
+        "canvas": {"value": 1024, "note": "64 by 36 rem; every slide size is on this canvas, scaled with it."},
+        "gap": 8,
+        "progress": 4
+    },
+    "states": {
+        "rest": {"means": "The audience view: the stage and the controls."},
+        "presenter": {"means": "The presenter view.", "reached": "view presenter, or P"},
+        "fullscreen": {
+            "means": "The deck fills the screen; for the audience, the stage alone.",
+            "reached": "F or the full screen button"
+        },
+        "timed": {
+            "means": "The cue in force sets the slide and step; the keys and buttons ask for a seek, and are off with no onSeek.",
+            "reached": "cues and position given"
+        }
+    },
+    "pieces": {
+        "stage": {"rest": {"ground": "terminal", "ink": "terminal-foreground", "radius": "radius-surface"}},
+        "progress": {"rest": {"ground": "terminal-foreground/15", "mark": "terminal-accent"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["ArrowRight", "ArrowDown", "PageDown", "Space"],
+            "does": "Goes on a step, or to the next slide after its last step; timed, seeks to the next cue."
+        },
+        {
+            "keys": ["ArrowLeft", "ArrowUp", "PageUp", "Shift+Space"],
+            "does": "Goes back a step, or to the previous slide's last step; timed, seeks to the previous cue."
+        },
+        {"keys": ["Home"], "does": "Goes to the first slide."},
+        {"keys": ["End"], "does": "Goes to the last slide's last step."},
+        {"keys": ["F"], "does": "Goes in and out of full screen."},
+        {"keys": ["P"], "does": "Switches between the audience's and the presenter's view."},
+        {
+            "keys": ["C"],
+            "does": "Turns the captions on and off, kept in the viewer's caption settings.",
+            "when": "the deck has captions"
+        }
+    ],
+    "words": {
+        "deck": "Slides",
+        "slide": "Slide",
+        "previous": "Previous",
+        "next": "Next",
+        "fullscreen": "Fullscreen",
+        "exitFullscreen": "Exit fullscreen",
+        "presenter": "Presenter view",
+        "audience": "Audience view",
+        "captions": "Captions",
+        "notes": "Notes",
+        "noNotes": "No notes",
+        "nextSlide": "Next slide",
+        "end": "End of the deck",
+        "elapsed": "Elapsed",
+        "slideOf": "Slide {number} of {count}",
+        "stepOf": "Step {number} of {count}"
+    },
+    "samples": {
+        "slideOf": [{"with": {"number": 3, "count": 8}, "says": "Slide 3 of 8"}],
+        "stepOf": [{"with": {"number": 2, "count": 4}, "says": "Step 2 of 4"}]
+    },
+    "messages": {
+        "deck": {"id": "deck.deck", "en": "Slides"},
+        "slide": {"id": "deck.slide", "en": "Slide"},
+        "previous": {"id": "deck.previous", "en": "Previous"},
+        "next": {"id": "deck.next", "en": "Next"},
+        "fullscreen": {"id": "deck.fullscreen", "en": "Fullscreen"},
+        "exitFullscreen": {"id": "deck.exitFullscreen", "en": "Exit fullscreen"},
+        "presenter": {"id": "deck.presenter", "en": "Presenter view"},
+        "audience": {"id": "deck.audience", "en": "Audience view"},
+        "captions": {"id": "deck.captions", "en": "Captions"},
+        "notes": {"id": "deck.notes", "en": "Notes"},
+        "noNotes": {"id": "deck.noNotes", "en": "No notes"},
+        "nextSlide": {"id": "deck.nextSlide", "en": "Next slide"},
+        "end": {"id": "deck.end", "en": "End of the deck"},
+        "elapsed": {"id": "deck.elapsed", "en": "Elapsed"},
+        "slideOf": {"id": "deck.slideOf", "en": "Slide {number} of {count}"},
+        "stepOf": {"id": "deck.stepOf", "en": "Step {number} of {count}"}
+    },
+    "appText": {
+        "notes": "A slide's speaker notes.",
+        "title": "A slide's title, said with its number to a screen reader."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The canvas is w-256 h-144 and scaled with a transform by a ResizeObserver; it is a container, so a lower third's and a chapter badge's container queries read the canvas.",
+            "The captions' settings are the ones VideoPlayer's captions menu keeps (CAPTIONS_KEY through useStored); C turns them off with track null, as the menu does.",
+            "A key with a modifier, a key in a field or slider, and Space on a button or link are left alone. A screen reader hears Slide 3 of 8: its title. Step 2 of 4 as the deck moves.",
+            "The deck owns no media element: DeckPlayer composes it with AudioPlayer, and useMediaPosition reads any element's position."
+        ]
+    },
+    "drift": []
+}

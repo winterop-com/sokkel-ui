@@ -1,0 +1,77 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "comparison-slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "Before and after, side by side: two panels on a raised ground with an arrow in the accent between them, the after panel marked by an accent bar down its start edge. In a deck slide of two steps the before panel shows alone first and the after panel comes in at the second.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/presentation/src/ComparisonSlide.tsx",
+            "packages/presentation/src/ComparisonSlide.shared.ts",
+            "packages/presentation/src/slide-look.ts",
+            "packages/presentation/src/slide-step.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the panels centered in the rest, 32 apart.",
+        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
+        "headline": "The large line, the app's: text.display (48) at 700 in terminal-foreground, balanced.",
+        "panel": "Before or after: on terminal-foreground/10, rounded by radius-surface, padded 32; its label a kicker (Before muted, After in the accent) over the app's words at text.stat (32), 600. The two take equal shares, 24 from the arrow.",
+        "arrow": "Between them, drawn for the eye alone: an arrow 48 in terminal-accent, pointing to the after panel (mirrored right to left).",
+        "bar": "The after panel's start edge: 4 wide in terminal-accent."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "before": {"type": "node", "does": "How it was."},
+        "after": {"type": "node", "does": "How it is."},
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "headline": {"type": "node", "does": "The slide's large line."},
+        "revealed": {
+            "type": "boolean",
+            "does": "Whether the after panel shows; left out, from the deck slide's second step when it has two, else always."
+        }
+    },
+    "layout": {
+        "padding": 48,
+        "gap": 24,
+        "arrow": 48,
+        "bar": 4,
+        "reveal": {
+            "value": "motion-base",
+            "note": "The after panel and the arrow fade in, eased out; at once under reduced motion."
+        }
+    },
+    "states": {
+        "rest": {"means": "Both panels shown."},
+        "before": {
+            "means": "The before panel alone: the after panel and the arrow hidden in their places, out of the reading order.",
+            "reached": "revealed false, or the first step of a two-step deck slide",
+            "effect": {"opacity": 0}
+        }
+    },
+    "pieces": {
+        "panel": {
+            "rest": {
+                "ground": "terminal-foreground/10",
+                "ink": "terminal-foreground",
+                "radius": "radius-surface",
+                "weight": 600
+            }
+        },
+        "arrow": {"rest": {"ink": "terminal-accent"}},
+        "bar": {"rest": {"mark": "terminal-accent"}}
+    },
+    "words": {"before": "Before", "after": "After"},
+    "messages": {
+        "before": {"id": "comparisonSlide.before", "en": "Before"},
+        "after": {"id": "comparisonSlide.after", "en": "After"}
+    },
+    "appText": {"before": "How it was.", "after": "How it is."},
+    "keyboard": [],
+    "drift": []
+}

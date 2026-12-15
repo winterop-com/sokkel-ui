@@ -1,0 +1,39 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "quote-slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "A quotation on its own slide: a large opening mark in the accent, the words as large as a headline over most of the stage's width, and who said it under them, the name strong and the role muted.",
+    "sources": {"sokkel-ui": ["packages/presentation/src/QuoteSlide.tsx", "packages/presentation/src/slide-look.ts"]},
+    "anatomy": {
+        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A figure, its pieces stacked 20 apart and centered from top to bottom.",
+        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
+        "mark": "The opening quotation mark, drawn for the eye alone: 2.5 × text.display at 700 in terminal-accent, its box 1.25 × text.display tall so the words sit close under it.",
+        "quote": "The words, the app's, a blockquote: text.display (48) at 600 in terminal-foreground, balanced, at most five sixths wide.",
+        "credit": "Who said it, the app's: the name at text.page (24), 600, in terminal-foreground, and the role after it at text.base in terminal-muted."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "quote": {"type": "node", "does": "The words quoted."},
+        "name": {"type": "node", "does": "Who said them."},
+        "role": {"type": "node", "does": "What they are, muted after the name."},
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."}
+    },
+    "layout": {"padding": 48, "gap": 20},
+    "pieces": {
+        "mark": {"rest": {"ink": "terminal-accent", "weight": 700}},
+        "quote": {"rest": {"ink": "terminal-foreground", "weight": 600}},
+        "credit": {"rest": {"ink": "terminal-muted", "note": "The name in terminal-foreground at 600."}}
+    },
+    "appText": {"quote": "The words.", "name": "Who said them.", "role": "Their role."},
+    "states": {"rest": {"means": "The slide on the stage."}},
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}
