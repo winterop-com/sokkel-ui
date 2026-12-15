@@ -638,8 +638,10 @@ to `plan.md` when it ships.
   view) and timed playback, each slide and step at a moment in a narration with captions under it.
   It has landed with the titles over a picture, `LowerThird` and `ChapterBadge`, moved from media
   before any release shipped them there, and the chapter helpers both packages read moved to the
-  core's `lib/chapters`. Next in it: `Deck`, its timed playback and the slide layouts (title, steps,
-  statement, comparison, quote, picture with a lower third, and a free slide).
+  core's `lib/chapters`, and `Deck` has landed with its timed playback (`DeckPlayer`) and the slide
+  layouts (title, steps, statement, comparison, quote, picture with a lower third, and a free slide).
+  Next: the parts' specs in sokkel-design leaving preview, and a speaker's own window for the
+  presenter view, opened beside the audience's.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial

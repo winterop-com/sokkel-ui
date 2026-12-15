@@ -93,19 +93,19 @@ The library is eleven packages on GitHub Packages, released together at one vers
 engine add-ons, the app-parts add-ons (media and presentation), and the domain add-ons, each holding
 one domain's parts.
 
-| Package                                | Holds                                                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `@winterop-com/sokkel-ui`              | the tokens and themes, the primitives and every pattern below                                                        |
-| `@winterop-com/sokkel-ui-charts`       | `Chart` and its kinds on ECharts, and the dashboard's chart panels                                                   |
-| `@winterop-com/sokkel-ui-maps`         | `MapView` on maplibre, with its layers, legends, popups and basemaps                                                 |
-| `@winterop-com/sokkel-ui-graph`        | the graphs and the graph editor on React Flow, laid out by elk                                                       |
-| `@winterop-com/sokkel-ui-terminal`     | `TerminalView`, an interactive terminal, and `Terminal`, on xterm.js                                                 |
-| `@winterop-com/sokkel-ui-scene`        | `SceneCanvas`, a 3D viewport on three.js, with `TransformTools`, `TransformSpace`, `AxisGizmo` and `ViewportOverlay` |
-| `@winterop-com/sokkel-ui-media`        | `MediaBar` and its fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`                           |
-| `@winterop-com/sokkel-ui-presentation` | the presentation parts: `LowerThird` and `ChapterBadge`, the titles over a picture                                   |
-| `@winterop-com/sokkel-ui-fhir`         | a domain add-on: FHIRPath and CQL, the health-data standards' languages, for `CodeEditor`                            |
-| `@winterop-com/sokkel-ui-dhis2`        | a domain add-on: DHIS2's expression languages, for `CodeEditor`, and a server's health checks                        |
-| `@winterop-com/sokkel-ui-tracking`     | a domain add-on: tracks from flight, AIS, orbit and network data, incidents, health checks, geodesy and MGRS         |
+| Package                                | Holds                                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@winterop-com/sokkel-ui`              | the tokens and themes, the primitives and every pattern below                                                           |
+| `@winterop-com/sokkel-ui-charts`       | `Chart` and its kinds on ECharts, and the dashboard's chart panels                                                      |
+| `@winterop-com/sokkel-ui-maps`         | `MapView` on maplibre, with its layers, legends, popups and basemaps                                                    |
+| `@winterop-com/sokkel-ui-graph`        | the graphs and the graph editor on React Flow, laid out by elk                                                          |
+| `@winterop-com/sokkel-ui-terminal`     | `TerminalView`, an interactive terminal, and `Terminal`, on xterm.js                                                    |
+| `@winterop-com/sokkel-ui-scene`        | `SceneCanvas`, a 3D viewport on three.js, with `TransformTools`, `TransformSpace`, `AxisGizmo` and `ViewportOverlay`    |
+| `@winterop-com/sokkel-ui-media`        | `MediaBar` and its fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`                              |
+| `@winterop-com/sokkel-ui-presentation` | `Deck` and its slide layouts for a talk or an explainer, and `LowerThird` and `ChapterBadge`, the titles over a picture |
+| `@winterop-com/sokkel-ui-fhir`         | a domain add-on: FHIRPath and CQL, the health-data standards' languages, for `CodeEditor`                               |
+| `@winterop-com/sokkel-ui-dhis2`        | a domain add-on: DHIS2's expression languages, for `CodeEditor`, and a server's health checks                           |
+| `@winterop-com/sokkel-ui-tracking`     | a domain add-on: tracks from flight, AIS, orbit and network data, incidents, health checks, geodesy and MGRS            |
 
 Every app installs the core package; an app that draws charts, maps, graphs, terminals or 3D scenes adds that
 package too, which brings its engine with it, a music or video app adds the media package (the

@@ -257,6 +257,9 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         context: 'what a `SceneCanvas` shares with the bars over it: its tool, space, view and camera',
         engine: 'three.js and the scene drawn on it, loaded the first time a canvas is drawn; `loadSceneEngine` in `SceneCanvas` fetches it ahead',
     },
+    presentation: {
+        'slide-look': "the classes the slide layouts share, each part's own look exported by the part",
+    },
     media: {
         'bar-growth': "the player bar's layout sizes and how it grows; `MediaBarLayout` is exported by `MediaBar`",
         'cover-seed': 'the drawn covers, exported by `Artwork`',

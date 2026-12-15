@@ -1,3 +1,22 @@
 {
-    "chapterBadge.chapterOf": "{title, select, undefined {Kapittel {number} av {count}} other {Kapittel {number} av {count}: {title}}}"
+    "chapterBadge.chapterOf": "{title, select, undefined {Kapittel {number} av {count}} other {Kapittel {number} av {count}: {title}}}",
+    "comparisonSlide.after": "Etter",
+    "comparisonSlide.before": "Før",
+    "deck.audience": "Publikumsvisning",
+    "deck.captions": "Teksting",
+    "deck.deck": "Lysbilder",
+    "deck.elapsed": "Medgått tid",
+    "deck.end": "Slutten av presentasjonen",
+    "deck.exitFullscreen": "Avslutt fullskjerm",
+    "deck.fullscreen": "Fullskjerm",
+    "deck.next": "Neste",
+    "deck.nextSlide": "Neste lysbilde",
+    "deck.noNotes": "Ingen notater",
+    "deck.notes": "Notater",
+    "deck.presenter": "Presentatørvisning",
+    "deck.previous": "Forrige",
+    "deck.slide": "Lysbilde",
+    "deck.slideOf": "Lysbilde {number} av {count}",
+    "deck.stepOf": "Trinn {number} av {count}",
+    "deckPlayer.narration": "Fortelling"
 }

@@ -1,3 +1,22 @@
 {
-    "chapterBadge.chapterOf": "{title, select, undefined {Chapter {number} of {count}} other {Chapter {number} of {count}: {title}}}"
+    "chapterBadge.chapterOf": "{title, select, undefined {Chapter {number} of {count}} other {Chapter {number} of {count}: {title}}}",
+    "comparisonSlide.after": "After",
+    "comparisonSlide.before": "Before",
+    "deck.audience": "Audience view",
+    "deck.captions": "Captions",
+    "deck.deck": "Slides",
+    "deck.elapsed": "Elapsed",
+    "deck.end": "End of the deck",
+    "deck.exitFullscreen": "Exit fullscreen",
+    "deck.fullscreen": "Fullscreen",
+    "deck.next": "Next",
+    "deck.nextSlide": "Next slide",
+    "deck.noNotes": "No notes",
+    "deck.notes": "Notes",
+    "deck.presenter": "Presenter view",
+    "deck.previous": "Previous",
+    "deck.slide": "Slide",
+    "deck.slideOf": "Slide {number} of {count}",
+    "deck.stepOf": "Step {number} of {count}",
+    "deckPlayer.narration": "Narration"
 }

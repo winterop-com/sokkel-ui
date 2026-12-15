@@ -1,3 +1,22 @@
 {
-    "chapterBadge.chapterOf": "{title, select, undefined {Kabanata {number} sa {count}} other {Kabanata {number} sa {count}: {title}}}"
+    "chapterBadge.chapterOf": "{title, select, undefined {Kabanata {number} sa {count}} other {Kabanata {number} sa {count}: {title}}}",
+    "comparisonSlide.after": "Pagkatapos",
+    "comparisonSlide.before": "Bago",
+    "deck.audience": "View ng manonood",
+    "deck.captions": "Mga caption",
+    "deck.deck": "Mga slide",
+    "deck.elapsed": "Lumipas na oras",
+    "deck.end": "Katapusan ng presentasyon",
+    "deck.exitFullscreen": "Lumabas sa full screen",
+    "deck.fullscreen": "Full screen",
+    "deck.next": "Susunod",
+    "deck.nextSlide": "Susunod na slide",
+    "deck.noNotes": "Walang tala",
+    "deck.notes": "Mga tala",
+    "deck.presenter": "View ng presenter",
+    "deck.previous": "Nakaraan",
+    "deck.slide": "Slide",
+    "deck.slideOf": "Slide {number} sa {count}",
+    "deck.stepOf": "Hakbang {number} sa {count}",
+    "deckPlayer.narration": "Pagsasalaysay"
 }

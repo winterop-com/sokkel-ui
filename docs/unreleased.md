@@ -7,7 +7,8 @@ release and empties it.
 
 - `@winterop-com/sokkel-ui-presentation`, a new package beside `media`: the presentation parts,
   with no engine and no domain. An app that draws them installs it at the same version as the core
-  and imports its `styles.css` after the core's. It holds the two titles over a picture below.
+  and imports its `styles.css` after the core's. It holds the deck and its slide layouts and the two
+  titles over a picture below.
 - `@winterop-com/sokkel-ui/lib/chapters`: the chapter helpers (`chapterIndex`, `chapterSpan`,
   `chapterStarts`, `MediaChapter` and the rest), now in the core, as the media and presentation
   packages both read them; `@winterop-com/sokkel-ui-media/chapters` and `ChapterList` still export
@@ -25,6 +26,26 @@ release and empties it.
   (`MediaChapter`s, as `ChapterList` takes them), or `position`, or takes `index`, `count` and
   `title` from the app; a screen reader hears `chapterBadge.chapterOf`, "Chapter 3 of 10: The harbor
   at dawn". `chapterSegments(index, count)` gives the segments.
+- `Deck` (`@winterop-com/sokkel-ui-presentation/Deck`): a slide set on a 16:9 stage laid out at one
+  size and scaled to its container, dark in either scheme, for a talk and an explainer alike. It
+  holds the slide and step (`slide`, `defaultSlide`, `onSlideChange`, `step`, `defaultStep`,
+  `onStepChange`), goes on with the arrows, Space, Page Up and Page Down, Home and End, F for full
+  screen, P for the presenter view (`view`: the slide, the next one, the speaker `notes` and the
+  `elapsed` time from the app's clock) and C for captions, with a progress line under the slide.
+  Given `cues` (a slide and step at a second) and a `position` from the app or a media element, it
+  plays timed: the cue in force sets the slide and step and the keys ask `onSeek`. `captions` are
+  drawn in the viewer's caption settings, the ones `VideoPlayer`'s captions menu keeps, and the stage
+  sets `--video-bottom-held` so a `LowerThird` or `overlay` on it keeps above them.
+- `DeckPlayer` (`@winterop-com/sokkel-ui-presentation/DeckPlayer`): a `Deck` played to a narration in
+  the core's `AudioPlayer` under it (`src`, `cues`, `captions`); `useMediaPosition(element)` reads
+  any media element's position for a `Deck` of the app's own.
+- The slide layouts, each in `Deck`'s `slides`: `TitleSlide` (a kicker, a headline, a subtitle),
+  `StepsSlide` (numbered steps in square tiles, the current one in the accent and the ones to come
+  dimmed or hidden by `later`), `StatementSlide` (a statement, or a big `figure` over it),
+  `ComparisonSlide` (before and after, the side after shown at its second step), `QuoteSlide`,
+  `PictureSlide` (a picture filling the slide with a `LowerThird` on it) and `Slide`, a free slide
+  that takes children, a chart among them. `Kicker` is the small letter-spaced line in the accent
+  they share, and `useSlideStep` (`slide-step`) gives a slide of the app's own the deck's step.
 - `VideoPlayer`'s `overlay` now spans the whole player (what it held stays at the top left), so a
   part can take any corner, and the player sets `--video-bottom-held`: the height its controls
   (while they show) and two lines of captions (while a track is on) hold at its bottom, which

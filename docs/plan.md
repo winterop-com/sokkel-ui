@@ -27,8 +27,10 @@ add-ons.
   `VideoStatsOverlay`, `UpNext`, `ChannelRow`, `MediaActions`, `WatchLayout`, and `hlsSource`,
   which plays an HTTP live stream in `VideoPlayer` through hls.js, an optional peer.
 - `@winterop-com/sokkel-ui-presentation` (`packages/presentation`): the presentation parts, the
-  second app-parts package beside media, with no engine and no domain: `LowerThird` and
-  `ChapterBadge`, the titles over a picture.
+  second app-parts package beside media, with no engine and no domain: `Deck`, the slide set a
+  talk or an explainer plays, with `DeckPlayer`, the slide layouts (`TitleSlide`, `StepsSlide`,
+  `StatementSlide`, `ComparisonSlide`, `QuoteSlide`, `PictureSlide`, `Slide`) and `Kicker`, and
+  `LowerThird` and `ChapterBadge`, the titles over a picture.
 - `@winterop-com/sokkel-ui-fhir` (`packages/fhir`), the first domain add-on: the health-data
   standards' languages, FHIRPath and CQL, for `CodeEditor`, as the plugin `fhir`.
 - `@winterop-com/sokkel-ui-dhis2` (`packages/dhis2`), a domain add-on for the DHIS2 platform: its
@@ -1870,6 +1872,22 @@ tone and step up the type scale as the player grows. The player publishes `--vid
 height its own drawing holds at its bottom (the controls while they show, two lines of captions while
 a track is on), and a lower third keeps above it, so captions keep their line under it rather than
 moving.
+
+A talk and an explainer play one slide set. `Deck` lays its slides out on a 16:9 stage at one size
+(64 by 36 rem) and scales the stage to its container, so a slide's type and spacing come from the
+scale and keep their share of the slide at any size; the stage is dark whatever the page's scheme,
+a theme scope of its own, so a chart on a slide reads the dark tokens. Someone drives it live (the
+arrows, Space, the page keys, Home and End; F for full screen, P for the presenter view with the
+next slide, the notes and the app's elapsed time; a slide's steps revealed one by one), or it plays
+timed: given `cues` (a slide and step at a second) and a `position`, the cue in force sets the slide
+and step, and the same keys ask `onSeek` for the next cue's second, so a narration in an
+`AudioPlayer` (`DeckPlayer`), a `VideoPlayer` or the app's own clock drives it alike. The deck owns
+no media element; `useMediaPosition` reads one. Captions are drawn in the caption styling and the
+viewer's settings the video player keeps, and the stage sets `--video-bottom-held` while they show,
+so a `LowerThird` on a `PictureSlide` or in the deck's `overlay`, and a `ChapterBadge`, share the
+stage with them as they share a player. The layouts read the step through `useSlideStep`, and
+outside a deck show everything. A chart goes on a free `Slide` as children; the package never
+imports the charts package.
 
 One sound is heard at a time: a player claims the sound as it starts to be heard and whoever held it
 is paused, through `claimSound` and `useOneSound` in `media/one-sound`. AudioPlayer, VideoPlayer and
