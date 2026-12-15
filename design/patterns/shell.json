@@ -81,6 +81,18 @@
             "default": false,
             "does": "Below 768 the panel's tabs stand in a strip at the foot."
         },
+        "phoneNav": {
+            "values": ["drawer", "tabs"],
+            "default": "drawer",
+            "does": "How a phone reaches the app's places below 768. drawer: the whole rail behind the top bar's menu button. tabs: the rail's first places with an icon (phoneTabs of them) also stand as a tab bar along the window's foot, each its icon over its label, the place shown marked, the bar's ground running on under the home indicator and its tabs above the safe-area inset; the bar is fed from the rail's own groups, and the whole rail, the account with it, stays in the drawer.",
+            "sokkel-ui": "Shell phoneNav, RailTabs"
+        },
+        "phoneTabs": {
+            "type": "number",
+            "default": 4,
+            "does": "How many of the rail's places the phone's tab bar holds, with phoneNav tabs.",
+            "sokkel-ui": "Shell phoneTabs"
+        },
         "banner": {"type": "node", "does": "A banner under the top bar."},
         "foot": {"type": "node", "does": "The status line (parts/status-line)."},
         "desktop": {
@@ -240,7 +252,8 @@
         "hidePanel": "Hide the panel",
         "panelTabs": "Panel",
         "openPalette": "Open the command palette",
-        "openShortcuts": "Show the keyboard shortcuts"
+        "openShortcuts": "Show the keyboard shortcuts",
+        "places": "Places"
     },
     "messages": {
         "menu": {"id": "shell.menu", "en": "Open the navigation"},
@@ -249,7 +262,8 @@
         "hidePanel": {"id": "shell.hidePanel", "en": "Hide the panel"},
         "panelTabs": {"id": "shell.panelTabs", "en": "Panel"},
         "openPalette": {"id": "shell.openPalette", "en": "Open the command palette"},
-        "openShortcuts": {"id": "shell.openShortcuts", "en": "Show the keyboard shortcuts"}
+        "openShortcuts": {"id": "shell.openShortcuts", "en": "Show the keyboard shortcuts"},
+        "places": {"id": "shell.places", "en": "Places"}
     },
     "appText": {
         "places": "The app's places are the rail's groups (parts/rail); the palette repeats them.",
