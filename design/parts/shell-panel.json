@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "378f72d"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "586f905",
+            "note": "ShellPanel, shown from the screen's code inside a Shell: it claims the shell's panel for the screen, drawn where the shell stands its panel (the column from 1024, the sheet below it) in place of the app's Shell::panel, the latest claim drawn and the app's own back once none is shown; the shell's toggle named by its words (shellPanel.show and shellPanel.hide), a press beside the sheet and Escape closing it; open held by the screen (&mut bool, ShellPanelResponse's changed its onOpenChange), default_open, or neither and the shell holds it (open from 1024, closed below); outside a shell it draws nothing. The shell lays its frame out before the page, so a claim new or changed has the frame drawn again (proposal f14). Not yet: the panel raised from the strip below md, since the shell has no panelStrip."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -69,6 +73,9 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "ShellPanel in the Shell module: it claims the shell's panel box while it is mounted and draws its children into it through a portal, so they keep the screen's state and context."
+        ],
+        "sokkel-egui": [
+            "ShellPanel::new(id).show(ui, panel), from the screen's code: the shell lays its frame out before the page draws the screen, so the panel is claimed in the frame's memory and drawn into the room the shell left for the claim it found on the last pass; a claim new or changed (handed over, opened, closed or renamed) discards the pass and has it drawn again, as the trail of proposal f4, so no frame shows the app's panel where the screen's belongs. The toggle's answer reaches the screen on the pass after the press, which is drawn again too (proposal f14)."
         ]
     },
     "drift": []

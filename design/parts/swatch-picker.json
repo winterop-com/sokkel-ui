@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1137c91"},
-        "sokkel-egui": {"state": "missing", "as_of": "237b5f8"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "SwatchPicker, in the core (BasemapGallery is built on it): a tile each, the picture 4 by 3 with radius-mini and a 1 ring of foreground at 15 percent (an image egui loads, or painted by the app), its name on one line in muted-foreground, cut; as many to a row as the size's least width holds (sm 64, md 88, lg 128) sharing the rest, 6 apart, or columns given; the chosen one ringed 2 in primary, its name in foreground at 500; the hover wash; a radio group named by label, Tab reaching the chosen tile (the first when none is), the arrows moving and choosing with wrapping, a press choosing; enabled(false) at disabled-opacity, taking no press. value is the app's (&mut Option<String>)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "edede76",
@@ -129,12 +133,6 @@
         "note": "Right and Down choose the next picture, Left and Up the one before, wrapping; Space chooses the focused one while none is chosen. The status line says the group's label and the focused picture's (Sky: Larkspur dusk), as a screen reader would. From sokkel-tui's proposal, section c50."
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 237b5f8: no such part; image tiles with a selected ring are new."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not built yet",

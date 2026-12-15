@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "MapSearch over a MapSearchState the app keeps, in its corner (the top left by default): a card 224 wide at most, card at 95 percent, padded 4, radius-surface, elevation-surface and a 1 ring of foreground at 10 percent, holding the core's Search with words.placeholder and its / shortcut off; the places listed under words.places, and searching (after 300 ms), nothing matching, too short and failed with Retry in the search's words (search.*), the list kept within the map. The app runs the search through state (proposal f12): MapSearchResponse::ask hands it the query once it holds minQuery characters (2) and typing has paused for debounce (150 ms), and the app answers with answer(query, places) or fail(reason); an answer to a query no longer typed stays, dimmed and out of reach. Escape closes the list, a second clears the field. A place chosen (the arrows and Enter, or a press) flies the map there over 900 ms, its bounds framed with 48 round them (no deeper than zoom, 12) or to its position, the field keeping its title, and is handed to the app (chosen, onSelect)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -23,7 +27,7 @@
     "options": {
         "search": {
             "type": "callback",
-            "does": "Answers what is typed with the places it names, at once or later, given a signal that aborts when a newer query replaces it. Each place a result { id, title, detail?, meta?, icon? } with a position, bounds, or both."
+            "does": "Answers what is typed with the places it names, at once or later, given a signal that aborts when a newer query replaces it. Each place a result { id, title, detail?, meta?, icon? } with a position, bounds, or both. A renderer whose parts own no tasks may hand the query out and take the places, or the failure, back through state, an answer to a query no longer typed drawn as stale results are (sokkel-egui's proposal f12)."
         },
         "onSelect": {"type": "callback", "does": "Called with each place chosen, as the map starts toward it."},
         "corner": {
@@ -96,6 +100,10 @@
         "sokkel-ui": [
             "Built on the core's Search, whose words (search.*) it says for searching, nothing matching and failing; the field's `/` shortcut is off, and the results are portalled into the map so they show in its full screen.",
             "A place with bounds is framed by maplibre's fitBounds with 48 pixels round it; one with a position alone is flown to, both over 900 ms."
+        ],
+        "sokkel-egui": [
+            "MapSearch::new(&mut MapSearchState) asks through state rather than an async callback: MapSearchResponse::ask hands out the query after the debounce and minQuery, and the app answers with MapSearchState::answer(query, places) or fail(reason), now or on a later frame; an answer to a query no longer typed stays, drawn stale (proposal f12).",
+            "The list is a foreground area kept within the map's rectangle (Search::within), not a portal into the map."
         ]
     },
     "drift": []

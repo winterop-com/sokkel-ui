@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "MoneyChoiceField: the field's label, hint, description and help over one Segmented choice at md with fill (and variant), each sum written with trim, then Other (words.other); with Other a MoneyField labeled words.amount 12 under the choices, held to min and max with the placeholder, the help moving under it, the focus put in it when Other is chosen (a press, Enter or Space); a value none of the sums offered opens Other with it; required and enabled. Sums as money's (proposal f7)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -92,6 +96,11 @@
             }
         },
         "note": "From sokkel-tui's proposal, section c66."
+    },
+    "rendererSpecific": {
+        "sokkel-egui": [
+            "MoneyChoiceField::new(id, label, &mut Option<i64>, amounts, currency): one Segmented choice and, with Other, a MoneyField that takes the focus on the frame Other is chosen."
+        ]
     },
     "drift": []
 }

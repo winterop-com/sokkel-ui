@@ -11,9 +11,9 @@
             "note": "ReferenceField (reference_field.rs) shows the chosen thing's icon and label, or a muted None; a clear button while set and a pick button that opens a searchable list under the field, its things narrowed by accept, each with its icon and the chosen one checked; arrows move, Enter chooses, Escape or a press outside closes; md, sm and xs sizes, enabled and invalid; words from the catalog. The list holds every word typed in a label (filter_references, as filterLocal), or is answered by the app's search (ReferenceSearch, as loadOptions: asked once per query, Searching, the failure line and Try again; one page per answer). It takes a DragData dropped by the pointer or carried from the keyboard, of a kind it accepts (reference_of, as referenceOf; an asset grid's drag carries the asset's kind as item_kind): while one is over it, its edge is dashed in primary on the accent ground and it says Drop to set {item}."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "fb4d3f3",
-            "note": "ReferenceField: icon and name or None, Clear, the pick's search list narrowed by kind and typed words, a drop told by the app (drop_over, takes, dropped), invalid, disabled. Not yet: loadOptions."
+            "state": "built",
+            "as_of": "e4527df",
+            "note": "ReferenceField: icon and name or None, Clear, the pick's search list narrowed by kind and typed words, a drop told by the app (drop_over, takes, dropped), invalid, disabled. loadOptions as its cells note reads it (c78): the field asks the app (Load, what is typed and whether it is the next page) as the list opens and as the search changes, and lists what the app last answered (ReferenceAnswer), the things it takes, unnarrowed; the last thing highlighted while a next page is there asks for it; the note row ends the list: the spinner and Searching, the spinner and Loading more, Nothing matches. in muted-foreground, or The search did not answer. in critical-ink with rotate-cw and Try again at its end, which a press, Enter with nothing listed or Down on the last thing asks again; its words the async select's (asyncSelect.*)."
         }
     },
     "summary": "Points at one object or asset, such as a texture, a clip or a prefab in a scene: its icon and name in a field, a button that clears it, and a pick button that opens a search list of the things it can point at (parts' async select list, over options or a search the app answers), narrowed to the kinds it accepts. Inside a drag area it also takes a thing dropped on it, such as an asset grid's tile or a listing's row, of a kind it accepts: while one is over it, its edge is dashed in primary and it says what dropping sets.",
@@ -149,12 +149,27 @@
         },
         {"keys": ["Enter", "Space"], "does": "Points the field at nothing.", "when": "the clear button has focus"}
     ],
-    "words": {"none": "None", "pick": "Pick", "clear": "Clear", "drop": "Drop to set {item}"},
+    "words": {
+        "none": "None",
+        "pick": "Pick",
+        "clear": "Clear",
+        "drop": "Drop to set {item}",
+        "loading": "Searching",
+        "loadingMore": "Loading more",
+        "empty": "Nothing matches.",
+        "failed": "The search did not answer.",
+        "retry": "Try again"
+    },
     "messages": {
         "none": {"id": "referenceField.none", "en": "None"},
         "pick": {"id": "referenceField.pick", "en": "Pick"},
         "clear": {"id": "referenceField.clear", "en": "Clear"},
-        "drop": {"id": "referenceField.drop", "en": "Drop to set {item}"}
+        "drop": {"id": "referenceField.drop", "en": "Drop to set {item}"},
+        "loading": {"id": "asyncSelect.loading", "en": "Searching"},
+        "loadingMore": {"id": "asyncSelect.loadingMore", "en": "Loading more"},
+        "empty": {"id": "asyncSelect.empty", "en": "Nothing matches."},
+        "failed": {"id": "asyncSelect.failed", "en": "The search did not answer."},
+        "retry": {"id": "asyncSelect.retry", "en": "Try again"}
     },
     "samples": {"drop": [{"with": {"item": "wood_albedo"}, "says": "Drop to set wood_albedo"}]},
     "appText": {"value": "The thing's name.", "label": "What the field is called, such as Cookie."},
@@ -192,21 +207,16 @@
             "focus-mark",
             "dashed-down",
             "focus-ring-start",
-            "focus-ring-end"
+            "focus-ring-end",
+            "spinner",
+            "rotate-cw"
         ],
-        "note": "loadOptions (things found as typed) has no cells reading yet. From sokkel-tui's proposal, section c45."
+        "note": "From sokkel-tui's proposal, section c45. loadOptions (things found as typed): a terminal app answers a search between frames, so the field asks it, with what is typed and whether it is the next page, as the list opens and as the search changes (the async select's pause in typing is the app's), and lists what the app last answered, the things it takes, not narrowed again by the words. Highlighting the last thing while a next page is there asks for it, once. A note row ends the list, as the async select's note line: the spinner and words.loading while the first page loads, the spinner and words.loadingMore while the next does, words.empty with nothing to show (with options too), in muted-foreground; failed, words.failed in critical-ink with rotate-cw and words.retry at the row's end in the list's ink, the glyph alone where the words would cut the failure short (said in the status line then). A press on that row, Enter with nothing listed, or Down on the last thing asks again. The web's rule over the failure and loading-more lines is not drawn: a 1 px border is no row. The list's words are the async select's (asyncSelect.*), as sokkel-ui's ReferenceField opens an AsyncSelect. From sokkel-tui's proposal, section c78."
     },
     "rendererSpecific": {
         "sokkel-ui": [
             "A drag carries the thing in its value, or in its value's row as a listing's rows and an asset grid's tiles do (referenceOf); the drag engine is loaded the first time a field is drawn, and outside a DragDrop the field takes no drops."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 248f24e: no such part."
-        }
-    ]
+    "drift": []
 }

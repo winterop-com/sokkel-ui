@@ -6,7 +6,13 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.41.7** is the latest release (2026-12-15): screens and parts an app asked for. `SignUp`,
+- **0.42.0** is the latest release (2026-12-15): words an app translates in the library's shape.
+  A phrase nested in a group or a list of a part's words is translated, its arguments named by path
+  (a part that holds one must name it, the reason for the minor); `sokkel-messages` runs the
+  catalog tool over an app's own words. `Shell`'s `phoneNav="tabs"` stands the rail's first places
+  as a phone's tab bar, and `DataTable`'s `stackLabel` takes a function that says a stacked card's
+  whole fact. Contract 0.42.0.
+- **0.41.7** (2026-12-15): screens and parts an app asked for. `SignUp`,
   `Setup` and `NoAccess` beside `SignIn` (which takes `identifier="email"`), `Contours` sign-in art;
   money in minor units (`lib/money`, `Money`, `MoneyField`, `MoneyChoiceField`, `LineItems`);
   `OneTimeCodeField`, `PhoneNumber`, `CodeReadout` and `Countdown`; `reason` and

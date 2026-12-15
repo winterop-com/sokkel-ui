@@ -233,6 +233,7 @@ import { EditorView } from '@codemirror/view'
 import { labelRegistry } from '../packages/maps/src/layer'
 import { COMPONENT_SECTION_WORDS, ComponentSection, type ComponentSectionProps } from '@winterop-com/sokkel-ui/Inspector'
 import { SwatchPicker, type SwatchPickerProps } from '@winterop-com/sokkel-ui/SwatchPicker'
+import { ASYNC_SELECT_WORDS } from '@winterop-com/sokkel-ui/AsyncSelect'
 import { REFERENCE_FIELD_WORDS, ReferenceField } from '@winterop-com/sokkel-ui/ReferenceField'
 
 // A part's checks are made once, live probes and all, inside its first test; on a busy machine that
@@ -11795,7 +11796,8 @@ const MAP_AREA_ADAPTER: Adapter = {
     paint: () => skip('preview'),
     effect: () => skip('preview'),
     keys: {
-        'Enter (drawing, and the map has focus)': () => areaHandles(/event\.key !== 'Enter'/, 'no Enter handled while drawing'),
+        "Enter (drawing, and the map has focus, or nothing has where the map takes none (sokkel-egui's proposal f10))": () =>
+            areaHandles(/event\.key !== 'Enter'/, 'no Enter handled while drawing'),
         'Escape (drawing)': () => areaHandles(/event\.key === 'Escape'/, 'no Escape handled while drawing'),
         'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a handle has focus)': () =>
             areaHandles(/ARROWS\[event\.key\]/, 'no arrows handled on a handle'),
@@ -16358,13 +16360,19 @@ const COOKIE = { id: 'beam-cookie', label: 'beam_cookie', kind: 'texture' }
 const REFERENCE_FIELD = source('components/ReferenceField.tsx')
 
 const REFERENCE_FIELD_ADAPTER: Adapter = {
-    wordObjects: { REFERENCE_FIELD_WORDS },
+    wordObjects: { REFERENCE_FIELD_WORDS, ASYNC_SELECT_WORDS },
     complete: ['REFERENCE_FIELD_WORDS'],
     words: {
         none: 'REFERENCE_FIELD_WORDS.none',
         pick: 'REFERENCE_FIELD_WORDS.pick',
         clear: 'REFERENCE_FIELD_WORDS.clear',
         drop: ['REFERENCE_FIELD_WORDS.drop', (said: (item: string) => string, fill) => said(String(fill.item))],
+        // The search's lines are the AsyncSelect's own words, which the field searches through.
+        loading: 'ASYNC_SELECT_WORDS.loading',
+        loadingMore: 'ASYNC_SELECT_WORDS.loadingMore',
+        empty: 'ASYNC_SELECT_WORDS.empty',
+        failed: 'ASYNC_SELECT_WORDS.failed',
+        retry: 'ASYNC_SELECT_WORDS.retry',
     },
     options: { size: FIELD_SIZES },
     more: () => [check('options.size.default', 'md', /size = '(\w+)'/.exec(REFERENCE_FIELD)?.[1])],

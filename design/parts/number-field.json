@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "c1a7fea"},
         "sokkel-egui": {
-            "state": "built",
-            "as_of": "7406f14",
-            "note": "NumberField draws the labeled field, required or optional, with min and max said and the issue mark's action that puts in the bound, integer, the stepper, prefix and suffix, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift), PageUp and PageDown, scrub (by the label, or by a property row's label), the sizes, disabled and read-only. onIssueChange is own_issue, a slot the field puts its own issue in each frame it is drawn (told at once, the bound with it), and the app's issues edge a bare field."
+            "state": "partial",
+            "as_of": "586f905",
+            "note": "NumberField draws the labeled field, required or optional, with min and max said and the issue mark's action that puts in the bound, integer, the stepper, prefix and suffix, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift), PageUp and PageDown, scrub (by the label, or by a property row's label), the sizes, disabled and read-only. onIssueChange is own_issue, a slot the field puts its own issue in each frame it is drawn (told at once, the bound with it), and the app's issues edge a bare field. As of 586f905: places, a number with more decimals said with numberField.places (numberField.whole at 0) and not taken; placeholder; the bound in under, over and use written another way where a part built on it asks (money-field's sums); its words from the catalog under numberField.*. Not yet: reason and issuePlacement."
         },
         "sokkel-tui": {
             "state": "built",

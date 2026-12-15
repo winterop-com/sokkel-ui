@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "MapNote, shown each frame after MapView::show: in its corner (the top left by default) in the corner's stack, on card with elevation-surface and a 1 ring of foreground at 10 percent, radius-control, padded 8 across and 4 down, its words in text.xs in card-foreground wrapping within the corner, the icon 14 in muted-foreground 6 before them; in the scheme a dark basemap wears; a status a screen reader hears as it changes (polite); a press on it does not reach the map."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",

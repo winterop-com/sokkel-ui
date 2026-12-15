@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "MapLayerToggle: one of the map's control buttons (control-sm square, a finger on a phone) in its corner, the top right by default, the layer's icon on card, pressed (the accent ground, a primary edge) while the layer is shown; its label is its tooltip, opening away from the corner, and its name, a screen reader hearing it pressed or not (IconButton's pressed, as of 586f905); a press, Enter or Space turns it. visible is the app's (&mut bool, egui's form of visible and onVisibleChange; the app's first value stands for defaultVisible)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
