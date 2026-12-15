@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { VideoPlayer } from '@winterop-com/sokkel-ui/media/VideoPlayer'
-import { ChapterBadge } from '@winterop-com/sokkel-ui-media/ChapterBadge'
-import type { VideoOverlaySize } from '@winterop-com/sokkel-ui-media/LowerThird'
-import clip from './fixtures/clip.webm?url'
+import { ChapterBadge } from '@winterop-com/sokkel-ui-presentation/ChapterBadge'
+import type { VideoOverlaySize } from '@winterop-com/sokkel-ui-presentation/LowerThird'
+import clip from '../media/fixtures/clip.webm?url'
 import { HARBOR_CHAPTERS } from './fixtures/harbor'
 
 /**
@@ -13,7 +13,7 @@ import { HARBOR_CHAPTERS } from './fixtures/harbor'
  * `VideoPlayer`'s `overlay`. Each player stands at 0:24 of the clip, paused, in the third of ten
  * chapters.
  */
-const meta: Meta = { title: 'Media/Chapter badge' }
+const meta: Meta = { title: 'Presentation/Chapter badge' }
 export default meta
 
 /** A player in the middle of a plain page. */

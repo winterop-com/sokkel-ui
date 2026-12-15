@@ -283,7 +283,7 @@ export interface VideoPlayerProps {
     stallAfter?: number
     /**
      * What the app draws over the picture, such as `VideoStatsOverlay` in its top corner, or
-     * `ChapterBadge` and `LowerThird` from the media package, which place themselves at the upper
+     * `ChapterBadge` and `LowerThird` from the presentation package, which place themselves at the upper
      * right and the lower left: kept over the picture in full screen, and pressed without playing or
      * pausing the video. It stays over a `cover`, and one taller than the picture scrolls. Whatever
      * sits at the bottom keeps above `--video-bottom-held`, the height the player's own drawing holds

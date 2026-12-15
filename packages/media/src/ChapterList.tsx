@@ -1,19 +1,9 @@
-import type { ReactNode } from 'react'
-
+import { chapterIndex, chapterSpan, chapterStarts, type MediaChapter } from '@winterop-com/sokkel-ui/lib/chapters'
 import { formatTime } from '@winterop-com/sokkel-ui/media/time'
-import { chapterIndex, chapterSpan } from './chapters'
 import { TrackList, type Track, type TrackListWords, type TrackProgress } from './TrackList'
 
-/** One chapter: its title and where it starts, in seconds from the start of the whole. */
-export interface MediaChapter {
-    title: ReactNode
-    start: number
-}
-
-/** The starts of `chapters`, as `MediaBar` takes them for its `chapters`. */
-export function chapterStarts(chapters: readonly MediaChapter[]): number[] {
-    return chapters.map((chapter) => chapter.start)
-}
+export { chapterStarts } from '@winterop-com/sokkel-ui/lib/chapters'
+export type { MediaChapter } from '@winterop-com/sokkel-ui/lib/chapters'
 
 export interface ChapterListProps {
     chapters: readonly MediaChapter[]

@@ -2,7 +2,6 @@
     "channelRow.follow": "Følg",
     "channelRow.followers": "{count, number, ::compact-short .#} {count, plural, =1 {følger} other {følgere}}",
     "channelRow.following": "Følger",
-    "chapterBadge.chapterOf": "{title, select, undefined {Kapittel {number} av {count}} other {Kapittel {number} av {count}: {title}}}",
     "draggableTrackList.drag": "Dra {title}",
     "lyrics.label": "Sangtekst",
     "lyrics.none": "Ingen sangtekst",

@@ -1,0 +1,3 @@
+{
+    "chapterBadge.chapterOf": "{title, select, undefined {Kapittel {number} av {count}} other {Kapittel {number} av {count}: {title}}}"
+}

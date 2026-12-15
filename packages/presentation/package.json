@@ -1,0 +1,56 @@
+{
+    "name": "@winterop-com/sokkel-ui-presentation",
+    "version": "0.42.0",
+    "description": "The presentation parts, a deck of slides driven live or played to a narration, its slide layouts and the titles over a picture, for sokkel-ui.",
+    "license": "SEE LICENSE IN LICENSE",
+    "repository": {
+        "type": "git",
+        "url": "git+ssh://git@github.com/winterop-com/sokkel-ui.git",
+        "directory": "packages/presentation"
+    },
+    "files": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "dist",
+        "messages",
+        "src",
+        "!src/**/*.test.*"
+    ],
+    "type": "module",
+    "sideEffects": [
+        "*.css"
+    ],
+    "exports": {
+        "./styles.css": "./src/styles.css",
+        "./sources/*.css": "./dist/sources/*.css",
+        "./messages/*.json": "./messages/*.json",
+        "./ChapterBadge": {
+            "types": "./dist/ChapterBadge.d.ts",
+            "import": "./dist/ChapterBadge.js"
+        },
+        "./ChapterBadge.shared": {
+            "types": "./dist/ChapterBadge.shared.d.ts",
+            "import": "./dist/ChapterBadge.shared.js"
+        },
+        "./LowerThird": {
+            "types": "./dist/LowerThird.d.ts",
+            "import": "./dist/LowerThird.js"
+        },
+        "./LowerThird.shared": {
+            "types": "./dist/LowerThird.shared.d.ts",
+            "import": "./dist/LowerThird.shared.js"
+        }
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+    },
+    "scripts": {
+        "build": "vite build && tsc -p tsconfig.build.json",
+        "prepack": "cp ../../LICENSE ../../THIRD_PARTY_NOTICES.md ."
+    },
+    "peerDependencies": {
+        "@winterop-com/sokkel-ui": "workspace:*",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0"
+    }
+}

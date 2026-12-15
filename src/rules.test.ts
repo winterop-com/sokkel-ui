@@ -34,8 +34,8 @@ function files(dir: string): string[] {
 }
 
 /**
- * The packages, as `scripts/components-index.ts` lists them: the core, the engine add-ons (and media),
- * and the domain add-ons, each of which stands on the core alone. A new domain package is one more
+ * The packages, as `scripts/components-index.ts` lists them: the core, the engine add-ons, the
+ * app-parts add-ons (media and presentation) and the domain add-ons, each of which stands on the core alone. A new domain package is one more
  * name in its `DOMAIN_ADDONS`.
  */
 const CORE = 'core'

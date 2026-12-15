@@ -2,7 +2,6 @@
     "channelRow.follow": "Sundan",
     "channelRow.followers": "{count, number, ::compact-short .#} {count, plural, =1 {tagasunod} other {tagasunod}}",
     "channelRow.following": "Sinusundan",
-    "chapterBadge.chapterOf": "{title, select, undefined {Kabanata {number} sa {count}} other {Kabanata {number} sa {count}: {title}}}",
     "draggableTrackList.drag": "I-drag ang {title}",
     "lyrics.label": "Lyrics",
     "lyrics.none": "Walang lyrics",

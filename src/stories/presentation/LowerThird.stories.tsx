@@ -5,17 +5,17 @@ import { createStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
 import type { CaptionSettings } from '@winterop-com/sokkel-ui/media/captions'
 import { VideoPlayer, type VideoTrack } from '@winterop-com/sokkel-ui/media/VideoPlayer'
-import { ChapterBadge } from '@winterop-com/sokkel-ui-media/ChapterBadge'
-import { LowerThird, type VideoOverlaySize, type VideoOverlayTone } from '@winterop-com/sokkel-ui-media/LowerThird'
-import captions from './fixtures/captions.vtt?url'
-import clip from './fixtures/clip.webm?url'
+import { ChapterBadge } from '@winterop-com/sokkel-ui-presentation/ChapterBadge'
+import { LowerThird, type VideoOverlaySize, type VideoOverlayTone } from '@winterop-com/sokkel-ui-presentation/LowerThird'
+import captions from '../media/fixtures/captions.vtt?url'
+import clip from '../media/fixtures/clip.webm?url'
 import { HARBOR_CHAPTERS } from './fixtures/harbor'
 
 /**
  * A title over a video, as a documentary names who or what is on screen: in `VideoPlayer`'s
  * `overlay`, at the lower left of the picture. Each player stands at 0:24 of the clip, paused.
  */
-const meta: Meta = { title: 'Media/Lower third' }
+const meta: Meta = { title: 'Presentation/Lower third' }
 export default meta
 
 const KICKER = 'Same project, new name'
