@@ -84,6 +84,29 @@ describe('formatMessage', () => {
         expect(formatMessage('{n, number, ::.00}', { n: 2 })).toBe('2.00')
     })
 
+    it('signs every number but zero with sign-except-zero, and every number with sign-always', () => {
+        const change = '{delta, number, ::sign-except-zero} since yesterday'
+        expect([3, -3, 0].map((delta) => formatMessage(change, { delta }))).toEqual([
+            '+3 since yesterday',
+            '-3 since yesterday',
+            '0 since yesterday',
+        ])
+        expect(formatMessage('{delta, number, ::+?}', { delta: 2 })).toBe('+2')
+        expect(formatMessage('{delta, number, ::+?}', { delta: 0 })).toBe('0')
+        expect(formatMessage('{delta, number, ::sign-always}', { delta: 0 })).toBe('+0')
+        expect(formatMessage('{delta, number, ::+!}', { delta: 4 })).toBe('+4')
+        expect(formatMessage('{delta, number, ::+? .0}', { delta: 1.25 })).toBe('+1.3')
+        expect(formatMessage('{delta, number, ::percent +?}', { delta: 0.125 })).toBe('+13%')
+    })
+
+    it('signs numbers in nb and fil as each locale writes them', () => {
+        const change = '{delta, number, ::sign-except-zero}'
+        expect([1234.5, -3, 0].map((delta) => plain(formatMessage(change, { delta }, 'nb')))).toEqual(['+1 234,5', '\u22123', '0'])
+        expect([1234.5, -3, 0].map((delta) => formatMessage(change, { delta }, 'fil'))).toEqual(['+1,234.5', '-3', '0'])
+        expect(plain(formatMessage('{delta, number, ::percent +?}', { delta: 0.125 }, 'nb'))).toBe('+13 %')
+        expect(formatMessage('{delta, number, ::+!}', { delta: 0 }, 'fil')).toBe('+0')
+    })
+
     it('formats dates and times by their style or skeleton in the locale', () => {
         const date = new Date(2026, 10, 17, 9, 5)
         expect(formatMessage('{at, date, ::MMMd}', { at: date })).toBe('Nov 17')

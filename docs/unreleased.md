@@ -53,6 +53,10 @@ release and empties it.
 - `ChoiceList` takes `readOnly`, such as while its form is sent: the choice stays shown and filled,
   and a press, the arrows and Space leave it as it is (focus still moves through the rows); the
   radio group says `aria-readonly`, and a read-only row draws no hover fill and no pointer.
+- The message format (`lib/message-format`, and so every catalog) reads the number skeletons
+  `sign-except-zero` (concise `+?`), a sign on every number but zero, as a change is written
+  (`{delta, number, ::sign-except-zero}` gives +3, -3 and 0), and `sign-always` (`+!`), a sign on
+  zero too. Each sign follows the locale, as nb's minus sign does.
 
 ## Fixed
 
