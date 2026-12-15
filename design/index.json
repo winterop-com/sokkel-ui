@@ -462,6 +462,8 @@
         {"id": "phone-number", "file": "parts/phone-number.json", "status": "preview"},
         {"id": "code-readout", "file": "parts/code-readout.json", "status": "preview"},
         {"id": "countdown", "file": "parts/countdown.json", "status": "preview"},
+        {"id": "lower-third", "file": "parts/lower-third.json", "status": "preview"},
+        {"id": "chapter-badge", "file": "parts/chapter-badge.json", "status": "preview"},
         {"id": "zone-layer", "file": "parts/zone-layer.json", "status": "stable"},
         {"id": "letter", "file": "parts/letter.json", "status": "stable"},
         {"id": "detail-pane", "file": "parts/detail-pane.json", "status": "stable"},

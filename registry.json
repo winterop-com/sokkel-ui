@@ -4239,6 +4239,28 @@
             }
         },
         {
+            "name": "media-chapter-badge",
+            "type": "registry:component",
+            "title": "ChapterBadge",
+            "description": "Where a long video stands among its chapters, at the upper right of the picture: the chapter's number over how many there are (3 / 10, the number strong and the count muted), its title letter-spaced in capitals in the accent's ink, and under them a bar of one short segment per chapter, those played light, the one playing in the accent and those to come dim, on a dark translucent ground so it reads over any picture.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-media@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-media` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { ChapterBadge } from '@winterop-com/sokkel-ui-media/ChapterBadge'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Media"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-media",
+                "import": "@winterop-com/sokkel-ui-media/ChapterBadge",
+                "exports": [
+                    "ChapterBadge"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/media-chapter-badge--default"
+            }
+        },
+        {
             "name": "media-chapter-list",
             "type": "registry:component",
             "title": "ChapterList",
@@ -4330,6 +4352,28 @@
                     "MediaFullscreen"
                 ],
                 "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/media-lyrics--timed"
+            }
+        },
+        {
+            "name": "media-lower-third",
+            "type": "registry:component",
+            "title": "LowerThird",
+            "description": "A title over a video, as a documentary names who or what is on screen: a card at the lower left of the picture, a solid bar in the accent down its start edge, a small kicker letter-spaced in capitals in the accent's ink, and a large bold headline under it, on a dark translucent ground so it reads over any picture.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-media@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-media` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { LowerThird } from '@winterop-com/sokkel-ui-media/LowerThird'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Media"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-media",
+                "import": "@winterop-com/sokkel-ui-media/LowerThird",
+                "exports": [
+                    "LowerThird"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/media-lower-third--default"
             }
         },
         {

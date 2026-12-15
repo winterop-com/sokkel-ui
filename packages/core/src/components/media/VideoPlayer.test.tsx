@@ -95,3 +95,28 @@ describe('VideoPlayer in a frame that draws its own controls', () => {
         expect(renderToStaticMarkup(<VideoPlayer src={CLIP} live defaultControlsVisible />)).toContain('data-controls="shown"')
     })
 })
+
+describe('VideoPlayer and what sits at its bottom', () => {
+    const held = (html: string) => /--video-bottom-held:([^;"]*)/.exec(html.replaceAll('&quot;', ''))?.[1]
+
+    it('holds nothing there with the controls hidden and no captions', () => {
+        expect(held(renderToStaticMarkup(<VideoPlayer src={CLIP} />))).toBe('0rem')
+    })
+
+    it('holds the controls while they show', () => {
+        expect(held(renderToStaticMarkup(<VideoPlayer src={CLIP} defaultControlsVisible />))).toBe('calc(var(--spacing) * 16)')
+    })
+
+    it('holds two lines of captions over where they sit while a track is on', () => {
+        const tracks = [{ src: 'captions.vtt', label: 'English', lang: 'en', default: true }]
+        expect(held(renderToStaticMarkup(<VideoPlayer src={CLIP} tracks={tracks} />))).toMatch(
+            /^calc\(max\(1rem, 2\.5cqw\) \+ 2 \* 1\.35 \* max\(var\(--caption-size-min\), calc\(var\(--caption-size\) \* 1\)\)\)$/,
+        )
+    })
+
+    it('spans the overlay over the whole player, so a part can take any corner', () => {
+        expect(renderToStaticMarkup(<VideoPlayer src={CLIP} overlay={<p>Stats</p>} />)).toMatch(
+            /data-slot="video-overlay" class="[^"]*absolute inset-0[^"]*"><p>Stats<\/p>/,
+        )
+    })
+})

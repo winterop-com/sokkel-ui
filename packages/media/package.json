@@ -32,6 +32,14 @@
             "types": "./dist/Artwork.shared.d.ts",
             "import": "./dist/Artwork.shared.js"
         },
+        "./ChapterBadge": {
+            "types": "./dist/ChapterBadge.d.ts",
+            "import": "./dist/ChapterBadge.js"
+        },
+        "./ChapterBadge.shared": {
+            "types": "./dist/ChapterBadge.shared.d.ts",
+            "import": "./dist/ChapterBadge.shared.js"
+        },
         "./ChapterList": {
             "types": "./dist/ChapterList.d.ts",
             "import": "./dist/ChapterList.js"
@@ -59,6 +67,14 @@
         "./hls-source": {
             "types": "./dist/hls-source.d.ts",
             "import": "./dist/hls-source.js"
+        },
+        "./LowerThird": {
+            "types": "./dist/LowerThird.d.ts",
+            "import": "./dist/LowerThird.js"
+        },
+        "./LowerThird.shared": {
+            "types": "./dist/LowerThird.shared.d.ts",
+            "import": "./dist/LowerThird.shared.js"
         },
         "./lrc": {
             "types": "./dist/lrc.d.ts",
