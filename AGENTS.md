@@ -44,7 +44,8 @@ and ask before acting.
     - App-parts add-ons, with no engine and no domain, each the parts of one kind of app: `media`,
       the music and video app parts (`MediaBar` and its fullscreen view, `TrackList`, `MediaCard`,
       `Artwork`, `useMediaSession`), and `presentation` (`@winterop-com/sokkel-ui-presentation`), the
-      presentation parts (the titles over a picture, `LowerThird` and `ChapterBadge`).
+      presentation parts (`Deck`, its slide layouts, and the titles over a picture, `LowerThird` and
+      `ChapterBadge`).
     - Domain add-ons, one per domain, each holding that domain's parts: `fhir`
       (`@winterop-com/sokkel-ui-fhir`), the health-data standards' languages, FHIRPath and CQL, for
       the code editor; `dhis2` (`@winterop-com/sokkel-ui-dhis2`), DHIS2's expression languages

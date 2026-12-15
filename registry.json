@@ -5269,6 +5269,94 @@
             }
         },
         {
+            "name": "presentation-comparison-slide",
+            "type": "registry:component",
+            "title": "ComparisonSlide",
+            "description": "A change as two sides, before → after: each on a raised panel under its label, the side before in the stage's ink with its label muted, the side after edged and labeled in the accent, an arrow in the accent between them.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { ComparisonSlide } from '@winterop-com/sokkel-ui-presentation/ComparisonSlide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/ComparisonSlide",
+                "exports": [
+                    "ComparisonSlide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-deck",
+            "type": "registry:component",
+            "title": "Deck",
+            "description": "A slide deck, for a talk someone gives and for an explainer that plays to a narration, from one set of slides.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { Deck } from '@winterop-com/sokkel-ui-presentation/Deck'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/Deck",
+                "exports": [
+                    "Deck"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-deck--default"
+            }
+        },
+        {
+            "name": "presentation-deck-player",
+            "type": "registry:component",
+            "title": "DeckPlayer",
+            "description": "An explainer: a `Deck` playing to a narration, the same slides a talk is given from.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { DeckPlayer } from '@winterop-com/sokkel-ui-presentation/DeckPlayer'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/DeckPlayer",
+                "exports": [
+                    "DeckPlayer"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-deck--default"
+            }
+        },
+        {
+            "name": "presentation-kicker",
+            "type": "registry:component",
+            "title": "Kicker",
+            "description": "The small line over a slide's headline, as a broadcast sets it: letter-spaced, in capitals, at semibold, in the accent's ink on the stage's dark ground.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { Kicker } from '@winterop-com/sokkel-ui-presentation/Kicker'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/Kicker",
+                "exports": [
+                    "Kicker"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
             "name": "presentation-lower-third",
             "type": "registry:component",
             "title": "LowerThird",
@@ -5288,6 +5376,160 @@
                     "LowerThird"
                 ],
                 "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-lower-third--default"
+            }
+        },
+        {
+            "name": "presentation-picture-slide",
+            "type": "registry:component",
+            "title": "PictureSlide",
+            "description": "A picture filling the stage, with a lower third naming who or what is on it at its lower left: an accent bar, a kicker in capitals and a large headline on the dark translucent ground, the `LowerThird` a video wears.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { PictureSlide } from '@winterop-com/sokkel-ui-presentation/PictureSlide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/PictureSlide",
+                "exports": [
+                    "PictureSlide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-quote-slide",
+            "type": "registry:component",
+            "title": "QuoteSlide",
+            "description": "A quotation on its own slide: a large opening mark in the accent, the words as large as a headline over most of the stage's width, and who said it under them, the name strong and the role muted.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { QuoteSlide } from '@winterop-com/sokkel-ui-presentation/QuoteSlide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/QuoteSlide",
+                "exports": [
+                    "QuoteSlide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-slide",
+            "type": "registry:component",
+            "title": "Slide",
+            "description": "A free slide: its kicker and headline at the top, as every layout draws them, and whatever the app puts in it filling the rest of the stage, such as a `Chart` from the charts package, which fills the room it is given.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { Slide } from '@winterop-com/sokkel-ui-presentation/Slide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/Slide",
+                "exports": [
+                    "Slide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-slide-step",
+            "type": "registry:component",
+            "title": "SlideStepProvider",
+            "description": "Hands a slide's content the step it stands at; `Deck` wraps every slide it draws in one.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { SlideStepProvider } from '@winterop-com/sokkel-ui-presentation/slide-step'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/slide-step",
+                "exports": [
+                    "SlideStepProvider"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-statement-slide",
+            "type": "registry:component",
+            "title": "StatementSlide",
+            "description": "One statement in the middle of the stage, as large as a headline; or a big number in the accent, two and a half times the display size, with the statement under it saying what it counts.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { StatementSlide } from '@winterop-com/sokkel-ui-presentation/StatementSlide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/StatementSlide",
+                "exports": [
+                    "StatementSlide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-steps-slide",
+            "type": "registry:component",
+            "title": "StepsSlide",
+            "description": "A numbered list revealed a step at a time: each step's number in a square tile and its text large beside it.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { StepsSlide } from '@winterop-com/sokkel-ui-presentation/StepsSlide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/StepsSlide",
+                "exports": [
+                    "StepsSlide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
+            }
+        },
+        {
+            "name": "presentation-title-slide",
+            "type": "registry:component",
+            "title": "TitleSlide",
+            "description": "The slide a talk or a section opens with: a kicker in the accent, a headline half again as large as any other slide's, and a muted subtitle under it, set from the start edge and centered down the stage.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.42.0",
+                "@winterop-com/sokkel-ui-presentation@0.42.0"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-presentation` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { TitleSlide } from '@winterop-com/sokkel-ui-presentation/TitleSlide'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Presentation"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-presentation",
+                "import": "@winterop-com/sokkel-ui-presentation/TitleSlide",
+                "exports": [
+                    "TitleSlide"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/presentation-slide-layouts--title"
             }
         },
         {

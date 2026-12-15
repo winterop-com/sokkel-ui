@@ -32,6 +32,34 @@
             "types": "./dist/ChapterBadge.shared.d.ts",
             "import": "./dist/ChapterBadge.shared.js"
         },
+        "./ComparisonSlide": {
+            "types": "./dist/ComparisonSlide.d.ts",
+            "import": "./dist/ComparisonSlide.js"
+        },
+        "./ComparisonSlide.shared": {
+            "types": "./dist/ComparisonSlide.shared.d.ts",
+            "import": "./dist/ComparisonSlide.shared.js"
+        },
+        "./Deck": {
+            "types": "./dist/Deck.d.ts",
+            "import": "./dist/Deck.js"
+        },
+        "./Deck.shared": {
+            "types": "./dist/Deck.shared.d.ts",
+            "import": "./dist/Deck.shared.js"
+        },
+        "./DeckPlayer": {
+            "types": "./dist/DeckPlayer.d.ts",
+            "import": "./dist/DeckPlayer.js"
+        },
+        "./DeckPlayer.shared": {
+            "types": "./dist/DeckPlayer.shared.d.ts",
+            "import": "./dist/DeckPlayer.shared.js"
+        },
+        "./Kicker": {
+            "types": "./dist/Kicker.d.ts",
+            "import": "./dist/Kicker.js"
+        },
         "./LowerThird": {
             "types": "./dist/LowerThird.d.ts",
             "import": "./dist/LowerThird.js"
@@ -39,6 +67,42 @@
         "./LowerThird.shared": {
             "types": "./dist/LowerThird.shared.d.ts",
             "import": "./dist/LowerThird.shared.js"
+        },
+        "./PictureSlide": {
+            "types": "./dist/PictureSlide.d.ts",
+            "import": "./dist/PictureSlide.js"
+        },
+        "./PictureSlide.shared": {
+            "types": "./dist/PictureSlide.shared.d.ts",
+            "import": "./dist/PictureSlide.shared.js"
+        },
+        "./QuoteSlide": {
+            "types": "./dist/QuoteSlide.d.ts",
+            "import": "./dist/QuoteSlide.js"
+        },
+        "./Slide": {
+            "types": "./dist/Slide.d.ts",
+            "import": "./dist/Slide.js"
+        },
+        "./StatementSlide": {
+            "types": "./dist/StatementSlide.d.ts",
+            "import": "./dist/StatementSlide.js"
+        },
+        "./StepsSlide": {
+            "types": "./dist/StepsSlide.d.ts",
+            "import": "./dist/StepsSlide.js"
+        },
+        "./StepsSlide.shared": {
+            "types": "./dist/StepsSlide.shared.d.ts",
+            "import": "./dist/StepsSlide.shared.js"
+        },
+        "./TitleSlide": {
+            "types": "./dist/TitleSlide.d.ts",
+            "import": "./dist/TitleSlide.js"
+        },
+        "./slide-step": {
+            "types": "./dist/slide-step.d.ts",
+            "import": "./dist/slide-step.js"
         }
     },
     "publishConfig": {
@@ -47,6 +111,9 @@
     "scripts": {
         "build": "vite build && tsc -p tsconfig.build.json",
         "prepack": "cp ../../LICENSE ../../THIRD_PARTY_NOTICES.md ."
+    },
+    "dependencies": {
+        "lucide-react": "^1.89.0"
     },
     "peerDependencies": {
         "@winterop-com/sokkel-ui": "workspace:*",
