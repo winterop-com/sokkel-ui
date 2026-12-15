@@ -49,31 +49,40 @@ function formatWithNodes(read: CompiledMessage, values: MessageValues, locale: s
     return createElement(Fragment, null, ...pieces.filter((piece) => piece !== ''))
 }
 
+/** A part's argument names for each phrase, by its path inside the words: its key at the top, `alerts.banner` below. */
+function argsOf(part: WordsPart<object>): Readonly<Record<string, string | undefined>> {
+    return (part.args ?? {}) as Readonly<Record<string, string | undefined>>
+}
+
 /** A message id and its English value as a catalog lists them, for each word of a part, `from` parts left out. */
 export function partMessageIds(part: WordsPart<object>): [id: string, value: unknown, args: string | undefined][] {
     const out: [string, unknown, string | undefined][] = []
-    const walk = (value: unknown, id: string, args: string | undefined) => {
+    const args = argsOf(part)
+    const walk = (value: unknown, path: string) => {
         if (value !== null && typeof value === 'object') {
-            for (const [key, inner] of Object.entries(value)) walk(inner, `${id}.${key}`, undefined)
-        } else out.push([id, value, args])
+            for (const [key, inner] of Object.entries(value)) walk(inner, `${path}.${key}`)
+        } else out.push([`${part.id}.${path}`, value, args[path]])
     }
     for (const [key, value] of Object.entries(part.words)) {
         if (owner(part, key) !== part) continue
-        walk(value, `${part.id}.${key}`, (part.args as Record<string, string | undefined> | undefined)?.[key])
+        walk(value, key)
     }
     return out
 }
 
 /** A part's words translated from a catalog in a locale: each word the catalog holds, the rest as they are. */
 export function translateWords<W extends object>(part: WordsPart<W>, messages: Readonly<Record<string, string>>, locale: string): W {
-    const translate = (value: unknown, id: string, args: string | undefined): unknown => {
-        if (Array.isArray(value)) return value.map((inner, index) => translate(inner, `${id}.${String(index)}`, undefined))
+    const allArgs = argsOf(part as WordsPart<object>)
+    const translate = (value: unknown, path: string): unknown => {
+        if (Array.isArray(value)) return value.map((inner, index) => translate(inner, `${path}.${String(index)}`))
         if (value !== null && typeof value === 'object') {
-            return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, translate(inner, `${id}.${key}`, undefined)]))
+            return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, translate(inner, `${path}.${key}`)]))
         }
+        const id = `${part.id}.${path}`
         const message = messages[id]
         if (message === undefined) return value
         if (typeof value === 'function') {
+            const args = allArgs[path]
             if (args === undefined) return value
             const names = args.split(' ').filter(Boolean)
             const read = compiled(id, message)
@@ -91,7 +100,7 @@ export function translateWords<W extends object>(part: WordsPart<W>, messages: R
             words[key] = (translateWords(from, messages, locale) as Record<string, unknown>)[key]
             continue
         }
-        words[key] = translate(value, `${part.id}.${key}`, (part.args as Record<string, string | undefined> | undefined)?.[key])
+        words[key] = translate(value, key)
     }
     return words as W
 }

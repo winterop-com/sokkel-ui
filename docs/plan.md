@@ -570,10 +570,12 @@ takes them, and the parts whose words it spreads, whose words keep those parts' 
 the part's id and its key (`dataTable.rows`), a nested word's the path to it
 (`emojiPicker.groups.recent`, `emojiPicker.tones.0`). Each phrase, a word that takes arguments, has
 its English as an ICU message in `<NAME>_MESSAGES` beside the words (`rows: '{count, plural, one {#
-row} other {# rows}}'`); a test formats each one against its English function over sample arguments,
-so the two never part, and checks every `<NAME>_WORDS` has its part under the id its name makes. A
-phrase that formats rather than says (a list joined, a value worked out, markup) has a null message
-and is changed only through `words`.
+row} other {# rows}}'`); a phrase in a group or a list of words is named in both by its path inside
+the words (`args: { 'alerts.failed': 'count' }`), and the types fail a part that leaves one out. A
+test formats each message against its English function over sample arguments, so the two never
+part, and checks every `<NAME>_WORDS` has its part under the id its name makes. A phrase that
+formats rather than says (a list joined, a value worked out, markup) has a null message and is
+changed only through `words`.
 
 `bun run messages` writes each package's catalog, `messages/en.json`, from the parts: every word by
 id, a plain word quoted where ICU would read it otherwise; `--check` fails a catalog the parts no

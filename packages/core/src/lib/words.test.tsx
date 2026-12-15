@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { LocaleProvider } from '../components/LocaleProvider'
 import { partMessageIds, translateWords } from './catalog'
-import { useLocale, useWords, type WordsPart } from './words'
+import { useLocale, useWords, type NestedPhrasePaths, type WordMessages, type WordsPart } from './words'
 
 interface IssueWords {
     critical: string
@@ -141,5 +141,87 @@ describe('partMessageIds', () => {
             ['tally.groups.recent', undefined],
             ['tally.groups.flags', undefined],
         ])
+    })
+})
+
+describe('a phrase below the top', () => {
+    interface DigestWords {
+        title: string
+        count: (count: number) => string
+        alerts: { failed: (count: number) => string; by: (name: string, step: string) => string; heading: string }
+        steps: readonly [(job: string) => string, string]
+        nested?: Partial<{ more: (count: number) => string }>
+    }
+    const DIGEST: WordsPart<DigestWords> = {
+        id: 'digest',
+        words: {
+            title: 'Digest',
+            count: (count) => `${String(count)} runs`,
+            alerts: {
+                failed: (count) => `${String(count)} failed`,
+                by: (name, step) => `${name} stopped at ${step}`,
+                heading: 'Alerts',
+            },
+            steps: [(job) => `Fetch for ${job}`, 'Upload'],
+        },
+        args: { count: 'count', 'alerts.failed': 'count', 'alerts.by': 'name step', 'steps.0': 'job' },
+    }
+    const NN = {
+        'digest.alerts.failed': '{count, plural, one {# feila} other {# feila}}',
+        'digest.alerts.by': '{name} stoppa ved {step}',
+        'digest.alerts.heading': 'Varsel',
+        'digest.steps.0': 'Hent for {job}',
+    }
+
+    it('translates a phrase in a group and in a list by the argument names its path is given', () => {
+        const words = translateWords(DIGEST, NN, 'nn-NO')
+        expect(words.alerts.failed(12)).toBe('12 feila')
+        expect(words.alerts.by('grace', 'validate')).toBe('grace stoppa ved validate')
+        expect(words.alerts.heading).toBe('Varsel')
+        expect(words.steps[0]('nightly-export')).toBe('Hent for nightly-export')
+        expect(words.steps[1]).toBe('Upload')
+        expect(words.count(2)).toBe('2 runs')
+    })
+
+    it('lists a phrase below the top under its path, with its argument names', () => {
+        expect(partMessageIds(DIGEST).map(([id, , args]) => [id, args])).toEqual([
+            ['digest.title', undefined],
+            ['digest.count', 'count'],
+            ['digest.alerts.failed', 'count'],
+            ['digest.alerts.by', 'name step'],
+            ['digest.alerts.heading', undefined],
+            ['digest.steps.0', 'job'],
+            ['digest.steps.1', undefined],
+        ])
+    })
+
+    it('needs the argument names and message of a phrase below the top, and of no phrase under an optional word', () => {
+        // @ts-expect-error -- 'alerts.by' and 'steps.0' are missing.
+        const missing: WordsPart<DigestWords> = { id: 'digest', words: DIGEST.words, args: { 'alerts.failed': 'count' } }
+        // @ts-expect-error -- a part with phrases below the top names their arguments.
+        const none: WordsPart<DigestWords> = { id: 'digest', words: DIGEST.words }
+        const messages: WordMessages<DigestWords> = {
+            count: '{count} runs',
+            'alerts.failed': '{count} failed',
+            'alerts.by': '{name} stopped at {step}',
+            'steps.0': 'Fetch for {job}',
+        }
+        // @ts-expect-error -- 'steps.0' has no message.
+        const short: WordMessages<DigestWords> = { count: null, 'alerts.failed': null, 'alerts.by': null }
+        const paths: NestedPhrasePaths<DigestWords>[] = ['alerts.failed', 'alerts.by', 'steps.0', 'nested.more']
+        expect([missing.id, none.id, Object.keys(messages).length, short.count, paths.length]).toEqual(['digest', 'digest', 4, null, 4])
+    })
+
+    it('leaves a part with no phrase below the top as it was: its arguments optional, nodes and optional groups not words', () => {
+        interface NoticeWords {
+            title: string
+            icon: ReactNode
+            count: (count: number) => string
+            more?: Partial<{ show: (count: number) => string }>
+        }
+        const plain: WordsPart<NoticeWords> = { id: 'notice', words: { title: 'Notice', icon: null, count: (count) => String(count) } }
+        const messages: WordMessages<NoticeWords> = { count: '{count}' }
+        const paths: [NestedPhrasePaths<NoticeWords>] extends ['more.show'] ? true : false = true
+        expect([plain.id, messages.count, paths]).toEqual(['notice', '{count}', true])
     })
 })
