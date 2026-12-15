@@ -75,6 +75,10 @@ release and empties it.
 
 ## Fixed
 
+- A token text size beside a text color keeps both: `cn` (`@winterop-com/sokkel-ui/lib/cn`) knew
+  most of the tokens' sizes but not `statistic-hero`, `eyebrow`, `brand-name`, `welcome-title` and
+  `emoji`, so a later color dropped them. `CodeReadout`'s `size="lg"` drew its digits at the body
+  size, as did any other part that set one of them beside a color.
 - `BarList`'s quiet bars (every bar but the chosen one) are drawn in `muted-foreground` at 75
   percent rather than 40, so they keep 3:1 against their track in every theme, light and dark; in
   dark they were barely brighter than the track.
