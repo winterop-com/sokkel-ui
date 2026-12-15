@@ -606,7 +606,9 @@ ICU tool, to `LocaleProvider` with its `locale`; every part asks for its words t
 which gives the part's own `words` over the catalog's translation over the English. The catalog is
 read by the library's own ICU subset (`lib/message-format`: arguments, `plural` and `selectordinal`
 with `#`, `=n` and `offset`, `select`, and `number`, `date` and `time` with their styles and the
-common skeletons), which loads with the provider, so an app without one pays only for the hook.
+common skeletons: for a number `integer`, `percent`, `compact-short`, `compact-long`, `group-off`,
+`.##`, and `sign-except-zero` (`+?`) and `sign-always` (`+!`) for a change such as +3), which loads
+with the provider, so an app without one pays only for the hook.
 Plurals follow `Intl.PluralRules` in the locale. `useLocale()` gives the provider's locale, `en-US`
 without one, and every number, date, list and sort the parts write follows it; a part's own
 `locale` prop still wins.
