@@ -55,6 +55,10 @@ release and empties it.
   radio group says `aria-readonly`, and a read-only row draws no hover fill and no pointer.
 - `Columns` takes `min="2xs"` (5rem), the narrowest column, so three figure tiles stand in a row on a
   phone.
+- The message format (`lib/message-format`, and so every catalog) reads the number skeletons
+  `sign-except-zero` (concise `+?`), a sign on every number but zero, as a change is written
+  (`{delta, number, ::sign-except-zero}` gives +3, -3 and 0), and `sign-always` (`+!`), a sign on
+  zero too. Each sign follows the locale, as nb's minus sign does.
 
 ## Fixed
 

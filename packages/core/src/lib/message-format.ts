@@ -1,7 +1,8 @@
 /**
  * ICU MessageFormat, the subset a catalog of words needs: named arguments, `plural` and
  * `selectordinal` with `#`, `=n` and `offset:`, `select`, `number` (with `integer`, `percent` and the
- * skeletons `::compact-short`, `::compact-long`, `::percent`, `::integer` and `::.##`), and `date` and
+ * skeletons `::compact-short`, `::compact-long`, `::percent`, `::integer`, `::group-off`, `::.##`,
+ * `::sign-except-zero` (`::+?`, a sign on every number but zero) and `::sign-always` (`::+!`)), and `date` and
  * `time` (with `short`, `medium`, `long`, `full` and a skeleton such as `::MMMd` or `::HHmm`).
  * A number in a plain argument is written in the locale, its thousands grouped, as ICU writes it; a
  * year or a code is written `{year, number, ::group-off}`.
@@ -160,6 +161,8 @@ function numberOptions(style: string): Intl.NumberFormatOptions {
         else if (token === 'compact-short' || token === 'K') options.notation = 'compact'
         else if (token === 'compact-long' || token === 'KK') Object.assign(options, { notation: 'compact', compactDisplay: 'long' })
         else if (token === 'group-off') options.useGrouping = false
+        else if (token === 'sign-except-zero' || token === '+?') options.signDisplay = 'exceptZero'
+        else if (token === 'sign-always' || token === '+!') options.signDisplay = 'always'
         else if (/^\.0*#*$/.test(token)) {
             options.minimumFractionDigits = token.replace(/#/g, '').length - 1
             options.maximumFractionDigits = token.length - 1
