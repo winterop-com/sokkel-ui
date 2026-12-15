@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "16cb182"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "CodeReadout: a column, the label (text.xs in muted-foreground, or the label's text in foreground as a tile) wrapping with words.expired after it at 500, the copy button at the label row's end (an xs IconButton, Copy then Check, words.copy then words.copied for 1.5 s), the code in the code face spaced widest in tabular figures at text.statistic (text.statistic-hero at lg), 4 more above it in a tile, in groups of group half a character apart wrapping between them, said one character at a time; the note (text.xs, the help text in a tile) in muted-foreground; expired faint without the copy button; copy(false); Tile on card with a border-strong edge, radius-surface, padded 16."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",

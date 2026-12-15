@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "MapArea, kept by the app between frames: its button (square-dashed for a box, circle-dashed for a circle) among the map's control buttons, the top right by default, pressed while drawing, named and tooltipped words.draw, left out with button(false); active and area are fields an app holding them sets, default_active and default_area start them, and MapAreaResponse's toggled and changed are onActiveChange and onAreaChange. While drawing, a drag on the map draws a box corner to corner or a circle out from its center once it has gone 4, the map holding still (from the frame after drawing turns on, proposal f11) and the pointer a crosshair; drawing an area ends drawing; Enter draws one in the middle of the view and Escape stops, heard while no control has the keyboard, since the map takes no focus (proposal f10). The area washed in map-selection at 12 percent, its edge 2 in map-selection over a 4 casing in card at 80 percent, a circle 64 steps; the handles 14 square on card with a 2 edge in map-selection and elevation-surface (a box's corners radius-mini, the rest round), named by the words, hidden while drawing, the pointer's shape showing how each moves; a drag on one hands the area over when let go of; a focused one moves 4 a press of an arrow (24 with Shift), and Delete or Backspace clears the area."
+        },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "d7c4a6c",
@@ -104,7 +108,7 @@
         {
             "keys": ["Enter"],
             "does": "Draws an area in the middle of the view: a box half the view's shorter side across, or a circle reaching a quarter of it.",
-            "when": "drawing, and the map has focus"
+            "when": "drawing, and the map has focus, or nothing has where the map takes none (sokkel-egui's proposal f10)"
         },
         {"keys": ["Escape"], "does": "Stops drawing.", "when": "drawing"},
         {
@@ -164,6 +168,11 @@
             "Drawing reads maplibre's own pointer and touch events, preventing the pan they would start, and takes the map's presses through its context's takeClicks; a drag shorter than 4 pixels draws nothing. Drawing an area ends drawing.",
             "A circle is a ring of 64 steps along the ground (geodesy's arc); a box's corners turn over when one is dragged past the opposite one.",
             "The handles are native buttons portalled into the map's overlay, so a finger takes them by pointer events and the keyboard reaches them by Tab."
+        ],
+        "sokkel-egui": [
+            "MapArea is kept by the app between frames and shown after MapView::show; its active and area are fields an app holding them sets, and MapAreaResponse answers toggled and changed.",
+            "egui's map is a sensed area, never a focus stop, so Enter and Escape while drawing are heard while no control has the keyboard; with a control focused, Escape first takes the focus from it and a second stops drawing (proposal f10).",
+            "The map takes its pan as it is laid out, before the tool drawn over it says it is drawing, so it holds still from the frame after drawing turns on; a press in that frame still draws from its origin, since egui waits its drag threshold before either moves (proposal f11)."
         ]
     },
     "drift": [

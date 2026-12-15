@@ -11,9 +11,9 @@
             "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs): small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; sole_tab (SoleTab::Title or Tab); the strip's add button, menu and closable tabs, answered in SidePanelResponse; the content scrolling; PanelSection (panel_section_last for the last, which draws no rule under it) and GroupLabel. The shell's column: its start edge drags, takes the arrows by 16, Home, End and Enter, a double press puts back the width, and a 2 primary line shows while it is hovered, focused or dragged; below 1024 the panel is a sheet from the window's end on the scrim, its head naming the shown tab (with no panelStrip in the shell, the sheet offers no other tab). Not yet: side left (a panel at the window's start draws no edge or resize edge at its end), resizable false, and minSize, maxSize and size as options."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "c350c86",
-            "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25). The head's tabs as pane tabs (c60): upper case, the shown one underlined in primary; closable tabs (x, Delete, Backspace); the add and more buttons; a left side. Not yet: the shell runtime does not wire add and more (the part reports them as events for the app); over the page below lg the head is the title, without the tabs, add and more."
+            "state": "built",
+            "as_of": "0b8d41c",
+            "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25). The head's tabs as pane tabs (c60): upper case, the shown one underlined in primary; closable tabs (x, Delete, Backspace); the add and more buttons; a left side. The shell's runtime wires add and more (ShellApp::panel_add and add_panel_tab, panel_menu and panel_menu_row, the menu a dropdown under more), their names said while they have focus; over the page below lg the sheet keeps the tabs, add and more, and only the sheet the panel strip raises below md heads the panel with the shown tab's title alone."
         }
     },
     "summary": "The panel beside a page, at the window's end as the shell's panel region holds it (side right, the default) or at its start (side left): a head as tall as the top bar with the panel's tabs, drawn as parts/pane-tabs with its add and more buttons (or its title when it has one tab), the shown tab's content scrolling under it, and an inner edge that drags to resize it. PanelSection is the titled section inside it: a quiet uppercase heading with optional actions at its line's end, over its content, a rule under each section but the last.",
@@ -319,12 +319,6 @@
             "what": "pane tabs",
             "spec": "The head's tabs as parts/pane-tabs: small capitals, the shown one over a primary line, add and more buttons, closable tabs, side left.",
             "today": "As of 7cd68d3, the tabs are PaneTabs in the head with the add button, the more button with the panel's menu and closable tabs; there is no left side."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "add and more",
-            "spec": "The add button calls onAdd and the more button opens the panel's menu; both stay with the tabs in the panel drawn over the page below lg.",
-            "today": "As of c350c86, the shell's runtime does not wire add and more (the part reports them as events for the app), and over the page below lg the head is the shown tab's title, without the tabs, add or more."
         }
     ]
 }

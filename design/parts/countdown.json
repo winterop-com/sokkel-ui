@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4036311"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "Countdown: bar, the label (text.sm in muted-foreground, cut) and the time at the row's end, then the track 4 tall in muted 6 under them with the fill from the start by the share left, fully rounded; ring, a 16 ring of stroke 2 in muted with the fill going round from the top, then the label and the time 8 apart; the time whole seconds rounded up as a clock writes it at 500 in tabular figures, in critical-ink with the fill in critical for the last critical seconds (10), words.ended in muted-foreground once over; a progress indicator from 0 to 100 for a screen reader, its value words.left with the time or words.ended. Moments are milliseconds since the epoch; without now it reads the clock and asks to be drawn every 250 ms until the end; expired answers onExpire, once for each end (proposal f15)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -28,7 +32,7 @@
     "options": {
         "start": {
             "type": "text",
-            "does": "When the time began, a moment (a date, milliseconds or an ISO 8601 instant): the bar is full here."
+            "does": "When the time began, a moment (a date, milliseconds or an ISO 8601 instant): the bar is full here. A renderer reads start, end and now as its platform holds a moment, such as milliseconds since the epoch (sokkel-egui's proposal f15)."
         },
         "end": {"type": "text", "does": "The deadline: the bar is empty here."},
         "now": {
@@ -113,6 +117,9 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "Its own clock reads the time every 250 ms (useClock) until the end, then stops; countdownText writes the time and countdownAt the seconds and share."
+        ],
+        "sokkel-egui": [
+            "Countdown::new(id, start, end) takes milliseconds since the epoch (the app parses an instant it holds as text); without now it reads the clock and asks to be drawn again every 250 ms until the end; CountdownResponse::expired is true on the frame the time runs out, or the first frame when it has already, once for each end, in place of onExpire (proposal f15)."
         ]
     },
     "drift": []
