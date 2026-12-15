@@ -6,7 +6,15 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.41.6** is the latest release (2026-12-14): `Button`'s `href`, a real link drawn as a button
+- **0.41.7** is the latest release (2026-12-15): screens and parts an app asked for. `SignUp`,
+  `Setup` and `NoAccess` beside `SignIn` (which takes `identifier="email"`), `Contours` sign-in art;
+  money in minor units (`lib/money`, `Money`, `MoneyField`, `MoneyChoiceField`, `LineItems`);
+  `OneTimeCodeField`, `PhoneNumber`, `CodeReadout` and `Countdown`; `reason` and
+  `issuePlacement="below"` on the entry fields; instants on a zone's wall clock in `DateTimeField`
+  and `DateField`; `MapArea`, `MapSearch`, `MapNote`, `MapLayerToggle`, draggable and shaped points
+  and grouped features on the map; `ShellPanel`, `WizardView`'s `after`, `KpiRow`'s
+  `phone="scroll"`. Contract 0.41.7.
+- **0.41.6** (2026-12-14): `Button`'s `href`, a real link drawn as a button
   (`ActivityList`'s action and `Pagination`'s page links use it), `WizardView`'s `width` for a step
   that needs the room, and `registry.json`, the parts and hooks in the shadcn registry schema.
   Contract 0.41.6.
