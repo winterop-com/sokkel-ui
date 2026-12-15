@@ -4,6 +4,12 @@ import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { Dot } from './Dot'
 import { Link } from './Link'
+import { StatValue } from './stat-value'
+
+/** The type steps a value takes, largest first, until its own width fits its row. */
+const PLAIN_STEPS = ['text-page', 'text-base', 'text-sm', 'text-xs', 'text-2xs'] as const
+const TILE_STEPS = ['text-statistic', ...PLAIN_STEPS] as const
+const HERO_STEPS = ['text-statistic-hero', ...TILE_STEPS] as const
 
 /** Which way a written change goes: down when it starts with a minus, the hyphen-minus or the minus sign (U+2212) some locales write, else up. */
 export function deltaDirection(delta: string | undefined): 'up' | 'down' {
@@ -54,7 +60,8 @@ export interface StatProps {
  * `href` or `onSelect` the whole tile is one control that goes to what it counts, such as a list
  * filtered to that state. `emphasis` edges the one tile that asks for work in its dot's color, so
  * it stands apart from the counts of what already happened, and `size="lg"` draws its number
- * larger than its neighbors'.
+ * larger than its neighbors'. The value stays on one line, never breaking inside a figure, and steps
+ * down the type scale as far as its own width needs to fit the room it has.
  */
 export function Stat({
     label,
@@ -117,19 +124,18 @@ export function Stat({
                 <span className="truncate">{label}</span>
             </span>
             <div className={cn(through, 'flex min-w-0 flex-wrap items-baseline gap-x-2', tile && 'mt-1')}>
-                <span
-                    data-slot="stat-value"
-                    className={cn(
-                        'min-w-0 text-balance wrap-break-word tabular-nums',
+                <StatValue
+                    value={value}
+                    base="min-w-0 font-semibold tabular-nums"
+                    steps={size === 'lg' ? HERO_STEPS : tile ? TILE_STEPS : PLAIN_STEPS}
+                    guess={
                         size === 'lg'
-                            ? 'text-statistic-hero font-semibold @max-[12rem]/stat:text-statistic @max-[8rem]/stat:text-page'
+                            ? 'text-statistic-hero @max-[12rem]/stat:text-statistic @max-[8rem]/stat:text-page'
                             : tile
-                              ? 'text-statistic font-semibold @max-[8rem]/stat:text-page @max-[5.5rem]/stat:text-base'
-                              : 'text-page font-semibold',
-                    )}
-                >
-                    {value}
-                </span>
+                              ? 'text-statistic @max-[8rem]/stat:text-page @max-[5.5rem]/stat:text-base'
+                              : 'text-page'
+                    }
+                />
                 {unit !== undefined && <span className="text-sm text-muted-foreground">{unit}</span>}
                 {change !== undefined && (
                     <span
