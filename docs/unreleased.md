@@ -50,3 +50,9 @@ release and empties it.
   part can take any corner, and the player sets `--video-bottom-held`: the height its controls
   (while they show) and two lines of captions (while a track is on) hold at its bottom, which
   anything drawn at the bottom keeps above. The first play button stands over the overlay.
+
+## Fixed
+
+- `BarList`'s quiet bars (every bar but the chosen one) are drawn in `muted-foreground` at 75
+  percent rather than 40, so they keep 3:1 against their track in every theme, light and dark; in
+  dark they were barely brighter than the track.
