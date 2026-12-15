@@ -10183,6 +10183,16 @@ const choicePieces = (chosen: boolean): Record<string, El | undefined> => {
     }
 }
 
+/** Whether readOnly reaches Base UI's radio group, which then says aria-readonly and keeps a press, the arrows and Space from choosing. */
+const choiceReadOnly = () =>
+    draw(ChoiceList, { options: [{ value: 'a', label: 'A' }], value: 'a', onValueChange: noop, readOnly: true }).some(
+        (element) => element.attrs.role === 'radiogroup' && element.attrs['aria-readonly'] === 'true',
+    )
+const choiceArrows = () =>
+    !/<RadioGroup\b/.test(CHOICE_LIST)
+        ? "the list is not Base UI's radio group, which moves and chooses by the arrows"
+        : choiceReadOnly() || 'readOnly does not reach the radio group, which keeps the arrows from choosing'
+
 const CHOICE_LIST_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -10201,11 +10211,12 @@ const CHOICE_LIST_ADAPTER: Adapter = {
         // Base UI's roving focus makes the active radio the tab stop once hydrated; the server marks it.
         Tab: () =>
             'data-composite-item-active' in (choicePieces(true).radio?.attrs ?? {}) ? true : 'the chosen radio is not the tab stop',
-        'ArrowDown, ArrowRight (a choice has focus)': () =>
-            /<RadioGroup\b/.test(CHOICE_LIST) ? true : "the list is not Base UI's radio group, which moves and chooses by the arrows",
-        'ArrowUp, ArrowLeft (a choice has focus)': () =>
-            /<RadioGroup\b/.test(CHOICE_LIST) ? true : "the list is not Base UI's radio group, which moves and chooses by the arrows",
-        'Space (a choice has focus)': () => (choicePieces(false).radio?.attrs.role === 'radio' ? true : "a choice is not Base UI's radio"),
+        'ArrowDown, ArrowRight (a choice has focus)': () => choiceArrows(),
+        'ArrowUp, ArrowLeft (a choice has focus)': () => choiceArrows(),
+        'Space (a choice has focus)': () =>
+            choicePieces(false).radio?.attrs.role !== 'radio'
+                ? "a choice is not Base UI's radio"
+                : choiceReadOnly() || 'readOnly does not reach the radio group, which keeps Space from choosing',
     },
 }
 

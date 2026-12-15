@@ -24,6 +24,12 @@ export interface ChoiceListProps<T extends string> {
     label?: string
     /** The id of a visible heading that names the list. */
     labelledBy?: string
+    /**
+     * The choice is shown and cannot be changed, such as while its form is sent: a press, the arrows
+     * and Space leave it as it is, the list says it is read only to assistive technology, and focus
+     * still moves through it.
+     */
+    readOnly?: boolean
     className?: string
 }
 
@@ -31,22 +37,33 @@ export interface ChoiceListProps<T extends string> {
  * Pick one of a few choices, each a row with its radio, its name and a line saying what it means.
  * The whole row is pressable and the chosen one is filled, so the choice reads at a glance where a
  * bare radio would be easy to miss. A choice's `aside` stands at the row's end in tabular figures,
- * such as its price (a `Money`) or a count, level with its name.
+ * such as its price (a `Money`) or a count, level with its name. `readOnly` holds the choice as it
+ * is, such as while its form is sent.
  */
-export function ChoiceList<T extends string>({ options, value, onValueChange, label, labelledBy, className }: ChoiceListProps<T>) {
+export function ChoiceList<T extends string>({
+    options,
+    value,
+    onValueChange,
+    label,
+    labelledBy,
+    readOnly = false,
+    className,
+}: ChoiceListProps<T>) {
     return (
         <RadioGroup
             value={value}
             onValueChange={(next) => onValueChange(next as T)}
             aria-label={label}
             aria-labelledby={labelledBy}
+            readOnly={readOnly}
             className={cn('gap-0.5', className)}
         >
             {options.map((choice) => (
                 <label
                     key={choice.value}
                     className={cn(
-                        'flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2 text-sm hover:bg-hover',
+                        'flex items-center gap-3 rounded-control px-2.5 py-2 text-sm',
+                        !readOnly && 'cursor-pointer hover:bg-hover',
                         choice.value === value && 'bg-secondary hover:bg-secondary',
                     )}
                 >

@@ -34,7 +34,12 @@
         "options": {"type": "rows", "does": "The choices, in order: { value, label, description?, aside? }."},
         "value": {"type": "text", "does": "The chosen value."},
         "onValueChange": {"type": "callback", "does": "Called with the value chosen."},
-        "label": {"type": "text", "does": "The list's accessible name, where no visible heading names it."}
+        "label": {"type": "text", "does": "The list's accessible name, where no visible heading names it."},
+        "readOnly": {
+            "type": "boolean",
+            "default": false,
+            "does": "The choice is shown and cannot be changed, such as while its form is sent: a press, the arrows and Space leave it as it is, focus still moves through the rows, and the list says it is read only to assistive technology (aria-readonly on the radio group)."
+        }
     },
     "sizes": {
         "list": {"gap": 2},
@@ -49,6 +54,10 @@
             "means": "Keyboard focus on the chosen radio (or the first): the focus outline around the radio.",
             "reached": "Tab",
             "on": "keyboard"
+        },
+        "readOnly": {
+            "means": "The choice held as it is: the chosen row stays filled; a row draws no hover fill and no pointer, as nothing in it can be pressed. No look of its own otherwise; focusable.",
+            "reached": "readOnly"
         }
     },
     "pieces": {
@@ -79,15 +88,15 @@
         },
         {
             "keys": ["ArrowDown", "ArrowRight"],
-            "does": "Moves to the next choice and chooses it, wrapping.",
+            "does": "Moves to the next choice and chooses it, wrapping; with readOnly it moves and chooses nothing.",
             "when": "a choice has focus"
         },
         {
             "keys": ["ArrowUp", "ArrowLeft"],
-            "does": "Moves to the choice before and chooses it, wrapping.",
+            "does": "Moves to the choice before and chooses it, wrapping; with readOnly it moves and chooses nothing.",
             "when": "a choice has focus"
         },
-        {"keys": ["Space"], "does": "Chooses the focused choice.", "when": "a choice has focus"}
+        {"keys": ["Space"], "does": "Chooses the focused choice, unless readOnly.", "when": "a choice has focus"}
     ],
     "words": {},
     "messages": {},
@@ -96,7 +105,8 @@
         "sokkel-ui": [
             "A radio group (Base UI's RadioGroup); each row is a label around its radio, so a press anywhere on it chooses.",
             "Settings' theme list (useThemeSettings' themeList) is a ChoiceList whose labels are each theme's sample.",
-            "labelledBy names the list by the id of a visible heading (aria-labelledby), where label is not given."
+            "labelledBy names the list by the id of a visible heading (aria-labelledby), where label is not given.",
+            "readOnly is Base UI's RadioGroup readOnly, which sets aria-readonly and data-readonly on the group and keeps a press, the arrows and Space from choosing."
         ]
     },
     "drift": []

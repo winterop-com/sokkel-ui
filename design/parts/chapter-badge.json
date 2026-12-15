@@ -11,10 +11,10 @@
     "summary": "Where a long video stands among its chapters, at the picture's upper right: the chapter's number over how many there are (3 / 10, the number strong and the count muted), its title letter-spaced in capitals in the accent's ink, and under them a bar of one short segment per chapter, those played light, the one playing in the accent and those to come dim, on a dark translucent ground. In a video player it follows the playhead through the chapters it is given; outside one it takes a position, or the chapter as an index and a count. A screen reader hears it as one line: Chapter 3 of 10: The harbor at dawn.",
     "sources": {
         "sokkel-ui": [
-            "packages/media/src/ChapterBadge.tsx",
-            "packages/media/src/ChapterBadge.shared.ts",
-            "packages/media/src/chapters.ts",
-            "packages/media/src/LowerThird.shared.ts"
+            "packages/presentation/src/ChapterBadge.tsx",
+            "packages/presentation/src/ChapterBadge.shared.ts",
+            "packages/core/src/lib/chapters.ts",
+            "packages/presentation/src/LowerThird.shared.ts"
         ]
     },
     "anatomy": {
@@ -143,7 +143,7 @@
     "appText": {"title": "The chapter's title, from chapters or given."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "It goes in VideoPlayer's overlay, which spans the player, and places itself there; it reads the playhead through useVideoPicture and useVideoTime, and finds the chapter with chapterIndex over chapterStarts(chapters).",
+            "It goes in VideoPlayer's overlay, which spans the player, and places itself there; it reads the playhead through useVideoPicture and useVideoTime, and finds the chapter with chapterIndex (the core's lib/chapters) over the chapters' starts.",
             "It takes no presses (pointer-events none), so a press on it still plays or pauses the video."
         ]
     },
