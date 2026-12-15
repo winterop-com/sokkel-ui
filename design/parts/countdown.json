@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c71): bar, two rows, the label and the time over the meter's track; ring, one row, the ring one cell by the share left; the time in the body role, critical-ink in the last critical seconds, words.ended once over, the bar then all track. The part keeps no clock: the app gives now each frame from its tick, and expired() answers true once for each end (onExpire). The ring's glyphs are its own, the forms glyphs.json gives ring-levels since c71."
+            "as_of": "fe1be36",
+            "note": "As its cells note reads it (c71): bar, two rows, the label and the time over the meter's track; ring, one row, the ring one cell by the share left; the time in the body role, critical-ink in the last critical seconds, words.ended once over, the bar then all track. The part keeps no clock: the app gives now each frame from its tick, and expired() answers true once for each end (onExpire). The ring's glyphs are glyphs.json's ring-levels."
         }
     },
     "summary": "The time left before a deadline: a bar (or a small ring) that empties by itself from start to end, and the time left as a clock writes it (0:42, 9:05, 1:02:03), in the critical tone for its last critical seconds, and quiet once the time is up, when it says so and calls onExpire once. The app gives the two moments and keeps no clock of its own.",

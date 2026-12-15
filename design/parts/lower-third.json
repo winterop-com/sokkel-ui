@@ -11,8 +11,8 @@
     "summary": "A title over a video, as a documentary names who or what is on screen: a card at the picture's lower left, a solid bar in the accent down its start edge, a small kicker letter-spaced in capitals in the accent's ink and a large bold headline under it, on a dark translucent ground so it reads over any picture. It shows while the app holds it open, or while the player's playhead is within a span, sliding in from its start edge, and keeps above what the player draws at its bottom: the controls while they show, and two lines of captions while a caption track is on.",
     "sources": {
         "sokkel-ui": [
-            "packages/media/src/LowerThird.tsx",
-            "packages/media/src/LowerThird.shared.ts",
+            "packages/presentation/src/LowerThird.tsx",
+            "packages/presentation/src/LowerThird.shared.ts",
             "packages/core/src/components/media/VideoPlayer.tsx"
         ]
     },
