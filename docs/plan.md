@@ -23,7 +23,8 @@ the core, the engine add-ons (and media), and the domain add-ons.
 - `@winterop-com/sokkel-ui-media` (`packages/media`): the music and video app parts, `MediaBar`
   with its layouts and fullscreen view, `TrackList`, `ReorderableTrackList`, `ChapterList`,
   `Lyrics`, `Transcript`, `SleepTimerMenu`, `MediaCard`, `Artwork`, `useMediaSession`, `useQueue`,
-  `VideoStatsOverlay`, `UpNext`, `ChannelRow`, `MediaActions`, `WatchLayout`, and `hlsSource`, which
+  `VideoStatsOverlay`, `LowerThird`, `ChapterBadge`, `UpNext`, `ChannelRow`, `MediaActions`,
+  `WatchLayout`, and `hlsSource`, which
   plays an HTTP live stream in `VideoPlayer` through hls.js, an optional peer.
 - `@winterop-com/sokkel-ui-fhir` (`packages/fhir`), the first domain add-on: the health-data
   standards' languages, FHIRPath and CQL, for `CodeEditor`, as the plugin `fhir`.
@@ -1853,6 +1854,17 @@ goes in it too, so it needs no overlay of its own: a `headline`, the verdict in 
 smoothly", "Buffering often"), in the title's place in its `tone`'s ink, and `rows` of its own facts
 under the player's (the server's encoding speed, its encoder and load, the segments ready, the other
 streams), shown before the first reading too.
+
+Titles over a picture go in the same `overlay`, which spans the player so a part can take any corner.
+`LowerThird` names who or what is on screen at the lower left (an accent bar down its start edge, a
+kicker letter-spaced in capitals, a large headline), shown while the app's `open` holds or while the
+playhead is between `from` and `to`; `ChapterBadge` says at the upper right where the video stands
+among its chapters (3 / 10, the title, a segment per chapter), following the playhead through
+`chapters` or told `index` and `count`. Both stand on the terminal ground in the theme's accent or a
+tone and step up the type scale as the player grows. The player publishes `--video-bottom-held`, the
+height its own drawing holds at its bottom (the controls while they show, two lines of captions while
+a track is on), and a lower third keeps above it, so captions keep their line under it rather than
+moving.
 
 One sound is heard at a time: a player claims the sound as it starts to be heard and whoever held it
 is paused, through `claimSound` and `useOneSound` in `media/one-sound`. AudioPlayer, VideoPlayer and

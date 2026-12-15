@@ -11,6 +11,7 @@ import {
     useRef,
     useState,
     useSyncExternalStore,
+    type CSSProperties,
     type KeyboardEvent,
     type PointerEvent,
     type ReactNode,
@@ -281,9 +282,12 @@ export interface VideoPlayerProps {
      */
     stallAfter?: number
     /**
-     * What the app draws over the picture's top corner, such as `VideoStatsOverlay`: kept over the
-     * picture in full screen, and pressed without playing or pausing the video. It stays over a
-     * `cover`, and one taller than the picture scrolls.
+     * What the app draws over the picture, such as `VideoStatsOverlay` in its top corner, or
+     * `ChapterBadge` and `LowerThird` from the media package, which place themselves at the upper
+     * right and the lower left: kept over the picture in full screen, and pressed without playing or
+     * pausing the video. It stays over a `cover`, and one taller than the picture scrolls. Whatever
+     * sits at the bottom keeps above `--video-bottom-held`, the height the player's own drawing holds
+     * there: the controls while they show, and two lines of captions while a track is on.
      */
     overlay?: ReactNode
     /**
@@ -1221,6 +1225,13 @@ export function VideoPlayer({
               ? active || held || menuOpen
               : state.started || active || held || menuOpen)
     const cueCss = captionCss(captions)
+    const captionsBottom = shown ? 'calc(var(--spacing) * 16)' : 'max(1rem, 2.5cqw)'
+    const bottomHeld =
+        caption >= 0
+            ? `calc(${captionsBottom} + 2 * ${String(cueCss.text.lineHeight)} * ${String(cueCss.text.fontSize)})`
+            : shown
+              ? captionsBottom
+              : '0rem'
     // A menu stays inside the player while it fills the screen, and is free to reach past a small one otherwise.
     const menuRoom = fullscreen ? root : undefined
     const at = scrub ?? state.time
@@ -1235,6 +1246,7 @@ export function VideoPlayer({
                 data-playing={state.playing || undefined}
                 data-controls={covered ? 'covered' : shown ? 'shown' : 'hidden'}
                 data-trouble={trouble?.phase}
+                style={{ '--video-bottom-held': bottomHeld } as CSSProperties}
                 tabIndex={0}
                 onKeyDown={onKeyDown}
                 onPointerMove={(event) => {
@@ -1304,13 +1316,14 @@ export function VideoPlayer({
                     </div>
                 )}
 
+                {/* The first play stands over what the app draws in `overlay`, a lower third on a small player included. */}
                 {trouble === null && !covered && !state.started && !state.playing && !shown && (
                     <Button
                         size="lg"
                         square
                         aria-label={words.play}
                         onClick={toggle}
-                        className="absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-1/2 rounded-surface bg-terminal/70 text-terminal-foreground shadow-pop backdrop-blur-sm hover:bg-terminal/85 [&_svg:not([class*='size-'])]:size-6"
+                        className="absolute top-1/2 left-1/2 z-20 size-14 -translate-x-1/2 -translate-y-1/2 rounded-surface bg-terminal/70 text-terminal-foreground shadow-pop backdrop-blur-sm hover:bg-terminal/85 [&_svg:not([class*='size-'])]:size-6"
                     >
                         <Play className="translate-x-px fill-current" aria-hidden />
                     </Button>
@@ -1576,7 +1589,10 @@ export function VideoPlayer({
                 )}
 
                 {overlay !== undefined && overlay !== null && overlay !== false && (
-                    <div className="pointer-events-none absolute top-0 left-0 z-10 flex max-h-full max-w-full p-2 *:pointer-events-auto @lg:p-3">
+                    <div
+                        data-slot="video-overlay"
+                        className="pointer-events-none absolute inset-0 z-10 flex items-start p-2 *:pointer-events-auto @lg:p-3"
+                    >
                         {overlay}
                     </div>
                 )}
