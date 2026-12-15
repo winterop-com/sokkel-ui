@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Drawn: the 896 by 704 box held to the window, the head, the column with search, group titles and entries, the pane with headings and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back. Not yet: search narrowing, entry focus, reset's question, phoneStart, resetScope, lead and foot."
+            "as_of": "7cd68d3",
+            "note": "Drawn: the 896 by 704 box held to the window, the head, the column with search, group titles and entries (a focus ring, the foreground under the pointer), the pane with headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back (phone_start); the search narrows the column to the sections with a match and the pane to the shown section's matching rows, held by the dialog or by the app (proposal f6); Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope); every word the spec names. Not yet: the route."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
@@ -63,7 +63,7 @@
         },
         "groups": {
             "type": "rows",
-            "does": "The sections under their group titles: [{ id, title?, sections: [{ id, label, icon?, heading?, lead?, foot?, settings: [{ id, title, description?, note?, control, layout?, keywords? }], reset? }] }]. Data, the same on every target.",
+            "does": "The sections under their group titles: [{ id, title?, sections: [{ id, label, icon?, heading?, lead?, foot?, settings: [{ id, title, description?, note?, control, layout?, keywords? }], reset? }] }]. Data, the same on every target. A setting's words are data beside its control, so a renderer may take them as data and find the rows a search keeps without drawing them (sokkel-egui's proposal f6).",
             "sokkel-ui": "SettingsDialog groups (SettingsGroup, SettingsSection, Setting)"
         },
         "active": {
@@ -355,54 +355,31 @@
             "SettingsNavList draws the same sections beside a settings page on the rail's ground (ground sidebar), the shown one in the rail's accent; that page is not this part."
         ],
         "sokkel-egui": [
-            "SettingsDialog::new(id, sections, &mut active).words(..).show(ctx, rows) returns SettingsOutcome { close, reset }; rows draws a section's rows with setting_row or setting_row_found_by.",
+            "SettingsDialog::new(id, sections, &mut active).words(..).show(ctx, rows) returns SettingsOutcome { close, reset }, with phone_start, reset_scope and search (the app's own) as options; rows draws a section's rows with setting_row or setting_row_found_by.",
             "Settings is open state the app holds, not a route: egui has no URL, and Back is the app's back stack.",
-            "The dialog holds its search itself and clears it on closing.",
+            "Unless the app holds the search, the dialog holds it and clears it on closing.",
+            "A section's rows are drawn by the app's code (setting_row), so while the search holds words the dialog learns which sections match by calling each section's rows once more, unseen, counting the rows the search keeps: the app's row code runs twice a frame then (proposal f6).",
             "theme_settings draws the appearance rows every app shares."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "search",
-            "spec": "The column keeps only the sections with a match, the shown one marked; the pane shows the shown section's matching rows, or the first section left.",
-            "today": "As of ebf2a56, the column keeps every section, none marked; the pane lists every section's matching rows under their headings."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "entry hover and focus",
-            "spec": "Under the pointer the hover ground and the foreground ink; with keyboard focus a 2px ring.",
-            "today": "As of ebf2a56, the hover ground with the ink left muted; no focus ring."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "close size",
             "spec": "density.control-sm (28, 24 compact), a finger on a phone.",
-            "today": "As of ebf2a56, 28 at every density, a finger on a phone."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "reset",
-            "spec": "Asks once more (a ConfirmDialog with words.resetSection, words.resetSectionDetail, words.resetConfirm and words.cancel) before it resets the shown section.",
-            "today": "As of ebf2a56, SettingsOutcome.reset at once; an app that asks draws its own ConfirmDialog."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "words",
-            "spec": "noMatch \"No setting matches the search.\", and searchLabel, clear, resetSection, resetSectionDetail, resetAll, resetAllDetail, resetConfirm and cancel.",
-            "today": "As of ebf2a56, no_match \"No setting matches\"; title, close, reset, done, saved, search and back are there, the others missing."
+            "today": "As of 7cd68d3, 28 at every density, a finger on a phone."
         },
         {
             "renderer": "sokkel-egui",
             "what": "story path",
             "spec": "Specimens pair by sokkel-ui's Apps/Settings.",
-            "today": "As of ebf2a56, the egui story is at Patterns/Settings dialog."
+            "today": "As of 7cd68d3, the egui stories are at Patterns/Settings dialog and Patterns/Settings dialog/Search."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, SettingsDialog draws the box at 896 by 704 (at most the window less 32 and 64) with the border-strong edge on elevation-dialog; the head (48, the title, a close 16 from the end); the column (224, no ground, the search, group titles 16 apart, entries a line and 12 tall, 2 apart, the shown one on secondary at text.action); the pane padded 32 by 20 with the section's heading and its rows (the control trailing from 512, else 12 under the words, a note, rules only between rows); the footer (65, muted/50 under a rule, Reset to defaults while the section has reset, words.saved, Done); and below 768 a sheet with the list of sections and Back. Not yet: phoneStart, resetScope all, a section's lead and foot, the nested shade under the reset's question, and the route."
+            "what": "route",
+            "spec": "On its own route (#/settings) over the page it was opened from, drawn by the shell's route; closing goes back through the history.",
+            "today": "As of 7cd68d3, settings is open state the app holds: the dialog has no route of its own, and going back is the app's back stack."
         }
     ]
 }

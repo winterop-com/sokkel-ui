@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c64): one row, the former struck through before the sum and left out first where the room is short, the sum cut at its end; the ASCII forms. A terminal has no Intl: its locale data is its own, en-US (the default), en-GB, nb-NO, sv-SE, da-DK, de-DE and fr-FR, another tag read as en-US; only English writes the currencies' names, another locale naming a currency by its code."
+        }
     },
     "summary": "A sum of money given in whole minor units of its currency, written in the locale with the currency's decimals and its symbol or code, a negative sum with the minus sign (U+2212), in tabular figures on one line, so a column of sums lines up: a stat's value, a table's cell, a row's aside. With was, the sum it replaces stands before it struck through, as a price lowered from 90 to 72.",
     "sources": {
@@ -64,6 +68,20 @@
     "messages": {"was": {"id": "money.was", "en": "Was {was}, now {now}"}},
     "samples": {"was": [{"with": {"was": "$90.00", "now": "$72.00"}, "says": "Was $90.00, now $72.00"}]},
     "appText": {},
+    "cells": {
+        "rows": 1,
+        "width": "The former, a column (6 px) and the sum; never wrapped.",
+        "pieces": {
+            "sum": {
+                "note": "In the ink of what holds it, the paint's flat foreground where nothing is given; after a former, in foreground. Tabular figures change nothing in a cell. Narrower than the sum, it is cut at its end with the ellipsis."
+            },
+            "former": {
+                "note": "Struck through (the terminal's crossed-out attribute, which the ASCII set and no color keep) in muted-foreground. Where the room is narrower than the former and the sum, the former is left out: the sum is what holds now."
+            }
+        },
+        "glyphs": ["ellipsis"],
+        "note": "In the ASCII set the minus sign (U+2212) is a hyphen, a no-break space a space, and a currency's mark that is not ASCII (€, £, ¥) is written as its code (EUR 72.50). A renderer with no Intl writes a sum from locale data of its own: the decimal and group marks, where the currency's mark stands, the currencies' exponents, symbols and names. A locale it does not hold is written as en-US, a currency it does not know as its code with two decimals unless exponent says, and a currency's name it does not hold in the locale as its code. Whether the contract carries that data, so every renderer writes a sum alike, is open. From sokkel-tui's proposal, section c64."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "Each sum is written by Intl.NumberFormat with the currency style (formatMoney in lib/money), its minus part replaced by U+2212."

@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "378f72d"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c72): a hook the runtime asks each frame (ShellApp::shell_panel), the screen shown answering with its panel, an id, open or none, its width and its words; while one is handed the toggle is drawn and named words.hide or words.show; with open the screen holds it and hears onOpenChange, else the shell holds it, open from lg, for as long as the same id is handed; the column 40 wide. defaultOpen is the app's own flag."
+        }
     },
     "summary": "A screen's side panel handed to the shell while the screen is mounted, in place of the app's own panel, as a screen draws its own top bar: the screen keeps its detail with its state, and the shell stands it as its right column from lg and as its sheet below it, with the toggle in the window's corner and, with panelStrip, the panel's tabs in the strip (patterns/shell). The screen may hold whether it is open; its toggle's words name what it holds.",
     "sources": {
@@ -50,6 +54,18 @@
         "hide": {"id": "shellPanel.hide", "en": "Hide the details"}
     },
     "appText": {},
+    "cells": {
+        "pieces": {
+            "panel": {
+                "width": "40 columns as a column (320 px), parts/side-panel's.",
+                "note": "patterns/shell's panel: its column from lg (120 columns) and its sheet below it, as the shell's cells draw the app's own."
+            },
+            "toggle": {
+                "note": "Drawn while a panel is handed, whatever the shell's own toggle would be, and named words.hide while the panel is open and words.show while it is closed, in place of the shell's words."
+            }
+        },
+        "note": "A renderer with no mounting reads mounted as handed: the screen shown hands its panel each frame it is drawn, with an id that names it, and none once it has none. While the same id is handed it is one panel, as one mounted ShellPanel is in sokkel-ui; a new id is a new panel, and a panel the shell holds starts again as the shell starts its own, open from lg and closed below it, as sokkel-ui's shell starts over when another ShellPanel claims the box. With open, the screen holds it, and the toggle, Escape on the sheet, a press beside it and a strip tab are heard as onOpenChange; defaultOpen is the screen's own flag, which it starts from and then holds. From sokkel-tui's proposal, section c72."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "ShellPanel in the Shell module: it claims the shell's panel box while it is mounted and draws its children into it through a portal, so they keep the screen's state and context."

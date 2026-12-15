@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "8884b60",
-            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Shell::rail(false) is railMode none: no rail, no drawer and no menu button at any width. Not yet: the panel's sheet and strip, ? and G sequences."
+            "as_of": "7cd68d3",
+            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Shell::rail(false) is railMode none: no rail, no drawer and no menu button at any width. Below 1024 the open panel is a sheet from the window's end on the scrim; a page's stated trail reaches the top bar from the frame before, the frame drawn again when it changes (proposal f4). Not yet: the panel's strip (panelStrip), ? and G sequences."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -66,7 +66,7 @@
         },
         "top": {
             "type": "node",
-            "does": "The top bar (parts/top-bar). A screen draws its own while it is mounted (ShellTop), or states only its trail (useShellTrail).",
+            "does": "The top bar (parts/top-bar). A screen draws its own while it is mounted (ShellTop), or states only its trail (useShellTrail); the trail may come from the route instead, so a renderer can draw the bar before the page (sokkel-egui's proposal f4).",
             "sokkel-ui": "Shell top, ShellTop, useShellTrail"
         },
         "palette": {"type": "rows", "does": "The command groups; without them no palette."},
@@ -293,25 +293,19 @@
             "renderer": "sokkel-egui",
             "what": "panel below 1024",
             "spec": "A sheet from the right below breakpoint-lg; below 768 with panelStrip its tabs in a strip at the foot.",
-            "today": "As of ebf2a56, the panel stays a column from 768 up; below 768 the frame draws no panel, and there is no panelStrip."
+            "today": "As of 7cd68d3, below 1024 the open panel is a sheet from the window's end on the scrim, at most 48 short of its far edge, its head naming the shown tab; there is no panelStrip, so in the sheet no other tab can be chosen."
         },
         {
             "renderer": "sokkel-egui",
             "what": "panel toggle size",
             "spec": "density.control square, 8 from the window's end.",
-            "today": "As of ebf2a56, the shut toggle matches; the open one in the panel's corner is 28 square at every density (centered 24 from the end)."
+            "today": "As of 7cd68d3, the shut toggle matches; the open one in the panel's corner is 28 square at every density (centered 24 from the end)."
         },
         {
             "renderer": "sokkel-egui",
             "what": "keys",
             "spec": "? opens the keyboard shortcuts dialog; G then a letter goes to a place.",
-            "today": "As of ebf2a56, the frame has no shortcuts dialog on ? and no G sequences (the palette only draws a sequence's keys)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "scroll gutter",
-            "spec": "contentScrollbar scrollbar-width wide (10).",
-            "today": "As of ebf2a56, SCROLL_GUTTER is 11."
+            "today": "As of 7cd68d3, the frame has no shortcuts dialog on ? and no G sequences (the palette only draws a sequence's keys)."
         },
         {
             "renderer": "sokkel-tui",

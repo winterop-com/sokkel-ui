@@ -5,6 +5,12 @@ release and empties it.
 
 ## Added
 
+- `DataTable`'s column `stackLabel` takes a function, `(value, row) => ReactNode`, beside `true`
+  and a word: it says the whole fact on a stacked card, value and name, so the name can follow the
+  value ("1 run", "3 runs", "No runs"; a plural from `formatMessage` in
+  `@winterop-com/sokkel-ui/lib/message-format`). An empty value goes to the function too, which
+  decides what is said; a secondary fact it says nothing for is left out, and a line it says takes
+  the whole line, unnamed. `true` and a word work as before.
 - `Shell`'s `phoneNav="tabs"`: below `md` the rail's first places (`phoneTabs`, four by default,
   those with an icon) also stand as a tab bar along the window's foot, each its icon over its label,
   the place shown marked, its ground running on under the home indicator and its tabs above the

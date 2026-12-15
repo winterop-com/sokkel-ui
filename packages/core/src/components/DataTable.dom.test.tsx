@@ -496,6 +496,46 @@ describe('a stacked card', () => {
         expect(card?.textContent).toContain('3 runs·75s Took·ada')
     })
 
+    it('says a whole secondary fact with a `stackLabel` function, its plural following the value', async () => {
+        const runs: Record<string, number> = { 'nightly-export': 1, 'sync-inventory': 3 }
+        const facts: DataColumn<Job>[] = [
+            ...columns,
+            {
+                id: 'runs',
+                header: 'Runs',
+                width: '4rem',
+                stack: 'secondary',
+                cell: (job) => runs[job.id],
+                stackLabel: (value, job) =>
+                    `${String(value)} ${new Intl.PluralRules('en-US').select(runs[job.id]) === 'one' ? 'run' : 'runs'}`,
+            },
+            {
+                id: 'retries',
+                header: 'Retries',
+                width: '4rem',
+                stack: 'secondary',
+                cell: (job) => (job.lazy === true ? null : 2),
+                stackLabel: (value) => (value === null ? 'No retries' : `${String(value)} retries`),
+            },
+            { id: 'skipped', header: 'Skipped', width: '4rem', stack: 'secondary', cell: () => '–', stackLabel: () => null },
+            { id: 'by', header: 'By', width: '4rem', stack: 'secondary', cell: () => 'ada' },
+        ]
+        const at = await mount(<DataTable columns={facts} rows={jobs} rowKey={(job) => job.id} />)
+        expect(at.querySelector('[data-row="nightly-export"]')?.textContent).toContain('1 run·No retries·ada')
+        expect(at.querySelector('[data-row="sync-inventory"]')?.textContent).toContain('3 runs·2 retries·ada')
+    })
+
+    it('says a whole line, unnamed, with a `stackLabel` function', async () => {
+        const lines: DataColumn<Job>[] = [
+            ...columns,
+            { id: 'owner', header: 'Owner', width: '4rem', cell: () => 'ada', stackLabel: (value) => <>Owned by {value}</> },
+        ]
+        const at = await mount(<DataTable columns={lines} rows={jobs} rowKey={(job) => job.id} />)
+        const card = at.querySelector('[data-row="sync-inventory"]')
+        expect(card?.textContent).toContain('Owned by ada')
+        expect(card?.textContent).not.toContain('Owner')
+    })
+
     it('grows to its own height from the least a primary value takes, so a short one leaves no blank space', async () => {
         const at = await mount(<DataTable columns={leads} rows={jobs} rowKey={(job) => job.id} />)
         const card = at.querySelector<HTMLElement>('[data-row="sync-inventory"]')

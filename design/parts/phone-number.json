@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f99ac3a"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c69): one row, the glyph, a column and the number, never cut; the number underlined in its ink, in primary-ink under the pointer; plain neither; focus the ring beside its ends, reverse video without color; Enter hands the app the tel: address, the status line saying words.call with the number. Its glyph is its own (☎, ASCII T) until glyphs.json has one."
+        }
     },
     "summary": "A phone number as a value: written as given, in tabular figures and never broken across lines, after a phone glyph, and a tel: link that calls it on a phone, named Call and the number for a screen reader. The value of a description list's fact, a table's cell or a card's line; plain draws it without the link.",
     "sources": {
@@ -60,6 +64,21 @@
     "messages": {"call": {"id": "phoneNumber.call", "en": "Call {phone}"}},
     "samples": {"call": [{"with": {"phone": "+47 22 33 44 55"}, "says": "Call +47 22 33 44 55"}]},
     "appText": {"value": "The number."},
+    "cells": {
+        "rows": 1,
+        "width": "The glyph, a column (6 px) and the number, never cut: a number cut short calls no one, so where the room is narrower the row keeps its width and what holds it clips it.",
+        "pieces": {
+            "link": {
+                "note": "The dotted rule 2 under the baseline is the cell's one underline, in the ink's color, since a terminal draws neither a dotted underline nor one in a color of its own everywhere; under the pointer the number is in primary-ink, still underlined. Keyboard focus is focus-ring-start and focus-ring-end beside the link's ends, as on a one-row control; without color, the link in reverse video. Enter follows it: the app is handed the tel: address, which a terminal cannot dial itself, and the status line says words.call with the number while it has focus. plain draws no underline and is no stop. The finger tall hit area is the web's: a press is a cell."
+            },
+            "glyph": {
+                "note": "In muted-foreground. glyphs.json holds no phone glyph yet: ☎ is an emoji code point an emoji font may draw two cells wide, as ▶ is, which glyphs.json's play avoids, so until one is chosen the glyph is the renderer's own."
+            },
+            "number": {"note": "In foreground. Tabular figures change nothing in a cell."}
+        },
+        "glyphs": ["focus-ring-start", "focus-ring-end"],
+        "note": "From sokkel-tui's proposal, section c69."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "The link is the library's Link, so an app's router or LinkProvider draws it; telHref makes the tel: address."

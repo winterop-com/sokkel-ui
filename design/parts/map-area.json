@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
-        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c76): the button a map button with square-dashed or a dashed circle (its own ◌, ASCII o, the forms glyphs.json gives circle-dashed since c76), pressed while drawing; the edge a heavy line in map-selection, a box in the heavy box glyphs and a circle's 64 steps through cells, no casing; the inside's flat ground but in sixteen colors and without color; the handles swatch and status-dot, focus the ring's glyphs beside them; a cell an arrow's step, three columns and two rows the larger; Enter in the middle; a drag once it leaves its cell. Not yet: in sixteen colors the drawing button in reverse video; its state is carried by its primary edge alone."
+        }
     },
     "summary": "A tool to draw an area on a map and then adjust it by hand, in the selection's ink: a box dragged out corner to corner, or a circle dragged out from its center, then handles that move its edges, move it whole or set its radius, by pointer, touch and keyboard. The area is handed to the app as its outline's positions and its bounding box.",
     "sources": {
@@ -128,6 +132,33 @@
         "move": {"id": "mapArea.move", "en": "Move the area"},
         "radius": {"id": "mapArea.radius", "en": "Radius"}
     },
+    "cells": {
+        "pieces": {
+            "button": {
+                "rows": 1,
+                "width": "Three columns, a map button as parts/map-layer-toggle's cells draw one.",
+                "note": "square-dashed for a box and circle-dashed for a circle, pressed while drawing on map-area.drawing.button. In sixteen colors that ground is reverse video, drawing being among the states colorDepth.ansi16.reverse lists, as the ruler's on is; without color the face is in reverse video and focus the ring's typed glyphs beside it, as a shown layer toggle's."
+            },
+            "area": {
+                "note": "The edge is 2 px, a heavy line in the area's edge (map-selection): a box with the heavy box's corners and sides (+-+ in ASCII), a circle its 64 steps stepped through cells. The 4 px casing in card at 80 percent is a blend under the line and is not drawn. The inside takes the area's flat ground in 24-bit and 256 colors, a box's the cells between its drawn edges and a circle's the cells whose middles are inside, as a plain zone's fill does, and none in sixteen colors or without color (colorDepth.ansi16.mapWash)."
+            },
+            "handle": {
+                "note": "One cell (14 px) on the handle's flat card ground in its edge's ink: a box's corners swatch (square, as radius-mini), its middle, a circle's center and the point due east on its edge status-dot (round); hidden while drawing. Keyboard focus is the ring's glyphs in the cells beside it, as a one-row control's; without color its cell in reverse video. The surface's shadow is not drawn, and the pointer's shape over a handle is the terminal's."
+            }
+        },
+        "glyphs": [
+            "square-dashed",
+            "circle-dashed",
+            "box",
+            "swatch",
+            "status-dot",
+            "edge-start",
+            "edge-end",
+            "focus-ring-start",
+            "focus-ring-end"
+        ],
+        "note": "Keys: Tab through the button and the handles; Enter or Space on the button; Escape stops drawing; Enter while drawing and the map has focus draws an area in the middle. A handle moves a cell a press of an arrow (4 px is under a cell, so the least step is a whole cell, to the next cell's middle), and the larger step (24 px, Shift with an arrow) three columns across and two rows down, which PageUp and PageDown (up and down) and Home and End (left and right) reach too, as cells.rules reads a point in two axes; Delete or Backspace clears the area, the focus going back to the button. A press while drawing and a drag draw the area once the pointer leaves the cell it pressed (a drag shorter than 4 px is under a cell); a press on a handle and a drag adjust it, handed out when it is let go of. From sokkel-tui's proposal, section c76."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "Drawing reads maplibre's own pointer and touch events, preventing the pan they would start, and takes the map's presses through its context's takeClicks; a drag shorter than 4 pixels draws nothing. Drawing an area ends drawing.",
@@ -135,5 +166,12 @@
             "The handles are native buttons portalled into the map's overlay, so a finger takes them by pointer events and the keyboard reaches them by Tab."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-tui",
+            "what": "drawing in sixteen colors",
+            "spec": "The button's drawing ground in reverse video in sixteen colors, as parts/map-ruler's on: drawing is among the states colorDepth.ansi16.reverse lists.",
+            "today": "As of d7c4a6c, the drawing ground (accent) takes default in sixteen colors, so drawing is carried by the button's primary edge alone (proposal c76)."
+        }
+    ]
 }

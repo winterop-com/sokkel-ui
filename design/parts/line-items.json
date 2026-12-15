@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c67): two columns, the sums against their end in a column as wide as the widest, the labels and their details wrapping 2 columns before it, a sum never wrapped but cut where the labels would have under a third; the total after a rule row, bold; the note wrapping under it; a credit in good-ink with the minus sign. Sums as money writes them (c64)."
+        }
     },
     "summary": "Lines of money with their total, as a bill or a receipt lists them: each line's label and its sum at the right in tabular figures, a negative sum (a credit, a discount) in the good ink with the minus sign, a rule before the total in the strong weight, and a note under it such as the tax the total includes.",
     "sources": {
@@ -69,6 +73,27 @@
         "label": "Each line's label and detail.",
         "totalLabel": "The total's name where Total does not fit, such as Due.",
         "note": "What the total holds."
+    },
+    "cells": {
+        "width": "The width it is given: the sums' column as wide as the widest sum written (the total's too) at the list's end, the labels the rest, 2 columns (16 px) before it.",
+        "density": "Nothing changes: the 6 px between lines, the 4 px more above the rule, the 10 px under it and the 6 px above the note are no rows.",
+        "pieces": {
+            "list": {"gap": 2, "note": "Each line starts a row."},
+            "label": {"note": "Wraps in its column."},
+            "detail": {
+                "note": "Under its label, wrapping in the label's column, in the help role and muted-foreground."
+            },
+            "amount": {
+                "rows": 1,
+                "note": "Against the column's end, so the sums line up at their last digit; never wrapped. Where the sums' column would leave the labels under a third of the width, it is cut to leave them a third, and a longer sum is cut at its end with the ellipsis. A credit in good-ink with the minus sign."
+            },
+            "total": {
+                "note": "A rule row across the whole width in the total's rule (border), with no blank row above or under it, then the total's name and the total, both bold. Its 600 is text.sm at the strong weight, no text role of its own; a cell draws it bold, and whether the head role or the label role carries it changes nothing a cell shows, since index.json's textRoles give both bold in the piece's ink. With total null, no rule and no total."
+            },
+            "note": {"note": "Under the total, wrapping across the whole width, in the help role and muted-foreground."}
+        },
+        "glyphs": ["rule", "ellipsis"],
+        "note": "Sums are written as parts/money's cells write them, in the list's locale and display. From sokkel-tui's proposal, section c67."
     },
     "drift": []
 }

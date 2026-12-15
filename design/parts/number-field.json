@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "fb4d3f3",
-            "note": "NumberField: prefix and suffix, stepper shut at its bound, Up/Down (x10 with Shift), PageUp/PageDown, typed text read at once, bounds with Use {bound}, integer, NumberFormat, scrub by the label, bare, sizes, read only, disabled."
+            "as_of": "d7c4a6c",
+            "note": "NumberField: prefix and suffix, stepper shut at its bound, Up/Down (x10 with Shift), PageUp/PageDown, typed text read at once, bounds with Use {bound}, integer, NumberFormat, scrub by the label, bare, sizes, read only, disabled; places, a number with more decimals said with numberField.places (numberField.whole at 0) and not taken; the bound in under, over and use written another way where a part built on it asks (money-field's sums)."
         }
     },
     "summary": "A number typed in, written in one format with its unit before or after it, held to its places of decimals, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",

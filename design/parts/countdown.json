@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4036311"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c71): bar, two rows, the label and the time over the meter's track; ring, one row, the ring one cell by the share left; the time in the body role, critical-ink in the last critical seconds, words.ended once over, the bar then all track. The part keeps no clock: the app gives now each frame from its tick, and expired() answers true once for each end (onExpire). The ring's glyphs are its own, the forms glyphs.json gives ring-levels since c71."
+        }
     },
     "summary": "The time left before a deadline: a bar (or a small ring) that empties by itself from start to end, and the time left as a clock writes it (0:42, 9:05, 1:02:03), in the critical tone for its last critical seconds, and quiet once the time is up, when it says so and calls onExpire once. The app gives the two moments and keeps no clock of its own.",
     "sources": {
@@ -83,6 +87,29 @@
     },
     "samples": {"left": [{"with": {"remaining": "0:42"}, "says": "0:42 left"}]},
     "appText": {"label": "What it counts down to."},
+    "cells": {
+        "density": "Nothing changes: the 6 px between the row and the bar is no blank row.",
+        "sizes": {"bar": {"rows": 2}, "ring": {"rows": 1}},
+        "pieces": {
+            "container": {
+                "note": "bar: two rows, the label and the time on the first and the bar on the second. ring: one row, the ring in one cell, a column (8 px), the label, a column and the time."
+            },
+            "label": {
+                "note": "The body role in muted-foreground at the row's start, cut with the ellipsis; in bar a column at least (12 px) before the time."
+            },
+            "time": {
+                "note": "The body role, its 500 not bold in a cell: in foreground, in critical-ink in the last critical seconds, and words.ended in muted-foreground once the time is up."
+            },
+            "track": {
+                "note": "bar: rule-heavy across the width in the track's muted, the light rule without color. ring: the empty ring in muted."
+            },
+            "fill": {
+                "note": "bar: rule-heavy in the fill's ground from the start as far as the share left; ended, the bar is all track. ring: one cell of ring-levels by the share left (none, a quarter, a half, three quarters, all) in the fill's ground as its ink; a share above none draws a quarter at least and one below all three quarters at most, so the ring is full only at the start and empty only at the end. In sixteen colors the partial rings are marks and keep their index."
+            }
+        },
+        "glyphs": ["rule-heavy", "rule", "ring-levels", "ellipsis"],
+        "note": "A terminal has no progressbar role: the value text (words.left with the time, or words.ended) is the app's to say, in the status line. A renderer in cells keeps no clock of its own: the app gives now each frame from its tick, and onExpire is heard once for each end, at once where the end has passed already. From sokkel-tui's proposal, section c71."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "Its own clock reads the time every 250 ms (useClock) until the end, then stops; countdownText writes the time and countdownAt the seconds and share."

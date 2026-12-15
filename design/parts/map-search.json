@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
-        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c75): the go-to card's shape, 27 columns at most, the field with search and the clear; the places a row each under it with the words typed underlined, the highlighted one on accent with focus-mark; searching, nothing matching, too short and failed with Retry a row each. The app runs the search: poll hands it the query once typing has paused, answer takes the places, an older query's dropped. A place chosen flies the map, bounds framed with 48 px round them."
+        }
     },
     "summary": "A place search over a map, beside the go-to field: what is typed goes to the app's own search (the app brings the geocoder), the places it finds are listed under the field, and choosing one flies the map there, framing a place's bounds or going to its position, holding the camera from then on.",
     "sources": {"sokkel-ui": ["packages/maps/src/MapSearch.tsx", "packages/core/src/components/Search.tsx"]},
@@ -69,6 +73,24 @@
     "messages": {
         "placeholder": {"id": "mapSearch.placeholder", "en": "Search places"},
         "places": {"id": "mapSearch.places", "en": "Places"}
+    },
+    "cells": {
+        "width": "224 px (27 columns) at most, and at most the map's width less two columns.",
+        "pieces": {
+            "container": {
+                "padX": 1,
+                "note": "In its corner, on the container's flat ground; a column of padding at each side (4 px is under a column, so the least, one) and no row down. The card's 1 px ring is left out beside the field's own edge, as parts/map-go-to's in cells, and its shadow is not drawn."
+            },
+            "field": {
+                "rows": 1,
+                "note": "The field's one-row control, search at its start and the clear (x, search.clear) at its end inside the edge once there is text; words.placeholder while empty."
+            },
+            "results": {
+                "note": "While it is open, under the field inside the card: words.places in the badge role and muted-foreground, then a row each place: its icon (or two blank columns), its title in card-foreground with the words typed underlined (a highlight wash does not read in every depth, and an underline does), its fact (meta) at the row's end in muted-foreground, at most a third of the row; its line (detail) a second row in the help role. The highlighted place is on accent in accent-foreground from inside the pad, the pad column holding focus-mark in ring, so it reads without color and is never taken by reverse video. Searching (the spinner's first frame, still), nothing matching (search.empty), too short (search.tooShort) and the failed search (search.failed, then Retry at the row's end, underlined in primary-ink, which Enter or a press asks again) are one row each. It shows as many places as the map has rows under the field, the highlighted one kept in view."
+            }
+        },
+        "glyphs": ["edge-start", "edge-end", "search", "x", "spinner", "focus-mark"],
+        "note": "The app runs the search: the part hands it the query once typing has paused (debounce, 150 ms by default, the page search's) and holds minQuery characters, and takes its places, an older query's answer dropped as an aborted one is. A chosen place flies the map: bounds framed with 48 px round them (6 columns and 3 rows) no deeper than zoom, a position at zoom unless the map is in closer; the field keeps the place's title. Whether the page search's result row is the one the command palette and other searches share in cells is open. From sokkel-tui's proposal, section c75."
     },
     "rendererSpecific": {
         "sokkel-ui": [

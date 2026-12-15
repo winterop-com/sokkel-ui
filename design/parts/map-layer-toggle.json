@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
-        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c74): a map button three columns wide, the layer's icon between the edge's glyphs, in its corner; shown on the on paint, reverse video in sixteen colors, and without color its face in reverse video with focus the ring's typed glyphs beside it; Enter or Space turns it, its name said in the status line. visible is the app's to hold."
+        }
     },
     "summary": "A button among a map's controls that shows or hides one layer: the layer's icon on the controls' card ground and shadow, pressed while the layer is shown, so its state reads at a glance over any basemap, the layer's name as its tooltip. For many layers with their opacity, a layer list is the panel.",
     "sources": {"sokkel-ui": ["packages/maps/src/MapLayerToggle.tsx", "packages/maps/src/control.tsx"]},
@@ -64,6 +68,19 @@
     ],
     "words": {},
     "appText": {"label": "The layer's name."},
+    "cells": {
+        "rows": 1,
+        "width": "Three columns: the icon between edge-start and edge-end, as the map's buttons are drawn (proposal c17).",
+        "pieces": {
+            "button": {
+                "rows": 1,
+                "note": "In its corner, the top right under the map's own buttons by default, on map-layer-toggle.<rest|hover|on>.button. Shown is the on paint, which sixteen colors draw in reverse video (accent is reverse). Without color a shown toggle draws its face in reverse video, as a segmented's chosen option, and keyboard focus is then focus-ring-start and focus-ring-end typed beside it (> and <) rather than reverse video, so shown and focused stay apart. Enter or Space turns it; its name, the tooltip, is said in the status line under focus or the pointer."
+            },
+            "icon": {"note": "The app's mark, one cell."}
+        },
+        "glyphs": ["edge-start", "edge-end", "focus-ring-start", "focus-ring-end"],
+        "note": "defaultVisible is the app's own flag, which it starts from and holds with onVisibleChange. parts/map-area's button reads pressed the same way without color. From sokkel-tui's proposal, section c74."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "A native button with aria-pressed, drawn by the control button the map's ruler and compass use; the layer's visible is the app's to set."

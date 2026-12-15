@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The title in text.page-title, the count on its baseline, the code right under it, the description 4 down at 65ch, chips and meta, a MetaLine, back, title and description edited in place, actions wrapping 12 under. Not yet: trail, aside, lead, items and More, actionsFill, singleLine."
+            "state": "built",
+            "as_of": "7cd68d3",
+            "note": "The title in text.page-title, the count on its baseline, the code right under it (or standing as the title when there is none), the description 4 down at 65ch, chips and meta, a MetaLine, back, title and description edited in place, actions wrapping 12 under; the trail over the title, or stated for the shell's top bar (trail_in_top, in_shell; proposal f4); the aside, the lead, items folding into More from the last with primary and words_only, actions_fill, single_line, and the words trail, more and moreWays."
         },
         "sokkel-tui": {
             "state": "built",
@@ -273,7 +273,8 @@
         ],
         "sokkel-egui": [
             "PageHeader::show(ui, actions) lays the actions out from the row's end, right to left, so the app adds the primary one first.",
-            "The width the header lays out by is the available rect's, as for every part that fills its container."
+            "The width the header lays out by is the available rect's, as for every part that fills its container.",
+            "In a Shell the top bar is drawn before the page, so the trail the header states (in_shell) reaches the bar from the frame before; when it changes the frame is drawn again, so no frame shows the old trail (proposal f4)."
         ]
     },
     "drift": [
@@ -281,19 +282,13 @@
             "renderer": "sokkel-egui",
             "what": "meta line",
             "spec": "layout.metaTop 6 above the meta; its facts 12 apart, wrapping with metaRowGap 4.",
-            "today": "As of ebf2a56, chips and meta words stand 8 under what is above, on one row that never wraps; a MetaLine stands 6 under."
+            "today": "As of 7cd68d3, chips and meta words stand 8 under what is above, on one row that never wraps; a MetaLine stands 6 under."
         },
         {
             "renderer": "sokkel-egui",
             "what": "back size",
             "spec": "IconButton at sm: density.control-sm square, a finger square below 768.",
-            "today": "As of ebf2a56, 28 square at every density and on a phone."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, PageHeader draws the title in text.page-title and page-title-ink, the count in text.help on its baseline 8 after it, the code right under it, the description 4 under at most 65ch, chips and meta, a MetaLine 6 under, the back button, the title and description edited in place, and actions from the row's end that wrap under the words 12 down. Not yet: the trail, trailInTop and inShell, the aside, the lead, items folding into More with primary and wordsOnly, actionsFill and fillFrom, singleLine, and the words trail, more and moreWays."
+            "today": "As of 7cd68d3, 28 square at every density and on a phone."
         }
     ]
 }

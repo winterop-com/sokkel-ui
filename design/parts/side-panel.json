@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "e40508c",
-            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs) in the head: small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; the content scrolling; PanelSection and GroupLabel; the shell's column, start edge, drag and double press. Not yet: soleTab, the strip's add, more and close through SidePanel, the edge's line and keys, the sheet."
+            "as_of": "7cd68d3",
+            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs): small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; sole_tab (SoleTab::Title or Tab); the strip's add button, menu and closable tabs, answered in SidePanelResponse; the content scrolling; PanelSection (panel_section_last for the last, which draws no rule under it) and GroupLabel. The shell's column: its start edge drags, takes the arrows by 16, Home, End and Enter, a double press puts back the width, and a 2 primary line shows while it is hovered, focused or dragged; below 1024 the panel is a sheet from the window's end on the scrim, its head naming the shown tab (with no panelStrip in the shell, the sheet offers no other tab). Not yet: side left (a panel at the window's start draws no edge or resize edge at its end), resizable false, and minSize, maxSize and size as options."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -310,33 +310,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "tabs",
-            "spec": "soleTab title or tab; ArrowLeft, ArrowRight, Home and End move between the tabs, and a focused tab wears the 2px ring.",
-            "today": "As of e40508c, one tab is always a title (no soleTab tab); several are PaneTabs, with their keys and ring."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "edge",
             "spec": "A 2 wide primary line in its 8 wide hit area while hovered, focused or dragged; the arrows move it by 16, Home, End and Enter; between minSize 280 and maxSize 640.",
-            "today": "As of ebf2a56, the 8 wide hit area changes the cursor and drags, a double press puts back the width; no line is drawn, it takes no keys, and its widest is the column less 320, with no minSize or maxSize option."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "sheet",
-            "spec": "Below breakpoint-lg a sheet from the window's end, 48 short of it, on the scrim, with no edges.",
-            "today": "As of ebf2a56, the panel stays a column from 768 up, and below 768 the shell draws no panel at all."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "panel section",
-            "spec": "A rule under each section but the last.",
-            "today": "As of 89cbb0d, panel_section draws a rule under every section, the last too (it cannot know it is last); DetailPane leaves the last one off. The heading row is 28 tall with actions."
+            "today": "As of 7cd68d3, the edge drags, takes the arrows by 16, Home, End and Enter and a double press, with the 2 wide primary line while hovered, focused or dragged, between 280 and 640 (at most the column less 320 as drawn); minSize and maxSize are not options, and the edge cannot be held fixed."
         },
         {
             "renderer": "sokkel-egui",
             "what": "pane tabs",
             "spec": "The head's tabs as parts/pane-tabs: small capitals, the shown one over a primary line, add and more buttons, closable tabs, side left.",
-            "today": "As of e40508c, the tabs are PaneTabs in the head (small capitals, the shown one over a primary line); SidePanel passes no add, more or close, and no left side."
+            "today": "As of 7cd68d3, the tabs are PaneTabs in the head with the add button, the more button with the panel's menu and closable tabs; there is no left side."
         },
         {
             "renderer": "sokkel-tui",

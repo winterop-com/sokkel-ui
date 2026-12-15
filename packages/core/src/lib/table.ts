@@ -26,9 +26,22 @@ export function columnName(column: { header: string; band?: string }): string {
     return column.band === undefined ? column.header : `${column.band} · ${column.header}`
 }
 
+/** A column's `stackLabel`: a name drawn or not, a word for it, or what says the whole fact. */
+type StackLabel = boolean | string | ((value: never, row: never) => unknown)
+
 /** A column's name on a stacked card: the word its `stackLabel` gives, else its name. */
-export function stackName(column: { header: string; band?: string; stackLabel?: boolean | string }): string {
+export function stackName(column: { header: string; band?: string; stackLabel?: StackLabel }): string {
     return typeof column.stackLabel === 'string' ? column.stackLabel : columnName(column)
+}
+
+/** Whether a stacked card's line starts with its column's name: unless `stackLabel` is `false` or says the whole line. */
+export function stackLineNamed(column: { stackLabel?: StackLabel }): boolean {
+    return column.stackLabel !== false && typeof column.stackLabel !== 'function'
+}
+
+/** Whether a stacked card's secondary fact is named after its value: when `stackLabel` is `true` or a word. */
+export function stackFactNamed(column: { stackLabel?: StackLabel }): boolean {
+    return column.stackLabel === true || typeof column.stackLabel === 'string'
 }
 
 /** A run of side-by-side columns under one band head, or under none: the band, where the run starts, and how many columns it spans. */
