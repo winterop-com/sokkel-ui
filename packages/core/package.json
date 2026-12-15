@@ -8,8 +8,12 @@
         "url": "git+ssh://git@github.com/winterop-com/sokkel-ui.git",
         "directory": "packages/core"
     },
+    "bin": {
+        "sokkel-messages": "./bin/sokkel-messages.ts"
+    },
     "files": [
         "LICENSE",
+        "bin",
         "THIRD_PARTY_NOTICES.md",
         "dist",
         "src/components",

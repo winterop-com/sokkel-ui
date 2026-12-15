@@ -585,9 +585,16 @@ English it was made from (`messages/nb.from.json`). `--check` holds a translatio
 an id the English lacks, an English id it lacks, a message that does not parse, one taking other
 arguments than the English, or one whose English changed since it was translated fails it. So a
 word added or reworded in English gets its translations in the same change, and `bun run messages
---stamp nb <id>` records the English each new translation was made from. An app hands a
-shipped catalog, or one it translated from `en.json` itself with any ICU tool, to
-`LocaleProvider` with its `locale`; every part asks for its words through `useWords(PART, words)`,
+--stamp nb <id>` records the English each new translation was made from. That tool ships in the core
+as the bin `sokkel-messages`, which an app runs over its own words, kept in the same shape (a
+`<NAME>_PART` and `<NAME>_MESSAGES` beside each `<NAME>_WORDS`):
+`sokkel-messages --parts 'src/**/*.{ts,tsx}' --out messages` writes `messages/en.json`, and `--check`
+and `--stamp nb [id...]` work as here (`--parts` repeats, and both default to those values). It runs
+with bun, which reads the TypeScript it imports, so an app needs bun installed, and its parts in
+modules bun can import on their own (the `.shared` modules, with plain values). A word an app's part
+takes unchanged from a library part it names in `from` stays under the library's id and out of the
+app's catalog. An app hands a shipped catalog, or one it translated from `en.json` itself with any
+ICU tool, to `LocaleProvider` with its `locale`; every part asks for its words through `useWords(PART, words)`,
 which gives the part's own `words` over the catalog's translation over the English. The catalog is
 read by the library's own ICU subset (`lib/message-format`: arguments, `plural` and `selectordinal`
 with `#`, `=n` and `offset`, `select`, and `number`, `date` and `time` with their styles and the
