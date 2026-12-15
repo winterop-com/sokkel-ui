@@ -73,12 +73,11 @@ export const Timed: StoryObj = {
 const TONES: { tone: VideoOverlayTone; kicker: string; headline: string }[] = [
     { tone: 'primary', kicker: KICKER, headline: HEADLINE },
     { tone: 'neutral', kicker: 'Recorded', headline: 'The north pier, 06:40' },
-    { tone: 'good', kicker: 'Back in service', headline: 'The harbor crane' },
     { tone: 'warning', kicker: 'Storm warning', headline: 'Gale from the north-west' },
     { tone: 'critical', kicker: 'Closed', headline: 'The outer breakwater' },
 ]
 
-/** Each tone: the theme's accent, then plain, good, worrying and bad news, the bar and the kicker in its ink. */
+/** Each tone: the theme's accent, then plain, worrying and bad news, the bar and the kicker in its ink. */
 export const Tones: StoryObj = {
     render: () => (
         <Ground>

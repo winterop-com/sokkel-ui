@@ -16,7 +16,7 @@ release and empties it.
 - `LowerThird` (`@winterop-com/sokkel-ui-media/LowerThird`), a title over a video in
   `VideoPlayer`'s `overlay`: at the picture's lower left, an accent bar down its start edge, a small
   `kicker` letter-spaced in capitals in the accent's ink and a large bold `headline`, on a dark
-  translucent ground; `tone` (`primary`, `neutral`, `good`, `warning`, `critical`) and `size`
+  translucent ground; `tone` (`primary`, `neutral`, `warning`, `critical`) and `size`
   (`sm`, `md`, `lg`, each stepping up the type scale as the player grows). It shows while `open`
   holds, or while the player's playhead is between `from` and `to` (`onOpenChange` hears it enter
   and leave), sliding in from its start edge, at once under reduced motion.
