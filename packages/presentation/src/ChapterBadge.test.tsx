@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { LocaleProvider } from '@winterop-com/sokkel-ui/LocaleProvider'
 import { VideoPictureProvider } from '@winterop-com/sokkel-ui/media/video-picture'
 import { CHAPTER_BADGE_WORDS, ChapterBadge, chapterSegments } from './ChapterBadge'
-import type { MediaChapter } from './ChapterList'
+import type { MediaChapter } from '@winterop-com/sokkel-ui/lib/chapters'
 import nb from '../messages/nb.json'
 
 declare global {

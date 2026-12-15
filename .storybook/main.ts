@@ -24,6 +24,7 @@ const config: StorybookConfig = {
                 'Graphs',
                 'Scene',
                 'Media',
+                'Presentation',
                 'Terminal',
                 'Themes',
                 ['All themes', 'Kitchen sink', 'Theme picker', 'Gallery tile'],

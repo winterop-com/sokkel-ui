@@ -2,7 +2,6 @@
     "channelRow.follow": "Follow",
     "channelRow.followers": "{count, number, ::compact-short .#} {count, plural, =1 {follower} other {followers}}",
     "channelRow.following": "Following",
-    "chapterBadge.chapterOf": "{title, select, undefined {Chapter {number} of {count}} other {Chapter {number} of {count}: {title}}}",
     "draggableTrackList.drag": "Drag {title}",
     "lyrics.label": "Lyrics",
     "lyrics.none": "No lyrics",

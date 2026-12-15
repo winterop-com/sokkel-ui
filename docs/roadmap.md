@@ -632,6 +632,14 @@ to `plan.md` when it ships.
   a `LogView` shown by level and searched, where a line's step picks that step on the run's graph;
   and the camera watch edits a zone in property rows. The forms with a sentence under each field (the metrics
   panel editor, the chart builder, a widget's options) stay forms.
+- **Presentation.** The presentation package (`@winterop-com/sokkel-ui-presentation`), the second
+  app-parts package beside media, serves a talk and an explainer video from one slide set: a live
+  deck someone drives (keys, full screen, steps revealed one by one, speaker notes, a presenter
+  view) and timed playback, each slide and step at a moment in a narration with captions under it.
+  It has landed with the titles over a picture, `LowerThird` and `ChapterBadge`, moved from media
+  before any release shipped them there, and the chapter helpers both packages read moved to the
+  core's `lib/chapters`. Next in it: `Deck`, its timed playback and the slide layouts (title, steps,
+  statement, comparison, quote, picture with a lower third, and a free slide).
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial

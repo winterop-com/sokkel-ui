@@ -36,12 +36,15 @@ and ask before acting.
 
 - Apps install these packages and never copy from them. A component an app needs to differ gets an
   option here, never a local edit in the app.
-- Ten packages in `packages/`: `core` (`@winterop-com/sokkel-ui`, everything without an engine
-  of its own, the tokens and the themes) and two kinds of add-on on it.
+- Eleven packages in `packages/`: `core` (`@winterop-com/sokkel-ui`, everything without an engine
+  of its own, the tokens and the themes) and three kinds of add-on on it.
     - Engine add-ons, one per engine: `charts` (ECharts: `Chart`, its kinds and the dashboard's
       chart panels), `maps` (maplibre), `graph` (React Flow and elk), `terminal` (xterm.js:
-      `Terminal` and `TerminalView`) and `scene` (three.js: `SceneCanvas` and the bars over it); and
-      `media`, the music and video app parts (`MediaBar` and its fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`).
+      `Terminal` and `TerminalView`) and `scene` (three.js: `SceneCanvas` and the bars over it).
+    - App-parts add-ons, with no engine and no domain, each the parts of one kind of app: `media`,
+      the music and video app parts (`MediaBar` and its fullscreen view, `TrackList`, `MediaCard`,
+      `Artwork`, `useMediaSession`), and `presentation` (`@winterop-com/sokkel-ui-presentation`), the
+      presentation parts (the titles over a picture, `LowerThird` and `ChapterBadge`).
     - Domain add-ons, one per domain, each holding that domain's parts: `fhir`
       (`@winterop-com/sokkel-ui-fhir`), the health-data standards' languages, FHIRPath and CQL, for
       the code editor; `dhis2` (`@winterop-com/sokkel-ui-dhis2`), DHIS2's expression languages
@@ -52,12 +55,14 @@ and ask before acting.
       app supplies the data and the geolocation lookup. A domain add-on plugs into the core as a plugin an app installs once with
       `registerPlugins` from `@winterop-com/sokkel-ui/lib/plugins`; a new kind of contribution goes
       into that module when a domain needs one, never before.
-      The same lines hold for both kinds: an add-on imports the core by its name
+      The same lines hold for every kind: an add-on imports the core by its name
       (`@winterop-com/sokkel-ui/...`), never by a path; the core never imports an add-on, and no add-on
       imports another. A part that needs no engine and belongs to no domain goes in the core, save the
-      music and video app parts; what a core part plays through (`AudioPlayer`, `VideoPlayer`, the
-      controls and `SoundVisualizer`) stays in the core. `src/rules.test.ts` holds those lines, and a new
-      domain package is one more name in `DOMAIN_ADDONS` in `scripts/components-index.ts`.
+      music and video app parts and the presentation parts; what a core part plays through (`AudioPlayer`, `VideoPlayer`, the
+      controls and `SoundVisualizer`) stays in the core, and so does what both app-parts packages read
+      (the chapter helpers in `lib/chapters`). `src/rules.test.ts` holds those lines, and a new
+      domain package is one more name in `DOMAIN_ADDONS` in `scripts/components-index.ts` (an
+      app-parts package one more in `APP_PART_ADDONS`).
 - A part with a spec in `design/` (the pinned copy of sokkel-design) matches it: `src/parts.test.ts`
   checks its words, options, sizes, paints and keys. Changing what a spec covers is a sokkel-design
   PR first, then `bun run design --ref <ref>` to move the pin; `design/` is never edited by hand.

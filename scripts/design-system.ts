@@ -1008,7 +1008,7 @@ function readme(libs: Json[]): string {
         `- Durations and curves (\`motion-fast\` 100ms, \`motion-base\` 200ms, \`motion-ease\`, \`busy-release\`, \`wait-shown\`, \`tip-hold\`): the format has no motion family, so they are said in words above.`,
         '- The corners worked out from `radius` with `calc()` (`radius-sm`, `radius-chip`, `radius-composer`, `radius-3xl`), said in words above.',
         ...notSynced.map((line) => `- ${line}`),
-        '- The add-ons: charts (`@winterop-com/sokkel-ui-charts`, ECharts), maps (`-maps`, maplibre), graph (`-graph`, React Flow), terminal (`-terminal`, xterm.js), scene (`-scene`, three.js) and media (`-media`) each draw through an engine of their own and are not bundled; nor are the domain add-ons (`-fhir`, `-dhis2`, `-tracking`), which draw nothing of their own.',
+        '- The add-ons: charts (`@winterop-com/sokkel-ui-charts`, ECharts), maps (`-maps`, maplibre), graph (`-graph`, React Flow), terminal (`-terminal`, xterm.js), scene (`-scene`, three.js) each draw through an engine of their own and are not bundled; nor are the app-parts add-ons, media (`-media`) and presentation (`-presentation`), nor the domain add-ons (`-fhir`, `-dhis2`, `-tracking`), which draw nothing of their own.',
         `- Components: ${String(PARTS.length)} of the core's parts are built, by the built route (the library's own build, bundled with React from the page). The rest of the core is not built here: the frame (\`Shell\`, \`Rail\`, \`TopBar\`), overlays (dialogs, menus, popovers, the command palette), editors (\`CodeEditor\`, \`Markdown\`), media, chat, calendar and board parts.`,
         '- Logos and icons: none, as the library has no logo; icons come from Lucide.',
         '',

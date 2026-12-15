@@ -5,8 +5,9 @@ with real-shaped data, rendered by CI at every narrow width, failing one that th
 
 ## Distribution
 
-The library is eight packages, built from one Bun workspace and released together at one version:
-the core, the engine add-ons (and media), and the domain add-ons.
+The library is eleven packages, built from one Bun workspace and released together at one version:
+the core, the engine add-ons, the app-parts add-ons (media and presentation), and the domain
+add-ons.
 
 - `@winterop-com/sokkel-ui` (`packages/core`): the tokens and themes, the primitives, the patterns,
   layout, forms, tables, the shell, the players chat uses, board, calendar, schema, `CodeEditor`,
@@ -23,9 +24,11 @@ the core, the engine add-ons (and media), and the domain add-ons.
 - `@winterop-com/sokkel-ui-media` (`packages/media`): the music and video app parts, `MediaBar`
   with its layouts and fullscreen view, `TrackList`, `ReorderableTrackList`, `ChapterList`,
   `Lyrics`, `Transcript`, `SleepTimerMenu`, `MediaCard`, `Artwork`, `useMediaSession`, `useQueue`,
-  `VideoStatsOverlay`, `LowerThird`, `ChapterBadge`, `UpNext`, `ChannelRow`, `MediaActions`,
-  `WatchLayout`, and `hlsSource`, which
-  plays an HTTP live stream in `VideoPlayer` through hls.js, an optional peer.
+  `VideoStatsOverlay`, `UpNext`, `ChannelRow`, `MediaActions`, `WatchLayout`, and `hlsSource`,
+  which plays an HTTP live stream in `VideoPlayer` through hls.js, an optional peer.
+- `@winterop-com/sokkel-ui-presentation` (`packages/presentation`): the presentation parts, the
+  second app-parts package beside media, with no engine and no domain: `LowerThird` and
+  `ChapterBadge`, the titles over a picture.
 - `@winterop-com/sokkel-ui-fhir` (`packages/fhir`), the first domain add-on: the health-data
   standards' languages, FHIRPath and CQL, for `CodeEditor`, as the plugin `fhir`.
 - `@winterop-com/sokkel-ui-dhis2` (`packages/dhis2`), a domain add-on for the DHIS2 platform: its
@@ -36,11 +39,13 @@ the core, the engine add-ons (and media), and the domain add-ons.
   earthquake, disaster and weather warning feeds, and server health checks, with geodesy and MGRS.
 
 An app installs the core and the add-ons it draws with, so an engine is installed only by an app
-that uses it, and the music and video parts only by an app that plays music or video. Each add-on
+that uses it, the music and video parts only by an app that plays music or video, and the presentation parts only
+by an app that presents. Each add-on
 stands on the core as a peer dependency at the same version and imports it by its name; the core
 never imports an add-on and no add-on imports another, which `src/rules.test.ts` holds. A part that
 needs no engine and belongs to no domain goes in the core, save the music and video app parts in
-the media package. The
+the media package and the presentation parts in the presentation package; what both of those read
+(the chapter helpers, `lib/chapters`) stays in the core, as no add-on imports another. The
 core's own dependencies are what every app's frame draws with (Base UI, lucide, the class helpers,
 the Plex fonts; the palette's list is the library's own, taken from cmdk without its dialog), dnd-kit, small and loaded only by the parts that
 drag; the English emoji list `EmojiPicker` loads the first time a picker opens is data the core
@@ -74,7 +79,7 @@ importing it: a frame loads that kind's legend the first time it lists one, and 
 mode loads `DataTable` the first time it is drawn.
 
 `dist/` is built, not committed, so an install from a repository URL gets no compiled code (bun also
-blocks such a dependency's install scripts). The tag workflow publishes the eight packages to GitHub
+blocks such a dependency's install scripts). The tag workflow publishes the eleven packages to GitHub
 Packages, and apps pin that version.
 
 Each package's `exports` map names every module an app may import, one entry per module with its
@@ -1856,7 +1861,7 @@ under the player's (the server's encoding speed, its encoder and load, the segme
 streams), shown before the first reading too.
 
 Titles over a picture go in the same `overlay`, which spans the player so a part can take any corner.
-`LowerThird` names who or what is on screen at the lower left (an accent bar down its start edge, a
+They are in the presentation package, as a talk or an explainer uses them too. `LowerThird` names who or what is on screen at the lower left (an accent bar down its start edge, a
 kicker letter-spaced in capitals, a large headline), shown while the app's `open` holds or while the
 playhead is between `from` and `to`; `ChapterBadge` says at the upper right where the video stands
 among its chapters (3 / 10, the title, a segment per chapter), following the playhead through

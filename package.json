@@ -70,6 +70,7 @@
         "@winterop-com/sokkel-ui-graph": "workspace:*",
         "@winterop-com/sokkel-ui-maps": "workspace:*",
         "@winterop-com/sokkel-ui-media": "workspace:*",
+        "@winterop-com/sokkel-ui-presentation": "workspace:*",
         "@winterop-com/sokkel-ui-scene": "workspace:*",
         "@winterop-com/sokkel-ui-terminal": "workspace:*",
         "@winterop-com/sokkel-ui-tracking": "workspace:*",

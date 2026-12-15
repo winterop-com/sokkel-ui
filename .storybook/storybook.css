@@ -15,6 +15,7 @@
 @import '../packages/terminal/src/styles.css';
 @import '../packages/scene/src/styles.css';
 @import '../packages/media/src/styles.css';
+@import '../packages/presentation/src/styles.css';
 
 @source '../src/stories';
 

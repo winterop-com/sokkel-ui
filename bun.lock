@@ -40,6 +40,7 @@
         "@winterop-com/sokkel-ui-graph": "workspace:*",
         "@winterop-com/sokkel-ui-maps": "workspace:*",
         "@winterop-com/sokkel-ui-media": "workspace:*",
+        "@winterop-com/sokkel-ui-presentation": "workspace:*",
         "@winterop-com/sokkel-ui-scene": "workspace:*",
         "@winterop-com/sokkel-ui-terminal": "workspace:*",
         "@winterop-com/sokkel-ui-tracking": "workspace:*",
@@ -252,6 +253,15 @@
       "optionalPeers": [
         "hls.js",
       ],
+    },
+    "packages/presentation": {
+      "name": "@winterop-com/sokkel-ui-presentation",
+      "version": "0.42.0",
+      "peerDependencies": {
+        "@winterop-com/sokkel-ui": "workspace:*",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+      },
     },
     "packages/scene": {
       "name": "@winterop-com/sokkel-ui-scene",
@@ -899,6 +909,8 @@
     "@winterop-com/sokkel-ui-maps": ["@winterop-com/sokkel-ui-maps@workspace:packages/maps"],
 
     "@winterop-com/sokkel-ui-media": ["@winterop-com/sokkel-ui-media@workspace:packages/media"],
+
+    "@winterop-com/sokkel-ui-presentation": ["@winterop-com/sokkel-ui-presentation@workspace:packages/presentation"],
 
     "@winterop-com/sokkel-ui-scene": ["@winterop-com/sokkel-ui-scene@workspace:packages/scene"],
 

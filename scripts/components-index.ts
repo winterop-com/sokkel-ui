@@ -14,12 +14,17 @@ const OUT = join(ROOT, 'docs', 'components.md')
 const STORIES = join(ROOT, 'src', 'stories')
 const STORYBOOK = 'https://winterop-com.github.io/sokkel-ui/'
 
-/** The add-ons that each carry one engine, and media, the music and video app parts. */
-export const ENGINE_ADDONS = ['charts', 'maps', 'graph', 'terminal', 'scene', 'media'] as const
+/** The add-ons that each carry one engine. */
+export const ENGINE_ADDONS = ['charts', 'maps', 'graph', 'terminal', 'scene'] as const
+/**
+ * The app-parts add-ons, with no engine and no domain, each the parts of one kind of app: media, the
+ * music and video app parts, and presentation, the slide decks and the titles over a picture.
+ */
+export const APP_PART_ADDONS = ['media', 'presentation'] as const
 /** The add-ons that each hold one domain's parts; a new domain package is one more name here. */
 export const DOMAIN_ADDONS = ['fhir', 'dhis2', 'tracking'] as const
 /** Every add-on: each stands on the core alone. */
-export const ADDONS = [...ENGINE_ADDONS, ...DOMAIN_ADDONS] as const
+export const ADDONS = [...ENGINE_ADDONS, ...APP_PART_ADDONS, ...DOMAIN_ADDONS] as const
 /** Every package, by its folder in `packages/`: the core, then the add-ons. */
 export const PACKAGES = ['core', ...ADDONS] as const
 export type PackageDir = (typeof PACKAGES)[number]
@@ -565,6 +570,7 @@ const FOLDER_AREAS: Record<string, string> = {
     'terminal:': 'Terminal',
     'scene:': 'Scene',
     'media:': 'Media',
+    'presentation:': 'Presentation',
 }
 
 /** The order areas are listed in within a package; an area not named here follows, by name. */
@@ -583,6 +589,7 @@ const AREA_ORDER = [
     'Board',
     'Calendar',
     'Media',
+    'Presentation',
     'Schema',
     'Charts',
     'Dashboard chart panels',

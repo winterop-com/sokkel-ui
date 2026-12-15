@@ -1,4 +1,4 @@
-import type { MediaChapter } from '@winterop-com/sokkel-ui-media/ChapterList'
+import type { MediaChapter } from '@winterop-com/sokkel-ui/lib/chapters'
 
 /** Ten chapters of a short film about Tidevann's harbor, laid over the clip's 1:36; the third plays at 0:24. */
 export const HARBOR_CHAPTERS: MediaChapter[] = [

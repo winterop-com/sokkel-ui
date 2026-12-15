@@ -89,25 +89,28 @@ stays (`make screenshots-ci`, `scripts/baselines.sh`) for when it returns near 1
 
 ## Using it
 
-The library is ten packages on GitHub Packages, released together at one version: the core, the
-engine add-ons (and media), and the domain add-ons, each holding one domain's parts.
+The library is eleven packages on GitHub Packages, released together at one version: the core, the
+engine add-ons, the app-parts add-ons (media and presentation), and the domain add-ons, each holding
+one domain's parts.
 
-| Package                            | Holds                                                                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `@winterop-com/sokkel-ui`          | the tokens and themes, the primitives and every pattern below                                                        |
-| `@winterop-com/sokkel-ui-charts`   | `Chart` and its kinds on ECharts, and the dashboard's chart panels                                                   |
-| `@winterop-com/sokkel-ui-maps`     | `MapView` on maplibre, with its layers, legends, popups and basemaps                                                 |
-| `@winterop-com/sokkel-ui-graph`    | the graphs and the graph editor on React Flow, laid out by elk                                                       |
-| `@winterop-com/sokkel-ui-terminal` | `TerminalView`, an interactive terminal, and `Terminal`, on xterm.js                                                 |
-| `@winterop-com/sokkel-ui-scene`    | `SceneCanvas`, a 3D viewport on three.js, with `TransformTools`, `TransformSpace`, `AxisGizmo` and `ViewportOverlay` |
-| `@winterop-com/sokkel-ui-media`    | `MediaBar` and its fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`                           |
-| `@winterop-com/sokkel-ui-fhir`     | a domain add-on: FHIRPath and CQL, the health-data standards' languages, for `CodeEditor`                            |
-| `@winterop-com/sokkel-ui-dhis2`    | a domain add-on: DHIS2's expression languages, for `CodeEditor`, and a server's health checks                        |
-| `@winterop-com/sokkel-ui-tracking` | a domain add-on: tracks from flight, AIS, orbit and network data, incidents, health checks, geodesy and MGRS         |
+| Package                                | Holds                                                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `@winterop-com/sokkel-ui`              | the tokens and themes, the primitives and every pattern below                                                        |
+| `@winterop-com/sokkel-ui-charts`       | `Chart` and its kinds on ECharts, and the dashboard's chart panels                                                   |
+| `@winterop-com/sokkel-ui-maps`         | `MapView` on maplibre, with its layers, legends, popups and basemaps                                                 |
+| `@winterop-com/sokkel-ui-graph`        | the graphs and the graph editor on React Flow, laid out by elk                                                       |
+| `@winterop-com/sokkel-ui-terminal`     | `TerminalView`, an interactive terminal, and `Terminal`, on xterm.js                                                 |
+| `@winterop-com/sokkel-ui-scene`        | `SceneCanvas`, a 3D viewport on three.js, with `TransformTools`, `TransformSpace`, `AxisGizmo` and `ViewportOverlay` |
+| `@winterop-com/sokkel-ui-media`        | `MediaBar` and its fullscreen view, `TrackList`, `MediaCard`, `Artwork`, `useMediaSession`                           |
+| `@winterop-com/sokkel-ui-presentation` | the presentation parts: `LowerThird` and `ChapterBadge`, the titles over a picture                                   |
+| `@winterop-com/sokkel-ui-fhir`         | a domain add-on: FHIRPath and CQL, the health-data standards' languages, for `CodeEditor`                            |
+| `@winterop-com/sokkel-ui-dhis2`        | a domain add-on: DHIS2's expression languages, for `CodeEditor`, and a server's health checks                        |
+| `@winterop-com/sokkel-ui-tracking`     | a domain add-on: tracks from flight, AIS, orbit and network data, incidents, health checks, geodesy and MGRS         |
 
 Every app installs the core package; an app that draws charts, maps, graphs, terminals or 3D scenes adds that
-package too, which brings its engine with it, and a music or video app adds the media package (the
-players chat uses, `AudioPlayer` and `VideoPlayer`, stay in the core); an app that works in one
+package too, which brings its engine with it, a music or video app adds the media package (the
+players chat uses, `AudioPlayer` and `VideoPlayer`, stay in the core), and an app that presents adds
+the presentation package; an app that works in one
 domain adds that domain's package. An app points the scope at
 the registry in its `.npmrc`, with a token that can read packages, and pins one version for all of
 them:
@@ -125,6 +128,7 @@ bun add @winterop-com/sokkel-ui-graph@0.41.7    # only for graphs
 bun add @winterop-com/sokkel-ui-terminal@0.41.7 # only for terminals
 bun add @winterop-com/sokkel-ui-scene@0.41.7    # only for 3D scenes
 bun add @winterop-com/sokkel-ui-media@0.41.7    # only for the music and video parts
+bun add @winterop-com/sokkel-ui-presentation@0.41.7 # only for the presentation parts, from the release after 0.42.0
 bun add @winterop-com/sokkel-ui-fhir@0.41.7     # only for FHIRPath and CQL in the code editor
 bun add @winterop-com/sokkel-ui-dhis2@0.41.7    # only for DHIS2's expression languages in the code editor, and a DHIS2 server's checks
 bun add @winterop-com/sokkel-ui-tracking@0.41.7 # only for tracks, incidents and server checks on a tracking console
@@ -578,7 +582,7 @@ value passes the check. A development build says so once per page, as a warning 
 ## Working on it
 
 The repository is a Bun workspace: the packages are in `packages/core`, `packages/charts`,
-`packages/maps`, `packages/graph`, `packages/terminal`, `packages/scene`, `packages/media`, `packages/fhir`, `packages/dhis2` and `packages/tracking`, and
+`packages/maps`, `packages/graph`, `packages/terminal`, `packages/scene`, `packages/media`, `packages/presentation`, `packages/fhir`, `packages/dhis2` and `packages/tracking`, and
 the stories in `src/stories/` import them by their names, as an app does. `bun run build` builds them all,
 `bun run test` runs every package's tests and the library rules, and `bun run size` holds the apps
 in `size/` to their budgets.

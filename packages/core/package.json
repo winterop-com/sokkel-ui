@@ -2464,6 +2464,10 @@
             "types": "./dist/lib/catalog.d.ts",
             "import": "./dist/lib/catalog.js"
         },
+        "./lib/chapters": {
+            "types": "./dist/lib/chapters.d.ts",
+            "import": "./dist/lib/chapters.js"
+        },
         "./lib/cn": {
             "types": "./dist/lib/cn.d.ts",
             "import": "./dist/lib/cn.js"
