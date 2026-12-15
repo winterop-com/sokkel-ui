@@ -11,8 +11,11 @@
  * The translations sit beside the English, one catalog per locale (`messages/nb.json`), each with the
  * English it was made from (`messages/nb.from.json`, by id). `--check` holds each to the English: it
  * fails an id the English does not have, an English id it lacks, a message that does not parse, a
- * message taking other arguments than the English, and a message whose English changed since it was
- * translated, so a word added or reworded in English is translated in the same change.
+ * message taking other arguments than the English, a `plural` or `selectordinal` branch the locale
+ * never chooses (`few` in Norwegian: a branch is `other`, `=N` or one of the locale's
+ * `Intl.PluralRules` categories, and the English is held to English's), and a message whose English
+ * changed since it was translated, so a word added or reworded in English is translated in the same
+ * change.
  *
  *   sokkel-messages [--parts <glob>]... [--out <dir>]                  write the English catalog
  *   sokkel-messages [--parts <glob>]... [--out <dir>] --check          fail when the catalog is not what
@@ -33,7 +36,7 @@ import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSy
 import { join, relative, resolve } from 'node:path'
 
 import { partMessageIds } from '../src/lib/catalog'
-import { compileMessage, messageArguments } from '../src/lib/message-format'
+import { compileMessage, messageArguments, messageBranches } from '../src/lib/message-format'
 import type { WordsPart } from '../src/lib/words'
 
 /** A part found in a module: its words, the module it is in and its English messages. */
@@ -120,14 +123,46 @@ function argumentsOf(message: string): string {
     return [...new Set(messageArguments(message))].sort().join(', ')
 }
 
+/**
+ * The branches of a message's `plural` and `selectordinal` arguments that `locale` can never choose: a
+ * name other than `other`, `=N` or one of the locale's plural categories (`Intl.PluralRules`), such as
+ * `few` in Norwegian. Nothing for a locale `Intl` does not know.
+ */
+export function unreachableBranches(message: string, locale: string): string[] {
+    if (Intl.PluralRules.supportedLocalesOf(locale).length === 0) return []
+    const problems: string[] = []
+    for (const { arg, type, keys } of messageBranches(message)) {
+        const categories = new Intl.PluralRules(locale, { type: type === 'plural' ? 'cardinal' : 'ordinal' }).resolvedOptions()
+            .pluralCategories as readonly string[]
+        const never = keys.filter((key) => key !== 'other' && !/^=\d+(\.\d+)?$/.test(key) && !categories.includes(key))
+        if (never.length > 0) {
+            const list = never.map((key) => `"${key}"`).join(', ')
+            const kind = type === 'plural' ? 'plural' : 'ordinal'
+            problems.push(
+                `{${arg}, ${type}} has ${list}, which ${locale} never chooses: its ${kind} categories are ${categories.join(', ')}, beside =N`,
+            )
+        }
+    }
+    return problems
+}
+
 /** What is wrong with the translations in `dir` against the English catalog `english`; `root` is what paths are named relative to. */
 export function checkTranslations(dir: string, english: Readonly<Record<string, string>>, root: string): string[] {
     const failures: string[] = []
     if (!existsSync(dir)) return failures
+    const englishPath = relative(root, join(dir, 'en.json'))
+    for (const [id, message] of Object.entries(english)) {
+        try {
+            for (const problem of unreachableBranches(message, 'en')) failures.push(`${englishPath}: ${id}: ${problem}`)
+        } catch (error) {
+            failures.push(`${englishPath}: ${id} does not parse: ${(error as Error).message}`)
+        }
+    }
     for (const name of readdirSync(dir)
         .filter((each) => TRANSLATION.test(each))
         .sort()) {
         const path = relative(root, join(dir, name))
+        const locale = name.replace(/\.json$/, '')
         const translated = readCatalog(join(dir, name))
         const from = readCatalog(fromPath(dir, name))
         for (const [id, message] of Object.entries(translated)) {
@@ -148,6 +183,11 @@ export function checkTranslations(dir: string, english: Readonly<Record<string, 
             }
             if (argumentsOf(message) !== argumentsOf(source)) {
                 failures.push(`${path}: ${id} takes {${argumentsOf(message)}}, the English {${argumentsOf(source)}}`)
+                continue
+            }
+            const unreachable = unreachableBranches(message, locale)
+            if (unreachable.length > 0) {
+                failures.push(...unreachable.map((problem) => `${path}: ${id}: ${problem}`))
                 continue
             }
             if (from[id] === undefined) failures.push(`${path}: ${id} has no record of the English it was made from`)
@@ -225,6 +265,8 @@ const USAGE = `Usage: sokkel-messages [--parts <glob>]... [--out <dir>] [--check
   --parts <glob>   modules to find <NAME>_PART in (repeatable; default src/**/*.{ts,tsx})
   --out <dir>      where messages/en.json and the translations are (default messages)
   --check          fail when en.json is not what the parts make, or a translation does not fit its English
+                   (another argument, a message that does not parse, a plural branch the locale never
+                   chooses, or English changed since it was stamped)
   --stamp <locale> [id...]
                    record the English the locale's messages were translated from: the ids named, or
                    with none, those with no record yet`

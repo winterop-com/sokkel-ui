@@ -5,7 +5,8 @@
  *
  *   bun scripts/messages.ts                     write the catalogs
  *   bun scripts/messages.ts --check             fail when a catalog is not what the parts make, or a
- *                                               translation does not fit its English
+ *                                               translation does not fit its English, such as a plural
+ *                                               branch its locale never chooses
  *   bun scripts/messages.ts --stamp nb [id...]  record that the nb messages `id...` were translated from
  *                                               the English as it is now; with no ids, those with no
  *                                               record yet

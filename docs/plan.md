@@ -591,7 +591,10 @@ longer make. Each package also ships translations beside it, one catalog per loc
 hand: Norwegian Bokmål (`messages/nb.json`) and Filipino (`messages/fil.json`), each with the
 English it was made from (`messages/nb.from.json`). `--check` holds a translation to the English:
 an id the English lacks, an English id it lacks, a message that does not parse, one taking other
-arguments than the English, or one whose English changed since it was translated fails it. So a
+arguments than the English, a `plural` or `selectordinal` branch its locale can never choose, or one
+whose English changed since it was translated fails it. A branch is `other`, `=N` or one of the
+locale's `Intl.PluralRules` categories for that kind, so `few` fails in Norwegian, which has only
+`one` and `other` for counts and only `other` for ordinals, and the English is held to English's. So a
 word added or reworded in English gets its translations in the same change, and `bun run messages
 --stamp nb <id>` records the English each new translation was made from. That tool ships in the core
 as the bin `sokkel-messages`, which an app runs over its own words, kept in the same shape (a

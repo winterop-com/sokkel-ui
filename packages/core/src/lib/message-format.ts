@@ -289,6 +289,27 @@ export function messageArguments(message: string): string[] {
     return names
 }
 
+/** A `plural` or `selectordinal` argument of a message, with the names of its branches in order. */
+export interface MessageBranches {
+    arg: string
+    type: 'plural' | 'selectordinal'
+    keys: string[]
+}
+
+/** The `plural` and `selectordinal` arguments of a message, nested ones included, in the order they appear. */
+export function messageBranches(message: string): MessageBranches[] {
+    const found: MessageBranches[] = []
+    const walk = (parts: readonly Part[]) => {
+        for (const part of parts) {
+            if (typeof part === 'string' || 'pound' in part || !('options' in part)) continue
+            if (part.type !== 'select') found.push({ arg: part.arg, type: part.type, keys: Object.keys(part.options) })
+            for (const branch of Object.values(part.options)) walk(branch)
+        }
+    }
+    walk(new Reader(message).parts(false, false))
+    return found
+}
+
 /** A message formatted once, in a locale (`en-US` when none is given). */
 export function formatMessage(message: string, values: MessageValues = {}, locale = 'en-US'): string {
     return compileMessage(message).format(values, locale)
