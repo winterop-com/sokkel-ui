@@ -5,6 +5,8 @@ import { join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { unreachableBranches } from '../packages/core/bin/sokkel-messages'
+
 /**
  * The published `sokkel-messages` bin over a small app of its own, in a folder of its own: it writes
  * the app's English catalog, checks it and the translations beside it, and stamps a locale.
@@ -103,6 +105,11 @@ describe('sokkel-messages', () => {
             { ...NB, 'runSummary.startedBy': 'Startet av {name}' },
             'runSummary.startedBy takes {name}, the English {person}',
         ],
+        [
+            'a plural branch Norwegian never chooses',
+            { ...NB, 'runSummary.failed': '{count, plural, one {# steg feilet} few {# steg feilet} other {# steg feilet}}' },
+            'runSummary.failed: {count, plural} has "few", which nb never chooses: its plural categories are one, other, beside =N',
+        ],
     ])('fails %s', (_, catalog, problem) => {
         write('messages/nb.json', catalog)
         const result = run('--check')
@@ -127,9 +134,49 @@ describe('sokkel-messages', () => {
         expect(run('--check').status).toBe(0)
     })
 
+    it('takes =N and other in any locale, and holds the English to English', () => {
+        const source = readFileSync(join(app, 'src/run-summary.shared.ts'), 'utf8')
+        const fil = { ...NB, 'runSummary.failed': '{count, plural, =0 {Walang hakbang} one {# hakbang} other {# na hakbang}}' }
+        write('messages/fil.json', fil)
+        write('messages/fil.from.json', read('messages/en.json'))
+        expect(run('--check').status).toBe(0)
+        rmSync(join(app, 'messages/fil.json'))
+        rmSync(join(app, 'messages/fil.from.json'))
+        write('src/run-summary.shared.ts', source.replace('one {# step failed}', 'one {# step failed} few {# steps failed}'))
+        run()
+        const result = run('--check')
+        expect(result.status).toBe(1)
+        expect(result.err).toContain('messages/en.json: runSummary.failed: {count, plural} has "few", which en never chooses')
+        write('src/run-summary.shared.ts', source)
+        run()
+        expect(run('--check').status).toBe(0)
+    })
+
     it('fails where it finds no part, and on a stamp with no locale', () => {
         expect(run('--parts', 'lib/**/*.ts').err).toContain('No module exports a <NAME>_PART in lib/**/*.ts')
         expect(run('--stamp').status).toBe(1)
         expect(run('--check', '--stamp', 'nb').status).toBe(1)
+    })
+})
+
+describe('unreachableBranches', () => {
+    const ordinal = '{day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}'
+
+    it('names the plural and ordinal branches a locale never chooses, nested ones too', () => {
+        expect(unreachableBranches(ordinal, 'en')).toEqual([])
+        expect(unreachableBranches(ordinal, 'nb')).toEqual([
+            '{day, selectordinal} has "one", "two", "few", which nb never chooses: its ordinal categories are other, beside =N',
+        ])
+        expect(unreachableBranches(ordinal, 'fil')).toEqual([
+            '{day, selectordinal} has "two", "few", which fil never chooses: its ordinal categories are one, other, beside =N',
+        ])
+        const nested =
+            '{frequency, select, monthly {on the {day, selectordinal, few {#.} other {#.}}} other {{count, plural, many {#} other {#}}}}'
+        expect(unreachableBranches(nested, 'nb')).toHaveLength(2)
+    })
+
+    it('takes other and =N in any locale, and checks nothing in a locale Intl does not know', () => {
+        expect(unreachableBranches('{count, plural, =0 {none} =1 {one} other {#}}', 'nb')).toEqual([])
+        expect(unreachableBranches('{count, plural, few {#} other {#}}', 'qq')).toEqual([])
     })
 })

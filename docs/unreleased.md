@@ -57,6 +57,12 @@ release and empties it.
   `sign-except-zero` (concise `+?`), a sign on every number but zero, as a change is written
   (`{delta, number, ::sign-except-zero}` gives +3, -3 and 0), and `sign-always` (`+!`), a sign on
   zero too. Each sign follows the locale, as nb's minus sign does.
+- `sokkel-messages --check` (and `bun run messages --check`) fails a `plural` or `selectordinal`
+  branch the catalog's locale can never choose, such as `few` in a Norwegian message: a branch is
+  `other`, `=N` or one of `new Intl.PluralRules(locale, { type }).resolvedOptions().pluralCategories`,
+  and the English catalog is held to English's. The core's nb and fil catalogs drop the ordinal
+  branches it caught in `cron.ordinal`, `repeatField.describe` and `repeatField.monthly`; what they
+  say is unchanged.
 
 ## Fixed
 

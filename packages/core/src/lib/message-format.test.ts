@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { compileMessage, formatMessage, messageArguments } from './message-format'
+import { compileMessage, formatMessage, messageArguments, messageBranches } from './message-format'
 
 /** Intl writes a narrow no-break space in some groups and before some marks; compare them as plain spaces. */
 const plain = (text: string) => text.replace(/[  ]/g, ' ')
@@ -132,6 +132,15 @@ describe('formatMessage', () => {
     it('names the arguments a message takes', () => {
         expect(messageArguments('{row} moved to {place, number} of {count, plural, other {#}}')).toEqual(['row', 'place', 'count'])
         expect(messageArguments('{a, select, x {{b}} other {{c}}}')).toEqual(['a', 'b', 'c'])
+    })
+
+    it('names the branches of each plural and selectordinal, nested ones too', () => {
+        expect(
+            messageBranches('{a, select, x {{n, plural, =0 {none} one {#} other {#}}} other {{d, selectordinal, few {#rd} other {#th}}}}'),
+        ).toEqual([
+            { arg: 'n', type: 'plural', keys: ['=0', 'one', 'other'] },
+            { arg: 'd', type: 'selectordinal', keys: ['few', 'other'] },
+        ])
     })
 })
 
