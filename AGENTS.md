@@ -239,7 +239,10 @@ and ask before acting.
   `*_WORDS` constant, names each old id in `docs/unreleased.md` under Breaking (with its new id);
   `bun run message-ids --check` fails otherwise. A release PR runs `bun run message-ids --record`.
 - Before 1.0 a release with a breaking change moves the minor version (0.11.0 to 0.12.0); one
-  without moves the patch.
+  without moves the patch. A change that can fail an app's type check is breaking even when nothing
+  changes at runtime: a member added to an exported union that apps may key a `Record` by or switch
+  over exhaustively, a prop or parameter made required, a type narrowed. Note it in
+  `docs/unreleased.md` under Breaking, not only under Added.
 - No tags and no releases unless the owner asks for one. A release is a PR that moves the version
   in every `packages/*/package.json` to the same one; once it is merged, the tag `vX.Y.Z` on that
   commit runs `.github/workflows/release.yaml`, which checks the tag against each package's version,
