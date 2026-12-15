@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "16cb182"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c70): a column with no blank rows, the label row with words.expired and the copy button, the code in the statistic role (lg drawn as md, a cell having one size) with groups a column apart and wrapping between them, the note; the tile in border-strong on card; the copy button the one stop, Enter or Space handing the app the code, the status line saying words.copy, then words.copied. Its copy glyph is its own, ⧉ (ASCII c), the forms glyphs.json gives copy since c70."
+        }
     },
     "summary": "A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code: large in the code face, its characters spaced and, with group, set in groups, its label over it, a button that copies it at the label's end, and a note under it. A screen reader hears it one character at a time. expired draws a code that no longer works quiet, without the copy button, and says so beside the label.",
     "sources": {
@@ -90,6 +94,34 @@
         "copied": {"id": "copyButton.copied", "en": "Copied"}
     },
     "appText": {"label": "What the code is for.", "note": "What to do with the code."},
+    "cells": {
+        "density": "A tile's blank row of padding at regular is none at compact; the 4 px between the label row, the code and the note is no row.",
+        "pieces": {
+            "container": {"note": "A column with no blank rows: the label row, the code's rows, the note's lines."},
+            "tile": {
+                "padX": 2,
+                "padY": {"regular": 1, "compact": 0},
+                "note": "parts/stat's tile in cells (c11): radius-surface's corners, the edge in border-strong on card."
+            },
+            "label": {
+                "rows": 1,
+                "note": "Plain, the body role in muted-foreground; in a tile, the label role in foreground. Cut with the ellipsis before the copy button rather than wrapped, so the button stays on the label's row."
+            },
+            "expired": {
+                "note": "A column (8 px) after the label, in the body role in muted-foreground: its 500 is not bold in a cell."
+            },
+            "copy": {
+                "width": "Three columns at the label row's end: parts/button's ghost icon button.",
+                "note": "copy, and check while the app says the code is copied. The one stop: Enter or Space hands the app the code, for the clipboard by its own means, and the status line says words.copy, then words.copied, as its tooltip does."
+            },
+            "code": {
+                "note": "The statistic role (bold) in foreground, faint once expired; lg's statistic-hero draws the same, a cell having one size. The widest tracking (0.1 em) is under a column, so the characters stand side by side; groups half a character apart (7 px) are a column apart, each kept whole on its row, wrapping between groups."
+            },
+            "note": {"note": "Plain, the body role; in a tile, the help role; in muted-foreground, wrapping."}
+        },
+        "glyphs": ["box", "copy", "check", "ellipsis", "focus-ring-start", "focus-ring-end"],
+        "note": "From sokkel-tui's proposal, section c70."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "A screen reader hears spokenCode's text in a visually hidden span (481226 as 4 8 1 2 2 6); codeChunks sets the groups. The copy button is CopyButton, whose words keep their own ids."

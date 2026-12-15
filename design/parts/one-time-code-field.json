@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f8cbe49"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c68): a place its character centered in 3 columns, a group 4n + 1 columns with the places' shared edges, the minus between groups, wrapping between them; the active place's edges in ring (critical while invalid), reverse video without color, the terminal's cursor in it; the caret kept at the code's end, a character the places do not take not typed, a paste taken whole or refused; the issues as lines below or behind the mark; reason under the label. autoFocus is the app's."
+        }
     },
     "summary": "A short code typed into its places, such as the one-time code a sign-in sends: a field (parts/text-field's label, hint, description, help and issues) holding a row of places, one character each, read from one input. Digits only by default, with the number keyboard on a phone, and autocomplete one-time-code, so a phone offers the code from a message; a code pasted whole fills every place. The app's refusal (error) edges every place and is said under them.",
     "sources": {
@@ -137,6 +141,28 @@
         "warnings": [{"with": {"count": 1}, "says": "1 warning"}, {"with": {"count": 3}, "says": "3 warnings"}]
     },
     "appText": {"label": "The field's label, hint, description and help.", "error": "Why the code is refused."},
+    "cells": {
+        "width": "A group of n places is 4n + 1 columns; groups stand a column apart with the separator between them; the row wraps between groups and separators where the field is narrower, each group kept whole.",
+        "density": "Nothing changes: a place is one row at both levels.",
+        "pieces": {
+            "field": {
+                "note": "parts/text-field's frame: the label row with its hint and required mark, the description, the places' rows, then the issues and the help. reason shuts the field and draws its words on the rows under the label in muted-foreground, as the switch field's reason is, and the field stays a stop that says them in the status line; disabled fades the places and takes the field out of the tab order."
+            },
+            "places": {
+                "rows": 1,
+                "note": "A place is a one-row control density.control square: 32 px is 4 columns, one of them the edge it shares with the next, so a place is its character centered in 3 columns. A group is edge-start, its places with the box glyphs' down between them (the shared edge), and edge-end: [ 4 | 8 | 1 ] in ASCII; the rounded outer corners are the one-row edge, which has no corners. The issues below (issuePlacement below) are lines under the places, each its tone's mark and a column before its words in the tone's ink, its detail and actions in muted-foreground under it, the help after them; with mark, the issue mark stands a column after the places' last row and is a stop after the input."
+            },
+            "active": {
+                "note": "Its two edges in its paint's edge (ring, critical while invalid), over the edges it shares; its 3 px ring at half strength is a blend no cell draws. Without color the active place is in reverse video. The caret is the terminal's cursor in the empty active place."
+            },
+            "separator": {"width": "The minus icon in the field's ink, a column (8 px) either side of it."},
+            "input": {
+                "note": "A character the places do not take is not typed; a paste is taken whole when the places take every character in it (spaces left out), filling from the caret, and refused otherwise. autoFocus is the app's: a terminal app holds the focus itself, so it gives the field's stop the focus as it draws it."
+            }
+        },
+        "glyphs": ["edge-start", "edge-end", "box", "minus", "circle-alert", "triangle-alert"],
+        "note": "Whether the caret may stay at the code's end in cells (a character typed filling the next place, Backspace taking the last one away), where the web's one input lets it move between the places, is open. From sokkel-tui's proposal, section c68."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "Drawn with input-otp's OTPInput: one transparent input over the places, which read its value and caret; its pattern is REGEXP_ONLY_DIGITS or REGEXP_ONLY_DIGITS_AND_CHARS."

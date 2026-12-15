@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "8884b60",
-            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). The center slot (TopBar::center) stands centered on the bar, measured on the frame before (8884b60). Not yet: trailEnds ancestor and the back chevron."
+            "state": "built",
+            "as_of": "7cd68d3",
+            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). The center slot (TopBar::center) stands centered on the bar, measured on the frame before (8884b60). trailEnds ancestor (TopBar::ancestor): a chevron after the last crumb, and below 768 the last crumb alone as the way back behind its chevron; in a Shell the trail a page states (state_shell_trail, PageHeader::in_shell) in place of the bar's own, from the frame before (proposal f4)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -50,7 +50,7 @@
     "options": {
         "trail": {
             "type": "rows",
-            "does": "[{ label, href?, code? }]: the screens above and the current one. In a Shell, a mounted screen's own trail (useShellTrail) is drawn in place of the bar's.",
+            "does": "[{ label, href?, code? }]: the screens above and the current one. In a Shell, a mounted screen's own trail (useShellTrail) is drawn in place of the bar's. That trail may come from the route as well as from the screen, so a renderer can draw the bar before the page; one that hears a screen's trail only after drawing the bar draws the frame again, so no frame shows the old trail (sokkel-egui's proposal f4).",
             "sokkel-ui": "trail, useShellTrail"
         },
         "trailEnds": {
@@ -297,15 +297,9 @@
         "sokkel-egui": [
             "A crumb with an href is a route the app goes to on a press; there are no URLs.",
             "The bar is a fixed strip the Shell gives a rect; the trail is laid out left to right and the end's controls right to left, so a long trail is cut short before them.",
-            "The window's width is the available rect: the phone layout below 768 is chosen by width, not a media query."
+            "The window's width is the available rect: the phone layout below 768 is chosen by width, not a media query.",
+            "The shell draws the bar before the page: a page states its trail (state_shell_trail, or PageHeader::in_shell) into the frame's memory, the bar draws what was stated this frame or the one before, and a changed trail discards the frame and draws it again (proposal f4)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "trailEnds ancestor: a chevron after the last crumb, and below 768 the back chevron before it.",
-            "today": "As of 7313257 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
-        }
-    ]
+    "drift": []
 }

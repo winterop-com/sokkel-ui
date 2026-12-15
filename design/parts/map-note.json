@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
-        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c73): in its corner, one row a line of its words wrapping at the map's width less two columns, a column of pad across, the app's icon a column before the words, on the note's flat ground with its ring as the one-row edge down every row; no shadow. Its words are said by the app's own means."
+        }
     },
     "summary": "A short instruction or state over a map, in a corner: on the card's ground with the shadow the map's own controls have, so it reads over any basemap, and announced as a status as it changes. A note under the map, out of the way, is the map's own notes.",
     "sources": {"sokkel-ui": ["packages/maps/src/MapNote.tsx"]},
@@ -42,6 +46,19 @@
     "keyboard": [],
     "words": {},
     "appText": {"children": "What the note says."},
+    "cells": {
+        "width": "As wide as its words on one line and its pad, at most the map's width less two columns, where they wrap.",
+        "pieces": {
+            "note": {
+                "padX": 1,
+                "padY": 0,
+                "note": "In its corner, a column in from the side and no row from the edge, as the map's controls stand; one row a line of its words (4 px down is under a row). On the note's flat card ground in card-foreground; its 1 px ring is the one-row edge in its pad cells, down every row, in the ring's flat color, as a chip's on the map. The surface's shadow is not drawn."
+            },
+            "icon": {"note": "The app's, one cell in muted-foreground, a column (6 px) before the words."}
+        },
+        "glyphs": ["edge-start", "edge-end"],
+        "note": "A terminal has no live region: the words are said as a status by the app's own means. From sokkel-tui's proposal, section c73."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "role=status, so a screen reader says the note as it changes; portalled into the corner's stack, under what stands there before it."

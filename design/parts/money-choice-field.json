@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As its cells note reads it (c66): the text field's frame, the choices as the segmented control at md with fill (c43), each sum written with trim, then Other; with Other the money field under the choices, a blank row apart at regular and none at compact, labeled words.amount; Enter or Space on Other moving the focus into it, Tab running on into it and Shift+Tab back to Other."
+        }
     },
     "summary": "A sum of money chosen from a few or typed: the sums offered as one parts/segmented choice and Other last, which opens a parts/money-field under the choices with the focus in it. The value is in minor units either way; nothing is chosen until a press unless a value is given.",
     "sources": {
@@ -73,5 +77,21 @@
         "amount": {"id": "moneyChoiceField.amount", "en": "Other amount"}
     },
     "appText": {"label": "The field's label, hint, description and help."},
+    "cells": {
+        "width": "The width its column gives it, as parts/text-field.",
+        "density": "The 12 px between the choices and the typed field (otherGap) is a blank row at regular and none at compact.",
+        "pieces": {
+            "field": {
+                "note": "parts/text-field's frame: the label row with its hint and required mark, the description, and the help under the choices while Other is not chosen."
+            },
+            "choices": {
+                "note": "parts/segmented's cells at md with fill: one row a line, wrapping onto even rows where the field is narrower than the options; each sum written as parts/money's cells write it with trim, then words.other."
+            },
+            "other": {
+                "note": "While Other is chosen: parts/money-field's cells under the choices, a blank row apart at regular and none at compact, labeled words.amount, the help under it. Enter or Space on Other moves the focus into its input, as the press does on the web; Tab runs through the options and on into it, Shift+Tab from it back to Other."
+            }
+        },
+        "note": "From sokkel-tui's proposal, section c66."
+    },
     "drift": []
 }

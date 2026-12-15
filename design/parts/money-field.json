@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "d7c4a6c",
+            "note": "As parts/number-field in cells (c43) in minor units (c65): the currency's mark the prefix or suffix where the locale puts it, in mark's paint, a column from the number; the minus sign, - in ASCII; what is typed read in the locale's marks; a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and a bound with its currency, from the number field's places and bound words. The locale as money's (c64)."
+        }
     },
     "summary": "A sum of money typed in and held in whole minor units of its currency (cents, øre, yen): parts/number-field in minor units, written in the locale's marks with the currency's decimals and its symbol or code where the locale puts it; a sum finer than one minor unit refused, a bound said in its currency.",
     "sources": {
@@ -193,6 +197,27 @@
     "appText": {
         "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
         "error": "Why the app refuses the sum."
+    },
+    "cells": {
+        "rows": 2,
+        "padX": 1,
+        "width": "The width its column gives it, as parts/number-field.",
+        "density": "Nothing changes, as parts/number-field.",
+        "pieces": {
+            "control": {
+                "rows": 1,
+                "padX": 1,
+                "note": "parts/number-field's control at xs, sm and md alike: its stepper a column each at its end, its issue mark's action (Use {bound}) on Enter, as parts/number-field's cells say."
+            },
+            "mark": {
+                "note": "The number field's prefix or suffix where the locale puts the currency's mark, a column from the number, in mark's muted-foreground; none with display none."
+            },
+            "input": {
+                "note": "A negative sum takes the minus sign, a hyphen in ASCII. What is typed reads in the locale's marks (parts/money's cells): its decimal mark, its group mark between groups of three, any space for a spaced group, a minus or a hyphen. A sum finer than one minor unit is said with numberField.places (numberField.whole for a currency without decimals) and not taken, and a bound with the bound written as money writes it (Enter $500.00 or less, Use $500.00)."
+            }
+        },
+        "glyphs": ["edge-start", "edge-end", "minus", "plus", "circle-alert", "triangle-alert"],
+        "note": "rows counts the label and the control; bare, the control alone. From sokkel-tui's proposal, section c65."
     },
     "rendererSpecific": {
         "sokkel-ui": [
