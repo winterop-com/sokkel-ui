@@ -8,8 +8,8 @@ release and empties it.
 - An app's own `WordsPart` whose words always hold a phrase in a group or a list now names that
   phrase's arguments in `args` by its path (`'alerts.failed': 'count'`), and its `WordMessages` its
   message, or it fails to compile; before, such a phrase was never translated. `WordsPart` is now a
-  type rather than an interface, so `args` is read off a `WordsPart<W>` of a generic `W` only after
-  narrowing it to `WordsPart<object>`. A part with no phrase below the top compiles as before.
+  type rather than an interface, so an interface can no longer merge into it. A part with no phrase
+  below the top compiles as before.
 
 ## Added
 
