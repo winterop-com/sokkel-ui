@@ -43,6 +43,7 @@
         "issueMark": "A button inside the control's end, shown only with an issue, in the worst issue's ink.",
         "spinner": "Turns at the control's end while busy, before the issue mark when one shows; said by the control being busy, not by words of its own.",
         "issuePopover": "Opens from the mark: each issue's text, its detail, and the actions that put it right.",
+        "issueLine": "With issuePlacement below: each issue a line under the control, in place of the mark: its icon, its text, its detail after it and its actions as underlined links, all text.help, in the tone's ink.",
         "help": "A sentence under the control: what a right answer looks like.",
         "fallback": "A line under the help: what applies when the field is left empty."
     },
@@ -75,6 +76,11 @@
             "type": "boolean",
             "does": "Whether the mark's popover is open, held from outside so a form's issue count can open it."
         },
+        "issuePlacement": {
+            "values": ["mark", "below"],
+            "default": "mark",
+            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
+        },
         "mono": {
             "type": "boolean",
             "default": false,
@@ -97,6 +103,11 @@
             "does": "The app is working on the value (an add, a save): the text held read only with a spinner at the control's end, the focus kept; Enter and Escape call nothing until it is done."
         },
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used now."},
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
+        },
         "inRow": {
             "type": "boolean",
             "default": false,
@@ -291,6 +302,14 @@
                 "note": "Every popup's look: a 1px border-strong edge and elevation-pop under it. Each issue: its icon in the tone's ink, its text 15/20 at 450, its detail in text.help, its actions as underlined text.help links."
             }
         },
+        "issueLine": {
+            "rest": {
+                "ink": "critical-ink",
+                "text": "text.help",
+                "note": "Drawn only with issuePlacement below; a warning's line in warning-ink."
+            },
+            "warning": {"ink": "warning-ink"}
+        },
         "help": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "fallback": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
     },
@@ -343,7 +362,8 @@
         "fallback": "Optional: 'Default is 30 minutes'.",
         "placeholder": "Optional: an example, never the label.",
         "error": "The refusal, in the app's or the server's words.",
-        "issues": "Each issue's text, detail and action labels."
+        "issues": "Each issue's text, detail and action labels.",
+        "reason": "Why it cannot be used now, in the app's words."
     },
     "rendererSpecific": {
         "sokkel-ui": [

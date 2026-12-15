@@ -10,7 +10,11 @@
             "as_of": "ebf2a56",
             "note": "Drawn: the note in its tone, the live dot pulsing 8 before it, facts and labelled items 12 apart at the end in at most 70 percent of the row, dropping whole from the end, a lone fact cut short, a code value in foreground's code face. Not yet: the server item."
         },
-        "sokkel-tui": {"state": "partial", "as_of": "64f4b19", "note": "Not yet: the server item."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "c350c86",
+            "note": "Drawn from the spec in cells. The server among the facts (c58): a dot in its state's color and the name, the state's words after it only while it is wrong."
+        }
     },
     "summary": "The foot strip across the window's bottom edge: a short note at its start in its tone, short facts at its end, on one row of fixed height that never grows. Level with the rail's foot cell, so the account and the status read as one bar.",
     "sources": {
@@ -86,9 +90,17 @@
                 "gap": 1,
                 "note": "The live dot, a gap, the words. A tooltip's words and a disabled control's reason take the note's place while their control has focus (principle 23)."
             },
-            "item": {"gap": 1}
+            "item": {"gap": 1},
+            "server": {
+                "gap": 1,
+                "note": "A fact whose lead is status-dot in the state's color and a column, in place of a label, then the name in the code item's ink (foreground, the code face). While the server is neither well nor being asked, the state's words follow a column after the name in the state's ink. The words and the colors are the server menu's, an app's own states with their tones, read as parts/server-menu's are (sokkel-tui's proposal, c15). The pulse while asked is not drawn, as the server menu's is not. As any fact it keeps its whole width or drops from the end; alone and too wide, its name is cut short while the dot and the state's words stay."
+            },
+            "serverState": {
+                "note": "In the help role, not bold: the web's medium weight has no role of its own in the help line, and a cell shows a role's weight only as index.json's textRoles give it."
+            }
         },
-        "glyphs": ["status-dot", "rule", "ellipsis"]
+        "glyphs": ["status-dot", "rule", "ellipsis"],
+        "note": "The server from sokkel-tui's proposal, section c58."
     },
     "states": {
         "rest": {"means": "A quiet note: the foot's own ink."},
@@ -168,12 +180,6 @@
             "what": "server item",
             "spec": "A server as one fact: its state's dot, its name, and its state's words while it is not well.",
             "today": "As of ebf2a56: no server item."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "server item",
-            "spec": "A server as one fact: its state's dot, its name, and its state's words while it is not well.",
-            "today": "As of 64f4b19: no server item."
         }
     ]
 }

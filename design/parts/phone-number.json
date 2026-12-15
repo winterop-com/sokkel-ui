@@ -1,0 +1,69 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "phone-number",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "f99ac3a"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+    },
+    "summary": "A phone number as a value: written as given, in tabular figures and never broken across lines, after a phone glyph, and a tel: link that calls it on a phone, named Call and the number for a screen reader. The value of a description list's fact, a table's cell or a card's line; plain draws it without the link.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/PhoneNumber.tsx",
+            "packages/core/src/components/PhoneNumber.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "link": "The number and its glyph as one link, 6 apart on one line: in foreground, underlined dotted in muted-foreground 2 under the baseline; on hover in primary-ink with a solid underline in its own ink. Rounded by radius-mini for its focus outline. On a phone its hit area is a finger tall, the line keeping its height. With plain, the same line without the link, the underline or the hover.",
+        "glyph": "A phone glyph before the number, 14 square, in muted-foreground; hidden from a screen reader.",
+        "number": "The number as the app writes it (+47 22 33 44 55), in tabular figures."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {"type": "text", "does": "The number as it is written for a reader, drawn as given."},
+        "href": {
+            "type": "text",
+            "does": "Where a press goes: the number's tel: address by default, its leading plus, digits and the dialer's marks (* # , ;) kept and the spaces, dashes, dots and parentheses taken out (tel:+4722334455)."
+        },
+        "plain": {
+            "type": "boolean",
+            "default": false,
+            "does": "Drawn as text without the link, for a number that cannot be called from here."
+        }
+    },
+    "sizes": {"link": {"gap": 6, "icon": 14, "phoneHitHeight": "spacing-finger", "radius": "radius-mini"}},
+    "states": {
+        "rest": {"means": "The number shown, a link unless plain."},
+        "hover": {"means": "The pointer over the link.", "reached": "pointer over"},
+        "focus": {
+            "means": "The link has keyboard focus: the focus outline in ring.",
+            "reached": "Tab",
+            "on": "keyboard"
+        }
+    },
+    "pieces": {
+        "link": {
+            "rest": {"ink": "foreground", "rule": "muted-foreground", "note": "rule is the dotted underline."},
+            "hover": {"ink": "primary-ink", "rule": "primary-ink", "note": "The underline solid, in the link's ink."},
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width"},
+                "note": "The focus outline, around the link's rounded box."
+            }
+        },
+        "glyph": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [{"keys": ["Enter"], "does": "Follows the link: calls the number.", "when": "the link has focus"}],
+    "words": {"call": "Call {phone}"},
+    "messages": {"call": {"id": "phoneNumber.call", "en": "Call {phone}"}},
+    "samples": {"call": [{"with": {"phone": "+47 22 33 44 55"}, "says": "Call +47 22 33 44 55"}]},
+    "appText": {"value": "The number."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The link is the library's Link, so an app's router or LinkProvider draws it; telHref makes the tel: address."
+        ]
+    },
+    "drift": []
+}

@@ -3,7 +3,8 @@
 import { Eraser } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Field, type FieldWords } from './Field'
+import { Field, type FieldWords, type IssuePlacement } from './Field'
+import { shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { Segmented } from './Segmented'
@@ -38,8 +39,15 @@ export interface YesNoFieldProps {
     help?: ReactNode
     error?: string | null
     issues?: readonly Issue[]
+    /** Where the issues are said: behind the mark at the choice's end (`mark`), or as lines under it in their ink (`below`). */
+    issuePlacement?: IssuePlacement
     /** Offers only Yes, for a question whose No is never kept: unanswered stands for it. */
     yesOnly?: boolean
+    /**
+     * Why the answer cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, as a shut button does.
+     */
+    reason?: ReactNode
     disabled?: boolean
     className?: string
     words?: Partial<YesNoFieldWords>
@@ -61,12 +69,15 @@ export function YesNoField({
     help,
     error,
     issues,
+    issuePlacement = 'mark',
     yesOnly = false,
-    disabled,
+    reason,
+    disabled: off,
     className,
     words: given,
 }: YesNoFieldProps) {
     const words = useWords(YES_NO_FIELD_PART, given)
+    const disabled = off === true || shutBy(reason)
     const chosen = value === null ? '' : value ? 'yes' : 'no'
     const tone = worst([...(error === undefined || error === null ? [] : [{ tone: 'critical' as const, text: error }]), ...(issues ?? [])])
     const options = [{ value: 'yes', label: words.yes }, ...(yesOnly ? [] : [{ value: 'no', label: words.no }])]
@@ -80,10 +91,15 @@ export function YesNoField({
             help={help}
             error={error}
             issues={issues}
+            issuePlacement={issuePlacement}
+            reason={reason}
             className={className}
         >
             {/* The choice wears the issue's edge itself, the row keeping the mark's room at its end. */}
-            <span data-field-edge="own" className={cn('flex min-w-0 flex-wrap items-center gap-2', tone !== null && 'pr-9')}>
+            <span
+                data-field-edge="own"
+                className={cn('flex min-w-0 flex-wrap items-center gap-2', tone !== null && issuePlacement === 'mark' && 'pr-9')}
+            >
                 <Segmented
                     id={id}
                     size="md"

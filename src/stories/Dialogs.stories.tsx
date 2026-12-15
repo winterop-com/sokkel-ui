@@ -121,6 +121,9 @@ export const ImportResult: StoryObj = { name: 'Import result', render: () => <fl
 /** A new job in five steps with Back and Next, ending on a review. */
 export const Wizard: StoryObj = { render: () => <flows.NewJobWizard /> }
 
+/** `after`: a step past the finish, the new job's first run, with its own verbs and no way back. */
+export const WizardAfter: StoryObj = { name: 'Wizard, after the finish', render: () => <flows.NewJobWizardAfter /> }
+
 /** Release notes longer than the window: the body scrolls under a footer that stays. */
 /** `width="full"`: a tester filling the window but a margin, an editor beside what it gives; `finalFocus={false}` leaves focus where it lands on close. */
 export const Workbench: StoryObj = { render: () => <small.Workbench /> }

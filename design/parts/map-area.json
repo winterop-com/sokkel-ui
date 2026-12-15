@@ -1,0 +1,139 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "map-area",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+    },
+    "summary": "A tool to draw an area on a map and then adjust it by hand, in the selection's ink: a box dragged out corner to corner, or a circle dragged out from its center, then handles that move its edges, move it whole or set its radius, by pointer, touch and keyboard. The area is handed to the app as its outline's positions and its bounding box.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/maps/src/MapArea.tsx",
+            "packages/maps/src/MapArea.shared.ts",
+            "packages/maps/src/control.tsx"
+        ]
+    },
+    "anatomy": {
+        "button": "One of the map's buttons (control-sm square, outline, card ground, a dashed square for a box or a dashed circle for a circle), in a corner, the top right under the map's own by default; pressed while drawing: an accent ground and a primary edge. Its tooltip, words.draw, opens away from its corner.",
+        "area": "The area on the map: its inside washed in map-selection at 12 percent, its edge 2 wide in map-selection over a 4 wide casing in card at 80 percent. While a drag draws it, it follows the pointer.",
+        "handle": "A small button over the map at each place the area is adjusted from, 14 square with a 2 edge in map-selection on card and the surface's elevation: a box's four corners (radius-mini) and its middle (round); a circle's center and the point on its edge due east of it (both round). The pointer over one shows the way it moves the area. Named by words.northwest, northeast, southeast, southwest, move and radius."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "area": {
+            "type": "rows",
+            "does": "The area drawn, when the app holds it, or nothing: { shape, bounds (west, south, east, north), positions (the outline, closed), center, radius (a circle's, in meters) }."
+        },
+        "defaultArea": {"type": "rows", "does": "The area it opens on, when it holds the area itself."},
+        "onAreaChange": {
+            "type": "callback",
+            "does": "Called with the area each time one is drawn or adjusted, and with nothing when it is cleared."
+        },
+        "shape": {
+            "type": "text",
+            "values": ["box", "circle"],
+            "default": "box",
+            "does": "What a new area is drawn as: a box corner to corner, or a circle out from its center."
+        },
+        "active": {"type": "boolean", "does": "Whether the map is drawing a new area, when the app holds it."},
+        "defaultActive": {"type": "boolean", "default": false, "does": "Whether it opens drawing."},
+        "onActiveChange": {
+            "type": "callback",
+            "does": "Called with whether it is drawing, at the button, when an area is drawn, and on Escape."
+        },
+        "corner": {
+            "type": "text",
+            "values": ["top-left", "top-right", "bottom-left", "bottom-right"],
+            "default": "top-right",
+            "does": "Where its button stands."
+        },
+        "button": {
+            "type": "boolean",
+            "default": true,
+            "does": "Draws its button; off for an app that starts drawing from its own toolbar."
+        }
+    },
+    "sizes": {
+        "button": {
+            "height": "density.control-sm",
+            "width": "density.control-sm",
+            "radius": "radius-control",
+            "radiusMax": 12
+        },
+        "handle": {"height": 14, "width": 14, "radius": "radius-mini"}
+    },
+    "states": {
+        "rest": {"means": "No area is drawn: only the button."},
+        "drawing": {
+            "means": "Presses on the map draw a new area rather than select, the map holds still under a drag, and the pointer is a crosshair.",
+            "reached": "a press on its button, or active"
+        },
+        "drawn": {
+            "means": "An area is drawn, with its handles over it.",
+            "reached": "a drag let go of while drawing, Enter while drawing, or area"
+        },
+        "adjusting": {
+            "means": "A handle is held: the area follows it, and is handed to the app when it is let go of.",
+            "reached": "a drag on a handle"
+        },
+        "hover": {"means": "The pointer is over the button.", "reached": "pointer over"}
+    },
+    "pieces": {
+        "button": {
+            "rest": {"ground": "card", "ink": "foreground", "edge": "border", "dark": {"edge": "input"}},
+            "hover": {"ground": "hover"},
+            "drawing": {"ground": "accent", "ink": "accent-foreground", "edge": "primary"}
+        },
+        "area": {
+            "rest": {
+                "ground": "map-selection/12",
+                "edge": "map-selection",
+                "note": "Over a casing in card at 80 percent."
+            }
+        },
+        "handle": {"rest": {"ground": "card", "edge": "map-selection"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["Enter"],
+            "does": "Draws an area in the middle of the view: a box half the view's shorter side across, or a circle reaching a quarter of it.",
+            "when": "drawing, and the map has focus"
+        },
+        {"keys": ["Escape"], "does": "Stops drawing.", "when": "drawing"},
+        {
+            "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+            "does": "Moves the handle 4 pixels on the screen that way, 24 with Shift, adjusting the area.",
+            "when": "a handle has focus"
+        },
+        {"keys": ["Delete", "Backspace"], "does": "Clears the area.", "when": "a handle has focus"}
+    ],
+    "words": {
+        "draw": "Draw an area",
+        "northwest": "Northwest corner",
+        "northeast": "Northeast corner",
+        "southeast": "Southeast corner",
+        "southwest": "Southwest corner",
+        "move": "Move the area",
+        "radius": "Radius"
+    },
+    "messages": {
+        "draw": {"id": "mapArea.draw", "en": "Draw an area"},
+        "northwest": {"id": "mapArea.northwest", "en": "Northwest corner"},
+        "northeast": {"id": "mapArea.northeast", "en": "Northeast corner"},
+        "southeast": {"id": "mapArea.southeast", "en": "Southeast corner"},
+        "southwest": {"id": "mapArea.southwest", "en": "Southwest corner"},
+        "move": {"id": "mapArea.move", "en": "Move the area"},
+        "radius": {"id": "mapArea.radius", "en": "Radius"}
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Drawing reads maplibre's own pointer and touch events, preventing the pan they would start, and takes the map's presses through its context's takeClicks; a drag shorter than 4 pixels draws nothing. Drawing an area ends drawing.",
+            "A circle is a ring of 64 steps along the ground (geodesy's arc); a box's corners turn over when one is dragged past the opposite one.",
+            "The handles are native buttons portalled into the map's overlay, so a finger takes them by pointer events and the keyboard reaches them by Tab."
+        ]
+    },
+    "drift": []
+}

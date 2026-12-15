@@ -100,3 +100,39 @@ describe('WizardView', () => {
         expect(full).toMatch(/data-slot="wizard-body" class="[^"]*flex-1/)
     })
 })
+
+describe('a step after the finish', () => {
+    const after = { id: 'first-run', label: 'First run', actions: <button type="button">Open job</button> }
+    const draw = (current: number) =>
+        renderToStaticMarkup(
+            <WizardView
+                title="New job"
+                steps={STEPS}
+                current={current}
+                onCurrentChange={() => undefined}
+                finish={finish}
+                after={after}
+                onCancel={() => undefined}
+            />,
+        )
+
+    it('is named last among the steps, still to come before the finish', () => {
+        const page = draw(2)
+        expect(page).toContain('First run')
+        expect(page).toContain('>Create job</button>')
+        expect(page).not.toContain('>Open job</button>')
+        expect(page).toMatch(/<button[^>]*>(?:<span[^>]*>)*<svg/)
+    })
+
+    it('once reached, shows its own verbs, with no Back, no Cancel and no going back to a done step', () => {
+        const page = draw(STEPS.length)
+        expect(page).toContain('>Open job</button>')
+        expect(page).not.toContain('>Back</button>')
+        expect(page).not.toContain('>Cancel</button>')
+        expect(page).not.toContain('>Create job</button>')
+        expect(page).not.toContain('>Next</button>')
+        // Every step before it is done and shown, none of them a button.
+        expect(page).not.toMatch(/<button[^>]*>(?:<span[^>]*>)*<svg/)
+        expect(page.match(/aria-current="step"/g)?.length).toBe(2)
+    })
+})

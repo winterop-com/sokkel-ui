@@ -6,8 +6,8 @@ import { useContext, useEffect, useRef, useState, type HTMLAttributes, type Keyb
 import { useScrub } from '../hooks/use-scrub'
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
-import { Field, type FieldWords, type RequiredMark } from './Field'
-import { describedBy } from './Field.shared'
+import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from './Field'
+import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { PropertyRowScrub } from './property-row-scrub'
@@ -131,6 +131,11 @@ export interface EntryFieldProps<V> {
     /** Why the value is refused, as one critical issue, beside what the field finds itself. */
     error?: string | null
     issues?: readonly Issue[]
+    /**
+     * Where the issues are said: behind the issue mark at the input's end (`mark`), or as lines under
+     * the input in their ink (`below`), for a short form where the reason is the one thing to read.
+     */
+    issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     /** The value, held from outside with `onValueChange`; null for none. */
@@ -152,6 +157,11 @@ export interface EntryFieldProps<V> {
     placeholder?: string
     /** The value set in the code face, as keys and stamps are. */
     mono?: boolean
+    /**
+     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, and the reason is its description, as a shut button's is.
+     */
+    reason?: ReactNode
     disabled?: boolean
     readOnly?: boolean
     autoFocus?: boolean
@@ -213,6 +223,7 @@ export function TypedField<V extends string | number>({
     fallback,
     error,
     issues: given = [],
+    issuePlacement,
     issueOpen,
     onIssueOpenChange,
     value,
@@ -223,7 +234,8 @@ export function TypedField<V extends string | number>({
     max,
     placeholder,
     mono = false,
-    disabled,
+    reason,
+    disabled: off,
     readOnly,
     autoFocus,
     onBlur,
@@ -246,6 +258,7 @@ export function TypedField<V extends string | number>({
     scrub,
 }: TypedFieldProps<V>) {
     const frame = useRef<HTMLDivElement>(null)
+    const disabled = off === true || shutBy(reason) || undefined
     const under = (at: V) => min !== undefined && before(at, min)
     const over = (at: V) => max !== undefined && before(max, at)
     const entry = useEntry({ value, defaultValue, onValueChange, read, write, wrong: (at) => under(at) || over(at) })
@@ -336,7 +349,13 @@ export function TypedField<V extends string | number>({
                 aria-label={bare && label !== '' ? label : undefined}
                 aria-invalid={tone === 'critical' || undefined}
                 aria-required={required || undefined}
-                aria-describedby={describedBy(id, { help, description, fallback })}
+                aria-describedby={describedBy(id, {
+                    help,
+                    description,
+                    fallback,
+                    reason: bare ? undefined : reason,
+                    issuesBelow: !bare && issuePlacement === 'below' && issues.length > 0,
+                })}
                 onChange={(event) => entry.type(event.target.value)}
                 onFocus={onReach}
                 onBlur={() => {
@@ -363,9 +382,11 @@ export function TypedField<V extends string | number>({
             requiredMark={requiredMark}
             scrub={handle}
             issues={issues}
+            issuePlacement={issuePlacement}
             words={fieldWords}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
+            reason={reason}
             className={className}
         >
             {input}

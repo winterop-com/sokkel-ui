@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "3481d46"},
+        "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "bf83556",
@@ -34,7 +34,7 @@
     "options": {
         "zones": {
             "type": "rows",
-            "does": "Each zone { id, area, tone?, fill?, edge?, label? }: the area an outline of positions (longitude, latitude) or a polygon or multipolygon, holes included. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground."
+            "does": "Each zone { id, area, tone?, fill?, edge?, label?, group? }: the area an outline of positions (longitude, latitude) or a polygon or multipolygon, holes included. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground. group names the thing the zone is a part of: features of any layer naming the same thing are selected as one, a press on any of them selecting the thing, and all take the selection's look."
         },
         "fill": {
             "type": "text",
@@ -78,8 +78,8 @@
             "reached": "pointer over"
         },
         "selected": {
-            "means": "The map's selected zone: edged in the selection color over a halo, its label marked.",
-            "reached": "a press on it, or the map's selected"
+            "means": "The map's selected zone, or a zone of the selected thing: edged in the selection color over a halo, its label marked.",
+            "reached": "a press on it, or the map's selected, or a press on any part of the thing its group names"
         }
     },
     "pieces": {

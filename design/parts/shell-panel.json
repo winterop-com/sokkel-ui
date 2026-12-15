@@ -1,0 +1,59 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "shell-panel",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "378f72d"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+    },
+    "summary": "A screen's side panel handed to the shell while the screen is mounted, in place of the app's own panel, as a screen draws its own top bar: the screen keeps its detail with its state, and the shell stands it as its right column from lg and as its sheet below it, with the toggle in the window's corner and, with panelStrip, the panel's tabs in the strip (patterns/shell). The screen may hold whether it is open; its toggle's words name what it holds.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Shell.tsx",
+            "packages/core/src/components/Shell.shared.ts",
+            "packages/core/src/components/shell-context.ts"
+        ]
+    },
+    "anatomy": {
+        "panel": "The screen's panel, a parts/side-panel, drawn where patterns/shell draws its panel: the right column from lg, a sheet from the right below it, raised from the strip with panelStrip below md. The latest screen to hand one is drawn; the app's own panel is back once none is mounted. Outside a shell it draws nothing.",
+        "toggle": "patterns/shell's panel toggle, named by this part's words while its panel is shown: words.hide while open, words.show while closed; the press beside the sheet says words.hide too."
+    },
+    "standsOn": {"default": "sidebar"},
+    "options": {
+        "children": {"type": "node", "does": "The screen's side panel: a parts/side-panel with its detail."},
+        "open": {
+            "type": "boolean",
+            "does": "Whether the panel is open, held by the screen with onOpenChange, so a list opens it on the row chosen; given defaultOpen alone the screen holds it from there; given neither, the shell holds it as its own: open from lg, closed below it.",
+            "sokkel-ui": "open, defaultOpen, onOpenChange"
+        },
+        "onOpenChange": {
+            "type": "callback",
+            "does": "Hears the toggle, a press beside the sheet, Escape or a tab of the strip open or close it."
+        }
+    },
+    "states": {
+        "open": {"means": "The panel shows: a column, or a sheet over the page."},
+        "closed": {
+            "means": "The panel is put away: the column eased to none, or the sheet out of the window.",
+            "reached": "the toggle, a press beside the sheet, Escape, or open false"
+        }
+    },
+    "keyboard": [
+        {"keys": ["Enter", "Space"], "does": "Opens or closes the panel.", "when": "the panel toggle has focus"},
+        {"keys": ["Escape"], "does": "Closes the panel.", "when": "the panel is open as a sheet"}
+    ],
+    "words": {"show": "Show the details", "hide": "Hide the details"},
+    "messages": {
+        "show": {"id": "shellPanel.show", "en": "Show the details"},
+        "hide": {"id": "shellPanel.hide", "en": "Hide the details"}
+    },
+    "appText": {},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "ShellPanel in the Shell module: it claims the shell's panel box while it is mounted and draws its children into it through a portal, so they keep the screen's state and context."
+        ]
+    },
+    "drift": []
+}

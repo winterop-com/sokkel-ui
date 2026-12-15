@@ -217,6 +217,15 @@ export interface WizardFinish {
     busyLabel?: string
 }
 
+/**
+ * A step after the finish, such as the progress of what the finish started: shown once `current`
+ * is past the last step, with its own verbs in the footer.
+ */
+export interface WizardAfter extends Step {
+    /** The step's verbs in the footer, in place of Back and the finish: such as Open and Set up another. */
+    actions: ReactNode
+}
+
 /** What a run of steps offers at its current step. */
 export interface WizardMoves {
     /** Goes a step back; absent on the first step. */
@@ -239,6 +248,12 @@ export interface WizardDialogProps {
     onCurrentChange: (index: number) => void
     /** The last step's verb. */
     finish: WizardFinish
+    /**
+     * A step after the finish, past its point of no return, such as the progress of what it started:
+     * named last in the indicator, and shown once `current` is `steps.length`, the steps before it
+     * done and no longer pressable, no Back, and its own `actions` as the footer's verbs.
+     */
+    after?: WizardAfter
     /** Why the current step cannot be left forward yet. */
     why?: string
     width?: 'sm' | 'md' | 'lg' | 'xl'
@@ -253,7 +268,9 @@ export interface WizardDialogProps {
 /**
  * A dialog filled in a step at a time: the step indicator under the title, the current step's
  * body, and Back and Next in the footer. The last step's verb is the one that finishes. A step
- * that is not ready shuts Next and says why. `WizardView` lays the same steps out on a page.
+ * that is not ready shuts Next and says why. `after` adds a step past the finish, such as the
+ * progress of what it started, with verbs of its own and no way back. `WizardView` lays the same
+ * steps out on a page.
  */
 export function WizardDialog({
     open,
@@ -264,6 +281,7 @@ export function WizardDialog({
     current,
     onCurrentChange,
     finish,
+    after,
     why,
     width = 'lg',
     footer,
@@ -273,6 +291,8 @@ export function WizardDialog({
 }: WizardDialogProps) {
     const words = useWords(WIZARD_PART, given)
     const moves = wizardMoves({ count: steps.length, current, onCurrentChange, finish, why, next: words.next })
+    const finished = after !== undefined && current >= steps.length
+    const shown = after === undefined ? steps : [...steps, after]
     return (
         <DialogShell
             open={open}
@@ -282,15 +302,16 @@ export function WizardDialog({
             description={description}
             header={
                 <StepIndicator
-                    steps={steps}
-                    current={current}
-                    onStep={moves.step}
+                    steps={shown}
+                    current={finished ? steps.length : current}
+                    onStep={finished ? undefined : moves.step}
                     words={{ step: words.step }}
                     className="-mx-4 border-y border-border px-4 py-2.5"
                 />
             }
-            back={moves.back}
-            confirm={moves.confirm}
+            back={finished ? undefined : moves.back}
+            confirm={finished ? undefined : moves.confirm}
+            actions={finished ? after.actions : undefined}
             footer={footer}
             count={count}
             words={{ cancel: words.cancel, back: words.back }}
@@ -312,6 +333,12 @@ export interface WizardViewProps {
     onCurrentChange: (index: number) => void
     /** The last step's verb. */
     finish: WizardFinish
+    /**
+     * A step after the finish, past its point of no return, such as the progress of what it started:
+     * named last among the steps, and shown once `current` is `steps.length`, the steps before it
+     * done and no longer pressable, no Back or Cancel, and its own `actions` as the footer's verbs.
+     */
+    after?: WizardAfter
     /** Why the current step cannot be left forward yet. */
     why?: string
     /** Adds Cancel at the start of the footer, which leaves without finishing. */
@@ -343,7 +370,8 @@ const PAGE_WIDTH: Record<WizardWidth, string> = { form: 'max-w-3xl', wide: 'max-
  * of `WizardDialog`: the steps down the side in a `SubNav` (or along the top with `layout="top"`),
  * the page's title and the current step's body, and a `FormBar` across the foot with Back, and Next
  * or the finish on the last step. A step that is not ready shuts Next and says why; a done step is
- * pressed to go back to it. `onCancel` adds Cancel at the footer's start.
+ * pressed to go back to it. `onCancel` adds Cancel at the footer's start. `after` adds a step past
+ * the finish, such as the progress of what it started, with verbs of its own and no way back.
  *
  * Below the `lg` breakpoint the steps stand along the top whatever the layout, with only the
  * current one named on a phone. `width` widens the page for a step that needs the room, such as a
@@ -356,6 +384,7 @@ export function WizardView({
     current,
     onCurrentChange,
     finish,
+    after,
     why,
     onCancel,
     layout = 'side',
@@ -370,15 +399,19 @@ export function WizardView({
     const moves = wizardMoves({ count: steps.length, current, onCurrentChange, finish, why, next: words.next })
     const side = layout === 'side'
     const shut = moves.confirm.why !== undefined || moves.busy
+    const finished = after !== undefined && current >= steps.length
+    const shown = after === undefined ? steps : [...steps, after]
+    const at = finished ? steps.length : current
+    const step = finished ? undefined : moves.step
     return (
         <div data-slot="wizard-view" className={cn('flex h-full min-h-0 flex-col', className)}>
             <div className="flex min-h-0 flex-1">
                 {side && (
                     <SubNav label={title} defaultSize={256} words={{ resize: words.resize }}>
                         <StepIndicator
-                            steps={steps}
-                            current={current}
-                            onStep={moves.step}
+                            steps={shown}
+                            current={at}
+                            onStep={step}
                             orientation="vertical"
                             words={{ step: words.step }}
                             className="px-2 pt-1"
@@ -389,9 +422,9 @@ export function WizardView({
                     <Page className={PAGE_WIDTH[width]}>
                         <PageHeader title={title} description={description} />
                         <StepIndicator
-                            steps={steps}
-                            current={current}
-                            onStep={moves.step}
+                            steps={shown}
+                            current={at}
+                            onStep={step}
                             words={{ step: words.step }}
                             className={cn('border-y border-border py-2.5', side && 'lg:hidden')}
                         />
@@ -401,33 +434,40 @@ export function WizardView({
                     </Page>
                 </div>
             </div>
-            <FormBar
-                note={footer}
-                start={
-                    onCancel === undefined ? undefined : (
-                        <Button variant="ghost" size="sm" disabled={moves.busy} onClick={onCancel}>
-                            {words.cancel}
-                        </Button>
-                    )
-                }
-            >
-                {count}
-                {moves.back !== undefined && (
-                    <Button variant="outline" size="sm" disabled={moves.busy} onClick={moves.back}>
-                        {words.back}
-                    </Button>
-                )}
-                <Button
-                    size="sm"
-                    reason={moves.confirm.why}
-                    aria-disabled={moves.busy || undefined}
-                    className={cn(moves.busy && 'cursor-progress')}
-                    onClick={shut ? undefined : moves.confirm.onConfirm}
+            {finished ? (
+                <FormBar note={footer}>
+                    {count}
+                    {after.actions}
+                </FormBar>
+            ) : (
+                <FormBar
+                    note={footer}
+                    start={
+                        onCancel === undefined ? undefined : (
+                            <Button variant="ghost" size="sm" disabled={moves.busy} onClick={onCancel}>
+                                {words.cancel}
+                            </Button>
+                        )
+                    }
                 >
-                    {moves.busy && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
-                    {moves.busy ? (moves.confirm.busyLabel ?? moves.confirm.label) : moves.confirm.label}
-                </Button>
-            </FormBar>
+                    {count}
+                    {moves.back !== undefined && (
+                        <Button variant="outline" size="sm" disabled={moves.busy} onClick={moves.back}>
+                            {words.back}
+                        </Button>
+                    )}
+                    <Button
+                        size="sm"
+                        reason={moves.confirm.why}
+                        aria-disabled={moves.busy || undefined}
+                        className={cn(moves.busy && 'cursor-progress')}
+                        onClick={shut ? undefined : moves.confirm.onConfirm}
+                    >
+                        {moves.busy && <Spinner aria-hidden role={undefined} aria-label={undefined} />}
+                        {moves.busy ? (moves.confirm.busyLabel ?? moves.confirm.label) : moves.confirm.label}
+                    </Button>
+                </FormBar>
+            )}
         </div>
     )
 }

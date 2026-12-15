@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { Field, type FieldWords, type RequiredMark } from './Field'
-import { describedBy } from './Field.shared'
+import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from './Field'
+import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { ThemeSwatch } from './theme-swatch'
@@ -51,6 +51,11 @@ export interface SelectFieldProps {
     /** Why the value is refused, as one critical issue. */
     error?: string | null
     issues?: readonly Issue[]
+    /**
+     * Where the issues are said: behind the issue mark at the select's end (`mark`), or as lines under
+     * the select in their ink (`below`), for a short form where the reason is the one thing to read.
+     */
+    issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     options: readonly SelectFieldOption[]
@@ -67,6 +72,11 @@ export interface SelectFieldProps {
     chosenDetail?: boolean
     autoFocus?: boolean
     readOnly?: boolean
+    /**
+     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, and the reason is its description, as a shut button's is.
+     */
+    reason?: ReactNode
     disabled?: boolean
     onValueChange?: (value: string) => void
     /** Classes for the field, such as its span in a grid. */
@@ -96,6 +106,7 @@ export function SelectField({
     fallback,
     error,
     issues = [],
+    issuePlacement,
     issueOpen,
     onIssueOpenChange,
     options,
@@ -107,6 +118,7 @@ export function SelectField({
     chosenDetail = false,
     autoFocus,
     readOnly,
+    reason,
     disabled,
     onValueChange,
     className,
@@ -141,8 +153,10 @@ export function SelectField({
             required={required}
             requiredMark={requiredMark}
             issues={all}
+            issuePlacement={issuePlacement}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
+            reason={reason}
             className={className}
             words={words}
         >
@@ -152,7 +166,7 @@ export function SelectField({
                 defaultValue={known(defaultValue)}
                 onValueChange={(next) => onValueChange?.(next ?? '')}
                 readOnly={readOnly}
-                disabled={disabled}
+                disabled={disabled === true || shutBy(reason)}
                 required={required}
             >
                 <SelectTrigger
@@ -160,7 +174,13 @@ export function SelectField({
                     autoFocus={autoFocus}
                     aria-invalid={invalid}
                     aria-required={required === true || undefined}
-                    aria-describedby={describedBy(id, { help, description, fallback })}
+                    aria-describedby={describedBy(id, {
+                        help,
+                        description,
+                        fallback,
+                        reason,
+                        issuesBelow: issuePlacement === 'below' && all.length > 0,
+                    })}
                     className={cn('w-full', mono && 'font-mono')}
                 >
                     {drawn ? <SelectValue placeholder={placeholder}>{shown}</SelectValue> : <SelectValue placeholder={placeholder} />}

@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "e8bdfc9",
-            "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25)."
+            "as_of": "c350c86",
+            "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25). The head's tabs as pane tabs (c60): upper case, the shown one underlined in primary; closable tabs (x, Delete, Backspace); the add and more buttons; a left side. Not yet: the shell runtime does not wire add and more (the part reports them as events for the app); over the page below lg the head is the title, without the tabs, add and more."
         }
     },
     "summary": "The panel beside a page, at the window's end as the shell's panel region holds it (side right, the default) or at its start (side left): a head as tall as the top bar with the panel's tabs, drawn as parts/pane-tabs with its add and more buttons (or its title when it has one tab), the shown tab's content scrolling under it, and an inner edge that drags to resize it. PanelSection is the titled section inside it: a quiet uppercase heading with optional actions at its line's end, over its content, a rule under each section but the last.",
@@ -260,20 +260,24 @@
                 "note": "On sidebar, behind its edge: a column of the box glyphs' down in border-strong at its start. Over the page below lg it keeps that column as its edge, since a cell grid draws no shadow, and the page under it is flattened under the scrim (principle 20)."
             },
             "edge": {
-                "note": "The panel's edge column is the resize edge: drawn in primary while it has focus or is dragged (or hovered, where a pointer reaches it). Not a resize edge over the page below lg."
+                "note": "The panel's edge column is the resize edge: drawn in primary while it has focus or is dragged (or hovered, where a pointer reaches it). Not a resize edge over the page below lg. With side left the edge is the panel's end column, the head's rule meeting it in the box glyphs' teeEnd."
             },
             "head": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row whatever spacing-shell-top is, then its rule, a row of the box glyphs' across in border-strong meeting the edge in a tee. Its end keeps 6 columns for the shell's panel toggle (48 px), 1 over the page below lg."
+                "note": "One row whatever spacing-shell-top is, then its rule, a row of the box glyphs' across in border-strong meeting the edge in a tee. Its end keeps 6 columns for the shell's panel toggle (48 px), 1 over the page below lg. A left panel keeps 1 column at its end, the shell's toggle standing at the window's other end."
             },
-            "title": {"rows": 1, "padX": 1, "note": "In foreground, cut short with an ellipsis."},
+            "title": {
+                "rows": 1,
+                "padX": 1,
+                "note": "In foreground, cut short with an ellipsis. With onAdd or menu, one tab heads the panel as tabs whatever soleTab says."
+            },
             "tab": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "The label in muted-foreground, uppercase; the shown tab in foreground, underlined in primary. Keyboard focus is focus-ring-start and focus-ring-end in ring in the gap column beside each end."
+                "note": "The label in muted-foreground, uppercase; the shown tab in foreground, underlined in primary. Keyboard focus is focus-ring-start and focus-ring-end in ring in the gap column beside each end. A closable tab keeps x a column after its label, inside the tab's end pad, in pane-tabs.base.rest.close's ink and on its hover ground under the pointer; a press on it, or Delete or Backspace on the tab, is onRemove (parts/pane-tabs' cells, c49)."
             },
             "section": {
                 "padX": 2,
@@ -284,9 +288,15 @@
                 "rows": 1,
                 "gap": 1,
                 "note": "PanelSection's title, one row in faint, uppercase; the section's actions at the row's end, 1 column apart."
+            },
+            "actions": {
+                "gap": 1,
+                "width": "Three columns each, a column apart: parts/button's ghost icon buttons.",
+                "note": "With onAdd, add (plus); with menu, more (ellipsis): at the head's end before the toggle's 6 columns, in pane-tabs.base.rest.<add|more>'s ink. The app's menu opens under the more button as parts/dropdown-menu's popup. Drawn over the page below lg they stay, as the tabs do: sokkel-ui's SidePanel keeps its pane tabs there, and only the shell's panel strip's sheet (panelStrip, below md) heads the panel with the shown tab's title alone, without them."
             }
         },
-        "glyphs": ["box", "rule", "ellipsis", "focus-ring-start", "focus-ring-end"]
+        "glyphs": ["box", "rule", "ellipsis", "focus-ring-start", "focus-ring-end", "plus", "x"],
+        "note": "Closable tabs, add, more and side from sokkel-tui's proposal, section c60."
     },
     "rendererSpecific": {
         "sokkel-ui": [
@@ -330,9 +340,9 @@
         },
         {
             "renderer": "sokkel-tui",
-            "what": "pane tabs",
-            "spec": "The head's tabs as parts/pane-tabs: uppercase, the shown one underlined in primary, add and more, closable tabs, side left.",
-            "today": "As of e8bdfc9, the shown tab stands on secondary; no add, more, close or left side."
+            "what": "add and more",
+            "spec": "The add button calls onAdd and the more button opens the panel's menu; both stay with the tabs in the panel drawn over the page below lg.",
+            "today": "As of c350c86, the shell's runtime does not wire add and more (the part reports them as events for the app), and over the page below lg the head is the shown tab's title, without the tabs, add or more."
         }
     ]
 }

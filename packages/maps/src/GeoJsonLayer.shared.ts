@@ -18,7 +18,7 @@ export const GEOJSON_FILL = 0.28
  */
 export function prepareGeoJson(
     data: FeatureCollection,
-    { idProperty, scale, value }: { idProperty?: string; scale?: ColorScale; value?: FeatureAccessor } = {},
+    { idProperty, scale, value, group }: { idProperty?: string; scale?: ColorScale; value?: FeatureAccessor; group?: FeatureAccessor } = {},
 ): PreparedData {
     return prepareData(
         data,
@@ -32,6 +32,7 @@ export function prepareGeoJson(
                 geometry,
                 properties: { ...feature.properties, [KIND_PROPERTY]: kind },
             })),
+        group,
     )
 }
 

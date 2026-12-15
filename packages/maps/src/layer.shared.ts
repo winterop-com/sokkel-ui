@@ -27,12 +27,16 @@ export function prepareData(
     idProperty: string | undefined,
     derive: (feature: Feature) => Record<string, unknown>,
     parts?: (feature: Feature) => Feature[],
+    group?: FeatureAccessor,
 ): PreparedData {
     const byId = new Map<string, Feature>()
+    const groups = new Map<string, string>()
     const readable = data.features.filter((feature) => isReadable(feature.geometry))
     const features = readable.flatMap((feature, index) => {
         const id = featureId(feature, idProperty) ?? `#${index}`
         byId.set(id, feature)
+        const thing = group === undefined ? undefined : readValue(feature, group)
+        if (typeof thing === 'string' || typeof thing === 'number') groups.set(id, String(thing))
         const drawn: Feature = {
             ...feature,
             id: undefined,
@@ -49,7 +53,19 @@ export function prepareData(
         byId,
         bounds: boundsOf([{ type: 'FeatureCollection', features: readable }]),
         unreadable: data.features.length - readable.length,
+        groups: groups.size === 0 ? undefined : groups,
     }
+}
+
+/**
+ * The ids of a layer's features drawn selected: the one the selection names, and every feature that
+ * is a part of the thing it names, in the layer's order.
+ */
+export function chosenIds(selected: string | null, byId: ReadonlyMap<string, Feature>, groups?: ReadonlyMap<string, string>): string[] {
+    if (selected === null) return []
+    const ids = byId.has(selected) ? [selected] : []
+    if (groups !== undefined) for (const [id, group] of groups) if (group === selected && id !== selected) ids.push(id)
+    return ids
 }
 
 /** A `match` on the class property: each class's color, and `fallback` for no data. */

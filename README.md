@@ -118,16 +118,16 @@ them:
 ```
 
 ```
-bun add @winterop-com/sokkel-ui@0.41.6
-bun add @winterop-com/sokkel-ui-charts@0.41.6   # only for charts and chart panels
-bun add @winterop-com/sokkel-ui-maps@0.41.6     # only for maps
-bun add @winterop-com/sokkel-ui-graph@0.41.6    # only for graphs
-bun add @winterop-com/sokkel-ui-terminal@0.41.6 # only for terminals
-bun add @winterop-com/sokkel-ui-scene@0.41.6    # only for 3D scenes
-bun add @winterop-com/sokkel-ui-media@0.41.6    # only for the music and video parts
-bun add @winterop-com/sokkel-ui-fhir@0.41.6     # only for FHIRPath and CQL in the code editor
-bun add @winterop-com/sokkel-ui-dhis2@0.41.6    # only for DHIS2's expression languages in the code editor, and a DHIS2 server's checks
-bun add @winterop-com/sokkel-ui-tracking@0.41.6 # only for tracks, incidents and server checks on a tracking console
+bun add @winterop-com/sokkel-ui@0.41.7
+bun add @winterop-com/sokkel-ui-charts@0.41.7   # only for charts and chart panels
+bun add @winterop-com/sokkel-ui-maps@0.41.7     # only for maps
+bun add @winterop-com/sokkel-ui-graph@0.41.7    # only for graphs
+bun add @winterop-com/sokkel-ui-terminal@0.41.7 # only for terminals
+bun add @winterop-com/sokkel-ui-scene@0.41.7    # only for 3D scenes
+bun add @winterop-com/sokkel-ui-media@0.41.7    # only for the music and video parts
+bun add @winterop-com/sokkel-ui-fhir@0.41.7     # only for FHIRPath and CQL in the code editor
+bun add @winterop-com/sokkel-ui-dhis2@0.41.7    # only for DHIS2's expression languages in the code editor, and a DHIS2 server's checks
+bun add @winterop-com/sokkel-ui-tracking@0.41.7 # only for tracks, incidents and server checks on a tracking console
 ```
 
 The components are styled with Tailwind classes, so every app runs Tailwind CSS 4.1 or later and
@@ -556,7 +556,7 @@ app's bundler still resolves the import when it builds, so the app installs it a
 | `DateField`, `DateTimeField`, `InlineEdit`, `table-editing`, `dashboard/TimeRange`, `primitives/calendar`, `calendar/RepeatField`                  | `react-day-picker`                                                                                                                                                                                                                                                                                               |
 | `calendar/*`, `board/BoardCard`, `DueText`                                                                                                         | `date-fns`                                                                                                                                                                                                                                                                                                       |
 | `primitives/carousel`                                                                                                                              | `embla-carousel-react`                                                                                                                                                                                                                                                                                           |
-| `primitives/input-otp`                                                                                                                             | `input-otp`                                                                                                                                                                                                                                                                                                      |
+| `OneTimeCodeField`, `primitives/input-otp`                                                                                                         | `input-otp`                                                                                                                                                                                                                                                                                                      |
 | `primitives/resizable`                                                                                                                             | `react-resizable-panels`                                                                                                                                                                                                                                                                                         |
 | `primitives/questionnaire`, `primitives/message-scroller`                                                                                          | `@shadcn/react`                                                                                                                                                                                                                                                                                                  |
 | Geist as a theme's typeface                                                                                                                        | `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`                                                                                                                                                                                                                                               |

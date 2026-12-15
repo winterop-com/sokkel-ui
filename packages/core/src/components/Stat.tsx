@@ -85,6 +85,8 @@ export function Stat({
             style={style}
             className={cn(
                 'relative flex min-w-0 flex-col gap-1',
+                // A tile is sized by what holds it, so its value can step down when that is narrow.
+                tile && '@container/stat',
                 tile && 'rounded-surface border border-border-strong bg-card p-4 text-card-foreground transition-colors',
                 tile && interactive && 'hover:border-foreground/25 hover:bg-hover',
                 tile && emphasis && dot !== undefined && 'border-[color-mix(in_oklab,var(--stat-tone)_55%,transparent)]',
@@ -114,11 +116,16 @@ export function Stat({
                 {dot !== undefined && <Dot color={dot} size={tile ? 'lg' : 'sm'} />}
                 <span className="truncate">{label}</span>
             </span>
-            <div className={cn(through, 'flex items-baseline gap-2', tile && 'mt-1')}>
+            <div className={cn(through, 'flex min-w-0 flex-wrap items-baseline gap-x-2', tile && 'mt-1')}>
                 <span
+                    data-slot="stat-value"
                     className={cn(
-                        'tabular-nums',
-                        size === 'lg' ? 'text-statistic-hero' : tile ? 'text-statistic' : 'text-page font-semibold',
+                        'min-w-0 text-balance wrap-break-word tabular-nums',
+                        size === 'lg'
+                            ? 'text-statistic-hero font-semibold @max-[12rem]/stat:text-statistic @max-[8rem]/stat:text-page'
+                            : tile
+                              ? 'text-statistic font-semibold @max-[8rem]/stat:text-page @max-[5.5rem]/stat:text-base'
+                              : 'text-page font-semibold',
                     )}
                 >
                     {value}
@@ -143,11 +150,18 @@ export function Stat({
                 )}
             </div>
             {note !== undefined && (
-                <span className={cn(through, tile ? 'text-help text-pretty text-muted-foreground' : 'text-xs text-muted-foreground')}>
+                <span
+                    data-slot="stat-note"
+                    className={cn(through, tile ? 'text-help text-pretty text-muted-foreground' : 'text-xs text-muted-foreground')}
+                >
                     {note}
                 </span>
             )}
-            {trend !== undefined && <div className={cn(through, 'mt-1')}>{trend}</div>}
+            {trend !== undefined && (
+                <div data-slot="stat-trend" className={cn(through, 'mt-1')}>
+                    {trend}
+                </div>
+            )}
         </div>
     )
 }

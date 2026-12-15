@@ -10,7 +10,11 @@
             "as_of": "f2f85ae",
             "note": "ViewportOverlay is in the add-on crate sokkel-egui-scene: pinned at any of the eight placements 8 in from the edges, its size measured on a first pass and placed after; bare, or as a floating bar (popover at 95 percent, the border, the control radius and the surface shadow); its pieces across or down (orientation, down the left and right edges by default), a label making it a toolbar for screen readers, its pieces reached by Tab in the order given while it takes no focus itself; tooltips of the pieces open away from its edge."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "c0c1668"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "3c101e9",
+            "note": "The 8 placements, down or across, wrapping, lined up with the edge, bare or in a floating bar with a rounded edge on popover."
+        }
     },
     "summary": "Floating pieces pinned to a corner or the middle of an edge of the box they stand in, a scene-canvas's children or any positioned box: a tool bar, the axis gizmo, a view bar. They keep two spacing steps from the edges and never take more room than the box less that inset. With bar they are drawn as one floating bar on the popover's ground, a toolbar when it has a label. Pieces in it open their tooltips into the viewport, away from the edge, and run the way the bar runs. sokkel-ui's ViewportOverlay, in the scene add-on.",
     "sources": {
@@ -61,6 +65,25 @@
     ],
     "words": {},
     "appText": {"label": "What the bar is called, such as View.", "children": "The pieces."},
+    "cells": {
+        "padX": 1,
+        "width": "Its pieces' columns, with bar its edge's and padding's too; never wider than the box less a column at each side.",
+        "density": "Nothing changes.",
+        "pieces": {
+            "overlay": {
+                "padX": 1,
+                "gap": 1,
+                "note": "A column from the box's start and end edges (8 px) and no row from its top and foot (8 px is under half a row): a corner's overlay stands in the box's first or last row. Down in a corner and on a side edge, across on the top and the foot, as the spec's; across, pieces wrap onto further rows where the room is narrower. They line up with the edge they stand at: at the start on the left, at the end on the right, centered on the top and the foot. Bare, pieces a column apart across (6 px), no row apart down."
+            },
+            "bar": {
+                "padX": 1,
+                "gap": 1,
+                "note": "A box in the box glyphs (radius-control above 0: rounded corners) in the bar's edge (border), its inside on the bar's flat ground (popover; the 95 percent has no cell form), a column of padding at each side inside the edge, which holds a piece's focus ring (2 px is less than a column, but the ring has an offset), and no padding row. Pieces with no row between them down it and a column apart across it (2 px). The surface shadow has no cell form."
+            }
+        },
+        "glyphs": ["box"],
+        "note": "The label names the toolbar for a screen reader; a terminal has none, so it is not drawn: it is kept as a field, and a piece's tip in the status line says what is needed. From sokkel-tui's proposal, section c54."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "The placement is worked out by placeViewportOverlay into inline top, right, bottom, left and translate, with the inset as calc(var(--spacing) * 2), so nothing is measured.",

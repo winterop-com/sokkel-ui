@@ -1,10 +1,10 @@
 'use client'
 
-import type { CSSProperties, HTMLAttributes } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
-import { Field, type FieldWords, type RequiredMark } from './Field'
-import { describedBy } from './Field.shared'
+import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from './Field'
+import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { Input } from './ui/input'
@@ -29,6 +29,11 @@ export interface TextFieldProps {
     /** Why the value is refused, as one critical issue. */
     error?: string | null
     issues?: readonly Issue[]
+    /**
+     * Where the issues are said: behind the issue mark at the input's end (`mark`), or as lines under
+     * the input in their ink (`below`), for a short form where the reason is the one thing to read.
+     */
+    issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     /** The value set in the code face, for keys and addresses. */
@@ -54,6 +59,11 @@ export interface TextFieldProps {
      * spinner at the control's end, and the focus stays in it.
      */
     busy?: boolean
+    /**
+     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
+     * a tap, and the reason is its description, as a shut button's is.
+     */
+    reason?: ReactNode
     disabled?: boolean
     onValueChange?: (value: string) => void
     /** Enter pressed in a one-line input, unless it is busy. */
@@ -86,6 +96,7 @@ export function TextField({
     fallback,
     error,
     issues = [],
+    issuePlacement,
     issueOpen,
     onIssueOpenChange,
     mono = false,
@@ -103,6 +114,7 @@ export function TextField({
     autoComplete,
     readOnly,
     busy = false,
+    reason,
     disabled,
     onValueChange,
     onEnter,
@@ -121,13 +133,19 @@ export function TextField({
         placeholder,
         autoFocus,
         readOnly: readOnly === true || busy || undefined,
-        disabled,
+        disabled: disabled === true || shutBy(reason) || undefined,
         onBlur,
         'aria-busy': busy || undefined,
         spellCheck: mono ? false : undefined,
         'aria-invalid': invalid,
         'aria-required': required === true || undefined,
-        'aria-describedby': describedBy(id, { help, description, fallback }),
+        'aria-describedby': describedBy(id, {
+            help,
+            description,
+            fallback,
+            reason,
+            issuesBelow: issuePlacement === 'below' && all.length > 0,
+        }),
     }
     return (
         <Field
@@ -141,9 +159,11 @@ export function TextField({
             required={required}
             requiredMark={requiredMark}
             issues={all}
+            issuePlacement={issuePlacement}
             issueOpen={issueOpen}
             onIssueOpenChange={onIssueOpenChange}
             busy={busy}
+            reason={reason}
             className={className}
             words={words}
             mono={monoLabel}

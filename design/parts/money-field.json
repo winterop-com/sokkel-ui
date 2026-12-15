@@ -1,0 +1,204 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "money-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "88df71a", "note": "Not built yet."}
+    },
+    "summary": "A sum of money typed in and held in whole minor units of its currency (cents, øre, yen): parts/number-field in minor units, written in the locale's marks with the currency's decimals and its symbol or code where the locale puts it; a sum finer than one minor unit refused, a bound said in its currency.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/MoneyField.tsx",
+            "packages/core/src/components/NumberField.tsx",
+            "packages/core/src/lib/money.ts",
+            "packages/core/src/lib/numbers.ts"
+        ]
+    },
+    "anatomy": {
+        "field": "parts/number-field's field: the label, the description, the help and the issue mark; drawn bare, the control alone.",
+        "control": "parts/number-field's frame, its stepper with stepper.",
+        "input": "The sum in major units, written in the locale's decimal mark and groups with exactly the currency's decimals (1,250.50 in en-US, 1 250,50 in nb-NO, 1,250 for JPY), in tabular figures; a negative sum with the minus sign (U+2212). The decimal keyboard on a phone while the currency has decimals.",
+        "mark": "The currency's symbol or code, before the number (prefix) or after it (suffix) as the locale writes a sum ($ before in en-US, kr after in nb-NO, NOK before in en-US), in muted-foreground, never selected; none with display none."
+    },
+    "standsOn": {"default": "background", "control": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {
+            "type": "number",
+            "does": "The sum in whole minor units (7250 is 72.50 NOK), or null for none; held from outside with onValueChange, or started at defaultValue. onValueChange hears whole minor units.",
+            "sokkel-ui": "value, defaultValue, onValueChange"
+        },
+        "currency": {"type": "text", "does": "The currency, an ISO 4217 code: NOK, USD, JPY."},
+        "exponent": {
+            "type": "number",
+            "does": "The digits after the decimal mark, and so the minor units in one: the currency's own from ISO 4217 when left out (2 for NOK and USD, 0 for JPY, 3 for KWD). A sum typed with more decimals is said with words.places and not taken."
+        },
+        "display": {
+            "values": ["symbol", "narrowSymbol", "code", "none"],
+            "default": "symbol",
+            "does": "How the currency is named beside the number: its symbol as the locale writes it (NOK in en-US, kr in nb-NO), a narrow symbol, its code, or nothing."
+        },
+        "locale": {"type": "text", "does": "The locale the sum is written and read in: the app's locale when left out."},
+        "min": {
+            "type": "number",
+            "does": "The least sum, in minor units: one under it is kept and said with the bound in its currency (words.under), with words.use as its action."
+        },
+        "max": {"type": "number", "does": "The most, in minor units, as min."},
+        "step": {
+            "type": "number",
+            "does": "How far an arrow key, the stepper and a pixel of scrub move the sum, in minor units: one whole unit by default (100 for NOK)."
+        },
+        "stepper": {"type": "boolean", "default": false, "does": "parts/number-field's stepper."},
+        "scrub": {"type": "boolean", "default": false, "does": "parts/number-field's scrub."},
+        "size": {"values": ["xs", "sm", "md"], "default": "md", "does": "parts/number-field's sizes."},
+        "placeholder": {"type": "text", "does": "The input's placeholder."},
+        "required": {"type": "boolean", "default": false, "does": "Marks the label (parts/text-field)."},
+        "bare": {"type": "boolean", "default": false, "does": "The control alone, as parts/number-field's bare."},
+        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used."},
+        "readOnly": {"type": "boolean", "default": false, "does": "Shows the sum; focusable and selectable."},
+        "issues": {
+            "type": "rows",
+            "does": "The app's issues, as parts/number-field's.",
+            "sokkel-ui": "error, issues, issueOpen, onIssueOpenChange, onIssueChange"
+        }
+    },
+    "sizes": {
+        "md": {
+            "height": "density.control",
+            "padX": 10,
+            "gap": 4,
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger",
+            "text": "text.sm",
+            "note": "parts/number-field's md."
+        },
+        "sm": {
+            "height": "density.control-sm",
+            "padX": 8,
+            "gap": 4,
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger",
+            "text": "text.xs",
+            "note": "parts/number-field's sm."
+        },
+        "xs": {
+            "height": "density.control-xs",
+            "padX": 6,
+            "gap": 2,
+            "radius": "radius-control",
+            "text": "text.xs",
+            "note": "parts/number-field's xs."
+        }
+    },
+    "states": {
+        "rest": {"means": "Empty with its placeholder, or holding a sum written with the currency's decimals."},
+        "focus": {
+            "means": "Focus anywhere in the frame: the ring edge and a 1px ring.",
+            "reached": "Tab, or a press anywhere in the frame",
+            "on": "any",
+            "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
+        },
+        "disabled": {
+            "means": "Cannot be used: faded, no buttons, no scrub.",
+            "reached": "disabled",
+            "effect": {"piece": "control", "opacity": "disabled-opacity", "cursor": "not-allowed"}
+        },
+        "invalid": {
+            "means": "Text that is not a sum, a sum finer than one minor unit, a sum outside the bounds, or the app's error.",
+            "reached": "an unreadable sum left, a sum out of bounds, error, or a critical issue"
+        }
+    },
+    "pieces": {
+        "control": {
+            "rest": {
+                "ground": "field",
+                "edge": "input",
+                "ink": "inherit",
+                "radius": "radius-control",
+                "note": "The page's ink."
+            },
+            "focus": {"edge": "ring"},
+            "disabled": {"ground": "input/50", "opacity": "disabled-opacity"},
+            "invalid": {"edge": "critical/80"}
+        },
+        "mark": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["ArrowUp", "ArrowDown"],
+            "does": "Steps the number up or down by step, ten steps with Shift, kept within the bounds; no number starts from 0.",
+            "when": "the input has focus"
+        },
+        {
+            "keys": ["PageUp", "PageDown"],
+            "does": "Steps the number up or down ten steps.",
+            "when": "the input has focus"
+        },
+        {
+            "keys": ["Tab"],
+            "does": "Focuses the input, then the issue mark when there is one; the stepper is never in the tab order."
+        }
+    ],
+    "words": {
+        "required": "required",
+        "issueCritical": "Error: ",
+        "issueWarning": "Warning: ",
+        "errors": {"one": "{count} error", "other": "{count} errors"},
+        "warnings": {"one": "{count} warning", "other": "{count} warnings"},
+        "unreadable": "Enter a number",
+        "whole": "Enter a whole number",
+        "places": {"one": "Enter at most {count} decimal", "other": "Enter at most {count} decimals"},
+        "example": "As in {sample}.",
+        "under": "Enter {min} or more",
+        "over": "Enter {max} or less",
+        "use": "Use {bound}",
+        "increase": "Increase",
+        "decrease": "Decrease"
+    },
+    "messages": {
+        "required": {"id": "field.required", "en": "required"},
+        "issueCritical": {"id": "issue.issueCritical", "en": "Error: "},
+        "issueWarning": {"id": "issue.issueWarning", "en": "Warning: "},
+        "errors": {"id": "issueCount.errors", "en": "{count, plural, one {# error} other {# errors}}"},
+        "warnings": {"id": "issueCount.warnings", "en": "{count, plural, one {# warning} other {# warnings}}"},
+        "unreadable": {"id": "numberField.unreadable", "en": "Enter a number"},
+        "whole": {"id": "numberField.whole", "en": "Enter a whole number"},
+        "places": {
+            "id": "numberField.places",
+            "en": "Enter at most {count, plural, one {# decimal} other {# decimals}}"
+        },
+        "example": {"id": "numberField.example", "en": "As in {sample}."},
+        "under": {"id": "numberField.under", "en": "Enter {min} or more"},
+        "over": {"id": "numberField.over", "en": "Enter {max} or less"},
+        "use": {"id": "numberField.use", "en": "Use {bound}"},
+        "increase": {"id": "numberField.increase", "en": "Increase"},
+        "decrease": {"id": "numberField.decrease", "en": "Decrease"}
+    },
+    "samples": {
+        "errors": [{"with": {"count": 1}, "says": "1 error"}, {"with": {"count": 3}, "says": "3 errors"}],
+        "warnings": [{"with": {"count": 1}, "says": "1 warning"}, {"with": {"count": 3}, "says": "3 warnings"}],
+        "places": [
+            {"with": {"count": 1}, "says": "Enter at most 1 decimal"},
+            {"with": {"count": 2}, "says": "Enter at most 2 decimals"},
+            {"with": {"count": 1200}, "says": "Enter at most 1,200 decimals"}
+        ],
+        "example": [{"with": {"sample": "1,250.25"}, "says": "As in 1,250.25."}],
+        "under": [{"with": {"min": "$10.00"}, "says": "Enter $10.00 or more"}],
+        "over": [{"with": {"max": "$500.00"}, "says": "Enter $500.00 or less"}],
+        "use": [{"with": {"bound": "$500.00"}, "says": "Use $500.00"}]
+    },
+    "appText": {
+        "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
+        "error": "Why the app refuses the sum."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The words are parts/number-field's, under its message ids: the field is NumberField in major units with places set to the exponent, its value, bounds and step moved to minor units at its edge; words.under, words.over and words.use are said with the bound written as formatMoney writes a sum (the currency's mark with it).",
+            "The currency's decimals and mark come from Intl.NumberFormat (currencyExponent and currencyMark in lib/money)."
+        ]
+    },
+    "drift": []
+}

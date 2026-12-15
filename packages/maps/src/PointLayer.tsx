@@ -1,8 +1,15 @@
 'use client'
 
 import type { Feature, FeatureCollection } from 'geojson'
-import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
-import { useEffect, useMemo, useState } from 'react'
+import type {
+    ExpressionSpecification,
+    GeoJSONSource,
+    LayerSpecification,
+    Map as MapLibreMap,
+    MapMouseEvent,
+    MapTouchEvent,
+} from 'maplibre-gl'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
@@ -22,6 +29,7 @@ import {
 import { CLASS_PROPERTY, LABEL_RANK, classColor, groundAt, prepareData, readValue, state } from './layer.shared'
 import { HIGHLIGHT_COLOR, NO_DATA_POINT_COLOR, SELECTION_COLOR, classOf, scaleColors, type ColorScale } from './scale'
 import {
+    LIFTED_PROPERTY,
     SHAPE_PROPERTY,
     SHAPE_RADIUS,
     SIZE_PROPERTY,
@@ -32,9 +40,10 @@ import {
     radiusOf,
     shapeImages,
     shapeOf,
+    withPositions,
 } from './PointLayer.shared'
 
-export { POINT_SHAPES, placeNames, pointFill, pointLabelBox, pointRadius, radiusOf, shapeOf } from './PointLayer.shared'
+export { POINT_SHAPES, placeNames, pointFill, pointLabelBox, pointRadius, radiusOf, shapeOf, withPositions } from './PointLayer.shared'
 
 /** What a point is drawn as, so a kind reads by its shape as well as its color. */
 export type PointShape = 'circle' | 'square' | 'diamond'
@@ -94,6 +103,25 @@ export interface PointLayerProps {
     interactive?: boolean
     /** The ids of points drawn at the middle emphasis, such as the points under the selected area. */
     highlighted?: readonly string[]
+    /**
+     * Lets the reader move points, every one or those the function passes: a point is dragged with
+     * a pointer or a finger, following under it and lifted a little while held, and Escape puts it
+     * back. While a movable point is selected and the map has the keyboard, the arrow keys nudge it,
+     * a longer step with Shift. Not with `cluster`.
+     */
+    draggable?: boolean | ((feature: Feature) => boolean)
+    /**
+     * Called with a point's id and where it was let go of, or nudged to. The point stays there until
+     * the layer is given new data, which an app that keeps the position hands it.
+     */
+    onPositionChange?: (id: string, position: LngLat) => void
+    /**
+     * Where the thing each feature is a part of is read, as an id: features of this and other layers
+     * that name the same thing are selected as one, a press on any of them selecting the thing (its
+     * id becomes the map's `selected`), and all of them take the selection's look. A function is
+     * read with the data.
+     */
+    group?: FeatureAccessor
 }
 
 /** A light's core for its color: the color lifted toward starlight, so the middle of its halo burns brighter than its edge. */
@@ -101,6 +129,139 @@ const lit = (color: string) => `color-mix(in oklab, ${color} 45%, var(--globe-st
 
 /** How far a point's hit reaches beyond its edge, in pixels. */
 const TOLERANCE = 4
+
+/** How far an arrow key nudges a point, in pixels, and with Shift. */
+const NUDGE = 4
+const NUDGE_FAR = 24
+
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+const NO_POSITIONS: ReadonlyMap<string, LngLat> = new Map()
+
+/** The id of the point of a style layer at a place on the canvas, within the hit's reach, or null. */
+function pointAt(map: MapLibreMap, layer: string, { x, y }: { x: number; y: number }): string | null {
+    if (map.getLayer(layer) === undefined) return null
+    const found = map.queryRenderedFeatures(
+        [
+            [x - TOLERANCE, y - TOLERANCE],
+            [x + TOLERANCE, y + TOLERANCE],
+        ],
+        { layers: [layer] },
+    )[0]
+    const id: unknown = found?.properties[ID_PROPERTY]
+    return typeof id === 'string' ? id : null
+}
+
+interface PointDrag {
+    map: MapLibreMap
+    scope: HTMLElement
+    layer: string
+    enabled: boolean
+    /** Whether the point of an id may be moved. */
+    movable: (id: string) => boolean
+    /** Where a point is drawn now. */
+    positionOf: (id: string) => LngLat | null
+    selected: string | null
+    /** Draws a point at a position while it moves, lifted or set down. */
+    place: (id: string, at: LngLat, lifted: boolean) => void
+    /** A point was let go of, or nudged, where it now is. */
+    settle: (id: string, at: LngLat) => void
+}
+
+/**
+ * Moves points by hand: a press on a movable point takes it, from maplibre's own pointer and touch
+ * events so the map does not pan meanwhile, and it follows the pointer, kept at the place on it where
+ * it was taken, until it is let go of; Escape puts it back. The arrow keys nudge the selected point
+ * while the map's canvas has the keyboard, ahead of the map's own panning.
+ */
+function usePointDrag(options: PointDrag): void {
+    const latest = useRef(options)
+    useEffect(() => {
+        latest.current = options
+    })
+    const { map, scope, layer, enabled } = options
+    useEffect(() => {
+        if (!enabled) return
+        const canvas = map.getCanvas()
+        let held: { id: string; from: LngLat; offset: [number, number]; at: LngLat } | null = null
+        const finish = (put: boolean) => {
+            if (held === null) return
+            const { id, from, at } = held
+            held = null
+            canvas.style.cursor = ''
+            const moved = put && (at[0] !== from[0] || at[1] !== from[1])
+            latest.current.place(id, moved ? at : from, false)
+            if (moved) latest.current.settle(id, at)
+        }
+        const release = () => finish(true)
+        const escape = (event: KeyboardEvent) => {
+            if (held === null || event.key !== 'Escape') return
+            event.preventDefault()
+            event.stopPropagation()
+            finish(false)
+        }
+        const take = (event: MapMouseEvent | MapTouchEvent) => {
+            if (held !== null || ('points' in event ? event.points.length !== 1 : event.originalEvent.button !== 0)) return
+            const id = pointAt(map, layer, event.point)
+            const from = id === null ? null : latest.current.positionOf(id)
+            if (id === null || from === null || !latest.current.movable(id)) return
+            // Keeps the map from panning under the point.
+            event.preventDefault()
+            const drawn = map.project(from)
+            held = { id, from, offset: [drawn.x - event.point.x, drawn.y - event.point.y], at: from }
+            latest.current.place(id, from, true)
+        }
+        const move = (event: MapMouseEvent | MapTouchEvent) => {
+            if (held !== null) {
+                const at = map.unproject([event.point.x + held.offset[0], event.point.y + held.offset[1]])
+                held.at = [at.lng, at.lat]
+                latest.current.place(held.id, held.at, true)
+            }
+            const id = held?.id ?? pointAt(map, layer, event.point)
+            if (id !== null && latest.current.movable(id)) canvas.style.cursor = held === null ? 'grab' : 'grabbing'
+        }
+        const events = [
+            ['mousedown', take],
+            ['touchstart', take],
+            ['mousemove', move],
+            ['touchmove', move],
+            ['touchend', release],
+            ['touchcancel', release],
+        ] as const
+        for (const [name, handler] of events) map.on(name, handler)
+        window.addEventListener('mouseup', release)
+        window.addEventListener('keydown', escape, true)
+        return () => {
+            finish(false)
+            for (const [name, handler] of events) map.off(name, handler)
+            window.removeEventListener('mouseup', release)
+            window.removeEventListener('keydown', escape, true)
+        }
+    }, [map, layer, enabled])
+
+    useEffect(() => {
+        if (!enabled) return
+        const container = map.getCanvasContainer()
+        const nudge = (event: KeyboardEvent) => {
+            const way = ARROWS[event.key]
+            const { selected, movable, positionOf, place, settle } = latest.current
+            if (way === undefined || event.altKey || event.ctrlKey || event.metaKey || selected === null) return
+            if (!(event.target instanceof Node) || !container.contains(event.target) || !movable(selected)) return
+            const from = positionOf(selected)
+            if (from === null) return
+            // Ahead of the map's own keyboard, which would pan it.
+            event.preventDefault()
+            event.stopPropagation()
+            const step = event.shiftKey ? NUDGE_FAR : NUDGE
+            const drawn = map.project(from)
+            const at = map.unproject([drawn.x + way[0] * step, drawn.y + way[1] * step])
+            place(selected, [at.lng, at.lat], false)
+            settle(selected, [at.lng, at.lat])
+        }
+        scope.addEventListener('keydown', nudge, true)
+        return () => scope.removeEventListener('keydown', nudge, true)
+    }, [map, scope, enabled])
+}
 
 /** A point's name as it is written: its text, where its point is, how far right of the point it starts, and its place in line for room. */
 interface PointName {
@@ -181,29 +342,64 @@ export function PointLayer({
     visible = true,
     interactive = true,
     highlighted,
+    draggable = false,
+    onPositionChange,
+    group,
 }: PointLayerProps) {
-    const { map, overlay, selected } = useMapContext()
+    const { map, scope, overlay, selected, dark } = useMapContext()
     const locale = useLocale()
     // A function written inline is new each render: the points take their shapes again when the data changes.
     const shapeKey = typeof shape === 'function' ? 'by-feature' : shape
+    const groupKey = typeof group === 'function' ? 'by-feature' : group
     const prepared = useMemo(
         () =>
-            prepareData(data, idProperty, (feature) => {
-                const sized = size === undefined ? undefined : readValue(feature, size.value)
-                return {
-                    [CLASS_PROPERTY]:
-                        scale === undefined ? 0 : (classOf(scale, value === undefined ? undefined : readValue(feature, value)) ?? -1),
-                    [SIZE_PROPERTY]: typeof sized === 'number' ? sized : null,
-                    [SHAPE_PROPERTY]: shapeOf(typeof shape === 'function' ? shape(feature) : shape),
-                }
-            }),
-        [data, idProperty, scale, value, size, shapeKey],
+            prepareData(
+                data,
+                idProperty,
+                (feature) => {
+                    const sized = size === undefined ? undefined : readValue(feature, size.value)
+                    return {
+                        [CLASS_PROPERTY]:
+                            scale === undefined ? 0 : (classOf(scale, value === undefined ? undefined : readValue(feature, value)) ?? -1),
+                        [SIZE_PROPERTY]: typeof sized === 'number' ? sized : null,
+                        [SHAPE_PROPERTY]: shapeOf(typeof shape === 'function' ? shape(feature) : shape),
+                    }
+                },
+                undefined,
+                group,
+            ),
+        [data, idProperty, scale, value, size, shapeKey, groupKey],
     )
     // Points of other shapes than the circle are drawn as distance-field symbols, all of them, in the layer the circles would be.
     const shaped = shape !== 'circle' && !glow
     const plain = scale === undefined
     const classes = plain ? [color] : scaleColors(scale)
     const clusterOptions = cluster === false ? undefined : cluster === true ? {} : cluster
+
+    // Where the reader has moved points to, kept for the data they were moved in; and the point held now.
+    const [moved, setMoved] = useState<{ of: FeatureCollection; at: ReadonlyMap<string, LngLat> }>({ of: data, at: NO_POSITIONS })
+    const positions = moved.of === data ? moved.at : NO_POSITIONS
+    const [lifted, setLifted] = useState<string | null>(null)
+    const shown = useMemo(() => withPositions(prepared, positions, lifted), [prepared, positions, lifted])
+    const dragging = draggable !== false && interactive && visible && clusterOptions === undefined
+    usePointDrag({
+        map,
+        scope,
+        layer: `wui-${id}-circle`,
+        enabled: dragging,
+        movable: (key) => {
+            const feature = prepared.byId.get(key)
+            return feature !== undefined && (typeof draggable === 'function' ? draggable(feature) : draggable)
+        },
+        positionOf: (key) => positions.get(key) ?? (prepared.byId.has(key) ? anchorOf(prepared.byId.get(key) as Feature) : null),
+        selected,
+        place: (key, at, lift) => {
+            setLifted(lift ? key : null)
+            setMoved((was) => ({ of: data, at: new Map(was.of === data ? was.at : NO_POSITIONS).set(key, at) }))
+        },
+        settle: (key, at) => onPositionChange?.(key, at),
+    })
+
     const colors = {
         ...Object.fromEntries(classes.map((css, index) => [`class${index}`, css])),
         ...Object.fromEntries(classes.map((css, index) => [`core${index}`, lit(css)])),
@@ -214,13 +410,15 @@ export function PointLayer({
         highlight: HIGHLIGHT_COLOR,
         highlightCore: lit(HIGHLIGHT_COLOR),
         cluster: 'color-mix(in oklab, var(--foreground) 78%, var(--card))',
+        // A shadow is the darker ink of the scheme the map wears.
+        shadow: dark ? 'var(--background)' : 'var(--foreground)',
     }
 
     const base = pointRadius(size, radius)
 
-    const { source } = useGeoJsonLayer({
+    const { source, chosen } = useGeoJsonLayer({
         id,
-        data: prepared,
+        data: shown,
         source:
             clusterOptions === undefined
                 ? undefined
@@ -249,8 +447,24 @@ export function PointLayer({
             const fill = pointFill(colored(fills), resolved.selection, resolved.highlight, plain || glow)
             const cores = classes.map((_, index) => resolved[`core${index}` as keyof typeof resolved])
             const core = glow ? pointFill(colored(cores), resolved.selectionCore, resolved.highlightCore, true) : fill
-            const grown: ExpressionSpecification = ['+', base, ['case', state('selected'), 2.5, state('hover'), 1.5, 0]]
+            const lift: ExpressionSpecification = ['case', ['boolean', ['get', LIFTED_PROPERTY], false], 2, 0]
+            const grown: ExpressionSpecification = ['+', base, ['case', state('selected'), 2.5, state('hover'), 1.5, 0], lift]
             const layers: LayerSpecification[] = []
+            if (draggable !== false && !glow)
+                // The ground under a point held up, a little below it.
+                layers.push({
+                    id: `${source}-lifted`,
+                    type: 'circle',
+                    source,
+                    filter: ['boolean', ['get', LIFTED_PROPERTY], false],
+                    paint: {
+                        'circle-color': resolved.shadow,
+                        'circle-radius': ['+', grown, 3],
+                        'circle-blur': 0.7,
+                        'circle-opacity': 0.5 * opacity,
+                        'circle-translate': [0, 5],
+                    },
+                })
             if (glow) {
                 layers.push({
                     id: `${source}-glow`,
@@ -287,7 +501,7 @@ export function PointLayer({
                     filter: ['!', ['has', 'point_count']],
                     layout: {
                         'icon-image': ['concat', 'wui-point-', ['get', SHAPE_PROPERTY]],
-                        'icon-size': typeof base === 'number' ? base / SHAPE_RADIUS : ['/', base, SHAPE_RADIUS],
+                        'icon-size': ['/', ['+', base, lift], SHAPE_RADIUS],
                         'icon-allow-overlap': true,
                         'icon-ignore-placement': true,
                         'symbol-sort-key': ['-', 0, ['to-number', ['get', SIZE_PROPERTY], 0]],
@@ -352,7 +566,12 @@ export function PointLayer({
         const weighed = [...prepared.byId].map(([key, feature]) => {
             const text = readValue(feature, label)
             const sized = size === undefined ? undefined : readValue(feature, size.value)
-            return { key, at: anchorOf(feature), text: typeof text === 'string' || typeof text === 'number' ? String(text) : '', sized }
+            return {
+                key,
+                at: positions.get(key) ?? anchorOf(feature),
+                text: typeof text === 'string' || typeof text === 'number' ? String(text) : '',
+                sized,
+            }
         })
         const weight = (sized: unknown) => (typeof sized === 'number' ? sized : -Infinity)
         weighed.sort((a, b) => weight(b.sized) - weight(a.sized))
@@ -360,7 +579,7 @@ export function PointLayer({
             if (text !== '' && at !== null) found.set(key, { text, at, offset: Math.round(radiusOf(size, radius, sized)) + 5, order })
         })
         return found
-    }, [prepared, label, size, radius])
+    }, [prepared, positions, label, size, radius])
     const named = names.size > 0 && visible
     // Where the named points stand: each where it is, or, when points gather into clusters, the ones the map draws on their own.
     const places = useMemo(
@@ -378,7 +597,7 @@ export function PointLayer({
     const taken = useTakenLabels(LABEL_RANK.point)
     const box = (point: RenderedPoint) => pointLabelBox(point, names.get(point.key)?.offset ?? 0)
     const inLine = [...points].sort((a, b) => (names.get(a.key)?.order ?? 0) - (names.get(b.key)?.order ?? 0))
-    const placed = named ? placeNames(inLine, box, selected, taken, groundAt(map)) : []
+    const placed = named ? placeNames(inLine, box, chosen[0] ?? null, taken, groundAt(map)) : []
     useLabelBoxes(source, LABEL_RANK.point, placed.map(box))
     const pointed =
         hovered === null || placed.some((point) => point.key === hovered) ? undefined : points.find((point) => point.key === hovered)
@@ -394,7 +613,7 @@ export function PointLayer({
                     className={cn(
                         'absolute -translate-y-1/2 rounded-mini bg-card/80 px-1 text-2xs leading-tight whitespace-nowrap text-foreground',
                         name.key === hovered && 'z-10 bg-card font-medium',
-                        name.key === selected && 'bg-card font-medium ring-1 ring-map-selection',
+                        chosen.includes(name.key) && 'bg-card font-medium ring-1 ring-map-selection',
                     )}
                     style={{ left: name.x + (names.get(name.key)?.offset ?? 0), top: name.y }}
                 >
