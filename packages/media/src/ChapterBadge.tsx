@@ -7,7 +7,7 @@ import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { useVideoPicture, useVideoTime } from '@winterop-com/sokkel-ui/media/video-picture'
 import { CHAPTER_BADGE_PART, chapterSegments, type ChapterSegment } from './ChapterBadge.shared'
 import { chapterIndex } from './chapters'
-import { chapterStarts, type MediaChapter } from './ChapterList'
+import type { MediaChapter } from './ChapterList'
 import { VIDEO_OVERLAY_TONE_CLASSES, type VideoOverlaySize, type VideoOverlayTone } from './LowerThird.shared'
 
 export { CHAPTER_BADGE_MESSAGES, CHAPTER_BADGE_PART, CHAPTER_BADGE_WORDS, chapterSegments } from './ChapterBadge.shared'
@@ -100,7 +100,14 @@ export function ChapterBadge({
     const video = useVideoPicture()
     const following = index === undefined && position === undefined && chapters !== undefined
     const time = useVideoTime(following ? video : null)
-    const at = index ?? (chapters === undefined ? -1 : chapterIndex(chapterStarts(chapters), position ?? time))
+    const at =
+        index ??
+        (chapters === undefined
+            ? -1
+            : chapterIndex(
+                  chapters.map((chapter) => chapter.start),
+                  position ?? time,
+              ))
     const total = count ?? chapters?.length ?? 0
     if (at < 0 || at >= total) return null
     const name = title ?? chapters?.[at]?.title
