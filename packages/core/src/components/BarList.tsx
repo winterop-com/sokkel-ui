@@ -90,8 +90,9 @@ export function BarList({ items, max, format: givenFormat, label, active, onActi
                             {item.label}
                         </span>
                         <span className="h-1.5 overflow-hidden rounded-mini bg-muted">
+                            {/* A quiet bar keeps 3:1 against its track in every theme, light and dark. */}
                             <span
-                                className={cn('block h-full rounded-mini', chosen ? 'bg-primary' : 'bg-muted-foreground/40')}
+                                className={cn('block h-full rounded-mini', chosen ? 'bg-primary' : 'bg-muted-foreground/75')}
                                 style={{ width: `${String(share * 100)}%` }}
                             />
                         </span>
