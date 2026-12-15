@@ -11,9 +11,9 @@
             "note": "FilterChip as the spec draws it: unset on the field's ground with a chevron, set saying its operator and value (192 at most, an ellipsis, the whole on hover) on accent with the remove button, an icon before the facet; options with a single choice headed by Any (radio rows, a pick closing it) or multiple (check rows), a popover with a search past eight values (the ticked leading, the arrows and Enter moving and picking, words.empty when none is left), an editor in a 320 popover, or a press reported for the app (onOpen); open held by the app or at first. Colors from filter-chip.<unset|set>.<state>.<piece>, words from filterChip.* in the app's Catalog; Tab reaches the face and the remove; keyboard focus on the face rings the chip outside its edge from filter-chip.<unset|set>.focus.container and takes the focus, focus+hover and focus+open faces, and on the remove rings it inside itself from filter-chip.base.focus.remove (c31); ArrowDown opens a menu, Escape closes it onto the face. The filter bar draws its chips with it."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "a8f6518",
-            "note": "Drawn as the filter bar's chips (FilterBar): unset or set in filter-chip.<unset|set>.rest.container's flat paints (the set edge primary/40 laid over accent), the facet and operator quiet, the value cut at 23 columns, the remove in filter-chip.base.<rest|hover>.remove; the face washed in filter-chip.<v>.open.face while its editor is open and hover.face under the pointer; focus rings as the cells note says. No chip of its own with options, Any, its own menu or onOpen."
+            "state": "built",
+            "as_of": "c350c86",
+            "note": "Drawn as the filter bar's chips (FilterBar): unset or set in filter-chip.<unset|set>.rest.container's flat paints (the set edge primary/40 laid over accent), the facet and operator quiet, the value cut at 23 columns, the remove in filter-chip.base.<rest|hover>.remove; the face washed in filter-chip.<v>.open.face while its editor is open and hover.face under the pointer; focus rings as the cells note says. FilterChip on its own (c61), drawn as the filter bar's chips: options, Any, radio or check rows, a search past eight values, the app's editor or onOpen, clear, +{count}."
         }
     },
     "summary": "One filter in a toolbar: the facet it filters on, how it compares, and what it is set to. Unset it reads as an offer, the facet and a chevron on the field's ground with the field's edge, so it is plainly a control. Set it says the operator in the quiet ink and the value in the full ink on the accent's wash, edged in primary at 40 percent, and ends in a remove button. Given options it owns its menu (one value to pick, headed by Any, or several to tick, with a search past eight values); given an editor it opens that under the chip, as the filter bar opens a filter's operator and value; with neither a press calls onOpen. It keeps to one line and never shrinks in a row of filters; a long value ends in an ellipsis.",
@@ -224,15 +224,37 @@
         "density": "Nothing changes: one row at both levels.",
         "pieces": {
             "face": {
-                "note": "The chip but its remove: a press or Enter opens its menu or editor. Hover and open take filter-chip.<unset|set>.<hover|open>.face, its ground laid flat over the variant's."
+                "note": "The chip but its remove: a press or Enter opens its menu or editor, or with neither calls onOpen. Hover and open take filter-chip.<unset|set>.<hover|open>.face, its ground laid flat over the variant's."
             },
             "remove": {
                 "width": "The X and the column before it: the face's end pad and the remove's start pad are one column, and its rule (primary/30) has no cell.",
                 "note": "x in filter-chip.base.rest.remove's ink (muted-foreground), on hover its flat ground and foreground. Keyboard focus on it is focus-ring-start in the column before the X and focus-ring-end in the chip's end column, over edge-end, inside the chip."
+            },
+            "value": {
+                "note": "One or two chosen labels joined with a comma, past two the first and words.more (+{count}), as sokkel-ui's saidOptions writes them. The value's whole is said in the status line under the pointer or on focus (the web's title)."
+            },
+            "menu": {
+                "width": "At least the chip's width and 16 columns (128 px), at most 38 columns (320 px).",
+                "note": "With options and no search: parts/dropdown-menu's popup under the chip, lined up with its start. One value to pick leads with words.any and a separator before radio rows, and a pick closes it; with multiple, check rows, and it stays open."
+            },
+            "popover": {
+                "width": "With a search, 36 columns (288 px) at least and as wide as the chip, at most 38 (320 px); with the app's editor, 38 columns (320 px).",
+                "note": "With a search (search, or past eight values) the menu's popup led by a search row, as the filter bar's (its cells, c31): search, then what is typed or words.search. What is typed narrows the values and Space types, so Enter alone picks there; words.empty stands alone when nothing matches. The app's editor stands under the chip, over it where there is no room below."
             }
         },
-        "glyphs": ["edge-start", "edge-end", "chevron-down", "x", "ellipsis", "focus-ring-start", "focus-ring-end"],
-        "note": "A one-row control (T3): edge-start and edge-end in the chip's end columns in the variant's flat edge, unset filter-chip.unset.rest.container (field, input, foreground: the text field's rest control), set filter-chip.set.rest.container, accent with primary/40 laid over it as its flat edge, so no renderer mixes it (open questions, C31). The facet set, the operator and the chevron in muted-foreground, the value in foreground in the label role. Keyboard focus on the face is focus-ring-start and focus-ring-end in ring in the column beside the chip's ends, outside it, in the gap the filter bar keeps (T4); without color, the face or the X in reverse video. On card, the sidebar or a popover read flatOn for that surface. Its menu is parts/dropdown-menu's cells; its search, a search row leading the menu (parts/filter-bar's cells say how it is read)."
+        "glyphs": [
+            "edge-start",
+            "edge-end",
+            "chevron-down",
+            "x",
+            "ellipsis",
+            "focus-ring-start",
+            "focus-ring-end",
+            "search",
+            "check",
+            "status-dot"
+        ],
+        "note": "A one-row control (T3): edge-start and edge-end in the chip's end columns in the variant's flat edge, unset filter-chip.unset.rest.container (field, input, foreground: the text field's rest control), set filter-chip.set.rest.container, accent with primary/40 laid over it as its flat edge, so no renderer mixes it (open questions, C31). The facet set, the operator and the chevron in muted-foreground, the value in foreground in the label role. Keyboard focus on the face is focus-ring-start and focus-ring-end in ring in the column beside the chip's ends, outside it, in the gap the filter bar keeps (T4); without color, the face or the X in reverse video. On card, the sidebar or a popover read flatOn for that surface. Its menu is parts/dropdown-menu's cells; its search, a search row leading the menu (parts/filter-bar's cells say how it is read). The chip on its own (options, multiple, search, editor, onOpen) from sokkel-tui's proposal, section c61."
     },
     "drift": [
         {
@@ -240,12 +262,6 @@
             "what": "no order picked, no option row",
             "spec": "options: order, options (row).",
             "today": "As of c1d312d, the chosen values are always in the options' order (no order: picked), and an option is a value and its label with an optional mark painted before it, not a row the app draws in its place."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "only the filter bar's chips",
-            "spec": "options: options, multiple, search, onOpen; anatomy.menu, anatomy.popover.",
-            "today": "As of a8f6518, a chip is drawn only by FilterBar, as a filter's chip; there is no chip of its own with options, Any, its own menu or onOpen."
         }
     ]
 }

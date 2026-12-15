@@ -1,0 +1,92 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "countdown",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "4036311"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+    },
+    "summary": "The time left before a deadline: a bar (or a small ring) that empties by itself from start to end, and the time left as a clock writes it (0:42, 9:05, 1:02:03), in the critical tone for its last critical seconds, and quiet once the time is up, when it says so and calls onExpire once. The app gives the two moments and keeps no clock of its own.",
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/Countdown.tsx", "packages/core/src/components/Countdown.shared.ts"]
+    },
+    "anatomy": {
+        "container": "bar: a column, 6 apart, the label and the time on one baseline row 12 apart, then the bar. ring: one line, 8 apart, the ring, the label and the time.",
+        "label": "What it counts down to, text.sm in muted-foreground, cut to one line.",
+        "time": "The time left as a clock writes it, whole seconds rounded up, text.sm at 500 in tabular figures on one line, at the row's end in bar: foreground; critical-ink in the last critical seconds; words.ended in muted-foreground once the time is up.",
+        "track": "bar: 4 tall across the width, fully rounded, in muted; ring: a circle 16 square, its stroke 2 in muted.",
+        "fill": "The share of the span still left, from the start: bar, a fully rounded bar over the track; ring, the stroke from the top going round, rounded at its ends. In primary, critical in the last critical seconds. A progressbar for a screen reader, 0 to 100, its value text words.left with the time, or words.ended."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "start": {
+            "type": "text",
+            "does": "When the time began, a moment (a date, milliseconds or an ISO 8601 instant): the bar is full here."
+        },
+        "end": {"type": "text", "does": "The deadline: the bar is empty here."},
+        "now": {
+            "type": "text",
+            "does": "The moment to draw it at, which moves it only as it moves; without it the countdown keeps time itself a few times a second until the end."
+        },
+        "critical": {
+            "type": "number",
+            "default": 10,
+            "does": "The seconds before the end from which it is in the critical tone."
+        },
+        "label": {"type": "node", "does": "What it counts down to, before the time: Offer ends, Code works for."},
+        "shape": {
+            "values": ["bar", "ring"],
+            "default": "bar",
+            "does": "bar, a line under the label and the time; ring, a small ring before them."
+        },
+        "onExpire": {
+            "type": "callback",
+            "does": "Called once when the time runs out, or at once when it has run out already."
+        }
+    },
+    "sizes": {
+        "bar": {
+            "height": 4,
+            "gap": 6,
+            "text": "text.sm",
+            "note": "height the track's; gap between the row and the bar; the label and the time 12 apart."
+        },
+        "ring": {"icon": 16, "gap": 8, "text": "text.sm", "note": "icon the ring, its stroke 2."}
+    },
+    "states": {
+        "rest": {"means": "Time is left, more than critical seconds."},
+        "critical": {"means": "critical seconds or fewer are left.", "reached": "the time left falls to critical"},
+        "ended": {"means": "The time is up: words.ended in place of the time, the bar empty.", "reached": "end passes"}
+    },
+    "pieces": {
+        "time": {
+            "rest": {"ink": "foreground"},
+            "critical": {"ink": "critical-ink"},
+            "ended": {"ink": "muted-foreground"}
+        },
+        "label": {"rest": {"ink": "muted-foreground"}},
+        "track": {"rest": {"ground": "muted"}},
+        "fill": {
+            "rest": {"ground": "primary"},
+            "critical": {"ground": "critical"},
+            "ended": {"ground": "primary", "note": "Empty: nothing of it is drawn."}
+        }
+    },
+    "keyboard": [],
+    "words": {"left": "{remaining} left", "ended": "Time is up"},
+    "messages": {
+        "left": {"id": "countdown.left", "en": "{remaining} left"},
+        "ended": {"id": "countdown.ended", "en": "Time is up"}
+    },
+    "samples": {"left": [{"with": {"remaining": "0:42"}, "says": "0:42 left"}]},
+    "appText": {"label": "What it counts down to."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Its own clock reads the time every 250 ms (useClock) until the end, then stops; countdownText writes the time and countdownAt the seconds and share."
+        ]
+    },
+    "drift": []
+}

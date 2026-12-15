@@ -10,7 +10,11 @@
             "as_of": "72342c8",
             "note": "AssetGrid and AssetTile draw the grid and the list views with the view switch, tile sizes, kind icons and pictures (the list's 16 across), one or several chosen (a press, Cmd one more, Shift the run, the arrows with Shift, Space, Cmd+A), open on a double click or Enter, a tile or a list row dragged out as a DragData of kind asset, the grip reached by Tab from its tile that picks the asset up from the keyboard (Space or Enter, the arrows from one drop target to the next, Space or Enter to let go, Escape to put it back; a target takes it through carry_target, as Tree's drops do), the toolbar and the empty state. Not yet: the thumb's kind icon is drawn at the icon font's one stroke, not thin: Lucide is drawn from its font in egui, whose glyphs carry no stroke width."
         },
-        "sokkel-tui": {"state": "missing", "as_of": "248f24e"}
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "3c101e9",
+            "note": "Tiles or a list, the view switch and the toolbar in the bar, the kinds' icons, the pictures' cells handed to the app, one or several chosen by keys and a press, Enter opens, scrolling. Not yet: dragging an asset, double click, presses with a modifier."
+        }
     },
     "summary": "A project's assets, such as a scene's materials, clips, scripts and prefabs, as tiles as many to a row as the box holds, or as a list. A tile is its picture, or its kind's icon where it has none, over its name. A press chooses a tile alone, Cmd (Ctrl) adds or takes one away, and Shift chooses the run from the last tile pressed, in the order shown; a double-click or Enter opens it. A tile drags out to a target elsewhere on the page, such as a reference field or a viewport. AssetTile is one tile, drawn alone.",
     "sources": {
@@ -202,6 +206,69 @@
     },
     "samples": {"drag": [{"with": {"name": "beam.lua"}, "says": "Drag beam.lua"}]},
     "appText": {"label": "What the assets are, such as the folder's name.", "name": "Each asset's name."},
+    "cells": {
+        "padX": 1,
+        "width": "The width its box gives it; never wider, as it never scrolls sideways.",
+        "density": "The grid does not change; the list's pad in is 2 columns, 1 at compact.",
+        "sizes": {
+            "md": {
+                "padX": 1,
+                "note": "A tile's padding, a column each side and no padding row (4 px); the name on the row under the thumb (4 px is no row)."
+            }
+        },
+        "pieces": {
+            "bar": {
+                "rows": 1,
+                "gap": 1,
+                "note": "One row over the assets while it has something: the app's toolbar at its start (its columns handed to the app), the view switch at its end, a column in, as parts/segmented's two icons alone (layout-grid and list), their words in the status line on focus. 6 px over the assets is no row."
+            },
+            "grid": {
+                "padX": 1,
+                "gap": 1,
+                "note": "A column in from each side, which holds the focus ring of the tiles at the ends. As many tiles to a row as fit at tileSize (88 px: 10 columns), a column apart (6 px), the row's rest shared evenly, the first tiles a column wider where it does not divide. Rows of tiles with no blank row between them (6 px). Taller than its room it scrolls, the scroller in its last column; never sideways."
+            },
+            "tile": {
+                "padX": 1,
+                "note": "A column of padding at each side and no padding row (4 px): the thumb, then the name. Its paint's flat ground (none at rest, hover, the selected wash) and ink (foreground, selected primary-ink). Every tile in a row is as tall as the widest's, so the names stand level. Chosen: edge-start and edge-end in the selected edge's flat color (primary/50) in its padding columns on every row, in ASCII [ and ] down both sides, so a chosen tile reads without color. Focus: focus-ring-start and focus-ring-end in ring in the column beside each side of the current tile, on each of its rows (the gap holds them); without color its name in reverse video. The status line says the label, the name and the kind (Harbor: beam.lua, Script)."
+            },
+            "thumb": {
+                "width": "The tile's columns within its padding, round(w / 2) rows at w columns: square by the cell's shape.",
+                "note": "On muted; its 1 px border edge has no cell of its own (the muted ground marks the thumb). A picture has no cell form: the grid hands the thumb's cells to the app for an asset with a thumbnail, as the swatch picker does. Without one the kind's icon stands in its middle in its kind's ink (sokkel-ui's FileTypeIcon tones): folder, file-image, file-spreadsheet, file-braces, file-text (a text's and a PDF's), file-code, file-archive, blend, file-music, file-terminal, boxes, package, cloud-sun or file."
+            },
+            "name": {"rows": 1, "note": "In the help role, cut with the ellipsis."},
+            "list": {
+                "note": "parts/table's list variant: a head row (Name, Kind) in the column head role, then a row an asset, a pad in (2 columns, 1 at compact): its box (checkbox-on in primary, checkbox-off), a column, the kind's icon, a column, the name in the body role, and the kind's word in muted-foreground in a column as wide as the widest. A chosen row on the selected wash, its name in primary-ink, bold without color; the current row's ring in its end columns."
+            }
+        },
+        "glyphs": [
+            "layout-grid",
+            "list",
+            "folder",
+            "file-image",
+            "file-spreadsheet",
+            "file-braces",
+            "file-text",
+            "file-code",
+            "file-archive",
+            "blend",
+            "file-music",
+            "file-terminal",
+            "boxes",
+            "package",
+            "cloud-sun",
+            "file",
+            "checkbox-on",
+            "checkbox-off",
+            "edge-start",
+            "edge-end",
+            "focus-ring-start",
+            "focus-ring-end",
+            "ellipsis",
+            "scroll-thumb",
+            "scroll-track"
+        ],
+        "note": "The keys as the spec's list, Mod as Ctrl (Ctrl+A chooses every tile). A terminal's pointer reports neither a double click nor a modifier with a press: a press chooses a tile alone; in the list a press on a row opens it and a press on its box adds it or takes it away; Enter opens, Space adds or takes away, Shift with the arrows, Home or End chooses the run. The grid is one stop, after the switch's. From sokkel-tui's proposal, section c52."
+    },
     "drift": [
         {
             "renderer": "sokkel-egui",

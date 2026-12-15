@@ -113,7 +113,12 @@
             "default": false,
             "does": "Shows the value; the list opens to look through, but nothing can be chosen."
         },
-        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used now."}
+        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used now."},
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
+        }
     },
     "sizes": {
         "md": {
@@ -399,7 +404,8 @@
     "words": {},
     "appText": {
         "name": "The name the select is known by: its field's label, or an aria-label on a bare trigger.",
-        "options": "Every option's label and detail, every group's label, and the placeholder."
+        "options": "Every option's label and detail, every group's label, and the placeholder.",
+        "reason": "Why it cannot be used now, in the app's words."
     },
     "rendererSpecific": {
         "sokkel-ui": [

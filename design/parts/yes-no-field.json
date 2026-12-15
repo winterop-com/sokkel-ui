@@ -57,10 +57,20 @@
             "does": "Why the answer is refused, as one critical issue (parts/text-field's issues)."
         },
         "issues": {"type": "rows", "does": "The app's issues: parts/text-field's issue mark says the worst."},
+        "issuePlacement": {
+            "values": ["mark", "below"],
+            "default": "mark",
+            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
+        },
         "disabled": {
             "type": "boolean",
             "default": false,
             "does": "Cannot be answered: the choice faded and out of the tab order, Clear disabled."
+        },
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
         },
         "words": {"type": "node", "does": "The words below, with parts/text-field's."}
     },
@@ -199,7 +209,8 @@
     },
     "appText": {
         "label": "The question, which also names the choice; the description and help as parts/text-field takes them.",
-        "error": "Why the app refuses the answer."
+        "error": "Why the app refuses the answer.",
+        "reason": "Why it cannot be used now, in the app's words."
     },
     "cells": {
         "rows": 2,
