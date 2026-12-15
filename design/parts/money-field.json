@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "586f905",
+            "note": "MoneyField: parts/number-field's NumberField in major units with places at the currency's exponent, its value, min, max and step in minor units (the step one whole unit by default), written and read in the locale's marks in tabular figures, the currency's mark its prefix or suffix where the locale puts it (display name drawn as symbol); a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and not taken; a bound said and offered as money writes it; stepper, scrub, size, placeholder, required, bare, enabled, read_only, hint, description, help, error and issues. Sums as money's (proposal f7). A phone shows its text keyboard: egui cannot ask for the decimal one (proposal f9)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -24,7 +28,7 @@
     "anatomy": {
         "field": "parts/number-field's field: the label, the description, the help and the issue mark; drawn bare, the control alone.",
         "control": "parts/number-field's frame, its stepper with stepper.",
-        "input": "The sum in major units, written in the locale's decimal mark and groups with exactly the currency's decimals (1,250.50 in en-US, 1 250,50 in nb-NO, 1,250 for JPY), in tabular figures; a negative sum with the minus sign (U+2212). The decimal keyboard on a phone while the currency has decimals.",
+        "input": "The sum in major units, written in the locale's decimal mark and groups with exactly the currency's decimals (1,250.50 in en-US, 1 250,50 in nb-NO, 1,250 for JPY), in tabular figures; a negative sum with the minus sign (U+2212). The decimal keyboard on a phone while the currency has decimals, where the platform lets a renderer ask for one (sokkel-egui's proposal f9).",
         "mark": "The currency's symbol or code, before the number (prefix) or after it (suffix) as the locale writes a sum ($ before in en-US, kr after in nb-NO, NOK before in en-US), in muted-foreground, never selected; none with display none."
     },
     "standsOn": {"default": "background", "control": "background"},
@@ -223,6 +227,10 @@
         "sokkel-ui": [
             "The words are parts/number-field's, under its message ids: the field is NumberField in major units with places set to the exponent, its value, bounds and step moved to minor units at its edge; words.under, words.over and words.use are said with the bound written as formatMoney writes a sum (the currency's mark with it).",
             "The currency's decimals and mark come from Intl.NumberFormat (currencyExponent and currencyMark in lib/money)."
+        ],
+        "sokkel-egui": [
+            "MoneyField::new(id, label, &mut Option<i64>, currency) is a NumberField in major units with places at the exponent, its format, parse and bounds written by MoneyFormat.",
+            "egui's text input cannot ask a phone for the decimal keyboard, so a phone shows its text keyboard; what is typed reads the same (proposal f9)."
         ]
     },
     "drift": []

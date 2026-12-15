@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f8cbe49"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "586f905",
+            "note": "OneTimeCodeField: the field's label, hint, description, help and the required star over the places, density.control square in the code face at text.base, a group's places sharing their edges with its ends rounded by radius-control, groups 8 apart with a dash between, the row wrapping between groups; the active place in ring with a 3 ring at 50 percent and a blinking caret while it is empty; length, groups and characters, a character not taken not typed; one focus stop reading the typing, an IME's commit and a paste into the places, its caret kept at the code's end, Backspace taking the last; a paste taken whole when each of its characters is, spaces left out (sokkel-ui's pattern refuses a paste with a space), and refused otherwise; complete answers onComplete; error and issues said under the places, or behind the mark (issues_marked), every place edged critical while a critical issue stands; reason shutting it, saying why on hover, focus and a tap and as its description; enabled and auto_focus. No one-time-code hint or number pad is asked of the platform (proposal f13). Not yet: requiredMark word (a required field shows the star alone)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -26,7 +30,7 @@
         "places": "One square box a character, density.control on a side, in groups set side by side 8 apart; a group's boxes share their edges, its first and last rounded by radius-control. The character in the code face at text.base, centered. The row wraps where the field is narrower than it.",
         "active": "The place the next character goes into while the input has focus: its edge in ring with a 3 ring in ring at 50 percent, drawn over its neighbours, and a caret blinking in it while it is empty.",
         "separator": "Between groups: a dash glyph, 16, in the field's ink; a separator role.",
-        "input": "One input under the places, which takes the typing, the paste and the phone's offered code; the places draw what it holds. autocomplete one-time-code, inputmode numeric for digits and text for alphanumeric."
+        "input": "One input under the places, which takes the typing, the paste and the phone's offered code; the places draw what it holds. Where the platform lets a renderer ask, autocomplete one-time-code, and inputmode numeric for digits and text for alphanumeric (sokkel-egui's proposal f13). A paste goes in at the caret, cut to the places: taken whole when every character is one the places take, refused whole otherwise, as input-otp's pattern takes it in sokkel-ui, which refuses a paste with a space in it; sokkel-egui and sokkel-tui leave the spaces out, and which reading holds is open."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
@@ -166,6 +170,9 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "Drawn with input-otp's OTPInput: one transparent input over the places, which read its value and caret; its pattern is REGEXP_ONLY_DIGITS or REGEXP_ONLY_DIGITS_AND_CHARS."
+        ],
+        "sokkel-egui": [
+            "egui's input asks the platform only for a text or a password keyboard (IMEPurpose), and AccessKit has no autocomplete hint, so no phone offers the code from a message or brings up its number pad; the field reads the typing, an IME's commit and a paste itself, its caret at the code's end (proposal f13)."
         ]
     },
     "drift": []

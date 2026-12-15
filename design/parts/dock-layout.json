@@ -11,9 +11,9 @@
             "note": "DockLayout is in the add-on crate sokkel-egui-dock, on egui_dock, so core carries no engine. It draws the panes with tabs dragged between them, resizable edges (the arrows step 16, Home and End to the least and the most, a double click or Enter back to the side's default) and the drop highlight in tokens, an empty pane's drop edge (32, the drop word in faint) while a tab is carried, a drop on it or on a folded strip, a strip's button dragging as its panel's tab, a tab carried from the keyboard (Space or Enter on the shown tab, the arrows to the nearest tab, pane, strip or drop edge, Space or Enter to let go, Escape to put it back, the insert line and the ring where it lands), the shown panel's actions in its pane's header, the reopen menu, the pane menu, fold and restore, folded strips, maximize on a double click and restore on Escape, bottomSpan (DockBottomSpan::Full), a pane opened over the documents on a phone, and the layout as plain data with dock_layout and dock_layout_reduce, held by the app (DockLayout::new) or by the part (DockLayout::own, default_value) and remembered under an id (remember, in egui's persisted memory under dock-layout.<id>, which eframe keeps in the app's storage). Not yet: a tab dropped on the documents goes back (egui_dock still highlights them as a place); a docked tab does not switch to its icon when the titles do not fit; a finger held still on a tab or a strip button does not pick it up; the remembered layout does not follow another window as the browser's storage event does."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "3c101e9",
-            "note": "Panes with tab strips, resize edges, folded strips, the add and pane menus, maximize, a tab carried from the keyboard, drop edges, the phone's form, the layout as data with reduce. Not yet: a tab dragged by the pointer, double click on a tab, remembering the layout by id."
+            "state": "built",
+            "as_of": "9a69666",
+            "note": "Panes with tab strips, resize edges, folded strips, the add and pane menus, maximize, a tab carried from the keyboard, drop edges, the phone's form, the layout as data with reduce. As its cells note reads them (c84): a tab dragged by the pointer from its strip (pane tabs' Carry and Drop) to a tab, an open pane, a strip or a drop edge, back where it was over none or on Escape, the status line its copy (its title alone over none); a double click on a tab maximizing its pane or giving it back, and on an edge giving the pane its side's default size; the layout kept under an id where the app keeps its look (app::read_dock_layout and write_dock_layout: dock-layout.<id> in layout.json, DockValue::to_json and from_json in the web's shape)."
         }
     },
     "summary": "An editor's workspace: panes on the left, the right and the bottom around the documents, each a pane-tabs strip of panels. A person folds a pane to a strip of its panels' icons at its edge, drags a tab onto another pane or onto an empty pane's edge, double-clicks a tab to give its pane the whole workspace until Escape, drags a pane's edge to resize it, and closes a panel and brings it back through the add button; the pane menu does every move without dragging. The layout is plain data the app may hold or the part may remember by id. Floating windows and splitting a pane into new panes are not part of it.",
@@ -245,9 +245,11 @@
                 "width": "parts/button's ghost xs icon buttons, three columns each.",
                 "note": "Fold is panel-left-close, panel-right-close or panel-bottom-close by the side; restore minimize-2, pressed."
             },
-            "menu": {"note": "Maximize is the pane menu's alone in a terminal, whose pointer reports no double click."},
+            "menu": {
+                "note": "Maximize and restore are the pane menu's, and a double click on a tab maximizes its pane or gives it back, read by the renderer's clock (index.json's pointer rule). From sokkel-tui's proposal, section c84."
+            },
             "edge": {
-                "note": "Focused, hovered or dragged: scroll-thumb in primary down a side's edge, rule-heavy across the bottom's, as the rail's edge is drawn; without color the focus ring's glyph. The arrows step 16 px: 2 columns at a side, a row at the bottom (16 px is less than a row, 17); Home and End go to the least and the most, Enter back to the side's default; a drag on it resizes by whole cells. Not drawn on a phone."
+                "note": "Focused, hovered or dragged: scroll-thumb in primary down a side's edge, rule-heavy across the bottom's, as the rail's edge is drawn; without color the focus ring's glyph. The arrows step 16 px: 2 columns at a side, a row at the bottom (16 px is less than a row, 17); Home and End go to the least and the most, Enter or a double click back to the side's default; a drag on it resizes by whole cells. Not drawn on a phone."
             },
             "strip": {
                 "note": "At its edge on sidebar with the pane's rule. At a side three columns and the rule (4 px of inset is no cell): the open button at its top (panel-left-open or panel-right-open), then a button a row for each panel (2 px apart is no row). At the bottom a row under the rule: the open button (panel-bottom-open), then the buttons across a column apart. dropOver as a pane's."
@@ -281,7 +283,7 @@
             "panel-bottom-open",
             "minimize-2"
         ],
-        "note": "Carrying a tab: Space or Enter on the shown tab picks it up; the arrows go to the nearest place that way (a tab, a pane's end, a strip or a drop edge, by the cells' centers), Space or Enter lets it go, Escape puts it back. A pane's end is the strip's room after its last tab. The carried tab is drawn in faint (half opacity has no cell form); the copy that follows the pointer is the status line's words (Move Runs to the bottom, Console: Drop here). Remembering the layout under id is the app's where a renderer has no browser storage: a terminal app keeps its own state where it keeps the look. From sokkel-tui's proposal, section c53."
+        "note": "Carrying a tab: Space or Enter on the shown tab picks it up; the arrows go to the nearest place that way (a tab, a pane's end, a strip or a drop edge, by the cells' centers), Space or Enter lets it go, Escape puts it back. A pane's end is the strip's room after its last tab. The carried tab is drawn in faint (half opacity has no cell form); the copy that follows the pointer is the status line's words (Move Runs to the bottom, Console: Drop here). A tab dragged by the pointer off its cell (parts/pane-tabs hands out the drag) is carried the same way to the place under the pointer: a tab, an open pane anywhere else (its end), a folded strip or an empty pane's drop edge; over none the status line says its title alone and it would go back; let go, it lands, and Escape puts it back. Remembering the layout under id is the app's where a renderer has no browser storage: a terminal app keeps it where it keeps the look, under dock-layout.<id> in the web's shape (each side's panels, shown panel, size and folded, the maximized side and the closed panels). From sokkel-tui's proposal, sections c53 and c84."
     },
     "rendererSpecific": {
         "sokkel-ui": [
@@ -300,12 +302,6 @@
             "what": "partly built",
             "spec": "This spec.",
             "today": "As of 0bab1c0: DockLayout is in the add-on crate sokkel-egui-dock, on egui_dock, so core carries no engine. It draws the panes with tabs dragged between them, resizable edges (the arrows step 16, Home and End to the least and the most, a double click or Enter back to the side's default) and the drop highlight in tokens, an empty pane's drop edge (32, the drop word in faint) while a tab is carried, a drop on it or on a folded strip, a strip's button dragging as its panel's tab, a tab carried from the keyboard (Space or Enter on the shown tab, the arrows to the nearest tab, pane, strip or drop edge, Space or Enter to let go, Escape to put it back, the insert line and the ring where it lands), the shown panel's actions in its pane's header, the reopen menu, the pane menu, fold and restore, folded strips, maximize on a double click and restore on Escape, bottomSpan (DockBottomSpan::Full), a pane opened over the documents on a phone, and the layout as plain data with dock_layout and dock_layout_reduce, held by the app (DockLayout::new) or by the part (DockLayout::own, default_value) and remembered under an id (remember, in egui's persisted memory under dock-layout.<id>, which eframe keeps in the app's storage). Not yet: a tab dropped on the documents goes back (egui_dock still highlights them as a place); a docked tab does not switch to its icon when the titles do not fit; a finger held still on a tab or a strip button does not pick it up; the remembered layout does not follow another window as the browser's storage event does."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of c0c1668: no such part."
         },
         {
             "renderer": "sokkel-egui",

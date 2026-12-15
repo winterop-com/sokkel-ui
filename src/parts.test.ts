@@ -201,6 +201,8 @@ import { SCENE_CANVAS_WORDS, SceneCanvas, type SceneCanvasProps } from '@wintero
 import { TRANSFORM_SPACE_WORDS, TransformSpace } from '@winterop-com/sokkel-ui-scene/TransformSpace'
 import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@winterop-com/sokkel-ui-scene/TransformTools'
 import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
+import { CHAPTER_BADGE_WORDS, ChapterBadge } from '@winterop-com/sokkel-ui-media/ChapterBadge'
+import { LowerThird, VIDEO_OVERLAY_SIZES, VIDEO_OVERLAY_TONES } from '@winterop-com/sokkel-ui-media/LowerThird'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
 import { StatusServer } from '@winterop-com/sokkel-ui/StatusServer'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
@@ -988,6 +990,8 @@ const FILL: Record<string, string | number> = {
     index: 2,
     across: 50,
     down: 37,
+    number: 3,
+    title: 'The harbor at dawn',
 }
 const filled = (template: string, values: Record<string, string | number>) =>
     template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? FILL[name]))
@@ -14266,6 +14270,72 @@ const COUNTDOWN_ADAPTER: Adapter = {
     },
 }
 
+// Lower third and chapter badge
+
+const LOWER_THIRD_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: { tone: VIDEO_OVERLAY_TONES, size: VIDEO_OVERLAY_SIZES },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {},
+    more: () => {
+        const shown = draw(LowerThird, { kicker: 'Same project, new name', headline: 'Juniper → Larkspur · 2024' })
+        const hidden = draw(LowerThird, { headline: 'Margaret', open: false })
+        const card = (elements: El[]) => elements.find((element) => element.attrs['data-slot'] === 'lower-third')
+        return [
+            check(
+                'options.kicker (in capitals)',
+                'true',
+                String(/\buppercase\b/.test(classesOf(byText(shown, 'p', 'Same project, new name')))),
+            ),
+            check(
+                'options.open (kept above what the player holds)',
+                'true',
+                String(classesOf(card(shown)).includes('var(--video-bottom-held')),
+            ),
+            check('options.open (false: out of the reading order)', 'true', card(hidden)?.attrs['aria-hidden']),
+        ]
+    },
+}
+
+const CHAPTER_BADGE_ADAPTER: Adapter = {
+    wordObjects: { CHAPTER_BADGE_WORDS },
+    complete: ['CHAPTER_BADGE_WORDS'],
+    words: {
+        chapterOf: [
+            'CHAPTER_BADGE_WORDS.chapterOf',
+            (said: (number: number, count: number) => string, fill) => said(Number(fill.number), Number(fill.count)),
+        ],
+        chapterOfTitled: [
+            'CHAPTER_BADGE_WORDS.chapterOf',
+            (said: (number: number, count: number, title: string) => string, fill) =>
+                said(Number(fill.number), Number(fill.count), String(fill.title)),
+        ],
+    },
+    options: { tone: VIDEO_OVERLAY_TONES, size: VIDEO_OVERLAY_SIZES },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {},
+    more: () => {
+        const badge = draw(ChapterBadge, { index: 2, count: 10, title: 'The harbor at dawn' })
+        const segments = badge.map((element) => element.attrs['data-segment']).filter((segment) => segment !== undefined)
+        return [
+            check('options.index (the segments played, playing and to come)', 'past past current later', segments.slice(0, 4).join(' ')),
+            check('options.count (a segment per chapter)', '10', String(segments.length)),
+            check(
+                'words.chapterOf (the reading, the drawn count hidden)',
+                'Chapter 3 of 10: The harbor at dawn',
+                badge.find((element) => classesOf(element) === 'sr-only')?.text,
+            ),
+            check('options.index (nothing before the first chapter)', '0', String(draw(ChapterBadge, { index: -1, count: 10 }).length)),
+        ]
+    },
+}
+
 // Shell panel
 
 /** A shell with a screen's panel, on a window as wide as `width`, open as `open` holds it. */
@@ -16573,6 +16643,8 @@ const ADAPTERS: Record<string, Adapter> = {
     'phone-number': PHONE_NUMBER_ADAPTER,
     'code-readout': CODE_READOUT_ADAPTER,
     countdown: COUNTDOWN_ADAPTER,
+    'lower-third': LOWER_THIRD_ADAPTER,
+    'chapter-badge': CHAPTER_BADGE_ADAPTER,
     'shell-panel': SHELL_PANEL_ADAPTER,
     'slider-field': SLIDER_FIELD_ADAPTER,
     tour: TOUR_ADAPTER,

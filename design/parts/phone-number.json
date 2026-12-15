@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f99ac3a"},
-        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "586f905",
+            "note": "PhoneNumber: the number as given in tabular figures, the phone glyph 14 in muted-foreground 6 before it; a link named words.call, in foreground underlined dotted in muted-foreground 2 under the baseline, in primary-ink with a solid underline under the pointer, its focus ring on radius-mini; a finger tall hit area on a phone; a press or Enter opens href, its tel: address by default (tel_href); plain draws the line without the link; role sets the text of what holds it. Not yet: Enter alone following the link; Space calls the number too, as egui presses a focused control with Space, which PhoneNumber does not hold off as Button::href does."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
@@ -84,5 +88,12 @@
             "The link is the library's Link, so an app's router or LinkProvider draws it; telHref makes the tel: address."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "space",
+            "spec": "Enter follows the link and calls the number, as a link is followed.",
+            "today": "As of 586f905, Space on the focused number calls it too: egui presses a focused control with Space as with Enter, and PhoneNumber does not hold it off as Button::href does."
+        }
+    ]
 }

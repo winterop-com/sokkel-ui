@@ -11,9 +11,9 @@
             "note": "PaneTabs draws the strip and its rule, small-capital tabs over the primary line, counts, disabled tabs with their hints, tabs standing as their icons (the label in a tooltip) when the labels do not fit, close by the button, a middle click, Delete or Backspace, the arrows (wrapping), Home, End, Enter and Space, the shown tab's actions (PaneAction, xs ghost squares) then the add button or add menu, the more menu and the app's own controls at the end, menus opening up from a bottom pane, the three sizes, and the shown tab's content under the strip (show_with) or the strip alone for a panel the app draws (show). renderTab is each tab's egui Response in PaneTabsResponse::tabs, which the app wraps (a drag, a context menu)."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "edede76",
-            "note": "Strip and heavy rule, counts, close, icons mode, actions, add, more, end columns. Not yet: middle-click close, renderTab."
+            "state": "built",
+            "as_of": "9a69666",
+            "note": "Strip and heavy rule, counts, close, icons mode, actions, add, more, end columns. As its cells note reads them: a middle click on a closable tab, or its x, closes it where the terminal reports the middle button (c79); renderTab (c80) as render_with, each tab drawn handed to the app with its cells, and a drag that starts on a tab handed out once the pointer leaves the pressed cell (Carry while it moves, Drop where it is let go), the strip keeping it until the release. The drag is the wrapper's to make: parts/dock-layout carries a tab by it (c84)."
         }
     },
     "summary": "A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one in the foreground over a line in the primary ink, then at the strip's end an add button, a more button with the pane's menu, and the app's own end controls. It holds which tab shows, and either draws the shown tab's content under it as their tabpanel or composes with a panel the app draws. side-panel heads its tabs with it, and dock's tabs form is it at the bottom.",
@@ -227,7 +227,7 @@
             },
             "close": {
                 "width": "3 columns at a closable tab's end (24 px): a column, x in the close ink, its end column.",
-                "note": "The hover ground under the x. Out of the tab order; Delete or Backspace on the tab closes it. A terminal closes a tab by the main button and the keys only: the middle click is not read (parts/button's cells)."
+                "note": "The hover ground under the x. Out of the tab order; Delete or Backspace on the tab closes it. A middle click on a closable tab, its words or its x, closes it as Delete does, taking no focus, where the terminal reports the middle button (one that captures the mouse reports every button); where the terminal keeps that button, the keys close the tab. From sokkel-tui's proposal, section c79."
             },
             "end": {
                 "gap": 1,
@@ -243,7 +243,7 @@
             "panel": {"note": "The rows under the rule."}
         },
         "glyphs": ["rule", "rule-heavy", "x", "plus", "ellipsis", "focus-ring-start", "focus-ring-end"],
-        "note": "No floating tooltip: a disabled tab's hint, an icon tab's label and the close button's words (words.close, with Delete) are said in the status line (principle 23). From sokkel-tui's proposal, section c49."
+        "note": "No floating tooltip: a disabled tab's hint, an icon tab's label and the close button's words (words.close, with Delete) are said in the status line (principle 23). From sokkel-tui's proposal, section c49. renderTab: a cell has no element to wrap, so what the web's wrapper gets, the tab's place and its pointer, is handed out: each tab drawn with its cells, for the app to draw over (a carried tab's mark), and a drag that starts on a tab, while it moves and where it is let go, the strip keeping the drag until the main button comes up wherever the pointer goes; a press let go without a drag is no drop. The drag is what wraps the tabs' to make, as parts/dock-layout's tabs drag through renderTab on the web: pane tabs only hand it out. From sokkel-tui's proposal, section c80."
     },
     "rendererSpecific": {
         "sokkel-ui": [
@@ -252,12 +252,5 @@
             "className lays the strip out in its container (the root, a column, when the tabs carry content); side-panel sets the strip to its head's height."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 248f24e: no such part."
-        }
-    ]
+    "drift": []
 }

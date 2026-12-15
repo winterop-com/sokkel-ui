@@ -11,9 +11,9 @@
             "note": "Board, BoardColumn and BoardCard in crates/core/src/widgets/board.rs: columns 288 wide on the muted ground with the head's icon, title and count, an empty column's words; cards with the title on up to three lines, the due date and the assignee, the menu behind a button shown on hover; a card dragged from anywhere fades, a copy follows the pointer and a line shows where it lands. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected, the grips and every key, locked zones and columns, canDrop and moving columns."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "4ab8d2b",
-            "note": "Board in crates/core/src/board.rs, as its cells say: columns of 34 with their heads, counts, limits and grips; cards with the code, menu, title on titleLines, labels and the foot; selected and focus; the empty zone's dashed box; lanes under a heads row, folded by their button; cards and columns carried by the keyboard past locked columns and those canDrop refuses, with the drop line. Not yet: a column's foot, carrying a card into another lane, and a pointer drag (a press opens a card, its menu or a lane's fold)."
+            "state": "built",
+            "as_of": "9a69666",
+            "note": "Board in crates/core/src/board.rs, as its cells say: columns of 34 with their heads, counts, limits and grips; cards with the code, menu, title on titleLines, labels and the foot; selected and focus; the empty zone's dashed box; lanes under a heads row, folded by their button; cards and columns carried by the keyboard past locked columns and those canDrop refuses, with the drop line. As its cells note reads them (c87): a column's foot, a ghost sm button with plus at its last row, a stop after its cards (BoardEvent::Foot), none with lanes; a card carried into the open lane above or below by Up and Down past its zone's ends; the pointer, a card opening on a press let go on it, cards and column grips dragged off their cell with the drop line following the column, lane and place under the pointer and the board scrolling at its start and end columns. Its own: the right button on a card with a menu opens it."
         }
     },
     "summary": "Work items as cards in columns, moved by drag and drop. Each column has a head (its icon, title and a count, which warns past the column's limit), its cards in a list that scrolls on its own, and an optional foot such as Add item. A card shows its code, its title on up to three lines, its labels, and a foot with the due date, the comment and checklist counts and the assignee; the whole card opens the item, and a menu sits at its head's end. A card drags from anywhere and from the keyboard by its grip: it fades where it was, a copy follows the pointer, and a line shows where it lands. With lanes, a header across the board heads each lane and folds it away, and each lane has a cell per column. The board holds no order of its own: it says each move and the app moves the card.",
@@ -242,6 +242,10 @@
                 "padY": {"regular": 1, "compact": 0},
                 "note": "The words in a dashed box (dashed-across, dashed-down) in its paint's edge and ink, at the middle row."
             },
+            "columnFoot": {
+                "rows": 1,
+                "note": "The column's last row, under the zone that scrolls: the app's foot, such as parts/button's ghost sm button with plus and its words at the cards' start, one stop after the column's cards and their menus. A board with lanes has no foot, as the web's lanes have none."
+            },
             "dropLine": {
                 "rows": 1,
                 "note": "A row of rule-heavy in its paint where the carried card would land, the card drawn faded where it was (dragFade)."
@@ -269,9 +273,10 @@
             "rule-heavy",
             "focus-mark",
             "focus-ring-start",
-            "focus-ring-end"
+            "focus-ring-end",
+            "plus"
         ],
-        "note": "A cell has no drag, so a card is carried by the keyboard only: Space on a card picks it up (its control and its grip are one stop in a cell), the arrows carry it (Up and Down in its zone, Left and Right to the next column that takes it, past a locked one or one canDrop refuses), Space or Enter lets it go, Escape puts it back; a card stays in its lane. A column is carried by its grip the same way. Not carried, the arrows move focus between the cards: one stop per card is many Tab presses."
+        "note": "Carrying from the keyboard: Space on a card picks it up (its control and its grip are one stop in a cell), the arrows carry it (Up and Down in its zone, Left and Right to the next column that takes it, past a locked one or one canDrop refuses; with lanes, Up past its zone's first place to the same column in the open lane above, at its end, and Down past its last to the lane below, at its start, a folded lane passed over, as the web's arrows go to the nearest place that way), Space or Enter lets it go, Escape puts it back. A column is carried by its grip the same way. Not carried, the arrows move focus between the cards: one stop per card is many Tab presses. By the pointer (index.json's pointer rule): a card pressed and let go on its cell opens its item, the web's click; dragged off its cell it is picked up, and the drop line follows the pointer: the column under it (one that does not take the card keeps the line where it was), the lane under it, and the place by the cards' middle rows (a row cannot split a card's height as the web's middle does). The carried card stays faded where it was (dragFade) and the status line says the move. At the board's start or end column the target steps to the column out of view and the board scrolls to it, the web's edge scrolling. Let go, it moves, or where it started it is put back; Escape puts it back. A column's grip dragged carries the column, never across a locked one. From sokkel-tui's proposal, sections c40 and c87."
     },
     "states": {
         "rest": {"means": "Shown.", "reached": "drawn"},
@@ -445,12 +450,6 @@
             "what": "much of the board not yet",
             "spec": "This spec.",
             "today": "As of 2cd5396, egui's board draws columns, their heads (icon, title, count without a limit), an empty column's words, and cards with the title, due date, assignee and a hover menu, dragged by the pointer. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected and onSelect, the grips and every key, locked, canDrop and onColumnMove."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "a column's foot and moves across lanes not yet",
-            "spec": "This spec.",
-            "today": "As of 4ab8d2b, sokkel-tui's board draws no column foot (Add item), keeps a carried card in its lane, and carries by the keyboard only: a press opens a card, its menu or a lane's fold."
         }
     ]
 }

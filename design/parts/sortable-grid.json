@@ -11,9 +11,9 @@
             "note": "Drawn from the spec: the placeholder, moving aside, the lifted copy, Escape, the keys and the words."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c13 reads it: a picked-up card moves through the grid itself, its ring in grip-vertical; the screen reader's words in the status line. Not drawn: handle grip (the app's SortableGrip) and kind (a drop on a target outside the grid)."
+            "state": "built",
+            "as_of": "0b8d41c",
+            "note": "As its cells note reads it (c13, c93): a picked-up card moves through the grid itself, its ring in grip-vertical; the screen reader's words in the status line. With handle grip, grip-vertical in muted-foreground a column in from the end of each card's first row (SortCell::grip), a stop with its ring beside it, a press on it picking the card up and one elsewhere on the card the app's. With kind, a card dragged out of the grid goes back to its place, faint there, the status line its label, and is handed out (SortEvent::Carry, Drop) with what it carries (SortableGrid::drag_data) for the app to give the part under the pointer; back over the grid it is sorted again."
         }
     },
     "summary": "Cards the reader puts in order, as many across as the room holds. A card is dragged as a whole (or by a grip the app draws in it), the rest moving aside to show where it lands; letting go moves it, and Escape puts it back. With a card focused, the arrow keys move it a place, the focus following it, and Space or Enter picks it up to move it further. A screen reader hears each step.",
@@ -113,12 +113,17 @@
             "SortableList, the list beside it, is the same group in one column with a grip per row."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c13 reads it: a picked-up card moves through the grid itself, its ring in grip-vertical; the screen reader's words in the status line. Not drawn: handle grip (the app's SortableGrip) and kind (a drop on a target outside the grid)."
-        }
-    ]
+    "drift": [],
+    "cells": {
+        "gap": 1,
+        "width": "A column at each side for the focus ring, then as many equal columns as fit, each at least minItemWidth (192 px, 23 columns) or the whole width where narrower, a column apart (12 px).",
+        "density": "Rows of cards a blank row apart at regular (12 px), none at compact; each row as tall as its tallest card.",
+        "pieces": {
+            "item": {
+                "note": "Keyboard focus is focus-ring-start and focus-ring-end in ring down each side of the card's cell, in the columns between cards. Nothing is drawn at 40 percent and no copy follows the pointer: a picked-up card moves through the grid itself as the others move aside, its ring drawn in grip-vertical while it is held, and the cell says it is held so the app may draw it as it likes. With handle grip, the grid draws each card's grip in three columns at the end of its first row, as the web's SortableGrip stands in a card's corner: grip-vertical in muted-foreground a column in from the row's end, the card's content keeping those columns. Tab reaches each grip, its focus ring beside it rather than round the card; the keys are the card's. A press on the grip picks the card up, and a press elsewhere on the card is the app's. A cell has no room for the web's grip button and its hover."
+            }
+        },
+        "glyphs": ["grip-vertical", "focus-ring-start", "focus-ring-end"],
+        "note": "The screen reader's words (move, moved) are said in the status line. With kind, a card dragged out of the grid goes back to its place, faint there (40 percent has no cell form), and is carried out with what it carries, as the web's DragData (the kind, its label, its key), for the app to hand to the part under the pointer (index.json's pointer rule); let go there, it is the app's drop and the grid's order is kept; back over the grid it is sorted again; Escape puts it back. By the keyboard a card never leaves its grid, as a sortable item never leaves its group on the web. From sokkel-tui's proposal, sections c13 and c93."
+    }
 }

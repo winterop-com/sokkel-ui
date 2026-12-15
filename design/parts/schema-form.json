@@ -11,9 +11,9 @@
             "note": "SchemaForm draws the grid layout and the inline one (SchemaFormLayout::Inline: a PropertyGroup of PropertyRows at the small size, each nested object a ComponentSection, a boolean a bare Switch, a number scrubbed by dragging its label), its issue marks, the gap the marks' strip keeps before the fields (marks, off for an inspector), and the vector, color, slider and reference widgets chosen as the web chooses them (x-widget, format color, a list of two to four numbers; the slider an editable inline SliderField on a number with both bounds; references narrowed by x-accept, or answered by the app's search with reference_search). An inline row's label carries its description on hover, a star when required and an untitled key in mono."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "edede76",
-            "note": "SchemaForm draws the grid (two columns from 64, nested objects boxed with their legend) and the inline rows (property rows, a section per object, bare controls, a switch). Strings, long text, numbers, choices and switches, plus the vector, color, slider and reference widgets; the rest is edited as JSON. Checks are shown once a field is left or the form submitted, with Use {fix}. Also the marks' strip, fold, fallbacks, requiredMark, Tab, the pointer and scrolling. Not yet: lists, records, multi-choice, maps and scalar unions as their own blocks; pattern; a color's alpha; field; loadReferences; the banner for a value it cannot check."
+            "state": "built",
+            "as_of": "0b8d41c",
+            "note": "SchemaForm draws the grid (two columns from 64, nested objects boxed with their legend) and the inline rows (property rows, a section per object, bare controls, a switch). Strings, long text, numbers, choices and switches, plus the vector, color (with its alpha) and slider widgets and the reference widget with loadReferences (c83); lists, records, sets of choices, maps and scalar unions as their own blocks (c81); the app's own control, field (c83); JSON for the rest. Checks are shown once a field is left or the form submitted, with Use {fix}; pattern by the regex crate, a pattern it cannot read leaving the value unchecked in the banner over the fields, the form not sent (c82). Also the marks' strip, fold, fallbacks, requiredMark, Tab, the pointer and scrolling. As its cells note reads it (c92): the form's issue mark beside a control with none of its own (a select, a bare number, a switch, a widget) a stop right after the control while an issue shows, its ring beside it, its issues' words in the status line; Enter, Space or a press opens the issue popover under it, Enter there puts the fix in and focus goes back to the control, Escape closes it."
         }
     },
     "summary": "A form drawn from a JSON Schema: a field for each property in the schema's order, labeled by its title (or its key in mono), its description as help, checked against the schema as it is filled in, each issue said by a colored edge and a mark at the end of its input. Strings, numbers, choices, switches, nested objects, lists, records, sets of choices, maps of scalars and choices of scalar types each get a control; anything else is edited as JSON. Some fields take a built-in widget the schema picks (a vector, a color, a slider, a reference). It lays its fields out as a form's grid, or as an inspector's compact rows.",
@@ -26,7 +26,7 @@
         ]
     },
     "anatomy": {
-        "form": "The form: an optional banner for what is wrong with the value as a whole (one that cannot be checked), then the fields; 16 between them in the grid layout, 8 in the inline one.",
+        "form": "The form: an optional banner for what is wrong with the value as a whole (one that cannot be checked: a schema the renderer cannot compile, or a pattern its engine cannot read, sokkel-tui's proposal c82), then the fields; 16 between them in the grid layout, 8 in the inline one.",
         "marks": "With marks: a strip along the scroll area's edge marking where each issue sits (parts' issue marks), named words.marks.",
         "grid": "layout grid: the fields in rows 16 apart, in two columns 20 apart once the form is 512 wide (a container query), one below. Numbers, choices, switches, dates, short text and the widgets take one column; the rest span both.",
         "field": "In the grid: a field's label (its title, else its key in mono, the key beside a title that does not already say it), its required mark (a star, or words.required), its help, and its control with its issue mark; with fallbacks, words.fallback under it.",
@@ -209,14 +209,14 @@
         "density": "Compact drops the blank row between the grid's fields and the blank rows inside a nested object's box; the inline rows have no row between them either way.",
         "pieces": {
             "form": {
-                "note": "Taller than its room, the form scrolls by the wheel and keeps the focused field in view; a field the top edge cuts is left out until scrolled in, as a cell cannot be half drawn."
+                "note": "Taller than its room, the form scrolls by the wheel and keeps the focused field in view; a field the top edge cuts is left out until scrolled in, as a cell cannot be half drawn. The banner for what is wrong with the value as a whole is parts/banner's one row in the issue's tone over the fields, drawn at once, each issue a row, its detail wrapped under it in the help role in muted-foreground, a blank row before the first field; the status line says it whole while nothing has focus. From sokkel-tui's proposal, section c82."
             },
             "grid": {
                 "gap": {"regular": 1, "compact": 0},
                 "note": "Fields a blank row apart at regular (16 px), none at compact. From 64 columns (512 px) two columns 3 apart (20 px): short fields (numbers, choices, switches, dates, short text, the widgets) take one each, row by row in the schema's order; the rest span both and start a row."
             },
             "field": {
-                "note": "Each field is its part's frame: the label row, the control, the description as help under it, then with fallbacks Default is {value}. A boolean is the switch field (the note below). An issue is said once a field is left with a value, or every one once the form is submitted (a missing required field then too): the control's edge in its tone and the mark at its end as its part draws it. A control with no mark of its own (a select, a bare number, a switch, the vector, slider and reference widgets) keeps two columns at its end for it, its words said in the status line while it has focus; that mark is not a stop. A bound passed carries Use {fix}, pressed by Enter on a number field's open mark (parts/text-field's cells)."
+                "note": "Each field is its part's frame: the label row, the control, the description as help under it, then with fallbacks Default is {value}. A boolean is the switch field (the note below). An issue is said once a field is left with a value, or every one once the form is submitted (a missing required field then too): the control's edge in its tone and the mark at its end as its part draws it. A control with no mark of its own (a select, a bare number, a switch, the vector, slider and reference widgets) keeps two columns at its end for it, its words said in the status line while it has focus. That mark is a button, as sokkel-ui's IssueMark is: a stop of its own right after the control while the field shows an issue, its ring beside it (reverse video without color), the status line its issues' words; Enter, Space or a press opens the issue popover under it with the issues and their fixes, Enter there puts the first fix in and focus goes back to the control (the mark gone with the issue), and Escape closes it. A text field keeps its mark inside its box and no stop, as on the web (proposal c92). A bound passed carries Use {fix}, pressed by Enter on a number field's open mark (parts/text-field's cells). With field the app draws its own control into the form's cells between frames: the form asks for each field (its pointer, path, schema, value and label), and the app answers with the rows its control takes, the rows under it and a note, or nothing for the form's own control. The form draws the frame (the label row, the note after the label, the description under it; inline the property row) and leaves the app's rows to it, saying where they are after each frame. The field is one stop: while it has focus every key but Tab and Shift+Tab, a press and a paste go to the app, which writes the value back so the form checks it; the mark at its end and its issues are the form's. From sokkel-tui's proposal, section c83."
             },
             "label": {
                 "note": "A star, or words.required, for a required field; the key beside a title that does not say it, in the hint's ink."
@@ -231,7 +231,7 @@
                 "note": "Property rows (parts/property-row) with no row between them (8 px), each control at sm and drawn bare: a text field's control (parts/text-field's bare form), a number field scrubbed by its row's label, a select's trigger, a bare switch at md, the widgets."
             },
             "block": {
-                "note": "Long text and JSON keep their block (the label row and the text area) across the row in the inline layout."
+                "note": "Lists, records, sets of choices, maps of scalars and choices of scalar types are blocks across both columns, under parts/repeated-group's head row: the label in the group label's role, the description under it, Add (words.add, a ghost sm button with plus) at its end. A list of scalars is a row an item: its control bare (a text field, a number field, the switch), named in the status line by the field and its place, then Move up, Move down and Remove as ghost icon buttons three columns each (arrow-up, arrow-down, x), each a stop; up on the first and down on the last are shut and say words.first and words.last. A list of objects is a repeated group: a box an item, words.item at its head with up, down and Remove, its fields inside laid out as the form's own. A set of choices (an array whose items are an enum) is one stop: checkbox-on or checkbox-off and each choice's words in a row that wraps, Tab and Shift+Tab walking the choices before leaving it, Enter or Space turning the focused one, which takes the ring's glyphs; a choice turned on goes at the array's end, as sokkel-ui's does. A map of scalars is a captions row (words.key, words.value) under the head, then a row a key: the key's field two fifths of the width, the value's control, Remove; the rows are held between frames, so a row with no key yet stays drawn and is left out of the value, and a key given twice says words.repeatedKey on the map, its boxes on the critical edge, the value keeping the first. A choice of scalar types (type: [integer, string]) is one text field writing the narrowest type the words read as (integer, then number, boolean and null, else the string), said as a value of the wrong type where none fits. Moving an item moves its focus and its fields' state with it. Long text and JSON keep their block (the label row and the text area) across the row in the inline layout. From sokkel-tui's proposal, section c81."
             },
             "marks": {
                 "width": "1 column: the form's last, a column before it kept clear.",
@@ -239,6 +239,9 @@
             },
             "more": {
                 "note": "One ghost sm button after the fields shown, words.more with chevron-down at its end, then words.fewer with chevron-up, the folded fields after it."
+            },
+            "widget": {
+                "note": "A reference widget with loadReferences asks as parts/reference-field's loadOptions does in its cells (the field's pointer, what is typed and whether it is the next page), and lists what the app last answered for it; one answer serves the form, since one list is open at a time. From sokkel-tui's proposal, section c83."
             }
         },
         "glyphs": [
@@ -252,9 +255,17 @@
             "edge-start",
             "edge-end",
             "focus-ring-start",
-            "focus-ring-end"
+            "focus-ring-end",
+            "plus",
+            "arrow-up",
+            "arrow-down",
+            "x",
+            "checkbox-on",
+            "checkbox-off",
+            "spinner",
+            "rotate-cw"
         ],
-        "note": "The switch (a boolean's control, sokkel-ui's Switch, drawn by the switch field and bare in the rows): one row, its track spacing-switch-width in columns, 4 (32 px), 3 at sm (24 px), every cell on primary while on and input while off; the dark scheme's input at 80 percent is a mix a cell cannot draw, so the token is drawn whole. Its thumb is status-dot in the thumb's ink (background in light; primary-foreground on and foreground off in dark) on the track's ground, in the track's first column while off and its last while on: a thumb drawn as a ground of its own loses its edge where it meets the page in its own color, and the dot keeps the whole track drawn. Without color: the dot at its place and rule in the other cells, the track in reverse video while on; focus is focus-ring-start and focus-ring-end in ring beside it, without color too, since reverse video is the on track's. Shut: the track on muted and the dot in faint, its place still saying on or off; where muted falls to the page's ground (sixteen colors) the track is drawn as without color, the dot and rule, in faint. Enter or Space turns it, as a button is pressed, and so does a press on it. The switch field is one row: the label in the body role, a note after it a column on in faint (default), the switch at the row's end; a press anywhere on the row turns it. What it does (explain) is said in the status line while it has focus, in place of the help mark's tooltip; a reason shuts it and is said on a row under the label in muted-foreground. An issue on it is the issue mark two columns from the end, the switch a column before it. From sokkel-tui's proposal, section c46. The checks are the renderer's own: a keyword it cannot check yet (pattern, which needs a regular expression engine) is said in its renderer state. From sokkel-tui's proposal, section c47."
+        "note": "The switch (a boolean's control, sokkel-ui's Switch, drawn by the switch field and bare in the rows): one row, its track spacing-switch-width in columns, 4 (32 px), 3 at sm (24 px), every cell on primary while on and input while off; the dark scheme's input at 80 percent is a mix a cell cannot draw, so the token is drawn whole. Its thumb is status-dot in the thumb's ink (background in light; primary-foreground on and foreground off in dark) on the track's ground, in the track's first column while off and its last while on: a thumb drawn as a ground of its own loses its edge where it meets the page in its own color, and the dot keeps the whole track drawn. Without color: the dot at its place and rule in the other cells, the track in reverse video while on; focus is focus-ring-start and focus-ring-end in ring beside it, without color too, since reverse video is the on track's. Shut: the track on muted and the dot in faint, its place still saying on or off; where muted falls to the page's ground (sixteen colors) the track is drawn as without color, the dot and rule, in faint. Enter or Space turns it, as a button is pressed, and so does a press on it. The switch field is one row: the label in the body role, a note after it a column on in faint (default), the switch at the row's end; a press anywhere on the row turns it. What it does (explain) is said in the status line while it has focus, in place of the help mark's tooltip; a reason shuts it and is said on a row under the label in muted-foreground. An issue on it is the issue mark two columns from the end, the switch a column before it. From sokkel-tui's proposal, section c46. The checks are the renderer's own, pattern among them. From sokkel-tui's proposal, section c47. A string not in its pattern's form says the pattern issue, its detail the field's description where it has one, else the pattern's own detail; a failed format says it first, and the pattern is then not checked. A pattern the renderer's engine cannot read (a look-around or a back-reference, which an ECMAScript pattern may hold and an engine of linear time does not) leaves the value unchecked: one critical issue at the root, said in the banner with the pattern and why as its detail, and the form is not sent, as sokkel-ui's fails closed on a schema it cannot compile. From sokkel-tui's proposal, section c82."
     },
     "rendererSpecific": {
         "sokkel-ui": [
@@ -262,12 +273,5 @@
             "words.say and words.issues say each schema issue; words.secret and words.count reach the secret fields and the issue count; the issue mark's words are its own (issueMark.*)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of c0c1668: no such part."
-        }
-    ]
+    "drift": []
 }
