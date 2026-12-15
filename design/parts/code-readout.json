@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c70): a column with no blank rows, the label row with words.expired and the copy button, the code in the statistic role (lg drawn as md, a cell having one size) with groups a column apart and wrapping between them, the note; the tile in border-strong on card; the copy button the one stop, Enter or Space handing the app the code, the status line saying words.copy, then words.copied. Its copy glyph is its own, ⧉ (ASCII c), the forms glyphs.json gives copy since c70."
+            "as_of": "fe1be36",
+            "note": "As its cells note reads it (c70): a column with no blank rows, the label row with words.expired and the copy button, the code in the statistic role (lg drawn as md, a cell having one size) with groups a column apart and wrapping between them, the note; the tile in border-strong on card; the copy button the one stop, Enter or Space handing the app the code, the status line saying words.copy, then words.copied. Its copy glyph is glyphs.json's copy."
         }
     },
     "summary": "A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code: large in the code face, its characters spaced and, with group, set in groups, its label over it, a button that copies it at the label's end, and a note under it. A screen reader hears it one character at a time. expired draws a code that no longer works quiet, without the copy button, and says so beside the label.",

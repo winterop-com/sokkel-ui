@@ -73,3 +73,9 @@ export const Aside: StoryObj = {
         return <ChoiceList label="Plan" options={PLANS} value={plan} onValueChange={setPlan} className="max-w-md" />
     },
 }
+
+/** Held while its form is sent: the choice stays shown, and a press, the arrows and Space leave it as it is. */
+export const ReadOnly: StoryObj = {
+    name: 'Read only',
+    render: () => <ChoiceList label="Plan" options={PLANS} value="team" onValueChange={() => undefined} readOnly className="max-w-md" />,
+}

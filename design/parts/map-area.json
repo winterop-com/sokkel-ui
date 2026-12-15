@@ -11,9 +11,9 @@
             "note": "MapArea, kept by the app between frames: its button (square-dashed for a box, circle-dashed for a circle) among the map's control buttons, the top right by default, pressed while drawing, named and tooltipped words.draw, left out with button(false); active and area are fields an app holding them sets, default_active and default_area start them, and MapAreaResponse's toggled and changed are onActiveChange and onAreaChange. While drawing, a drag on the map draws a box corner to corner or a circle out from its center once it has gone 4, the map holding still (from the frame after drawing turns on, proposal f11) and the pointer a crosshair; drawing an area ends drawing; Enter draws one in the middle of the view and Escape stops, heard while no control has the keyboard, since the map takes no focus (proposal f10). The area washed in map-selection at 12 percent, its edge 2 in map-selection over a 4 casing in card at 80 percent, a circle 64 steps; the handles 14 square on card with a 2 edge in map-selection and elevation-surface (a box's corners radius-mini, the rest round), named by the words, hidden while drawing, the pointer's shape showing how each moves; a drag on one hands the area over when let go of; a focused one moves 4 a press of an arrow (24 with Shift), and Delete or Backspace clears the area."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c76): the button a map button with square-dashed or a dashed circle (its own ◌, ASCII o, the forms glyphs.json gives circle-dashed since c76), pressed while drawing; the edge a heavy line in map-selection, a box in the heavy box glyphs and a circle's 64 steps through cells, no casing; the inside's flat ground but in sixteen colors and without color; the handles swatch and status-dot, focus the ring's glyphs beside them; a cell an arrow's step, three columns and two rows the larger; Enter in the middle; a drag once it leaves its cell. Not yet: in sixteen colors the drawing button in reverse video; its state is carried by its primary edge alone."
+            "state": "built",
+            "as_of": "fe1be36",
+            "note": "As its cells note reads it (c76): the button a map button with square-dashed or circle-dashed, pressed while drawing, its drawing ground in reverse video in sixteen colors; the edge a heavy line in map-selection, a box in the heavy box glyphs and a circle's 64 steps through cells, no casing; the inside's flat ground but in sixteen colors and without color; the handles swatch and status-dot, focus the ring's glyphs beside them; a cell an arrow's step, three columns and two rows the larger; Enter in the middle; a drag once it leaves its cell."
         }
     },
     "summary": "A tool to draw an area on a map and then adjust it by hand, in the selection's ink: a box dragged out corner to corner, or a circle dragged out from its center, then handles that move its edges, move it whole or set its radius, by pointer, touch and keyboard. The area is handed to the app as its outline's positions and its bounding box.",
@@ -175,12 +175,5 @@
             "The map takes its pan as it is laid out, before the tool drawn over it says it is drawing, so it holds still from the frame after drawing turns on; a press in that frame still draws from its origin, since egui waits its drag threshold before either moves (proposal f11)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "drawing in sixteen colors",
-            "spec": "The button's drawing ground in reverse video in sixteen colors, as parts/map-ruler's on: drawing is among the states colorDepth.ansi16.reverse lists.",
-            "today": "As of d7c4a6c, the drawing ground (accent) takes default in sixteen colors, so drawing is carried by the button's primary edge alone (proposal c76)."
-        }
-    ]
+    "drift": []
 }

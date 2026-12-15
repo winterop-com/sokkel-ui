@@ -11,9 +11,9 @@
             "note": "Both tones on the tone's 6 percent wash with the 2px rule, the end corners rounded, the mark in its kind's ink and the title, the detail 24 in with code chips, the technical details unfolding, actions 24 in; error said as an alert and warning as status."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As its cells note says. Not drawn: the technical row's hover, which has no paint over the problem's box (c11)."
+            "state": "built",
+            "as_of": "fe1be36",
+            "note": "As its cells note says; the technical row under the pointer with its chevron and words in foreground (Problem::hovers, technical_hovered), the box's ground kept (c105)."
         }
     },
     "summary": "Something that went wrong, said for a person in a box of its own in the content: what happened in one sentence after the tone's mark, then where and what a right value looks like, with machine words marked by backticks drawn in the code face. The raw message a program produced (a validator's, a stack trace) is folded away under Technical details, for whoever needs it, and the app's actions follow. An error or a warning, on the tone's faint wash with a rule in the tone at its start.",
@@ -95,7 +95,7 @@
             "technical": {
                 "rows": 1,
                 "padX": 2,
-                "note": "One row, 2 columns in: chevron-right (chevron-down while open), a gap of 1, then words.technical. While open, the raw message under it, 2 columns further in, on the muted flat ground, its own line breaks kept and long lines wrapped anywhere."
+                "note": "One row, 2 columns in: chevron-right (chevron-down while open), a gap of 1, then words.technical. While open, the raw message under it, 2 columns further in, on the muted flat ground, its own line breaks kept and long lines wrapped anywhere. Under the pointer the row's chevron and words.technical take foreground where they rest in muted-foreground, on the box's ground, as the code editor's fold mark takes foreground under the pointer: the web washes the row in hover (its Unfoldable's hover:bg-hover) over the tone's tint, and unfoldable.base.hover.row is resolved flat over the page, the card, the popover and the sidebar, not over that tint, which a cell cannot mix (principle 20). Without color nothing changes, as no hover is relied on. Open (sokkel-tui's proposal c105): a flatOn for problem.base.rest.box and problem.base.warning.box under unfoldable.base.hover.row, so the web's wash could be drawn there."
             },
             "actions": {
                 "rows": 1,

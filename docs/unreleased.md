@@ -50,11 +50,22 @@ release and empties it.
   part can take any corner, and the player sets `--video-bottom-held`: the height its controls
   (while they show) and two lines of captions (while a track is on) hold at its bottom, which
   anything drawn at the bottom keeps above. The first play button stands over the overlay.
+- `ChoiceList` takes `readOnly`, such as while its form is sent: the choice stays shown and filled,
+  and a press, the arrows and Space leave it as it is (focus still moves through the rows); the
+  radio group says `aria-readonly`, and a read-only row draws no hover fill and no pointer.
 - `Columns` takes `min="2xs"` (5rem), the narrowest column, so three figure tiles stand in a row on a
   phone.
 
 ## Fixed
 
+- `BarList`'s quiet bars (every bar but the chosen one) are drawn in `muted-foreground` at 75
+  percent rather than 40, so they keep 3:1 against their track in every theme, light and dark; in
+  dark they were barely brighter than the track.
+- `sokkelStyles()` (`@winterop-com/sokkel-ui/vite`) draws a part the app starts to import while the
+  dev server runs, after the page loads again, without a restart. In the dev server it now writes the
+  parts' lists to a file in Vite's cache folder (`node_modules/.vite/sokkel-ui/sources.css`) that the
+  stylesheet imports, since Tailwind builds a stylesheet again only when a file it read changes on
+  disk. Builds are as before.
 - A `Stat`'s value no longer breaks inside a figure: it stays on one line and steps down the type
   scale (a tile's `text-statistic`, then `text-page`, `text-base`, `text-sm`, `text-xs`, `text-2xs`)
   by its own measured width against the room its tile gives it, so a ten-character sum in a third of a

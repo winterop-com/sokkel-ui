@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import tailwindcss from '@tailwindcss/vite'
 import { createServer } from 'vite'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -98,6 +99,46 @@ describe('sokkelStyles in the dev server', () => {
             expect(await stylesheet()).not.toContain('.top-bar')
             write('src/figures.ts', "import { TopBar } from '@winterop-com/sokkel-ui/TopBar'\n")
             await expect.poll(stylesheet, { timeout: 4000, interval: 100 }).toContain('.top-bar')
+        } finally {
+            await server.close()
+        }
+    })
+
+    it('draws a part an existing file starts to import, through Tailwind, once the page loads again', async () => {
+        root = realpathSync(mkdtempSync(join(tmpdir(), 'sokkel-styles-')))
+        const library = 'node_modules/@winterop-com/sokkel-ui'
+        write(
+            `${library}/package.json`,
+            JSON.stringify({
+                name: '@winterop-com/sokkel-ui',
+                exports: { './styles.css': './styles.css', './styles-base.css': './styles-base.css', './sources/*.css': './sources/*.css' },
+            }),
+        )
+        write(`${library}/styles.css`, '')
+        // Tailwind's utilities, drawn only for the candidates the lists name.
+        write(`${library}/styles-base.css`, '@tailwind utilities source(none);\n')
+        write(`${library}/sources/Rail.css`, '@source inline("italic");\n')
+        write(`${library}/sources/BarList.css`, '@source inline("underline");\n')
+        write('src/app.css', "@import '@winterop-com/sokkel-ui/styles.css';\n")
+        write('src/main.ts', "import './app.css'\nimport { Rail } from '@winterop-com/sokkel-ui/Rail'\n")
+        const server = await createServer({
+            root,
+            configFile: false,
+            logLevel: 'silent',
+            plugins: [sokkelStyles(), tailwindcss()],
+            server: { port: 0 },
+        })
+        try {
+            await server.listen()
+            // The page loading again: the stylesheet as the dev server sends it now.
+            const stylesheet = async () => (await server.transformRequest('/src/app.css'))?.code ?? ''
+            expect(await stylesheet()).toContain('font-style: italic')
+            expect(await stylesheet()).not.toContain('text-decoration-line: underline')
+            write(
+                'src/main.ts',
+                "import './app.css'\nimport { Rail } from '@winterop-com/sokkel-ui/Rail'\nimport { BarList } from '@winterop-com/sokkel-ui/BarList'\n",
+            )
+            await expect.poll(stylesheet, { timeout: 4000, interval: 100 }).toContain('text-decoration-line: underline')
         } finally {
             await server.close()
         }
