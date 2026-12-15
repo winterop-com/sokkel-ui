@@ -371,6 +371,7 @@ function Frame({
     screenTop = false,
     screenTrail = false,
     screenHead = false,
+    tabs = false,
     screenPanel = false,
 }: {
     banner?: ReactNode
@@ -385,6 +386,7 @@ function Frame({
     screenTop?: boolean
     screenTrail?: boolean
     screenHead?: boolean
+    tabs?: boolean
     screenPanel?: boolean
 }) {
     const [sheetUp, setSheetUp] = useState(true)
@@ -408,6 +410,7 @@ function Frame({
                 contentKey={contentKey}
                 panel={strip === undefined ? undefined : <SidePanel tabs={runPanelTabs()} />}
                 panelStrip={strip !== undefined}
+                phoneNav={tabs ? 'tabs' : undefined}
                 panelOpen={strip === 'up' ? sheetUp : undefined}
                 onPanelOpenChange={strip === 'up' ? setSheetUp : undefined}
                 palette={placeCommands(GROUPS, (href) => go(href))}
@@ -560,6 +563,18 @@ export const PanelTabsOpen: StoryObj = {
     name: 'Panel tabs open',
     globals: { viewport: { value: 'w390', isRotated: false } },
     render: () => <Frame strip="up" />,
+}
+
+/**
+ * On a phone the rail's first four places, Runs, Schedules, Jobs and Services, also stand as a tab
+ * bar along the window's foot (`phoneNav="tabs"`), fed from the rail's own groups: the place shown
+ * marked, its ground running on under the home indicator. The whole rail, Docs and the account
+ * with it, stays in the drawer behind the menu button. From `md` up the bar is gone.
+ */
+export const PhoneTabs: StoryObj = {
+    name: 'Phone tabs',
+    globals: { viewport: { value: 'w390', isRotated: false } },
+    render: () => <Frame tabs />,
 }
 
 /**

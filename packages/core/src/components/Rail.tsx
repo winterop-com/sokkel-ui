@@ -21,7 +21,7 @@ import { cn } from '../lib/cn'
 import { useTrafficLights } from '../lib/desktop'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { DragPartsContext } from './drag-parts'
-import { RailCollapsed, RailStripFoot, ShellDesktop, ShellDrawer, ShellFootCell, ShellRailMode } from './shell-context'
+import { RailCollapsed, RailStripFoot, ShellDesktop, ShellDrawer, ShellFootCell, ShellPlaces, ShellRailMode } from './shell-context'
 import { ResizeHandle } from './ResizeHandle'
 import { Count } from './Count'
 import { Dot } from './Dot'
@@ -30,7 +30,7 @@ import { Link, type LinkProps } from './Link'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 import type { DragData } from './DragDrop'
-import { RAIL_PART, RAIL_SIZE, railShows, railViewAfter, unfoldReached } from './Rail.shared'
+import { RAIL_PART, RAIL_SIZE, placeShown, railShows, railTabs, railViewAfter, unfoldReached } from './Rail.shared'
 
 export { RAIL_PART, RAIL_SIZE, RAIL_WORDS, railShows, railViewAfter, unfoldReached } from './Rail.shared'
 
@@ -310,6 +310,9 @@ export function Rail({
     onViewChange,
 }: RailProps) {
     const aside = useRef<HTMLElement>(null)
+    // A shell drawing the places as a phone's tab bar is handed them.
+    const publishPlaces = useContext(ShellPlaces)
+    useEffect(() => publishPlaces?.(groups), [publishPlaces, groups])
     const footCell = useContext(ShellFootCell)
     const desktop = useContext(ShellDesktop)
     const drawer = useContext(ShellDrawer)
@@ -1145,5 +1148,79 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
         entry,
         <RowFace entry={entry} active={lookOf(entry) === 'current'} unread={unread} />,
         rowClass(lookState(entry), 'none', entry.description !== undefined),
+    )
+}
+
+export interface RailTabsProps {
+    /** The rail's groups; the bar holds their first places that have an icon. */
+    groups: readonly RailGroup[]
+    /** How many places the bar holds at most. */
+    count?: number
+    /** The bar's name, as a screen reader hears it. */
+    label: string
+    className?: string
+    words?: Partial<RailWords>
+}
+
+/**
+ * The rail's first places as a phone's tab bar along the window's foot: each its icon over its
+ * label, a finger tall or more, the place shown marked with the accent's wash on its icon and
+ * `aria-current`, a parent marked while it holds the place shown, and a count or an unread dot at
+ * the icon's corner. Its ground runs on under the home indicator, its tabs standing above the
+ * safe-area inset. `Shell` draws it from the rail's own groups with `phoneNav="tabs"`.
+ */
+export function RailTabs({ groups, count = 4, label, className, words: given }: RailTabsProps) {
+    const words = useWords(RAIL_PART, given)
+    const entries = railTabs(groups, count)
+    return (
+        <nav
+            data-slot="rail-tabs"
+            aria-label={label}
+            className={cn('shrink-0 border-t border-border-strong bg-sidebar pb-[env(safe-area-inset-bottom)]', className)}
+        >
+            <div className="flex h-shell-tabs items-stretch gap-1 px-2 py-1">
+                {entries.map((entry) => {
+                    const shown = placeShown(entry)
+                    const press = entry.onSelect !== undefined && entry.href === undefined
+                    const look = press ? (entry.active === true ? 'pressed' : 'idle') : shown ? 'current' : 'idle'
+                    const face = (
+                        <>
+                            <span
+                                className={cn(
+                                    'relative flex h-7 w-12 items-center justify-center rounded-md transition-colors',
+                                    look === 'current'
+                                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                                        : cn(look === 'pressed' && PRESSED_MARK, 'group-hover/entry:bg-hover'),
+                                )}
+                            >
+                                <EntryMark entry={entry} className="size-5" />
+                                <Corner entry={entry} unread={words.unread} dot="top-0.5 right-2.5" />
+                            </span>
+                            <span className="max-w-full truncate px-0.5 text-xs">{entry.label}</span>
+                        </>
+                    )
+                    const className = cn(
+                        'group/entry flex min-h-finger min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md',
+                        FOCUS,
+                        look === 'idle' ? 'text-muted-foreground hover:text-foreground' : 'font-medium text-foreground',
+                    )
+                    return press ? (
+                        <button
+                            key={entry.id}
+                            type="button"
+                            onClick={entry.onSelect}
+                            aria-pressed={entry.active === true}
+                            className={className}
+                        >
+                            {face}
+                        </button>
+                    ) : (
+                        <Link key={entry.id} href={entry.href} className={className} aria-current={shown ? 'page' : undefined}>
+                            {face}
+                        </Link>
+                    )
+                })}
+            </div>
+        </nav>
     )
 }

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect } from 're
 
 import type { DesktopWindow } from '../lib/desktop'
 import type { PanelStrip } from './panel-strip'
+import type { RailGroup } from './Rail'
 import type { Crumb, TrailEnd } from './TopBar'
 
 /**
@@ -59,6 +60,9 @@ export const RailCollapsed = createContext<boolean | undefined>(undefined)
  * undefined outside a strip's foot.
  */
 export const RailStripFoot = createContext<'labels' | 'icons' | undefined>(undefined)
+
+/** Hands the shell the rail's groups, for the places it draws as a phone's tab bar; undefined where it draws none. */
+export const ShellPlaces = createContext<((groups: readonly RailGroup[]) => void) | undefined>(undefined)
 
 /** Whether a side panel stands in the shell's `panel`, whose toggle stands in its header's corner; false elsewhere. */
 export const ShellPanelToggle = createContext(false)

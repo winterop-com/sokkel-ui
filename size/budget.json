@@ -1,13 +1,13 @@
 {
     "forms": {
         "engines": ["dnd-kit"],
-        "start": 205.3,
+        "start": 205.9,
         "lazy": 112.5,
-        "css": 48.7
+        "css": 48.8
     },
     "forms-lean": {
         "engines": ["dnd-kit"],
-        "start": 205.3,
+        "start": 205.9,
         "lazy": 112.5,
         "css": 24.9
     },
@@ -28,9 +28,9 @@
     },
     "map": {
         "engines": ["maplibre"],
-        "start": 177.3,
+        "start": 177.8,
         "lazy": 341.6,
-        "css": 59.2
+        "css": 59.3
     },
     "music": {
         "engines": [],

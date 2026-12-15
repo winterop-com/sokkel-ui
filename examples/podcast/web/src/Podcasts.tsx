@@ -331,6 +331,8 @@ export function Podcasts({ frame }: { frame: Frame }) {
                 desktop={frame.desktop}
                 route={settings.route.join('/')}
                 shortcuts={[]}
+                phoneNav="tabs"
+                phoneTabs={5}
                 rail={
                     <Rail
                         mark={<TidevannMark />}

@@ -1,5 +1,5 @@
 import type { WordsPart } from '../lib/words'
-import type { RailState, RailView, RailWords, RailSize } from './Rail'
+import type { RailEntry, RailGroup, RailState, RailView, RailWords, RailSize } from './Rail'
 
 /**
  * What the rail draws between its head and its foot: the places' icons while collapsed, since a
@@ -44,4 +44,41 @@ export const RAIL_SIZE: Readonly<RailSize> = { default: 240, min: 200, max: 360 
 export function unfoldReached(unfolded: string[], before: readonly string[], now: readonly string[]): string[] {
     const added = now.filter((id) => !before.includes(id) && !unfolded.includes(id))
     return added.length === 0 ? unfolded : [...unfolded, ...added]
+}
+
+/** The rail's first places a phone's tab bar holds: the top entries with an icon that lead somewhere or press, at most `count`. */
+export function railTabs(groups: readonly RailGroup[], count: number): RailEntry[] {
+    return groups
+        .flatMap((group) => group.entries)
+        .filter((entry) => entry.icon !== undefined && (entry.href !== undefined || entry.onSelect !== undefined))
+        .slice(0, Math.max(0, Math.round(count)))
+}
+
+/** Whether an entry is the place shown, or a parent holding it. */
+export const placeShown = (entry: RailEntry): boolean =>
+    entry.active === true || entry.entries?.some((child) => child.active === true) === true
+
+/** Whether two sets of the rail's groups draw the same places: the same entries with the same faces, links, presses and marks. */
+export function samePlaces(a: readonly RailGroup[], b: readonly RailGroup[]): boolean {
+    const entries = (groups: readonly RailGroup[]) => groups.flatMap((group) => group.entries)
+    const left = entries(a)
+    const right = entries(b)
+    return (
+        left.length === right.length &&
+        left.every((one, index) => {
+            const other = right[index]
+            return (
+                one.id === other.id &&
+                one.label === other.label &&
+                one.icon === other.icon &&
+                one.href === other.href &&
+                one.onSelect === other.onSelect &&
+                one.count === other.count &&
+                one.unread === other.unread &&
+                one.dot === other.dot &&
+                placeShown(one) === placeShown(other) &&
+                (one.active === true) === (other.active === true)
+            )
+        })
+    )
 }

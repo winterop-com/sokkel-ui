@@ -84,6 +84,7 @@ export const SHELL_WORDS: ShellWords = {
     panelTabs: 'Panel',
     openPalette: 'Open the command palette',
     openShortcuts: 'Show the keyboard shortcuts',
+    places: 'Places',
 }
 
 /** Where a catalog holds a shell's words. */

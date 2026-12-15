@@ -34,6 +34,8 @@ import { ErrorBoundary, type ErrorBoundaryWords } from './ErrorBoundary'
 import type { CommandPaletteWords, PaletteFilter, PaletteFoot, PaletteGroup, PaletteSearch, PaletteWidth } from './CommandPalette'
 import type { ShortcutsDialogWords } from './ShortcutsDialog'
 import { PanelTabStrip, type PanelStrip, type PanelTabs } from './panel-strip'
+import { RailTabs, type RailGroup } from './Rail'
+import { samePlaces } from './Rail.shared'
 import { STATUS_STRIP } from './StatusLine'
 import {
     ShellDesktop,
@@ -44,6 +46,7 @@ import {
     ShellPanelSlot,
     ShellPanelStrip,
     ShellPanelToggle,
+    ShellPlaces,
     ShellRailAsk,
     ShellRailMode,
     ShellScroller,
@@ -107,6 +110,14 @@ export interface ShellProps {
      * panel's toggle: a tab raises the panel as a sheet on that tab, the open tab lowers it again.
      */
     panelStrip?: boolean
+    /**
+     * How a phone reaches the app's places: `drawer` (the default), the whole rail behind the top
+     * bar's menu button; `tabs`, the rail's first places (`phoneTabs` of them) also as a tab bar along
+     * the window's foot, above the safe-area inset, the rest of the rail still in the drawer.
+     */
+    phoneNav?: PhoneNav
+    /** How many of the rail's places the phone's tab bar holds, with `phoneNav="tabs"`. */
+    phoneTabs?: number
     /** Whether the panel shows; held inside the shell when not given. */
     panelOpen?: boolean
     onPanelOpenChange?: (open: boolean) => void
@@ -214,6 +225,12 @@ export type HeadingMarks = readonly (readonly [HTMLElement, string | null])[]
  * `panelOpen` with `onPanelOpenChange` holds it from outside, which is how a panel's own close
  * button closes it.
  *
+ * With `phoneNav="tabs"`, below `md` the rail's first places (`phoneTabs`, four by default, those
+ * with an icon) also stand as a tab bar along the window's foot (`RailTabs`), each its icon over its
+ * label, the place shown marked; the bar's ground runs on under the home indicator, its tabs above
+ * the safe-area inset. The rail hands the shell its groups, so the bar is fed from the same
+ * `RailGroup`s; the whole rail, the account with it, stays in the drawer behind the menu button.
+ *
  * With `panelStrip`, below `md` a `SidePanel`'s tabs stand in a strip at the foot of the screen, under
  * the foot, in place of the toggle: pressing a tab raises the panel as a sheet from the strip on that
  * tab, another tab switches the sheet to it, and the open tab, a press above the sheet or Escape
@@ -273,6 +290,8 @@ export function Shell({
     bottom,
     banner,
     panelStrip = false,
+    phoneNav = 'drawer',
+    phoneTabs = 4,
     panelOpen,
     onPanelOpenChange,
     drawerOpen,
@@ -486,6 +505,10 @@ export function Shell({
         shortcutRegistry.set('shell', own, { fallback: true })
     }, [shortcutRegistry, hasPalette, hasShortcuts, words.openPalette, words.openShortcuts, togglePalette, openShortcuts])
     const mobile = useIsMobile()
+    // The rail's groups, handed up by the rail for the phone's tab bar.
+    const [places, setPlaces] = useState<readonly RailGroup[]>([])
+    const publishPlaces = useCallback((groups: readonly RailGroup[]) => setPlaces((now) => (samePlaces(now, groups) ? now : groups)), [])
+    const tabbing = phoneNav === 'tabs' && mobile && !railNone && places.length > 0
     // The side panel's tabs, handed up for the strip, and the ids the strip and the panel share.
     const [stripTabs, setStripTabs] = useState<PanelTabs | null>(null)
     const stripBase = useId()
@@ -625,7 +648,10 @@ export function Shell({
                     className={cn(
                         'fixed inset-0 z-drawer outline-none',
                         // The sheet rises from the strip, which stays in reach under it.
-                        stripping && 'bottom-[calc(var(--spacing-shell-tabs)+env(safe-area-inset-bottom))] overflow-hidden',
+                        stripping &&
+                            (tabbing
+                                ? 'bottom-[calc(2*var(--spacing-shell-tabs)+1px+env(safe-area-inset-bottom))] overflow-hidden'
+                                : 'bottom-[calc(var(--spacing-shell-tabs)+env(safe-area-inset-bottom))] overflow-hidden'),
                         !open && 'pointer-events-none',
                     )}
                 >
@@ -677,6 +703,16 @@ export function Shell({
                 className={inGrid ? 'col-span-full row-start-4' : undefined}
             />
         )
+    const placeTabs = (inGrid: boolean) =>
+        tabbing && (
+            // The bar reaches down through the frame's inset under the home indicator, and pads itself above it.
+            <RailTabs
+                groups={places}
+                count={phoneTabs}
+                label={words.places}
+                className={cn('-mb-[env(safe-area-inset-bottom)]', inGrid && 'col-span-full row-start-5')}
+            />
+        )
 
     // A press anywhere in the frame is handed to the window when it lands in the top strip.
     const frame = { style: trafficLightsStyle(desktop), onMouseDown: windowPressHandler(desktop) }
@@ -690,15 +726,17 @@ export function Shell({
                                 <ShellRailMode value={railMode ?? (crowded ? 'collapsed' : undefined)}>
                                     <ShellScroller value={main}>
                                         <ShellPanelStrip value={stripContext}>
-                                            <ShellPanelSlot value={panelSlot}>
-                                                <ShellTopSlot value={topSlot}>
-                                                    <ShellHeadSlot value={headSlot}>
-                                                        <ShellTrailAsk value={stateTrail}>
-                                                            <CommandRegistry value={commandRegistry.registry}>{node}</CommandRegistry>
-                                                        </ShellTrailAsk>
-                                                    </ShellHeadSlot>
-                                                </ShellTopSlot>
-                                            </ShellPanelSlot>
+                                            <ShellPlaces value={phoneNav === 'tabs' ? publishPlaces : undefined}>
+                                                <ShellPanelSlot value={panelSlot}>
+                                                    <ShellTopSlot value={topSlot}>
+                                                        <ShellHeadSlot value={headSlot}>
+                                                            <ShellTrailAsk value={stateTrail}>
+                                                                <CommandRegistry value={commandRegistry.registry}>{node}</CommandRegistry>
+                                                            </ShellTrailAsk>
+                                                        </ShellHeadSlot>
+                                                    </ShellTopSlot>
+                                                </ShellPanelSlot>
+                                            </ShellPlaces>
                                         </ShellPanelStrip>
                                     </ShellScroller>
                                 </ShellRailMode>
@@ -730,6 +768,7 @@ export function Shell({
                     {panels}
                 </div>
                 {tabStrip(false)}
+                {placeTabs(false)}
             </div>,
         )
 
@@ -738,7 +777,7 @@ export function Shell({
     return provide(
         <div
             {...frame}
-            className="group/shell relative grid h-svh min-h-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto_auto] overflow-hidden bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-foreground"
+            className="group/shell relative grid h-svh min-h-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto_auto_auto] overflow-hidden bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-foreground"
         >
             {toggle}
             {!railHidden && (
@@ -760,9 +799,13 @@ export function Shell({
                 <div aria-hidden className={cn(STATUS_STRIP, 'col-start-2 row-start-3 hidden md:flex md:peer-empty:hidden')} />
             )}
             {tabStrip(true)}
+            {placeTabs(true)}
         </div>,
     )
 }
+
+/** How a phone reaches the app's places: the drawer alone, or a tab bar of the first places too. */
+export type PhoneNav = 'drawer' | 'tabs'
 
 export interface ShellWords {
     menu: string
@@ -775,6 +818,8 @@ export interface ShellWords {
     openPalette: string
     /** What `?` does, as the shortcuts dialog lists it. */
     openShortcuts: string
+    /** The name of the phone's tab bar of places. */
+    places: string
 }
 
 /** What a screen inside a `Shell` can open of the shell's. */
