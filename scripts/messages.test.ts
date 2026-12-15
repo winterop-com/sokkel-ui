@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { isValidElement, type ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 
+import { partMessageIds } from '../packages/core/src/lib/catalog'
 import { compileMessage, formatMessage, messageArguments } from '../packages/core/src/lib/message-format'
 
 import { PACKAGES } from './components-index'
@@ -40,6 +41,13 @@ function wordsSource(text: string, name: string): string | undefined {
     if (/[}\]]\s*$/.test(firstLine) || !/[{[(]\s*$/.test(firstLine)) return firstLine
     const end = rest.search(/^[})\]]/m)
     return rest.slice(0, end + 1)
+}
+
+/** The word at a path inside a part's words: its key at the top, `alerts.banner` below. */
+function wordAt(words: object, path: string): unknown {
+    return path
+        .split('.')
+        .reduce<unknown>((at, key) => (at !== null && typeof at === 'object' ? (at as Record<string, unknown>)[key] : undefined), words)
 }
 
 /** The text a phrase says, where it says a node (a fragment around a value) rather than a string. */
@@ -116,11 +124,10 @@ describe('the parts', () => {
     it('names the arguments of every phrase, and only of phrases', () => {
         const problems: string[] = []
         for (const { name, part, messages } of ALL) {
-            const words = part.words as Record<string, unknown>
             const args = (part.args ?? {}) as Record<string, string>
-            for (const [key, value] of Object.entries(words)) {
-                const inherited = (part.from ?? []).some((from) => (from.words as Record<string, unknown>)[key] === value)
-                if (typeof value !== 'function' || inherited) continue
+            for (const [id, value] of partMessageIds(part)) {
+                if (typeof value !== 'function') continue
+                const key = id.slice(part.id.length + 1)
                 const message = messages?.[key]
                 if (message === undefined) problems.push(`${name}_MESSAGES has no message for ${key}`)
                 else if (message !== null && args[key] === undefined) problems.push(`${name}_PART names no arguments for ${key}`)
@@ -128,9 +135,10 @@ describe('the parts', () => {
                     problems.push(`${name}_PART names arguments for ${key}, which has no message`)
             }
             for (const key of Object.keys(args))
-                if (typeof words[key] !== 'function') problems.push(`${name}_PART names arguments for ${key}, which is not a phrase`)
+                if (typeof wordAt(part.words, key) !== 'function')
+                    problems.push(`${name}_PART names arguments for ${key}, which is not a phrase`)
             for (const key of Object.keys(messages ?? {}))
-                if (typeof words[key] !== 'function') problems.push(`${name}_MESSAGES holds ${key}, which is not a phrase`)
+                if (typeof wordAt(part.words, key) !== 'function') problems.push(`${name}_MESSAGES holds ${key}, which is not a phrase`)
         }
         expect(problems).toEqual([])
     })
@@ -140,7 +148,7 @@ describe('the parts', () => {
         for (const { name, part, messages } of ALL) {
             for (const [key, message] of Object.entries(messages ?? {})) {
                 if (message === null) continue
-                const phrase = (part.words as Record<string, unknown>)[key] as (...args: unknown[]) => unknown
+                const phrase = wordAt(part.words, key) as (...args: unknown[]) => unknown
                 const names = ((part.args ?? {}) as Record<string, string>)[key]?.split(' ').filter(Boolean) ?? []
                 const unnamed = messageArguments(message).filter((arg) => !names.includes(arg))
                 if (unnamed.length > 0)
@@ -191,6 +199,21 @@ describe('the catalogs', () => {
             }
         }
         expect(problems).toEqual([])
+    })
+
+    it('write a phrase below the top by its path, from the message under that path', () => {
+        const part: FoundPart = {
+            name: 'DIGEST',
+            file: '',
+            part: {
+                id: 'digest',
+                words: { title: 'Digest', alerts: { failed: (count: number) => `${String(count)} failed` }, steps: [(job: string) => job] },
+                args: { 'alerts.failed': 'count', 'steps.0': 'job' },
+            },
+            messages: { 'alerts.failed': '{count} failed', 'steps.0': null },
+        }
+        expect(catalogOf([part])).toEqual({ 'digest.alerts.failed': '{count} failed', 'digest.title': 'Digest' })
+        expect(() => catalogOf([{ ...part, messages: { 'steps.0': null } }])).toThrow('DIGEST_MESSAGES has no message for alerts.failed')
     })
 
     it('quote plain words so they read back as themselves', () => {
