@@ -50,3 +50,6 @@ release and empties it.
   part can take any corner, and the player sets `--video-bottom-held`: the height its controls
   (while they show) and two lines of captions (while a track is on) hold at its bottom, which
   anything drawn at the bottom keeps above. The first play button stands over the overlay.
+- `ChoiceList` takes `readOnly`, such as while its form is sent: the choice stays shown and filled,
+  and a press, the arrows and Space leave it as it is (focus still moves through the rows); the
+  radio group says `aria-readonly`, and a read-only row draws no hover fill and no pointer.
