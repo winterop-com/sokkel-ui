@@ -65,6 +65,13 @@ release and empties it.
   and the English catalog is held to English's. The core's nb and fil catalogs drop the ordinal
   branches it caught in `cron.ordinal`, `repeatField.describe` and `repeatField.monthly`; what they
   say is unchanged.
+- Verified translations: `sokkel-messages --verify <locale> [id...]` (and `bun run messages
+  --verify`) records that a person who speaks the locale checked its messages, in
+  `messages/<locale>.verified.json` beside the catalog: by id, `{ "from": <the English>, "text":
+  <the translation> }` as both stood, every translated message when no id is named. An entry counts
+  only while both still match; `--check` warns of one that no longer does as a stale verification,
+  without failing. `--status` prints, per locale, how many messages are translated, stale (English
+  changed since stamped) and verified.
 
 ## Fixed
 

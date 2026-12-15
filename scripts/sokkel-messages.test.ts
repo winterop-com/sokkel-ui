@@ -152,10 +152,49 @@ describe('sokkel-messages', () => {
         expect(run('--check').status).toBe(0)
     })
 
-    it('fails where it finds no part, and on a stamp with no locale', () => {
+    it("records a speaker's check, counts it, and warns of it once either side changes", () => {
+        const source = readFileSync(join(app, 'src/run-summary.shared.ts'), 'utf8')
+        expect(run('--status').out).toContain('messages/nb.json: 5 of 5 translated, 0 stale, 0 verified')
+        expect(run('--verify', 'nb', 'runSummary.failed', 'runSummary.retry').out).toContain('Verified 2 in messages/nb.verified.json')
+        expect(read('messages/nb.verified.json')).toEqual({
+            'runSummary.failed': { from: ENGLISH['runSummary.failed'], text: NB['runSummary.failed'] },
+            'runSummary.retry': { from: "Don't retry", text: 'Ikke prøv igjen' },
+        })
+        expect(run('--status').out).toContain('messages/nb.json: 5 of 5 translated, 0 stale, 2 verified')
+
+        write('messages/nb.json', { ...NB, 'runSummary.retry': 'Ikke forsøk igjen' })
+        const reworded = run('--check')
+        expect(reworded.status).toBe(0)
+        expect(reworded.err).toContain(
+            'Stale verification: messages/nb.verified.json: runSummary.retry was verified as "Ikke prøv igjen", and the translation is now "Ikke forsøk igjen"',
+        )
+        expect(run('--status').out).toContain('5 of 5 translated, 0 stale, 1 verified')
+
+        write('messages/nb.json', NB)
+        write('src/run-summary.shared.ts', source.replace(`"Don't retry"`, `"Don't retry yet"`))
+        run()
+        const changed = run('--check')
+        expect(changed.err).toContain(
+            `Stale verification: messages/nb.verified.json: runSummary.retry was verified against "Don't retry", and the English is now "Don't retry yet"`,
+        )
+        expect(run('--status').out).toContain('5 of 5 translated, 1 stale, 1 verified')
+
+        write('src/run-summary.shared.ts', source)
+        run()
+        expect(run('--verify', 'nb').out).toContain('Verified 5 in messages/nb.verified.json')
+        const verified = run('--check')
+        expect(verified.status).toBe(0)
+        expect(verified.err).not.toContain('Stale verification')
+        expect(run('--status').out).toContain('5 of 5 translated, 0 stale, 5 verified')
+        rmSync(join(app, 'messages/nb.verified.json'))
+    })
+
+    it('fails where it finds no part, and on a stamp or verify with no locale or with another mode', () => {
         expect(run('--parts', 'lib/**/*.ts').err).toContain('No module exports a <NAME>_PART in lib/**/*.ts')
         expect(run('--stamp').status).toBe(1)
+        expect(run('--verify').err).toContain('Name a locale to verify: sokkel-messages --verify nb [id...]')
         expect(run('--check', '--stamp', 'nb').status).toBe(1)
+        expect(run('--status', '--verify', 'nb').err).toContain('Give one of --check, --status, --stamp and --verify')
     })
 })
 
