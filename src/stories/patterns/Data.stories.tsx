@@ -8,6 +8,7 @@ import { Inspector } from '@winterop-com/sokkel-ui/Inspector'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { JsonTree } from '@winterop-com/sokkel-ui/JsonTree'
 import { LogView, type LogLine } from '@winterop-com/sokkel-ui/LogView'
+import { Money } from '@winterop-com/sokkel-ui/Money'
 import { Section, Surface } from '@winterop-com/sokkel-ui/Section'
 import { Sparkline, Stat } from '@winterop-com/sokkel-ui/Stat'
 import { Timeline } from '@winterop-com/sokkel-ui/Timeline'
@@ -491,8 +492,8 @@ export const Tiles: StoryObj = {
 }
 /**
  * Tiles with long values in a row of three: a word for an empty count and a large figure. A tile's
- * value steps down a size when the tile is narrow and wraps at its spaces, so at a phone's width
- * it stays inside its card.
+ * value stays on one line and steps down the type scale by its own width, so at a phone's width it
+ * stays inside its card whole.
  */
 export const NarrowTiles: StoryObj = {
     name: 'Narrow tiles',
@@ -501,6 +502,21 @@ export const NarrowTiles: StoryObj = {
             <Stat variant="tile" label="Last failure" value="Nothing yet" note="Since Monday" />
             <Stat variant="tile" dot="var(--status-succeeded)" label="Rows exported" value="1,284,302" note="nightly-export" />
             <Stat variant="tile" dot="var(--status-queued)" label="Queued" value={42} note="Waiting for a worker" emphasis size="lg" />
+        </Columns>
+    ),
+}
+/**
+ * Sums of money in a row of three tiles, the longest ten characters: each figure keeps its digits on
+ * one line and steps down only as far as its own width needs, so at 360 the longest is a step or two
+ * smaller than the shortest, and none breaks inside the figure.
+ */
+export const MoneyTiles: StoryObj = {
+    name: 'Money tiles',
+    render: () => (
+        <Columns count={3} min="2xs" gap="md">
+            <Stat variant="tile" label="Billed" value={<Money value={9844950} currency="PHP" />} note="larkspur, November" />
+            <Stat variant="tile" label="Paid" value={<Money value={7212075} currency="PHP" />} note="Since Monday" />
+            <Stat variant="tile" label="Due" value={<Money value={950} currency="PHP" />} note="harbor" />
         </Columns>
     ),
 }

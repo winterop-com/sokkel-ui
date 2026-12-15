@@ -16,10 +16,13 @@ describe('Stat', () => {
         ]).toEqual(['arrow-down-right', 'arrow-down-right', 'arrow-up-right', 'arrow-down-right', 'arrow-right'])
     })
 
-    it("steps a tile's value down in a narrow tile and wraps it rather than run past the edge", () => {
+    it("draws a tile's value on one line, guessing its step by the tile's width until it is measured", () => {
         const html = renderToStaticMarkup(<Stat variant="tile" label="Last failure" value="Nothing yet" />)
         expect(html).toContain('@container/stat')
-        expect(html).toMatch(/class="min-w-0 text-balance wrap-break-word tabular-nums text-statistic [^"]*@max-\[8rem\]\/stat:text-page/)
+        expect(html).toMatch(
+            /class="min-w-0 font-semibold tabular-nums whitespace-nowrap text-statistic [^"]*@max-\[8rem\]\/stat:text-page/,
+        )
+        expect(html).not.toContain('wrap-break-word')
         expect(renderToStaticMarkup(<Stat label="Runs" value="40" />)).not.toContain('@container')
     })
 })

@@ -50,3 +50,14 @@ release and empties it.
   part can take any corner, and the player sets `--video-bottom-held`: the height its controls
   (while they show) and two lines of captions (while a track is on) hold at its bottom, which
   anything drawn at the bottom keeps above. The first play button stands over the overlay.
+- `Columns` takes `min="2xs"` (5rem), the narrowest column, so three figure tiles stand in a row on a
+  phone.
+
+## Fixed
+
+- A `Stat`'s value no longer breaks inside a figure: it stays on one line and steps down the type
+  scale (a tile's `text-statistic`, then `text-page`, `text-base`, `text-sm`, `text-xs`, `text-2xs`)
+  by its own measured width against the room its tile gives it, so a ten-character sum in a third of a
+  phone's width steps down while a short one beside it keeps its size. Before it is measured, such as
+  in server rendering, it takes the step the tile's width alone suggests, as before; only a value too
+  wide at the last step wraps, and then only at its spaces.
