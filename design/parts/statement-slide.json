@@ -1,0 +1,41 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "statement-slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "One thing said large, centered on the stage: a statement at the display size, or a big number in the accent at two and a half times the display size with the statement under it at the stat size, and a muted detail line.",
+    "sources": {
+        "sokkel-ui": ["packages/presentation/src/StatementSlide.tsx", "packages/presentation/src/slide-look.ts"]
+    },
+    "anatomy": {
+        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines centered both ways, 16 apart, the text centered.",
+        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
+        "figure": "The big number, the app's, when given: 2.5 × text.display (120) at 700, leading none, tabular figures, in terminal-accent.",
+        "statement": "The words, the app's: text.display (48) at 700 alone, text.stat (32) at 600 under a figure; in terminal-foreground, balanced, at most four fifths wide.",
+        "detail": "Under it, the app's: text.page (24) in terminal-muted, at most three quarters wide."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "statement": {"type": "node", "does": "What the slide says."},
+        "figure": {"type": "node", "does": "A big number over it, such as 99.8%."},
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "detail": {"type": "node", "does": "A muted line under it."}
+    },
+    "layout": {"padding": 48, "gap": 16},
+    "pieces": {
+        "figure": {"rest": {"ink": "terminal-accent", "weight": 700}},
+        "statement": {"rest": {"ink": "terminal-foreground", "weight": 700, "note": "600 under a figure."}},
+        "detail": {"rest": {"ink": "terminal-muted"}}
+    },
+    "appText": {"statement": "The words.", "figure": "The number.", "detail": "The muted line."},
+    "states": {"rest": {"means": "The slide on the stage."}},
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}

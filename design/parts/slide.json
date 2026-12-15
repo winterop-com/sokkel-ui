@@ -1,0 +1,36 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "A free slide: an optional kicker and headline at its top and the rest of the stage the app's, for a chart, a table or a picture of its own. A chart from the charts package goes in as children; the stage is dark in its own theme scope, so the chart reads the dark tokens.",
+    "sources": {"sokkel-ui": ["packages/presentation/src/Slide.tsx", "packages/presentation/src/slide-look.ts"]},
+    "anatomy": {
+        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the body taking the rest, 32 apart.",
+        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
+        "headline": "The large line, the app's: text.display (48) at 700 in terminal-foreground, balanced.",
+        "body": "The app's children, filling the rest of the slide (a positioned column, so a chart sized to its box fills it)."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "headline": {"type": "node", "does": "The slide's large line."},
+        "children": {"type": "node", "does": "What fills the slide under the header: a chart, a table, anything."}
+    },
+    "layout": {"padding": 48, "gap": 32},
+    "pieces": {"headline": {"rest": {"ink": "terminal-foreground", "weight": 700}}},
+    "appText": {"kicker": "The small line.", "headline": "The large line."},
+    "rendererSpecific": {
+        "sokkel-ui": ["The presentation package never imports the charts package: the app puts a Chart in as children."]
+    },
+    "states": {"rest": {"means": "The slide on the stage."}},
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}

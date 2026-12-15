@@ -203,6 +203,16 @@ import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@
 import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
 import { CHAPTER_BADGE_WORDS, ChapterBadge } from '@winterop-com/sokkel-ui-presentation/ChapterBadge'
 import { LowerThird, VIDEO_OVERLAY_SIZES, VIDEO_OVERLAY_TONES } from '@winterop-com/sokkel-ui-presentation/LowerThird'
+import { COMPARISON_SLIDE_WORDS, ComparisonSlide } from '@winterop-com/sokkel-ui-presentation/ComparisonSlide'
+import { Deck, DECK_VIEWS, DECK_WORDS, deckKeyAction, type DeckKeyAction } from '@winterop-com/sokkel-ui-presentation/Deck'
+import { DECK_PLAYER_WORDS } from '@winterop-com/sokkel-ui-presentation/DeckPlayer'
+import { Kicker } from '@winterop-com/sokkel-ui-presentation/Kicker'
+import { PICTURE_SLIDE_FITS } from '@winterop-com/sokkel-ui-presentation/PictureSlide'
+import { QuoteSlide } from '@winterop-com/sokkel-ui-presentation/QuoteSlide'
+import { Slide } from '@winterop-com/sokkel-ui-presentation/Slide'
+import { StatementSlide } from '@winterop-com/sokkel-ui-presentation/StatementSlide'
+import { STEPS_SLIDE_LATER, StepsSlide } from '@winterop-com/sokkel-ui-presentation/StepsSlide'
+import { TitleSlide } from '@winterop-com/sokkel-ui-presentation/TitleSlide'
 import { StatusItem, StatusLine, type StatusLineProps } from '@winterop-com/sokkel-ui/StatusLine'
 import { StatusServer } from '@winterop-com/sokkel-ui/StatusServer'
 import { TextField } from '@winterop-com/sokkel-ui/TextField'
@@ -14349,6 +14359,156 @@ const CHAPTER_BADGE_ADAPTER: Adapter = {
     },
 }
 
+// The deck and its slide layouts
+
+/** A slide layout's adapter: no words or keys of its own, its options' values, and what else to check. */
+const slideAdapter = (options: Adapter['options'], more?: () => Check[]): Adapter => ({
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options,
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {},
+    more,
+})
+
+/** Whether every key in the list is read as the action: true, or the keys read otherwise. */
+const deckKeys = (action: DeckKeyAction, keys: [string, boolean?][]) => () => {
+    const other = keys.filter(([key, shift]) => deckKeyAction(key, shift) !== action).map(([key]) => key)
+    return other.length === 0 ? (true as const) : `not ${action}: ${other.join(', ')}`
+}
+
+const KICKER_ADAPTER = slideAdapter({ tone: VIDEO_OVERLAY_TONES }, () => [
+    check('anatomy.container (in capitals)', 'true', String(/\buppercase\b/.test(classesOf(draw(Kicker, { children: 'Harbor' })[0])))),
+])
+
+const TITLE_SLIDE_ADAPTER = slideAdapter({}, () => [
+    check(
+        'anatomy.headline (a heading)',
+        'h2',
+        draw(TitleSlide, { headline: 'Nightly-export moves' }).find((element) => element.tag === 'h2')?.tag,
+    ),
+])
+
+const STATEMENT_SLIDE_ADAPTER = slideAdapter({}, () => [
+    check(
+        'anatomy.figure (in the accent)',
+        'true',
+        String(
+            classesOf(
+                draw(StatementSlide, { statement: 'of nightly runs on time', figure: '99.8%' }).find(
+                    (element) => element.attrs['data-slot'] === 'statement-figure',
+                ),
+            ).includes('text-terminal-accent'),
+        ),
+    ),
+])
+
+const QUOTE_SLIDE_ADAPTER = slideAdapter({}, () => [
+    check(
+        'anatomy.quote (a blockquote)',
+        'blockquote',
+        draw(QuoteSlide, { quote: 'It just runs.' }).find((element) => element.tag === 'blockquote')?.tag,
+    ),
+])
+
+const SLIDE_ADAPTER = slideAdapter({}, () => [
+    check(
+        "anatomy.body (the app's children)",
+        'chart',
+        draw(Slide, { headline: 'Runs', children: 'chart' }).find((element) => element.attrs['data-slot'] === 'slide-body')?.text,
+    ),
+])
+
+const STEPS_SLIDE_ADAPTER = slideAdapter({ later: STEPS_SLIDE_LATER }, () => {
+    const steps = draw(StepsSlide, { items: ['Fetch', 'Transform', 'Validate'], step: 1 })
+    return [
+        check(
+            'states (done, current, later)',
+            'done current later',
+            steps
+                .map((element) => element.attrs['data-step'])
+                .filter((state) => state !== undefined)
+                .join(' '),
+        ),
+        check('states.current (marked)', 'step', steps.find((element) => element.attrs['data-step'] === 'current')?.attrs['aria-current']),
+    ]
+})
+
+const COMPARISON_SLIDE_ADAPTER: Adapter = {
+    ...slideAdapter({}, () => [
+        check(
+            'states.before (the after side out of the reading order)',
+            'true',
+            draw(ComparisonSlide, { before: 'A cron line', after: 'A scheduled job', revealed: false }).find(
+                (element) => element.attrs['data-slot'] === 'comparison-after',
+            )?.attrs['aria-hidden'],
+        ),
+    ]),
+    wordObjects: { COMPARISON_SLIDE_WORDS },
+    complete: ['COMPARISON_SLIDE_WORDS'],
+    words: { before: 'COMPARISON_SLIDE_WORDS.before', after: 'COMPARISON_SLIDE_WORDS.after' },
+}
+
+const PICTURE_SLIDE_ADAPTER = slideAdapter({ fit: PICTURE_SLIDE_FITS, tone: VIDEO_OVERLAY_TONES, size: VIDEO_OVERLAY_SIZES })
+
+const DECK_ADAPTER: Adapter = {
+    wordObjects: { DECK_WORDS },
+    complete: ['DECK_WORDS'],
+    words: {
+        ...Object.fromEntries(
+            Object.keys(DECK_WORDS)
+                .filter((key) => key !== 'slideOf' && key !== 'stepOf')
+                .map((key) => [key, `DECK_WORDS.${key}`]),
+        ),
+        slideOf: [
+            'DECK_WORDS.slideOf',
+            (said: (number: number, count: number) => string, fill) => said(Number(fill.number), Number(fill.count)),
+        ],
+        stepOf: [
+            'DECK_WORDS.stepOf',
+            (said: (number: number, count: number) => string, fill) => said(Number(fill.number), Number(fill.count)),
+        ],
+    },
+    options: { view: DECK_VIEWS },
+    size: () => skip('preview'),
+    paint: () => skip('preview'),
+    effect: () => skip('preview'),
+    keys: {
+        'ArrowRight, ArrowDown, PageDown, Space': deckKeys('next', [['ArrowRight'], ['ArrowDown'], ['PageDown'], [' ']]),
+        'ArrowLeft, ArrowUp, PageUp, Shift+Space': deckKeys('previous', [['ArrowLeft'], ['ArrowUp'], ['PageUp'], [' ', true]]),
+        Home: deckKeys('first', [['Home']]),
+        End: deckKeys('last', [['End']]),
+        F: deckKeys('fullscreen', [['f'], ['F']]),
+        P: deckKeys('presenter', [['p'], ['P']]),
+        'C (the deck has captions)': deckKeys('captions', [['c'], ['C']]),
+    },
+    more: () => {
+        const deck = draw(Deck, { slides: [{ content: 'Nightly-export moves' }, { content: 'Four steps' }] })
+        return [
+            check(
+                'anatomy.container (a region named Slides)',
+                'Slides',
+                deck.find((element) => element.attrs['data-slot'] === 'deck')?.attrs['aria-label'],
+            ),
+            check(
+                'anatomy.progress (along the foot)',
+                'true',
+                String(deck.some((element) => element.attrs['data-slot'] === 'deck-progress')),
+            ),
+        ]
+    },
+}
+
+const DECK_PLAYER_ADAPTER: Adapter = {
+    ...slideAdapter({}),
+    wordObjects: { DECK_PLAYER_WORDS },
+    complete: ['DECK_PLAYER_WORDS'],
+    words: { narration: 'DECK_PLAYER_WORDS.narration' },
+}
+
 // Shell panel
 
 /** A shell with a screen's panel, on a window as wide as `width`, open as `open` holds it. */
@@ -16664,6 +16824,16 @@ const ADAPTERS: Record<string, Adapter> = {
     countdown: COUNTDOWN_ADAPTER,
     'lower-third': LOWER_THIRD_ADAPTER,
     'chapter-badge': CHAPTER_BADGE_ADAPTER,
+    kicker: KICKER_ADAPTER,
+    'title-slide': TITLE_SLIDE_ADAPTER,
+    'statement-slide': STATEMENT_SLIDE_ADAPTER,
+    'quote-slide': QUOTE_SLIDE_ADAPTER,
+    slide: SLIDE_ADAPTER,
+    'steps-slide': STEPS_SLIDE_ADAPTER,
+    'comparison-slide': COMPARISON_SLIDE_ADAPTER,
+    'picture-slide': PICTURE_SLIDE_ADAPTER,
+    deck: DECK_ADAPTER,
+    'deck-player': DECK_PLAYER_ADAPTER,
     'shell-panel': SHELL_PANEL_ADAPTER,
     'slider-field': SLIDER_FIELD_ADAPTER,
     tour: TOUR_ADAPTER,

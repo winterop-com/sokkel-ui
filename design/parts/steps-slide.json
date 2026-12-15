@@ -1,0 +1,90 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "steps-slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "Numbered steps revealed one by one, as a broadcast explainer walks through them: each step's number in a square tile and its text large beside it, the current step's tile in the accent and the others on a raised neutral ground, the steps done shown in full and the ones to come dimmed or hidden. In a deck it follows the slide's step, so a slide of four steps takes four presses; outside one it shows every step.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/presentation/src/StepsSlide.tsx",
+            "packages/presentation/src/StepsSlide.shared.ts",
+            "packages/presentation/src/slide-look.ts",
+            "packages/presentation/src/slide-step.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the list centered in the rest, 32 apart.",
+        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
+        "headline": "The large line, the app's: text.display (48) at 700 in terminal-foreground, balanced.",
+        "item": "A step: its tile, then its text, 24 apart (20 past four steps); the items 16 apart (12 past four).",
+        "tile": "The step's number, drawn for the eye alone: a square 56 (44 past four steps), rounded by radius-surface, the number at 700 in tabular figures at text.page (text.base past four).",
+        "text": "The step's words, the app's: text.stat (32) at 600 (text.page past four) in terminal-foreground."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "items": {"type": "rows", "does": "The steps' words, in order."},
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "headline": {"type": "node", "does": "The slide's large line."},
+        "step": {
+            "type": "number",
+            "does": "The current step, from 0; left out, the deck's step for the slide, and every step shown outside a deck."
+        },
+        "later": {
+            "values": ["dimmed", "hidden"],
+            "default": "dimmed",
+            "does": "How the steps to come show: dimmed to 40%, or hidden in their places (out of the reading order) so the list does not move as they come in."
+        }
+    },
+    "layout": {
+        "padding": 48,
+        "gap": 32,
+        "tile": {"value": 56, "note": "44 past four steps."},
+        "reveal": {
+            "value": "motion-base",
+            "note": "Opacity, ground and ink eased out as a step comes in; at once under reduced motion."
+        }
+    },
+    "states": {
+        "rest": {"means": "The slide with its steps."},
+        "done": {
+            "means": "A step before the current one: its tile raised, its text in full.",
+            "reached": "a step before the current"
+        },
+        "current": {
+            "means": "The step being told: its tile in the accent, marked as the current step.",
+            "reached": "the current step"
+        },
+        "later": {
+            "means": "A step to come: dimmed, or hidden in its place.",
+            "reached": "a step after the current",
+            "effect": {"opacity": 0.4}
+        }
+    },
+    "pieces": {
+        "tile": {
+            "rest": {
+                "ground": "terminal-foreground/10",
+                "ink": "terminal-foreground",
+                "radius": "radius-surface",
+                "weight": 700
+            },
+            "current": {"ground": "terminal-accent", "ink": "terminal", "radius": "radius-surface", "weight": 700}
+        },
+        "text": {"rest": {"ink": "terminal-foreground", "weight": 600}}
+    },
+    "appText": {"items": "The steps' words.", "kicker": "The small line.", "headline": "The large line."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "It reads the slide's step through useSlideStep, which Deck provides; the current item carries aria-current=\"step\"."
+        ]
+    },
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}

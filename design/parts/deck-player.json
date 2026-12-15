@@ -1,0 +1,41 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "deck-player",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "A deck played to a narration: the deck, timed by its cues, with the core's audio player as a card under it. The player's position drives the slide and step, a key or a deck button seeks the narration, and the captions run under the slide.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/presentation/src/DeckPlayer.tsx",
+            "packages/presentation/src/DeckPlayer.shared.ts",
+            "packages/presentation/src/Deck.tsx",
+            "packages/core/src/components/media/AudioPlayer.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "A deck part, timed.",
+        "player": "Under the deck's controls, an audio-player at its card variant, labelled Narration, its waveform and duration the app's."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "src": {"type": "text", "does": "The narration's address."},
+        "cues": {"type": "rows", "does": "The slide and step at each second of the narration."},
+        "waveform": {"type": "rows", "does": "The narration's waveform for the player, when the app has one."},
+        "duration": {"type": "number", "does": "The narration's length in seconds, before it loads."}
+    },
+    "words": {"narration": "Narration"},
+    "messages": {"narration": {"id": "deckPlayer.narration", "en": "Narration"}},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "It takes every Deck option but the timing ones and foot; useMediaPosition(element) reads the element's currentTime each frame while it plays and on its seeks."
+        ]
+    },
+    "states": {"rest": {"means": "The slide on the stage."}},
+    "keyboard": [],
+    "drift": []
+}

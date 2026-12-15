@@ -1,0 +1,36 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "title-slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "A deck's opening slide: a kicker, a headline half again as large as the display size, and a muted subtitle under it, stacked at the stage's start and centered from top to bottom.",
+    "sources": {"sokkel-ui": ["packages/presentation/src/TitleSlide.tsx", "packages/presentation/src/slide-look.ts"]},
+    "anatomy": {
+        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines stacked 16 apart and centered from top to bottom.",
+        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
+        "headline": "The title, the app's: 1.5 × text.display (72) at 700, leading tight, balanced, in terminal-foreground.",
+        "subtitle": "Under it, the app's: text.page (24) in terminal-muted, at most four fifths of the slide wide."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "headline": {"type": "node", "does": "The title."},
+        "subtitle": {"type": "node", "does": "The line under the title."}
+    },
+    "layout": {"padding": 48, "gap": 16},
+    "pieces": {
+        "headline": {"rest": {"ink": "terminal-foreground", "weight": 700}},
+        "subtitle": {"rest": {"ink": "terminal-muted"}}
+    },
+    "appText": {"kicker": "The small line.", "headline": "The title.", "subtitle": "The line under it."},
+    "states": {"rest": {"means": "The slide on the stage."}},
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}

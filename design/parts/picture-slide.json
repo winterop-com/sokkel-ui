@@ -1,0 +1,64 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "picture-slide",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
+        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+    },
+    "summary": "A picture filling the slide with a lower third on it, as a documentary names the place on screen: the picture covers the stage (or fits inside it), and a lower-third with the app's kicker and headline slides in over its lower start corner, from the slide's second step when it has two.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/presentation/src/PictureSlide.tsx",
+            "packages/presentation/src/PictureSlide.shared.ts",
+            "packages/presentation/src/LowerThird.tsx",
+            "packages/presentation/src/slide-step.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "The slide, filling the stage on the terminal ground, clipping the picture.",
+        "picture": "The app's picture, filling the slide: covering it, cropped, or fitting inside it on the terminal ground; or the app's own drawing in its place.",
+        "lower-third": "A lower-third part over the picture, its kicker and headline the app's, kept above the captions the deck holds at its bottom."
+    },
+    "standsOn": {"default": "terminal"},
+    "options": {
+        "src": {"type": "text", "does": "The picture's address."},
+        "alt": {"type": "text", "does": "What the picture shows, for a screen reader; empty when the headline says it."},
+        "picture": {"type": "node", "does": "The app's own drawing in the picture's place."},
+        "fit": {
+            "values": ["cover", "contain"],
+            "default": "cover",
+            "does": "Whether the picture covers the slide, cropped, or fits inside it."
+        },
+        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "headline": {"type": "node", "does": "The slide's large line."},
+        "tone": {
+            "values": ["primary", "neutral", "warning", "critical"],
+            "default": "primary",
+            "does": "The lower third's tone."
+        },
+        "size": {"values": ["sm", "md", "lg"], "default": "md", "does": "The lower third's size."},
+        "open": {
+            "type": "boolean",
+            "does": "Whether the lower third shows; left out, from the deck slide's second step when it has two, else always."
+        }
+    },
+    "states": {
+        "rest": {"means": "The picture with its lower third."},
+        "bare": {
+            "means": "The picture alone, the lower third hidden as lower-third hides.",
+            "reached": "open false, or the first step of a two-step deck slide"
+        }
+    },
+    "appText": {
+        "headline": "The lower third's large line.",
+        "kicker": "Its small line.",
+        "alt": "What the picture shows."
+    },
+    "keyboard": [],
+    "words": {},
+    "messages": {},
+    "drift": []
+}
