@@ -13,6 +13,13 @@ release and empties it.
 
 ## Added
 
+- `sokkel-messages`, a bin in `@winterop-com/sokkel-ui`: the library's catalog tool run over an
+  app's own words, kept in the library's shape (`<NAME>_PART` and `<NAME>_MESSAGES` beside each
+  `<NAME>_WORDS`). `sokkel-messages --parts 'src/**/*.{ts,tsx}' --out messages` writes
+  `messages/en.json`; `--check` fails a catalog the parts no longer make and a translation with an id
+  the English lacks, a missing id, a message that does not parse, other arguments than the English,
+  or English changed since it was translated; `--stamp nb [id...]` records the English a translation
+  was made from. It runs with bun (`bun run`, `bunx` or a package script), which must be installed.
 - A phrase in a group or a list of a part's words is translated: `WordsPart.args` and
   `WordMessages` (`@winterop-com/sokkel-ui/lib/words`) name it by its path inside the words
   (`args: { 'alerts.failed': 'count', 'steps.0': 'job' }`), `translateWords` and `partMessageIds`
