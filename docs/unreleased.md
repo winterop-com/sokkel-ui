@@ -3,6 +3,14 @@
 What changed since 0.41.7, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Breaking
+
+- An app's own `WordsPart` whose words always hold a phrase in a group or a list now names that
+  phrase's arguments in `args` by its path (`'alerts.failed': 'count'`), and its `WordMessages` its
+  message, or it fails to compile; before, such a phrase was never translated. `WordsPart` is now a
+  type rather than an interface, so `args` is read off a `WordsPart<W>` of a generic `W` only after
+  narrowing it to `WordsPart<object>`. A part with no phrase below the top compiles as before.
+
 ## Added
 
 - A phrase in a group or a list of a part's words is translated: `WordsPart.args` and
@@ -11,7 +19,7 @@ release and empties it.
   (`lib/catalog`) read the names there, and `bun run messages` writes its message under that id. A
   part whose words hold such a phrase must name it, or it fails to compile; a phrase under an optional
   word (a nested part's `Partial` words) may be named. `NestedPhrasePaths<W>` gives the paths. A
-  part with no phrase below the top is typed as before.
+  part with no phrase below the top is typed as before (see Breaking for one that has one).
 - `DataTable`'s column `stackLabel` takes a function, `(value, row) => ReactNode`, beside `true`
   and a word: it says the whole fact on a stacked card, value and name, so the name can follow the
   value ("1 run", "3 runs", "No runs"; a plural from `formatMessage` in
