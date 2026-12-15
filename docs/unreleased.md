@@ -53,3 +53,14 @@ release and empties it.
 - `ChoiceList` takes `readOnly`, such as while its form is sent: the choice stays shown and filled,
   and a press, the arrows and Space leave it as it is (focus still moves through the rows); the
   radio group says `aria-readonly`, and a read-only row draws no hover fill and no pointer.
+
+## Fixed
+
+- `BarList`'s quiet bars (every bar but the chosen one) are drawn in `muted-foreground` at 75
+  percent rather than 40, so they keep 3:1 against their track in every theme, light and dark; in
+  dark they were barely brighter than the track.
+- `sokkelStyles()` (`@winterop-com/sokkel-ui/vite`) draws a part the app starts to import while the
+  dev server runs, after the page loads again, without a restart. In the dev server it now writes the
+  parts' lists to a file in Vite's cache folder (`node_modules/.vite/sokkel-ui/sources.css`) that the
+  stylesheet imports, since Tailwind builds a stylesheet again only when a file it read changes on
+  disk. Builds are as before.

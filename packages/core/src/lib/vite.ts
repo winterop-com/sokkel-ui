@@ -12,7 +12,7 @@
  *   import { sokkelStyles } from '@winterop-com/sokkel-ui/vite'
  *   export default { plugins: [sokkelStyles(), tailwindcss()] }
  */
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
@@ -37,6 +37,9 @@ const NOT_CODE = /\.(?:test|spec|stories|d)\.[cm]?[jt]sx?$/
 const OUTPUT = new Set(['node_modules', 'dist', 'build', 'coverage', 'storybook-static'])
 /** The folders left out of an installed package, whose built output is its code. */
 const INSTALLED = new Set(['node_modules'])
+
+/** A path with forward slashes, as a stylesheet's import takes it on every system. */
+const slashed = (path: string) => path.replaceAll('\\', '/')
 
 const isLibrary = (name: string) => name === CORE || name.startsWith(`${CORE}-`)
 
@@ -130,8 +133,24 @@ export function leanStylesheet(css: string, lists: readonly string[]): string | 
 }
 
 /**
+ * Writes `text` to `file` unless it already holds it, so the file's time moves only when its text
+ * changes.
+ */
+function writeChanged(file: string, text: string): void {
+    try {
+        if (readFileSync(file, 'utf8') === text) return
+    } catch {
+        mkdirSync(dirname(file), { recursive: true })
+    }
+    writeFileSync(file, text)
+}
+
+/**
  * The plugin: put it before `tailwindcss()` in `plugins`. In the dev server a change to the app's
  * code that adds or drops an import of the library, a new file's included, writes the stylesheet again.
+ * There the lists go into a file of their own in Vite's cache folder, which the stylesheet imports:
+ * Tailwind builds a stylesheet again only when a file it read changed on disk, not when a plugin
+ * hands it other text, so the lists' file changing is what makes it draw a newly imported part.
  */
 export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
     let config: ResolvedConfig | undefined
@@ -141,6 +160,8 @@ export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
     const dirs = () => (options.dirs ?? ['.']).map((dir) => (isAbsolute(dir) ? dir : resolve(config?.root ?? '.', dir)))
     const scan = () => importedModules(dirs(), new Set(config === undefined ? [] : [resolve(config.root, config.build.outDir)]))
     const clean = (id: string) => id.replace(/\?.*$/, '')
+    // In the dev server, the file the lists are written to, which a stylesheet imports in their place.
+    const listsFile = () => (config?.command === 'serve' ? join(config.cacheDir, 'sokkel-ui', 'sources.css') : undefined)
     return {
         name: 'sokkel-ui:styles',
         enforce: 'pre',
@@ -158,14 +179,22 @@ export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
                 modules ??= scan()
                 const lists: string[] = []
                 const addons = new Set<string>()
+                // Each list's file, as the dev server's lists file imports it.
+                const found: string[] = []
                 for (const module of modules) {
                     const [, pkg, path] = /^(@winterop-com\/[^/]+)\/(.+)$/.exec(module) ?? []
                     if (pkg === undefined) continue
                     if (pkg !== CORE) addons.add(pkg)
                     const list = `${pkg}/sources/${path}.css`
                     const resolved = await this.resolve(list, id)
-                    if (resolved !== null && existsSync(clean(resolved.id))) lists.push(list)
+                    if (resolved !== null && existsSync(clean(resolved.id))) {
+                        lists.push(list)
+                        found.push(clean(resolved.id))
+                    }
                 }
+                const written = listsFile()
+                if (written !== undefined) writeChanged(written, found.map((path) => `@import '${slashed(path)}';\n`).join(''))
+                const imports = written === undefined ? lists : [slashed(written)]
                 // A library's styles.css imported from the app's code is the module itself: the core's
                 // is rewritten whole, and an add-on's left empty.
                 const styles = async (pkg: string) => {
@@ -173,9 +202,9 @@ export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
                     return resolved !== null && clean(resolved.id) === file
                 }
                 let lean: string | undefined
-                if (await styles(CORE)) lean = [`@import './base.css';`, ...lists.map((list) => `@import '${list}';`)].join('\n') + '\n'
+                if (await styles(CORE)) lean = [`@import './base.css';`, ...imports.map((list) => `@import '${list}';`)].join('\n') + '\n'
                 else if ((await Promise.all([...addons].map(styles))).some(Boolean)) lean = '\n'
-                else if (!file.includes('/node_modules/')) lean = leanStylesheet(code, lists)
+                else if (!file.includes('/node_modules/')) lean = leanStylesheet(code, imports)
                 if (lean === undefined) return
                 rewritten.add(file)
                 return { code: lean, map: null }
