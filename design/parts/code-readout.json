@@ -1,0 +1,99 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "code-readout",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "16cb182"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+    },
+    "summary": "A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code: large in the code face, its characters spaced and, with group, set in groups, its label over it, a button that copies it at the label's end, and a note under it. A screen reader hears it one character at a time. expired draws a code that no longer works quiet, without the copy button, and says so beside the label.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/CodeReadout.tsx",
+            "packages/core/src/components/CodeReadout.shared.ts",
+            "packages/core/src/components/CopyButton.tsx"
+        ]
+    },
+    "anatomy": {
+        "container": "A column, 4 apart, standing in whatever holds it.",
+        "tile": "With variant tile, the container as a card of its own: on card with a border-strong edge, rounded by radius-surface, padded 16, in card-foreground.",
+        "label": "What the code is for, wrapping, with the expired word after it 8 apart: plain, text.xs in muted-foreground; as a tile, text.label in foreground.",
+        "expired": "With expired: words.expired beside the label, text.xs at 500 in muted-foreground.",
+        "copy": "parts/button's ghost xs copy button at the label row's end (CopyButton), saying words.copy and then words.copied; none when expired or copy is false.",
+        "code": "The code in the code face, its letters spaced widest, in tabular figures: text.statistic, or text.statistic-hero at lg; 4 more above it in a tile. With group, its characters in groups of that many, half a character apart, each kept on one line, wrapping between groups. In foreground, or faint when expired. Hidden from a screen reader, which hears the code one character at a time instead.",
+        "note": "A line under the code: plain, text.xs; as a tile, text.help; in muted-foreground, wrapping."
+    },
+    "standsOn": {"default": "background", "code": "card", "label": "card", "note": "card", "expired": "card"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {"type": "text", "does": "The code, as it is typed: 481226, H4RB-7Q2X."},
+        "label": {"type": "node", "does": "What the code is for."},
+        "note": {"type": "node", "does": "A line under the code: what to do with it, or how long it works."},
+        "group": {
+            "type": "number",
+            "does": "The characters in groups of this many, as 481 226; one group without it, or when it is as long as the code."
+        },
+        "expired": {
+            "type": "boolean",
+            "default": false,
+            "does": "The code no longer works: drawn faint, without its copy button, words.expired beside the label."
+        },
+        "copy": {"type": "boolean", "default": true, "does": "A button that copies the code."},
+        "size": {
+            "values": ["md", "lg"],
+            "default": "md",
+            "does": "lg draws the code at the hero size, the one thing on a screen to read out."
+        },
+        "variant": {
+            "values": ["plain", "tile"],
+            "default": "plain",
+            "does": "plain sits in whatever holds it; tile is a card of its own, as parts/stat's tile is."
+        }
+    },
+    "sizes": {
+        "md": {"gap": 4, "text": "text.statistic"},
+        "lg": {"gap": 4, "text": "text.statistic-hero"},
+        "tile": {"padX": 16, "padY": 16, "radius": "radius-surface"}
+    },
+    "states": {
+        "rest": {"means": "A code that works."},
+        "expired": {
+            "means": "A code that no longer works: quiet, no copy button, the word beside the label.",
+            "reached": "expired"
+        }
+    },
+    "pieces": {
+        "tile": {
+            "rest": {
+                "ground": "card",
+                "edge": "border-strong",
+                "ink": "card-foreground",
+                "radius": "radius-surface",
+                "note": "With variant tile."
+            }
+        },
+        "label": {"rest": {"ink": "muted-foreground", "note": "plain; foreground in a tile."}},
+        "expired": {"rest": {"ink": "muted-foreground"}},
+        "code": {
+            "rest": {"ink": "foreground"},
+            "expired": {"ink": "faint", "note": "Quiet: a code that no longer works."}
+        },
+        "note": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [{"keys": ["Enter", "Space"], "does": "Copies the code.", "when": "the copy button has focus"}],
+    "words": {"expired": "Expired", "copy": "Copy", "copied": "Copied"},
+    "messages": {
+        "expired": {"id": "codeReadout.expired", "en": "Expired"},
+        "copy": {"id": "copyButton.copy", "en": "Copy"},
+        "copied": {"id": "copyButton.copied", "en": "Copied"}
+    },
+    "appText": {"label": "What the code is for.", "note": "What to do with the code."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "A screen reader hears spokenCode's text in a visually hidden span (481226 as 4 8 1 2 2 6); codeChunks sets the groups. The copy button is CopyButton, whose words keep their own ids."
+        ]
+    },
+    "drift": []
+}

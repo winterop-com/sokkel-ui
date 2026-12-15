@@ -1,0 +1,146 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "one-time-code-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "f8cbe49"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83", "note": "Not built yet."},
+        "sokkel-tui": {"state": "missing", "as_of": "c350c86", "note": "Not built yet."}
+    },
+    "summary": "A short code typed into its places, such as the one-time code a sign-in sends: a field (parts/text-field's label, hint, description, help and issues) holding a row of places, one character each, read from one input. Digits only by default, with the number keyboard on a phone, and autocomplete one-time-code, so a phone offers the code from a message; a code pasted whole fills every place. The app's refusal (error) edges every place and is said under them.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/OneTimeCodeField.tsx",
+            "packages/core/src/components/OneTimeCodeField.shared.ts",
+            "packages/core/src/components/ui/input-otp.tsx",
+            "packages/core/src/components/Field.tsx"
+        ]
+    },
+    "anatomy": {
+        "field": "parts/text-field's field: the label with its hint and required mark, the description, the help and the issues, the issues said under the places by default.",
+        "places": "One square box a character, density.control on a side, in groups set side by side 8 apart; a group's boxes share their edges, its first and last rounded by radius-control. The character in the code face at text.base, centered. The row wraps where the field is narrower than it.",
+        "active": "The place the next character goes into while the input has focus: its edge in ring with a 3 ring in ring at 50 percent, drawn over its neighbours, and a caret blinking in it while it is empty.",
+        "separator": "Between groups: a dash glyph, 16, in the field's ink; a separator role.",
+        "input": "One input under the places, which takes the typing, the paste and the phone's offered code; the places draw what it holds. autocomplete one-time-code, inputmode numeric for digits and text for alphanumeric."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {
+            "type": "text",
+            "does": "The code typed so far, held from outside with onValueChange, or started at defaultValue (empty).",
+            "sokkel-ui": "value, defaultValue, onValueChange"
+        },
+        "onComplete": {"type": "callback", "does": "Hears the code once every place is filled, such as to send it."},
+        "length": {"type": "number", "default": 6, "does": "How many characters the code has: one place each."},
+        "groups": {
+            "type": "rows",
+            "does": "How the places are grouped, as [3, 3] for two groups of three with a dash between; groups that do not add up to length are one group, as is none."
+        },
+        "characters": {
+            "values": ["digits", "alphanumeric"],
+            "default": "digits",
+            "does": "What a place takes: digits, with the number keyboard on a phone, or letters and digits; a character it does not take is not typed."
+        },
+        "label": {
+            "type": "text",
+            "does": "The field's label, with hint, description and help, as parts/text-field takes them."
+        },
+        "required": {"type": "boolean", "default": false, "does": "Marks the label, as parts/text-field."},
+        "requiredMark": {
+            "values": ["star", "word"],
+            "default": "star",
+            "does": "How required is marked, as parts/text-field."
+        },
+        "issues": {
+            "type": "rows",
+            "does": "The app's issues; error is one critical issue, such as the server's word that the code is wrong.",
+            "sokkel-ui": "error, issues, issueOpen, onIssueOpenChange"
+        },
+        "issuePlacement": {
+            "values": ["below", "mark"],
+            "default": "below",
+            "does": "Where the issues are said: as lines under the places in their ink, as the places stand narrower than the row, or behind the issue mark at the row's end."
+        },
+        "reason": {
+            "type": "node",
+            "does": "Why the code cannot be typed now: the field is shut and says why on hover, focus and a tap, and the reason is its description, as a shut button's is."
+        },
+        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used."},
+        "autoFocus": {"type": "boolean", "default": false, "does": "Takes the focus as it is drawn."}
+    },
+    "sizes": {
+        "place": {
+            "height": "density.control",
+            "width": "density.control",
+            "text": "text.base",
+            "radius": "radius-control",
+            "note": "A group's first and last place rounded at their outer corners; places within a group share an edge."
+        },
+        "row": {"gap": 8, "icon": 16, "note": "gap between groups and around a separator; icon the separator's dash."}
+    },
+    "states": {
+        "rest": {"means": "Empty, or holding the characters typed so far."},
+        "active": {
+            "means": "The place the next character goes into, while the input has focus.",
+            "reached": "focus, or a press on the places",
+            "on": "any"
+        },
+        "invalid": {
+            "means": "The app's error or a critical issue: every place edged in critical.",
+            "reached": "error, or a critical issue"
+        },
+        "disabled": {
+            "means": "Cannot be used: the row faded.",
+            "reached": "disabled or reason",
+            "effect": {"piece": "places", "opacity": "disabled-opacity", "cursor": "not-allowed"}
+        }
+    },
+    "pieces": {
+        "places": {
+            "rest": {
+                "edge": "input",
+                "ink": "inherit",
+                "radius": "radius-control",
+                "note": "The page's ink; in the dark scheme the ground is input at 30 percent."
+            },
+            "active": {"edge": "ring", "ring": {"color": "ring/50", "width": 3}},
+            "invalid": {"edge": "critical/80"},
+            "invalid+active": {"edge": "critical", "ring": {"color": "invalid-ring", "width": 3}},
+            "disabled": {"opacity": "disabled-opacity"}
+        },
+        "separator": {"rest": {"ink": "inherit"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Focuses the code's one input, whose places are drawn from it, then the issue mark when the issues are behind one."
+        }
+    ],
+    "words": {
+        "required": "required",
+        "issueCritical": "Error: ",
+        "issueWarning": "Warning: ",
+        "errors": {"one": "{count} error", "other": "{count} errors"},
+        "warnings": {"one": "{count} warning", "other": "{count} warnings"}
+    },
+    "messages": {
+        "required": {"id": "field.required", "en": "required"},
+        "issueCritical": {"id": "issue.issueCritical", "en": "Error: "},
+        "issueWarning": {"id": "issue.issueWarning", "en": "Warning: "},
+        "errors": {"id": "issueCount.errors", "en": "{count, plural, one {# error} other {# errors}}"},
+        "warnings": {"id": "issueCount.warnings", "en": "{count, plural, one {# warning} other {# warnings}}"}
+    },
+    "samples": {
+        "errors": [{"with": {"count": 1}, "says": "1 error"}, {"with": {"count": 3}, "says": "3 errors"}],
+        "warnings": [{"with": {"count": 1}, "says": "1 warning"}, {"with": {"count": 3}, "says": "3 warnings"}]
+    },
+    "appText": {"label": "The field's label, hint, description and help.", "error": "Why the code is refused."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Drawn with input-otp's OTPInput: one transparent input over the places, which read its value and caret; its pattern is REGEXP_ONLY_DIGITS or REGEXP_ONLY_DIGITS_AND_CHARS."
+        ]
+    },
+    "drift": []
+}

@@ -1,0 +1,80 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "map-search",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
+        "sokkel-egui": {"state": "missing", "as_of": "9bb6d83"},
+        "sokkel-tui": {"state": "missing", "as_of": "3c101e9"}
+    },
+    "summary": "A place search over a map, beside the go-to field: what is typed goes to the app's own search (the app brings the geocoder), the places it finds are listed under the field, and choosing one flies the map there, framing a place's bounds or going to its position, holding the camera from then on.",
+    "sources": {"sokkel-ui": ["packages/maps/src/MapSearch.tsx", "packages/core/src/components/Search.tsx"]},
+    "anatomy": {
+        "container": "A card in its corner, the top left by default: 224 wide at most, card at 95 percent, padded 4, rounded by radius-surface, with the surface's elevation and a 1 ring of foreground at 10 percent.",
+        "field": "The page search's field (a glyph, the text, a clear button once there is text), words.placeholder while empty.",
+        "results": "The page search's list under the field, drawn inside the map: one group headed words.places, each place a row with its icon, its title with the words typed marked, and its line and fact; Searching, nothing matches and Retry as the page search says them."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "search": {
+            "type": "callback",
+            "does": "Answers what is typed with the places it names, at once or later, given a signal that aborts when a newer query replaces it. Each place a result { id, title, detail?, meta?, icon? } with a position, bounds, or both."
+        },
+        "onSelect": {"type": "callback", "does": "Called with each place chosen, as the map starts toward it."},
+        "corner": {
+            "type": "text",
+            "values": ["top-left", "top-right", "bottom-left", "bottom-right"],
+            "default": "top-left",
+            "does": "Where it stands."
+        },
+        "zoom": {
+            "type": "number",
+            "default": 12,
+            "does": "The zoom it flies to for a place with a position alone, unless the map is in closer already; the deepest it frames bounds at."
+        },
+        "debounce": {
+            "type": "number",
+            "does": "Milliseconds of quiet typing before the search is asked again; the page search's own otherwise."
+        },
+        "minQuery": {"type": "number", "default": 2, "does": "Characters needed before the search is asked."}
+    },
+    "sizes": {"container": {"width": 224, "padX": 4, "padY": 4, "radius": "radius-surface"}},
+    "states": {
+        "rest": {"means": "The field, empty or holding the place last chosen."},
+        "open": {
+            "means": "Places are listed under the field.",
+            "reached": "typing, a press on the field or the down arrow"
+        }
+    },
+    "pieces": {
+        "container": {
+            "rest": {"ground": "card/95", "radius": "radius-surface", "ring": {"color": "foreground/10", "width": 1}}
+        }
+    },
+    "keyboard": [
+        {"keys": ["ArrowDown", "ArrowUp"], "does": "Moves through the places listed.", "when": "the field has focus"},
+        {
+            "keys": ["Enter"],
+            "does": "Chooses the highlighted place and flies there.",
+            "when": "the field has focus and places are listed"
+        },
+        {
+            "keys": ["Escape"],
+            "does": "Closes the list; a second Escape clears the field.",
+            "when": "the field has focus"
+        }
+    ],
+    "words": {"placeholder": "Search places", "places": "Places"},
+    "messages": {
+        "placeholder": {"id": "mapSearch.placeholder", "en": "Search places"},
+        "places": {"id": "mapSearch.places", "en": "Places"}
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Built on the core's Search, whose words (search.*) it says for searching, nothing matching and failing; the field's `/` shortcut is off, and the results are portalled into the map so they show in its full screen.",
+            "A place with bounds is framed by maplibre's fitBounds with 48 pixels round it; one with a position alone is flown to, both over 900 ms."
+        ]
+    },
+    "drift": []
+}

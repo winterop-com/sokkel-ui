@@ -73,6 +73,12 @@
             "default": "1",
             "does": "The weekday the calendar's weeks start on: 1 Monday, 0 Sunday."
         },
+        "zone": {"type": "text", "does": "The IANA zone a day is read in when valueAs is instant: Europe/Oslo, UTC."},
+        "valueAs": {
+            "values": ["day", "instant"],
+            "default": "day",
+            "does": "What the value is: day, a day with no zone (2026-11-09); or instant, an ISO 8601 instant, read as the day it falls on in zone and given back as that day's first moment there (2026-11-08T23:00:00Z for 9 November in Oslo); value, min and max are then instants."
+        },
         "open": {
             "type": "boolean",
             "does": "Whether the calendar is open, held from outside with onOpenChange; it starts at defaultOpen otherwise.",
@@ -85,6 +91,11 @@
             "does": "Marks the label (parts/text-field) and takes away the clear button."
         },
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used: faded, no buttons."},
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
+        },
         "readOnly": {
             "type": "boolean",
             "default": false,
@@ -97,6 +108,11 @@
         "issues": {
             "type": "rows",
             "does": "The app's issues, with the field's own: parts/text-field's issue mark says the worst."
+        },
+        "issuePlacement": {
+            "values": ["mark", "below"],
+            "default": "mark",
+            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
         },
         "onIssueChange": {
             "type": "callback",
@@ -329,7 +345,8 @@
     },
     "appText": {
         "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
-        "error": "Why the app refuses the value."
+        "error": "Why the app refuses the value.",
+        "reason": "Why it cannot be used now, in the app's words."
     },
     "rendererSpecific": {
         "sokkel-ui": [

@@ -35,7 +35,12 @@
         "suggestions": {"type": "rows", "does": "Tags offered as the viewer types."},
         "max": {"type": "number", "does": "The most tags it takes."},
         "normalize": {"type": "callback", "does": "Turns what is typed into a tag; trimmed by default."},
-        "disabled": {"type": "boolean", "default": false, "does": "Turns it off: no input and no remove buttons."}
+        "disabled": {"type": "boolean", "default": false, "does": "Turns it off: no input and no remove buttons."},
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
+        }
     },
     "sizes": {
         "frame": {"padX": 6, "padY": 4, "gap": 4, "radius": "radius-control"},
@@ -123,7 +128,11 @@
         "duplicate": [{"with": {"tag": "harbor"}, "says": "harbor is in already"}],
         "full": [{"with": {"count": 1}, "says": "Up to 1 tag"}, {"with": {"count": 3}, "says": "Up to 3 tags"}]
     },
-    "appText": {"label": "The field's label.", "tag": "Each tag."},
+    "appText": {
+        "label": "The field's label.",
+        "tag": "Each tag.",
+        "reason": "Why it cannot be used now, in the app's words."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "The suggestions are a list in the field's own box, not a portal, on layer-popover (z-popover), in the popup look of lib/popup; the input keeps focus and names the marked row (aria-activedescendant)."

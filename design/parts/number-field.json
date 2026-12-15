@@ -90,6 +90,11 @@
             "does": "The control alone, for a form, a table cell or a property row that draws its own label: the label names the input, and what the field finds wrong itself goes only to onIssueChange."
         },
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used: faded, no buttons, no scrub."},
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
+        },
         "readOnly": {
             "type": "boolean",
             "default": false,
@@ -99,6 +104,11 @@
             "type": "rows",
             "does": "The app's issues for the field, critical or warning, said in the issue mark with the field's own; the worst sets the edge. onIssueChange is told what the field finds wrong itself.",
             "sokkel-ui": "error, issues, issueOpen, onIssueOpenChange, onIssueChange"
+        },
+        "issuePlacement": {
+            "values": ["mark", "below"],
+            "default": "mark",
+            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
         }
     },
     "sizes": {
@@ -254,7 +264,8 @@
     },
     "appText": {
         "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
-        "error": "Why the app refuses the value."
+        "error": "Why the app refuses the value.",
+        "reason": "Why it cannot be used now, in the app's words."
     },
     "cells": {
         "rows": 2,

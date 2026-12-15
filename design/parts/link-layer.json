@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "3481d46"},
+        "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d22cf9d",
@@ -34,7 +34,7 @@
     "options": {
         "links": {
             "type": "rows",
-            "does": "Each link { id, from, to, tone?, path?, dashed?, measure?, rate? }: the rate how busy it is, from 0 to 1 (0.5 unless given), which the flow reads. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground."
+            "does": "Each link { id, from, to, tone?, path?, dashed?, measure?, rate?, group? }: the rate how busy it is, from 0 to 1 (0.5 unless given), which the flow reads. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground. group names the thing the link is a part of: features of any layer naming the same thing are selected as one, a press on any of them selecting the thing, and all take the selection's look."
         },
         "path": {
             "type": "text",
@@ -83,8 +83,8 @@
         "rest": {"means": "A link drawn."},
         "hover": {"means": "The pointer is over the link: it thickens.", "reached": "pointer over"},
         "selected": {
-            "means": "The map's selected link: drawn in the selection color, its chip placed first.",
-            "reached": "a press on it, or the map's selected"
+            "means": "The map's selected link, or a link of the selected thing: drawn in the selection color, its chip placed first.",
+            "reached": "a press on it, or the map's selected, or a press on any part of the thing its group names"
         },
         "flowing": {
             "means": "Comets running along each link.",

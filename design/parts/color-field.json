@@ -11,9 +11,9 @@
             "note": "ColorField draws the hex input, the swatch and the picker with its swatches, alpha (eight-digit hex, the percent box, the checkerboard under the swatch, the alpha strip in the picker) and the sizes."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "c0c1668",
-            "note": "As proposal c12 reads it: the area and the hue as rows of words the arrows change (a gradient is a mix), the swatches eight to a row; Down opens the picker, PageUp and PageDown step a tenth. Without alpha and size, new in sokkel-ui at b15cf83."
+            "state": "built",
+            "as_of": "c350c86",
+            "note": "As proposal c12 reads it: the area and the hue as rows of words the arrows change (a gradient is a mix), the swatches eight to a row; Down opens the picker, PageUp and PageDown step a tenth. Alpha as #rrggbbaa (c62): the percent after the hex, an alpha row in the picker, the swatch drawn whole, as a checkerboard would mix colors; the sizes xs, sm and md, one row each."
         }
     },
     "summary": "A color typed (six or three hex digits after #, or rgb(r, g, b)) or picked, kept as #rrggbb, or as #rrggbbaa with alpha: a field with a swatch of the color at its end that opens a picker of saturation and brightness, hue, alpha with alpha, and swatches.",
@@ -53,6 +53,11 @@
             "values": ["xs", "sm", "md"],
             "default": "md",
             "does": "The frame's height and text, as parts/vector-field's: md in a form, sm and xs in a dense row such as a property row's."
+        },
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "sokkel-ui": "reason, on Field and every field built on it"
         }
     },
     "sizes": {
@@ -125,7 +130,11 @@
         "alpha": {"id": "colorPicker.alpha", "en": "Alpha"}
     },
     "samples": {"areaValue": [{"with": {"saturation": 70, "brightness": 85}, "says": "Saturation 70%, brightness 85%"}]},
-    "appText": {"label": "The field's label.", "swatch": "Each swatch's name."},
+    "appText": {
+        "label": "The field's label.",
+        "swatch": "Each swatch's name.",
+        "reason": "Why it cannot be used now, in the app's words."
+    },
     "cells": {
         "rows": 2,
         "padX": 1,
@@ -135,11 +144,24 @@
             "container": {
                 "rows": 1,
                 "padX": 1,
-                "note": "parts/text-field's frame and one-row control. Drawn bare (a schema form's inline row, which draws its own label): the control's one row alone, its issue mark at its end, its label naming it in the status line."
+                "note": "parts/text-field's frame and one-row control. Drawn bare (a schema form's inline row, which draws its own label): the control's one row alone, its issue mark at its end, its label naming it in the status line. One row at xs, sm and md alike, as parts/number-field's sizes."
+            },
+            "alpha": {
+                "note": "With alpha the input writes the hex alone, and the alpha's percent (50%) stands after it in muted-foreground, a column before Clear or the swatch."
+            },
+            "swatch": {
+                "note": "With alpha, the color drawn whole: a checkerboard under a color that lets it through is a mix a cell cannot draw without mixing (principle 20), and the percent says what the checkerboard shows."
+            },
+            "alphaStrip": {
+                "rows": 1,
+                "note": "In the picker, a row after the hue's, as the area's and the hue's are rows of words: a swatch of the color, words.alpha and the percent. Left and Down a percent less, Right and Up more, PageUp and PageDown ten."
+            },
+            "swatches": {
+                "note": "A swatch picked keeps the alpha the value had, and the value's swatch is ringed whatever its alpha."
             }
         },
         "glyphs": ["edge-start", "edge-end", "circle-alert", "triangle-alert", "focus-ring-start", "focus-ring-end"],
-        "note": "rows counts the label and the control; bare, the control alone. Only the frame and its bare form are written here yet. From sokkel-tui's proposal, section c46."
+        "note": "rows counts the label and the control; bare, the control alone. The area and the hue are not written here yet. The frame and its bare form from sokkel-tui's proposal, section c46; alpha and the sizes from section c62."
     },
     "drift": []
 }

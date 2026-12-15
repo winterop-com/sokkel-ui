@@ -11,9 +11,9 @@
             "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). The center slot (TopBar::center) stands centered on the bar, measured on the frame before (8884b60). Not yet: trailEnds ancestor and the back chevron."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "64f4b19",
-            "note": "Built as of 64f4b19 but the center slot (aa720e2)."
+            "state": "built",
+            "as_of": "c350c86",
+            "note": "Drawn from the spec in cells, and the center slot (c59): its controls in the bar's middle, centered; below md on a row of their own."
         }
     },
     "summary": "The thin bar over the content: a search field at its start, the trail to the current screen, the button that opens the command palette, and the screen's actions at its end. On a phone the trail keeps its last crumb and the palette's button is an icon.",
@@ -183,9 +183,14 @@
             "palette": {
                 "note": "A button at the end of the trail's group with its keys, Ctrl+K; below md the search icon alone."
             },
-            "actions": {"gap": 1}
+            "actions": {"gap": 1},
+            "center": {
+                "gap": 1,
+                "note": "From md the controls stand on the bar's row a column apart (6 px), centered on the bar whatever its start and end hold. As sokkel-ui's three columns (the outer two of one share each, the middle as wide as its controls), the middle never gives way: the start does, its trail cut short with the bar's two columns kept before the middle, and the end's palette button and actions keep their width. Below md they take a row of their own under the start and the end, centered, the bar a row taller and its rule under both; the 4 px between and around the two rows is no row. Each control is a stop in the bar's order, after the trail and before the palette's button."
+            }
         },
-        "glyphs": ["menu", "chevron-right", "chevron-left", "search"]
+        "glyphs": ["menu", "chevron-right", "chevron-left", "search"],
+        "note": "The center from sokkel-tui's proposal, section c59."
     },
     "states": {
         "rest": {"means": "Nothing over the bar's controls."},
@@ -301,12 +306,6 @@
             "what": "not built yet",
             "spec": "trailEnds ancestor: a chevron after the last crumb, and below 768 the back chevron before it.",
             "today": "As of 7313257 TopBar has no trailEnds: the last crumb is always the current screen, with no chevron after it and no back chevron."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "center",
-            "spec": "A center slot, centered on the bar, wrapping to a row of its own below md.",
-            "today": "As of 64f4b19 the top bar takes a start and an end only."
         }
     ]
 }

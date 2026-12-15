@@ -161,7 +161,7 @@
             "item": {
                 "rows": 1,
                 "padX": 1,
-                "note": "One row; the highlighted row on accent in accent-foreground, as on the web."
+                "note": "One row; the highlighted row on accent in accent-foreground, as on the web. A disabled row that says why (parts/table's shut row action): its reason on a row of its own under the label, stepped in to the label, in the help role in muted-foreground; the two rows are one item, its quiet words no stop of their own (sokkel-tui's proposal, c57)."
             },
             "gutter": {
                 "width": "2 columns at the row's start while the menu holds a check or radio row: the check glyph and a gap.",
