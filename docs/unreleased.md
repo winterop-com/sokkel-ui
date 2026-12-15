@@ -53,6 +53,8 @@ release and empties it.
 - `ChoiceList` takes `readOnly`, such as while its form is sent: the choice stays shown and filled,
   and a press, the arrows and Space leave it as it is (focus still moves through the rows); the
   radio group says `aria-readonly`, and a read-only row draws no hover fill and no pointer.
+- `Columns` takes `min="2xs"` (5rem), the narrowest column, so three figure tiles stand in a row on a
+  phone.
 - The message format (`lib/message-format`, and so every catalog) reads the number skeletons
   `sign-except-zero` (concise `+?`), a sign on every number but zero, as a change is written
   (`{delta, number, ::sign-except-zero}` gives +3, -3 and 0), and `sign-always` (`+!`), a sign on
@@ -74,3 +76,9 @@ release and empties it.
   parts' lists to a file in Vite's cache folder (`node_modules/.vite/sokkel-ui/sources.css`) that the
   stylesheet imports, since Tailwind builds a stylesheet again only when a file it read changes on
   disk. Builds are as before.
+- A `Stat`'s value no longer breaks inside a figure: it stays on one line and steps down the type
+  scale (a tile's `text-statistic`, then `text-page`, `text-base`, `text-sm`, `text-xs`, `text-2xs`)
+  by its own measured width against the room its tile gives it, so a ten-character sum in a third of a
+  phone's width steps down while a short one beside it keeps its size. Before it is measured, such as
+  in server rendering, it takes the step the tile's width alone suggests, as before; only a value too
+  wide at the last step wraps, and then only at its spaces.

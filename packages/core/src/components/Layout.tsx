@@ -240,8 +240,8 @@ export function Center({ children, as: Tag = 'div', from, fromRoom, room, classN
     )
 }
 
-/** The narrowest a column may get before the grid drops one: short fields, cards, wide panels. */
-const MIN = { xs: '7.5rem', sm: '10rem', md: '14rem', lg: '18rem', xl: '28rem' } as const
+/** The narrowest a column may get before the grid drops one: a figure's tile, short fields, cards, wide panels. */
+const MIN = { '2xs': '5rem', xs: '7.5rem', sm: '10rem', md: '14rem', lg: '18rem', xl: '28rem' } as const
 
 /** Each gap as a length, for the grid to subtract from its width when it divides it into columns. */
 const GAP_LENGTH: Record<Gap, string> = {

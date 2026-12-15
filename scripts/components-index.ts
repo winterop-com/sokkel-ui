@@ -62,6 +62,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/entry.shared': SHARED,
         'components/field-rows':
             'the gap `Columns` with `fields` hands each `Field` so a row of fields lines up, and the tone a control draws its own edge in',
+        'components/stat-value': "a `Stat`'s value on one line, at the type step its own width fits its row in",
         'components/inline-edit-parts': 'the editors `InlineEdit` and the cells `tableEditing` edits share',
         'components/property-row-scrub': "where a bare field hands a `PropertyRow` its scrub handle, so the row's label scrubs it",
         'components/panel-strip':
