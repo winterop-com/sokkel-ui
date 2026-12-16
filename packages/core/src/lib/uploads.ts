@@ -119,6 +119,11 @@ export function refusal(
 export interface CheckedRefusal<F = File> {
     file: F
     reason: RefusalReason
+    /**
+     * Why, in the app's own words, said in place of the words a field makes from `reason`: such as a
+     * server's refusal of a file the field took, with `reason` the kind it is nearest.
+     */
+    message?: string
 }
 
 /** Files sorted into those taken and those refused, each refused one with why. */
