@@ -18,12 +18,21 @@ export interface DueTextWords {
     title: (date: Date, state: DueState) => string | undefined
     /** What it says when there is no date. */
     none: string
+    /** How an expiry (`kind="expiry"`) is written, given today: with its year, as an expiry is often years off. */
+    expiryDate: (date: Date, now: Date) => string
+    /** An expiry's tooltip, with where it falls: Expires, or Expired once passed. */
+    expiryTitle: (date: Date, state: DueState) => string | undefined
 }
+
+/** What the date is: a date something is due by, or a date something expires on. */
+export type DueKind = 'due' | 'expiry'
 
 export interface DueTextProps {
     /** The date; without one the text says `words.none`. */
     date: Date | undefined
     now: Date
+    /** `due` by default; `expiry` writes the date with its year and its tooltip as Expires or Expired. */
+    kind?: DueKind
     nearDays?: number
     done?: boolean
     quiet?: boolean
@@ -39,11 +48,13 @@ export interface DueTextProps {
  * with `quiet={false}`). `now` is today, so the tone never depends on the clock; `nearDays` is how
  * many days ahead still count as near, with 0 meaning today only. A `done` thing's date is never
  * toned. `icon` sits before the date always, and `alert` puts a warning mark there while the date
- * is toned.
+ * is toned. `kind="expiry"` is for a date something expires on: the date with its year, and its
+ * tooltip Expires or Expired in place of Due or Overdue.
  */
 export function DueText({
     date,
     now,
+    kind = 'due',
     nearDays = 0,
     done = false,
     quiet = true,
@@ -58,7 +69,7 @@ export function DueText({
     const mark = alert && toned ? <TriangleAlert aria-hidden /> : icon
     return (
         <span
-            title={date === undefined ? undefined : words.title(date, state)}
+            title={date === undefined ? undefined : (kind === 'expiry' ? words.expiryTitle : words.title)(date, state)}
             className={cn(
                 'inline-flex max-w-full min-w-0 items-center gap-1 tabular-nums [&_svg]:size-3.5 [&_svg]:shrink-0',
                 state === 'overdue' && 'font-medium text-critical-ink',
@@ -68,7 +79,9 @@ export function DueText({
             )}
         >
             {mark}
-            <span className="truncate">{date === undefined ? words.none : words.date(date, now)}</span>
+            <span className="truncate">
+                {date === undefined ? words.none : (kind === 'expiry' ? words.expiryDate : words.date)(date, now)}
+            </span>
         </span>
     )
 }

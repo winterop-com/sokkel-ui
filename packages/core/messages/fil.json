@@ -580,6 +580,8 @@
     "dropZone.detail": "Mapupunta sa folder na ito ang mga file.",
     "dropZone.title": "I-drop para i-upload",
     "dueText.date": "{date, date, ::MMMd}",
+    "dueText.expiryDate": "{date, date, ::MMMdyyyy}",
+    "dueText.expiryTitle": "{state, select, overdue {Nag-expire noong {date, date, ::EEEEMMMMdyyyy}} other {Mag-e-expire sa {date, date, ::EEEEMMMMdyyyy}}}",
     "dueText.none": "Wala",
     "dueText.title": "{state, select, overdue {Lampas na sa takdang petsa, dapat noong {date, date, ::EEEEMMMMd}} other {Takdang petsa: {date, date, ::EEEEMMMMd}}}",
     "edit.cancel": "Kanselahin",

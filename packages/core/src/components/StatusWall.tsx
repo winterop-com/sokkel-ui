@@ -42,8 +42,10 @@ export interface StatusTileProps {
     value?: ReactNode
     /** The figure's unit: `ms`. */
     unit?: ReactNode
-    /** One line under the figure, such as why the source is degraded. */
+    /** A line under the figure, such as why the source is degraded. */
     detail?: ReactNode
+    /** How many lines the detail may take before it is cut with an ellipsis: 1 by default, 2 for a detail that may wrap, such as a translated one. */
+    detailLines?: number
     /** Readings over time, such as latency, drawn along the tile's foot in the status's color. */
     series?: readonly number[]
     /** What the series shows, for a screen reader; without it the series is decoration. */
@@ -66,8 +68,8 @@ export interface StatusTileProps {
 
 /**
  * One source on a status wall, read at a glance from across a room: its name under a quiet caption,
- * its status as a word with a dot, one large figure with its unit, a line of detail, and its
- * readings over time faint along the foot. The status colors the tile's edge and a glow under it:
+ * its status as a word with a dot, one large figure with its unit, a line of detail (more with
+ * `detailLines`), and its readings over time faint along the foot. The status colors the tile's edge and a glow under it:
  * good while up, warning while degraded, critical and slowly pulsing while down, and no color with
  * a hollow dot while unknown. Given `onSelect` or `href` the whole tile is one control; `selected`
  * rings it.
@@ -80,6 +82,7 @@ export function StatusTile({
     value,
     unit,
     detail,
+    detailLines = 1,
     series,
     seriesLabel,
     flag,
@@ -170,7 +173,15 @@ export function StatusTile({
                 </div>
             )}
             {detail !== undefined && (
-                <span data-slot="status-tile-detail" className={cn(through, 'relative truncate text-help text-muted-foreground')}>
+                <span
+                    data-slot="status-tile-detail"
+                    style={detailLines > 1 ? ({ '--detail-lines': detailLines } as CSSProperties) : undefined}
+                    className={cn(
+                        through,
+                        'relative text-help text-muted-foreground',
+                        detailLines > 1 ? 'line-clamp-(--detail-lines) wrap-break-word' : 'truncate',
+                    )}
+                >
                     {detail}
                 </span>
             )}

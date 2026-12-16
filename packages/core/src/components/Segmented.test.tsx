@@ -54,4 +54,19 @@ describe('Segmented', () => {
         expect(music).not.toContain('aria-label')
         expect(html).toContain('>Music</span>')
     })
+
+    it('sizes each option to its own label with optionWidth content, and to the widest by default', () => {
+        const options = [
+            { value: 'xs', label: 'XS' },
+            { value: 'standard', label: 'Standard' },
+        ] as const
+        const equal = renderToStaticMarkup(<Segmented label="Size" value="xs" options={options} onValueChange={() => undefined} />)
+        const content = renderToStaticMarkup(
+            <Segmented label="Size" optionWidth="content" value="xs" options={options} onValueChange={() => undefined} />,
+        )
+        for (const option of buttons(equal)) expect(option).toMatch(/[ "]flex-1[ "]/)
+        expect(equal.match(/>Standard</g)).toHaveLength(2)
+        for (const option of buttons(content)) expect(option).toMatch(/[ "]flex-auto px-2\.5[ "]/)
+        expect(content.match(/>Standard</g)).toHaveLength(1)
+    })
 })

@@ -8,19 +8,24 @@ export const DUE_TEXT_WORDS: DueTextWords = {
     title: (date, state) =>
         `${state === 'overdue' ? 'Overdue, was due' : 'Due'} ${writeDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}`,
     none: 'None',
+    expiryDate: (date) => writeDay(date, { year: 'numeric', month: 'short', day: 'numeric' }),
+    expiryTitle: (date, state) =>
+        `${state === 'overdue' ? 'Expired' : 'Expires'} ${writeDay(date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`,
 }
 
 /** Where a catalog holds a due date's words, and the arguments its phrases name. */
 export const DUE_TEXT_PART: WordsPart<DueTextWords> = {
     id: 'dueText',
     words: DUE_TEXT_WORDS,
-    args: { date: 'date now', title: 'date state' },
+    args: { date: 'date now', title: 'date state', expiryDate: 'date now', expiryTitle: 'date state' },
 }
 
 /** A due date's phrases as ICU messages in English, for the catalog. */
 export const DUE_TEXT_MESSAGES: WordMessages<DueTextWords> = {
     date: '{date, date, ::MMMd}',
     title: '{state, select, overdue {Overdue, was due {date, date, ::EEEEMMMMd}} other {Due {date, date, ::EEEEMMMMd}}}',
+    expiryDate: '{date, date, ::MMMdyyyy}',
+    expiryTitle: '{state, select, overdue {Expired {date, date, ::EEEEMMMMdyyyy}} other {Expires {date, date, ::EEEEMMMMdyyyy}}}',
 }
 
 /** Where `date` falls against `now`: before today is overdue, today up to `nearDays` ahead is near. */

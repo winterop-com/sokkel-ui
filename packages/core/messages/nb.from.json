@@ -580,6 +580,8 @@
     "dropZone.detail": "The files go into this folder.",
     "dropZone.title": "Drop to upload",
     "dueText.date": "{date, date, ::MMMd}",
+    "dueText.expiryDate": "{date, date, ::MMMdyyyy}",
+    "dueText.expiryTitle": "{state, select, overdue {Expired {date, date, ::EEEEMMMMdyyyy}} other {Expires {date, date, ::EEEEMMMMdyyyy}}}",
     "dueText.none": "None",
     "dueText.title": "{state, select, overdue {Overdue, was due {date, date, ::EEEEMMMMd}} other {Due {date, date, ::EEEEMMMMd}}}",
     "edit.cancel": "Cancel",

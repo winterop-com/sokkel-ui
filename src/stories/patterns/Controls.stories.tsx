@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { CopyButton } from '@winterop-com/sokkel-ui/CopyButton'
-import { Segmented, type Segment, type SegmentedVariant } from '@winterop-com/sokkel-ui/Segmented'
+import { Segmented, type Segment, type SegmentedOptionWidth, type SegmentedVariant } from '@winterop-com/sokkel-ui/Segmented'
 import { Card, CardContent, CardHeader, CardTitle } from '@winterop-com/sokkel-ui/primitives/card'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -160,6 +160,47 @@ function SegmentedSettings({ fill }: { fill: boolean }) {
     return (
         <Ground>
             <Settings fill={fill} variant="track" />
+        </Ground>
+    )
+}
+
+type WorkerSize = 'xs' | 'standard' | 'memory'
+
+const WORKER_SIZES: Segment<WorkerSize>[] = [
+    { value: 'xs', label: 'XS' },
+    { value: 'standard', label: 'Standard' },
+    { value: 'memory', label: 'High memory' },
+]
+
+function SegmentedWidths() {
+    const [size, setSize] = useState<WorkerSize>('standard')
+    return (
+        <Ground>
+            {(['equal', 'content'] as const).map((width: SegmentedOptionWidth) => (
+                <Stack key={width} gap="sm">
+                    <span className="font-mono text-xs text-faint">optionWidth="{width}"</span>
+                    <Segmented label="Worker size" optionWidth={width} value={size} onValueChange={setSize} options={WORKER_SIZES} />
+                    <div className="w-full max-w-96">
+                        <Segmented
+                            label="Worker size"
+                            optionWidth={width}
+                            fill
+                            value={size}
+                            onValueChange={setSize}
+                            options={WORKER_SIZES}
+                        />
+                    </div>
+                    <Segmented
+                        label="Worker size"
+                        optionWidth={width}
+                        size="md"
+                        variant="outline"
+                        value={size}
+                        onValueChange={setSize}
+                        options={WORKER_SIZES}
+                    />
+                </Stack>
+            ))}
         </Ground>
     )
 }
@@ -346,11 +387,19 @@ const meta: Meta = { title: 'Patterns/Controls', parameters: { frame: 'padded' }
 export default meta
 
 /** Every prop of a segmented control, to try live. */
-export const Playground: StoryObj<{ variant: SegmentedVariant; size: 'sm' | 'md'; fill: boolean; disabled: boolean; options: number }> = {
+export const Playground: StoryObj<{
+    variant: SegmentedVariant
+    size: 'sm' | 'md'
+    optionWidth: SegmentedOptionWidth
+    fill: boolean
+    disabled: boolean
+    options: number
+}> = {
     parameters: { controls: { disable: false } },
-    args: { variant: 'track', size: 'sm', fill: false, disabled: false, options: 3 },
+    args: { variant: 'track', size: 'sm', optionWidth: 'equal', fill: false, disabled: false, options: 3 },
     argTypes: {
         variant: { control: 'inline-radio', options: ['track', 'tint', 'outline', 'solid'] },
+        optionWidth: { control: 'inline-radio', options: ['equal', 'content'] },
         size: { control: 'inline-radio', options: ['sm', 'md'] },
         options: { control: { type: 'range', min: 2, max: 5 } },
     },
@@ -371,6 +420,7 @@ export const Playground: StoryObj<{ variant: SegmentedVariant; size: 'sm' | 'md'
                     options={all.slice(0, args.options)}
                     variant={args.variant}
                     size={args.size}
+                    optionWidth={args.optionWidth}
                     fill={args.fill}
                     disabled={args.disabled}
                 />
@@ -387,6 +437,8 @@ export const SegmentedStackedLayout: StoryObj = { name: 'Segmented, stacked', re
 export const SegmentedAligned: StoryObj = { name: 'Segmented, aligned', render: () => <SegmentedSettings fill /> }
 /** Settings rows whose controls keep their natural width, each as wide as its own options. */
 export const SegmentedChoice: StoryObj = { name: 'Segmented, natural width', render: () => <SegmentedSettings fill={false} /> }
+/** Labels of very different lengths: equal options beside options as wide as their labels, each with the same padding; natural, filled and md. */
+export const SegmentedOptionWidths: StoryObj = { name: 'Segmented, label widths', render: () => <SegmentedWidths /> }
 /** Two options off on their own, each with a tooltip on hover and focus that says why. */
 export const SegmentedOffOptions: StoryObj = { name: 'Segmented, off options', render: () => <SegmentedOff /> }
 /** Options that filter a list: each says how many it holds, and a state's option wears that state's dot. */

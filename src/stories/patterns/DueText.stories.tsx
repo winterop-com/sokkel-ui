@@ -44,21 +44,14 @@ export const Icon: StoryObj = {
     ),
 }
 
-/** An expiry: near within a week, the warning mark while toned, and no date at all. */
+/** An expiry with `kind="expiry"`: the date with its year, expired in critical, near within a week with the warning mark, years off, and no date at all. */
 export const Expiry: StoryObj = {
-    render: () => {
-        const words = {
-            date: (date: Date) => format(date, 'MMM d'),
-            title: () => undefined,
-            none: 'never',
-        }
-        return (
-            <Stack gap="xs" className="text-sm">
-                <DueText date={day(1)} now={NOW} nearDays={7} alert words={words} />
-                <DueText date={day(8)} now={NOW} nearDays={7} alert words={words} />
-                <DueText date={new Date(2026, 11, 31)} now={NOW} nearDays={7} alert words={words} />
-                <DueText date={undefined} now={NOW} words={words} />
-            </Stack>
-        )
-    },
+    render: () => (
+        <Stack gap="xs" className="text-sm">
+            <DueText kind="expiry" date={new Date(2025, 8, 30)} now={NOW} nearDays={7} alert />
+            <DueText kind="expiry" date={day(9)} now={NOW} nearDays={7} alert />
+            <DueText kind="expiry" date={new Date(2029, 2, 4)} now={NOW} nearDays={7} alert />
+            <DueText kind="expiry" date={undefined} now={NOW} words={{ none: 'Never' }} />
+        </Stack>
+    ),
 }
