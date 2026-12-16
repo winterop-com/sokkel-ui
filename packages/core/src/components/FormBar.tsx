@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react'
+'use client'
 
+import { useRef, type ReactNode, type RefObject } from 'react'
+
+import { useBeforePaint } from '../hooks/use-scheme'
 import { cn } from '../lib/cn'
 
 export interface FormBarProps {
@@ -22,11 +25,15 @@ export interface FormBarProps {
  * the actions alone, they wrap onto a second line.
  *
  * At the `foot` (the default) it is a bar pinned to the bottom edge of the page's scrolling
- * content, as the content's last child, so the verbs stay in reach down a long form; `inset`
- * matches its side padding to a page's or a panel's. At the `end` it is a plain row closing a short
- * form, with the actions at its right.
+ * content, as the content's last child, so the verbs stay in reach down a long form; on a page
+ * shorter than the window it stands at the window's foot all the same (the foot of whatever scrolls
+ * it, a panel's too), the room between the content and the bar left empty. `inset` matches its side
+ * padding to a page's or a panel's. At the `end` it is a plain row closing a short form, with the
+ * actions at its right.
  */
 export function FormBar({ start, note, children, placement = 'foot', inset = 'page', className }: FormBarProps) {
+    const bar = useRef<HTMLDivElement>(null)
+    useScrollerFoot(bar, placement === 'foot')
     const row = (
         <div
             className={cn(
@@ -50,6 +57,73 @@ export function FormBar({ start, note, children, placement = 'foot', inset = 'pa
     if (placement === 'end') return row
     return (
         // As tall as the shell's foot strip, so its top line meets the rail's foot beside it.
-        <div className={cn('sticky bottom-0 z-20 border-t border-border-strong bg-sidebar', className)}>{row}</div>
+        <div ref={bar} data-slot="form-bar" className={cn('sticky bottom-0 z-20 border-t border-border-strong bg-sidebar', className)}>
+            {row}
+        </div>
     )
+}
+
+/** The nearest ancestor that scrolls up and down, whether or not it has to now, or the page's. */
+function scrollerOf(element: HTMLElement): HTMLElement {
+    for (let node = element.parentElement; node !== null && node !== document.body; node = node.parentElement) {
+        const { overflowY } = getComputedStyle(node)
+        if (overflowY === 'auto' || overflowY === 'scroll') return node
+    }
+    return document.documentElement
+}
+
+/** The room drawn under an element inside its scroller: each ancestor's bottom padding, border and margin, and the scroller's padding. */
+function trailing(element: HTMLElement, scroller: HTMLElement): number {
+    let room = Number.parseFloat(getComputedStyle(element).marginBottom) || 0
+    for (let node = element.parentElement; node !== null; node = node.parentElement) {
+        const style = getComputedStyle(node)
+        room += Number.parseFloat(style.paddingBottom) || 0
+        if (node === scroller) break
+        room += (Number.parseFloat(style.borderBottomWidth) || 0) + (Number.parseFloat(style.marginBottom) || 0)
+    }
+    return room
+}
+
+/**
+ * Lowers a bar at the foot of content shorter than its scroller by the room left under it, with a
+ * top margin, so it stands at the scroller's foot; a page that fills its scroller, or one taller,
+ * leaves it where it is. It follows the content and the scroller as they change size.
+ */
+function useScrollerFoot(bar: RefObject<HTMLDivElement | null>, on: boolean) {
+    useBeforePaint(() => {
+        const element = bar.current
+        if (!on || element === null || typeof ResizeObserver === 'undefined') return
+        const scroller = scrollerOf(element)
+        const page = scroller === document.documentElement
+        const fit = () => {
+            const top = page ? 0 : scroller.getBoundingClientRect().top + scroller.clientTop
+            const height = page ? window.innerHeight : scroller.clientHeight
+            // Measured unlowered: a bar below the visible foot is held at it by `sticky`, which leaves no room.
+            element.style.marginTop = ''
+            const foot = element.getBoundingClientRect().bottom - top
+            const push = Math.floor(height - foot - trailing(element, scroller))
+            if (push > 0) element.style.marginTop = `${String(push)}px`
+        }
+        const watch = new ResizeObserver(fit)
+        watch.observe(scroller)
+        for (let node = element.parentElement; node !== null && node !== scroller; node = node.parentElement) watch.observe(node)
+        const siblings = () => {
+            for (const sibling of element.parentElement?.children ?? []) if (sibling !== element) watch.observe(sibling)
+        }
+        siblings()
+        // Content put beside the bar later is watched as it comes.
+        const added = new MutationObserver(() => {
+            siblings()
+            fit()
+        })
+        if (element.parentElement !== null) added.observe(element.parentElement, { childList: true })
+        if (page) addEventListener('resize', fit)
+        fit()
+        return () => {
+            watch.disconnect()
+            added.disconnect()
+            if (page) removeEventListener('resize', fit)
+            element.style.marginTop = ''
+        }
+    }, [on])
 }

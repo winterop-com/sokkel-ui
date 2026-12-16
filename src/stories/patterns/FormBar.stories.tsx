@@ -76,3 +76,27 @@ export const Foot: StoryObj = {
         )
     },
 }
+
+/**
+ * A short form on a tall window, its content not filling the page: the bar still stands at the
+ * window's foot, as on a phone, the room above it left empty.
+ */
+export const ShortPage: StoryObj = {
+    name: 'Short page',
+    render: () => (
+        <Stack gap="none" className="h-svh bg-background text-foreground">
+            <div className="min-h-0 flex-1 overflow-y-auto">
+                <Stack gap="lg" className="max-w-md p-6">
+                    <TextField id="short-site" label="Site" defaultValue="Harbor gauge 3" />
+                    <TextField id="short-zone" label="Zone" defaultValue="North pier" />
+                </Stack>
+                <FormBar note="Draft saved at 09:52">
+                    <Button size="sm" variant="ghost">
+                        Cancel
+                    </Button>
+                    <Button size="sm">Save</Button>
+                </FormBar>
+            </div>
+        </Stack>
+    ),
+}
