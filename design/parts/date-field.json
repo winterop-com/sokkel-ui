@@ -16,7 +16,7 @@
             "note": "As proposal c12 reads it: the pick is chevron-down (no calendar icon), Down opens the calendar, a shut day in faint; the month and weekday names are sokkel-tui's words, which the spec does not have."
         }
     },
-    "summary": "A date typed in one format, with a calendar beside it to pick from. The value is a day with no time and no zone, YYYY-MM-DD, whatever format the field is written in. What is typed is read by that format alone (a pasted ISO date always reads) and written in it again once the field is left; text that is not a date keeps the value as it was and is said by the field's issue mark once the field is left. A date outside min and max is kept and said at once, with an action that puts in the bound, and the calendar offers none. An optional field that holds a date empties with a clear button. The field's label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
+    "summary": "A date typed in one format, with a calendar beside it to pick from. The value is a day with no time and no zone, YYYY-MM-DD, whatever format the field is written in. What is typed is read by that format alone (a pasted ISO date always reads) and written in it again once the field is left; text that is not a date makes the value null and is said by the field's issue mark once the field is left. A date outside min and max is kept and said at once, with an action that puts in the bound, and the calendar offers none. An optional field that holds a date empties with a clear button. The field's label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/DateField.tsx",
@@ -51,7 +51,7 @@
     "options": {
         "value": {
             "type": "text",
-            "does": "The day, as YYYY-MM-DD, or null for none; held from outside with onValueChange, or started at defaultValue.",
+            "does": "The day, as YYYY-MM-DD, or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "format": {

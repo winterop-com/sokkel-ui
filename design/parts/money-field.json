@@ -36,7 +36,7 @@
     "options": {
         "value": {
             "type": "number",
-            "does": "The sum in whole minor units (7250 is 72.50 NOK), or null for none; held from outside with onValueChange, or started at defaultValue. onValueChange hears whole minor units.",
+            "does": "The sum in whole minor units (7250 is 72.50 NOK), or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue. onValueChange hears whole minor units.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "currency": {"type": "text", "does": "The currency, an ISO 4217 code: NOK, USD, JPY."},
