@@ -647,6 +647,7 @@
     "fileField.drop": "{many, select, true {I-drop ang mga file dito} other {I-drop ang file dito}}",
     "fileField.dropping": "I-drop para idagdag",
     "fileField.family": "Mga {family} file",
+    "fileField.photo": "Kumuha ng litrato",
     "fileField.size": "masyadong malaki: {size}, hanggang {limit} lang",
     "fileField.sizeLimit": "{each, select, true {hanggang {limit} bawat isa} other {hanggang {limit}}}",
     "fileField.type": "maling uri: {types} lang",

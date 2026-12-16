@@ -19,6 +19,16 @@ release and empties it.
 - `DueText`'s `kind` (`@winterop-com/sokkel-ui/DueText`, type `DueKind`): `kind="expiry"` writes the
   date with its year ("Mar 4, 2029") and its tooltip as Expires or Expired in place of Due or
   Overdue; new words `dueText.expiryDate` and `dueText.expiryTitle`.
+- `FileField` takes `issuePlacement`, as `TextField` and `DateField` do: `below` says its issues as
+  lines under the zone in their ink rather than behind the mark.
+- A refused file takes `message`, the reason in the app's own words (`CheckedRefusal`, from
+  `@winterop-com/sokkel-ui/FileField` and `lib/uploads`): `FileField` says it in place of its own
+  words, so a file a server refused is said under the zone with its name, as the field's own
+  refusals are. `reason` stays the kind it is nearest.
+- On a touch screen `FileField` leaves out "Drop a file here", which no finger can do, and offers
+  "Take a photo" (`fileField.photo`) beside choosing a file, when it takes images (`accept` empty,
+  `image/*` or JPEG). `camera` picks the camera: `environment` (or `true`, the default) faces away,
+  `user` faces the person, `false` offers none. `cameraAccept` gives what the camera's input takes.
 - `FilePreview` shows a `pdf` file given `src` in the browser's own viewer, 28rem tall (or filling
   its container with `fill`), with a link under it that opens it in a new tab (`filePreview.open`).
   Where the browser has no viewer of its own (`navigator.pdfViewerEnabled` false, as on most

@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleAlert, CloudUpload, FileText, Paperclip, X } from 'lucide-react'
+import { Camera, CircleAlert, CloudUpload, FileText, Paperclip, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useFileDrop } from '../hooks/use-file-drop'
@@ -9,7 +9,7 @@ import { acceptList, checkFiles, type CheckedRefusal, type RefusalReason } from 
 import { AttachmentList, type AttachmentFile, type AttachmentListWords } from './AttachmentList'
 import { ATTACHMENT_LIST_WORDS } from './AttachmentList.shared'
 import { Chip } from './Chip'
-import { Field, type FieldWords } from './Field'
+import { Field, type FieldWords, type IssuePlacement } from './Field'
 import { describedBy } from './Field.shared'
 import { formatSize } from './FileList.shared'
 import type { Issue } from './IssueMark'
@@ -17,9 +17,18 @@ import { Button } from './ui/button'
 import { ProgressRing } from './ui/progress-ring'
 import { Spinner } from './ui/spinner'
 import { useLocale, useWords } from '../lib/words'
-import { FILE_FIELD_PART, disjunction, limitsText, refusalText, typeNames } from './FileField.shared'
+import { FILE_FIELD_PART, cameraAccept, disjunction, limitsText, refusalText, typeNames } from './FileField.shared'
 
-export { FILE_FIELD_MESSAGES, FILE_FIELD_PART, FILE_FIELD_WORDS, limitsText, refusalText, typeNames, checkFiles } from './FileField.shared'
+export {
+    FILE_FIELD_MESSAGES,
+    FILE_FIELD_PART,
+    FILE_FIELD_WORDS,
+    cameraAccept,
+    limitsText,
+    refusalText,
+    typeNames,
+    checkFiles,
+} from './FileField.shared'
 
 export { type CheckedFiles, type CheckedRefusal, type RefusalReason } from '../lib/uploads'
 
@@ -35,6 +44,8 @@ export interface FileRefusal {
 export interface FileFieldWords extends FieldWords {
     /** The button that opens the picker, by how many files the field takes. */
     choose: (many: boolean) => string
+    /** The button that opens the camera, on a touch screen. */
+    photo: string
     /** What the zone says it takes, by how many files the field takes. */
     drop: (many: boolean) => string
     /** Said over the zone while files are dragged over it. */
@@ -142,6 +153,11 @@ export interface FileFieldProps {
     /** Why the files are refused, as one critical issue, such as a required field left empty. */
     error?: string | null
     issues?: readonly Issue[]
+    /**
+     * Where the issues are said: behind the issue mark at the zone's end (`mark`, the default), or as
+     * lines under the zone in their ink (`below`), with the refused files.
+     */
+    issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     /** The files chosen. */
@@ -176,12 +192,19 @@ export interface FileFieldProps {
     defaultRefused?: readonly CheckedRefusal[]
     /**
      * The files said as refused, held from outside with `onRefusedChange`, as when a page-wide
-     * `DropZone` hands the field a drop with what it refused.
+     * `DropZone` hands the field a drop with what it refused, or a server refuses a file the field
+     * took: a refusal with a `message` is said in those words.
      */
     refused?: readonly CheckedRefusal[]
     /** Hears the refused files change: a pick or a drop on the field, or one dismissed. */
     onRefusedChange?: (refused: CheckedRefusal[]) => void
     disabled?: boolean
+    /**
+     * On a touch screen, offers to take a photo beside choosing a file, when the field takes images
+     * (`accept` empty, `image/*`, or JPEG): `environment` (or `true`, the default) opens the camera
+     * that faces away, `user` the one that faces the person; `false` offers none.
+     */
+    camera?: boolean | 'user' | 'environment'
     /** `zone` by default; `compact` for an attach button with the files as chips. */
     variant?: FileFieldVariant
     /** Classes for the field, such as its span in a grid. */
@@ -196,15 +219,20 @@ export interface FileFieldProps {
  * 10 MB") until it is dismissed or the next files come; the files taken are listed under that, each
  * with its size, a picture when it is an image, and a remove button.
  *
- * It sits in a `Field` as the other inputs do, with its label, description, help and issue mark;
- * the label names the button. With `maxFiles` of 1 a file chosen takes the place of the one held.
+ * It sits in a `Field` as the other inputs do, with its label, description, help and issue mark
+ * (or its issues as lines under the zone, `issuePlacement="below"`); the label names the button.
+ * With `maxFiles` of 1 a file chosen takes the place of the one held.
+ *
+ * On a touch screen, where nothing is dropped, the zone leaves out "Drop a file here" and offers to
+ * take a photo beside choosing a file, when the field takes images (`camera`).
  *
  * The field holds `File`s and sends none: an app that sends them as they are chosen says how far
  * each has got through `progress`, and the list draws a ring for it, its button then cancelling
  * (`onCancel`); `useUploads` runs such uploads, and `useAttachmentField` ties both to the field.
  * Files held already, as when a record is edited, come as `stored`, listed first and removed
  * through `onRemoveStored`. `refused` with `onRefusedChange` holds the refused files from outside,
- * so files dropped on a page-wide `DropZone` with the field's limits reach it with what it refused.
+ * so files dropped on a page-wide `DropZone` with the field's limits reach it with what it refused,
+ * and a file a server refused is said under the zone in the app's words (a refusal's `message`).
  *
  * `variant="compact"` draws it small, for a message being written: a button with a paperclip,
  * named by the label, and the files as chips in a row after it, each with its size on hover and a
@@ -222,6 +250,7 @@ export function FileField({
     required,
     error,
     issues = [],
+    issuePlacement,
     issueOpen,
     onIssueOpenChange,
     value,
@@ -241,6 +270,7 @@ export function FileField({
     refused: refusedProp,
     onRefusedChange,
     disabled = false,
+    camera = true,
     variant = 'zone',
     className,
     words: given,
@@ -249,6 +279,7 @@ export function FileField({
     const locale = useLocale()
     const words = { ...own, either: (types: readonly string[]) => disjunction(locale).format(types), ...given }
     const picker = useRef<HTMLInputElement>(null)
+    const lens = useRef<HTMLInputElement>(null)
     const [ownRefused, setOwnRefused] = useState<readonly CheckedRefusal[]>(defaultRefused)
     const refused = refusedProp ?? ownRefused
     const setRefused = (next: CheckedRefusal[]) => {
@@ -261,6 +292,8 @@ export function FileField({
     const names = typeNames(accept, words)
     const limits: FileLimits = { types: givenTypes ?? (names.length === 0 ? undefined : words.either(names)), maxSize, maxFiles }
     const note = limitsText(limits, words)
+    const photos = camera === false ? undefined : cameraAccept(accept)
+    const shownIssues = issues.length > 0 || (error !== undefined && error !== null)
 
     const add = (list: readonly File[]) => {
         if (disabled || list.length === 0) return
@@ -327,7 +360,7 @@ export function FileField({
                     <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0 text-critical-ink" />
                     <span className="min-w-0 flex-1 text-pretty">
                         <span className="font-medium break-all text-foreground">{one.file.name}</span>{' '}
-                        <span className="text-critical-ink">{refusalText(one.reason, one.file, limits, words)}</span>
+                        <span className="text-critical-ink">{one.message ?? refusalText(one.reason, one.file, limits, words)}</span>
                     </span>
                     <button
                         type="button"
@@ -416,6 +449,7 @@ export function FileField({
                 words={words}
                 error={error}
                 issues={issues}
+                issuePlacement={issuePlacement}
                 issueOpen={issueOpen}
                 onIssueOpenChange={onIssueOpenChange}
             >
@@ -437,17 +471,47 @@ export function FileField({
                         aria-hidden
                         className={cn('pointer-events-none size-5 shrink-0', over ? 'text-primary' : 'text-muted-foreground')}
                     />
-                    <span className="pointer-events-none flex min-w-0 flex-1 basis-32 flex-col">
-                        <span className="text-sm font-medium">{over ? words.dropping : words.drop(many)}</span>
+                    {/* Nothing is dropped on a touch screen: there the limits fill the first line, and the buttons share the next. */}
+                    <span className="pointer-events-none flex min-w-0 flex-1 basis-32 flex-col pointer-coarse:basis-[calc(100%-2rem)]">
+                        <span className="text-sm font-medium pointer-coarse:hidden">{over ? words.dropping : words.drop(many)}</span>
                         {note !== '' && <span className="text-help text-muted-foreground">{note}</span>}
                     </span>
+                    {photos !== undefined && (
+                        <>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={disabled}
+                                className="hidden pointer-coarse:inline-flex pointer-coarse:flex-1"
+                                onClick={() => lens.current?.click()}
+                            >
+                                <Camera aria-hidden />
+                                {words.photo}
+                            </Button>
+                            <input
+                                ref={lens}
+                                type="file"
+                                hidden
+                                tabIndex={-1}
+                                accept={photos}
+                                capture={camera === 'user' ? 'user' : 'environment'}
+                                disabled={disabled}
+                                onChange={(event) => {
+                                    add([...(event.target.files ?? [])])
+                                    event.target.value = ''
+                                }}
+                            />
+                        </>
+                    )}
                     <Button
                         id={id}
                         type="button"
                         variant="outline"
                         size="sm"
                         disabled={disabled}
-                        aria-describedby={describedBy(id, { help, description })}
+                        className="pointer-coarse:flex-1"
+                        aria-describedby={describedBy(id, { help, description, issuesBelow: issuePlacement === 'below' && shownIssues })}
                         onClick={() => picker.current?.click()}
                     >
                         {words.choose(many)}
