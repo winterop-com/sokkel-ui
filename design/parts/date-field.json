@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "a23882a",
-            "note": "The date-only form (YYYY-MM-DD typed or picked from a calendar) in Field's frame, min, weekStartsOn, and the clear button before the calendar's on a field that is not required while it holds text; other formats, max, readOnly, disabled, issues and the calendar's keys not drawn yet."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "DateField over the typed field (entry.rs): the day typed in its format (YYYY-MM-DD by default, or DD.MM.YYYY, MM/DD/YYYY and the like) and written again in it once the field is left, or picked from the calendar under the frame, lined up with its start, its weeks from week_start; valueAs instant through DateField::instant with a Zone (proposal f21), its bounds instants too; min and max, a day outside them kept and said with the action that puts the bound in, the calendar shutting the days beyond; text that does not read kept and said once the field is left; the field's own issue answered each frame in DateFieldResponse (proposal f20); the frame's buttons control-xs square, 4 apart and 4 inside its end past the mark's room, the clear button while an optional field holds text and the pick button; required with the star or the word, hint, description, help, fallback, error and issues with the issue mark or issues below, issue_open held from outside; mono; read_only, with no buttons, focusable and selectable; enabled; reason; open held from outside; Alt+ArrowDown opening the calendar, and the calendar's keys (the arrows, PageUp, PageDown, Home, End, Enter, Space, and Escape closing it with the focus on the pick button) taken by the field while the focus stays where it was (proposal f22). The calendar draws on the frame it opens, with no spinner (proposal f23)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -36,7 +36,7 @@
         "input": "The date written in the field's format, in tabular figures; the format in lower case (yyyy-mm-dd) as its placeholder unless one is given.",
         "clear": "With an optional field that holds text and can be changed: a frame button with an x, named words.clear; it empties the field and puts focus back in the input.",
         "pick": "While the field can be changed: a frame button with a calendar, named and titled words.pick, that opens the calendar under the frame.",
-        "calendar": "The popup under the frame, lined up with its start, on the popup's look (parts/select's popup): one month, the chosen day's (else today's, kept within the bounds), with the chosen day focused; the months beyond the bounds are not offered.",
+        "calendar": "The popup under the frame, lined up with its start, on the popup's look (parts/select's popup): one month, the chosen day's (else today's, kept within the bounds), with the chosen day focused; the months beyond the bounds are not offered. Where the platform's popup takes no focus, the field may hold the calendar's place, the day it rings, while the focus stays on the input or the pick button (sokkel-egui's proposal f22).",
         "day": "One day of the month: a square cell, the chosen day filled, today marked, a day outside the bounds shut.",
         "spinner": "In the calendar's place while it loads, the first time: a spinner in muted-foreground, 224 by 288."
     },
@@ -73,7 +73,10 @@
             "default": "1",
             "does": "The weekday the calendar's weeks start on: 1 Monday, 0 Sunday."
         },
-        "zone": {"type": "text", "does": "The IANA zone a day is read in when valueAs is instant: Europe/Oslo, UTC."},
+        "zone": {
+            "type": "text",
+            "does": "The IANA zone a day is read in when valueAs is instant: Europe/Oslo, UTC. A renderer that carries no zone database may be given the zone's rules by the app (sokkel-egui's proposal f21)."
+        },
         "valueAs": {
             "values": ["day", "instant"],
             "default": "day",
@@ -116,7 +119,7 @@
         },
         "onIssueChange": {
             "type": "callback",
-            "does": "Hears the field's own issue (a date it cannot read, a date out of bounds) each time it changes, and null once it is gone."
+            "does": "Hears the field's own issue (a date it cannot read, a date out of bounds) each time it changes, and null once it is gone. Where a renderer's parts hold no callbacks, the field gives its own issue out each frame it holds it, and none once it is gone (sokkel-egui's proposal f20)."
         },
         "mono": {"type": "boolean", "default": false, "does": "The date in the code face."},
         "words": {"type": "node", "does": "The words below, with parts/text-field's."}
@@ -356,21 +359,12 @@
             "The field and its date-time sibling share the typed field (entry.tsx, TypedField): reading, writing, bounds and issues."
         ],
         "sokkel-egui": [
-            "The date-only form: a text input read as YYYY-MM-DD, a calendar picker, and an error said under the field."
+            "DateField and TimeField are drawn by the typed field (entry.rs), as sokkel-ui's entry.tsx: reading, writing, bounds and issues.",
+            "egui's parts hold no callbacks: DateField::show_full answers the field's own issue on every frame it holds, and None once it is put right, at once, before the field says it (proposal f20).",
+            "egui carries no zone database, and Rust's standard library has none: DateField::instant takes a Zone (Zone::utc, Zone::fixed, or Zone::with_rules with the app giving the zone's offset at each moment), and a day's first moment is found as the web's instantOf finds it (proposal f21).",
+            "egui's popup takes no focus: while the calendar is open the field takes the arrows, PageUp, PageDown, Home, End, Enter, Space and Escape before the input reads them and moves a place of its own that the calendar rings, the focus staying on the input or the pick button; a screen reader hears the ringed day as the calendar's, not as the focused control (proposal f22).",
+            "The calendar is part of the library and draws on the frame it opens, so the spinner and the calendar's loading are never drawn. Whether they move to rendererSpecific.sokkel-ui is open (proposal f23)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, DateField draws the date-only form (YYYY-MM-DD typed, or picked from a calendar lined up with the input's start, closing on a pick, Escape or a press outside) through Field: the required star, the description, the help and an error mark at the control's end that says it on hover. Today is given to it. Not yet: other formats, min and max with their issue and its action, the clear button, weekStartsOn (Calendar has week_start, DateField does not pass it), open held from outside, readOnly, disabled, issues, onIssueChange, mono, Alt+ArrowDown, and the calendar's keys (arrows, PageUp, PageDown, Home, End, Enter, Space; Escape closes without putting focus back on the pick button)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "issue mark and pick button",
-            "spec": "The frame's buttons control-xs square (24, 20 compact), 4 apart at the control's end; the issue mark said once the field is left.",
-            "today": "As of ebf2a56, the pick button is 28 square, 18 from the end, and Field's error mark is drawn in the same spot over it. Unreadable text is said as it is typed, not once the field is left."
-        }
-    ]
+    "drift": []
 }

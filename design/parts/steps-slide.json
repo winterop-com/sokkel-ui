@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c110): StepsSlide, the header, then each step's tile a row of number cells (56 px of the canvas, 44 past four steps, and a column each side of the number at least) on the item's middle row, done on steps-slide.base.rest.tile and the current on steps-slide.base.current.tile, its text bold 24 px (20) on in steps-slide.base.rest.text, wrapped; steps to come in the paints' faded later forms, or hidden in their places (StepsLater::Hidden); without color the current tile in reverse video and steps to come dim; the items 16 px (12) apart, none where the stage is short; the step from the deck, or step(); outside a deck every step done."
+        }
     },
     "summary": "Numbered steps revealed one by one, as a broadcast explainer walks through them: each step's number in a square tile and its text large beside it, the current step's tile in the accent and the others on a raised neutral ground, the steps done shown in full and the ones to come dimmed or hidden. In a deck it follows the slide's step, so a slide of four steps takes four presses; outside one it shows every step.",
     "sources": {
@@ -78,6 +82,22 @@
         "text": {"rest": {"ink": "terminal-foreground", "weight": 600}}
     },
     "appText": {"items": "The steps' words.", "kicker": "The small line.", "headline": "The large line."},
+    "cells": {
+        "width": "The stage and its canvas as parts/slide's cells read them.",
+        "pieces": {
+            "container": {"note": "The header, then the list centered in the rest 32 px under it."},
+            "item": {
+                "note": "The tile on the item's middle row, the text 24 px after it (20 past four steps). Items 16 px apart (12 past four); where the stage is too short for that, the rows between steps go first."
+            },
+            "tile": {
+                "note": "One row of cells, the number centered in them: 56 px of the canvas across (44 past four steps), and at least a column each side of the number. Done steps on steps-slide.base.rest.tile's ground and ink (the raised tile), the current on steps-slide.base.current.tile's (the accent). Without color the current tile is in reverse video."
+            },
+            "text": {
+                "note": "Bold (600) in steps-slide.base.rest.text, wrapped over the rest of the frame. A step to come is drawn in the tile's and the text's faded later forms (the web's 40 percent, flattened), dim without color; hidden, it is not drawn and keeps its rows, so the list does not move as steps come in."
+            }
+        },
+        "note": "The reveal's easing is motion a cell grid does not draw. From sokkel-tui's proposal, section c110."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "It reads the slide's step through useSlideStep, which Deck provides; the current item carries aria-current=\"step\"."

@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c114): DeckPlayer, a timed deck at the narration's position with seeks on; no audio element: the app plays the narration, told by DeckEvent::Playing as k or the play button plays and pauses, and the part keeps the narration's clock in DeckPlayerState (advance moving it by the frame's milliseconds while it plays, stopping at the duration, and returning the deck's follow; a seek moving it); under the controls the narration row in the page's look: play or pause as a ghost icon button, words.narration in muted-foreground, the time 0:42 / 3:10, and the app's waveform in spark-levels (rule-heavy without one) in primary up to the position and border after it; duration and waveform. The pause glyph is its own until glyphs.json holds one."
+        }
     },
     "summary": "A deck played to a narration: the deck, timed by its cues, with the core's audio player as a card under it. The player's position drives the slide and step, a key or a deck button seeks the narration, and the captions run under the slide.",
     "sources": {
@@ -30,9 +34,24 @@
     },
     "words": {"narration": "Narration"},
     "messages": {"narration": {"id": "deckPlayer.narration", "en": "Narration"}},
+    "cells": {
+        "pieces": {
+            "container": {
+                "note": "parts/deck's cells, timed at the narration's position, its seeks on: a key or a deck button seeking moves the narration's clock with it."
+            },
+            "player": {
+                "note": "A terminal plays no sound: the app plays the narration, or none (an explainer read by its captions), and the part keeps its clock, moved on by the app's frame clock while it plays and stopping at its end. In place of the audio card, a row under the deck's controls in the page's look: play or pause as a ghost icon button (play; the pause glyph the renderer's own until glyphs.json holds one), words.narration in muted-foreground, where it stands and how long it is (0:42 / 3:10), and a line to the row's end, the app's waveform in spark-levels, or rule-heavy without one, in primary up to the position and border after it. k and a press on the play button play and pause, told to the app to start or stop its sound."
+            }
+        },
+        "glyphs": ["play", "spark-levels", "rule-heavy"],
+        "note": "k plays and pauses, as video players take it; the deck leaves it alone. Open: whether the contract says the audio element is the renderer's, so a cell renderer that hands the sound to its app follows the same cues; and whether k is the contract's play key. From sokkel-tui's proposal, section c114."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "It takes every Deck option but the timing ones and foot; useMediaPosition(element) reads the element's currentTime each frame while it plays and on its seeks."
+        ],
+        "sokkel-tui": [
+            "A terminal has no audio element: DeckPlayer keeps the narration's clock (DeckPlayerState, advance) and tells the app to play or pause (DeckEvent::Playing), and the app plays the sound and follows the clock (proposal c114)."
         ]
     },
     "states": {"rest": {"means": "The slide on the stage."}},

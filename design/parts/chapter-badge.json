@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4f73f48"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c112): ChapterBadge, the card at the picture's upper end corner, inset 8, 12 from lg or 24 from 4xl, on chapter-badge.<tone>.rest.container's flat ground, a column of padding each side; the count bold in chapter-badge.base.rest.count, then / and the count in terminal-muted, the title a column on at the eyebrow role in capitals in the tone's ink, cut with the ellipsis, from lg; the segments on the next row, each chapter whole cells for its segment and gap by size and the player's width, drawn in left eighth blocks (bar-levels) for the segment's share: played terminal-foreground, playing the tone's mark, to come chapter-badge.base.rest.segments' flat ground; without color the playing one a whole cell and those to come the light shade; too many for the room, a cell each and the rest left out; nothing before the first chapter starts; the chapter from position, or index, count and title; words chapterOf and chapterOfTitled for the status line (ChapterBadge::reading)."
+        }
     },
     "summary": "Where a long video stands among its chapters, at the picture's upper right: the chapter's number over how many there are (3 / 10, the number strong and the count muted), its title letter-spaced in capitals in the accent's ink, and under them a bar of one short segment per chapter, those played light, the one playing in the accent and those to come dim, on a dark translucent ground. In a video player it follows the playhead through the chapters it is given; outside one it takes a position, or the chapter as an index and a count. A screen reader hears it as one line: Chapter 3 of 10: The harbor at dawn.",
     "sources": {
@@ -141,6 +145,29 @@
         ]
     },
     "appText": {"title": "The chapter's title, from chapters or given."},
+    "cells": {
+        "rows": 2,
+        "width": "Its count line's width or its segments', a column of padding each side, at most the player less its insets, and half the player from lg. Its lengths are the player's, as parts/lower-third's cells read them.",
+        "pieces": {
+            "container": {
+                "note": "At the picture's upper end corner, inset 8 px (12 from lg, 24 from 4xl), on chapter-badge.<tone>.rest.container's flat ground (no blur, no shadow): the count line and the segments' row, with no row between (6 px)."
+            },
+            "count": {
+                "note": "The number bold in chapter-badge.base.rest.count, then / and the count in terminal-muted. Tabular figures change nothing in a cell."
+            },
+            "title": {
+                "note": "A column (8 px; 12 from 4xl) after the count, at the eyebrow role in capitals in the tone's ink, cut with the ellipsis; left out on a player narrower than lg, as on the web."
+            },
+            "segments": {
+                "note": "Each chapter takes whole cells, as many as its segment and the gap after it come to by size and the player's width (16 and 4 px in md from lg), at least one, filled from the start in bar-levels' left eighth blocks for the segment's share, so a gap narrower than a cell still shows. Played in terminal-foreground, playing in the tone's mark, to come on chapter-badge.base.rest.segments' flat ground (25 percent, flattened). Without color the playing one is a whole cell (bar-levels' last, @ in ASCII) and those to come the light shade (shades' first). Too many for the room, they narrow to a cell each, and those past it are left out."
+            },
+            "reading": {
+                "note": "words.chapterOf (or chapterOfTitled) is the status line's to say, where an app gives it one."
+            }
+        },
+        "glyphs": ["bar-levels", "shades", "ellipsis"],
+        "note": "Before the first chapter starts nothing is drawn. The app gives the position, as for parts/lower-third. It takes no keys and no presses. From sokkel-tui's proposal, section c112."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "It goes in VideoPlayer's overlay, which spans the player, and places itself there; it reads the playhead through useVideoPicture and useVideoTime, and finds the chapter with chapterIndex (the core's lib/chapters) over the chapters' starts.",

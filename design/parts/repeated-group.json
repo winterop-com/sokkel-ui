@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The title with a star, the description, Add, and each row's box with its name and Remove, which goes at min. Move, the grip, max, readOnly, the group's issue mark and the word mark not drawn yet."
+            "as_of": "ff63c38",
+            "note": "RepeatedGroup: the head at least control-sm tall, the title in text.action cut short on one line, required with the star (said as words.required) or the word, the issue mark for error and issues (their details and actions, issue_open held from outside, the action pressed answered in RepeatedOutcome::action), and Add, a ghost sm button with a plus, at its end while adds, under max and not read_only; the description 4 under it; each row a 1px border box on radius-surface padded 12, its head pulled 4 into the padding with the row's name and at its end Move up and Move down (shut on the first and the last row, saying words.first and words.last) and Remove (muted ghost sm, while there are more rows than min), each named words.itemAction with the row's name, a move answered in RepeatedOutcome::moved. title_id lets the app put the focus on the title, which Tab passes by (proposal f27). With grip, each row has a grip 4 before its box and 12 down, named sortable.move, that drags the row with SortableRow's engine, the row standing at 40 percent where it will land and the others moving aside, Escape putting it back; the arrows move a focused grip's row a place, the focus following it, each move said in a live region. Not yet: a lifted copy of the row following the pointer, a finger's hold before the row lifts (a touch drags at once), and Enter or Space picking the row up (proposal f26)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -279,7 +279,9 @@
             "Hold the rows with useRepeated, so each keeps its key and its fields' state as rows move."
         ],
         "sokkel-egui": [
-            "RepeatedGroup::show draws the rows by count and answers with RepeatedOutcome (added, removed); the app draws each row's fields in a closure."
+            "RepeatedGroup::show draws the rows by count and answers with RepeatedOutcome (added, removed, moved, issue_open, action); the app draws each row's fields in a closure.",
+            "With grip the rows are SortableRow's: where a dragged row will land is shown at 40 percent, no copy follows the pointer, and a touch drags at once, since egui hears it as a pointer. Whether a renderer may show where the row lands instead of lifting it is open (proposal f26).",
+            "The title given title_id senses nothing: egui has no focus that only a script reaches, so while the app's request has put the focus on it, it keeps it as a stop for that frame only, and Tab from it goes on to Add (proposal f27)."
         ]
     },
     "cells": {
@@ -319,16 +321,16 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, RepeatedGroup draws the head (control-sm tall, the title and a star, Add as a ghost sm button at its end), the description 4 under it, and each row in a 1px border box (radius-surface, padded 12, 12 apart) headed by its name with Remove (muted ghost sm) while there are more rows than min. Not yet: requiredMark word, error and issues with the issue mark, issueOpen, onMove with Move up, Move down and the grip, max, readOnly, Add left out without onAdd, the title in text.action (it is text.label) and focusable, the row head pulled 4 into the padding, and the words moveUp, moveDown, itemAction, first, last, required and the issue words."
-        },
-        {
             "renderer": "sokkel-tui",
             "what": "not built yet",
             "spec": "This spec.",
             "today": "As of f137bfe, as its cells note says. Not yet: the drag grip (RepeatedDrag)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "drag",
+            "spec": "Inside a RepeatedDrag, a row picked up by its grip lifts and the others move aside to show where it lands; a finger holds the grip a moment before the row lifts; Enter or Space picks the row up to move with the arrows and puts it down.",
+            "today": "As of ff63c38, a dragged row stands at 40 percent where it will land, the others moving aside, and no copy of it follows the pointer; egui hears a touch as a pointer, so a finger drags at once; Enter and Space do nothing on a grip, whose arrows move the row at once (proposal f26)."
         }
     ]
 }

@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "1ad1d7d"},
         "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "ec843a9",
-            "note": "Drawn as its cells note says: the pad, the zoom and the wrapping presets. Held from the keyboard until 500 ms after the last press, or at a reported release (kitty); by the pointer until its release. A held button is drawn in its hover paint; without color the held state does not show."
+            "state": "built",
+            "as_of": "6e84d0f",
+            "note": "Drawn as its cells note says: the pad, the zoom and the wrapping presets. Held from the keyboard until 500 ms after the last press, or at a reported release (kitty); by the pointer until its release, the keys waiting for it as the web's do. As proposal c107 reads the keys: Home on the focused pad sends the camera home, as the home button does, each press of it (a terminal's repeats among them, which nothing tells apart); without onHome (home(false)) the home button is off and no stop, and Home does nothing; Enter or Space on a zoom button zooms while its presses keep coming. A held button is drawn in its hover paint; without color the held state does not show."
         }
     },
     "summary": "The controls of a camera that turns and zooms: a pad of eight directions around a home button, a zoom in and out beside it, and the camera's presets under them. A direction or a zoom acts for as long as it is held.",
@@ -153,12 +153,6 @@
             "what": "keys",
             "spec": "keyboard: a diagonal on two arrows held together, Home on the pad, and Enter or Space held on a zoom button.",
             "today": "As of f75a8a6: not yet."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "keys",
-            "spec": "keyboard: Home on the pad, and Enter or Space held on a zoom button (a diagonal stays the pad's buttons', as the cells note says).",
-            "today": "As of ec843a9: not yet."
         }
     ]
 }

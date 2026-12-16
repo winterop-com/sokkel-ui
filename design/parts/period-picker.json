@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The recent periods of the type in a Select with their ids, Other period, and the typed input whose issue goes back to the app. count, disabled, the issue mark, the code face on the typed input and the separator not drawn yet."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "PeriodPicker: the type's recent periods, newest first, in parts/select, count of them or the type's own number (13 days, weeks or months, 9 two-month periods, quarters or half years, 6 years), each named with its id after it in the code face, a rule, then Other period, which opens the typed input under it, 6 apart, in the code face; a typed id naming no period of the type keeps the value empty and is said by the issue mark at the input's end, the input in the critical edge with the mark's room kept; the issue answered each frame in PeriodPickerResponse::issue, None once the id reads or the input is empty (proposal f20); enabled(false) fading both, the pointer not allowed; width; its words by message id (periodPicker.*), and the periods' labels and issues from the catalog (PeriodWords)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -76,7 +76,7 @@
         },
         "onIssueChange": {
             "type": "callback",
-            "does": "Hears what is wrong with a typed id, or null once it reads or the input is empty, so a form can count it."
+            "does": "Hears what is wrong with a typed id, or null once it reads or the input is empty, so a form can count it. Where a renderer's parts hold no callbacks, the field gives its own issue out each frame it holds it, and none once it is gone (sokkel-egui's proposal f20)."
         },
         "disabled": {
             "type": "boolean",
@@ -386,7 +386,7 @@
             "The period labels are worked out once per type, day, count and words (recentPeriods)."
         ],
         "sokkel-egui": [
-            "PeriodPicker::show draws the select and the typed input and answers with the typed id's issue; the period labels and issue sentences come from periods.rs."
+            "PeriodPicker::show_full answers the change, the typed id's issue each frame and the issue mark's state (proposal f20); the period labels and issue sentences are periods.rs's, in the catalog's words (PeriodWords)."
         ]
     },
     "cells": {
@@ -433,12 +433,5 @@
         ],
         "note": "What lies under the list is drawn as it is: a popup has no scrim."
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, PeriodPicker draws the type's recent periods (its own fixed count) in a Select with their ids, Other period last, and under it, 6 apart, the typed input that sets the value once the id reads and gives its issue back to the app. Not yet: count, disabled, onIssueChange as a callback (the issue is returned each frame), the issue mark and the critical edge at the typed input's end with its 36 of room, the code face on the typed input, the separator before Other period, and words beyond other, typed and placeholder (the period labels and issue sentences are fixed in periods.rs)."
-        }
-    ]
+    "drift": []
 }

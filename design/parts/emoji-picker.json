@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "5c4599d",
-            "note": "Built without emoji sequences: egui lays text out a character at a time and shapes no sequences, so there are no skin tones or country flags (no tone button, no skinTone or storeKey). The group heads stick at the grid's top as it scrolls, the next pushing the last up; EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. Its grid is 280 tall, so the box is about 374, not 384."
+            "as_of": "ff63c38",
+            "note": "Built without emoji sequences: egui lays text out a character at a time and shapes no sequences, so there are no skin tones or country flags (no tone button, skinTone or skinTones). The box is 384 tall, the grid taking what the head and the tabs leave it. The group heads stick at the grid's top as it scrolls, the next pushing the last up. recent is the app's, or, not given, kept by the picker under store_key in egui's memory for as long as the app runs; each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange (proposal f28). Its words from the catalog under emojiPicker.*. EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. Not yet: skin tones and flags; recent emoji kept from one run to the next."
         },
         "sokkel-tui": {
             "state": "built",
@@ -333,6 +333,10 @@
             "The headings are sticky in the grid's scroller; the group in view is found from each section's offset as the grid scrolls.",
             "Escape in the search clears it and stops there, so a popover around the picker stays open; on an empty search it blurs the field and reaches the picker's onOpenChange(false).",
             "In EmojiPickerPopover, Base UI's popover takes Escape and a press outside, puts focus back on its trigger, and gives the picker's focus to the search (initialFocus false, autoFocus on the search); it is named words.label."
+        ],
+        "sokkel-egui": [
+            "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's temporary data under store_key for the app's run, and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself. Where a native renderer keeps what the web keeps in storage is open (proposal f28).",
+            "Skin tones and the flags made of two letters wait on egui shaping emoji sequences."
         ]
     },
     "drift": [
@@ -340,13 +344,13 @@
             "renderer": "sokkel-egui",
             "what": "emoji sequences",
             "spec": "This spec.",
-            "today": "As of 5c4599d: no skin tones or flags, no tone button or storeKey."
+            "today": "As of ff63c38: no skin tones or flags, no tone button."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "height",
-            "spec": "This spec.",
-            "today": "As of 5c4599d the grid is 280 tall, so the box is about 374, not 384."
+            "what": "recent kept",
+            "spec": "Without recent, the picker keeps the person's recent emoji under storeKey (<storeKey>.recent), in the browser's storage on the web.",
+            "today": "As of ff63c38, kept in egui's temporary data under the key: they last for the app's run and are not saved with egui's memory; an app that keeps them longer holds recent itself (proposal f28)."
         }
     ]
 }

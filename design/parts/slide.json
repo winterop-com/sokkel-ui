@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c109): the stage, the largest 16:9 a room holds, centered (stage_rect), wearing the dark scheme in either scheme on deck.base.rest.stage; the 1024 by 576 px canvas laid over its cells (Canvas), the padding and the gaps keeping their share of it; Slide, the kicker and the headline at the top, the headline bold and balanced in slide.base.rest.headline, the body under them and 32 px on the app's to draw in the stage's look (Slide::content, Slide::body, Slide::look), told the deck's step; SlideContent, what a deck draws on its stage."
+        }
     },
     "summary": "A free slide: an optional kicker and headline at its top and the rest of the stage the app's, for a chart, a table or a picture of its own. A chart from the charts package goes in as children; the stage is dark in its own theme scope, so the chart reads the dark tokens.",
     "sources": {"sokkel-ui": ["packages/presentation/src/Slide.tsx", "packages/presentation/src/slide-look.ts"]},
@@ -25,6 +29,23 @@
     "layout": {"padding": 48, "gap": 32},
     "pieces": {"headline": {"rest": {"ink": "terminal-foreground", "weight": 700}}},
     "appText": {"kicker": "The small line.", "headline": "The large line."},
+    "cells": {
+        "width": "The stage: the largest 16:9 its room holds, w columns wide and round(w × 9 / 32) rows tall (index.json's picture rule, a column 8.4 px and a row twice as tall), centered in what is left. A slide's lengths are read on the 1024 by 576 px canvas laid over the stage's cells, so they keep their share of it as the web's scaled canvas does: across, round(px × columns / 1024) columns, at least one where the length is not 0; down, round(px × rows / 576) rows, none under 12 px and at least one from it. The 48 padding is four columns and two rows on an 80-column stage.",
+        "density": "Nothing changes.",
+        "pieces": {
+            "container": {
+                "note": "On deck.base.rest.stage's ground and ink, in the dark scheme whatever the page's, as the web's stage wears it."
+            },
+            "kicker": {"note": "parts/kicker's one row."},
+            "headline": {
+                "note": "A cell has one size: the page title's role (bold) in slide.base.rest.headline's ink, wrapped over the frame's width and balanced as text-wrap: balance balances it, each row as short as the fewest rows allow. The kicker stands on the row over it (8 px is no row)."
+            },
+            "body": {
+                "note": "The cells under the header and 32 px of the canvas: the app draws in them in the stage's look (principle 21), told the deck's step."
+            }
+        },
+        "note": "Every slide layout lays its lengths on this canvas and wears the stage's dark scheme. From sokkel-tui's proposal, section c109."
+    },
     "rendererSpecific": {
         "sokkel-ui": ["The presentation package never imports the charts package: the app puts a Chart in as children."]
     },

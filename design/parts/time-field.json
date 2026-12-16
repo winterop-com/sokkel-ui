@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The 24-hour clock alone, hh:mm with a colon, and a list of times every step minutes. The 12-hour clock, seconds, zone, min and max, clear, readOnly, disabled and the list's keys not drawn yet."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "TimeField over the typed field (entry.rs): hh:mm on the 24-hour clock, or the 12-hour clock with the words' periods (twelve_hour), and seconds; 930, 9.30 and 9:30 pm read, and what reads written on the field's clock once the field is left; zone written after the input; min and max, a time outside them kept and said with the action that puts the bound in, the list offering none beyond them; the clear button and the pick button control-xs square, 4 apart; the list lined up with the frame's start, 128 wide, padded 6, its times 32 tall in text.sm 2 apart, the chosen one on secondary at 450, at most 256 tall, opening on the chosen time or the first after it; the field's own issue answered each frame in TimeFieldResponse (proposal f20); required with the star or the word, hint, description, help, fallback, error and issues with the issue mark or issues below, issue_open held from outside; mono, read_only, enabled, reason, open held from outside; Alt+ArrowDown opening the list, and its keys taken by the field while the focus stays on the input or the pick button (proposal f22)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -35,7 +35,7 @@
         "zone": "With zone: its name after the input in muted-foreground, words only; the value carries no zone.",
         "clear": "With an optional field that holds text and can be changed: a frame button with an x, named and titled words.clear; it empties the field and puts focus back in the input.",
         "pick": "While the field can be changed: a frame button with a clock, named and titled words.pick, that opens the list under the frame.",
-        "list": "The popup under the frame, lined up with its start, on the popup's look (parts/select's popup), named words.pick: the times of the day every step minutes from midnight that lie between min and max, scrolled to the chosen time, or the first after it, which takes focus.",
+        "list": "The popup under the frame, lined up with its start, on the popup's look (parts/select's popup), named words.pick: the times of the day every step minutes from midnight that lie between min and max, scrolled to the chosen time, or the first after it, which takes focus. Where the platform's popup takes no focus, the field may hold the list's place, the time it rings, while the focus stays on the input or the pick button (sokkel-egui's proposal f22).",
         "time": "One time in the list, written on the field's clock without seconds; the chosen one on secondary at 450."
     },
     "standsOn": {
@@ -106,7 +106,7 @@
         },
         "onIssueChange": {
             "type": "callback",
-            "does": "Hears the field's own issue (a time it cannot read, a time out of bounds) each time it changes, and null once it is gone."
+            "does": "Hears the field's own issue (a time it cannot read, a time out of bounds) each time it changes, and null once it is gone. Where a renderer's parts hold no callbacks, the field gives its own issue out each frame it holds it, and none once it is gone (sokkel-egui's proposal f20)."
         },
         "mono": {"type": "boolean", "default": false, "does": "The time in the code face."},
         "words": {"type": "node", "does": "The words below, with parts/text-field's."}
@@ -364,20 +364,11 @@
             "The list is Base UI's Popover anchored to the frame; it takes Escape and a press outside and puts focus back on its trigger.",
             "The field and its date siblings share the typed field (entry.tsx, TypedField): reading, writing, bounds and issues.",
             "min and max are fitted to the field's seconds (fitSeconds) before they are compared; each bound and the example (14:30, or 14:30:00) are written on the field's clock."
+        ],
+        "sokkel-egui": [
+            "egui's parts hold no callbacks: TimeField::show_full answers the field's own issue on every frame it holds, and None once it is put right (proposal f20).",
+            "egui's popup takes no focus: while the list is open the field takes its keys before the input reads them and moves a place of its own that the list rings, the focus staying where it was; a screen reader hears the ringed time as the list's option (proposal f22)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, TimeField draws the 24-hour clock alone, hh:mm read with a colon, in Field's frame, with a pick button opening the day's times every step minutes (128 wide, at most 256 tall). Not yet: the clock option (the 12-hour form and its period words), seconds, zone, min and max with their issue and its action, the clear button, readOnly, disabled, issues, onIssueChange, mono, Alt+ArrowDown and the list's keys; it does not read 930, 9.30 or a period word, and does not write the time again once the field is left. Its unreadable word is one sentence with the example."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "list and frame buttons",
-            "spec": "The list lined up with the frame's start; a time 32 tall in text.sm, the chosen one on secondary at 450; the frame buttons control-xs square (24, 20 compact); the issue said once the field is left.",
-            "today": "As of ebf2a56, the list is lined up with the input's end; its rows are density.control tall in text.body with the chosen one on primary. The pick button is 28 square, 18 from the end, and Field's error mark is drawn in the same spot over it. Unreadable text is said as it is typed."
-        }
-    ]
+    "drift": []
 }

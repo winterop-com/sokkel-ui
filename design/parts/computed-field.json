@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Drawn from the spec: worked out as the label's hint, the value with its unit read only on muted and out of the tab order, the pending placeholder, the calculator and why, the formula in the code face. numeric not drawn yet."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "Drawn from the spec: worked out as the label's hint, the value with its unit read only on muted and out of the tab order, the pending placeholder, the calculator and why, the formula in the code face; As of ff63c38, numeric sets the value in tabular figures."
         },
         "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."}
     },
@@ -127,12 +127,5 @@
             "The value is a read-only input with tabIndex -1, described by the why and the description, so a screen reader reads why with it."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "numeric",
-            "spec": "numeric: the value in figures that line up (tabular).",
-            "today": "As of ebf2a56, ComputedField has no numeric option; the value is in the body face's own figures."
-        }
-    ]
+    "drift": []
 }
