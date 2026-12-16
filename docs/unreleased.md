@@ -9,6 +9,22 @@ release and empties it.
   short, an address that is none or the server's refusal in `issues`, is said as a line under the
   field by default (`below`), where it is typed, rather than behind the mark at its end; `mark` keeps
   the form's height as before.
+- `Segmented`'s `optionWidth` (`@winterop-com/sokkel-ui/Segmented`, type `SegmentedOptionWidth`):
+  `equal`, the default, keeps every option as wide as the widest label; `content` sizes each option
+  to its own label with the same padding around every label, for labels of very different lengths
+  ("XS" beside "Standard"). With `fill`, every option grows by the same amount.
+- `StatusTile`'s `detailLines` (`@winterop-com/sokkel-ui/StatusWall`): how many lines the detail may
+  take before it is cut with an ellipsis, 1 by default; `detailLines={2}` lets a long or translated
+  detail wrap onto a second line.
+- `DueText`'s `kind` (`@winterop-com/sokkel-ui/DueText`, type `DueKind`): `kind="expiry"` writes the
+  date with its year ("Mar 4, 2029") and its tooltip as Expires or Expired in place of Due or
+  Overdue; new words `dueText.expiryDate` and `dueText.expiryTitle`.
+
+## Changed
+
+- `DataTable` draws no bar over an empty table whose bar would hold only the columns button: no
+  `search`, `searchBy` or `toolbar`, no sort menu or view switch, nothing selected, and the rows
+  neither loading nor failed. `bar` keeps it.
 
 ## Breaking
 

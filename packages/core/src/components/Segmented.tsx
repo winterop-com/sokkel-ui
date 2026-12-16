@@ -16,6 +16,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
  */
 export type SegmentedVariant = 'track' | 'tint' | 'outline' | 'solid'
 
+/**
+ * How wide each option is:
+ *
+ * - `equal`: every option as wide as the widest label. This is the default.
+ * - `content`: each option as wide as its own label, with the same padding around every label.
+ */
+export type SegmentedOptionWidth = 'equal' | 'content'
+
 const FRAME: Record<SegmentedVariant, string> = {
     track: 'rounded-control border border-border bg-muted p-px dark:border-border-strong dark:bg-background',
     tint: 'gap-0.5',
@@ -79,6 +87,8 @@ export interface SegmentedProps<T extends string> {
     options: readonly Segment<T>[]
     size?: 'sm' | 'md'
     variant?: SegmentedVariant
+    /** `equal` (each option as wide as the widest label) or `content` (each as wide as its own label). */
+    optionWidth?: SegmentedOptionWidth
     disabled?: boolean
     fill?: boolean
     onValueChange: (value: T) => void
@@ -88,10 +98,12 @@ export interface SegmentedProps<T extends string> {
 /**
  * A choice from a small fixed set, drawn as one control with every option in view.
  *
- * Every option takes an equal share, as wide as the widest label. `fill` stretches the control to
- * its container, so controls stacked in one column line up on both edges. When the room is
- * narrower than the options, they wrap onto more lines, each line shared out evenly, so the
- * control never overflows its container.
+ * Every option takes an equal share, as wide as the widest label; with `optionWidth="content"` each
+ * is as wide as its own label instead, every label with the same padding, for labels of very
+ * different lengths. `fill` stretches the control to its container, so controls stacked in one
+ * column line up on both edges (with `content`, every option grows by the same amount). When the
+ * room is narrower than the options, they wrap onto more lines, each line shared out evenly, so
+ * the control never overflows its container.
  *
  * `sm` is a settings row's control, each option a finger tall below the `md` breakpoint and a small
  * control's height from it. `md` stands beside a form field at its height; below the `md`
@@ -112,11 +124,13 @@ export function Segmented<T extends string>({
     options,
     size = 'sm',
     variant = 'track',
+    optionWidth = 'equal',
     disabled = false,
     fill = false,
     onValueChange,
     className,
 }: SegmentedProps<T>) {
+    const content = optionWidth === 'content'
     return (
         <div
             id={id}
@@ -150,10 +164,10 @@ export function Segmented<T extends string>({
                             size === 'md'
                                 ? cn(
                                       'min-h-finger px-3 py-1 text-sm last:odd:col-span-2 md:min-h-(--density-control-sm) md:py-0 md:whitespace-nowrap',
-                                      fill ? 'md:flex-1 md:basis-0' : 'md:flex-1',
+                                      content ? 'md:flex-auto' : fill ? 'md:flex-1 md:basis-0' : 'md:flex-1',
                                   )
                                 : cn(
-                                      bare ? 'flex-none px-1.5 max-md:min-w-finger' : 'flex-1 px-2.5',
+                                      bare ? 'flex-none px-1.5 max-md:min-w-finger' : content ? 'flex-auto px-2.5' : 'flex-1 px-2.5',
                                       'text-xs whitespace-nowrap',
                                       LINE[variant],
                                   ),
@@ -165,7 +179,7 @@ export function Segmented<T extends string>({
                             if (!off) onValueChange(option.value)
                         }}
                     >
-                        {size === 'md' || bare ? <Face option={option} /> : <Widest options={options} shown={option} />}
+                        {size === 'md' || bare || content ? <Face option={option} /> : <Widest options={options} shown={option} />}
                     </button>
                 )
                 if (hint === undefined) return button

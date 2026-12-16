@@ -18,6 +18,15 @@ describe('wallSeriesPath', () => {
 })
 
 describe('StatusTile', () => {
+    it('cuts the detail to one line, or to detailLines lines', () => {
+        const one = renderToStaticMarkup(<StatusTile name="api" status="up" detail="Slow answers since 14:12" />)
+        expect(one).toMatch(/data-slot="status-tile-detail" class="[^"]*\btruncate\b/)
+        const two = renderToStaticMarkup(<StatusTile name="api" status="up" detail="Slow answers since 14:12" detailLines={2} />)
+        expect(two).toContain('--detail-lines:2')
+        expect(two).toContain('line-clamp-(--detail-lines)')
+        expect(two).not.toMatch(/data-slot="status-tile-detail"[^>]*\btruncate\b/)
+    })
+
     it('says each status in its word and draws it in its token', () => {
         const said = { up: 'Up', degraded: 'Degraded', down: 'Down', unknown: 'Unknown' }
         for (const status of WALL_STATUSES) {

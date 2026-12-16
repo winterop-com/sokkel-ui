@@ -87,6 +87,23 @@ describe('a table with no rows', () => {
         expect(table('No runs yet.')).toContain('No runs yet.')
         expect(table(<section data-empty>Start a job</section>)).toContain('<section data-empty="true">Start a job</section>')
     })
+
+    it('draws no bar when the columns button is all it would hold, unless the bar has a toolbar or is asked for', () => {
+        const hideable = [...columns, { id: 'state', header: 'State', width: '1fr', cell: (row: { id: string }) => row.id }]
+        const bar = (extra: object = {}) =>
+            renderToStaticMarkup(<DataTable columns={hideable} rows={[]} rowKey={(row) => row.id} {...extra} />).includes(
+                'data-slot="listing-bar"',
+            )
+        expect(bar()).toBe(false)
+        expect(bar({ toolbar: <button type="button">Filter</button> })).toBe(true)
+        expect(bar({ bar: true })).toBe(true)
+        expect(bar({ loading: true })).toBe(true)
+        expect(
+            renderToStaticMarkup(<DataTable columns={hideable} rows={[{ id: 'a' }]} rowKey={(row) => row.id} />).includes(
+                'data-slot="listing-bar"',
+            ),
+        ).toBe(true)
+    })
 })
 
 describe('a column with a head, a centered cell and a fill', () => {

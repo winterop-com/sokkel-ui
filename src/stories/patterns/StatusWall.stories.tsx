@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
-import { StatusTile, StatusWall, WALL_STATUSES } from '@winterop-com/sokkel-ui/StatusWall'
+import { StatusTile, StatusWall, WALL_STATUSES, type StatusTileProps } from '@winterop-com/sokkel-ui/StatusWall'
 import { WALL_NOW, WALL_SOURCES, type WallSource } from '../fixtures/wall'
 
 const meta: Meta = { title: 'Patterns/Status wall', parameters: { frame: 'padded' } }
@@ -14,24 +14,25 @@ const source = (id: string) => {
     return found
 }
 
+/** A source's tile props, every field it has filled in. */
+const tileProps = (each: WallSource): StatusTileProps => ({
+    name: each.name,
+    caption: each.kind,
+    icon: each.icon,
+    status: each.status,
+    value: each.latency?.toLocaleString('en-US'),
+    unit: each.latency === undefined ? undefined : 'ms',
+    detail: each.detail,
+    series: each.series,
+    seriesLabel: each.series === undefined ? undefined : `${each.name}: latency over the last hour`,
+    flag: each.simulated === true ? 'Simulated' : undefined,
+    updatedAt: each.lag === null ? null : WALL_NOW - each.lag,
+    now: WALL_NOW,
+})
+
 /** A source as a tile, every field it has filled in. */
 const tile = (each: WallSource, props: { selected?: boolean; onSelect?: () => void } = {}) => (
-    <StatusTile
-        key={each.id}
-        name={each.name}
-        caption={each.kind}
-        icon={each.icon}
-        status={each.status}
-        value={each.latency?.toLocaleString('en-US')}
-        unit={each.latency === undefined ? undefined : 'ms'}
-        detail={each.detail}
-        series={each.series}
-        seriesLabel={each.series === undefined ? undefined : `${each.name}: latency over the last hour`}
-        flag={each.simulated === true ? 'Simulated' : undefined}
-        updatedAt={each.lag === null ? null : WALL_NOW - each.lag}
-        now={WALL_NOW}
-        {...props}
-    />
+    <StatusTile key={each.id} {...tileProps(each)} {...props} />
 )
 
 /** One source that is up: its kind and name, its status, its latency as the figure, a line of detail, its freshness and its latency over time along the foot. */
@@ -71,6 +72,20 @@ export const Columns: StoryObj = {
             {WALL_SOURCES.map((each) => tile(each))}
         </StatusWall>
     ),
+}
+
+/** A long detail, as a translation makes it: cut to one line by default, and on two with `detailLines={2}`. */
+export const LongDetail: StoryObj = {
+    name: 'Long detail',
+    render: () => {
+        const slow = { ...source('flights'), detail: 'Trege svar siden 14:12, nytt forsøk hvert minutt fra feeds.example.org' }
+        return (
+            <StatusWall label="Sources" tile="sm" columns={4}>
+                {tile(slow)}
+                <StatusTile {...tileProps(slow)} detailLines={2} />
+            </StatusWall>
+        )
+    },
 }
 
 /** Tiles that are buttons: pressing one picks it, and the one picked is ringed. */

@@ -580,6 +580,8 @@
     "dropZone.detail": "Filene havner i denne mappen.",
     "dropZone.title": "Slipp for å laste opp",
     "dueText.date": "{date, date, ::MMMd}",
+    "dueText.expiryDate": "{date, date, ::MMMdyyyy}",
+    "dueText.expiryTitle": "{state, select, overdue {Utløpt {date, date, ::EEEEMMMMdyyyy}} other {Utløper {date, date, ::EEEEMMMMdyyyy}}}",
     "dueText.none": "Ingen",
     "dueText.title": "{state, select, overdue {Forfalt, fristen var {date, date, ::EEEEMMMMd}} other {Frist {date, date, ::EEEEMMMMd}}}",
     "edit.cancel": "Avbryt",

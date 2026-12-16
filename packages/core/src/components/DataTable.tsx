@@ -938,8 +938,9 @@ export interface DataTableProps<T> {
     variant?: 'table' | 'list'
     /**
      * Whether the bar above the head shows while nothing is selected: by default a table has one, and a
-     * list only with a `search` or a `toolbar`. `false` for a table that only shows its rows, such as a
-     * scorecard.
+     * list only with a `search` or a `toolbar`; an empty table without them, whose bar would hold the
+     * columns button alone, has none. `false` for a table that only shows its rows, such as a
+     * scorecard; `true` keeps it on an empty table too.
      */
     bar?: boolean
     /** A line at the foot, such as how many rows are loaded. */
@@ -1047,7 +1048,7 @@ export interface DataTableProps<T> {
  * view (`SavedViews`) holds them from outside.
  *
  * The bar above the head holds `search` and the `toolbar`'s tools, then the count, the sort and the
- * view switch. `searchBy` gives the table a search of its own, its field in the bar and the rows cut
+ * view switch; an empty table whose bar would hold only the columns button draws none. `searchBy` gives the table a search of its own, its field in the bar and the rows cut
  * to what is typed, for a list (or a table) whose app keeps no query. With a search, the search and the count share the first line and the tools take a
  * line of their own under it, wrapping from the left edge. Once the rows stack as cards, each column's
  * `stack` says how it shows: a line (named, or not with `stackLabel: false`), a primary value over
@@ -1968,11 +1969,15 @@ export function DataTable<T>({
     const menuColumns = reorder ? movable : hideable
     const move = (id: string, by: -1 | 1) => setColumnIds(movedColumn(ordered, id, by))
     const sortable = manualSort && onSortChange === undefined ? [] : columns.filter((column) => column.sortValue !== undefined)
-    // The bar over the rows, with the selection, the search, the tools, the count and the menus of columns and sorts.
-    const barShown = selection.size > 0 || (bar ?? (!list || searched || toolbar !== undefined))
-    const columnMenu = barShown && !gridView && (hideable.length > 0 || reorder)
     // Cards, and rows drawn without their heads, sort from a menu in the bar, having no heads to sort from.
-    const sortMenu = barShown && (gridView || !columnHeads) && sortable.length > 0
+    const sorts = (gridView || !columnHeads) && sortable.length > 0
+    // An empty table, its rows neither on their way nor failed, whose bar would hold the columns button alone, has no bar.
+    const emptyBar =
+        drawn.length === 0 && !loading && !failed && !searched && toolbar === undefined && !sorts && (card === undefined || stacked)
+    // The bar over the rows, with the selection, the search, the tools, the count and the menus of columns and sorts.
+    const barShown = selection.size > 0 || (bar ?? ((!list || searched || toolbar !== undefined) && !emptyBar))
+    const columnMenu = barShown && !gridView && (hideable.length > 0 || reorder)
+    const sortMenu = barShown && sorts
     // Base UI's checkbox and the menus' lists are fetched after the first paint, so they are here by the time a box is
     // pressed or a menu opens; until then a selection box is drawn the same without it.
     const later = useDeferred(selectable || columnMenu || sortMenu || !!reveal)
