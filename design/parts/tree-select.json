@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "eef59f4"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Single choice only, from given nodes: the trigger with the label and path, a popup with a search, a clear button and a Tree; a cut-short row label gives its whole text on hover. Multiple choice, loadChildren, trails, unavailable and optional not drawn yet."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "TreeSelect: one choice (new), or several (multiple) with checkboxes in the order chosen, the popover staying open; the trigger filling its row, with the placeholder, one choice's label and its path 6 after it, or several labels joined with their count at the end in tabular figures, every choice in its hover text, and the chevrons; its edge and ring by state, invalid included; the popover with the search bar (focused as it opens) and its clear button (not when optional), the Clear row when optional, and the tree, opened to the choices and the branches expanded; a branch holding choices shows a dash; lazy levels and the app's search over the whole hierarchy through TreeLoads and TreeSearch, each asked once in TreeSelectResponse::load and ::search (proposal f25), with the loading, failed and retry rows, searching, searchFailed, empty and emptyBranch; trails naming choices not loaded yet; unavailable rows shut with their reason; open held from outside and default_query; the tree's keys, Shift with the arrows or a press ticking a run in multiple choice; its words from the catalog under treeSelect.*."
         },
         "sokkel-tui": {
             "state": "built",
@@ -96,11 +96,11 @@
         "defaultQuery": {"type": "text", "does": "The search the popup opens with, for a still view of it."},
         "loadChildren": {
             "type": "callback",
-            "does": "Brings the children of a node marked hasChildren when it is first opened; kept for the next time the popup opens."
+            "does": "Brings the children of a node marked hasChildren when it is first opened; kept for the next time the popup opens. A renderer whose parts own no tasks may ask for a node's children through state and take them back from the app, which keeps them (sokkel-egui's proposal f25)."
         },
         "search": {
             "type": "callback",
-            "does": "Answers a query over the whole hierarchy with each match and its ancestors; without it the search filters the nodes loaded so far."
+            "does": "Answers a query over the whole hierarchy with each match and its ancestors; without it the search filters the nodes loaded so far. A renderer whose parts own no tasks may hand the query out and take the matches, or the failure, back through state (sokkel-egui's proposal f25, as parts/map-search's f12)."
         },
         "trails": {
             "type": "rows",
@@ -417,7 +417,7 @@
             "words.selected is the count's name for a screen reader (aria-label); the count drawn is the number alone."
         ],
         "sokkel-egui": [
-            "TreeSelect::show takes one value (Option<String>), draws the trigger with the chosen node's label and path and a popup with a search and a Tree; choosing closes it."
+            "egui's parts own no tasks: TreeSelectResponse::load names the nodes whose children are wanted and ::search the query to answer, each once, and the app puts what came back in the TreeLoads and the TreeSearch it hands the select (lazy, search). The app holds the loads, so they are there when the popover opens again without the select keeping a copy (proposal f25)."
         ]
     },
     "cells": {
@@ -476,12 +476,5 @@
         ],
         "note": "What lies under the popup is drawn as it is: a popup has no scrim. A shut row's reason is said in the status line while the row has focus, where it is cut short (principle 23)."
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, TreeSelect draws one choice from given nodes: the trigger with the label and the path, a popup with a search filtering the tree in place, a clear button and a Tree; choosing closes it; invalid edges the trigger. Not yet: multiple choice with checkboxes, the count and the dash on a branch holding choices; loadChildren, search over the whole hierarchy and trails; unavailable; optional with its Clear row; defaultQuery and open held from outside; and the words empty, emptyBranch, selected, loading, failed, retry, searching and searchFailed (only placeholder, search and clear)."
-        }
-    ]
+    "drift": []
 }

@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c113): Deck, the stage (the largest 16:9 its room holds) at the top of its room on deck.base.rest.stage in the dark scheme, its corners square, letterboxed in the middle with fill and in full screen; the progress line on the stage's last row in rule-heavy, the progress paint's mark up to the stop's share and its ground after (the way to go a light rule without color); the controls a row under the stage in the page's look, ghost icon buttons a column apart (previous, next, the count 3 / 8, captions with captions, presenter, fullscreen as maximize-2 or minimize-2), pressed by the pointer; the arrows, PageUp, PageDown, Space, Shift+Space where the terminal reports the Shift, Home, End, f, p and c, nothing with Ctrl or Alt; one stop with no ring round the stage, the status line saying where it stands (Deck::tip); full screen asked of the app (DeckEvent::Fullscreen), the controls then dropped and a press on the stage going on, in its start third back; timed from the app's position with cues, follow telling the app once as a cue moves the deck and the keys and buttons asking a seek (DeckEvent::Seek, off without seeks); the caption in force in caption-white over at most 85 percent of the stage, two rows, a row above the progress line, c turning captions off; the rows held at the stage's foot handed to slides and overlays; the presenter view, from 91 columns the stage at two thirds with the aside beside it and under it narrower: the next stop as a small stage or a dashed box saying words.end, the notes or words.noNotes, and the facts (slideOf, stepOf, elapsed from the app's clock); the slide's and the deck's overlays; foot rows for the app; slide, step and view held in DeckState, onViewChange as DeckEvent::View. The captions' and the presenter's glyphs are glyphs.json's captions and presenter as of this round."
+        }
     },
     "summary": "A slide deck for a talk someone gives and an explainer that plays to a narration, from one set of slides. Each slide is laid out on a 16:9 stage at one size and scaled to the room the deck has, so its type keeps its share from a phone to a wall; the stage is dark in either scheme. Driven live, it goes on a step or a slide at a key, goes full screen, and shows a presenter view with the next slide, the speaker notes and the time; played timed, a cue at each second sets the slide and step, and captions run under the slide in the viewer's caption settings. A progress line runs along the stage's foot.",
     "sources": {
@@ -157,6 +161,47 @@
     "appText": {
         "notes": "A slide's speaker notes.",
         "title": "A slide's title, said with its number to a screen reader."
+    },
+    "cells": {
+        "width": "The deck's room: the stage at its top, the controls' row under it (8 px is no row), and the foot's rows the app asks for under them. With fill, and in full screen, the stage is letterboxed in the middle of the room on its ground.",
+        "density": "Nothing changes.",
+        "pieces": {
+            "container": {
+                "note": "One stop. Its focus draws no ring round the stage, which fills the room a ring would take: the status line says where it stands, words.slideOf with the slide's title and words.stepOf, as a screen reader hears it. Keys are matched by the typed character: the arrows, PageUp, PageDown and Space go on; Left, Up and PageUp go back, and Shift+Space where the terminal reports the Shift (most send it as Space); Home and End; f, p and c in either case; any key with Ctrl or Alt is left alone. Full screen is the app's to give: f and the button ask the app to draw the deck over its whole screen, and back."
+            },
+            "stage": {
+                "note": "The largest 16:9 the room holds (parts/slide's cells), on deck.base.rest.stage in the dark scheme, its corners square: a cell grid rounds only an edge, and the stage draws none. The slide, its overlay and the deck's are drawn on its canvas."
+            },
+            "caption": {
+                "note": "The caption in force while captions are on, at the body role in caption-white (the viewer's default caption ink: a terminal keeps no caption settings), centered over at most 85 percent of the stage, wrapped to two rows, its last row a row (2.5 percent of the canvas, 25.6 px) above the progress line; the cells beside its words keep what the slide drew. c turns captions off and on."
+            },
+            "held": {
+                "note": "The progress line's row, and the captions' rows while they are on, handed to each slide and overlay, so a lower third keeps above them."
+            },
+            "progress": {
+                "note": "The stage's last row in rule-heavy: deck.base.rest.progress' mark as far through the deck's stops as it stands, to the nearest column, and its ground after. Without color the way come is the heavy rule and the way to go the light one."
+            },
+            "controls": {
+                "note": "A row under the stage in the page's look: previous (chevron-left) and next (chevron-right), the count (3 / 8, the number in foreground and the rest in muted-foreground), and at the end captions (with captions), presenter and fullscreen (maximize-2, or minimize-2 in full screen), ghost icon buttons a column apart, pressed by the pointer; the deck's keys do what each does. Dropped in the audience's full screen, where a press on the stage goes on and one in its start third back."
+            },
+            "presenter": {
+                "note": "From a deck 91 columns wide (768 px, 3xl) the stage takes two thirds and the aside the rest, two columns (16 px) apart; narrower, the aside stands under the stage, which keeps three fifths of the rows. The aside: words.nextSlide at the eyebrow role in capitals over the next stop as a small stage, or a box in dashed-across and dashed-down with words.end centered; a row, words.notes and the slide's notes wrapped in foreground (words.noNotes in muted-foreground), cut where they meet the facts; and the facts on the last row, words.slideOf in foreground, words.stepOf and words.elapsed with the app's clock in muted-foreground, two columns apart, wrapped as pieces."
+            }
+        },
+        "glyphs": [
+            "rule-heavy",
+            "rule",
+            "chevron-left",
+            "chevron-right",
+            "captions",
+            "presenter",
+            "maximize-2",
+            "minimize-2",
+            "dashed-across",
+            "dashed-down",
+            "ellipsis"
+        ],
+        "note": "Timed (cues and a position from the app's clock or player), the cue in force sets the stop; the deck tells the app once as a cue moves it, and the keys and buttons ask for a seek to the next or the previous cue, the first or the last, off where the app takes none. Whether full screen is a request to the app, as a terminal app owns its screen, is open. From sokkel-tui's proposal, section c113."
     },
     "rendererSpecific": {
         "sokkel-ui": [

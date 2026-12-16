@@ -7,9 +7,9 @@
         "sokkel-ui": {"state": "built", "as_of": "628dfb9"},
         "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "d7948e8",
-            "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis; Tab and Enter seek, a press on a lane seeks. Every span at full strength, its hover form, as C10 decides for cells."
+            "state": "built",
+            "as_of": "6e84d0f",
+            "note": "Drawn as its cells note says: lanes row on row with the alerts first, spans rounded outward, the playhead as scroll-track, the axis. Tab reaches the playhead (with seeking, where a lane is drawn), then each span; Enter on a span seeks to its start; a press on a lane seeks and puts focus on the playhead. The playhead a slider (proposal c107): the arrows step (step, a second by default), Shift with an arrow a tick of the axis where the terminal reports the Shift, PageUp and PageDown ten steps, Home and End the ends, held inside the video; its column in reverse video in each lane's row while it has focus, at the start where no time is given; the status line says words.position and the time shown (Time shown: 0:40). Every span at full strength, its hover form, as C10 decides for cells."
         }
     },
     "summary": "Where things were seen over a video, as a playback bar marked with them: the spans that call for a look on a lane of their own, a lane per kind of thing, a playhead at the moment shown and the time along the foot; presses seek the player.",
@@ -123,7 +123,7 @@
             },
             "playhead": {
                 "width": "1 column",
-                "note": "With time: the column at the moment, scroll-track's glyph in foreground over the lane's and the span's ground in each lane's row; the 2 px past the track is no cell."
+                "note": "With time: the column at the moment, scroll-track's glyph in foreground over the lane's and the span's ground in each lane's row; the 2 px past the track is no cell. With focus (onSeek): that column in reverse video in each lane's row, at the start where no time is given, where sokkel-ui's slider stands while no playhead is drawn."
             },
             "axis": {
                 "rows": 1,
@@ -131,7 +131,7 @@
             }
         },
         "glyphs": ["ellipsis", "scroll-track", "focus-ring-start", "focus-ring-end"],
-        "note": "Tab reaches the playhead, then each span, and Enter on a span seeks to its start; on the playhead the arrows step (Shift a tick), PageUp and PageDown ten steps, Home and End to the ends, the playhead's column in reverse video while it has focus; a press on a lane seeks to that column's moment. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. In cells a span is drawn at its full-strength form, its hover form, never at 85 percent over the lane (open questions, C10)."
+        "note": "Tab reaches the playhead, then each span, and Enter on a span seeks to its start; on the playhead the arrows step (Shift a tick), PageUp and PageDown ten steps, Home and End to the ends, the playhead's column in reverse video in each lane's row while it has focus, at the start where no time is given (sokkel-ui's slider takes the time as 0 there, with no playhead drawn), and the status line says position and the time shown, the slider's name and its value as the axis writes it; a press on a lane seeks to that column's moment and puts focus on the playhead, so the keys go on from there, as the web's press focuses it. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. In cells a span is drawn at its full-strength form, its hover form, never at 85 percent over the lane (open questions, C10). Open (sokkel-tui's proposal c107): where the contract stands a focused playhead with no time given; the spec's time names no default, and the web's slider stands at the start."
     },
     "drift": [
         {
@@ -139,12 +139,6 @@
             "what": "keys",
             "spec": "keyboard: the playhead as a slider (the arrows, Shift, PageUp, PageDown, Home and End).",
             "today": "As of f75a8a6: not yet."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "keys",
-            "spec": "keyboard: the playhead as a slider (the arrows, Shift, PageUp, PageDown, Home and End).",
-            "today": "As of d7948e8: not yet."
         }
     ]
 }

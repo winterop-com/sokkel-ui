@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4f73f48"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c111): LowerThird, the card at the picture's lower start corner, inset 8, 12 from lg or 24 from 4xl, on lower-third.<tone>.rest.container's flat ground, padded by size and the player's width; the bar a column of bar-levels' half block in the tone's mark; the kicker a row at the eyebrow role in capitals in the tone's ink, cut with the ellipsis; the headline bold in lower-third.base.rest.headline, balanced, at most three quarters of the player from lg; its lengths the player's in columns, or the canvas's share on a slide (on_canvas); kept above the rows the player holds at its foot (held); shown as open says, else while the position the app gives is in from up to to (open_change telling the app once as it comes and goes), else always. sm, md and lg differ in padding alone."
+        }
     },
     "summary": "A title over a video, as a documentary names who or what is on screen: a card at the picture's lower left, a solid bar in the accent down its start edge, a small kicker letter-spaced in capitals in the accent's ink and a large bold headline under it, on a dark translucent ground so it reads over any picture. It shows while the app holds it open, or while the player's playhead is within a span, sliding in from its start edge, and keeps above what the player draws at its bottom: the controls while they show, and two lines of captions while a caption track is on.",
     "sources": {
@@ -120,6 +124,33 @@
     "words": {},
     "messages": {},
     "appText": {"headline": "The large line: who or what is on screen.", "kicker": "The small line over it."},
+    "cells": {
+        "width": "Its words' width and the bar, padded, at most three quarters of the player from lg, else the player less its insets. Its lengths are the player's: px in columns (a column 8.4 px) over a video in cells, or the canvas's share on a slide (parts/slide's cells); the player's width in px picks the inset, the padding and the widest it may be, as the web's container queries do.",
+        "sizes": {
+            "sm": {
+                "note": "Padded 8 by 4 px, 10 by 6 from lg, 12 by 8 from 3xl. The type steps are one size in a cell."
+            },
+            "md": {"note": "Padded 10 by 4 px, 16 by 8 from lg, 20 by 12 from 4xl."},
+            "lg": {"note": "Padded 12 by 6 px, 20 by 12 from lg, 24 by 16 from 4xl."}
+        },
+        "pieces": {
+            "container": {
+                "note": "At the picture's lower start corner, inset 8 px (12 from lg, 24 from 4xl) from its start and from what the player holds at its foot, on lower-third.<tone>.rest.container's flat ground (terminal/80 over the picture, flattened; no blur, no shadow)."
+            },
+            "bar": {
+                "note": "A column of bar-levels' fourth glyph (▌, # in ASCII) in the tone's mark down the start edge: 4 px is half a column, and the glyph keeps it without color."
+            },
+            "kicker": {"note": "One row at the eyebrow role in capitals in the tone's ink, cut with the ellipsis."},
+            "headline": {
+                "note": "Bold (600) in lower-third.base.rest.headline, balanced over as many rows as it needs."
+            },
+            "held": {
+                "note": "The rows the player holds at its foot, which the card keeps above: a deck's progress line, and two caption rows while captions are on."
+            }
+        },
+        "glyphs": ["bar-levels", "ellipsis"],
+        "note": "A terminal has no player for it to read: the app gives the position, and the span shows it while the position is in [from, to); onOpenChange is told once as it comes and goes. Hidden, nothing is drawn; the slide in and the fade are motion a cell grid does not draw. It takes no keys and no presses. From sokkel-tui's proposal, section c111."
+    },
     "rendererSpecific": {
         "sokkel-ui": [
             "It goes in VideoPlayer's overlay, which spans the player, and places itself there; the player sets --video-bottom-held on its root, calc(where the captions sit + 2 × 1.35 × the caption size) while a caption track is on, else the controls' 16 spacing steps while they show, else 0, and the card's bottom is that plus its inset, eased as it changes.",

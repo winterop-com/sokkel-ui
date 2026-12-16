@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c109): StatementSlide, the kicker centered; the figure in block figures three rows tall (glyphs.json's figure-glyphs) in the statistic role and statement-slide.base.rest.figure's ink, its words bold on one row where a character has no block form, it is wider than the frame, or in ASCII; the statement bold, balanced over four fifths of the frame, the detail plain over three quarters, centered both ways 16 px apart."
+        }
     },
     "summary": "One thing said large, centered on the stage: a statement at the display size, or a big number in the accent at two and a half times the display size with the statement under it at the stat size, and a muted detail line.",
     "sources": {
@@ -37,5 +41,22 @@
     "keyboard": [],
     "words": {},
     "messages": {},
+    "cells": {
+        "width": "The stage and its canvas as parts/slide's cells read them.",
+        "pieces": {
+            "container": {"note": "Its pieces centered both ways, 16 px apart (a row on most stages)."},
+            "figure": {
+                "note": "glyphs.json's figure-glyphs: each character three rows tall and three columns wide, a column between characters, in the statistic role and statement-slide.base.rest.figure's ink, centered. A figure holding a character the font lacks, one wider than the frame, and any figure in ASCII is its words on one row in the same ink, bold."
+            },
+            "statement": {
+                "note": "Bold alone (700) and under a figure (600, bold too in a cell), in statement-slide.base.rest.statement, balanced over four fifths of the frame, centered."
+            },
+            "detail": {
+                "note": "The page role, plain, in statement-slide.base.rest.detail, wrapped to three quarters of the frame, centered."
+            }
+        },
+        "glyphs": ["figure-glyphs"],
+        "note": "From sokkel-tui's proposal, section c109."
+    },
     "drift": []
 }

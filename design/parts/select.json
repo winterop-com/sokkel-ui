@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "146be08",
-            "note": "Drawn: the field trigger (sizes md and sm, plus quiet and bare), the value or placeholder, the chevron, swatches, dots and codes, groups named over their options and an option listed as a name in the code face with a muted detail, and the list on the popup look with control-tall rows lit in the accent and a check. Not yet: widest, list placement over the trigger, invalid, disabled, readOnly, option icons, scroll arrows, keys."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "Select: the field trigger at density.control (control-sm with small, a finger tall on a phone), as wide as what it shows, the widest of widest, a width given, or the row where the row justifies; quiet and bare; the value or the placeholder with its lead (icons, swatches, dots, rows of dots), codes and chosen_detail, and the chevron; the input edge, and the ring edge with a 1px ring under keyboard focus, nothing of its own while open; no look under the pointer in light and input/50 in dark; invalid (or the field's worst tone) with its edge and the 3 ring on focus; disabled, faded and out of the tab order; read_only; reason. The list on the popup look, padded 4, at least 144 wide, laid over the trigger with the chosen row level with the value when a pointer opened it and the list has room, else under it 4 away (align_item_with_trigger, end); rows a control tall, the label 6 in and the check 8 from the end, lit in the accent; icons, details at the end or below, disabled options; groups named over their rows with a rule between; scroll arrows; mono. The keys: Enter, Space and the arrows open it with the chosen row highlighted; the arrows, Home, End and typing move the highlight; Enter and Space choose; Escape closes; typing on the closed trigger chooses. The trigger keeps the focus while the select holds the highlight (proposal f17)."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19", "note": "With swatches, details and alignItemWithTrigger."}
     },
@@ -35,7 +35,7 @@
         "value": "What the trigger shows, on one line and cut short: the chosen option's lead and label, or the placeholder while nothing is chosen.",
         "chevron": "A down chevron at the trigger's end.",
         "list": "The popup that holds the rows, wearing every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop) and padded 4, scrolling when it is taller than the room: laid over the trigger with the chosen row level with the value (alignItemWithTrigger), or under it, 4 away; as wide as the trigger and at least 144.",
-        "row": "One option, a control tall: its lead, its label, its detail, and the check at its end on the chosen one. Washed while highlighted by the pointer, the arrows or typing.",
+        "row": "One option, a control tall: its lead, its label, its detail, and the check at its end on the chosen one. Washed while highlighted by the pointer, the arrows or typing. Where the toolkit moves no focus into the list, the trigger may keep the focus while the select holds the highlight, the highlighted row named to assistive technology where the toolkit can (sokkel-egui's proposal f17).",
         "lead": "Before an option's label, 8 before it, in the row and in the trigger: its icon, in the muted ink, or a theme's swatch.",
         "swatch": "A theme's sample before its name: 28 by 16 on that theme's background with its edge, and its foreground, primary and third chart color as three dots. An option without a theme, among options with themes, draws an empty dashed box.",
         "detail": "A quiet fact about an option, such as the value it would inherit: at the row's end before the check, or on a second line under the label (detailPlacement below). The trigger shows the chosen option's with chosenDetail.",
@@ -418,52 +418,10 @@
         ],
         "sokkel-egui": [
             "Select::new(&mut chosen, options, label): the chosen option is an index, and the label names it for AccessKit.",
-            "The list is egui's Popup::menu, closing on a click outside.",
-            "A swatch's colors come from tokens::swatch(theme, dark): the theme's background, border, foreground, primary and chart-3, resolved."
+            "The list is egui's Popup, closing on a press outside.",
+            "A swatch's colors come from tokens::swatch(theme, dark): the theme's background, border, foreground, primary and chart-3, resolved.",
+            "egui's popup takes no keyboard focus: the trigger keeps it while the list is open, and the select holds the highlighted row, which the arrows, Home, End and typing move and Enter or Space chooses. AccessKit has an active descendant, but egui gives a widget no way to name one, so a screen reader hears a row only as the pointer or a press reaches it. The list opens on a press's release (egui's toggle) and is laid out unseen in the frame it opens, so it shows a frame after the press (proposal f17)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "trigger width",
-            "spec": "As wide as what it shows, as the widest label with widest, or the room it is given.",
-            "today": "As of ebf2a56, 220 unless set with width(), or the whole row where the row justifies (a setting's control under its words)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "trigger edge and ring",
-            "spec": "The input edge, the ring edge and a 1px ring with keyboard focus; nothing of its own while open.",
-            "today": "As of ebf2a56, the ring edge while open or focused, and the shared 2px focus ring 2 off on any focus."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "trigger hover",
-            "spec": "No look in light; input/50 in dark.",
-            "today": "As of ebf2a56, the hover ground in both schemes, while closed."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "list placement",
-            "spec": "Laid over the trigger with the chosen row level with the value when a pointer opened it and there is room, else under it 4 away; at least 144 wide.",
-            "today": "As of ebf2a56, always under, 4 away, as wide as the trigger with no least width."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "rows",
-            "spec": "The label 6 in, the check 8 from the end.",
-            "today": "As of ebf2a56, the label 8 in, the check centered 14 from the end."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "swatch",
-            "spec": "Corners half of --radius; in a row at the row's 6 inset.",
-            "today": "As of ebf2a56, corners half of radius-control; in a row 8 in. In the trigger it matches: 10 in, the label 46 in."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, Select draws the field trigger at density.control (control-sm with small, a finger on a phone) with the value or the placeholder, the chevron, an optional swatch, dot or code; the quiet and bare forms; and a list on the popup look, padded 4, of control-tall rows lit in accent with accent-foreground ink and a check on the chosen one. Not yet: widest, invalid, disabled and readOnly, option icons and details (end and below, chosenDetail), disabled options, groups with labels and separators, scroll arrows, mono, and the keys (opening from the keyboard, the arrows, Home, End, typing, Enter, Space, Escape)."
-        }
-    ]
+    "drift": []
 }

@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
-        "sokkel-tui": {"state": "missing", "as_of": "fe1be36", "note": "Not built yet."}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "6c966a1",
+            "note": "As its cells note reads it (c111): PictureSlide, the app's picture drawn by the app in the stage's cells (drawn), fit handed to it (fitting); without one, the alt text centered in terminal-muted, wrapped to three quarters, in a rounded frame of terminal-faint round the slide's padded frame; the lower third over it on the canvas (tone, size, kicker, headline) from the deck slide's second step, or as open says, above the rows the deck holds at the stage's foot."
+        }
     },
     "summary": "A picture filling the slide with a lower third on it, as a documentary names the place on screen: the picture covers the stage (or fits inside it), and a lower-third with the app's kicker and headline slides in over its lower start corner, from the slide's second step when it has two.",
     "sources": {
@@ -60,5 +64,19 @@
     "keyboard": [],
     "words": {},
     "messages": {},
+    "cells": {
+        "width": "The stage and its canvas as parts/slide's cells read them.",
+        "pieces": {
+            "container": {"note": "The stage's cells; the slide clears none the app drew in."},
+            "picture": {
+                "note": "A terminal draws no picture of its own: the app draws it in the slide's cells (principle 21), covering the slide or fitted inside it as fit says, and the slide draws over it. Where the app draws none, the slide says what it shows: the alt text in terminal-muted, wrapped to three quarters and centered, in a box of terminal-faint round the slide's padded frame, its corners by radius-surface; with no alt text the box stands empty."
+            },
+            "lower-third": {
+                "note": "parts/lower-third's cells, laid on the canvas and kept above the rows the deck holds at the stage's foot (the progress line, and captions while they are on)."
+            }
+        },
+        "glyphs": ["box"],
+        "note": "From sokkel-tui's proposal, section c111."
+    },
     "drift": []
 }

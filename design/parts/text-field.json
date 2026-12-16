@@ -11,8 +11,8 @@
         },
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Label, input (control tall, finger tall on a phone), placeholder, help, error and a growing text area; mono, readOnly and disabled only on Input; hint, description, required and issues only through Field. keyHint, fallback, the word mark, numeric, rows and maxRows not drawn yet."
+            "as_of": "ff63c38",
+            "note": "TextField over Field, the frame every field shares: the label (in the code face with mono_label), required with the star, said as words.required, or with requiredMark word after the label; the hint, in the code face and never translated with key_hint; the description, help and fallback; error and issues, each with its detail and its actions, the input edged in the worst tone (warning with a 1px warning/25 ring on focus, critical with the 3 invalid ring on focus only) and the control-sm issue mark 4 from its end, the input keeping 36 at its end (64 with the spinner too); issue_open held from outside; issues_below, each issue a line after its 14 mark with its detail quiet and its actions as links; busy, the text held read only with a spinner at the end and the focus kept; read_only, focusable and selectable on the field's ground; enabled; reason, the field shut as one stop named by its label that says the reason in a tooltip on hover, focus and a tap; mono, numeric (tabular), multiline with rows and max_rows; placeholder; a finger tall on a phone; fields lined up across Columns::fields. In a row it is 280 wide unless given a width (proposal f16). An issue's actions are answered in FieldOutput::action (proposal f19). Not yet: Field::note takes words alone, so no part (a badge, a docs link) stands beside the label."
         },
         "sokkel-tui": {
             "state": "built",
@@ -39,7 +39,7 @@
         "hint": "A short note beside the label: a unit, a format, a default; in the code face when it is a key.",
         "note": "A part beside the label after the hint: a badge, a link to the docs.",
         "description": "A sentence between the label and the control: what the question asks.",
-        "control": "The input or text area: ground, edge, corners, value, placeholder.",
+        "control": "The input or text area: ground, edge, corners, value, placeholder. It fills the room it is given; in a row of parts, the width the row's layout gives it, how a renderer shares a row being the renderer's (sokkel-egui's proposal f16).",
         "issueMark": "A button inside the control's end, shown only with an issue, in the worst issue's ink.",
         "spinner": "Turns at the control's end while busy, before the issue mark when one shows; said by the control being busy, not by words of its own.",
         "issuePopover": "Opens from the mark: each issue's text, its detail, and the actions that put it right.",
@@ -70,7 +70,7 @@
         "error": {"type": "text", "does": "One critical issue: the value is refused."},
         "issues": {
             "type": "rows",
-            "does": "Several issues, each { tone: critical | warning, text, detail?, actions? }. A warning is allowed; a critical one stops the submit."
+            "does": "Several issues, each { tone: critical | warning, text, detail?, actions? }. A warning is allowed; a critical one stops the submit. An action is its words and what it does: called on the web, or, where a renderer's parts hold no callbacks, reported back by the issue's place and the action's for the app to do (sokkel-egui's proposal f19)."
         },
         "issueOpen": {
             "type": "boolean",
@@ -374,28 +374,13 @@
         "sokkel-egui": [
             "TextEdit has no frame of its own here: the widget draws the frame and sets the inner margin so the text is centered in the control height.",
             "The phone text size (16px below 768) is a browser zoom guard; a native renderer may keep text.body.",
-            "Lining fields up in a row needs the row to measure every field's label and description first (two passes, or a Grid)."
+            "Lining fields up in a row needs the row to measure every field's label and description first (two passes, or a Grid).",
+            "Down a column a field fills the column. Across a row egui gives a part what is left of the row as it is laid, not a share of it, so a field that filled it would leave nothing for the parts after it: there it is 280 wide unless given a width, as Input is (proposal f16).",
+            "What a screen reader hears is said through the parts (proposal f18): egui has no hidden text, so the label says the required word after its text (Owner required); a busy field is held read only with its spinner and says nothing more, as egui sets no busy state; only a shut field's reason is a description, on its one stop, and the description, help and fallback are not tied to the control. Which words each renderer must say is open.",
+            "egui's parts hold no callbacks over a frame: a FieldIssue carries its actions' words, and the one pressed comes back in FieldOutput::action as the issue's place (the error first) and the action's, for the app to do (proposal f19)."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "width",
-            "spec": "Fills the room it is given.",
-            "today": "As of ebf2a56, it fills the room down a column, but in a horizontal row it is 280 unless set."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "missing",
-            "spec": "keyHint, fallback, the warning tone, issue actions, multiline, mono, numeric, readOnly, phone sizes.",
-            "today": "As of ebf2a56, TextField itself takes only a label, a placeholder, help, an error, a width and multiline (at least 112 tall, growing). mono, read_only and enabled are on Input alone. Hint, description, the required star and issues (tone and text) are on Field, which an app wraps round an Input. Not built: keyHint, monoLabel, fallback, requiredMark word, an issue's detail and actions, issueOpen held from outside, numeric, rows and maxRows, readOnly that stays focusable (Input's read_only is not interactive and sits on muted), and the warning+focus ring (warning/25, 1px)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "error and issue mark",
-            "spec": "A problem said by the issue mark at the control's end (a control-sm button, 4 from the end, opening its popover); the help never replaced; the value's end keeps 36 while an issue shows.",
-            "today": "As of ebf2a56, TextField says its error under the input in place of the help. Field with an error alone draws a 20 mark 18 from the end that says it on hover; only with issues does it draw the button and popover. Input keeps no room at its end for the mark."
-        },
         {
             "renderer": "sokkel-egui",
             "what": "not compared yet",
@@ -407,6 +392,12 @@
             "what": "not compared yet",
             "spec": "This spec, side by side with sokkel-ui (specimens).",
             "today": "As of 64f4b19, built from the spec (built) but not yet compared side by side with sokkel-ui's specimens."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "note",
+            "spec": "A part beside the label after the hint: a badge, a link to the docs.",
+            "today": "As of ff63c38, Field::note is words, drawn in the help's type and the muted ink; no part stands there, and TextField takes no note of its own (Field does)."
         }
     ]
 }

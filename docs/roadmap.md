@@ -6,7 +6,13 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.42.0** is the latest release (2026-12-15): words an app translates in the library's shape.
+- **0.42.1** is the latest release (2026-12-16): the presentation package
+  (`@winterop-com/sokkel-ui-presentation`), with `Deck` and `DeckPlayer`, the slide layouts, and
+  `LowerThird` and `ChapterBadge` over a video; the chapter helpers in the core's `lib/chapters`.
+  `ChoiceList` takes `readOnly`, the message format reads the sign skeletons, and
+  `sokkel-messages` checks plural branches and records verified translations. A `Stat`'s value
+  stays on one line, stepping down by its own width. Contract 0.42.1.
+- **0.42.0** (2026-12-15): words an app translates in the library's shape.
   A phrase nested in a group or a list of a part's words is translated, its arguments named by path
   (a part that holds one must name it, the reason for the minor); `sokkel-messages` runs the
   catalog tool over an app's own words. `Shell`'s `phoneNav="tabs"` stands the rail's first places

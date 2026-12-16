@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Yes and No as a Segmented (a finger tall on a phone), Not answered, Clear as a ghost sm button with the eraser, yesOnly, required, error and issues on the issue mark. disabled not drawn yet."
+            "state": "built",
+            "as_of": "ff63c38",
+            "note": "YesNoField over Field: Yes and No as a Segmented at md (a finger tall on a phone), the chosen answer on input/50 in dark; Not answered beside them while unanswered, and Clear, a ghost sm button with the eraser, once answered unless required; yes_only; required with the star or the word; description and help; error and issues edging the choice in the worst tone at 80 percent, with the issue mark or issues below, issue_open held from outside and an action answered in FieldOutput::action; enabled(false) fading the choice out of the tab order with Clear shut; reason."
         },
         "sokkel-tui": {
             "state": "built",
@@ -251,18 +251,5 @@
             "The issue mark is placed at the end of the row holding the choice, which keeps 36 at its end for it."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "disabled",
-            "spec": "disabled: the choice faded and out of the tab order, Clear disabled.",
-            "today": "As of ebf2a56, YesNoField has no disabled option; the choice and Clear are always live."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the chosen answer's ground in dark (the contrast round)",
-            "spec": "input/50.",
-            "today": "As of ebf2a56, input/70."
-        }
-    ]
+    "drift": []
 }

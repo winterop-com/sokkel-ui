@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "586f905",
-            "note": "MoneyField: parts/number-field's NumberField in major units with places at the currency's exponent, its value, min, max and step in minor units (the step one whole unit by default), written and read in the locale's marks in tabular figures, the currency's mark its prefix or suffix where the locale puts it (display name drawn as symbol); a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and not taken; a bound said and offered as money writes it; stepper, scrub, size, placeholder, required, bare, enabled, read_only, hint, description, help, error and issues. Sums as money's (proposal f7). A phone shows its text keyboard: egui cannot ask for the decimal one (proposal f9)."
+            "as_of": "ff63c38",
+            "note": "MoneyField: parts/number-field's NumberField in major units with places at the currency's exponent, its value, min, max and step in minor units (the step one whole unit by default), written and read in the locale's marks in tabular figures, the currency's mark its prefix or suffix where the locale puts it (display name drawn as symbol); a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and not taken; a bound said and offered as money writes it; stepper, scrub, size, placeholder, required, bare, enabled, read_only, hint, description, help, error and issues. Sums as money's (proposal f7). A phone shows its text keyboard: egui cannot ask for the decimal one (proposal f9). As of ff63c38 it takes reason and issues_below as parts/number-field does."
         },
         "sokkel-tui": {
             "state": "built",
