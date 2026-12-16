@@ -7,6 +7,7 @@ import { cn } from '../lib/cn'
 import type { DesktopWindow } from '../lib/desktop'
 import { useWords } from '../lib/words'
 import { Door, DoorAlternatives, DoorHead, DoorInput, DoorSubmit, doorRise } from './door'
+import type { IssuePlacement } from './Field'
 import type { SignInFact } from './SignIn'
 import { shown } from './SignIn.shared'
 import { SIGN_UP_PART, signUpIssues, signUpOrder } from './SignUp.shared'
@@ -117,6 +118,12 @@ export interface SignUpProps {
     onValuesChange?: (values: SignUpValues) => void
     /** Why the server refused a field, by its key, such as an address already in use: shown at once, the first taking focus, until the app takes it back. */
     issues?: Readonly<Record<string, string>>
+    /**
+     * Where each field says its issue: as a line under it in the critical ink (`below`, the default),
+     * so a short password or an address that is none reads where it is typed; or behind the mark at
+     * its end (`mark`), so the form keeps its height.
+     */
+    issuePlacement?: IssuePlacement
     /** Whether the form may be sent besides its own checks, such as once a typed address has answered. */
     ready?: boolean
     /** Why the last try was refused, over the submit. */
@@ -150,9 +157,9 @@ export interface SignUpProps {
  * and `accountTitle` when given.
  *
  * Every field is checked as it stands: an empty field that is not `optional`, an address that is
- * none, a password too short, and what an own field's `check` says. A field's issue shows at its end
- * once the field is left, and every issue shows, focus going to the first, when the form is sent
- * with any; `onSubmit` hears only values that pass. `issues` are the server's refusals by field (an
+ * none, a password too short, and what an own field's `check` says. A field's issue shows under it
+ * once the field is left (or behind the mark at its end, `issuePlacement="mark"`), and every issue
+ * shows, focus going to the first, when the form is sent with any; `onSubmit` hears only values that pass. `issues` are the server's refusals by field (an
  * address already in use), shown at once with focus in the first, and `error` says why a try was
  * refused, over the submit; `busy` holds the form while a try is under way, as on `SignIn`. A link
  * back to signing in (`signInHref` or `onSignIn`) stands under the form.
@@ -180,6 +187,7 @@ export function SignUp({
     values: valuesGiven,
     onValuesChange,
     issues: given,
+    issuePlacement = 'below',
     ready: readyGiven,
     error,
     busy = false,
@@ -248,6 +256,7 @@ export function SignUp({
                     onValueChange={(value) => change({ name: value })}
                     onBlur={leave('name')}
                     issue={issueOf('name')}
+                    issuePlacement={issuePlacement}
                     held={busy}
                     words={words}
                 />
@@ -267,6 +276,7 @@ export function SignUp({
                 onValueChange={(value) => change({ email: value })}
                 onBlur={leave('email')}
                 issue={issueOf('email')}
+                issuePlacement={issuePlacement}
                 held={busy}
                 words={words}
             />
@@ -284,6 +294,7 @@ export function SignUp({
                 onValueChange={(value) => change({ password: value })}
                 onBlur={leave('password')}
                 issue={issueOf('password')}
+                issuePlacement={issuePlacement}
                 help={words.passwordRule(minLength)}
                 held={busy}
                 words={words}
@@ -348,6 +359,7 @@ export function SignUp({
                                     onValueChange={(value) => change({ fields: { ...values.fields, [field.id]: value } })}
                                     onBlur={leave(field.id)}
                                     issue={issueOf(field.id)}
+                                    issuePlacement={issuePlacement}
                                     help={field.help}
                                     held={busy}
                                     words={words}

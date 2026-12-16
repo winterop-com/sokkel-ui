@@ -9,7 +9,8 @@ import { useTrafficLights, type DesktopWindow } from '../lib/desktop'
 import { trafficLightsStyle, windowPressHandler } from '../lib/desktop.shared'
 import { useDesktopFullscreen } from '../lib/fullscreen'
 import { readStored, writeStored } from '../lib/stored'
-import { Field } from './Field'
+import { Field, type IssuePlacement } from './Field'
+import { describedBy } from './Field.shared'
 import { ResizeHandle } from './ResizeHandle'
 import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
@@ -54,8 +55,10 @@ export interface DoorInputProps {
     /** While a try is under way: the field keeps focus but takes no typing. */
     held: boolean
     inputRef?: (input: HTMLInputElement | null) => void
-    /** Why the value is refused, at the field's end. */
+    /** Why the value is refused, under the field or behind the mark at its end, by `issuePlacement`. */
     issue?: string
+    /** Where the issue is said: as a line under the field (`below`, the default) or behind the mark at its end. */
+    issuePlacement?: IssuePlacement
     /** A line under the field, such as the rule a new password keeps. */
     help?: ReactNode
     words: DoorInputWords
@@ -80,12 +83,13 @@ export function DoorInput({
     held,
     inputRef,
     issue,
+    issuePlacement = 'below',
     help,
     words,
 }: DoorInputProps) {
     const [shown, setShown] = useState(false)
     return (
-        <Field id={id} label={label} hint={optional ? words.optional : undefined} error={issue} help={help}>
+        <Field id={id} label={label} hint={optional ? words.optional : undefined} error={issue} issuePlacement={issuePlacement} help={help}>
             <InputGroup className={cn('h-11', held && 'opacity-50')}>
                 {icon !== null && <InputGroupAddon className="pl-3.5">{icon}</InputGroupAddon>}
                 <InputGroupInput
@@ -101,7 +105,7 @@ export function DoorInput({
                     readOnly={held}
                     aria-disabled={held || undefined}
                     aria-invalid={issue === undefined ? undefined : true}
-                    aria-describedby={help === undefined ? undefined : `${id}-help`}
+                    aria-describedby={describedBy(id, { help, issuesBelow: issuePlacement === 'below' && issue !== undefined })}
                     spellCheck={mono || secret || type === 'email' ? false : undefined}
                     autoCapitalize={mono || secret || type === 'email' ? 'none' : undefined}
                     className={cn('h-full', icon === null ? 'pl-3.5' : 'pl-2', mono && 'font-mono')}

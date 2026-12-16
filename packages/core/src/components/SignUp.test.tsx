@@ -70,6 +70,16 @@ describe('SignUp', () => {
         expect(field(page, 'name')).not.toContain('aria-invalid="true"')
     })
 
+    it('says an issue as a line under its field, or behind the mark when told', () => {
+        const below = draw({ issues: { email: 'That address already has an account.' } })
+        expect(below).toMatch(/<div id="[^"]*-email-issues"[^>]*>.*That address already has an account\.<\/p>/)
+        expect(field(below, 'email')).toMatch(/aria-describedby="[^"]*-email-issues"/)
+        expect(below).not.toContain('aria-label="Error: That address already has an account."')
+        const marked = draw({ issues: { email: 'That address already has an account.' }, issuePlacement: 'mark' })
+        expect(marked).not.toContain('-email-issues')
+        expect(marked).toContain('aria-label="Error: That address already has an account."')
+    })
+
     it('links back to signing in when told where', () => {
         expect(draw()).not.toContain('Already have an account?')
         const page = draw({ signInHref: '#sign-in' })

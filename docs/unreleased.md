@@ -3,6 +3,13 @@
 What changed since 0.42.1, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Added
+
+- `SignUp` (and so `Setup`) takes `issuePlacement`: each field's issue, such as a password too
+  short, an address that is none or the server's refusal in `issues`, is said as a line under the
+  field by default (`below`), where it is typed, rather than behind the mark at its end; `mark` keeps
+  the form's height as before.
+
 ## Breaking
 
 - A typed field whose text no longer reads calls `onValueChange(null)`: `DateField`, `TimeField`,
