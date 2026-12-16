@@ -39,7 +39,7 @@
         "value": {"type": "text", "does": "The color as #rrggbb, or as #rrggbbaa with alpha, or none."},
         "onValueChange": {
             "type": "callback",
-            "does": "Called with each color typed that reads or picked, and none when emptied."
+            "does": "Called with each color typed that reads or picked, and none when emptied or when the text no longer reads."
         },
         "swatches": {"type": "rows", "does": "Colors to pick with one press, each with its name."},
         "required": {"type": "boolean", "default": false, "does": "A required field has no clear button."},
@@ -73,7 +73,7 @@
             "reached": "the swatch pressed, or Alt and the down arrow in the input"
         },
         "unreadable": {
-            "means": "Text that is not a color: the value kept as it was, the issue said once the field is left.",
+            "means": "Text that is not a color: the value none, the issue said once the field is left.",
             "reached": "typing text that does not read"
         },
         "focus": {

@@ -42,7 +42,7 @@
     "options": {
         "value": {
             "type": "number",
-            "does": "The number, or null for none; held from outside with onValueChange, or started at defaultValue.",
+            "does": "The number, or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "min": {

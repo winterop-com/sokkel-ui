@@ -16,7 +16,7 @@
             "note": "As its cells note says, the zone a column before the buttons; Down opens the list (c12)."
         }
     },
-    "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read, and what reads is written again in the field's clock once the field is left; text that is not a time keeps the value as it was and is said by the issue mark once the field is left. A time outside min and max is kept and said at once, with an action that puts in the bound, and the list offers only the times between them, every step minutes. zone names the zone the time is read in after the input. An optional field that holds a time empties with a clear button. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
+    "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read, and what reads is written again in the field's clock once the field is left; text that is not a time makes the value null and is said by the issue mark once the field is left. A time outside min and max is kept and said at once, with an action that puts in the bound, and the list offers only the times between them, every step minutes. zone names the zone the time is read in after the input. An optional field that holds a time empties with a clear button. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/TimeField.tsx",
@@ -50,7 +50,7 @@
     "options": {
         "value": {
             "type": "text",
-            "does": "The time, as HH:mm (HH:mm:ss with seconds), or null for none; held from outside with onValueChange, or started at defaultValue.",
+            "does": "The time, as HH:mm (HH:mm:ss with seconds), or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "clock": {
