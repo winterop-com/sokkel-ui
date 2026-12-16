@@ -269,8 +269,8 @@ export interface ColorFieldProps extends Omit<EntryFieldProps<string>, 'min' | '
  * A color typed (six or three hex digits after `#`, or `rgb(r, g, b)`) or picked: the value is always
  * `#rrggbb`.
  * A swatch of the color stands at the frame's end and opens a `ColorPicker` under it; Alt and the
- * down arrow open it from the input. Text that is not a color keeps the value as it was and is
- * said. An optional field empties with a clear button.
+ * down arrow open it from the input. Text that is not a color makes the value null and is said.
+ * An optional field empties with a clear button.
  *
  * With `alpha` the value is `#rrggbbaa`. The input writes the hex alone, and an alpha percent
  * beside it sets the alpha; a color typed with an alpha (`#rrggbbaa`, `rgba()`) sets both, and one
@@ -388,6 +388,7 @@ function AlphaPercent({ label, value, onValueChange }: { label: string; value: n
             return percent !== null && percent >= 0 && percent <= 100 ? percent : null
         },
         write: String,
+        keep: true,
     })
     return (
         <span

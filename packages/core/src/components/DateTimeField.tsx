@@ -87,7 +87,7 @@ export interface DateTimeFieldProps extends EntryFieldProps<string> {
  * value is a moment on the wall clock with no zone, `YYYY-MM-DDTHH:mm` (with `:ss` when `seconds`),
  * as an HTML `datetime-local` input holds it: the zone it is read in is the app's to know and to
  * name with `zone`; `valueAs="instant"` makes it an instant instead, converted in `zone`. The date is written in `format` and the time on the field's clock, a space
- * between them; text that is not both keeps the value as it was and is said. A moment outside `min`
+ * between them; text that is not both makes the value null and is said. A moment outside `min`
  * and `max` is kept and said, with an action that puts in the bound, and the picker offers none.
  *
  * Picking a day keeps the time (midnight when there is none, moved within the bounds) and leaves

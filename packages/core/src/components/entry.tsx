@@ -24,7 +24,7 @@ export interface Entry<V> {
     unreadable: boolean
     /** Whether the field's problem, if it has one, is said now. */
     said: boolean
-    /** Text typed: the value follows when it reads, and stays as it was when it does not. */
+    /** Text typed: the value follows when it reads, and is null when it does not. */
     type: (text: string) => void
     /** The field left: text that reads is written again in the field's format. */
     leave: () => void
@@ -35,9 +35,11 @@ export interface Entry<V> {
 /**
  * The state of a field typed as text and held as a value. The text follows the value when it
  * changes from outside; typed text that reads becomes the value at once, and text that does not
- * leaves the value as it was. A problem (text that does not read, or a value `wrong` refuses) is
- * said once the field is left, at once for a value given from outside, and goes the moment it is
- * put right; a new one waits until the field is left again.
+ * makes it null, so the value never stands for text the field calls wrong (`keep` leaves it as it
+ * was instead). An app that holds the value and keeps the last one rather than take null leaves the
+ * text as typed. A problem (text that does not read, or a value `wrong` refuses) is said once the
+ * field is left, at once for a value given from outside, and goes the moment it is put right; a new
+ * one waits until the field is left again.
  */
 export function useEntry<V extends string | number>({
     value,
@@ -46,6 +48,7 @@ export function useEntry<V extends string | number>({
     read,
     write,
     wrong,
+    keep = false,
 }: {
     value: V | null | undefined
     defaultValue: V | null | undefined
@@ -55,6 +58,8 @@ export function useEntry<V extends string | number>({
     write: (value: V) => string
     /** Whether a value that reads is still wrong, such as one outside the bounds. */
     wrong?: (value: V) => boolean
+    /** Text that does not read leaves the value as it was rather than make it null. */
+    keep?: boolean
 }): Entry<V> {
     const controlled = value !== undefined
     const [own, setOwn] = useState<V | null>(defaultValue ?? null)
@@ -62,11 +67,17 @@ export function useEntry<V extends string | number>({
     const [text, setText] = useState(() => (current === null ? '' : write(current)))
     const [basis, setBasis] = useState<V | null>(current)
     const [told, setTold] = useState(true)
+    /** The value held before text that does not read made it null, while the app has not answered. */
+    const [before, setBefore] = useState<{ value: V | null } | null>(null)
     if (!Object.is(basis, current)) {
         setBasis(current)
-        setText(current === null ? '' : write(current))
-        setTold(true)
-    }
+        // An app that kept its value rather than take null leaves the text as typed.
+        if (before === null || !Object.is(before.value, current)) {
+            setText(current === null ? '' : write(current))
+            setTold(true)
+        }
+        setBefore(null)
+    } else if (before !== null) setBefore(null)
     const typed = text.trim()
     const unreadable = typed !== '' && read(typed) === null
     const problem = unreadable || (current !== null && wrong?.(current) === true)
@@ -86,7 +97,10 @@ export function useEntry<V extends string | number>({
             setText(next)
             const trimmed = next.trim()
             const read_ = trimmed === '' ? null : read(trimmed)
-            if (trimmed === '' || read_ !== null) commit(read_)
+            if (trimmed === '' || read_ !== null) return commit(read_)
+            if (keep || current === null) return
+            commit(null)
+            setBefore({ value: current })
         },
         leave: () => {
             setTold(true)
@@ -142,7 +156,10 @@ export interface EntryFieldProps<V> {
     value?: V | null
     /** The value it starts with when `value` is not given. */
     defaultValue?: V | null
-    /** Called with each value typed or picked that reads, and null when the field is emptied. */
+    /**
+     * Called with each value typed or picked that reads, and null when the field is emptied or its
+     * text no longer reads, so a form never sends a value the field shows as wrong.
+     */
     onValueChange?: (value: V | null) => void
     /**
      * Told what the field finds wrong itself (text that does not read, or a value outside the

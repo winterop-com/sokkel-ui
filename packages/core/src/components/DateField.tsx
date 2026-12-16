@@ -61,7 +61,7 @@ export interface DateFieldProps extends EntryFieldProps<string> {
  * A date typed in one format, with a calendar beside it to pick from. The value is a day with no
  * time and no zone, `YYYY-MM-DD`, whatever `format` the field is written in. What is typed is read
  * by that format alone (a pasted ISO date always reads), and written in it again once the field is
- * left; text that is not a date keeps the value as it was and is said. A date outside `min` and
+ * left; text that is not a date makes the value null and is said. A date outside `min` and
  * `max` is kept and said, with an action that puts in the bound, and the calendar offers none.
  * An optional field empties with a clear button. `valueAs="instant"` takes and gives an instant
  * instead, the day it falls on in `zone` and that day's first moment there.

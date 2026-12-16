@@ -65,8 +65,8 @@ export interface NumberFieldProps extends EntryFieldProps<number> {
 /**
  * A number typed in, written in one format, with its unit before or after it. What is typed is
  * read by `parse` and written again by `format` once the field is left; text that is not a number
- * (or a fraction in an `integer` field, or more decimals than `places`) keeps the value as it was and
- * is said. A number outside
+ * (or a fraction in an `integer` field, or more decimals than `places`) makes the value null and is
+ * said. A number outside
  * `min` and `max` is kept and said, with an action that puts in the bound.
  *
  * The up and down arrows step the value by `step`, ten steps with Shift or Page Up and Page Down,
