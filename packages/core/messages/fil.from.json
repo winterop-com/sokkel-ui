@@ -647,6 +647,7 @@
     "fileField.drop": "{many, select, true {Drop files here} other {Drop a file here}}",
     "fileField.dropping": "Drop to add",
     "fileField.family": "{family} files",
+    "fileField.photo": "Take a photo",
     "fileField.size": "too large: {size}, at most {limit}",
     "fileField.sizeLimit": "{each, select, true {up to {limit} each} other {up to {limit}}}",
     "fileField.type": "wrong type: {types} only",

@@ -90,6 +90,31 @@ export const Refused: StoryObj = {
     ),
 }
 
+/** A photo of a site's gauge the server would not take, after the field took it. */
+const GAUGE = new File([PICTURE], 'harbor-gauge-3.jpg', { type: 'image/jpeg' })
+
+/**
+ * A file the server refused, said under the zone in the app's own words, with the field's issue as a
+ * line under it rather than behind the mark. On a touch screen the zone offers to take a photo
+ * beside choosing a file.
+ */
+export const ServerRefusal: StoryObj = {
+    name: 'Server refusal',
+    render: () => (
+        <Live
+            id="refusal-gauge"
+            label="Gauge photo"
+            required
+            accept="image/*"
+            maxSize={10 * MEGABYTE}
+            maxFiles={1}
+            issuePlacement="below"
+            error="Add a photo the gauge can be read from."
+            defaultRefused={[{ file: GAUGE, reason: 'type', message: 'no gauge found: take the photo with the scale in view' }]}
+        />
+    ),
+}
+
 const SHARES = new Map<File, number>([
     [PICKED_FILES[0], 0.42],
     [PICTURE, 1],

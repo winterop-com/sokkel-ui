@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { FILE_FIELD_WORDS, FileField, checkFiles, limitsText, refusalText, typeNames } from './FileField'
+import { FILE_FIELD_WORDS, FileField, cameraAccept, checkFiles, limitsText, refusalText, typeNames } from './FileField'
 
 const file = (name: string, type: string, size = 10) => new File([new Uint8Array(size)], name, { type })
 
@@ -92,6 +92,46 @@ describe('FileField', () => {
         expect(html).toContain('too large: 9.0 KB, at most 5.0 KB')
     })
 
+    it("says a refusal in the app's own words in place of its own", () => {
+        const scan = file('scan-2026-11.pdf', 'application/pdf')
+        const html = renderToStaticMarkup(
+            <FileField
+                id="refused"
+                label="Scan"
+                value={[]}
+                onValueChange={() => undefined}
+                refused={[{ file: scan, reason: 'type', message: 'This scan has no pages' }]}
+            />,
+        )
+        expect(html).toContain('This scan has no pages')
+        expect(html).not.toContain('wrong type')
+    })
+
+    it('says its issues under the zone when told, the button described by them', () => {
+        const below = renderToStaticMarkup(
+            <FileField id="scan" label="Scan" value={[]} onValueChange={() => undefined} error="Add a scan" issuePlacement="below" />,
+        )
+        expect(below).toMatch(/<div id="scan-issues"[^>]*>.*Add a scan<\/p>/)
+        expect(below).toMatch(
+            /<button[^>]*id="scan"[^>]*aria-describedby="scan-issues"|<button[^>]*aria-describedby="scan-issues"[^>]*id="scan"/,
+        )
+        const marked = renderToStaticMarkup(
+            <FileField id="scan" label="Scan" value={[]} onValueChange={() => undefined} error="Add a scan" />,
+        )
+        expect(marked).not.toContain('scan-issues')
+        expect(marked).toContain('aria-label="Error: Add a scan"')
+    })
+
+    it('offers the camera on a touch screen when it takes images, facing as told', () => {
+        const camera = (props: { accept?: string; camera?: boolean | 'user' }) =>
+            renderToStaticMarkup(<FileField id="photo" label="Photo" value={[]} onValueChange={() => undefined} {...props} />)
+        expect(camera({})).toContain('Take a photo')
+        expect(camera({})).toMatch(/<input[^>]*accept="image\/\*"[^>]*capture="environment"/)
+        expect(camera({ accept: 'image/*', camera: 'user' })).toContain('capture="user"')
+        expect(camera({ accept: '.csv' })).not.toContain('Take a photo')
+        expect(camera({ camera: false })).not.toContain('capture=')
+    })
+
     it('draws a file still going up with its share', () => {
         const going = file('orders.csv', 'text/csv')
         const html = renderToStaticMarkup(
@@ -104,6 +144,15 @@ describe('FileField', () => {
         const html = renderToStaticMarkup(<FileField id="one" label="Picture" value={[]} onValueChange={() => undefined} maxFiles={1} />)
         expect(html).toContain('Choose a file')
         expect(html).not.toContain('multiple')
+    })
+})
+
+describe('cameraAccept', () => {
+    it('takes any image, or the JPEG a photo is, from what the field takes', () => {
+        expect(cameraAccept(undefined)).toBe('image/*')
+        expect(cameraAccept('image/*,.pdf')).toBe('image/*')
+        expect(cameraAccept(['image/jpeg', '.jpg', 'image/png'])).toBe('image/jpeg,.jpg')
+        expect(cameraAccept('image/png,.csv')).toBeUndefined()
     })
 })
 

@@ -647,6 +647,7 @@
     "fileField.drop": "{many, select, true {Slipp filer her} other {Slipp en fil her}}",
     "fileField.dropping": "Slipp for å legge til",
     "fileField.family": "{family}-filer",
+    "fileField.photo": "Ta et bilde",
     "fileField.size": "for stor: {size}, maks {limit}",
     "fileField.sizeLimit": "{each, select, true {opptil {limit} hver} other {opptil {limit}}}",
     "fileField.type": "feil type: bare {types}",

@@ -22,6 +22,7 @@ export function disjunction(locale: string): Intl.ListFormat {
 export const FILE_FIELD_WORDS: FileFieldWords = {
     ...FIELD_WORDS,
     choose: (many) => (many ? 'Choose files' : 'Choose a file'),
+    photo: 'Take a photo',
     drop: (many) => (many ? 'Drop files here' : 'Drop a file here'),
     dropping: 'Drop to add',
     family: (family) => `${family} files`,
@@ -81,6 +82,18 @@ export function typeNames(
         return (part.split('/')[1] ?? part).replace(/^x-/, '').toUpperCase()
     })
     return [...new Set(names)]
+}
+
+/**
+ * What a camera's input takes for a field that takes `accept`: the image types in it that a photo
+ * can be (any image, or JPEG), `image/*` when it takes everything, and undefined when it takes no
+ * photo.
+ */
+export function cameraAccept(accept: string | readonly string[] | undefined): string | undefined {
+    const parts = acceptList(accept)
+    if (parts.length === 0) return 'image/*'
+    const photos = parts.filter((part) => ['image/*', 'image/jpeg', '.jpg', '.jpeg'].includes(part))
+    return photos.length === 0 ? undefined : photos.join(',')
 }
 
 /** Why a file is refused, said as the field says it: "too large: 12 MB, at most 10 MB". */
