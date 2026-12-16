@@ -6,7 +6,7 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "16f204f",
+            "as_of": "a80f717",
             "note": "Drawn from the spec. The counts in its English words follow the app's locale (LocaleProvider) where the catalog does not say the word, as the catalog's words do."
         },
         "sokkel-egui": {
@@ -32,7 +32,7 @@
     },
     "anatomy": {
         "frame": "The table's own box: edge and corners; off when the table sits in a panel that frames it.",
-        "bar": "Over the head: search, the toolbar's tools, the count, the sort menu (grid view), the view switch and the columns menu. Replaced by the selection bar while rows are selected.",
+        "bar": "Over the head: search, the toolbar's tools, the count, the sort menu (grid view), the view switch and the columns menu. Replaced by the selection bar while rows are selected. Left out of an empty table (no rows, neither loading nor failed) whose bar would hold only the columns button: no search, toolbar, sort menu or view switch.",
         "sortButton": "Over cards, and in the table view where rows have no heads, with a column that sorts: a ghost sm button of the order's arrow (arrow-up-down, arrow-up, arrow-down) and the sorted column's header, else words.sort, that opens the sort menu.",
         "sortMenu": "A dropdown menu lined up with the button's end, 192 wide: its title, then As given and each column that sorts as radio items, and while one sorts Ascending and Descending as radio items after a separator.",
         "viewSwitch": "With card, while the rows are not stacked: Table and Grid as square xs buttons (table, layout-grid) in a muted group, the view shown pressed on background.",
@@ -160,7 +160,10 @@
         },
         "onReorder": {"type": "callback", "does": "The reader puts rows in order: a grip per row, Alt with the arrows."},
         "framed": {"type": "boolean", "default": true, "does": "Draws the frame; off inside a panel that frames it."},
-        "bar": {"type": "boolean", "does": "Whether the bar shows while nothing is selected."},
+        "bar": {
+            "type": "boolean",
+            "does": "Whether the bar shows while nothing is selected. By default a table has one, a list only with a search or tools, and an empty table whose bar would hold only the columns button none; true keeps it there too."
+        },
         "columnHeads": {"type": "boolean", "default": true, "does": "Draws the head row."},
         "hover": {"type": "boolean", "default": true, "does": "Tints the row under the pointer."},
         "empty": {
@@ -701,6 +704,18 @@
             "what": "row actions: label, always, reason",
             "spec": "Row actions drawn with their label (inline label), shown always (inlineActions), and shut with a reason said in the menu and the row button's tooltip.",
             "today": "As of e40508c: not drawn."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "an empty table's bar",
+            "spec": "An empty table whose bar would hold only the columns button draws no bar, unless bar is true.",
+            "today": "As of e40508c: the bar is drawn over an empty table."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "an empty table's bar",
+            "spec": "An empty table whose bar would hold only the columns button draws no bar, unless bar is true.",
+            "today": "As of c350c86: the bar is drawn over an empty table."
         }
     ]
 }

@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "5ecf79c"},
+        "sokkel-ui": {"state": "built", "as_of": "a80f717"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d7f1c5d",
@@ -16,7 +16,7 @@
             "note": "Segmented: track, tint, outline and solid at sm and md, dots, counts, icons, an icon alone, off options, fill, wrapping onto even rows, focus ring, disabled. md below breakpoint-md as its cells note reads it (c77): the app gives the window's width class, and md in a narrow window is a grid two options wide across the width it is given, an odd last option spanning both, each row its own frame, the options sharing a row evenly; without it the part reads the window as wide."
         }
     },
-    "summary": "A choice from a small fixed set, drawn as one control with every option in view: a group of pressed buttons, the chosen one marked by the variant's look. Every option takes an equal share, as wide as the widest label; fill stretches the control to its container, and where the room is narrower than the options they wrap onto more lines, each shared out evenly, so the control never overflows. An option may carry a dot, an icon, a count and a hint, stand as its icon alone, or be off on its own. sm is a settings row's or a toolbar's control; md stands beside a form field at its height and becomes a grid two wide on a phone.",
+    "summary": "A choice from a small fixed set, drawn as one control with every option in view: a group of pressed buttons, the chosen one marked by the variant's look. Every option takes an equal share, as wide as the widest label, or with optionWidth content is as wide as its own label, every label with the same padding; fill stretches the control to its container, and where the room is narrower than the options they wrap onto more lines, each shared out evenly, so the control never overflows. An option may carry a dot, an icon, a count and a hint, stand as its icon alone, or be off on its own. sm is a settings row's or a toolbar's control; md stands beside a form field at its height and becomes a grid two wide on a phone.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Segmented.tsx (Segmented, SegmentedProps, Segment, SegmentedVariant)",
@@ -27,7 +27,7 @@
     },
     "anatomy": {
         "frame": "The group, named by label (role group): the variant's frame around the options. track: a recessed track on muted with a 1px border edge (background and border-strong in dark), radius-control, 1 inside its edge. tint: no frame, the options 2 apart. outline: a 1px border-strong edge, radius-control, a 1px border-strong divider between options, clipping them. solid: a 1px border edge, radius-control, clipping the options. At sm it is as wide as its options (inline) or, with fill, its container's width; at md it is a row at least density.control tall from breakpoint-md (its container's width with fill) and below it a grid two wide that fills the row.",
-        "option": "A button, pressed while it is the value (aria-pressed), its face centred. At sm every labelled option takes an equal share, as wide as the widest labelled face: each face is laid over the others in one cell and only its own is seen, so nothing is measured. Its least height is a finger below breakpoint-md and from it a small control's height less the frame's edge and inset. At md the options share the row equally from breakpoint-md, at least control-sm tall; below it each grid cell is a finger tall, an odd last option spanning both cells.",
+        "option": "A button, pressed while it is the value (aria-pressed), its face centred. At sm every labelled option takes an equal share, as wide as the widest labelled face: each face is laid over the others in one cell and only its own is seen, so nothing is measured. With optionWidth content each labelled option is as wide as its own face and its padding, and with fill or on a wrapped line every option grows by the same amount, so the room around every label stays equal. Its least height is a finger below breakpoint-md and from it a small control's height less the frame's edge and inset. At md the options share the row equally from breakpoint-md (with optionWidth content each as wide as its face, growing by the same amount), at least control-sm tall; below it each grid cell is a finger tall, an odd last option spanning both cells.",
         "face": "What an option shows, in order and 6 apart: its dot, its icon, its label, its count. With iconOnly and an icon, the icon alone.",
         "dot": "A dot (parts/dot at sm, 6 across) in the option's dot color, before the label: the state the option filters to.",
         "icon": "The option's icon at 14, before its label, in the option's ink.",
@@ -57,6 +57,11 @@
             "values": ["track", "tint", "outline", "solid"],
             "default": "track",
             "does": "The look: a recessed track with the chosen option raised on it (track); loose options, the chosen one on an accent tint (tint); a bordered group with dividers, the chosen one on a neutral wash (outline); a bordered group with the chosen one filled with the primary (solid)."
+        },
+        "optionWidth": {
+            "values": ["equal", "content"],
+            "default": "equal",
+            "does": "How wide each option is: equal, every labelled option as wide as the widest label; content, each as wide as its own label with the same padding around every label, for labels of very different lengths. With fill, or where the options wrap, every option grows by the same amount. Below breakpoint-md, md's grid cells stay equal either way."
         },
         "fill": {
             "type": "boolean",
@@ -203,7 +208,7 @@
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "As wide as its options and the frame's cells: each labelled option as wide as the widest labelled face, an icon alone as wide as its icon, each with a column either side. With fill, or where it wraps, the width it is given.",
+        "width": "As wide as its options and the frame's cells: each labelled option as wide as the widest labelled face (with optionWidth content, as wide as its own face), an icon alone as wide as its icon, each with a column either side. With fill, or where it wraps, the width it is given.",
         "density": "Nothing changes: one row a line at sm and md alike.",
         "sizes": {"sm": {"rows": 1, "padX": 1}, "md": {"rows": 1, "padX": 1}},
         "pieces": {
@@ -239,6 +244,18 @@
             "what": "the chosen segment's ground in dark (the contrast round)",
             "spec": "input/50.",
             "today": "As of d7f1c5d, input/70."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "optionWidth",
+            "spec": "optionWidth content sizes each option to its own label, with the same padding around every label.",
+            "today": "As of d7f1c5d: no optionWidth; every option as wide as the widest label."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "optionWidth",
+            "spec": "optionWidth content sizes each option to its own label, with the same padding around every label.",
+            "today": "As of e4527df: no optionWidth; every option as wide as the widest label."
         }
     ]
 }

@@ -8514,10 +8514,14 @@ const SEGMENTED_ADAPTER: Adapter = {
     options: {
         size: propValues(SEGMENTED, 'SegmentedProps', 'size'),
         variant: [...(/export type SegmentedVariant = ([^\n]+)/.exec(SEGMENTED)?.[1].matchAll(/'(\w+)'/g) ?? [])].map((match) => match[1]),
+        optionWidth: [...(/export type SegmentedOptionWidth = ([^\n]+)/.exec(SEGMENTED)?.[1].matchAll(/'(\w+)'/g) ?? [])].map(
+            (match) => match[1],
+        ),
     },
     more: () => [
         check('options.size.default', 'sm', /size = '(\w+)'/.exec(SEGMENTED)?.[1]),
         check('options.variant.default', 'track', /variant = '(\w+)'/.exec(SEGMENTED)?.[1]),
+        check('options.optionWidth.default', 'equal', /optionWidth = '(\w+)'/.exec(SEGMENTED)?.[1]),
         check('anatomy.iconOnly (a finger wide below md)', 'true', String(/bare \? '[^']*max-md:min-w-finger/.test(SEGMENTED))),
     ],
     size: () => skip('preview'),
