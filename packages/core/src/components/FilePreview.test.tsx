@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { FilePreview, parseCsv } from './FilePreview'
+import { FilePreview, framable, parseCsv } from './FilePreview'
 
 describe('FilePreview', () => {
     it('stops reading a CSV at the rows it shows', () => {
@@ -26,6 +26,33 @@ describe('FilePreview', () => {
         )
         expect(html).toContain('Only the start of this file is shown.')
         expect(html).not.toContain('does not parse')
+    })
+
+    it('shows a PDF in a frame, with a link that opens it in a new tab', () => {
+        const html = renderToStaticMarkup(<FilePreview name="run-report.pdf" kind="pdf" src="/files/run-report.pdf" />)
+        expect(html).toMatch(/<iframe [^>]*src="\/files\/run-report.pdf"[^>]*title="run-report.pdf"/)
+        expect(html).toMatch(/<a [^>]*href="\/files\/run-report.pdf"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/)
+        expect(html).toContain('(opens in a new tab)')
+    })
+
+    it('frames only a relative, http(s) or blob address', () => {
+        expect(framable('/files/a.pdf')).toBe(true)
+        expect(framable('https://files.example.org/a.pdf')).toBe(true)
+        expect(framable('blob:https://example.org/5f1c')).toBe(true)
+        expect(framable('javascript:alert(1)')).toBe(false)
+        expect(framable('java\tscript:alert(1)')).toBe(false)
+        expect(framable(' JavaScript:alert(1)')).toBe(false)
+        expect(framable('data:text/html,<p>hi</p>')).toBe(false)
+        const html = renderToStaticMarkup(<FilePreview name="a.pdf" kind="pdf" src="javascript:alert(1)" />)
+        expect(html).not.toContain('<iframe')
+        expect(html).not.toContain('javascript:')
+        expect(html).toContain('No preview')
+    })
+
+    it('opens an image full screen when pressed', () => {
+        const html = renderToStaticMarkup(<FilePreview name="harbor.png" kind="image" src="/files/harbor.png" />)
+        expect(html).toMatch(/<button[^>]*aria-label="Open the image full screen"/)
+        expect(html).toMatch(/<img [^>]*src="\/files\/harbor.png"[^>]*alt="harbor.png"/)
     })
 
     it('caps a text body at 28rem, or fills its container', () => {

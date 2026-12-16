@@ -19,6 +19,18 @@ release and empties it.
 - `DueText`'s `kind` (`@winterop-com/sokkel-ui/DueText`, type `DueKind`): `kind="expiry"` writes the
   date with its year ("Mar 4, 2029") and its tooltip as Expires or Expired in place of Due or
   Overdue; new words `dueText.expiryDate` and `dueText.expiryTitle`.
+- `FilePreview` shows a `pdf` file given `src` in the browser's own viewer, 28rem tall (or filling
+  its container with `fill`), with a link under it that opens it in a new tab (`filePreview.open`).
+  Where the browser has no viewer of its own (`navigator.pdfViewerEnabled` false, as on most
+  phones) it shows the link alone and says why (`filePreview.noViewer`). The frame has no sandbox,
+  as Chromium shows no PDF in a sandboxed frame, so `src` must be a relative, http(s) or blob URL
+  (any other shows no preview; `framable(src)` says which) that serves the file as
+  `application/pdf` and that no one can make the app's own origin serve as HTML. A file a person
+  uploaded is safest as a blob URL made from its bytes with `type: 'application/pdf'`.
+- `FilePreview`'s image opens full screen when pressed, with `ImageLightbox`'s zoom, pan and keys,
+  drawn there on the same checkered ground in a frame.
+- `ImageLightbox` takes `checkered`: full screen, the image sits on a checkered ground in a frame,
+  so its transparent parts show. `CHECKERED_GROUND` is that ground's classes.
 
 ## Changed
 

@@ -2432,7 +2432,7 @@
             "name": "file-preview",
             "type": "registry:component",
             "title": "FilePreview",
-            "description": "What a file holds, drawn for its kind: an image whole on a checkered ground, a CSV as a small table of its first rows, JSON as a tree to open, and text or code highlighted, both up to 28rem tall and scrolling past it (or filling the container with `fill`).",
+            "description": "What a file holds, drawn for its kind: an image whole on a checkered ground, opening full screen on it with zoom when pressed (as `ImageLightbox` does); a PDF in the browser's own viewer, 28rem tall (or filling the container with `fill`), with a link that opens it in a new tab, and the link alone where the browser has no viewer, as on most phones; a CSV as a small table of its first rows, JSON as a tree to open, and text or code highlighted, both up to 28rem tall and scrolling past it (or filling the container with `fill`).",
             "dependencies": [
                 "@winterop-com/sokkel-ui@0.42.1"
             ],

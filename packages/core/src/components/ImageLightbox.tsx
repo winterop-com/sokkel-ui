@@ -10,9 +10,20 @@ import { IconButton } from './IconButton'
 import { ImageAnnotations, type ImageBox } from './ImageAnnotations'
 import { Button } from './ui/button'
 import { useWords } from '../lib/words'
-import { IMAGE_LIGHTBOX_PART, actualZoom, clampPan, clampZoom, fitScale, maxZoom, onImage, zoomAt } from './ImageLightbox.shared'
+import {
+    CHECKERED_GROUND,
+    IMAGE_LIGHTBOX_PART,
+    actualZoom,
+    clampPan,
+    clampZoom,
+    fitScale,
+    maxZoom,
+    onImage,
+    zoomAt,
+} from './ImageLightbox.shared'
 
 export {
+    CHECKERED_GROUND,
     IMAGE_LIGHTBOX_MESSAGES,
     IMAGE_LIGHTBOX_PART,
     IMAGE_LIGHTBOX_WORDS,
@@ -101,6 +112,7 @@ function Viewer({
     start,
     numbered,
     format,
+    checkered,
     words,
     onClose,
     viewer,
@@ -108,6 +120,7 @@ function Viewer({
     images: readonly LightboxImage[]
     start: number
     numbered: boolean
+    checkered: boolean
     format?: (value: number) => string
     words: ImageLightboxWords
     onClose: () => void
@@ -266,13 +279,15 @@ function Viewer({
 
     const percent = Math.round(view.zoom * fit * 100)
     const many = images.length > 1
+    // On the checkered ground the image sits in a frame, as FilePreview draws it, so its transparent parts show.
+    const ground = checkered ? cn('rounded-surface border border-border-strong bg-background', CHECKERED_GROUND) : 'rounded-lg'
     const content =
         image.boxes === undefined ? (
             <img
                 src={image.src}
                 alt={image.alt}
                 draggable={false}
-                className="block size-full rounded-lg object-contain shadow-pop select-none"
+                className={cn('block size-full object-contain shadow-pop select-none', ground)}
             />
         ) : (
             <ImageAnnotations
@@ -281,7 +296,7 @@ function Viewer({
                 boxes={image.boxes}
                 numbered={numbered}
                 format={format}
-                className="rounded-lg shadow-pop select-none"
+                className={cn('shadow-pop select-none', ground)}
             />
         )
     return (
@@ -407,6 +422,11 @@ export interface ImageLightboxProps {
     images?: readonly LightboxImage[]
     /** Where this image sits in `images`; the first by default. */
     index?: number
+    /**
+     * Full screen, the image sits on a checkered ground in a frame, as `FilePreview` draws it, so its
+     * transparent parts show. The small image is left to the page to frame.
+     */
+    checkered?: boolean
     words?: Partial<ImageLightboxWords>
 }
 
@@ -423,7 +443,7 @@ export interface ImageLightboxProps {
  * 12"); each opens at the fit.
  *
  * Given `boxes`, the image is drawn as `ImageAnnotations` with them, small and full screen alike,
- * and they zoom with it.
+ * and they zoom with it. With `checkered`, full screen draws it on the checkered ground in a frame.
  */
 export function ImageLightbox({
     src,
@@ -435,6 +455,7 @@ export function ImageLightbox({
     format,
     images,
     index = 0,
+    checkered = false,
     words: given,
 }: ImageLightboxProps) {
     const words = useWords(IMAGE_LIGHTBOX_PART, given)
@@ -445,7 +466,7 @@ export function ImageLightbox({
         <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger
                 aria-label={words.open}
-                className="cursor-zoom-in rounded-md outline-none focus-visible:ring-focus focus-visible:ring-ring"
+                className="max-w-full cursor-zoom-in rounded-md outline-none focus-visible:ring-focus focus-visible:ring-ring"
             >
                 {boxes === undefined ? (
                     <img src={src} alt={alt} className={cn('rounded-md', className)} />
@@ -461,6 +482,7 @@ export function ImageLightbox({
                         start={images === undefined ? 0 : index}
                         numbered={numbered}
                         format={format}
+                        checkered={checkered}
                         words={words}
                         onClose={() => setOpen(false)}
                         viewer={room}

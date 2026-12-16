@@ -44,6 +44,11 @@ export const CHART = uri(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600"><rect width="400" height="300" fill="#f8fafc"/><g stroke="#e2e8f0">${GRID}</g><path d="M40 260h340M40 40v220" stroke="#94a3b8"/><path d="M40 230l40-20 40 8 40-40 40 10 40-50 40 6 40-60 40-20" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linejoin="round"/><path d="M40 245l40-6 40 4 40-18 40 2 40-22 40 6 40-28 40-6" fill="none" stroke="#f97316" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/></svg>`,
 )
 
+/** A buoy cut out on a transparent ground, as a picture with an alpha channel is: only the buoy and its ripples are drawn. */
+export const BUOY = uri(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><path d="M30 170c20-8 40-8 60 0s40 8 60 0 30-6 40-4" fill="none" stroke="#219ebc" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M70 150h60l-8 18H78z" fill="#1d2b3d"/><path d="M80 150l12-90h16l12 90z" fill="#d1495b"/><path d="M84 120h32l-3 14H87zM89 84h22l-2 14H91z" fill="#f1f1f1"/><rect x="96" y="40" width="8" height="20" fill="#355070"/><circle cx="100" cy="36" r="9" fill="#ffd166"/></svg>`,
+)
+
 /** A sky for a scene's backdrop: a gradient from its top to its horizon, and what hangs in it. */
 function sky(stops: string[], body = ''): string {
     const offsets = stops.map((color, index) => `<stop offset="${String(index / (stops.length - 1))}" stop-color="${color}"/>`).join('')

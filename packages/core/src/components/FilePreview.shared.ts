@@ -9,6 +9,8 @@ export const FILE_PREVIEW_WORDS: FilePreviewWords = {
     unreadable: 'This JSON does not parse; its text is shown.',
     none: 'No preview for this kind of file.',
     cut: 'Only the start of this file is shown.',
+    open: 'Open the PDF',
+    noViewer: 'This browser cannot show a PDF here.',
 }
 
 /** Where a catalog holds a file preview's words, and the arguments its phrases name. */
@@ -56,4 +58,17 @@ export function parseCsv(text: string, limit = Infinity): string[][] {
         rows.push(row)
     }
     return rows
+}
+
+/**
+ * Whether an address may be shown in a frame and opened in a tab: a relative URL, or one on http,
+ * https or blob. Read as the browser reads it, so a tab or a newline inside `javascript:` does not
+ * hide it.
+ */
+export function framable(src: string): boolean {
+    try {
+        return ['http:', 'https:', 'blob:'].includes(new URL(src, 'https://relative.invalid/').protocol)
+    } catch {
+        return false
+    }
 }
