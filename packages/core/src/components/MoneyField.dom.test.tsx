@@ -58,7 +58,7 @@ describe('MoneyField', () => {
         act(() => {
             input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
         })
-        expect(heard).toEqual([])
+        expect(heard).toEqual([null])
         expect(host?.innerHTML).toContain('Enter at most 2 decimals')
     })
 
@@ -67,6 +67,6 @@ describe('MoneyField', () => {
         const input = draw(<MoneyField id="cap" label="Cap" currency="JPY" onValueChange={(value) => heard.push(value)} />)
         type(input, '1250')
         type(input, '1250.5')
-        expect(heard).toEqual([1250])
+        expect(heard).toEqual([1250, null])
     })
 })

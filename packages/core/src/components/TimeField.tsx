@@ -53,8 +53,8 @@ export interface TimeFieldProps extends EntryFieldProps<string> {
 /**
  * A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The
  * value is a time on the wall clock with no zone, `HH:mm` (or `HH:mm:ss` with `seconds`), on
- * either clock. `930`, `9.30` and `9:30 pm` all read; text that is not a time keeps the value as it
- * was and is said. A time outside `min` and `max` is kept and said, with an action that puts in the
+ * either clock. `930`, `9.30` and `9:30 pm` all read; text that is not a time makes the value null
+ * and is said. A time outside `min` and `max` is kept and said, with an action that puts in the
  * bound, and the list offers only the times between them, every `step` minutes. `zone` names the
  * zone the time is read in after the input. An optional field empties with a clear button.
  */

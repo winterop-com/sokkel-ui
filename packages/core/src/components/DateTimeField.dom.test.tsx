@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
+import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { DateField } from './DateField'
 import { DateTimeField } from './DateTimeField'
+import { NumberField } from './NumberField'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -80,5 +81,68 @@ describe('a date and time field that holds an instant in a zone', () => {
         expect(input.value).toBe('2026-11-09')
         type(input, '2026-03-29')
         expect(given).toHaveBeenLastCalledWith('2026-03-28T23:00:00Z')
+    })
+})
+
+describe('a typed field whose text no longer reads', () => {
+    it('gives null for its value, and the value again once the text reads', () => {
+        const given = vi.fn()
+        const input = mount(<DateField id="on" label="Runs on" defaultValue="2026-11-09" onValueChange={given} />)
+        type(input, '2026-11-0')
+        expect(given).toHaveBeenLastCalledWith(null)
+        expect(input.value).toBe('2026-11-0')
+        type(input, '2026-11-10')
+        expect(given).toHaveBeenLastCalledWith('2026-11-10')
+        expect(given).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps the text as typed when the app holds the value and takes the null', () => {
+        const heard: (string | null)[] = []
+        function Held() {
+            const [value, setValue] = useState<string | null>('2026-11-09')
+            return (
+                <DateField
+                    id="on"
+                    label="Runs on"
+                    value={value}
+                    onValueChange={(next) => {
+                        heard.push(next)
+                        setValue(next)
+                    }}
+                />
+            )
+        }
+        const input = mount(<Held />)
+        type(input, 'next week')
+        expect(heard).toEqual([null])
+        expect(input.value).toBe('next week')
+        act(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+        expect(input.value).toBe('next week')
+        expect(input.getAttribute('aria-invalid')).toBe('true')
+    })
+
+    it('keeps the text as typed when the app keeps its last value rather than take the null', () => {
+        const heard: (number | null)[] = []
+        function Kept() {
+            const [value, setValue] = useState<number | null>(3)
+            return (
+                <NumberField
+                    id="retries"
+                    label="Retries"
+                    value={value}
+                    onValueChange={(next) => {
+                        heard.push(next)
+                        if (next !== null) setValue(next)
+                    }}
+                />
+            )
+        }
+        const input = mount(<Kept />)
+        type(input, '3x')
+        expect(heard).toEqual([null])
+        expect(input.value).toBe('3x')
+        type(input, '4')
+        expect(heard).toEqual([null, 4])
+        expect(input.value).toBe('4')
     })
 })
