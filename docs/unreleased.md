@@ -44,6 +44,10 @@ release and empties it.
 
 ## Changed
 
+- `FormBar` at the `foot` stands at the foot of what scrolls it on a page shorter than the window,
+  on a wide screen as on a phone, rather than right under the content; the room between is left
+  empty. `SaveBar` and `StepIndicator`'s bar do the same. A page whose content fills its scroller
+  (`min-h-full` with the content `flex-1`) looks as before.
 - `DataTable` draws no bar over an empty table whose bar would hold only the columns button: no
   `search`, `searchBy` or `toolbar`, no sort menu or view switch, nothing selected, and the rows
   neither loading nor failed. `bar` keeps it.
