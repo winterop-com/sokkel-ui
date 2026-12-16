@@ -6,7 +6,7 @@ import { ShortcutsDialog } from '@winterop-com/sokkel-ui/ShortcutsDialog'
 import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
-import { CHART as PHOTO_CHART, FIELD, HARBOR_DUSK, LIGHTHOUSE, PINES } from '../fixtures/photos'
+import { BUOY, CHART as PHOTO_CHART, FIELD, HARBOR_DUSK, LIGHTHOUSE, PINES } from '../fixtures/photos'
 
 /** The app-level controls: the scheme switch, the shortcuts dialog, an image that opens full screen. */
 function Ground({ children }: { children: React.ReactNode }) {
@@ -100,6 +100,16 @@ function BoxedLightbox({ open }: { open: boolean }) {
     )
 }
 
+/** A picture with transparent parts, full screen on the checkered ground in a frame. */
+function CheckeredLightbox({ open }: { open: boolean }) {
+    return (
+        <Ground>
+            <p className="text-sm">The marker uploaded for the harbor map:</p>
+            <ImageLightbox src={BUOY} alt="A buoy, cut out" checkered className="w-40" defaultOpen={open} />
+        </Ground>
+    )
+}
+
 const GALLERY = [
     { src: HARBOR_DUSK, alt: 'A harbor at dusk' },
     { src: LIGHTHOUSE, alt: 'A lighthouse on the coast' },
@@ -145,6 +155,8 @@ export const ImageOpen: StoryObj = { name: 'Image lightbox open', render: () => 
 export const ImageBoxes: StoryObj = { name: 'Boxed image', render: () => <BoxedLightbox open={false} /> }
 /** The boxed image opened full screen. */
 export const ImageBoxesOpen: StoryObj = { name: 'Boxed image open', render: () => <BoxedLightbox open /> }
+/** A cut-out picture opened full screen on the checkered ground, framed, so its transparent parts show. */
+export const ImageCheckeredOpen: StoryObj = { name: 'Checkered image open', render: () => <CheckeredLightbox open /> }
 /** Several photos, each opening the gallery at itself. */
 export const ImageGallery: StoryObj = { name: 'Image gallery', render: () => <Gallery /> }
 /**

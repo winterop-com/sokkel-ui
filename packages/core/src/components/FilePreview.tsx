@@ -1,16 +1,19 @@
 'use client'
 
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useSyncExternalStore, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Code } from './Code'
 import { DataTable, type DataColumn } from './DataTable'
 import { FileTypeIcon, type FileKind } from './FileList'
+import { ImageLightbox } from './ImageLightbox'
+import { CHECKERED_GROUND } from './ImageLightbox.shared'
 import { JsonTree } from './JsonTree'
+import { TextLink } from './TextLink'
 import { useWords } from '../lib/words'
-import { FILE_PREVIEW_PART, parseCsv } from './FilePreview.shared'
+import { FILE_PREVIEW_PART, framable, parseCsv } from './FilePreview.shared'
 
-export { FILE_PREVIEW_MESSAGES, FILE_PREVIEW_PART, FILE_PREVIEW_WORDS, parseCsv } from './FilePreview.shared'
+export { FILE_PREVIEW_MESSAGES, FILE_PREVIEW_PART, FILE_PREVIEW_WORDS, framable, parseCsv } from './FilePreview.shared'
 
 export type { FileKind } from './FileList'
 
@@ -23,6 +26,10 @@ export interface FilePreviewWords {
     none: string
     /** Said over a file longer than `maxLength`, of which only the start is shown. */
     cut: string
+    /** The link under a PDF, and in its fallback, that opens it in a new tab. */
+    open: string
+    /** Said in place of a PDF where the browser has no viewer of its own, as on most phones. */
+    noViewer: string
 }
 
 const NUMBER = /^-?[\d.,]+$/
@@ -93,6 +100,46 @@ function Json({ text, cut, room, words }: { text: string; cut: boolean; room: st
     )
 }
 
+/** Whether the browser shows a PDF itself: true on a server and where it does not say. */
+function usePdfViewer(): boolean {
+    return useSyncExternalStore(
+        () => () => undefined,
+        () => (navigator as { pdfViewerEnabled?: boolean }).pdfViewerEnabled !== false,
+        () => true,
+    )
+}
+
+/** A PDF in the browser's own viewer, with a link that opens it in a new tab, or the link alone where it has none. */
+function Pdf({ name, src, fill, words }: { name: string; src: string; fill: boolean; words: FilePreviewWords }) {
+    const viewer = usePdfViewer()
+    const link = (
+        <TextLink href={src} external variant="aside" className="text-xs">
+            {words.open}
+        </TextLink>
+    )
+    if (!viewer) {
+        return (
+            <div className="flex flex-col items-center gap-2 rounded-surface border border-dashed border-border-strong px-4 py-8 text-center text-sm text-muted-foreground">
+                <FileTypeIcon kind="pdf" className="size-8 stroke-[1.25]" />
+                {words.noViewer}
+                {link}
+            </div>
+        )
+    }
+    return (
+        <div className={cn('flex flex-col overflow-hidden rounded-surface border border-border-strong', fill ? FILL : undefined)}>
+            {/* No sandbox: a sandboxed frame shows no PDF in Chromium. `framable` lets only a relative, http(s) or blob URL in. */}
+            <iframe
+                src={src}
+                title={name}
+                referrerPolicy="no-referrer"
+                className={cn('block w-full border-0 bg-muted', fill ? FILL : 'h-[28rem]')}
+            />
+            <div className="flex shrink-0 justify-end border-t border-border px-3 py-1.5">{link}</div>
+        </div>
+    )
+}
+
 /** The room a JSON or text body takes: up to 28rem, scrolling past it, or its container's height. */
 const CAPPED = 'max-h-[28rem]'
 const FILL = 'min-h-0 flex-1'
@@ -100,7 +147,13 @@ const FILL = 'min-h-0 flex-1'
 export interface FilePreviewProps {
     name: string
     kind: FileKind
-    /** An image's address or data URI. */
+    /**
+     * An image's address or data URI, or a PDF's address. A PDF shows in a frame without a sandbox,
+     * as the browser's viewer needs, so it must be a relative, http(s) or blob URL (any other shows
+     * no preview), and one served as `application/pdf` that no one can make the page's own origin
+     * serve as HTML. A file a person uploaded is safest as a blob URL made from its bytes with
+     * `type: 'application/pdf'`.
+     */
     src?: string
     /** The contents of a table, JSON, text or code file. */
     text?: string
@@ -122,10 +175,13 @@ export interface FilePreviewProps {
 }
 
 /**
- * What a file holds, drawn for its kind: an image whole on a checkered ground, a CSV as a small
- * table of its first rows, JSON as a tree to open, and text or code highlighted, both up to 28rem
- * tall and scrolling past it (or filling the container with `fill`). Only the first `maxLength`
- * characters are read. Any other kind shows its icon and says it has no preview.
+ * What a file holds, drawn for its kind: an image whole on a checkered ground, opening full screen
+ * on it with zoom when pressed (as `ImageLightbox` does); a PDF in the browser's own viewer, 28rem
+ * tall (or filling the container with `fill`), with a link that opens it in a new tab, and the link
+ * alone where the browser has no viewer, as on most phones; a CSV as a small table of its first
+ * rows, JSON as a tree to open, and text or code highlighted, both up to 28rem tall and scrolling
+ * past it (or filling the container with `fill`). Only the first `maxLength` characters are read.
+ * Any other kind shows its icon and says it has no preview.
  */
 export function FilePreview({
     name,
@@ -147,11 +203,17 @@ export function FilePreview({
     const body = (() => {
         if (kind === 'image' && src !== undefined) {
             return (
-                <div className="flex items-center justify-center overflow-hidden rounded-surface border border-border-strong bg-[repeating-conic-gradient(var(--muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
-                    <img src={src} alt={name} className="max-h-[28rem] max-w-full object-contain" />
+                <div
+                    className={cn(
+                        'flex items-center justify-center overflow-hidden rounded-surface border border-border-strong has-[:focus-visible]:ring-focus has-[:focus-visible]:ring-ring',
+                        CHECKERED_GROUND,
+                    )}
+                >
+                    <ImageLightbox src={src} alt={name} checkered className="block max-h-[28rem] max-w-full rounded-none object-contain" />
                 </div>
             )
         }
+        if (kind === 'pdf' && src !== undefined && framable(src)) return <Pdf name={name} src={src} fill={fill} words={words} />
         if (kind === 'table' && text !== undefined) return <CsvTable text={text} cut={cut} maxRows={maxRows} words={words} />
         if (kind === 'json' && text !== undefined) return <Json text={text} cut={cut} room={room} words={words} />
         if ((kind === 'text' || kind === 'code') && text !== undefined) {

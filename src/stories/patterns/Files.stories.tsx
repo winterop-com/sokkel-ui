@@ -8,6 +8,7 @@ import { FilePreview } from '@winterop-com/sokkel-ui/FilePreview'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { DropZone, UploadTray, type Upload } from '@winterop-com/sokkel-ui/UploadTray'
+import { runReportPdf } from '../fixtures/documents'
 import { CHART, HARBOR_DUSK, LIGHTHOUSE, PINES } from '../fixtures/photos'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
@@ -240,6 +241,9 @@ function Previews() {
             <Section title="Image">
                 <FilePreview name="harbor-at-dusk.png" kind="image" src={HARBOR_DUSK} />
             </Section>
+            <Section title="PDF">
+                <FilePreview name="run-report.pdf" kind="pdf" src={runReportPdf()} />
+            </Section>
             <Section title="CSV">
                 <FilePreview name="sites.csv" kind="table" text={CSV} maxRows={4} />
             </Section>
@@ -253,6 +257,15 @@ function Previews() {
                 <FilePreview name="exports-2026-10.zip" kind="archive" />
             </Section>
         </Columns>
+    )
+}
+
+/** A PDF filling a panel's height in the browser's viewer, with the link that opens it in a new tab under it. */
+function PdfFill() {
+    return (
+        <Stack className="h-dvh p-6">
+            <FilePreview name="run-report.pdf" kind="pdf" src={runReportPdf()} fill />
+        </Stack>
     )
 }
 
@@ -345,8 +358,11 @@ export const Marks: StoryObj = { name: 'Marks and columns', render: () => <Marke
 /** The same folder as tiles: pictures for images, icons for the rest. */
 export const Grid: StoryObj = { name: 'File grid', render: () => <Tiles /> }
 
-/** A file's contents for each kind that previews, and one that does not. */
+/** A file's contents for each kind that previews, and one that does not; the image opens full screen with zoom when pressed. */
 export const Previews_: StoryObj = { name: 'File preview', render: () => <Previews /> }
+
+/** A PDF filling the height it is given, in the browser's own viewer. */
+export const Pdf: StoryObj = { name: 'PDF preview', render: () => <PdfFill /> }
 
 /** Uploads going, finished with a failure to retry, and folded to the head. */
 export const Tray: StoryObj = { name: 'Upload tray', render: () => <Trays /> }

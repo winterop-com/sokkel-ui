@@ -26,6 +26,9 @@ export const IMAGE_LIGHTBOX_MESSAGES: WordMessages<ImageLightboxWords> = {
     count: '{index} of {total}',
 }
 
+/** The checkered ground a picture with transparent parts sits on, in the muted ink, 16px squares. */
+export const CHECKERED_GROUND = 'bg-[repeating-conic-gradient(var(--muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px]'
+
 /** How far the zoom goes past the fit: this many times, or twice the image's own pixels when that is more. */
 const ZOOM_REACH = 4
 

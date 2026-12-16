@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { FilePreview } from './FilePreview'
 
@@ -33,5 +33,22 @@ describe('a JSON preview', () => {
         for (let round = 0; round < 4; round += 1) act(() => made.render(<FilePreview name="export.json" kind="json" text={text} />))
         expect(parse.mock.calls.filter(([read]) => read === text)).toHaveLength(1)
         expect(host.textContent).toContain('nightly-export')
+    })
+})
+
+describe('a PDF preview', () => {
+    it('gives the link alone where the browser has no viewer of its own', () => {
+        Object.defineProperty(navigator, 'pdfViewerEnabled', { value: false, configurable: true })
+        onTestFinished(() => {
+            Reflect.deleteProperty(navigator, 'pdfViewerEnabled')
+        })
+        host = document.createElement('div')
+        document.body.append(host)
+        const made = createRoot(host)
+        root = made
+        act(() => made.render(<FilePreview name="run-report.pdf" kind="pdf" src="/files/run-report.pdf" />))
+        expect(host.querySelector('iframe')).toBeNull()
+        expect(host.textContent).toContain('This browser cannot show a PDF here.')
+        expect(host.querySelector('a')?.getAttribute('href')).toBe('/files/run-report.pdf')
     })
 })
