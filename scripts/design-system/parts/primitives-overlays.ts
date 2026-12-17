@@ -1,0 +1,371 @@
+/** The design system's parts from docs/components.md's Primitives: Menus, Navigation and Overlays. */
+import type { Part } from '../parts'
+
+export const parts: Part[] = [
+    {
+        name: 'Tabs',
+        module: 'ui/tabs',
+        group: 'Navigation',
+        height: 120,
+        shows: "A job's three views, the first shown.",
+        preview: `
+render(h(S.Tabs, { defaultValue: 'runs' },
+    h(S.TabsList, null, h(S.TabsTrigger, { value: 'runs' }, 'Runs'), h(S.TabsTrigger, { value: 'schedule' }, 'Schedule'), h(S.TabsTrigger, { value: 'settings' }, 'Settings')),
+    h(S.TabsContent, { value: 'runs', className: 'pt-3 text-muted-foreground' }, '248 runs in the last 30 days.'),
+    h(S.TabsContent, { value: 'schedule', className: 'pt-3 text-muted-foreground' }, 'Every day at 02:00.'),
+    h(S.TabsContent, { value: 'settings', className: 'pt-3 text-muted-foreground' }, 'Runs on the worker.')))`,
+    },
+    {
+        name: 'Breadcrumb',
+        module: 'ui/breadcrumb',
+        group: 'Navigation',
+        height: 72,
+        shows: 'The way from a project to one of its jobs.',
+        preview: `
+render(h(S.Breadcrumb, null, h(S.BreadcrumbList, null,
+    h(S.BreadcrumbItem, null, h(S.BreadcrumbLink, { href: '#' }, 'harbor')), h(S.BreadcrumbSeparator, null),
+    h(S.BreadcrumbItem, null, h(S.BreadcrumbLink, { href: '#' }, 'Jobs')), h(S.BreadcrumbSeparator, null),
+    h(S.BreadcrumbItem, null, h(S.BreadcrumbPage, { className: 'font-mono' }, 'nightly-export')))))`,
+    },
+    {
+        name: 'Pagination',
+        module: 'ui/pagination',
+        group: 'Navigation',
+        height: 136,
+        shows: "Paging through a job's runs, page 3 marked, and the full form with an ellipsis before the last page.",
+        preview: `
+function page(n, active) { return h(S.PaginationItem, { key: n }, h(S.PaginationLink, { href: '#', isActive: active }, String(n))) }
+render(h('div', { className: 'flex max-w-2xl flex-col gap-4' },
+    h(S.Surface, null, h(S.Row, { gap: 'md', justify: 'between', wrap: true, className: 'px-3 py-2' },
+        h('p', { className: 'text-sm text-muted-foreground tabular-nums' }, 'Runs 51 to 75 of 288 for ', h('span', { className: 'font-mono text-foreground' }, 'nightly-export')),
+        h(S.Pagination, { className: 'mx-0 w-auto' }, h(S.PaginationContent, null,
+            h(S.PaginationItem, null, h(S.PaginationPrevious, { href: '#', square: false })),
+            page(2), page(3, true), page(4),
+            h(S.PaginationItem, null, h(S.PaginationNext, { href: '#', square: false })))))),
+    h(S.Pagination, { className: 'mx-0 w-auto justify-start' }, h(S.PaginationContent, null,
+        h(S.PaginationItem, null, h(S.PaginationPrevious, { href: '#', square: false })),
+        page(1), page(2, true), page(3),
+        h(S.PaginationItem, null, h(S.PaginationEllipsis, null)),
+        page(12),
+        h(S.PaginationItem, null, h(S.PaginationNext, { href: '#', square: false }))))))`,
+    },
+    {
+        name: 'DropdownMenu',
+        module: 'ui/dropdown-menu',
+        group: 'Menus',
+        height: 336,
+        shows: "A job's actions open under its icon button: a labeled group with a key, a group with the recent runs submenu open, and delete.",
+        icons: ['Ellipsis', 'Play', 'Pencil', 'Copy', 'History', 'Trash2'],
+        preview: `
+var I = S.Icons;
+render(h(S.Surface, { className: 'max-w-xl' }, h(S.Row, { gap: 'md', justify: 'between', wrap: true, className: 'px-4 py-3' },
+    h(S.Stack, { gap: 'none' },
+        h('span', { className: 'font-medium' }, 'Import orders'),
+        h('span', { className: 'font-mono text-xs text-muted-foreground' }, 'import-orders')),
+    h(S.DropdownMenu, { defaultOpen: true },
+        h(S.DropdownMenuTrigger, { render: h(S.Button, { variant: 'ghost', size: 'sm', square: true, 'aria-label': 'Job actions' }) }, h(I.Ellipsis)),
+        h(S.DropdownMenuContent, { align: 'end', className: 'w-52' },
+            h(S.DropdownMenuGroup, null,
+                h(S.DropdownMenuLabel, null, 'Job'),
+                h(S.DropdownMenuItem, null, h(I.Play), 'Run now', h(S.DropdownMenuShortcut, null, 'R')),
+                h(S.DropdownMenuItem, null, h(I.Pencil), 'Edit'),
+                h(S.DropdownMenuItem, null, h(I.Copy), 'Duplicate')),
+            h(S.DropdownMenuSeparator, null),
+            h(S.DropdownMenuGroup, null,
+                h(S.DropdownMenuLabel, null, 'History'),
+                h(S.DropdownMenuSub, { defaultOpen: true },
+                    h(S.DropdownMenuSubTrigger, null, h(I.History), 'Recent runs'),
+                    h(S.DropdownMenuSubContent, null,
+                        h(S.DropdownMenuItem, null, '01a1a5c6, succeeded'),
+                        h(S.DropdownMenuItem, null, '01a1a5c2, failed')))),
+            h(S.DropdownMenuSeparator, null),
+            h(S.DropdownMenuItem, { variant: 'destructive' }, h(I.Trash2), 'Delete'))))))`,
+    },
+    {
+        name: 'ContextMenu',
+        module: 'ui/context-menu',
+        group: 'Menus',
+        height: 456,
+        shows: 'The menu of the step validate, opened by a right click the preview makes in the middle of its area: actions with a key, a disabled one, a submenu, a check and a radio group of retries.',
+        icons: ['Play', 'ScrollText', 'Copy', 'Trash2'],
+        preview: `
+var I = S.Icons;
+function StepMenu() {
+    var area = React.useRef(null);
+    // A context menu opens where the pointer is: right-click the middle of the area once, as a person would.
+    React.useEffect(function () {
+        var box = area.current.getBoundingClientRect();
+        area.current.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+    }, []);
+    return h(S.ContextMenu, null,
+        h(S.ContextMenuTrigger, { ref: area, className: 'max-w-md rounded-lg border border-dashed text-sm text-muted-foreground' },
+            h(S.Center, { className: 'h-40' }, 'Right-click the step validate')),
+        h(S.ContextMenuContent, { className: 'w-52' },
+            h(S.ContextMenuGroup, null,
+                h(S.ContextMenuLabel, null, 'validate'),
+                h(S.ContextMenuItem, null, h(I.Play), 'Run from here'),
+                h(S.ContextMenuItem, null, h(I.ScrollText), 'Show output', h(S.ContextMenuShortcut, null, 'O')),
+                h(S.ContextMenuItem, { disabled: true }, h(I.Copy), 'Copy config')),
+            h(S.ContextMenuSub, null,
+                h(S.ContextMenuSubTrigger, null, 'Insert after'),
+                h(S.ContextMenuSubContent, null,
+                    h(S.ContextMenuItem, null, 'rows.map'),
+                    h(S.ContextMenuItem, null, 'bucket.put'))),
+            h(S.ContextMenuCheckboxItem, { checked: true }, 'Stop the run on failure'),
+            h(S.ContextMenuSeparator, null),
+            h(S.ContextMenuGroup, null,
+                h(S.ContextMenuLabel, null, 'Retries'),
+                h(S.ContextMenuRadioGroup, { defaultValue: 'once' },
+                    h(S.ContextMenuRadioItem, { value: 'none' }, 'None'),
+                    h(S.ContextMenuRadioItem, { value: 'once' }, 'Once'),
+                    h(S.ContextMenuRadioItem, { value: 'three' }, 'Three times'))),
+            h(S.ContextMenuSeparator, null),
+            h(S.ContextMenuItem, { variant: 'destructive' }, h(I.Trash2), 'Remove step')))
+}
+render(h(StepMenu))`,
+    },
+    {
+        name: 'Menubar',
+        module: 'ui/menubar',
+        group: 'Menus',
+        height: 248,
+        shows: "An editor's menubar with its Job menu open: actions with their keys, a disabled one, a submenu and a destructive one.",
+        preview: `
+render(h(S.Menubar, { className: 'w-fit' },
+    h(S.MenubarMenu, { defaultOpen: true },
+        h(S.MenubarTrigger, null, 'Job'),
+        h(S.MenubarContent, null,
+            h(S.MenubarItem, null, 'Run now', h(S.MenubarShortcut, null, 'R')),
+            h(S.MenubarItem, null, 'Validate', h(S.MenubarShortcut, null, 'V')),
+            h(S.MenubarItem, { disabled: true }, 'Publish'),
+            h(S.MenubarSub, null,
+                h(S.MenubarSubTrigger, null, 'Run on'),
+                h(S.MenubarSubContent, null, h(S.MenubarItem, null, 'api'), h(S.MenubarItem, null, 'worker'), h(S.MenubarItem, null, 'scheduler'))),
+            h(S.MenubarSeparator, null),
+            h(S.MenubarItem, { variant: 'destructive' }, 'Delete import-orders'))),
+    h(S.MenubarMenu, null,
+        h(S.MenubarTrigger, null, 'Steps'),
+        h(S.MenubarContent, null, h(S.MenubarItem, null, 'rows.check'), h(S.MenubarItem, null, 'rows.map'))),
+    h(S.MenubarMenu, null,
+        h(S.MenubarTrigger, null, 'View'),
+        h(S.MenubarContent, null,
+            h(S.MenubarCheckboxItem, { checked: true }, 'Show the graph'),
+            h(S.MenubarCheckboxItem, null, 'Show step durations')))))`,
+    },
+    {
+        name: 'NavigationMenu',
+        module: 'ui/navigation-menu',
+        group: 'Menus',
+        height: 264,
+        shows: 'A navigation bar with its Build menu open: each place with its icon and a line about it, beside a second menu and a plain link.',
+        icons: ['Workflow', 'Server', 'Webhook', 'Play', 'CalendarClock', 'BookOpen'],
+        helpers: { module: 'components/ui/navigation-menu', names: ['navigationMenuTriggerStyle'] },
+        preview: `
+var I = S.Icons;
+var build = [
+    { label: 'Jobs', detail: 'Steps that move data, 12 in this project.', icon: I.Workflow },
+    { label: 'Services', detail: 'Servers a step reaches, like api.', icon: I.Server },
+    { label: 'Webhooks', detail: 'URLs that start a job when called.', icon: I.Webhook },
+];
+var operate = [
+    { label: 'Runs', detail: 'Every run, its state and its duration.', icon: I.Play },
+    { label: 'Schedules', detail: 'The times each job starts on its own.', icon: I.CalendarClock },
+];
+function links(entries) {
+    return h(S.Stack, { as: 'ul', gap: '2xs', className: 'w-72 sm:w-96' }, entries.map(function (e) {
+        return h('li', { key: e.label }, h(S.NavigationMenuLink, { href: '#', className: 'items-start' },
+            h(e.icon, { className: 'mt-0.5 text-muted-foreground' }),
+            h(S.Stack, { as: 'span', gap: '3xs' },
+                h('span', { className: 'font-medium' }, e.label),
+                h('span', { className: 'text-xs text-muted-foreground' }, e.detail))))
+    }))
+}
+render(h(S.NavigationMenu, { defaultValue: 'build' }, h(S.NavigationMenuList, null,
+    h(S.NavigationMenuItem, { value: 'build' }, h(S.NavigationMenuTrigger, null, 'Build'), h(S.NavigationMenuContent, null, links(build))),
+    h(S.NavigationMenuItem, { value: 'operate' }, h(S.NavigationMenuTrigger, null, 'Operate'), h(S.NavigationMenuContent, null, links(operate))),
+    h(S.NavigationMenuItem, null, h(S.NavigationMenuLink, { href: '#', className: S.navigationMenuTriggerStyle() }, h(I.BookOpen), 'Docs')))))`,
+    },
+    {
+        name: 'Command',
+        module: 'ui/command',
+        group: 'Menus',
+        height: 520,
+        shows: 'The command palette open in its dialog over the page: a search, a job, places to go with their keys, a disabled entry and an action, in groups apart by separators.',
+        icons: ['Workflow', 'Server', 'Webhook', 'BookOpen', 'Play'],
+        preview: `
+var I = S.Icons;
+function Palette() {
+    var state = React.useState('');
+    return h(React.Fragment, null,
+        h(S.CommandInput, { placeholder: 'Search jobs, services, webhooks', value: state[0], onValueChange: state[1] }),
+        h(S.CommandList, null,
+            h(S.CommandEmpty, null, 'Nothing matches.'),
+            h(S.CommandGroup, { heading: 'Jobs' },
+                h(S.CommandItem, { value: 'import-orders' }, h(I.Workflow), h('span', { className: 'font-mono text-xs' }, 'import-orders'))),
+            h(S.CommandSeparator, null),
+            h(S.CommandGroup, { heading: 'Go to' },
+                h(S.CommandItem, { value: 'services' }, h(I.Server), 'Services', h(S.CommandShortcut, null, 'G S')),
+                h(S.CommandItem, { value: 'webhooks' }, h(I.Webhook), 'Webhooks', h(S.CommandShortcut, null, 'G W')),
+                h(S.CommandItem, { value: 'docs', disabled: true }, h(I.BookOpen), 'Docs')),
+            h(S.CommandSeparator, null),
+            h(S.CommandGroup, { heading: 'Actions' },
+                h(S.CommandItem, { value: 'run import-orders' }, h(I.Play), 'Run import-orders', h(S.CommandShortcut, null, 'R')))))
+}
+render(h(S.CommandDialog, { defaultOpen: true, title: 'Go to', description: 'Search jobs, services and webhooks.' },
+    h(S.Command, null, h(Palette))))`,
+    },
+    {
+        name: 'Dialog',
+        module: 'ui/dialog',
+        group: 'Overlays',
+        height: 440,
+        shows: 'A dialog open over its Run button to run a job outside its schedule: a title, a description, two fields, and Cancel beside the run verb.',
+        icons: ['Play'],
+        preview: `
+function RunJob() {
+    var state = React.useState(true), open = state[0], setOpen = state[1];
+    return h(S.Dialog, { open: open, onOpenChange: setOpen },
+        h(S.DialogTrigger, { render: h(S.Button, null) }, h(S.Icons.Play), 'Run'),
+        h(S.DialogContent, null,
+            h(S.DialogHeader, null,
+                h(S.DialogTitle, null, 'Run import-orders'),
+                h(S.DialogDescription, null, 'The run starts now, outside its schedule. The last run succeeded at 2026-11-04 14:02 in 1.2s.')),
+            h(S.Stack, { gap: 'sm' }, h(S.Label, { htmlFor: 'month' }, 'Month'), h(S.Input, { id: 'month', defaultValue: '2026-10' })),
+            h(S.Stack, { gap: 'sm' }, h(S.Label, { htmlFor: 'file' }, 'File'), h(S.Input, { id: 'file', defaultValue: 'orders-2026-10.csv' })),
+            h(S.DialogFooter, null,
+                h(S.DialogClose, { render: h(S.Button, { variant: 'outline' }) }, 'Cancel'),
+                h(S.Button, { onClick: function () { setOpen(false) } }, h(S.Icons.Play), 'Start run'))))
+}
+render(h(RunJob))`,
+    },
+    {
+        name: 'AlertDialog',
+        module: 'ui/alert-dialog',
+        group: 'Overlays',
+        height: 400,
+        shows: 'A confirmation open over its Delete job button, a trash icon over its title, its action in the destructive color.',
+        icons: ['Trash2'],
+        preview: `
+render(h(S.AlertDialog, { defaultOpen: true },
+    h(S.AlertDialogTrigger, { render: h(S.Button, { variant: 'destructive' }) }, 'Delete job'),
+    h(S.AlertDialogContent, null,
+        h(S.AlertDialogHeader, null,
+            h(S.AlertDialogMedia, { className: 'bg-destructive/10 text-destructive' }, h(S.Icons.Trash2)),
+            h(S.AlertDialogTitle, null, 'Delete import-orders?'),
+            h(S.AlertDialogDescription, null, 'Its 128 runs stay in the history. Its schedule stops, and the bucket harbor-exports is kept.')),
+        h(S.AlertDialogFooter, null,
+            h(S.AlertDialogCancel, null, 'Cancel'),
+            h(S.AlertDialogAction, { variant: 'destructive' }, 'Delete')))))`,
+    },
+    {
+        name: 'Drawer',
+        module: 'ui/drawer',
+        group: 'Overlays',
+        height: 440,
+        shows: "A drawer open from the bottom with its handle, over the button that opens it, listing a schedule's job, timing and runs.",
+        preview: `
+var facts = [['Job', 'nightly-export'], ['Schedule', 'Every day at 02:00'], ['Last run', '2026-11-04 02:00, succeeded in 1.2s'], ['Next run', '2026-11-05 02:00']];
+render(h(S.Drawer, { defaultOpen: true, showSwipeHandle: true },
+    h(S.DrawerTrigger, { render: h(S.Button, { variant: 'outline' }) }, 'Schedule details'),
+    h(S.DrawerContent, null,
+        h(S.DrawerHeader, null,
+            h(S.DrawerTitle, null, 'every-night'),
+            h(S.DrawerDescription, null, 'A schedule that starts nightly-export once a day.')),
+        h(S.Stack, { as: 'dl', gap: 'sm', className: 'p-4 text-sm' }, facts.map(function (f) {
+            return h(S.Row, { key: f[0], align: 'stretch', justify: 'between', wrap: true },
+                h('dt', { className: 'text-muted-foreground' }, f[0]),
+                h('dd', { className: 'font-mono text-xs' }, f[1]))
+        })),
+        h(S.DrawerFooter, null,
+            h(S.Button, null, 'Run now'),
+            h(S.DrawerClose, { render: h(S.Button, { variant: 'outline' }) }, 'Close')))))`,
+    },
+    {
+        name: 'Sheet',
+        module: 'ui/sheet',
+        group: 'Overlays',
+        height: 480,
+        shows: "A run's detail in a sheet open on the right over the page's button: its steps with their times and states, why one failed, and Run again.",
+        preview: `
+var steps = [['fetch', 'succeeded', '0.8s'], ['validate', 'succeeded', '0.1s'], ['upload', 'failed', '0.3s']];
+render(h(S.Sheet, { defaultOpen: true },
+    h(S.SheetTrigger, { render: h(S.Button, { variant: 'outline' }) }, 'Run 01a1a5c2'),
+    h(S.SheetContent, { side: 'right' },
+        h(S.SheetHeader, null,
+            h(S.SheetTitle, null, 'Run 01a1a5c2'),
+            h(S.SheetDescription, null, 'import-orders, started 2026-11-04 14:02 by nightly-sync.')),
+        h(S.Stack, { gap: 'sm', className: 'px-4' },
+            steps.map(function (s) {
+                return h(S.Row, { key: s[0], gap: 'md', justify: 'between', className: 'rounded-lg border px-3 py-2' },
+                    h('span', { className: 'font-mono text-xs' }, s[0]),
+                    h(S.Row, { as: 'span', gap: 'md' },
+                        h('span', { className: 'text-xs text-muted-foreground tabular-nums' }, s[2]),
+                        h(S.StatusChip, { status: s[1] })))
+            }),
+            h('p', { className: 'text-sm text-muted-foreground' }, 'upload was refused: the API token cannot write to harbor-exports.')),
+        h(S.SheetFooter, null,
+            h(S.Button, null, 'Run again'),
+            h(S.SheetClose, { render: h(S.Button, { variant: 'outline' }) }, 'Close')))))`,
+    },
+    {
+        name: 'Popover',
+        module: 'ui/popover',
+        group: 'Overlays',
+        height: 320,
+        shows: 'A popover open under its Filter runs button, holding a small form: a title, two fields, one refused, and Clear and Apply.',
+        icons: ['Filter'],
+        preview: `
+render(h(S.Popover, { defaultOpen: true },
+    h(S.PopoverTrigger, { render: h(S.Button, { variant: 'outline' }) }, h(S.Icons.Filter), 'Filter runs'),
+    h(S.PopoverContent, { align: 'start' },
+        h(S.PopoverHeader, null,
+            h(S.PopoverTitle, null, 'Filter runs'),
+            h(S.PopoverDescription, null, 'Show runs of import-orders that match.')),
+        h(S.Field, { id: 'since', label: 'Since' }, h(S.Input, { id: 'since', defaultValue: '2026-11-01 00:00' })),
+        h(S.Field, { id: 'state', label: 'State', error: 'Pick a state: succeeded, failed or running.' }, h(S.Input, { id: 'state', defaultValue: 'done', 'aria-invalid': true })),
+        h(S.Row, { align: 'stretch', justify: 'end' },
+            h(S.Button, { variant: 'ghost', size: 'sm' }, 'Clear'),
+            h(S.Button, { size: 'sm' }, 'Apply')))))`,
+    },
+    {
+        name: 'HoverCard',
+        module: 'ui/hover-card',
+        group: 'Overlays',
+        height: 192,
+        shows: "A service's name as a link in a sentence, its card open under it: the service, its code, how many jobs use it and its last check.",
+        icons: ['Server'],
+        preview: `
+render(h('p', { className: 'text-sm' }, 'nightly-export writes to ',
+    h(S.HoverCard, { defaultOpen: true },
+        h(S.HoverCardTrigger, { href: '#', className: 'font-mono text-xs underline underline-offset-3' }, 'api'),
+        h(S.HoverCardContent, { align: 'start' },
+            h(S.Stack, { gap: 'sm' },
+                h(S.Row, null, h(S.Icons.Server, { className: 'size-4 text-muted-foreground' }), h('span', { className: 'font-medium' }, 'Orders API')),
+                h('span', { className: 'font-mono text-xs text-muted-foreground' }, 'api'),
+                h('p', { className: 'text-muted-foreground' }, 'A service used by 3 jobs.'),
+                h(S.Row, { justify: 'between', wrap: true, className: 'text-xs text-muted-foreground' },
+                    h('span', null, 'Checked 2026-11-04 14:02'),
+                    h(S.StatusChip, { status: 'succeeded' }))))),
+    ' once a night.'))`,
+    },
+    {
+        name: 'Tooltip',
+        module: 'ui/tooltip',
+        group: 'Overlays',
+        height: 120,
+        shows: 'A toolbar of icon buttons, the tooltip open over Run saying what it does, and a disabled Retry.',
+        icons: ['Play', 'Pause', 'RotateCcw'],
+        preview: `
+var I = S.Icons;
+render(h('div', { className: 'pt-10' }, h(S.TooltipProvider, null, h(S.Row, { align: 'stretch', wrap: true },
+    h(S.Tooltip, { defaultOpen: true },
+        h(S.TooltipTrigger, { render: h(S.Button, { variant: 'outline', square: true, 'aria-label': 'Run' }) }, h(I.Play)),
+        h(S.TooltipContent, null, 'Run import-orders now')),
+    h(S.Tooltip, null,
+        h(S.TooltipTrigger, { render: h(S.Button, { variant: 'outline', square: true, 'aria-label': 'Pause schedule' }) }, h(I.Pause)),
+        h(S.TooltipContent, null, 'Pause nightly-sync', h(S.Kbd, null, 'P'))),
+    h(S.Tooltip, null,
+        h(S.TooltipTrigger, { render: h(S.Button, { variant: 'outline', square: true, 'aria-label': 'Retry', disabled: true }) }, h(I.RotateCcw)),
+        h(S.TooltipContent, null, 'Retry the failed run'))))))`,
+    },
+]
