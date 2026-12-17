@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "d501ba6",
+            "note": "Slide::new() with kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView: 1024 by 576 fitted and centered in the stage, every length and type size multiplied by the canvas's scale, proposal f30): padded 48, the kicker and the headline (text.display at 700 in slide.base.rest.headline, balanced) 8 apart at the top, and the body 32 under them, a Ui the app draws in spanning the rest of the slide with the view's scale. The stage is the terminal ground in the dark scheme in either scheme, a theme scope of its own, rounded by radius-surface."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -47,11 +51,22 @@
         "note": "Every slide layout lays its lengths on this canvas and wears the stage's dark scheme. From sokkel-tui's proposal, section c109."
     },
     "rendererSpecific": {
-        "sokkel-ui": ["The presentation package never imports the charts package: the app puts a Chart in as children."]
+        "sokkel-ui": ["The presentation package never imports the charts package: the app puts a Chart in as children."],
+        "sokkel-egui": [
+            "Stage fits the 1024 by 576 canvas to its box and every layout multiplies its lengths and type sizes by the canvas's scale (SlideCanvas::px), the text laid out at the size it is drawn: egui has no transform for part of a Ui that keeps text sharp (proposal f30).",
+            "Slide::body hands the app a Ui spanning the room left on the screen and the SlideView with its scale, so a chart lays itself out at the size it is drawn rather than at the canvas's size and scaled."
+        ]
     },
     "states": {"rest": {"means": "The slide on the stage."}},
     "keyboard": [],
     "words": {},
     "messages": {},
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "reading",
+            "spec": "The slide's words are read in order by a screen reader; what is drawn for the eye alone is left out.",
+            "today": "As of d501ba6, the slide's words are painted on the stage, not given to AccessKit; a screen reader hears the deck's stage, named by the slide's number and title (DeckSlide::title)."
+        }
+    ]
 }

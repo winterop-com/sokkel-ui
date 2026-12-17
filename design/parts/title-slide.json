@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "d501ba6",
+            "note": "TitleSlide::new(headline) with kicker and subtitle: the kicker, the headline at 1.5 × text.display (72) at 700 with leading 1.25, balanced, and the subtitle at text.page in terminal-muted at most four fifths wide, 16 apart, set from the start edge and centered down the slide, at the canvas's scale."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -51,5 +55,12 @@
         },
         "note": "From sokkel-tui's proposal, section c109."
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "reading",
+            "spec": "The slide's words are read in order by a screen reader; what is drawn for the eye alone is left out.",
+            "today": "As of d501ba6, the slide's words are painted on the stage, not given to AccessKit; a screen reader hears the deck's stage, named by the slide's number and title (DeckSlide::title)."
+        }
+    ]
 }

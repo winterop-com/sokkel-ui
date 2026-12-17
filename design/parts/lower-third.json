@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4f73f48"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "LowerThird::new(headline) with kicker, tone, size, open, span(from, to, position) and held, drawn over a picture's rect at a scale (show(ui, picture, scale): 1 over a video; show_on over a slide's canvas): the card at the lower start corner, inset 8, 12 from lg or 24 from 4xl, at most three quarters of the picture from lg, on lower-third.<tone>.rest.container's ground with the pop elevation, rounded by radius-surface; the bar 4 (6 from 4xl) in the tone's mark; the kicker in capitals, letter-spaced as the eyebrow role, in the tone's ink; the headline in terminal-foreground, balanced; sm, md and lg stepping the type and the padding with the picture's width as the sizes say. It shows as open says, else while the position is from from up to, not into, to, else always, LowerThirdResponse::changed telling the app once as the span shows and hides it; it slides 16 in from its start edge and fades over motion-base, at once with motion off, kept above held (the deck's captions on a stage), and is named to a screen reader by its kicker and headline while shown. The kicker is at 600 and the headline at 700, as sokkel-ui's code sets them (proposal f33)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -21,10 +25,10 @@
         ]
     },
     "anatomy": {
-        "container": "A card in the video player's overlay at the picture's lower start corner, inset 8 from the start and from what the player holds at its bottom (12 from a player as wide as lg, 24 from 4xl): its width the words', at most three quarters of the player from lg; on terminal/80 with a blur behind, rounded by radius-surface, the pop elevation under it. Its corners clip the bar.",
+        "container": "A card in the video player's overlay at the picture's lower start corner, inset 8 from the start and from what the player holds at its bottom (12 from a player as wide as lg, 24 from 4xl): its width the words', at most three quarters of the player from lg; on terminal/80, rounded by radius-surface, the pop elevation under it. Its corners clip the bar. A renderer whose video player keeps no playhead or publishes no held room is handed the picture's box, the position and the room held at its foot by the app (sokkel-egui's proposal f31).",
         "bar": "The accent: a solid bar 4 wide (6 from a 4xl player) down the card's start edge, its full height, in the tone's mark.",
-        "kicker": "The small line, the app's: letter-spaced as the eyebrow role is (0.18em), in capitals, at 500, in the tone's ink; left out when the app gives none.",
-        "headline": "The large line, the app's: at 600 in terminal-foreground, balanced over as many lines as it needs and broken in a long word.",
+        "kicker": "The small line, the app's: letter-spaced as the eyebrow role is (0.18em), in capitals, at 600, in the tone's ink; left out when the app gives none.",
+        "headline": "The large line, the app's: at 700 in terminal-foreground, balanced over as many lines as it needs and broken in a long word.",
         "held": "What the player draws at its bottom, which the card keeps above: the controls while they show (16 spacing steps), and while a caption track is on two lines of captions at the caption size the viewer chose over where the captions sit. sokkel-ui's player publishes it as --video-bottom-held. Captions keep their own line under the card rather than moving."
     },
     "standsOn": {"default": "terminal"},
@@ -117,8 +121,8 @@
     },
     "pieces": {
         "container": {"rest": {"ground": "terminal/80", "ink": "terminal-foreground", "radius": "radius-surface"}},
-        "kicker": {"rest": {"weight": 500, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
-        "headline": {"rest": {"ink": "terminal-foreground", "weight": 600}}
+        "kicker": {"rest": {"weight": 600, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
+        "headline": {"rest": {"ink": "terminal-foreground", "weight": 700}}
     },
     "keyboard": [],
     "words": {},
@@ -142,7 +146,7 @@
             },
             "kicker": {"note": "One row at the eyebrow role in capitals in the tone's ink, cut with the ellipsis."},
             "headline": {
-                "note": "Bold (600) in lower-third.base.rest.headline, balanced over as many rows as it needs."
+                "note": "Bold (700) in lower-third.base.rest.headline, balanced over as many rows as it needs."
             },
             "held": {
                 "note": "The rows the player holds at its foot, which the card keeps above: a deck's progress line, and two caption rows while captions are on."
@@ -155,7 +159,11 @@
         "sokkel-ui": [
             "It goes in VideoPlayer's overlay, which spans the player, and places itself there; the player sets --video-bottom-held on its root, calc(where the captions sit + 2 × 1.35 × the caption size) while a caption track is on, else the controls' 16 spacing steps while they show, else 0, and the card's bottom is that plus its inset, eased as it changes.",
             "The span is read off the player's playhead through useVideoPicture and useVideoTime, so a story or an app outside a player holds it with open.",
-            "It takes no presses (pointer-events none), so a press on it still plays or pauses the video; the player's first play button stands over it."
+            "It takes no presses (pointer-events none), so a press on it still plays or pauses the video; the player's first play button stands over it.",
+            "The card blurs what is behind it (backdrop-blur-sm): a look the web draws alone, kept out of every paint, so a renderer without a backdrop filter draws the card on terminal/80 alone (sokkel-egui's proposal f31)."
+        ],
+        "sokkel-egui": [
+            "The video player hands its overlay the picture's rect and keeps no playhead, so LowerThird::show takes the picture's rect and the scale, span takes the position the app gives, and held the room the app holds at the picture's foot (on a stage, the SlideView's); onOpenChange is LowerThirdResponse::changed (proposal f31)."
         ]
     },
     "drift": []

@@ -222,7 +222,10 @@
             "required": ["does"],
             "additionalProperties": false,
             "properties": {
-                "type": {"enum": ["boolean", "text", "number", "node", "length", "callback", "rows", "columns"]},
+                "type": {
+                    "enum": ["boolean", "text", "number", "node", "length", "callback", "rows", "columns", "instant"],
+                    "description": "instant: a moment in absolute time, which each renderer reads as its platform holds time (a Date, milliseconds since the epoch or an ISO 8601 instant on the web; milliseconds since the epoch in egui)."
+                },
                 "values": {"type": "array", "items": {"type": "string"}},
                 "default": {},
                 "does": {"type": "string"},

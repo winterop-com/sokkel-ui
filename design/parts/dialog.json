@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "7cd68d3",
-            "note": "Drawn: the box at sm to xl widths held to the window, the edge and elevation-dialog, title and description, the header bar under the title, a body that scrolls, the status line, the footer band with its note at the start and the issue count before the verbs, the phone sheet (fit_on_phone keeps a DialogShell a box), the corner close, dismissible and close_on_outside_press; the body's first control takes the focus the frame after opening (proposal f5), or the confirm with focus_confirm, and the focus goes back to the opener on closing; DialogShell (Cancel, Back, an other answer, a shut confirm with why) and ConfirmDialog with busy-release. Not yet: more than one other answer, the verbs wrapping a line each, busy on DialogShell's confirm, finalFocus given or false, and the nested shade (settings-dialog draws its own)."
+            "as_of": "d501ba6",
+            "note": "Drawn: the box at sm to xl widths held to the window, the edge and elevation-dialog, title and description, the header bar under the title, a body that scrolls, the status line, the footer band with its note at the start and the issue count before the verbs, the phone sheet (fit_on_phone keeps a DialogShell a box), the corner close, dismissible and close_on_outside_press; the body's first control takes the focus the frame after opening (proposal f5), or the confirm with focus_confirm, and the focus goes back to the opener on closing, or where final_focus says (a widget, or nowhere with None); the nested shade (shade/40) over the box while a dialog it opened stands over it, from the frame after that one opens (proposal f48). DialogShell: Cancel, Back, an other answer, actions as many as given (ShellAnswer::Action by place), the confirm shut with why, and the confirm busy with busy-release and Stop waiting (ShellAnswer::StopWaiting); the verbs in one row while they fit, else a line each with the confirm's on top. ConfirmDialog with busy-release. Not yet: initialFocus given as one of the app's controls."
         },
         "sokkel-tui": {
             "state": "built",
@@ -43,7 +43,7 @@
         "note": "The footer's note at its start, small and muted (footer).",
         "verbs": "Cancel (ghost), Back (outline) with back, the app's actions, then the confirm. In one row at the footer's end while they fit; once they do not, each takes the whole width on a line of its own, the confirm on top. While the confirm is busy Cancel is shut, and once it has been busy for busy-release Cancel says words.stopWaiting and closes again.",
         "confirm": "The one confirming verb (parts/button): default, or destructive. With a reason (why) it is shut but stays focusable, at half opacity, the reason in the library's tooltip; busy, a spinner stands before its busy label.",
-        "nestedShade": "A shade over the whole box while another dialog is open over it."
+        "nestedShade": "A shade over the whole box while another dialog is open over it. A renderer that knows which dialog is on top only from the frame before may draw it from the frame after the dialog over it opens (sokkel-egui's proposal f48)."
     },
     "standsOn": {"default": "popover", "backdrop": "background", "box": "background"},
     "options": {
@@ -302,31 +302,20 @@
             "The wait is BUSY_RELEASE, generated from the busy-release token; useBusyRelease releases the dialog once its confirm has been busy that long, and then Escape (escape-key, close-watcher) and Cancel (close-press) are heeded, never a press outside."
         ],
         "sokkel-egui": [
-            "Dialog::new(id, title) with description, width, header, note, count, corner_close, dismissible and close_on_outside_press, drawn with show(ctx, body, footer), returns true when it asks to close; the footer's verbs are laid out from the end, so the app adds the confirm first.",
-            "DialogShell::new(id, title, confirm) with back, other, why, destructive, focus_confirm and fit_on_phone answers Confirm, Other, Back or Cancel (ShellAnswer).",
+            "Dialog::new(id, title) with description, width, header, note, count, corner_close, dismissible, close_on_outside_press and final_focus, drawn with show(ctx, body, footer), returns true when it asks to close; the footer's verbs are laid out from the end, so the app adds the confirm first.",
+            "DialogShell::new(id, title, confirm) with back, other, action, why, destructive, busy, busy_release, stop_waiting, focus_confirm and fit_on_phone answers Confirm, Other, Action, Back, Cancel or StopWaiting (ShellAnswer). It always draws its confirm, so a footer of actions alone (Copy, Download) is drawn in Dialog's own footer.",
             "egui's Modal blocks the page under it; its backdrop is the dim alone.",
             "egui moves the focus among the controls that asked for it on the frame before, and the modal layer that keeps the page out of reach is known only after the frame that opened it, so the first control takes the focus the frame after opening, and Escape, Tab and Enter are heard from then (proposal f5).",
-            "ConfirmDialog::new(id, question, confirm).detail(..).destructive(..).busy(label).cancel(word).show(ctx) answers Confirm or Cancel; busy disables Cancel and ignores Escape and the shade."
+            "ConfirmDialog::new(id, question, confirm).detail(..).destructive(..).busy(label).cancel(word).show(ctx) answers Confirm or Cancel; busy disables Cancel and ignores Escape and the shade.",
+            "egui knows which modal is on top from the last frame, so a dialog draws the nested shade from the frame after the dialog over it opens; no frame shows the question without it once it has settled (proposal f48)."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "verbs",
-            "spec": "Cancel, Back, the actions and the confirm placed by the dialog from its options, one row while they fit, else a line each with the confirm on top.",
-            "today": "As of 7cd68d3, the app's footer closure, laid out from the end in one row; DialogShell places Cancel, Back, one other answer and the confirm, and never wraps them."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "story path",
-            "spec": "Specimens pair by sokkel-ui's Patterns/Dialogs.",
-            "today": "As of 7cd68d3, the egui stories are at Primitives/Overlays/Dialog and Primitives/Overlays/Dialog/Parts."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 7cd68d3, Dialog draws the box (512 by default, at most the window less 32 across and 64 down, a border-strong edge on elevation-dialog), the title and description 8 apart, the header under them, a body that scrolls, the status line, the footer band under its rule with its note and count, the corner close, and below 768 a full-screen sheet; it is held with dismissible false and keeps open on an outside press with close_on_outside_press false; the focus goes to the first control and back to the opener. DialogShell gives Cancel, Back, an other answer and a confirm shut with its reason, focus_confirm, and a box on a phone with fit_on_phone; ConfirmDialog stays a 384 box with busy and Stop waiting after busy-release. Not yet: more than one action, busy on DialogShell, finalFocus given or false, and the nested shade."
+            "what": "initial focus",
+            "spec": "initialFocus: what takes the focus on opening, in place of the first field in the body; confirm focuses the confirming verb.",
+            "today": "As of d501ba6, the body's first control takes it, or the confirm with focus_confirm; no other control of the app's can be named to take it."
         }
     ]
 }

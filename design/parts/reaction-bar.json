@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
+            "state": "built",
             "as_of": "ebf2a56",
-            "note": "Built without emoji sequences: egui shapes none, so a reaction drawn from a sequence (a skin tone, a flag) is not offered."
+            "note": "egui shapes no emoji sequences, so a reaction drawn from a sequence (a skin tone, a flag) is not offered, as options.reactions allows (proposal f65)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -44,7 +44,7 @@
         },
         "reactions": {
             "type": "rows",
-            "does": "ReactionBar: the quick reactions, as emoji or { emoji, name }; QUICK_REACTIONS by default (red heart, thumbs up, party popper, clapping hands, face with tears of joy, face with open mouth, crying face, thinking face, thumbs down). ReactionChips: the reactions given, { id, icon, label, count, mine? }."
+            "does": "ReactionBar: the quick reactions, as emoji or { emoji, name }; QUICK_REACTIONS by default (red heart, thumbs up, party popper, clapping hands, face with tears of joy, face with open mouth, crying face, thinking face, thumbs down). ReactionChips: the reactions given, { id, icon, label, count, mine? }. A renderer that cannot shape emoji sequences (a skin tone's modifier, a joiner, a flag's two letters) leaves them out of what it offers, with no tone button, and an app hands it emoji of one code point (sokkel-egui's proposal f65)."
         },
         "selected": {
             "type": "rows",
@@ -239,12 +239,5 @@
             "toggleReaction and mineOf are helpers an app may use to apply a reaction to its list: the count moves by one, a reaction no one gives any more is dropped, a new one is added at the end."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "emoji sequences",
-            "spec": "This spec.",
-            "today": "As of ebf2a56: no reactions drawn from emoji sequences."
-        }
-    ]
+    "drift": []
 }

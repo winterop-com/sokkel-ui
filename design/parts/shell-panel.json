@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "378f72d"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "586f905",
-            "note": "ShellPanel, shown from the screen's code inside a Shell: it claims the shell's panel for the screen, drawn where the shell stands its panel (the column from 1024, the sheet below it) in place of the app's Shell::panel, the latest claim drawn and the app's own back once none is shown; the shell's toggle named by its words (shellPanel.show and shellPanel.hide), a press beside the sheet and Escape closing it; open held by the screen (&mut bool, ShellPanelResponse's changed its onOpenChange), default_open, or neither and the shell holds it (open from 1024, closed below); outside a shell it draws nothing. The shell lays its frame out before the page, so a claim new or changed has the frame drawn again (proposal f14). Not yet: the panel raised from the strip below md, since the shell has no panelStrip."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "ShellPanel, shown from the screen's code inside a Shell: it claims the shell's panel for the screen, drawn where the shell stands its panel (the column from 1024, the sheet below it) in place of the app's Shell::panel, the latest claim drawn and the app's own back once none is shown; the shell's toggle named by its words (shellPanel.show and shellPanel.hide), a press beside the sheet and Escape closing it; open held by the screen (&mut bool, ShellPanelResponse's changed its onOpenChange), default_open, or neither and the shell holds it (open from 1024, closed below); outside a shell it draws nothing. Below 768 with the shell's panel_strip, the screen's panel is drawn unseen while its sheet is down, so its side panel's tabs reach the strip, and a tab there raises it as the shell's sheet. The shell lays its frame out before the page, so a claim new or changed has the frame drawn again (proposal f14)."
         },
         "sokkel-tui": {
             "state": "built",

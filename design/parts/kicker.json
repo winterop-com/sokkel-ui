@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "Kicker::new(words).tone(VideoOverlayTone) in the four tones, its ink from kicker.<tone>.rest.container: text.base at 600, in capitals, letter-spaced as the eyebrow role, at the stage's scale (Kicker::show(ui, view)), named as a label to a screen reader. Every slide layout draws its kicker with it."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",

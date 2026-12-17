@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3b72eb8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "98e64d3",
-            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours), and href (Button::href: Role::Link; a press or Enter opens it here, a middle click or the command key in a new tab, Space does not; shut with reason or busy). Not yet: destructiveHover, opensMenu, invalid, keyboard-only focus ring."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side, and a longer sentence for its tooltip with IconButton::tooltip), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours), and href (Button::href: Role::Link; a press or Enter opens it here, a middle click or the command key in a new tab, Space does not; shut with reason or busy). Built since (to d501ba6): destructive_hover; opens_menu (no sink, the open state, has-popup and expanded said); invalid (the issue edge, critical/80, and the 3 wide ring with keyboard focus); min_width; sm's trailing pad 6 with an icon; xs's finger-square hit area on a phone, the drawn size kept; the link's primary-ink; and the ring on keyboard focus only, on Button and IconButton (proposal f47)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -359,33 +359,9 @@
         "sokkel-egui": [
             "Reads paints (button.<variant>.<state>.container) and never mixes colors.",
             "A busy spinner is painted and asks for a repaint each frame; with motion reduced it should stand still.",
-            "A busy or reasoned button keeps its focus with Sense::focusable_noninteractive; a disabled tooltip is on_disabled_hover_text."
+            "A busy or reasoned button keeps its focus with Sense::focusable_noninteractive; a disabled tooltip is on_disabled_hover_text.",
+            "egui gives a widget the focus on a press too and does not say how the focus came, so the library remembers whether the last press was a key's or the pointer's and draws the ring only after a key; a focus the app gives before anything is pressed shows it, as a browser does (proposal f47)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "focus ring trigger",
-            "spec": "on: keyboard.",
-            "today": "As of ebf2a56, drawn on any focus (focus_ring checks has_focus); keyboard-only needs the last input kind tracked."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "sm with an icon",
-            "spec": "padXWithIcon 6.",
-            "today": "As of ebf2a56, 8 (pad - 2 from sm's 10)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "missing options and states",
-            "spec": "IconButton's tooltip sentence, destructiveHover, opensMenu and open, invalid, and the xs hit area.",
-            "today": "As of 237b5f8, not built: IconButton's tooltip is its label (with its shortcut since 8884b60), with no longer sentence; no destructiveHover, opensMenu or open, or invalid; Button at xs takes no finger hit area on a phone (IconButton's xs does). Built since: pressed, IconButton with its label, finger heights below 768, a trailing icon, a reason's tooltip on a tap, square at every size (Button::square), inGroup (Button::grouped, since 2cd5396)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the link variant's ink (the contrast round)",
-            "spec": "primary-ink.",
-            "today": "As of 2cd5396, primary, below 4.5:1 in some light themes."
-        }
-    ]
+    "drift": []
 }

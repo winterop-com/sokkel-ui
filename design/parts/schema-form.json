@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e16439e"},
         "sokkel-egui": {
-            "state": "built",
-            "as_of": "8a06802",
-            "note": "SchemaForm draws the grid layout and the inline one (SchemaFormLayout::Inline: a PropertyGroup of PropertyRows at the small size, each nested object a ComponentSection, a boolean a bare Switch, a number scrubbed by dragging its label), its issue marks, the gap the marks' strip keeps before the fields (marks, off for an inspector), and the vector, color, slider and reference widgets chosen as the web chooses them (x-widget, format color, a list of two to four numbers; the slider an editable inline SliderField on a number with both bounds; references narrowed by x-accept, or answered by the app's search with reference_search). An inline row's label carries its description on hover, a star when required and an untitled key in mono."
+            "state": "partial",
+            "as_of": "d501ba6",
+            "note": "SchemaForm draws the grid layout and the inline one (SchemaFormLayout::Inline: a PropertyGroup of PropertyRows at the small size, each nested object a ComponentSection, a boolean a bare Switch, a number scrubbed by dragging its label), its issue marks, the gap the marks' strip keeps before the fields (marks, off for an inspector), and the vector, color, slider and reference widgets chosen as the web chooses them (x-widget, format color, a list of two to four numbers; the slider an editable inline SliderField on a number with both bounds; references narrowed by x-accept, or answered by the app's search with reference_search). An inline row's label carries its description on hover, a star when required and an untitled key in mono. Not yet: a pattern its engine cannot read passes the value, where the spec has the unchecked banner."
         },
         "sokkel-tui": {
             "state": "built",
@@ -26,10 +26,10 @@
         ]
     },
     "anatomy": {
-        "form": "The form: an optional banner for what is wrong with the value as a whole (one that cannot be checked: a schema the renderer cannot compile, or a pattern its engine cannot read, sokkel-tui's proposal c82), then the fields; 16 between them in the grid layout, 8 in the inline one.",
+        "form": "The form: an optional banner for what is wrong with the value as a whole (one that cannot be checked: a schema the renderer cannot compile, or a pattern its engine cannot read, sokkel-tui's proposal c82). A pattern is an ECMAScript regular expression, as JSON Schema names it and ajv reads it; a renderer whose engine cannot read one (a look-around or a back-reference in an engine of linear time) shows the unchecked banner and does not send the form, never passing the value as if it matched, then the fields; 16 between them in the grid layout, 8 in the inline one.",
         "marks": "With marks: a strip along the scroll area's edge marking where each issue sits (parts' issue marks), named words.marks.",
         "grid": "layout grid: the fields in rows 16 apart, in two columns 20 apart once the form is 512 wide (a container query), one below. Numbers, choices, switches, dates, short text and the widgets take one column; the rest span both.",
-        "field": "In the grid: a field's label (its title, else its key in mono, the key beside a title that does not already say it), its required mark (a star, or words.required), its help, and its control with its issue mark; with fallbacks, words.fallback under it.",
+        "field": "In the grid: a field's label (its title, else its key in mono, the key beside a title that does not already say it), its required mark (a star, or words.required), its help, and its control with its issue mark: beside a control with no mark of its own (a select, a bare number, a switch, a widget) the mark is a button and a keyboard stop of its own right after the control while the field shows an issue, as sokkel-ui's IssueMark is, so a keyboard reader reaches the issue and its fixes (a text field keeps its mark inside its box); with fallbacks, words.fallback under it.",
         "label": "A field's label: its title in foreground, or its key in mono; the key beside it in mono, muted-foreground, where the title does not already say it.",
         "help": "A field's description under its label, in text.xs muted-foreground; in the rows it is said on hover over the label instead.",
         "rows": "layout inline: the fields as a property group of property rows (parts/property-row), each the field's name in the label column (its description said on hover) and its control at the small size beside it: inputs and selects density.control-sm tall in text.xs, numbers scrubbed by dragging their label.",
@@ -273,5 +273,12 @@
             "words.say and words.issues say each schema issue; words.secret and words.count reach the secret fields and the issue count; the issue mark's words are its own (issueMark.*)."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "an unreadable pattern",
+            "spec": "A pattern the renderer's engine cannot read leaves the value unchecked: the unchecked banner, the form not sent.",
+            "today": "As of d501ba6, a pattern its own engine cannot read is passed by: the value counts as matching and no banner shows, so the form fails open."
+        }
+    ]
 }

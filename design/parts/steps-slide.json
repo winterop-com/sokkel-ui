@@ -4,8 +4,12 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "d501ba6",
+            "note": "StepsSlide::new(items) with kicker, headline, step and later (StepsLater::Dimmed or Hidden): each step a tile 56 square (44 past four steps, ROOMY_STEPS) rounded by radius-surface at the canvas's scale, its number at 700 in tabular figures at text.page (text.base past four), the words 24 after it (20) at text.stat at 600 (text.page past four), the steps 16 apart (12); the steps done raised and in full, the current one's tile in steps-slide.base.current.tile's accent, those to come at 40% or hidden in their places; opacity, ground and ink eased over motion-base, at once with motion off. It follows the SlideView's step in a deck, or its own step, and shows every step outside one (step_states)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -60,7 +64,7 @@
             "reached": "a step before the current"
         },
         "current": {
-            "means": "The step being told: its tile in the accent, marked as the current step.",
+            "means": "The step being told: its tile in the accent, and marked as the current step for a screen reader (aria-current step on the web, the platform's own mark for the current item elsewhere), not by its color alone.",
             "reached": "the current step"
         },
         "later": {
@@ -106,5 +110,18 @@
     "keyboard": [],
     "words": {},
     "messages": {},
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "list placement",
+            "spec": "anatomy.container: the list centered in the rest of the slide.",
+            "today": "As of d501ba6, the list stands 32 under the header, as sokkel-ui's StepsSlide laid it out before it centered the list (its justify-center did nothing without flex-1); proposal f33 asked the spec to follow that code, and the spec stands."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "reading",
+            "spec": "The slide's words are read in order by a screen reader, the current step marked as the current one (states.current); what is drawn for the eye alone is left out.",
+            "today": "As of d501ba6, the slide's words are painted on the stage, not given to AccessKit, and the current step is not marked as the current one; a screen reader hears the deck's stage, named by the slide's number and title (DeckSlide::title)."
+        }
+    ]
 }

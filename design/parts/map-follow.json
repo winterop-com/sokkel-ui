@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3808e5c"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "f150db6",
-            "note": "MapFollow after sokkel-ui's, shown each frame after MapView::show: the first frame it goes to the position over 500 ms, slow at both ends, to zoom unless the map is in closer already; each new position after is eased to over duration (600) fast at first, slowing to its end, and the camera is held (the map no longer fits its data). With motion off it goes at once. Dragging the map, or the banner's button, lets it go: show returns true and the app stops showing it. The banner stands in its corner (top left by default) 12 in from the map's edges, stacked 8 apart under what stands there before it (in the top right under the map's controls; in a bottom corner over the credits): card at 95% with the elevation-surface shadow and a 1 ring in map-selection outside it, rounded by radius-control, padded 8 before, 2 after and 2 down; a LocateFixed icon 14 square in map-selection, words.following with the name in text.xs at the medium weight in card-foreground, cut with an ellipsis, then an icon button (words.release, a cross) control-xs square, 6 apart. Over a dark basemap in the light scheme it wears the dark scheme, as the map's other overlays do."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "MapFollow after sokkel-ui's, shown each frame after MapView::show: the first move waits until the map has been laid out once, then goes to the position over 500 ms, slow at both ends, to zoom unless the map is in closer already; each new position after is eased to over duration (600) fast at first, slowing to its end, and the camera is held (the map no longer fits its data). With motion off it goes at once. Dragging the map, or the banner's button, lets it go: show returns true and the app stops showing it. When the follow ends, by the button or by the app no longer drawing it, the map eases back over 0.4 s, in and out, to what its Fit button frames (the bounds the app gave, else the markers', else the areas'), unless the reader moved it meanwhile by a drag, the wheel or a zoom button. The banner stands in its corner (top left by default) 12 in from the map's edges, stacked 8 apart under what stands there before it (in the top right under the map's controls; in a bottom corner over the credits): card at 95% with the elevation-surface shadow and a 1 ring in map-selection outside it, rounded by radius-control, padded 8 before, 2 after and 2 down; a LocateFixed icon 14 square in map-selection, words.following with the name in text.xs at the medium weight in card-foreground, cut with an ellipsis, then an icon button (words.release, a cross) control-xs square, 6 apart. Over a dark basemap in the light scheme it wears the dark scheme, as the map's other overlays do."
         },
         "sokkel-tui": {
             "state": "built",
@@ -45,7 +45,7 @@
     "sizes": {"banner": {"padX": 8, "padY": 2, "gap": 6, "icon": 14, "text": "text.badge", "radius": "radius-control"}},
     "states": {
         "rest": {
-            "means": "The map follows. Its first move, to the zoom, waits for the map to have a size; when the follow ends, the map frames its bounds or its layers again unless the reader (or another part) moved it while it followed."
+            "means": "The map follows. Its first move, to the zoom, waits for the map to have a size; when the follow ends, the map frames its bounds or its layers again unless the reader (or another part) moved it while it followed. Where the map's layers report no extent, it eases back to what its fit frames: the bounds the app gave, else the markers', else the areas'; the reader moved it once a drag, the wheel or a zoom button has, the follow's own moves not counting (sokkel-egui's proposal f81)."
         }
     },
     "pieces": {
@@ -73,14 +73,10 @@
         "sokkel-ui": [
             "It holds the camera through the map's context (holdCamera), so the map stops fitting its layers while it follows; what holdCamera returns lets go when the follow unmounts, and the map eases back to its fit unless the camera was taken since (a move by hand, the zoom buttons, a go-to, a flight to the selection).",
             "Its first move waits for the map's container to have a width and a height, listening to the map's resize."
+        ],
+        "sokkel-egui": [
+            "egui's map layers carry no extent of their own, so the map eases back to what its Fit button frames: the bounds the app gave, else the markers', else the areas'. A follow ends when the banner's button lets it go or when the app stops drawing MapFollow; the map counts as moved by the reader once a drag, the wheel or a zoom button has moved it since the follow began, the follow's own moves not counting (proposal f81)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the camera when the follow ends, and the first move before the map has a size",
-            "spec": "The first move waits for the map to have a size; when the follow ends the map eases back to its bounds or its layers unless the reader moved it meanwhile.",
-            "today": "As of f150db6, the camera stays held where the follow left it, and the first move is made on the first frame whatever the map's size."
-        }
-    ]
+    "drift": []
 }

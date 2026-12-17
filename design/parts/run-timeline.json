@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Built from this spec, but for the handle's arrow keys and its 300 ms touch hold."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "Built from this spec. Built since (to d501ba6): on the handle, Left and Right shift the upcoming runs a snap and with Shift a tick's step, a shift that would put the first upcoming run at or before now doing nothing, the arrows held by the handle rather than moving egui's focus; a touch holds still 300 ms before it drags, one that moves first let go; Escape during a drag puts the runs back."
         },
         "sokkel-tui": {
             "state": "built",
@@ -293,14 +293,7 @@
             "The card's words follow the drag through a store, as the drag engine draws the card once."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the handle's keys and touch",
-            "spec": "Left and Right shift a pending run's handle by a step, and a touch holds 300 ms before it drags.",
-            "today": "As of ebf2a56, the handle moves by the pointer only (Sense::drag): no arrow-key shift and no touch hold."
-        }
-    ],
+    "drift": [],
     "cells": {
         "note": "In sixteen colors the chosen lane draws no wash, its start edge carrying the choice, so its runs keep their states' colors (colorDepth.ansi16.stateWash)."
     }
