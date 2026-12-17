@@ -71,7 +71,8 @@ and ask before acting.
   to a token, or to anything a part's spec covers, updates sokkel-design in the same round: the spec
   and its changelog there, and its pin on sokkel-ui (`bun scripts/resolve.ts --ref <commit>` there,
   with its checks), merged before the sokkel-ui release that ships the change; then
-  `bun run design --ref <its commit>` here. A release moves both to the same version.
+  `bun run design --ref <its commit>` here. A minor release follows the release train (Work and
+  git); a patch release here needs no contract release.
   What lands in sokkel-ui is the new normal: a part added or changed here is specified there in the
   same round, as it landed (its words, options, sizes, paints and keys), never left for later and
   never marked as a draft. A part new in a round may land `preview`: specified in full the same way,
@@ -249,6 +250,11 @@ and ask before acting.
   changes at runtime: a member added to an exported union that apps may key a `Record` by or switch
   over exhaustively, a prop or parameter made required, a type narrowed. Note it in
   `docs/unreleased.md` under Breaking, not only under Added.
+- One release train: sokkel-design and every renderer (sokkel-ui, sokkel-tui, sokkel-egui) share
+  the minor version. sokkel-design tags `x.y.0` first, then sokkel-ui releases `x.y.0` against it
+  the same day, its `design/` pinned at that contract. Patch versions are each repository's own: a
+  sokkel-ui patch release no longer forces a contract patch. A breaking change here moves the whole
+  train to the next minor, the contract first. sokkel-rs (`sokkel-api`) keeps its own versions.
 - No tags and no releases unless the owner asks for one. A release is a PR that moves the version
   in every `packages/*/package.json` to the same one; once it is merged, the tag `vX.Y.Z` on that
   commit runs `.github/workflows/release.yaml`, which checks the tag against each package's version,
