@@ -136,6 +136,37 @@ describe('the chart kinds', () => {
         ])
     })
 
+    it("draws a custom series' marks at the blurred state's 25 percent, as bars and points are", () => {
+        type Drawn = { blur?: { style?: { opacity?: number } }; children?: Drawn[] }
+        const api = {
+            value: (dimension: number) => [1, 140, 1100, 960, 1.9][dimension] ?? 0,
+            coord: ([x, y]: [number, number]) => [x * 100, 400 - y / 4] as [number, number],
+            size: () => [100, 100] as [number, number],
+            visual: () => 'chart-2',
+        }
+        const marks = (drawn: Drawn): Drawn[] => (drawn.children === undefined ? [drawn] : drawn.children.flatMap(marks))
+        const custom = (kind: ChartKind) =>
+            (
+                KINDS[kind].build(SPECS[kind], LOOK) as unknown as {
+                    series: { type: string; renderItem?: (params: unknown, api: unknown) => Drawn }[]
+                }
+            ).series
+                .filter((series) => series.type === 'custom')
+                .flatMap((series) => marks(series.renderItem?.(undefined, api) ?? {}))
+        const ohlc = { ...SPECS.candlestick, ohlc: { open: 'open', high: 'high', low: 'low', close: 'close', style: 'bars' as const } }
+        const bars = (
+            KINDS.candlestick.build(ohlc, LOOK) as unknown as {
+                series: { type: string; renderItem?: (params: unknown, api: unknown) => Drawn }[]
+            }
+        ).series
+            .filter((series) => series.type === 'custom')
+            .flatMap((series) => marks(series.renderItem?.(undefined, api) ?? {}))
+        for (const drawn of [custom('waterfall'), custom('bullet'), bars]) {
+            expect(drawn.length).toBeGreaterThan(0)
+            expect(drawn.map((mark) => mark.blur?.style?.opacity)).toEqual(drawn.map(() => 0.25))
+        }
+    })
+
     it('writes each funnel stage as a share of the first', () => {
         const legend = legendOf('funnel', SPECS.funnel)
         expect(legend.map((item) => [item.key, item.values])).toEqual([

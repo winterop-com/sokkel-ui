@@ -41,6 +41,8 @@ release and empties it.
   drawn there on the same checkered ground in a frame.
 - `ImageLightbox` takes `checkered`: full screen, the image sits on a checkered ground in a frame,
   so its transparent parts show. `CHECKERED_GROUND` is that ground's classes.
+- `DeckPlayer` plays and pauses its narration with K while the deck has the keys, as a video
+  player does (`deckPlayerPlays` in `@winterop-com/sokkel-ui-presentation/DeckPlayer` says which key).
 
 ## Changed
 
@@ -51,6 +53,13 @@ release and empties it.
 - `DataTable` draws no bar over an empty table whose bar would hold only the columns button: no
   `search`, `searchBy` or `toolbar`, no sort menu or view switch, nothing selected, and the rows
   neither loading nor failed. `bar` keeps it.
+- `OneTimeCodeField` takes a pasted code written with spaces or dashes ("123 456", "123-456"),
+  leaving them out (`codeFromPaste`), where it refused the whole paste before. A paste with any other
+  character the places do not take is still refused.
+- `StepsSlide`'s list stands centered in the room under the header, as its spec draws it, rather
+  than right under the header.
+- A chart's waterfall bars, a bullet's target ticks and a candlestick chart's OHLC bars fade to 25
+  percent while another series is emphasized, as every bar and point does, rather than to 10.
 
 ## Breaking
 

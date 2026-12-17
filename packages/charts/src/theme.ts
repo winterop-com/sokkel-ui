@@ -1,5 +1,11 @@
 import type { ChartLook } from './look'
 
+/**
+ * What a custom series' marks wear while another series is emphasized: the blurred state's 25
+ * percent, as the theme gives bars and points. ECharts would drop a custom mark to 10 percent.
+ */
+export const BLURRED_MARK = { style: { opacity: 0.25 } }
+
 /** An ECharts theme drawn from the library's tokens: the series colors, the typeface, quiet axes and grid. */
 export function chartTheme(look: ChartLook): Record<string, unknown> {
     const text = { fontFamily: look.font, color: look.muted, fontSize: look.size.label }

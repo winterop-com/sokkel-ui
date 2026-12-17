@@ -34,7 +34,8 @@ export interface StepsSlideProps {
  * beside it. The steps already taken show in full on a raised neutral tile, the current one's tile
  * is in the accent, and those still to come are dimmed, or hidden in their places with
  * `later="hidden"`, so the list never moves as it fills. It follows the step of the deck slide it is
- * drawn in, or `step`; past four steps it draws them a size down so up to seven still fit.
+ * drawn in, or `step`; past four steps it draws them a size down so up to seven still fit. The list
+ * stands centered in the room the header leaves, the current step marked for a screen reader.
  */
 export function StepsSlide({ items, headline, kicker, step, later = 'dimmed', className }: StepsSlideProps) {
     const fromDeck = useSlideStep().step
@@ -48,7 +49,7 @@ export function StepsSlide({ items, headline, kicker, step, later = 'dimmed', cl
                     {headline !== undefined && headline !== null && <h2 className={SLIDE_HEADLINE}>{headline}</h2>}
                 </header>
             )}
-            <ol className={cn('flex min-h-0 flex-col justify-center', roomy ? 'gap-4' : 'gap-3')}>
+            <ol className={cn('flex min-h-0 flex-1 flex-col justify-center', roomy ? 'gap-4' : 'gap-3')}>
                 {items.map((item, index) => {
                     const state = states[index]
                     return (

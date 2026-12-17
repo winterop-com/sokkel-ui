@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { OneTimeCodeField } from './OneTimeCodeField'
-import { codeGroups } from './OneTimeCodeField.shared'
+import { codeFromPaste, codeGroups } from './OneTimeCodeField.shared'
 
 describe('OneTimeCodeField', () => {
     it('asks for a one-time code in digits, named by its label and described by its help', () => {
@@ -29,5 +29,12 @@ describe('OneTimeCodeField', () => {
             [3, 4, 5],
         ])
         expect(codeGroups(6, [4, 4])).toEqual([[0, 1, 2, 3, 4, 5]])
+    })
+
+    it('leaves the spaces and dashes a pasted code is written with out, and keeps every other character', () => {
+        expect(codeFromPaste('123 456')).toBe('123456')
+        expect(codeFromPaste(' 123-456\n')).toBe('123456')
+        expect(codeFromPaste('123\u2013456\u00a0')).toBe('123456')
+        expect(codeFromPaste('12a 456')).toBe('12a456')
     })
 })

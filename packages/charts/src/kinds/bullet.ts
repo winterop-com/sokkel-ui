@@ -1,4 +1,5 @@
 import { tooltipMarkup } from '../look.shared'
+import { BLURRED_MARK } from '../theme'
 import { valueTicks } from './axes'
 import { bandColors, bandName, bulletFigures } from './legend-bullet'
 import { written, categoryLabels, categoryText, wordsOf, type ChartBuilder } from './spec'
@@ -42,6 +43,7 @@ export const bullet: ChartBuilder = (spec, look) => {
             type: 'line',
             shape: sideways ? { x1: x, y1: y - half, x2: x, y2: y + half } : { x1: x - half, y1: y, x2: x + half, y2: y },
             style: { stroke: api.visual('color'), lineWidth: 2.5 },
+            blur: BLURRED_MARK,
         }
     }
     const ends = steps.map((_, index) => Math.min(max, steps[index + 1]?.value ?? max))
