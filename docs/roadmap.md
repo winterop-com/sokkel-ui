@@ -6,7 +6,13 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.42.1** is the latest release (2026-12-16): the presentation package
+- **0.43.0** is the latest release (2026-12-17), the first of one release train with the contract
+  and the other renderers: a typed field whose text does not read gives null rather than keep its
+  last value (the reason for the minor). `FileField` takes a photo on a touch screen and says a
+  server's refusal in the app's words, `FilePreview` shows a PDF, `SignUp` says its issues under
+  each field, `Segmented` sizes options to their labels and `StatusTile` lets its detail wrap. An
+  empty table draws no bar holding only the columns button. Contract 0.43.0.
+- **0.42.1** (2026-12-16): the presentation package
   (`@winterop-com/sokkel-ui-presentation`), with `Deck` and `DeckPlayer`, the slide layouts, and
   `LowerThird` and `ChapterBadge` over a video; the chapter helpers in the core's `lib/chapters`.
   `ChoiceList` takes `readOnly`, the message format reads the sign skeletons, and
