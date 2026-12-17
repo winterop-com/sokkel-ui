@@ -1,4 +1,5 @@
 import { tooltipMarkup } from '../look.shared'
+import { BLURRED_MARK } from '../theme'
 import { valueTicks } from './axes'
 import { stretches, tones } from './legend-waterfall'
 import { written, categoryText, wordsOf, type ChartBuilder } from './spec'
@@ -38,6 +39,7 @@ export const waterfall: ChartBuilder = (spec, look) => {
                 type: 'rect',
                 shape: { x: left - width / 2, y: top, width, height: Math.max(1, bottom - top), r: 2 },
                 style: { fill: api.visual('color') },
+                blur: BLURRED_MARK,
             },
         ]
         if (index < names.length - 1) {
@@ -47,6 +49,7 @@ export const waterfall: ChartBuilder = (spec, look) => {
                 silent: true,
                 shape: { x1: left + width / 2, y1: level, x2: left + band - width / 2, y2: level },
                 style: { stroke: look.muted, lineWidth: 1, lineDash: [2, 2] },
+                blur: BLURRED_MARK,
             })
         }
         return { type: 'group', children }

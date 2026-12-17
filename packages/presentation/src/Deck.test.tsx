@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { LocaleProvider } from '@winterop-com/sokkel-ui/LocaleProvider'
 import { createStore } from '@winterop-com/sokkel-ui/hooks/use-stored'
@@ -23,6 +23,7 @@ import {
     type DeckCue,
     type DeckSlide,
 } from './Deck'
+import { DeckPlayer } from './DeckPlayer'
 import { StepsSlide } from './StepsSlide'
 
 declare global {
@@ -223,6 +224,26 @@ describe('Deck', () => {
         act(() => root?.render(<Deck slides={SLIDES} cues={CUES} position={12.5} onSlideChange={(at) => slides.push(at)} />))
         expect(counter(box)).toBe('3 / 3')
         expect(slides).toEqual([2])
+    })
+
+    it('plays and pauses its narration with K, and leaves K with a modifier alone', () => {
+        const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+        const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
+        try {
+            const box = draw(<DeckPlayer slides={SLIDES} cues={CUES} src="narration.mp3" />)
+            press(box, 'k')
+            expect(play).toHaveBeenCalledTimes(1)
+            const audio = box.querySelector('audio')
+            if (audio !== null) Object.defineProperty(audio, 'paused', { value: false, configurable: true })
+            press(box, 'K')
+            expect(pause).toHaveBeenCalledTimes(1)
+            press(box, 'k', { ctrlKey: true })
+            expect(play).toHaveBeenCalledTimes(1)
+            expect(pause).toHaveBeenCalledTimes(1)
+        } finally {
+            play.mockRestore()
+            pause.mockRestore()
+        }
     })
 
     it("draws the caption at the position in the viewer's settings, and C turns captions off", () => {

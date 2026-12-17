@@ -1,5 +1,6 @@
 import { type TooltipRow } from '../look'
 import { tooltipMarkup } from '../look.shared'
+import { BLURRED_MARK } from '../theme'
 import { farCorners, tickWriter } from './axes'
 import { candleShape, rose, type Candle } from './legend-candles'
 import { tones } from './legend-waterfall'
@@ -30,6 +31,7 @@ const ohlcBar = (_: unknown, api: Api) => {
         type: 'line',
         shape: { x1, y1, x2, y2 },
         style: { stroke: color, lineWidth: 1.5 },
+        blur: BLURRED_MARK,
     })
     const at = (value: number) => api.coord([index, value])[1]
     return {

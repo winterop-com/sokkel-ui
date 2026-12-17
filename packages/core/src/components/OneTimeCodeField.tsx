@@ -9,9 +9,9 @@ import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './ui/input-otp'
-import { codeGroups } from './OneTimeCodeField.shared'
+import { codeFromPaste, codeGroups } from './OneTimeCodeField.shared'
 
-export { codeGroups } from './OneTimeCodeField.shared'
+export { codeFromPaste, codeGroups } from './OneTimeCodeField.shared'
 
 export interface OneTimeCodeFieldProps {
     id: string
@@ -67,9 +67,9 @@ export interface OneTimeCodeFieldProps {
  * issue (the server's refusal as `error`) edges every place and is said under them, the reason
  * being the one thing to read on such a form. It takes digits
  * only by default, with the number keyboard on a phone, and says `autocomplete="one-time-code"`, so
- * a phone offers the code from a message; a code pasted whole fills every place. `groups` splits the
- * places with a dash, `onComplete` hears the code once every place is filled, and `reason` shuts it
- * and says why.
+ * a phone offers the code from a message; a code pasted whole fills every place, the spaces and dashes
+ * it is written with left out. `groups` splits the places with a dash, `onComplete` hears the code
+ * once every place is filled, and `reason` shuts it and says why.
  */
 export function OneTimeCodeField({
     id,
@@ -132,6 +132,7 @@ export function OneTimeCodeField({
                     }}
                     onComplete={(done: string) => onComplete?.(done)}
                     pattern={digits ? REGEXP_ONLY_DIGITS : REGEXP_ONLY_DIGITS_AND_CHARS}
+                    pasteTransformer={codeFromPaste}
                     inputMode={digits ? 'numeric' : 'text'}
                     autoComplete="one-time-code"
                     autoFocus={autoFocus}

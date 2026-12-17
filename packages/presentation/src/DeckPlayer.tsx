@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { AudioPlayer, type AudioPlayerWords } from '@winterop-com/sokkel-ui/media/AudioPlayer'
 import { Deck, type DeckCue, type DeckProps } from './Deck'
-import { DECK_PLAYER_PART } from './DeckPlayer.shared'
+import { DECK_PLAYER_PART, deckPlayerPlays } from './DeckPlayer.shared'
 
-export { DECK_PLAYER_PART, DECK_PLAYER_WORDS } from './DeckPlayer.shared'
+export { DECK_PLAYER_PART, DECK_PLAYER_WORDS, deckPlayerPlays } from './DeckPlayer.shared'
 
 /** The words a deck player says, each with an English default. */
 export interface DeckPlayerWords {
@@ -70,32 +70,44 @@ export function useMediaPosition(element: HTMLMediaElement | null): number {
  * An explainer: a `Deck` playing to a narration, the same slides a talk is given from. The
  * narration plays through the core's `AudioPlayer` under the stage, in full screen too; the slide
  * and step showing are the cue's in force where it is, its captions show at the stage's foot, and
- * the deck's keys and buttons move it from cue to cue by seeking the narration.
+ * the deck's keys and buttons move it from cue to cue by seeking the narration. K plays and pauses
+ * the narration while the deck has the keys, as video players take it.
  */
 export function DeckPlayer({ src, cues, waveform, duration, words: given, playerWords, ...deck }: DeckPlayerProps) {
     const { narration } = useWords(DECK_PLAYER_PART, given)
     const [element, setElement] = useState<HTMLAudioElement | null>(null)
     const position = useMediaPosition(element)
+    // The deck leaves K alone: it reaches here from anywhere in the deck but a field.
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !deckPlayerPlays(event.key)) return
+        if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]') !== null) return
+        if (element === null) return
+        event.preventDefault()
+        if (element.paused) void element.play().catch(() => undefined)
+        else element.pause()
+    }
     return (
-        <Deck
-            {...deck}
-            words={given}
-            cues={cues}
-            position={position}
-            onSeek={(seconds) => {
-                if (element !== null) element.currentTime = seconds
-            }}
-            foot={
-                <AudioPlayer
-                    src={src}
-                    waveform={waveform}
-                    duration={duration}
-                    label={narration}
-                    words={playerWords}
-                    audioRef={setElement}
-                    variant="card"
-                />
-            }
-        />
+        <div data-slot="deck-player" className="contents" onKeyDown={onKeyDown}>
+            <Deck
+                {...deck}
+                words={given}
+                cues={cues}
+                position={position}
+                onSeek={(seconds) => {
+                    if (element !== null) element.currentTime = seconds
+                }}
+                foot={
+                    <AudioPlayer
+                        src={src}
+                        waveform={waveform}
+                        duration={duration}
+                        label={narration}
+                        words={playerWords}
+                        audioRef={setElement}
+                        variant="card"
+                    />
+                }
+            />
+        </div>
     )
 }
