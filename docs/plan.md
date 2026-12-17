@@ -164,12 +164,17 @@ The design system for decks and mockups is made from the repository too, never k
 `bun run design-system` writes the files of a Design System artifact (the format AI design tools
 read when they build slides and mockups) into `dist/design-system/project/`: tidevann's tokens in
 light and dark from `tokens.json`, with a usage note on each and every text pair it names checked
-at 4.5:1 in both schemes; the faces the core ships; a brand book and a themes section; and thirty
-of the core's parts (`scripts/design-system/parts.ts`) bundled as one script on `window.Sokkel`
-with React from the page and the core's stylesheet, each with a live preview in Tidevann's data, a
-guide from its doc comment, `docs/components.md` and its props, and its types. The add-ons, the
-other themes, the compact density and the other text sizes stay out, as its brand book says.
-`--out <dir>` writes it elsewhere. It is published by hand, marked as synced from code; a re-sync
+at 4.5:1 in both schemes; the faces the core ships; a brand book and a themes section; and every
+component module of the core, as `docs/components.md` lists them, bundled as one script on
+`window.Sokkel` with React from the page and the core's stylesheet, each with a live preview in
+Tidevann's data (`scripts/design-system/parts.ts` and the files under `parts/` beside it), a guide
+from its doc comment, `docs/components.md` and its props, and its types. A module with no preview
+fails the run unless `LEFT_OUT` there gives the reason: Mermaid's diagram is left out, as its engine
+alone is as large as the rest of the core. The add-ons, the other themes, the compact density and the
+other text sizes stay out, as its brand book says. `--out <dir>` writes it elsewhere, and `--only`
+writes only the previews named. `bun scripts/design-system/check.ts` mounts every preview in
+Chromium, light and dark, as the artifact shows it, and fails one that throws, logs an error, reaches
+the network or draws nothing; it runs locally, never in CI. It is published by hand, marked as synced from code; a re-sync
 passes `--created <iso>`, the published artifact's `createdOnFiles.at`, so it keeps its creation
 date, and uploads only the files that changed, `design-system.json` last.
 

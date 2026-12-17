@@ -2,12 +2,16 @@
  * Writes the design system for decks and mockups: the files of a Design System artifact, built from
  * the repo itself, so slides and mockups made with AI design tools match the apps. It reads
  * `packages/core/tokens/tokens.json` (the tidevann theme, light and dark), the fonts the core ships,
- * `docs/components.md`, the parts' doc comments and prop types, and bundles a set of the core's parts
- * (`scripts/design-system/parts.ts`) with React from the page, so each preview mounts the real part.
+ * `docs/components.md`, the parts' doc comments and prop types, and bundles every component module of
+ * the core with React from the page, so each preview (`scripts/design-system/parts.ts`) mounts the
+ * real part.
  *
  *     bun run design-system                 # into dist/design-system/project
  *     bun run design-system --out <dir>     # into <dir>/project
  *     bun run design-system --created <iso> # a re-sync: keep the artifact's creation date
+ *     bun run design-system --only A,frame  # only these parts' previews (names, or files under parts/)
+ *
+ * `bun scripts/design-system/check.ts` then mounts every preview in a browser, light and dark.
  *
  * Everything under project/ is written fresh each run and comes out the same for the same commit,
  * save the sync date and `lastChange.at`, which say when it ran, and the creation date, which is
@@ -20,7 +24,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { build as viteBuild, type Rollup } from 'vite'
 
-import { PARTS, type Part } from './design-system/parts'
+import { LEFT_OUT, PARTS as ALL_PARTS, RENAMES, SLICES, type Part } from './design-system/parts'
 import { colorUsage, sentence } from './design-system/usage'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -35,7 +39,14 @@ const REACT_VERSION = (JSON.parse(readFileSync(join(ROOT, 'node_modules/react/pa
 const outArg = process.argv.indexOf('--out')
 const OUT = resolve(outArg === -1 ? join(ROOT, 'dist/design-system') : process.argv[outArg + 1])
 const PROJECT = join(OUT, 'project')
-const WORK = join(ROOT, 'dist/design-system-build')
+const WORK = `${OUT}-build`
+const onlyArg = process.argv.indexOf('--only')
+/** `--only` takes part names and the names of files under `parts/`, comma-separated. */
+const ONLY =
+    onlyArg === -1
+        ? undefined
+        : new Set((process.argv[onlyArg + 1] ?? '').split(',').flatMap((name) => SLICES[name]?.map((part) => part.name) ?? [name]))
+const PARTS = ONLY ? ALL_PARTS.filter((part) => ONLY.has(part.name)) : ALL_PARTS
 
 type Json = Record<string, unknown>
 type ThemeValues = Record<string, unknown>
@@ -677,17 +688,48 @@ async function libraries(): Promise<Json[]> {
     return out
 }
 
+/** Mermaid, which the bundle leaves out: a diagram's drawing fails, and the part says so in its own words. */
+const NO_MERMAID: BunPlugin = {
+    name: 'no-mermaid',
+    setup(build) {
+        build.onResolve({ filter: /^mermaid$/ }, (args) => ({ path: args.path, namespace: 'no-mermaid' }))
+        build.onLoad({ filter: /.*/, namespace: 'no-mermaid' }, () => ({
+            loader: 'js',
+            contents:
+                "var no=function(){return Promise.reject(new Error('Mermaid is not in this design system'))};module.exports={default:{initialize:function(){},parse:no,render:no}}",
+        }))
+    },
+}
+
+/** The bundle's limit: the artifact carries each file whole, and every preview loads this one. */
+const BUNDLE_LIMIT = 6 * 1024 * 1024
+
 async function componentsBundle(): Promise<void> {
-    const lines = PARTS.map((part) => `import { ${part.exports.join(', ')} } from '${join(COMPONENTS, part.module)}'`)
+    const names: string[] = []
+    const lines: string[] = []
+    const add = (path: string, exported: readonly string[], renames: Record<string, string> = {}) => {
+        lines.push(`import { ${exported.map((name) => (renames[name] ? `${name} as ${renames[name]}` : name)).join(', ')} } from '${path}'`)
+        names.push(...exported.map((name) => renames[name] ?? name))
+    }
+    for (const row of BUNDLED) add(join(COMPONENTS, row.module), row.names, RENAMES[row.module])
+    for (const part of PARTS) if (part.helpers) add(join(CORE, 'src', part.helpers.module), part.helpers.names)
+    const icons = [...new Set(ALL_PARTS.flatMap((part) => part.icons ?? []))].sort()
+    // Imported under a prefix, as an icon may share a component's name (`Command`).
+    if (icons.length > 0) lines.push(`import { ${icons.map((icon) => `${icon} as Icon_${icon}`).join(', ')} } from 'lucide-react'`)
+    const twice = names.filter((name, index) => names.indexOf(name) !== index)
+    if (twice.length > 0) throw new Error(`two modules put ${[...new Set(twice)].join(', ')} on window.${NAMESPACE}; name one in RENAMES`)
     lines.push(
         'const page = window as unknown as Record<string, Record<string, unknown> | undefined>',
-        `page.${NAMESPACE} = Object.assign(page.${NAMESPACE} ?? {}, { ${PARTS.flatMap((part) => part.exports).join(', ')} })`,
+        `page.${NAMESPACE} = Object.assign(page.${NAMESPACE} ?? {}, { ${names.join(', ')}, Icons: { ${icons.map((icon) => `${icon}: Icon_${icon}`).join(', ')} } })`,
     )
     writeFileSync(join(WORK, 'entry.ts'), `${lines.join('\n')}\n`)
-    const code = await bundle(join(WORK, 'entry.ts'), [REACT_GLOBALS])
+    const code = await bundle(join(WORK, 'entry.ts'), [REACT_GLOBALS, NO_MERMAID])
     const header = { format: 4, namespace: NAMESPACE, components: PARTS.map((part) => ({ name: part.name })) }
     const text = `/* @ds-bundle: ${JSON.stringify(header)} */\n${inlineSafe('components/bundle.js', code)}`
-    if (text.length > 6 * 1024 * 1024) throw new Error('components/bundle.js is over 6 MB')
+    if (text.length > BUNDLE_LIMIT)
+        throw new Error(
+            `components/bundle.js is ${(text.length / 1024 / 1024).toFixed(1)} MB, over ${String(BUNDLE_LIMIT / 1024 / 1024)} MB`,
+        )
     write('components/bundle.js', text)
 }
 
@@ -751,11 +793,14 @@ function docBefore(source: string, index: number): string {
     return open === -1 ? '' : `${before.slice(open)}\n`
 }
 
-const sourceOf = (part: Part) => {
-    const path = join(COMPONENTS, `${part.module}.tsx`)
-    const shared = join(COMPONENTS, `${part.module}.shared.ts`)
+const sourceOf = (module: string) => {
+    const path = join(COMPONENTS, `${module}.tsx`)
+    const shared = join(COMPONENTS, `${module}.shared.ts`)
     return readFileSync(path, 'utf8') + (existsSync(shared) ? `\n${readFileSync(shared, 'utf8')}` : '')
 }
+
+/** A name as it stands on the namespace: its own, or the one `RENAMES` gives it. */
+const onPage = (module: string, name: string) => RENAMES[module]?.[name] ?? name
 
 function typesFile(): string {
     const out = [
@@ -766,11 +811,11 @@ function typesFile(): string {
     ]
     const seen = new Set<string>()
     const globals: string[] = []
-    for (const part of PARTS) {
-        const source = sourceOf(part)
-        out.push(`// ${part.name}: @winterop-com/sokkel-ui/${part.module.replace(/^ui\//, 'primitives/')}`, '')
+    for (const row of BUNDLED) {
+        const source = sourceOf(row.module)
+        out.push(`// ${onPage(row.module, row.names[0])}: ${row.path}`, '')
         const blocks: string[] = []
-        for (const name of part.exports) {
+        for (const name of row.names) {
             const props = declaration(source, `${name}Props`)
             if (props && !seen.has(`${name}Props`)) {
                 seen.add(`${name}Props`)
@@ -778,15 +823,16 @@ function typesFile(): string {
             }
             const generic = props ? /^export (?:interface|type) \w+Props(<[^>]+>)/m.exec(props)?.[1] : undefined
             const params = generic ? generic.replace(/ extends [^,>]+/g, '').replace(/ = [^,>]+/g, '') : ''
+            const shown = onPage(row.module, name)
             blocks.push(
-                `export declare function ${name}${generic ?? ''}(props: ${props ? `${name}Props${params}` : 'Record<string, unknown>'}): React.ReactElement`,
+                `export declare function ${shown}${generic ?? ''}(props: ${props ? `${name}Props${params}` : 'Record<string, unknown>'}): React.ReactElement`,
             )
-            globals.push(`${name}: typeof ${name}`)
+            globals.push(`${shown}: typeof ${shown}`)
         }
         // The types the props name from the same module, one level deep.
         const named = new Set([...blocks.join('\n').matchAll(/\b([A-Z]\w+)\b/g)].map((match) => match[1]))
         for (const name of [...named].sort()) {
-            if (seen.has(name) || part.exports.includes(name)) continue
+            if (seen.has(name) || row.names.includes(name)) continue
             const found = declaration(source, name)
             if (found) {
                 seen.add(name)
@@ -802,22 +848,54 @@ function typesFile(): string {
 interface IndexRow {
     names: string[]
     path: string
+    /** The file under packages/core/src/components, without its extension. */
+    module: string
     what: string
     story?: string
 }
 
-function componentsIndex(): Map<string, IndexRow> {
-    const rows = new Map<string, IndexRow>()
-    for (const line of readFileSync(join(ROOT, 'docs/components.md'), 'utf8').split('\n')) {
-        const cells = /^\| (.+?) \| `([^`]+)` \| (.*?) \| (?:\[story\]\((.+?)\))? ?\|$/.exec(line)
+/** The core's component modules, a row each, from its section of `docs/components.md`. */
+function coreRows(): IndexRow[] {
+    const doc = readFileSync(join(ROOT, 'docs/components.md'), 'utf8')
+    const section = doc.split('\n## @winterop-com/sokkel-ui\n')[1]?.split('\n## ')[0]
+    if (!section) throw new Error('docs/components.md has no section for the core')
+    const rows: IndexRow[] = []
+    for (const line of section.split('\n')) {
+        const cells = /^\| (.+?) \| `([^`]+)` \| (.*?) \| (?:\[story\]\((.+?)\))?.*\|$/.exec(line)
         if (!cells) continue
         const names = cells[1]
             .replace(/\*\*/g, '')
             .split(',')
             .map((name) => name.trim())
-        rows.set(`${names[0]}@${cells[2]}`, { names, path: cells[2], what: cells[3], story: cells[4] })
+        const module = cells[2].replace(/^@winterop-com\/sokkel-ui\//, '').replace(/^primitives\//, 'ui/')
+        rows.push({ names, path: cells[2], module, what: cells[3], story: cells[4] })
     }
     return rows
+}
+
+const ROWS = coreRows()
+/** The rows the bundle carries: every one but those left out. */
+const BUNDLED = ROWS.filter((row) => !(row.names[0] in LEFT_OUT))
+
+/** Every row has a part or a reason it is left out, and every part a row of its own. */
+function checkCoverage(): void {
+    const problems: string[] = []
+    const byModule = new Map<string, Part[]>()
+    for (const part of ALL_PARTS) byModule.set(part.module, [...(byModule.get(part.module) ?? []), part])
+    for (const row of ROWS) {
+        const parts = byModule.get(row.module) ?? []
+        const name = onPage(row.module, row.names[0])
+        if (row.names[0] in LEFT_OUT) {
+            if (parts.length > 0) problems.push(`${name} is left out and has a part`)
+        } else if (parts.length === 0) problems.push(`${name} (${row.module}) has no part and is not in LEFT_OUT`)
+        else if (parts.length > 1) problems.push(`${name} has ${String(parts.length)} parts`)
+        else if (parts[0].name !== name) problems.push(`the part for ${row.module} is named ${parts[0].name}, not ${name}`)
+    }
+    for (const part of ALL_PARTS)
+        if (!ROWS.some((row) => row.module === part.module)) problems.push(`${part.name}: no row for ${part.module}`)
+    for (const name of Object.keys(LEFT_OUT))
+        if (!ROWS.some((row) => row.names[0] === name)) problems.push(`LEFT_OUT names ${name}, which is no row`)
+    if (problems.length > 0) throw new Error(`the parts do not cover the core:\n${problems.join('\n')}`)
 }
 
 /** The doc comment over the part's function, its first sentence aside. */
@@ -865,12 +943,13 @@ function firstSentence(text: string): string {
     return end ? text.slice(0, end.index + 1) : text
 }
 
-function partReadme(part: Part, index: Map<string, IndexRow>): string {
-    const path = `@winterop-com/sokkel-ui/${part.module.replace(/^ui\//, 'primitives/')}`
-    const row = index.get(`${part.name}@${path}`)
-    if (!row) throw new Error(`${part.name} is not in docs/components.md at ${path}`)
-    const source = sourceOf(part)
-    const doc = partDoc(source, part.name)
+function partReadme(part: Part): string {
+    const row = ROWS.find((one) => one.module === part.module)
+    if (!row) throw new Error(`${part.name} is not in docs/components.md at ${part.module}`)
+    const path = row.path
+    const source = sourceOf(part.module)
+    const own = row.names[0]
+    const doc = partDoc(source, own)
     const summary = row.what || firstSentence(doc) || `${part.name}.`
     const rest = doc.startsWith(summary.replace(/\.$/, '')) ? doc.slice(summary.length).trim() : doc && doc !== summary ? doc : ''
     const lines = [`# ${part.name}`, '', summary]
@@ -884,9 +963,16 @@ function partReadme(part: Part, index: Map<string, IndexRow>): string {
                       .map((name) => `\`${name}\``)
                       .join(', ')}`
                 : ''
-        }. On this system's pages it is \`window.${NAMESPACE}.${part.name}\`.`,
+        }. On this system's pages it is \`window.${NAMESPACE}.${part.name}\`${
+            row.names.length > 1
+                ? `, and the others beside it (${row.names
+                      .slice(1)
+                      .map((name) => `\`${NAMESPACE}.${onPage(row.module, name)}\``)
+                      .join(', ')})`
+                : ''
+        }.`,
     )
-    const props = propList(source, part.name)
+    const props = propList(source, own)
     const required = props.filter((prop) => !prop.optional && prop.name !== 'children')
     if (required.length > 0)
         lines.push(
@@ -902,7 +988,7 @@ function partReadme(part: Part, index: Map<string, IndexRow>): string {
     } else {
         lines.push(
             '',
-            `Its props are \`${part.name}Props\` in \`components/index.d.ts\`: the primitive's own, from Base UI, with the library's options.`,
+            `Its props are \`${own}Props\` in \`components/index.d.ts\`: the primitive's own, from Base UI, with the library's options.`,
         )
     }
     lines.push('', '## The preview', '', part.shows)
@@ -934,6 +1020,7 @@ function preview(part: Part): string {
 function readme(libs: Json[]): string {
     const themes = Object.keys(tokens.themes).filter((name) => name !== 'tidevann')
     const groups = [...new Set(PARTS.map((part) => part.group))]
+    const leftOut = Object.entries(LEFT_OUT)
     const lines = [
         `${TITLE} is a React component library for work apps: dashboards, consoles, editors, wall screens. Every app built on it has one frame and one look, and this system is that look for slides and mockups. Draw with these tokens and parts and a slide matches the apps.`,
         '',
@@ -984,13 +1071,13 @@ function readme(libs: Json[]): string {
         '',
         '## Iconography',
         '',
-        '- Icons are [Lucide](https://lucide.dev) (`lucide-react`), stroked, at the size of the text they sit beside. An icon-only button says what it does in its label.',
+        `- Icons are [Lucide](https://lucide.dev) (\`lucide-react\`), stroked, at the size of the text they sit beside. An icon-only button says what it does in its label. The icons the cards use are on \`window.${NAMESPACE}.Icons\` by their Lucide names (\`${NAMESPACE}.Icons.Play\`); any other is drawn from lucide.dev.`,
         `- ${TITLE} has no logo of its own. Set the name in plain type. The Tidevann mark in the library's stories belongs to the fictional examples app and is not part of this system.`,
         '- A state is a dot beside its word, never a dot alone.',
         '',
         '## Components',
         '',
-        `The parts in this system are the library's own, built from its code: \`components/bundle.js\` puts them on \`window.${NAMESPACE}\` and \`components/bundle.css\` styles them. Each card shows the part live with Tidevann's data. By group:`,
+        `The parts in this system are the library's own, built from its code: every component of the core, ${String(PARTS.length)} parts${leftOut.length > 0 ? ` (all but ${leftOut.map(([name]) => `\`${name}\``).join(', ')}; see Not synced)` : ''}. \`components/bundle.js\` puts them on \`window.${NAMESPACE}\`, with the smaller parts each module exports beside its main one, and \`components/bundle.css\` styles them. Each card shows the part live with Tidevann's data. By group:`,
         '',
         ...groups.map(
             (group) =>
@@ -999,7 +1086,7 @@ function readme(libs: Json[]): string {
                     .join(', ')}.`,
         ),
         '',
-        `The library has many more (\`docs/components.md\` in the repository lists every one); mock any other part from these tokens and the closest card.`,
+        `The add-on packages hold more (charts, maps, graphs, the terminal, 3D scenes, music and video, presentations; \`docs/components.md\` in the repository lists every one); mock those from these tokens and the closest card.`,
         '',
         '## Not synced',
         '',
@@ -1009,7 +1096,7 @@ function readme(libs: Json[]): string {
         '- The corners worked out from `radius` with `calc()` (`radius-sm`, `radius-chip`, `radius-composer`, `radius-3xl`), said in words above.',
         ...notSynced.map((line) => `- ${line}`),
         '- The add-ons: charts (`@winterop-com/sokkel-ui-charts`, ECharts), maps (`-maps`, maplibre), graph (`-graph`, React Flow), terminal (`-terminal`, xterm.js), scene (`-scene`, three.js) each draw through an engine of their own and are not bundled; nor are the app-parts add-ons, media (`-media`) and presentation (`-presentation`), nor the domain add-ons (`-fhir`, `-dhis2`, `-tracking`), which draw nothing of their own.',
-        `- Components: ${String(PARTS.length)} of the core's parts are built, by the built route (the library's own build, bundled with React from the page). The rest of the core is not built here: the frame (\`Shell\`, \`Rail\`, \`TopBar\`), overlays (dialogs, menus, popovers, the command palette), editors (\`CodeEditor\`, \`Markdown\`), media, chat, calendar and board parts.`,
+        `- Components: the whole core is built, by the built route (the library's own build, bundled with React from the page): ${String(PARTS.length)} parts, each with its card.${leftOut.map(([name, reason]) => ` \`${name}\` is left out: ${reason}.`).join('')}`,
         '- Logos and icons: none, as the library has no logo; icons come from Lucide.',
         '',
         '---',
@@ -1139,12 +1226,14 @@ async function main(): Promise<void> {
     write('api/tokens.md', tokensMd(json))
     for (const font of FONTS) write(font.file, readFileSync(font.source))
 
+    if (!ONLY) checkCoverage()
+    const missing = ONLY ? [...ONLY].filter((name) => !PARTS.some((part) => part.name === name)) : []
+    if (missing.length > 0) throw new Error(`--only names no part: ${missing.join(', ')}`)
     const libs = await libraries()
     await componentsBundle()
-    const index = componentsIndex()
     for (const part of PARTS) {
         write(`components/${part.name}/preview.html`, preview(part))
-        write(`components/${part.name}/README.md`, partReadme(part, index))
+        write(`components/${part.name}/README.md`, partReadme(part))
     }
     write('components/index.d.ts', typesFile())
     write('components/Cover/preview.html', cover())
