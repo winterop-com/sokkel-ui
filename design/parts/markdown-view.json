@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "e40508c",
-            "note": "A markdown widget of its own: tables drawn after this spec, and mentions as of 88cc214 (lib/mentions ported as sokkel_egui::mentions); as of e40508c a YAML frontmatter left out or shown as YAML code above the text (Markdown::frontmatter; splitFrontmatter and the properties read), HTML and %% comments hidden, ==words== marked on warning/25, a callout's title from its marker line and its fold with - or +, the further markers drawn as the nearest kind, and ![[Note#Heading]] alone on its lines drawn by the app one level deep behind the 2 wide border-strong rule (Markdown::embed, markdownSection), else the link in a 1px frame; math, images and footnotes are not read, their text shown as written, and frontmatter is not read as markdown. line (6826dfb): the innermost block across the line, else the next, scrolled into view, marked on warning/10 for 2 s and focused, once per line and text."
+            "as_of": "d501ba6",
+            "note": "A markdown widget of its own (Markdown): tables drawn after this spec, and mentions (lib/mentions ported as sokkel_egui::mentions); a YAML frontmatter left out or shown as YAML code above the text (Markdown::frontmatter; splitFrontmatter and the properties read), HTML and %% comments hidden, ==words== marked on warning/25, a callout's title from its marker line and its fold with - or +, the further markers drawn as the nearest kind, and ![[Note#Heading]] alone on its lines drawn by the app one level deep behind the 2 wide border-strong rule (Markdown::embed, markdownSection), else the link in a 1px frame. line: the innermost block across the line, else the next, scrolled into view, marked on warning/10 for 2 s and focused, once per line and text. Built since (to d501ba6): footnotes, each [^label] a raised number in the order first cited, the notes listed at the text's end each ending in its link back (words footnote_back, Back to reference {number}), a press scrolling to the note or back; images, a paragraph of images drawn through egui's image loaders at their own size and at most the view's width (Markdown::images, on by default), an image inside a sentence, or any with images(false), as its alt text and address (proposal f63). Not yet: math, left as written in its sentence or paragraph (proposal f62); diagrams, shown as their fence; raw HTML (allowHtml); streaming and its caret; the tree read ahead; the app's parts by marker (parts, partMarker); linkSchemes, resolveUrl, headingOffset and inlineCode."
         },
         "sokkel-tui": {
             "state": "built",
@@ -49,12 +49,12 @@
         "inlineCode": "Code in a sentence in the code face: as a chip on muted (chip, the default), as the face alone (plain), or on a faint wash with no fill in a table (wash).",
         "codeBlock": "A fence: the code block, highlighted in the code-* colors in the language the fence names, with a copy button (codeBlock.copy, then codeBlock.copied). Built in: bash, css, diff, html, javascript, jq, json, jsx, markdown, python, rust, sql, tsx, typescript, xml and yaml, and ansi output; others are added by the app.",
         "diagram": "A mermaid fence: the diagram in the theme's colors, a pie's slices and an xychart's bars and lines in chart-1 to chart-5 in order, in a frame with a toggle between diagram and source (diagram, source), a copy (copy, copied) and an expand into a window (expand, close; in its place meanwhile, away). Drawn whole, shrunk to fit the frame's width at any width; in the window as large as it allows, its labels never under text.2xs, panning where the window is narrower. Source that does not parse shows its source and failed. While streaming, the source until the text completes.",
-        "math": "LaTeX: $...$ and \\(...\\) in a sentence, $$...$$, \\[...\\] and a math fence on their own lines, scrolled sideways inside itself when wide. A lone $ is math only as Pandoc reads it, so prices stay prices. A formula that does not parse is its source in the failed ink.",
+        "math": "LaTeX: $...$ and \\(...\\) in a sentence, $$...$$, \\[...\\] and a math fence on their own lines, scrolled sideways inside itself when wide. A lone $ is math only as Pandoc reads it, so prices stay prices. A formula that does not parse is its source in the failed ink. A renderer without TeX layout draws a formula as its source in the code face, a display formula as a code block without a copy button (sokkel-egui's proposal f62).",
         "link": "A link in primary-ink, underlined 2 below. A link to a place in the page stays in it, one the app answers for (onLink) stays in the app, any other opens in a new tab. A link whose scheme is not allowed is drawn as its words.",
         "wikiLink": "With links: [[Note]], [[Note|words]] and [[Note#Heading]] as links the app follows (onOpen), the heading after a chevron; with href, each carries the address it returns, a plain press following it through onOpen and a press with a modifier key or the middle button left to the browser, else #; a link to a note that does not exist drawn at 60 percent. Never read inside code.",
         "tag": "With links and onTag: #tag as a chip on primary/12, no underline, that the app follows.",
         "mention": "With mentions: @handle of one of the people given (lib/mentions reads them alike: after a space, an opening mark or the start, its handle's case aside, a full stop after it not its own) as a chip padded 2 across at 500, on primary/12 in primary-ink, or on warning/20 in foreground when it names the reader (me), the person's name on hover; with onOpen a button that follows the person, underlined on hover. Never read inside code, links or math; an @ naming no one stays text.",
-        "image": "An image at its own size, at most the view's width. With images off: its alt text and address as text, and nothing fetched.",
+        "image": "An image at its own size, at most the view's width. With images off: its alt text and address as text, and nothing fetched. A renderer that cannot set a picture in a line of text draws an image among words as its alt text and address, and a paragraph of images alone as the images (sokkel-egui's proposal f63).",
         "embed": "With links, ![[...]]: a note drawn by the app (links.embed) set off by a 2 wide border-strong rule at its start and 12 in, or without it the note's link in a 1px border frame; an image file as an image, a number after its bar as its width (300) or width and height (300x200), other words as its alt text; any other file as a link to it. Never a stray !.",
         "embedFrame": "The frame round a note's link when the app draws no embed: a 1px border edge.",
         "embedRule": "The rule at the start of a note the app draws: 2 wide in border-strong.",
@@ -262,6 +262,10 @@
             "Not read, so shown as typed: %%comments%%, inline footnotes ^[...] and block ids ^id.",
             "splitFrontmatter hands an app the frontmatter to read, markdownSection the text under a heading for a section embed, and markdownHeadings the headings and their ids for a table of contents.",
             "While streaming the text drawn trails the text given when React is busy, so tokens that land faster than a parse are drawn together."
+        ],
+        "sokkel-egui": [
+            "Math is left as written in the code face, egui having no TeX layout (proposal f62).",
+            "An image inside a sentence is its alt text and address, an egui galley holding glyphs only; a paragraph of images alone draws the images at their own size from egui's image loaders, which the app installs (proposal f63)."
         ]
     },
     "drift": [
@@ -269,7 +273,7 @@
             "renderer": "sokkel-egui",
             "what": "gaps",
             "spec": "This spec.",
-            "today": "As of e40508c a hand-written markdown widget built before this spec; it draws tables, frontmatter (hide and show), comments, marks, callout titles and folds and embeds after the spec, and math, images and footnotes are not read, their text shown as written."
+            "today": "As of d501ba6, a markdown widget of its own, built before this spec; it draws tables, frontmatter (hide and show), comments, marks, callout titles and folds, embeds, footnotes and images after the spec, math as its source (as anatomy.math and anatomy.image allow). Diagrams are not read, their fence shown as written; allowHtml, streaming, caret, tree, parts, partMarker, linkSchemes, resolveUrl, headingOffset and inlineCode are not options."
         }
     ],
     "cells": {"note": "A mention's 2 of padding across is a column each side; its 500 weight is not drawn bold."}

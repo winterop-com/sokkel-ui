@@ -8,7 +8,7 @@
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ff63c38",
-            "note": "Built without emoji sequences: egui lays text out a character at a time and shapes no sequences, so there are no skin tones or country flags (no tone button, skinTone or skinTones). The box is 384 tall, the grid taking what the head and the tabs leave it. The group heads stick at the grid's top as it scrolls, the next pushing the last up. recent is the app's, or, not given, kept by the picker under store_key in egui's memory for as long as the app runs; each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange (proposal f28). Its words from the catalog under emojiPicker.*. EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. Not yet: skin tones and flags; recent emoji kept from one run to the next."
+            "note": "egui lays text out a character at a time and shapes no sequences, so it offers no skin tones or country flags (no tone button, skinTone or skinTones), as anatomy.toneButton allows (proposal f65). The box is 384 tall, the grid taking what the head and the tabs leave it. The group heads stick at the grid's top as it scrolls, the next pushing the last up. recent is the app's, or, not given, kept by the picker under store_key in egui's memory for as long as the app runs; each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange (proposal f28). Its words from the catalog under emojiPicker.*. EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. Not yet: recent emoji kept from one run to the next."
         },
         "sokkel-tui": {
             "state": "built",
@@ -32,7 +32,7 @@
         "box": "The picker: boxWidth wide (never wider than its container) and boxHeight tall, on the popover's ground and ink, its corners its container's. Inline it stands on what holds it; in EmojiPickerPopover the popover's box, with no pad of its own, is its frame.",
         "head": "The search and the skin tone button in a row at the top, 8 in at the top and sides and 6 over the grid.",
         "search": "parts/text-field's search field, filling the row: a search glyph, the query or words.search, a clear button once there is a query; named words.searchLabel. It has focus when the picker is drawn (autoFocus).",
-        "toneButton": "The skin tone button at the row's end, with skinTones: a square a control tall holding the raised hand in the chosen tone, named words.skinTone. Pressed, the row turns into the tone choice.",
+        "toneButton": "The skin tone button at the row's end, with skinTones: a square a control tall holding the raised hand in the chosen tone, named words.skinTone. Pressed, the row turns into the tone choice. A renderer that cannot shape emoji sequences (a skin tone's modifier, a joiner, a flag's two letters) leaves them out of what it offers, with no tone button, and an app hands it emoji of one code point (sokkel-egui's proposal f65).",
         "toneChoice": "In the head's place while it is open: a radio group named words.skinTone of the six hands, the default and light to dark, spread across the row, each a square a control tall named by words.tones, the chosen one on muted; focus starts on the chosen one. A choice closes it and focus goes back to the tone button.",
         "grid": "The emoji, scrolling down under the head, 8 in at its sides and foot: a section per group, each a heading and 8 cells to a row. Searching, one section of what the search found, under words.results.",
         "heading": "A section's heading (words.groups, or words.results), small and muted on the popover's ground, staying at the grid's top while its section scrolls under it.",
@@ -340,12 +340,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "emoji sequences",
-            "spec": "This spec.",
-            "today": "As of ff63c38: no skin tones or flags, no tone button."
-        },
         {
             "renderer": "sokkel-egui",
             "what": "recent kept",

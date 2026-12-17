@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8273aec"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "9bb6d83",
-            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline, delta with its arrow by direction or the minus rule, compared, info, the value with format or decimals, unit, note, no data, and the target meter; loading, failed with Retry, stale. The change shares the title's line while both fit whole, else drops under it and the tile grows by that line. Not yet: the menu, href or onSelect, title on two lines, sparkline at a quarter with a target, words.target."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline behind 45 percent of the tile or a quarter with a target, delta with its arrow by direction or the minus rule in the good and critical inks, compared, info, the value with format or decimals, unit, note, no data, and the target meter (its track muted, on-fill at 25 percent when filled, its tick in the foreground) with words.target; loading, failed with Retry, stale. The title on up to two lines broken between words, the second cut short, its whole text on hover. The change shares the title's line while both fit whole, else drops under it and the tile grows by that line. href (opened with the context's open_url) or selected(&mut bool) make the whole tile one link or button, one stop named \"title: figure\", ringed inside its edge, its hover ground and edge from stat-panel.base.hover.tile; menu(items, &mut Option<usize>) draws the actions button after the title, its own stop, opened by a press or Arrow down, named by words.menu. The filled ground as the contrast round draws it: from the tone's ink to 80 percent of it over the foreground at 70 percent of the way in light, from 45 to 34 percent of the tone over the background in dark."
         },
         "sokkel-tui": {
             "state": "built",
@@ -331,21 +331,12 @@
             "A title cut short sets its title attribute only while it is clamped (useClamped).",
             "The words are a module-private object (WORDS: noData, info, menu, loading, target, and PANEL_STATE_WORDS spread in), merged under words.",
             "formatValue writes en-US until a locale arrives (roadmap), as the table's counts do."
+        ],
+        "sokkel-egui": [
+            "egui answers in the frame it draws, so href opens the address with the context's open_url in the same tab, selected sets the app's &mut bool when the tile is pressed (onSelect), and menu writes the chosen item's place to an &mut Option<usize>; show returns nothing, so a tile stays one line in a board (proposal f80)."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 9bb6d83, StatPanel draws the tile (112, 144 with a target meter), thresholds and color with colorMode value, background and none, the sparkline across the foot, the delta with its arrow in its tone and compared after it, info, the value with format or decimals and grouped thousands, the unit, the note, no data, the target meter, loading, error with Retry and stale. Not yet: the menu, href and onSelect (the tile as one link or button); the title on one line cut short (spec up to two, its whole text on hover); the sparkline at 45 percent with a target too (spec a quarter); and words.target (Target is fixed)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "a filled tile's ground (the contrast round)",
-            "spec": "The ground is the tone's ink as a gradient (in dark, the tone mixed 45 then 34 percent into background); faded text in on-fill at 90 percent.",
-            "today": "As of ebf2a56, drawn on the earlier gradient, the tone mixed 92 percent with on-fill (in dark, 80 and 62 percent into background), where on-fill fell below 4.5:1."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "a flat change",

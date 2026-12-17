@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "7cd68d3",
-            "note": "Drawn: the 896 by 704 box held to the window, the head, the column with search, group titles and entries (a focus ring, the foreground under the pointer), the pane with headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back (phone_start); the search narrows the column to the sections with a match and the pane to the shown section's matching rows, held by the dialog or by the app (proposal f6); Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope); every word the spec names. Not yet: the route."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "Drawn: the 896 by 704 box held to the window, the head with its close (and Back) at density.control-sm, a finger on a phone, the column with search, group titles and entries (a focus ring, the foreground under the pointer), the pane with headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back (phone_start); the search narrows the column to the sections with a match and the pane to the shown section's matching rows, held by the dialog or by the app (proposal f6); Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope); every word the spec names. Settings is open state the app holds, not a route, and going back is the app's back stack (proposal f49)."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
     },
@@ -176,7 +176,7 @@
         "sectionsBetween": {"value": 16, "note": "Between the search and the first group, and between groups."}
     },
     "routes": {
-        "settings": "#/settings: the dialog over the page it was opened from (principle 9). Back, Done, the close or Escape returns to that page; a link opening the app on #/settings draws the app's home under it."
+        "settings": "#/settings: the dialog over the page it was opened from (principle 9). Back, Done, the close or Escape returns to that page; a link opening the app on #/settings draws the app's home under it. A renderer without routes (a native window, a terminal) holds the dialog as open state over the page, its own back stack returning to that page (principle 9, sokkel-egui's proposal f49)."
     },
     "cells": {
         "padX": {"regular": 2, "compact": 1},
@@ -362,24 +362,5 @@
             "theme_settings draws the appearance rows every app shares."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "close size",
-            "spec": "density.control-sm (28, 24 compact), a finger on a phone.",
-            "today": "As of 7cd68d3, 28 at every density, a finger on a phone."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "story path",
-            "spec": "Specimens pair by sokkel-ui's Apps/Settings.",
-            "today": "As of 7cd68d3, the egui stories are at Patterns/Settings dialog and Patterns/Settings dialog/Search."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "route",
-            "spec": "On its own route (#/settings) over the page it was opened from, drawn by the shell's route; closing goes back through the history.",
-            "today": "As of 7cd68d3, settings is open state the app holds: the dialog has no route of its own, and going back is the app's back stack."
-        }
-    ]
+    "drift": []
 }

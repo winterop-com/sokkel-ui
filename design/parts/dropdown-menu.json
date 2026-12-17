@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "1072bb6",
-            "note": "Drawn: action rows a control tall (a finger on a phone), 6 in, icon and label, keys or a hint at the end, labels, separators, destructive and disabled rows, the accent highlight, the popup look, start, center or end alignment, radio rows (MenuItem::checked), submenus at the row's end with the chosen value before the chevron (MenuItem::submenu), and the top side (up). Not yet: check rows, the gutter, the window cap and keys."
+            "as_of": "d501ba6",
+            "note": "Drawn: action rows a control tall (a finger on a phone), 6 in, icon and label, the icon in the row's ink, keys tracked 0.1em or a hint at the end, labels, separators, destructive and disabled rows (destructive/20 under a destructive row in the dark), the accent highlight, the popup look, start, center or end alignment, side (MenuSide: top, bottom, left, right, inline-start, inline-end), as wide as its widest row (at least the trigger and 128, at most the window less 32; width sets a least), scrolling past the room on its side; check rows (MenuItem::check) and radio rows (MenuItem::checked) that leave the menu open unless close_on_click says otherwise, every row, label and submenu row past the 28 gutter while the menu holds one, inset on an action or a submenu row, and submenus at the row's end with the chosen value before the chevron (MenuItem::submenu). The keys: ArrowDown, ArrowUp, Enter and Space on the trigger open it on its first (last) row, the arrows stop at the ends, Home, End and typing move among the rows, ArrowRight and ArrowLeft go into and out of a submenu, and Escape gives the focus back to the trigger, each row one focus stop on egui's own menu focus (proposal f45). The trigger's finger hit area is the trigger's: the library's buttons take one (proposal f46). Not yet: inset on a label."
         },
         "sokkel-tui": {
             "state": "built",
@@ -32,7 +32,7 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control that opens the menu, most often a button or an icon button. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size.",
+        "trigger": "The control that opens the menu, most often a button or an icon button. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size. The hit area is the trigger's own, given by the part that draws it (parts/button and the other parts that draw a trigger), not something the menu adds (sokkel-egui's proposal f46).",
         "popup": "The box under the trigger, 4 away, its start level with the trigger's (align start), padded 4, in every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop): as wide as its widest row, at least the trigger and 128, at most the window less 32. A menu taller than the room scrolls.",
         "item": "An action: its icon, its label, and at its end the keys that do the same.",
         "checkItem": "A row that turns something on or off, or picks one of a group: its check in the gutter at its start while it is on.",
@@ -310,47 +310,19 @@
             "The trigger takes the finger hit area (FINGER_HIT) unless its render element places itself or draws its own ::after (takesFinger)."
         ],
         "sokkel-egui": [
-            "DropdownMenu::new(&items).show(&trigger) returns the index of the action pressed this frame; a MenuItem is an Action, a Label or a Separator.",
+            "DropdownMenu::new(&items).show(&trigger) returns the index of the action pressed this frame, by the menu's depth-first order; a MenuItem is an Action (check, checked, inset, close_on_click), a Label, a Separator or a Submenu.",
             "egui's Popup::menu, closing on a click outside; end() lines the menu's end up with the trigger's.",
-            "MenuItem's tint, hint, id and keywords serve the command palette and the board: an icon in a color of its own, a muted word at the row's end."
+            "MenuItem's tint, hint, id and keywords serve the command palette and the board: an icon in a color of its own, a muted word at the row's end.",
+            "egui's menus move the focus among a menu's rows with the arrows; DropdownMenu keeps that and adds the rest: opening from the trigger on the first or last row, the arrows stopping at the ends, Home, End, typing, and the focus given back to the trigger. The pointer lights the row under it without taking the focus, so a row the keys reached and one the pointer rests on are both lit until the pointer moves (proposal f45).",
+            "The menu is shown for a trigger already laid out and sensed, so it cannot widen the trigger's hit area; the library's triggers take a finger themselves (proposal f46)."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "width",
-            "spec": "As wide as its widest row, at least the trigger and 128, at most the window less 32.",
-            "today": "As of ebf2a56, at least 220 too (width's default), with no most."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "icon ink",
-            "spec": "An icon in its row's ink: popover-foreground, accent-foreground highlighted, destructive in a destructive row.",
-            "today": "As of ebf2a56, muted-foreground unless the row is lit, destructive or tinted."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "keys at a row's end",
-            "spec": "text.help tracked 0.1em, in accent-foreground in a highlighted row.",
-            "today": "As of ebf2a56, text.help with 1 of extra letter spacing; the ink is right."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "destructive highlight in dark",
-            "spec": "destructive/10 in light, destructive/20 in dark.",
-            "today": "As of ebf2a56, destructive/10 in both schemes."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "story path",
-            "spec": "Specimens pair by sokkel-ui's path, Primitives/Menus/DropdownMenu.",
-            "today": "As of ebf2a56, the egui story is at Primitives/Menus/Dropdown menu."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, DropdownMenu draws actions a control tall (a finger below 768), 6 in, with a 16 icon and 8 to the label, keys or a hint at the end, labels in text.badge, separators, destructive and disabled rows, the accent highlight with accent-foreground ink, the popup's border-strong edge on elevation-pop, and start, center or end alignment. Not yet: check and radio rows, the gutter, inset, submenus, side, the trigger's finger hit area, and the keys (opening from the keyboard, the arrows stopping at the ends, Home, End, typing, Enter, Space, ArrowRight, ArrowLeft, Escape)."
+            "what": "label inset",
+            "spec": "inset steps a row or a label in 28, as the gutter does.",
+            "today": "As of d501ba6, MenuItem::inset steps an action or a submenu row; a label (MenuItem::Label) has no inset of its own and steps in only while the menu holds a check or radio row."
         }
     ]
 }

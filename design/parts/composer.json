@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "8884b60",
-            "note": "Composer (chat.rs) draws the stacked box and the inline pill that opens into it, attach, the tools, Send and Stop, file and image chips, the context chips over the text (small, info tone, with their icon; removable, as onRemoveContext) and the note under the controls, Enter and Shift+Enter, and disabled. Dictation, mentions, dropped files, and audio and video attachments are not drawn yet."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "Composer (chat.rs) draws the stacked box and the inline pill that opens into it, attach, the tools, Send and Stop, the context chips over the text (small, info tone, with their icon; removable, as onRemoveContext) and the note under the controls, Enter and Shift+Enter, and disabled. Built since (to d501ba6): mentions (Composer::mentions, mention_search, mention_limit), people suggested at the caret as an @ is typed in a list 256 wide over the caret's line or under it where there is no room above, each with initials, name, detail and mono @handle, the chosen on accent; Down, Up, Home and End choose, Enter and Tab put @handle and a space in without sending, Escape closes them until the next @, Enter held while the app's search has not answered (ComposerResponse::mention_query), mentioned told when it changes. Files dragged over the window, with attach, edge the box in primary with the 2 wide primary/30 ring and words.drop on background/80, a drop answered in dropped and refused by accept. Attachments by kind (AttachmentKind): a picture a 56 square of its url, a video a square of its poster with a play mark opening the app's body in a dialog at lg (Composer::video), a recording its player line (play, the scrubber over its waveform, the times; play and seek asked back), a file its icon and Uploading with its share, Cancel upload at an uploading one's corner (cancelled); remove and cancel show near the pointer, on focus and always on a touch screen. Dictation drawn from the app's Dictation (idle, recording with the words heard or 32 levels and the time, transcribing, failed with its reason): the microphone before Send, Cancel dictation in attach's place, the secondary check that finishes, Start, Finish and Cancel (and Escape) answered in ComposerResponse::dictation, what the app heard put in at the caret (Composer::heard, insert_transcript) (proposal f71). The ring while the focus is anywhere within the box, the corners easing between the pill and the box over motion-base, Enter a new line on a touch screen, finger tall controls below 768; ComposerWords from the catalog with drop, cancel, close, play, pause, seek, dictation and mentions. A drop is the window's and a paste brings no files (f72); a recording's sound and a video's frames are the app's (f73); a touch screen is known from its first touch, and a mention row shows initials, MentionPerson carrying no picture (f74)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -36,15 +36,15 @@
         "row": "Stacked: the controls in a row under the text, 8 in at the sides and the foot, 4 apart: attach, the tools, a gap, the microphone and Send.",
         "attach": "words.attach, with onAttach: a round icon button that opens the file picker. Stacked, a ghost button with a paper clip, square at sm; inline, a secondary button with a plus, square at md. While a dictation hears it gives way to words.dictation.cancel, an X.",
         "tools": "The app's controls after attach (a model picker, a toggle), 4 apart, their buttons, toggles and selects drawn round.",
-        "dictate": "With dictation, where the page can dictate with what the app gave: a round ghost icon button with a microphone before Send, named words.dictation.dictate; while it hears, a secondary one with a check named words.dictation.finish; while it transcribes, named words.dictation.transcribing and shut.",
+        "dictate": "With dictation, where the page can dictate with what the app gave: a round ghost icon button with a microphone before Send, named words.dictation.dictate; while it hears, a secondary one with a check named words.dictation.finish; while it transcribes, named words.dictation.transcribing and shut. The recording is the app's where the renderer has no microphone or recognition: the composer draws the dictation the app holds (idle, hearing with the words or the voice's levels, transcribing, failed) and asks it to start, finish and cancel, the text heard going in at the caret (sokkel-egui's proposal f71, sokkel-tui's C37).",
         "send": "words.send: a round filled icon button (parts/button default) with an arrow up, square at sm stacked and at md inline. While the composer is not ready to send (nothing written and no file, a file uploading, a dictation running, busy or disabled) it is shut, at disabled-opacity, and named words.waiting while a file uploads.",
         "stop": "In Send's place while busy, with onStop: words.stop, a round icon button with a filled square, secondary stacked and filled inline.",
         "context": "With context: what the message is about (the object chosen, a file open), a chip each over the text and over the files, wrapping, 4 apart: 12 in and 12 over stacked, 6 in and 6 over inline. Each is parts/chip at sm in the info tone, its icon before its label, cut with an ellipsis; with onRemoveContext it ends in the chip's remove button, named words.remove and the label.",
         "attachments": "The files waiting to go, over the text, wrapping, 8 apart: 12 in and 12 over stacked, 6 in and 6 over inline.",
         "fileChip": "A file: 56 tall, at most 224 wide, on the card with a border edge, radius-md, 10 across: its icon (or the upload's spinner, or a ring filled to its progress), then its name in text.badge and its detail, or Uploading and its share, in muted-foreground.",
         "imageChip": "An image: a 56 square of it, radius-md, edged in border; at half strength with the spinner or ring over it while it uploads.",
-        "audioChip": "A recording: its name and a player with its waveform, 288 wide at most, on the card.",
-        "videoChip": "A video: a 56 square of its first frame with a play mark; pressed, it plays in a dialog (parts/dialog) named by the file, closed by words.close.",
+        "audioChip": "A recording: its name and a player with its waveform, 288 wide at most, on the card. A renderer that plays no sound draws the player from the playing and position the app gives, asking it to play and seek (sokkel-egui's proposal f73).",
+        "videoChip": "A video: a 56 square of its first frame with a play mark; pressed, it plays in a dialog (parts/dialog) named by the file, closed by words.close. A renderer that reads no video's frame shows the poster the app gives, the dialog's body the app's (sokkel-egui's proposal f73).",
         "remove": "On a file, with onRemove (or onCancel while it uploads): a 20 round button at its top end corner, on the popover's ground, edged border-strong, with elevation-surface, an X 12 in muted-foreground; shown while the pointer is over the file or it holds focus, always on a touch screen. Named words.remove (or words.cancel) and the file's name.",
         "dropOverlay": "While files are dragged over the composer: words.drop, centered over it on background at 80 percent, in the action role.",
         "failure": "When a dictation failed: why (words.dictation.refused, missing or failed) on a line of its own over the row, a circled alert 14 before it, in critical-ink at the help role, wrapping as far as it needs, until the next press or Escape.",
@@ -73,7 +73,7 @@
         },
         "onAttach": {
             "type": "callback",
-            "does": "Takes files from the attach button, a paste or a drop; the composer accepts none without it."
+            "does": "Takes files from the attach button, a paste or a drop; the composer accepts none without it. A native renderer takes a drop over its window, where the pointer was last within the box, and a paste of files is the web's where the clipboard holds text alone (sokkel-egui's proposal f72)."
         },
         "onRemove": {"type": "callback", "does": "Hears a file's remove button."},
         "onCancel": {
@@ -268,7 +268,7 @@
         },
         "touch": {
             "means": "A touch screen with no hover: Enter breaks the line, only Send sends; the remove buttons always show.",
-            "reached": "a coarse pointer with no hover, read once"
+            "reached": "a coarse pointer with no hover, read once; a renderer with no such query learns it from the first touch and keeps it for the app's run (sokkel-egui's proposal f74)"
         },
         "phone": {"means": "Below 768 the buttons are finger squares.", "reached": "a window below 768"}
     },
@@ -407,14 +407,12 @@
             "A drop of files from the desktop stays on the browser's own events (useFileDrop); a paste of files takes them unless it also brought text.",
             "Dictation runs in useDictation; the level's bars load with the first recording.",
             "The suggestions are useMentions with MentionList, placed at the caret with a mirror of the text."
+        ],
+        "sokkel-egui": [
+            "Dictation is the app's: Composer::dictation draws the Dictation the app holds and answers Start, Finish and Cancel in ComposerResponse::dictation; the text the app's transcriber gives goes in at the caret through Composer::heard, as the web's insertTranscript (proposal f71).",
+            "egui hears files over the window (hovered_files, dropped_files), without where the pointer is while a system drag is held (proposal f72).",
+            "A recording's chip draws the player line from the playing and position the app gives (ComposerAttachment), answering play and seek; a video's square shows its poster and opens a dialog whose body the app draws (Composer::video) (proposal f73)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "gaps",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, there is no dictation (no microphone, strip, failure line or Escape to cancel), no mentions list, and no files dragged over (no over state, primary ring or drop words). Attachments are image or file only, drawn as chips: no image squares, recordings or videos, no accept, onRefuse or onCancel. The within ring shows only while the text has focus, not a control. The corners do not ease between pill and box. On a touch screen Enter still sends. Below 768 the buttons are not finger squares. ComposerWords lacks drop, cancel, close and the dictation and mention words."
-        }
-    ]
+    "drift": []
 }

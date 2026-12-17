@@ -4,8 +4,12 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "DeckPlayer::new(deck, cues, &mut position, &mut playing) with duration, waveform and words (deckPlayer.narration): the deck timed at the narration's position with its seeks on. egui plays no sound, so the app plays the narration and the part keeps its clock, moving the position by the frame's time while it plays and stopping at the duration, and answers playing (the play button, K while the deck has the keys, the end) and seek (a deck key or button, the scrubber), a play from the end starting over; an app with its sound's own clock sets the position each frame instead (proposal f37). The narration is a card under the deck's controls on card, edged in border and rounded by radius-surface, named words.narration: the play button and the seek slider over the app's waveform between the times."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -23,11 +27,14 @@
     },
     "anatomy": {
         "container": "A deck part, timed.",
-        "player": "Under the deck's controls, an audio-player at its card variant, labelled Narration, its waveform and duration the app's."
+        "player": "Under the deck's controls, an audio-player at its card variant, labelled Narration, its waveform and duration the app's. The audio element is the renderer's: where there is none, the part keeps the narration's position, moving it on while it plays and stopping at its end, and the app plays the sound (sokkel-egui's proposal f37, sokkel-tui's c114)."
     },
     "standsOn": {"default": "terminal"},
     "options": {
-        "src": {"type": "text", "does": "The narration's address."},
+        "src": {
+            "type": "text",
+            "does": "The narration's address, for a renderer that plays it. A renderer that plays no sound (a native window without an audio player, a terminal) takes no address: the app plays the narration and the part keeps its clock, telling the app to play, pause and seek (sokkel-egui's proposal f37, sokkel-tui's c114)."
+        },
         "cues": {"type": "rows", "does": "The slide and step at each second of the narration."},
         "waveform": {"type": "rows", "does": "The narration's waveform for the player, when the app has one."},
         "duration": {"type": "number", "does": "The narration's length in seconds, before it loads."}
@@ -44,17 +51,27 @@
             }
         },
         "glyphs": ["play", "spark-levels", "rule-heavy"],
-        "note": "k plays and pauses, as video players take it; the deck leaves it alone. Open: whether the contract says the audio element is the renderer's, so a cell renderer that hands the sound to its app follows the same cues; and whether k is the contract's play key. From sokkel-tui's proposal, section c114."
+        "note": "k plays and pauses, as video players take it and as the contract's keyboard binds it; the deck leaves it alone. The audio element is the renderer's: a cell renderer hands the sound to its app and follows the same cues. From sokkel-tui's proposal, section c114."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "It takes every Deck option but the timing ones and foot; useMediaPosition(element) reads the element's currentTime each frame while it plays and on its seeks."
+            "It takes every Deck option but the timing ones and foot; useMediaPosition(element) reads the element's currentTime each frame while it plays and on its seeks.",
+            "DeckPlayer hears K round the deck (deckPlayerPlays) and plays or pauses its AudioPlayer's element."
+        ],
+        "sokkel-egui": [
+            "egui plays no sound: DeckPlayer holds the narration's position and whether it plays (&mut f64, &mut bool), moves the position by the frame's time while it plays, and answers playing and seek so the app starts, pauses and seeks its sound; there is no audio element and no src (proposal f37). K plays and pauses while the deck has the keys."
         ],
         "sokkel-tui": [
             "A terminal has no audio element: DeckPlayer keeps the narration's clock (DeckPlayerState, advance) and tells the app to play or pause (DeckEvent::Playing), and the app plays the sound and follows the clock (proposal c114)."
         ]
     },
     "states": {"rest": {"means": "The slide on the stage."}},
-    "keyboard": [],
+    "keyboard": [
+        {
+            "keys": ["K"],
+            "does": "Plays and pauses the narration, as video players take it; the deck leaves it alone, and a field keeps it.",
+            "when": "the deck has the keys"
+        }
+    ],
     "drift": []
 }

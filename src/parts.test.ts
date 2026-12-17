@@ -205,7 +205,7 @@ import { CHAPTER_BADGE_WORDS, ChapterBadge } from '@winterop-com/sokkel-ui-prese
 import { LowerThird, VIDEO_OVERLAY_SIZES, VIDEO_OVERLAY_TONES } from '@winterop-com/sokkel-ui-presentation/LowerThird'
 import { COMPARISON_SLIDE_WORDS, ComparisonSlide } from '@winterop-com/sokkel-ui-presentation/ComparisonSlide'
 import { Deck, DECK_VIEWS, DECK_WORDS, deckKeyAction, type DeckKeyAction } from '@winterop-com/sokkel-ui-presentation/Deck'
-import { DECK_PLAYER_WORDS } from '@winterop-com/sokkel-ui-presentation/DeckPlayer'
+import { DECK_PLAYER_WORDS, deckPlayerPlays } from '@winterop-com/sokkel-ui-presentation/DeckPlayer'
 import { Kicker } from '@winterop-com/sokkel-ui-presentation/Kicker'
 import { PICTURE_SLIDE_FITS } from '@winterop-com/sokkel-ui-presentation/PictureSlide'
 import { QuoteSlide } from '@winterop-com/sokkel-ui-presentation/QuoteSlide'
@@ -14511,6 +14511,10 @@ const DECK_PLAYER_ADAPTER: Adapter = {
     wordObjects: { DECK_PLAYER_WORDS },
     complete: ['DECK_PLAYER_WORDS'],
     words: { narration: 'DECK_PLAYER_WORDS.narration' },
+    keys: {
+        'K (the deck has the keys)': () =>
+            deckPlayerPlays('k') && deckPlayerPlays('K') && !deckPlayerPlays('j') ? true : 'deckPlayerPlays does not name K alone',
+    },
 }
 
 // Shell panel

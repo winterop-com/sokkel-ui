@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "7cd68d3",
-            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs): small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; sole_tab (SoleTab::Title or Tab); the strip's add button, menu and closable tabs, answered in SidePanelResponse; the content scrolling; PanelSection (panel_section_last for the last, which draws no rule under it) and GroupLabel. The shell's column: its start edge drags, takes the arrows by 16, Home, End and Enter, a double press puts back the width, and a 2 primary line shows while it is hovered, focused or dragged; below 1024 the panel is a sheet from the window's end on the scrim, its head naming the shown tab (with no panelStrip in the shell, the sheet offers no other tab). Not yet: side left (a panel at the window's start draws no edge or resize edge at its end), resizable false, and minSize, maxSize and size as options."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs): small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; sole_tab (SoleTab::Title or Tab); the strip's add button, menu and closable tabs, answered in SidePanelResponse; the content scrolling; PanelSection (panel_section_last for the last, which draws no rule under it, and panel_section_actions with actions at its heading's end) and GroupLabel. The shell's column: its start edge drags, takes the arrows by 16, Home, End and Enter, a double press puts back the width, and a 2 primary line shows while it is hovered, focused or dragged; min_size and max_size (280 and 640 by default) hold it, default_size is the width it opens at and goes back to, size(&mut f32) holds it in the app, and resizable(false) draws no resize edge; the panel hands these to the shell each pass, which lays its column out with the last pass's (proposal f55). Below 1024 the panel is a sheet from the window's end on the scrim, its head naming the shown tab; below 768 with the shell's panel_strip its tabs stand in the strip at the window's foot. Outside the shell, side (SidePanelSide::Left or Right) places it beside the page at its own width on the sidebar ground, its edge and resize edge on its inner side, its head keeping 8 at its end."
         },
         "sokkel-tui": {
             "state": "built",
@@ -31,7 +31,7 @@
         ]
     },
     "anatomy": {
-        "panel": "The panel's column (an aside): the full height it is given, on the sidebar's ground, a 1px edge in border-strong on its inner side (its start for a right panel, its end for a left one), as wide as it holds (defaultSize 352, or width; held between minSize and maxSize). In the shell's sheet it takes the sheet's width and draws no edge.",
+        "panel": "The panel's column (an aside): the full height it is given, on the sidebar's ground, a 1px edge in border-strong on its inner side (its start for a right panel, its end for a left one), as wide as it holds (defaultSize 352, or width; held between minSize and maxSize). In the shell's sheet it takes the sheet's width and draws no edge. A renderer that lays out the shell's column before it draws the panel may read the panel's sizing (minSize, maxSize, resizable, defaultSize, size) from the pass before, laying the frame out again when it changes (sokkel-egui's proposal f55).",
         "edge": "The resize edge along the panel's inner side (ResizeHandle): an 8 wide hit area straddling the edge, in which a 2 wide line in the accent is drawn while it is hovered, focused or dragged, and nothing otherwise. A double click puts back the default width. Not drawn in the shell's sheet, nor with resizable false.",
         "head": "The bar over the content, as tall as the shell's top bar (spacing-shell-top) and level with it, a rule in border-strong under it: the tabs, or the title. In the shell's panel its end keeps 48 of room for the shell's panel toggle (patterns/shell, panelToggle), which stands in its corner while the panel is a column and open; elsewhere, a left panel, and in the sheet it keeps 8. In a desktop window with its title bar hidden the head drags the window.",
         "title": "With one tab, soleTab title and neither onAdd nor menu, or in the shell's sheet: an h2 naming the panel by the shown tab's label, cut short on one line. The panel is labelled by it.",
@@ -305,20 +305,10 @@
             "The width is the aside's style, held by usePanelSize; the edge is ResizeHandle with grows -1, marked so that inside an element marked data-overlay (the shell's sheet) it is not drawn.",
             "In a desktop window with its title bar hidden, the head is marked data-window-drag, so a press on it drags the window.",
             "className lays the panel out in its container."
+        ],
+        "sokkel-egui": [
+            "The shell lays its column out before the panel in it is drawn: the panel hands its sizing (min_size, max_size, resizable, default_size, size) to the shell on each pass, the shell lays out with the last pass's, and a change has the frame laid out again; a width the app holds, changed by the edge, reaches the app on the next pass (proposal f55)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "edge",
-            "spec": "A 2 wide primary line in its 8 wide hit area while hovered, focused or dragged; the arrows move it by 16, Home, End and Enter; between minSize 280 and maxSize 640.",
-            "today": "As of 7cd68d3, the edge drags, takes the arrows by 16, Home, End and Enter and a double press, with the 2 wide primary line while hovered, focused or dragged, between 280 and 640 (at most the column less 320 as drawn); minSize and maxSize are not options, and the edge cannot be held fixed."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "pane tabs",
-            "spec": "The head's tabs as parts/pane-tabs: small capitals, the shown one over a primary line, add and more buttons, closable tabs, side left.",
-            "today": "As of 7cd68d3, the tabs are PaneTabs in the head with the add button, the more button with the panel's menu and closable tabs; there is no left side."
-        }
-    ]
+    "drift": []
 }

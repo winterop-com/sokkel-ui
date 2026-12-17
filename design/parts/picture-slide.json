@@ -5,7 +5,11 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
-        "sokkel-egui": {"state": "missing", "as_of": "ca6e860", "note": "Not built yet."},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "PictureSlide::new() with texture (a texture the app loaded and its size), picture (the app's own drawing in the picture's place), alt, fit, kicker, headline, tone, size and open: the picture fills the stage's canvas, covering it cut to its middle (PictureFit::Cover) or whole inside it on the terminal ground (Contain, fit_picture); alt is said as an image to a screen reader; a LowerThird with the kicker and headline over its lower start corner, kept above what the stage holds at its foot, from a two-step slide's second step or as open says, and none without a headline. In src's place the app hands a texture it loaded, as egui's core loads no pictures by address (proposal f34)."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -28,7 +32,10 @@
     },
     "standsOn": {"default": "terminal"},
     "options": {
-        "src": {"type": "text", "does": "The picture's address."},
+        "src": {
+            "type": "text",
+            "does": "The picture's address. A renderer that loads no pictures by address may take the picture itself, as a texture the app loaded or the app's own drawing (sokkel-egui's proposal f34)."
+        },
         "alt": {"type": "text", "does": "What the picture shows, for a screen reader; empty when the headline says it."},
         "picture": {"type": "node", "does": "The app's own drawing in the picture's place."},
         "fit": {
@@ -78,5 +85,10 @@
         "glyphs": ["box"],
         "note": "From sokkel-tui's proposal, section c111."
     },
-    "drift": []
+    "drift": [],
+    "rendererSpecific": {
+        "sokkel-egui": [
+            "PictureSlide::texture takes a texture the app loaded and its size, and PictureSlide::picture the app's own drawing in its place: egui's core loads no pictures by address, so src is not taken (proposal f34)."
+        ]
+    }
 }

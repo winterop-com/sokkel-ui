@@ -4,11 +4,11 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "8567f05"},
+        "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "146be08",
-            "note": "The look drawn with the painter: the series order, grid lines, axes, tooltips, and 8 kinds from rows (bar, line, area, pie, donut, heatmap, scatter, and the treemap laid out and painted as ECharts'). The other kinds, statuses, steps, marks, and a legend that hides and emphasizes series are not drawn yet."
+            "as_of": "d501ba6",
+            "note": "The look drawn with the painter, and all 28 kinds as ChartKinds from rows: bar, line, area, pie, donut, heatmap, scatter, histogram, boxplot, waterfall, funnel, bullet, step, range, fan, stream, dual, linked, candlestick, radar, rose, gauge, rings, treemap, sunburst, sankey, calendar and parallel, on shared axes (axis.rs) with a second value axis lined up with the first. statuses in the status colors; steps dashed across with their figures (a bullet's bands, a gauge's colors); targets and marks dashed with their labels, the value axis reaching each target; dashed; palette, and colors with an alpha; format and unit; field_names; words over the English defaults, each word left in English read from the installed catalog (ChartWords::resolved). hidden and hovered on ChartSpec: a hidden series, slice, band or stage left out with the others keeping their colors and the axes fitting the rest; an emphasized one drawn whole and the others blurred as blurred says (a line at 20 percent, an area at 4, a bar or mark at 25, the waterfall's bars and the bullet's target ticks among them). The tooltip one popup on the popover's look, at least 144 wide, the title at the medium weight, swatches 10 square rounded radius-mini, the figures in the code face at 450; the axis pointer a dashed muted line over lines and a muted band at 14 percent behind bars. ChartLegend made of buttons: a press, Enter or Space hides an entry, struck through with a hollow swatch; hover or focus emphasizes it; each kind lists what the web's lists, nothing for a heatmap, box plot, gauge or calendar. The linked and candlestick kinds zoom by the slider under the last panel, a drag, a pinch or Ctrl and the wheel, opening on zoom; ohlc with its volume panel, and averages. Not yet: label; the chart is no node of its own to a screen reader, which hears its tooltip (its title and rows as one label) and its legend's entries."
         },
         "sokkel-tui": {
             "state": "partial",
@@ -99,7 +99,7 @@
                 "linked",
                 "candlestick"
             ],
-            "does": "How the rows are drawn. The same rows draw as any kind that reads their fields; a chart no kind draws becomes a new kind or an option on one, never a hand-built option.",
+            "does": "How the rows are drawn. The same rows draw as any kind that reads their fields; a chart no kind draws becomes a new kind or an option on one, never a hand-built option. A renderer that paints the kinds itself, from the numbers ECharts lays them out by, may: draw a half dial smaller where its box is less than about twice as wide as it is tall, so it keeps within its sides (sokkel-egui's proposal f82); overlap a sankey's bands by half a point, so no hairline of the card shows between them (f83); place a time axis' dates by time and write its labels as the rows give them, as many as fit (f85); and draw smooth as ECharts' smoothing or as a monotone cubic, which never passes above or below the figures it joins (f86).",
             "sokkel-ui": "ChartProps kind, the keys of KINDS (kinds/index.ts)"
         },
         "label": {"type": "text", "does": "What the chart shows, for a screen reader."},
@@ -150,7 +150,7 @@
         },
         "zoom": {
             "type": "rows",
-            "does": "The part of a linked or candlestick chart's shared axis in view at first, [from, to] in percent or the first and last category; it adds the zoom: a slider under the last panel, a drag across a panel, a pinch or Ctrl and the wheel, moving every panel together.",
+            "does": "The part of a linked or candlestick chart's shared axis in view at first, [from, to] in percent or the first and last category; it adds the zoom: a slider under the last panel, a drag across a panel, a pinch or Ctrl and the wheel, moving every panel together. On the web a finger dragged across the chart still scrolls the page; a native renderer, which gives a drag to one widget, gives it to the chart, a drag across the panels moving the part in view by mouse or finger, and may draw the slider's handles as its own grips (sokkel-egui's proposal f78).",
             "sokkel-ui": "ChartSpec zoom; panelZoom in kinds/panels.ts"
         },
         "format": {
@@ -159,9 +159,12 @@
         },
         "hidden": {
             "type": "rows",
-            "does": "The series hidden, held by the legend (or a frame) around the chart; hovered emphasizes one."
+            "does": "The series hidden, held by the legend (or a frame) around the chart; hovered emphasizes one. Both are state a renderer may hold with the spec or beside it, as long as the frame or the app's legend keeps them; an emphasis the legend answers may show a pass after it, where the legend is drawn under the chart (sokkel-egui's proposal f75)."
         },
-        "words": {"type": "node", "does": "The chart's words over the English defaults (ChartSpec words)."}
+        "words": {
+            "type": "node",
+            "does": "The chart's words over the English defaults (ChartSpec words). A word the app gives stands over the catalog's; a word left at its English default is read from the catalog (principle 24, sokkel-egui's proposal f87)."
+        }
     },
     "sizes": {
         "legend": {"gap": 4, "note": "The list: entries 4 apart across, 2 down."},
@@ -305,7 +308,7 @@
             "reached": "the pointer"
         },
         "blurred": {
-            "means": "Another series is emphasized: a line at 20 percent, an area at 4, a bar or point at 25.",
+            "means": "Another series is emphasized: a line at 20 percent, an area at 4, a bar or point at 25. It covers the marks a kind draws itself (a waterfall's bars, a bullet's target tick, OHLC bars), which wear a bar's or point's 25 percent, not ECharts' 10.",
             "reached": "hover or focus on another series or its legend entry",
             "effect": {"piece": "series", "opacity": 0.25}
         },
@@ -493,20 +496,30 @@
             "The legend's table mode is a DataTable, loaded the first time a legend is drawn as a table.",
             "Figures in the legend are written with en-US grouping until a locale arrives."
         ],
-        "sokkel-egui": ["Draws charts with its painter (principle 15): no second engine."]
+        "sokkel-egui": [
+            "Draws charts with its painter (principle 15): no second engine.",
+            "hidden and hovered are ChartSpec fields every kind reads. ChartPanel keeps a LegendState in egui's memory, answered each frame by its ChartLegend, and draws a copy of the spec with them; an app with its own legend keeps one too. Emphasis from the legend shows a frame after it answers, as the legend is drawn under the chart; the pointer over a point or a bar emphasizes its series at once (proposal f75).",
+            "ChartWords holds the English defaults: a word the app set stands, and a word still at its default is read from the catalog installed on the context (ChartWords::resolved, proposal f87)."
+        ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "gaps",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, Chart draws 7 of the 28 kinds from rows (bar, line, area, pie, donut, heatmap, scatter); there is no candlestick. ChartSpec has no statuses, steps, marks, targets, hidden or hovered; only LineChart draws a target line. The legend shows swatches and names but is not made of buttons: no hiding, no emphasis, no keyboard, and no hidden or blurred states. The tooltip writes figures in the help role, not the code face at 450, and its swatch is an 8 dot (spec 10). SERIES_ORDER and the grid line (border 65 percent into card, oklab) match."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "the zoom",
             "spec": "options.zoom: the window of a linked or candlestick chart's shared axis in view at first, and the zoom it adds, which chart's cells.note leaves without a reading yet.",
             "today": "As of fe1be36: every category is drawn and zoom is not read (proposal c101, open)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "label",
+            "spec": "label names the chart for a screen reader.",
+            "today": "As of d501ba6, ChartSpec takes no label and the chart is no AccessKit node of its own; a screen reader hears the tooltip, its title and rows said as one label, and the legend's entries."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "sunburst and calendar",
+            "spec": "As ECharts draws them: a slice of 18 degrees or more named along its ring, square cells.",
+            "today": "As of d501ba6, a sunburst names a slice along its ring only where the name fits it, leaving the rest unnamed; a calendar's cells stretch to the room (proposal f83)."
         }
     ]
 }

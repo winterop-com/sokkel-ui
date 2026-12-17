@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "aa720e2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "7cd68d3",
-            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles, the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Shell::rail(false) is railMode none: no rail, no drawer and no menu button at any width. Below 1024 the open panel is a sheet from the window's end on the scrim; a page's stated trail reaches the top bar from the frame before, the frame drawn again when it changes (proposal f4). Not yet: the panel's strip (panelStrip), ? and G sequences."
+            "as_of": "d501ba6",
+            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles (each the density's control square, 8 from the window's end), the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. Shell::rail(false) is railMode none: no rail, no drawer and no menu button at any width; Shell::collapsed narrows the rail. Below 1024 the open panel is a sheet from the window's end on the scrim; below 768 with Shell::panel_strip the side panel's tabs stand at the window's foot under the status line, each a Tab stop with its icon and label, a tab raising the panel as a sheet across the window under the top bar and the open tab lowering it (proposal f54). A page's stated trail reaches the top bar from the frame before, the frame drawn again when it changes (proposal f4). The keys: Shell::keys takes the app's bindings (KeyBinding) and hands back the ids pressed this pass, heard after the page has drawn (proposal f53): a symbol such as ? or / by the character typed, a letter by its key, a sequence (then) waiting a second for its second press, Escape dropping the wait, quiet in a field and under a dialog, popup, sheet or drawer unless the binding says otherwise (in_fields, in_dialogs); Shell::shortcuts opens the keyboard shortcuts dialog (ShortcutsDialog) on ?, every labelled binding grouped, the ungrouped under General, a sequence's presses with then between, then the app's own groups. Not yet: railMode hidden and phoneNav tabs."
         },
         "sokkel-tui": {
             "state": "built",
@@ -42,13 +42,13 @@
         "pageState": "What the page's read landed in, in the content's place: loading, failed, empty, or the content (parts/page-state).",
         "panel": "An optional side panel (parts/side-panel), or a screen's own handed to the shell while it is mounted (parts/shell-panel): a column at the content's end from 1024, a sheet below it, or tabs in a strip at the foot. From 1024 up to 1280 the rail narrows to its icons while the panel is open, so the page keeps its room. A side panel's head keeps room for the panel toggle only here; a panel placed in the page (a left one, or a second right one) keeps none.",
         "panelToggle": "A side panel's toggle in the window's top-right corner: over the top bar's end while the panel is closed or a sheet, in the panel header's corner while it is a column and open.",
-        "panelStrip": "Below 768, with panelStrip, the side panel's tabs in a strip at the window's foot under the status line, in the panel toggle's place: a tab raises the panel as a sheet over the window, switches it, or lowers it. It wears side-panel's paints.",
+        "panelStrip": "Below 768, with panelStrip, the side panel's tabs in a strip at the window's foot under the status line, in the panel toggle's place: a tab raises the panel as a sheet over the window, switches it, or lowers it. It wears side-panel's paints. Its tabs are the side panel's tab data (parts/side-panel's tabs): a renderer may learn them from the panel drawn unseen where the sheet would stand, and one with no roving tab index makes each tab a Tab stop, the arrows, Home and End still moving between them (sokkel-egui's proposal f54).",
         "foot": "The status line (parts/status-line), one row of fixed height, level with the rail's foot cell so the account and the status read as one bar. It draws the strip itself; the shell gives it the room and draws no strip of its own.",
         "palette": "The command palette over the page on Mod+K (parts/command-palette): places, the screen's commands and the app's search.",
         "settings": "The settings dialog over the page it was opened from, on its own route (parts/settings-dialog).",
         "appearance": "Light and dark (the scheme) are chosen in two places only: Settings › Appearance (with the theme, the density and the text size) and the command palette's appearance commands. The account menu's Appearance entry opens Settings at Appearance; it holds no scheme rows of its own. Never a scheme toggle in the top bar or in the account menu.",
         "dialog": "Every dialog over the page, the settings and shortcuts dialogs among them (parts/dialog).",
-        "shortcuts": "The keyboard shortcuts dialog, on ?.",
+        "shortcuts": "The keyboard shortcuts dialog, on ?. The bindings are data: where nothing is mounted (an immediate-mode or cell renderer) the app hands the shell its bindings each pass and hears back the ids of those that ran, heard once the page has drawn, so a control that takes a key for itself keeps it (sokkel-egui's proposal f53).",
         "drawer": "Below 768 the rail as a drawer from the top bar's menu button, drawn expanded, with the account."
     },
     "standsOn": {"default": "background"},
@@ -285,33 +285,23 @@
             "There are no URLs: a route is app state with a back stack; #/settings is the state settings-open with the page under it kept.",
             "Overlays: egui's Modal for dialogs and the drawer, Popup for menus; the page under them must refuse input.",
             "A native title bar can stay; a hidden one is the top strip, with egui's ViewportCommand::StartDrag.",
-            "A route change may move focus to the new page's heading as the frame sees fit; the wait is the renderer's own."
+            "A route change may move focus to the new page's heading as the frame sees fit; the wait is the renderer's own.",
+            "The app hands Shell::keys its bindings each frame and the shell hears them once the page has drawn, so a control that took a key for itself (a field, a list's arrows) has it first; the ids of those that ran come back in a list the app answers in the same frame. Under an overlay is egui's modal layer (a dialog, the palette), an open popup, or the shell's own sheet and drawer (proposal f53).",
+            "The panel strip learns its tabs from the side panel, drawn unseen where the sheet would stand while the sheet is down; the strip first stands the frame after, that frame laid out again, and a tab chosen there reaches the panel's active tab on its next pass. Every tab of the strip is a Tab stop, the arrows, Home and End moving between them (proposal f54)."
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "panel below 1024",
-            "spec": "A sheet from the right below breakpoint-lg; below 768 with panelStrip its tabs in a strip at the foot.",
-            "today": "As of 7cd68d3, below 1024 the open panel is a sheet from the window's end on the scrim, at most 48 short of its far edge, its head naming the shown tab; there is no panelStrip, so in the sheet no other tab can be chosen."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "panel toggle size",
-            "spec": "density.control square, 8 from the window's end.",
-            "today": "As of 7cd68d3, the shut toggle matches; the open one in the panel's corner is 28 square at every density (centered 24 from the end)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "keys",
-            "spec": "? opens the keyboard shortcuts dialog; G then a letter goes to a place.",
-            "today": "As of 7cd68d3, the frame has no shortcuts dialog on ? and no G sequences (the palette only draws a sequence's keys)."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "the sheet",
             "spec": "Below 1024 a sheet from the window's end, full height, the toggle over it.",
             "today": "As of 0b8d41c, the sheet the toggle raises below lg stands under the top bar, the toggle over the bar's end above the scrim; the sheet the panel strip raises below md runs across the window from under the top bar to the strip."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "rail modes and phone tabs",
+            "spec": "railMode hidden opens the rail as the drawer from the top bar's menu button at every width; phoneNav tabs stands the rail's first places as a tab bar along a phone's foot.",
+            "today": "As of d501ba6, Shell::rail(false) is none and Shell::collapsed narrows the rail; there is no hidden mode and no phone tab bar, so a phone reaches the places through the drawer alone."
         }
     ]
 }

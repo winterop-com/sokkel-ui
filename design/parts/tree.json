@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "72342c8",
-            "note": "Tree draws one choice, none, or several (boxes with a dash on a branch, or replace with Cmd and Shift), rename in place with its refusal, row toggles reached by Tab from the focused row alone, the tree one tab stop, a query with its match marked, icons, meta, lazy levels (loadChildren as Tree::lazy: the loading, failed with Try again, and empty rows; childrenVersion), the app's search over the whole hierarchy with each answer's trail, its searching, failed and empty notes, trails, unavailable rows with their reason, openOnChoose, cut at the end or before the tail, the row menu from its button and a right-click, drag moves with order's bands and a closed branch opening after 600 ms held, moves from the keyboard with Alt and the arrows said in words.moved, onDrop with accepts and nodeOf (a DragData from egui's drag and drop, or carried from the keyboard by another part's grip). Not yet: a single choice made outside does not open the tree down to it; the row's words do not fade under the actions button; every row is drawn, none windowed, so a tree of tens of thousands of rows is slow; a screen reader can focus only the tree's one stop, egui having no focusable-but-not-tabbable widget, and reaches the other rows with the arrows."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "Tree draws one choice, none, or several (boxes with a dash on a branch, or replace with Cmd and Shift), rename in place with its refusal, row toggles reached by Tab from the focused row alone, the tree one tab stop, a query with its match marked, icons, meta, lazy levels (loadChildren as Tree::lazy: the loading, failed with Try again, and empty rows; childrenVersion), the app's search over the whole hierarchy with each answer's trail, its searching, failed and empty notes, trails, unavailable rows with their reason, openOnChoose, cut at the end or before the tail, the row menu from its button and a right-click, drag moves with order's bands and a closed branch opening after 600 ms held, moves from the keyboard with Alt and the arrows said in words.moved, onDrop with accepts and nodeOf (a DragData from egui's drag and drop, or carried from the keyboard by another part's grip). Built since (to d501ba6): the first choice, and one changed from outside, opens the levels above it and is scrolled to and made the tree's stop, the focus left where it is, a choice not loaded yet opened to when it arrives; while the actions button shows, the row's words fade out under it (toggles moved 24 over for it); only the rows in view and a few round them are drawn, the rest holding their place, save the stop and a row being renamed or dragged. A screen reader focuses the tree's one stop and reaches the other rows with the arrows (proposal f61)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -28,7 +28,7 @@
     },
     "anatomy": {
         "tree": "The list of visible rows, top to bottom in the body text; past 200 visible rows only those in view of the nearest scrolling box (and 12 above and under) are drawn, the list keeping the whole height.",
-        "row": "One node, 32 tall, corners radius-md, indented 16 a level from 4 at the top, 8 at its end: the toggle, its icon, its checkbox (multiple choice with toggle), its label, then its reason when shut and its meta, 6 apart; then its row toggles and its actions button.",
+        "row": "One node, 32 tall, corners radius-md, indented 16 a level from 4 at the top, 8 at its end: the toggle, its icon, its checkbox (multiple choice with toggle), its label, then its reason when shut and its meta, 6 apart; then its row toggles and its actions button. A renderer with no focus that Tab passes by and a screen reader still reaches may make the tree's one stop the only focusable node, the arrows moving the focus row by row, each row named as a tree item with its chosen state (sokkel-egui's proposal f61).",
         "toggle": "Before a branch's label: a 20 square button with a chevron at 14 that points right while closed and turns down while open; a leaf keeps the room empty. A branch is a node given a list of children, even an empty one, or marked hasChildren; a leaf has neither. Out of the tab order.",
         "icon": "The node's icon before its label, 16, in the muted ink; an open branch shows its openIcon.",
         "checkbox": "In multiple choice with selectionBehavior toggle: a 16 checkbox before the label, ticked when chosen, a dash when the branch holds choices below it but is not chosen; shut with the row. A press on it flips it as Cmd does.",
@@ -511,15 +511,9 @@
             "moveTreeNode applies an onMove to a tree held whole."
         ],
         "sokkel-egui": [
-            "Tree::show draws the rows and gives back a TreeResponse: the node chosen, a node moved by dragging and a menu entry pressed; movable(can_move), actions, order, choosing(false) and query are its options."
+            "Tree::show draws the rows and gives back a TreeResponse: the node chosen, a node moved by dragging and a menu entry pressed; movable(can_move), actions, order, choosing(false) and query are its options.",
+            "egui has no widget a screen reader focuses that Tab passes by, so only the tree's stop is focusable: a reader hears the stop and moves with the arrows, which move the focus row by row, each named as a tree item with its chosen state (proposal f61)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "partly built",
-            "spec": "This spec.",
-            "today": "As of 72342c8: Tree draws one choice, none, or several (boxes with a dash on a branch, or replace with Cmd and Shift), rename in place with its refusal, row toggles reached by Tab from the focused row alone, the tree one tab stop, a query with its match marked, icons, meta, lazy levels (loadChildren as Tree::lazy: the loading, failed with Try again, and empty rows; childrenVersion), the app's search over the whole hierarchy with each answer's trail, its searching, failed and empty notes, trails, unavailable rows with their reason, openOnChoose, cut at the end or before the tail, the row menu from its button and a right-click, drag moves with order's bands and a closed branch opening after 600 ms held, moves from the keyboard with Alt and the arrows said in words.moved, onDrop with accepts and nodeOf (a DragData from egui's drag and drop, or carried from the keyboard by another part's grip). Not yet: a single choice made outside does not open the tree down to it; the row's words do not fade under the actions button; every row is drawn, none windowed, so a tree of tens of thousands of rows is slow; a screen reader can focus only the tree's one stop, egui having no focusable-but-not-tabbable widget, and reaches the other rows with the arrows."
-        }
-    ]
+    "drift": []
 }

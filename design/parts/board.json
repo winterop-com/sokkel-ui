@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "df9c8f2"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "2cd5396",
-            "note": "Board, BoardColumn and BoardCard in crates/core/src/widgets/board.rs: columns 288 wide on the muted ground with the head's icon, title and count, an empty column's words; cards with the title on up to three lines, the due date and the assignee, the menu behind a button shown on hover; a card dragged from anywhere fades, a copy follows the pointer and a line shows where it lands. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected, the grips and every key, locked zones and columns, canDrop and moving columns."
+            "as_of": "d501ba6",
+            "note": "Board, BoardColumn, BoardCard, BoardLane, BoardHead and BoardZone in crates/core/src/widgets/board.rs. Cards: the code in the code face, muted and cut short; labels as small chips in their kind's wash and ink (the name picks the kind unless BoardLabel::color is given); the due date (DueText), the comment and checklist counts in the foot (the checklist in good-ink once done, each with its tooltip) and the assignee; title_lines 1 to 4 (3 by default), the whole title on hover once cut; selected (a primary edge and a 1 ring of primary) and locked. The whole card is one control a press, Enter or Space opens (CardResponse::opened), ringed on focus; Tab reaches the card, its grip (Move {card}) and its menu, the grip and menu shown on hover or focus from md up. Columns 288 wide (column_width) on the muted ground with the head's icon, title and count; limit (count / limit, the warning wash and ink past it, its tooltip), empty in a dashed box, the zone at least 80 tall and washed in primary/5 while a card is over it, actions at the head's end, foot under the cards, locked, label. Board: can_drop, align, column_moves (a column dragged by its head or grip with the line beside where it lands, Left and Right from the keyboard), scrolling sideways and toward an edge a card is carried near; BoardResponse answers moved and column_moved. Lanes (Board::lanes) with the heads row kept in view as the board scrolls down, each BoardLane's fold button, title and count kept in view as it scrolls sideways (LaneResponse::collapsed). The keyboard carry: Space or Enter on a grip picks the card up, Up and Down step along its zone's places and past the ends to the zone above or below, Left and Right to the nearest zone that way, Space or Enter lets it go, Escape puts it back (and puts back a pointer drag). A finger drags a card at once (proposal f68); the keyboard carry steps by places (f70). Not yet: the steps of a drag said to a screen reader (f69); a column's zone does not scroll on its own, its cards cut at the column's foot; the due date says DueText's own words, not words.due and words.dueTitle."
         },
         "sokkel-tui": {
             "state": "built",
@@ -40,7 +40,7 @@
         "empty": "An empty zone's words (empty), centered in a dashed box.",
         "columnFoot": "The app's foot under the zone, such as an Add item button.",
         "dropLine": "A 2 line in primary where a carried card would land: above the card it would land before, or at the zone's end; between two columns for a column carried there.",
-        "card": "One work item on the card ground, a 1px border-strong edge, corners by radius-surface and elevation-surface under it. The whole card is one control that opens the item (onSelect); selected marks the open one.",
+        "card": "One work item on the card ground, a 1px border-strong edge, corners by radius-surface and elevation-surface under it. The whole card is one control that opens the item (onSelect); selected marks the open one. A renderer whose drag starts as soon as a finger moves on a card (with no hold before it) lets the board scroll from outside its cards (sokkel-egui's proposal f68).",
         "code": "With code, the item's code above its title in the code face, cut short on one line.",
         "cardTitle": "The title on up to titleLines lines (3 by default), cut short with its whole text on hover.",
         "grip": "On a board, beside the menu: the drag grip a keyboard picks the card up by, named words.move; from md up shown while the card is hovered or the grip has focus.",
@@ -362,7 +362,7 @@
         },
         {
             "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
-            "does": "Carries the picked-up card between the cards and the columns, the line showing where it would land; past the last card to its zone's end.",
+            "does": "Carries the picked-up card between the cards and the columns, the line showing where it would land; past the last card to its zone's end. A renderer may step the card by the places themselves rather than move a copy and find the place under it: Up and Down along the zone's places and past its ends to the zone above or below, Left and Right to the nearest zone that way, a locked zone passed by (sokkel-egui's proposal f70).",
             "when": "a card is picked up"
         },
         {
@@ -442,14 +442,32 @@
             "A card's control is a button covering the card (aria-pressed for selected), its words in a visually hidden span; the head's grip and menu stand over it. Anything marked data-no-drag keeps its own press.",
             "The title's whole text is its title attribute once it is cut short (useClamped).",
             "The due date is DueText; the assignee PersonAvatar at xs."
+        ],
+        "sokkel-egui": [
+            "Board::show answers a BoardResponse (moved, column_moved); BoardMove carries from and before. A card answers a CardResponse (opened), a lane a LaneResponse (collapsed).",
+            "egui hears a touch as a pointer with no hold before a drag, so on a touch screen a card lifts as soon as the finger moves on it, and the board scrolls by its scroll bars or from an empty part of a column (proposal f68).",
+            "egui's AccessKit tree has no live region a part can speak into, so the board names what a screen reader reaches instead: each card's control by its code or title, its grip Move {card}, a column's grip Move {column}, a lane's fold button by collapse or expand (proposal f69; the steps of a drag unsaid are drift).",
+            "A card carried from the keyboard steps by places, not by a copy and the pointer's geometry: Up and Down along the zone's places, past its first or last to the open zone above or below, Left and Right to the nearest zone that way at the place level with the line; a locked zone is passed by, and a place can_drop refuses shows no line. The card fades in its place while the line shows where it lands (proposal f70)."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "much of the board not yet",
-            "spec": "This spec.",
-            "today": "As of 2cd5396, egui's board draws columns, their heads (icon, title, count without a limit), an empty column's words, and cards with the title, due date, assignee and a hover menu, dragged by the pointer. Not yet: the code, labels, comment and checklist counts, the limit, lanes, selected and onSelect, the grips and every key, locked, canDrop and onColumnMove."
+            "what": "a column's zone",
+            "spec": "A column is as tall as its cards up to the room it is given, and its zone scrolls on its own.",
+            "today": "As of d501ba6, the zone does not scroll on its own: its cards are cut at the column's foot."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the due date's words",
+            "spec": "The card's due and dueTitle words.",
+            "today": "As of d501ba6, DueText's own words."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the steps of a drag",
+            "spec": "A screen reader hears each step of a carry: picked up, over a place, let go, put back.",
+            "today": "As of d501ba6, the steps are not said: egui's AccessKit tree has no live region, so the board names its controls (a card, its grip Move {card}, a column's grip, a lane's fold button) and the place a carried card would land is drawn, not said (proposal f69)."
         }
     ]
 }

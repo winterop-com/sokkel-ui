@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "The tree in the code face on 20 tall lines, folding under a 14 chevron, counts when folded, the guide line, scalars inked by type, open and limit with the step. Not yet: focus rings, the step's hover and name, grouped counts, the key 16 in."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "The tree in the code face on 20 tall lines, folding under a 14 chevron, the key 16 in level with a leaf's, counts when folded 4 in from each bracket and grouped (1,200), the guide line, scalars inked by type (strings breaking at any character), open and limit with the step. Each node and the step is a Tab stop, Enter or Space pressing it, ringed on its own edge while it has the keyboard's focus; a node washes in hover under the pointer and the step underlines in primary-ink; the step names itself as a button. Words from the catalog (jsonTree.*) unless given (JsonTreeWords). A folded list says words.items, as sokkel-ui's JsonTree writes it (proposal f60)."
         },
         "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."}
     },
@@ -26,7 +26,7 @@
         "disclosure": "The chevron at the node's start, 14 square: pointing right while folded, turned 90 degrees down while open.",
         "key": "An entry's name in an object, followed by a colon and a space. A list's entries have none.",
         "bracket": "The opening and closing brackets, { } for an object and [ ] for a list.",
-        "count": "Folded only: how many entries the node holds between its brackets, 4 in from each: the words.keys phrase for an object, the bare number for a list.",
+        "count": "Folded only: how many entries the node holds between its brackets, 4 in from each: words.keys for an object, words.items for a list ([ 3 items ]), the number grouped as the locale groups it (1,200 items), as sokkel-ui's JsonTree writes it (sokkel-egui's proposal f60).",
         "entries": "An open node's entries one under the other, 7 in from the node's start behind a 1px guide line, then 4 more.",
         "guide": "The 1px line in border down the open node's entries, under its disclosure.",
         "leaf": "A string, number, boolean or null entry: 16 in, where a node's key starts after its disclosure, its key then its value.",
@@ -179,12 +179,5 @@
             "className lays the tree out in its container."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "gaps",
-            "spec": "This spec.",
-            "today": "As of ebf2a56, JsonTree draws the spec's lines, chevron, guide, inks, open and limit. Not yet: a node's key 14 in after its chevron (spec 16, level with a leaf); the folded count padded by a space each side (spec 4); counts and Show {count} more written without grouping (1200, spec 1,200); no focus ring on a node or the step; the step has no hover underline and does not name itself to a screen reader."
-        }
-    ]
+    "drift": []
 }

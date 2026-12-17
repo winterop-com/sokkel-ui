@@ -73,7 +73,11 @@
             "default": false,
             "does": "Offers expand, which opens the content in a full-screen dialog; with expanded and onExpandedChange the app holds it, as when its own menu opens it."
         },
-        "fullscreen": {"type": "boolean", "default": false, "does": "Expanding also takes the screen."},
+        "fullscreen": {
+            "type": "boolean",
+            "default": false,
+            "does": "Expanding also takes the screen. The web's: where the window is the app's (a native window), whether an expanded panel takes the screen is the app's (sokkel-egui's proposal f77)."
+        },
         "loading": {
             "type": "boolean",
             "default": false,

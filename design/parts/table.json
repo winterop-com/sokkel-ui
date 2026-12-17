@@ -10,9 +10,9 @@
             "note": "Drawn from the spec. The counts in its English words follow the app's locale (LocaleProvider) where the catalog does not say the word, as the catalog's words do."
         },
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "e40508c",
-            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; as of e40508c rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop. Not yet: row actions with their label, always shown, or shut with a reason."
+            "state": "built",
+            "as_of": "d501ba6",
+            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop. Built since (to d501ba6): a row's own actions (MenuItem::inline) on every row with inline_actions_always, as well as on hover; a labeled one an xs ghost button with its label (MenuItem::inline_label); a shut one (disabled_because) faded, taking no press, its reason in its tooltip; stacked rows and cards carry them on the title line before the menu's button."
         },
         "sokkel-tui": {
             "state": "built",
@@ -701,15 +701,9 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "row actions: label, always, reason",
-            "spec": "Row actions drawn with their label (inline label), shown always (inlineActions), and shut with a reason said in the menu and the row button's tooltip.",
-            "today": "As of e40508c: not drawn."
-        },
-        {
-            "renderer": "sokkel-egui",
             "what": "an empty table's bar",
             "spec": "An empty table whose bar would hold only the columns button draws no bar, unless bar is true.",
-            "today": "As of e40508c: the bar is drawn over an empty table."
+            "today": "As of d501ba6: the bar is drawn over an empty table."
         },
         {
             "renderer": "sokkel-tui",
