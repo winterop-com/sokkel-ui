@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e53881b"},
         "sokkel-egui": {
-            "state": "partial",
+            "state": "built",
             "as_of": "d2c60e2",
-            "note": "DockLayout is in the add-on crate sokkel-egui-dock, on egui_dock, so core carries no engine. It draws the panes with tabs dragged between them, resizable edges (the arrows step 16, Home and End to the least and the most, a double click or Enter back to the side's default), the place a dragged tab would land drawn by the part as for the keyboard (the insert line at a tab's start, a pane taking hover with its ring, never the documents, where a tab let go goes back), an empty pane's drop edge (32, the drop word in muted-foreground) while a tab is carried, a drop on it or on a folded strip, a strip's button dragging as its panel's tab, a finger picking a tab or a strip's button up once it has held still 300 ms within 8 (a swipe sooner drags nothing), a tab carried from the keyboard (Space or Enter on the shown tab, the arrows to the nearest tab, pane, strip or drop edge, Space or Enter to let go, Escape to put it back), a pane's tabs standing as their icons, each title in a tooltip and as the tab's name, when the titles do not fit its strip and every panel there has one, the shown panel's actions in its pane's header, the reopen menu, the pane menu, fold and restore, folded strips, maximize on a double click and restore on Escape, bottomSpan (DockBottomSpan::Full), a pane opened over the documents on a phone, and the layout as plain data with dock_layout and dock_layout_reduce, held by the app (DockLayout::new) or by the part (DockLayout::own, default_value) and remembered under an id (remember, in egui's persisted memory under dock-layout.<id>, which eframe keeps in the app's storage), followed by every other window of the app that draws it, which is asked to draw again on a change. Not yet: a docked tab held still under a finger lifts with the finger's first move after the hold rather than as the hold ends (egui_dock starts a drag only as the pointer moves); two running copies of the app share the layout only through what eframe saves (proposal f90)."
+            "note": "DockLayout is in the add-on crate sokkel-egui-dock, on egui_dock, so core carries no engine. It draws the panes with tabs dragged between them, resizable edges (the arrows step 16, Home and End to the least and the most, a double click or Enter back to the side's default), the place a dragged tab would land drawn by the part as for the keyboard (the insert line at a tab's start, a pane taking hover with its ring, never the documents, where a tab let go goes back), an empty pane's drop edge (32, the drop word in muted-foreground) while a tab is carried, a drop on it or on a folded strip, a strip's button dragging as its panel's tab, a finger picking a tab or a strip's button up once it has held still 300 ms within 8 (a swipe sooner drags nothing), a tab carried from the keyboard (Space or Enter on the shown tab, the arrows to the nearest tab, pane, strip or drop edge, Space or Enter to let go, Escape to put it back), a pane's tabs standing as their icons, each title in a tooltip and as the tab's name, when the titles do not fit its strip and every panel there has one, the shown panel's actions in its pane's header, the reopen menu, the pane menu, fold and restore, folded strips, maximize on a double click and restore on Escape, bottomSpan (DockBottomSpan::Full), a pane opened over the documents on a phone, and the layout as plain data with dock_layout and dock_layout_reduce, held by the app (DockLayout::new) or by the part (DockLayout::own, default_value) and remembered under an id (remember, in egui's persisted memory under dock-layout.<id>, which eframe keeps in the app's storage), followed by every other window of the app that draws it, which is asked to draw again on a change. A docked tab held still under a finger lifts with the finger's first move after the hold, and two running copies of the app share the layout through what eframe saves, as the spec allows (proposal f90)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -55,7 +55,7 @@
         "onValueChange": {"type": "callback", "does": "Hears every change of the layout, whoever made it, made whole."},
         "id": {
             "type": "text",
-            "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id), so it outlasts a reload and follows another tab; unused while value holds it."
+            "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id), so it outlasts a reload and follows another tab; unused while value holds it. A native renderer keeps it where its toolkit keeps an app's state between runs (egui's persisted memory), and the app's other windows that draw it follow it; two running copies of a native app are not a browser's two tabs, and each reads what the other saved at its next start (sokkel-egui's proposal f90)."
         },
         "bottomSpan": {
             "values": ["documents", "full"],
@@ -109,7 +109,7 @@
         },
         "dragging": {
             "means": "A tab is being dragged: a copy of its title follows the pointer on a card, the tab itself is drawn at half opacity, and every empty pane shows its drop edge.",
-            "reached": "a press that moves on a tab or a strip button, a finger held still on one, Space or Enter on the shown tab"
+            "reached": "a press that moves on a tab or a strip button, a finger held still on one (where the drag engine starts a drag only on a move, the tab lifts with the finger's first move after the hold, and a move sooner drags nothing: sokkel-egui's proposal f90), Space or Enter on the shown tab"
         },
         "dropOver": {
             "means": "A dragged tab is over a pane, a strip or a drop edge, which it would join at its end: the place takes hover with a 2 wide ring inside it in ring.",
@@ -293,15 +293,10 @@
             "While a tab is carried from the keyboard the focus rests on the workspace, since Base UI's tablist would otherwise take the arrows."
         ],
         "sokkel-egui": [
-            "DockLayout lives in the add-on crate sokkel-egui-dock, on egui_dock, not in core, so core carries no third-party engine (one engine per job); an app adds the crate to have it. egui_dock draws the tabs, their dragging, the edges and the drop highlight in tokens; the crate draws each pane's end buttons, the folded strips and the phone's pane over the documents."
+            "DockLayout lives in the add-on crate sokkel-egui-dock, on egui_dock, not in core, so core carries no third-party engine (one engine per job); an app adds the crate to have it. egui_dock draws the tabs, their dragging, the edges and the drop highlight in tokens; the crate draws each pane's end buttons, the folded strips and the phone's pane over the documents.",
+            "A docked tab's drag is egui_dock's, which starts only as the pointer moves: a finger that has held still 300 ms within 8 lets it drag, and it lifts with the finger's first move after the hold; a folded strip's button, the crate's own, lifts as the hold ends.",
+            "The layout remembered under an id is kept in egui's persisted memory under dock-layout.<id>, which eframe saves with the app's storage: every window of the app that draws it reads it again as it draws and is asked to draw again on a change, and a second running copy of the app reads it at its next start."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "a held tab and other windows",
-            "spec": "A finger held still on a tab picks it up (states.dragging); the remembered layout follows another tab of the app (options.id).",
-            "today": "As of d2c60e2, a docked tab lifts with the finger's first move after the 300 ms hold, as egui_dock starts a drag only as the pointer moves (a strip's button lifts as the hold ends); the layout follows the app's other windows, and two running copies of the app share it only through what eframe saves (proposal f90)."
-        }
-    ]
+    "drift": []
 }

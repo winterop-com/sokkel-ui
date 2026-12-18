@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e16439e"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "SchemaForm draws the grid layout and the inline one (SchemaFormLayout::Inline: a PropertyGroup of PropertyRows at the small size, each nested object a ComponentSection, a boolean a bare Switch, a number scrubbed by dragging its label), its issue marks, the gap the marks' strip keeps before the fields (marks, off for an inspector), and the vector, color, slider and reference widgets chosen as the web chooses them (x-widget, format color, a list of two to four numbers; the slider an editable inline SliderField on a number with both bounds; references narrowed by x-accept, or answered by the app's search with reference_search). An inline row's label carries its description on hover, a star when required and an untitled key in mono. Not yet: a pattern its engine cannot read passes the value, where the spec has the unchecked banner."
+            "state": "built",
+            "as_of": "2668f52",
+            "note": "SchemaForm draws the grid layout and the inline one (SchemaFormLayout::Inline: a PropertyGroup of PropertyRows at the small size, each nested object a ComponentSection, a boolean a bare Switch, a number scrubbed by dragging its label), its issue marks, the gap the marks' strip keeps before the fields (marks, off for an inspector), and the vector, color, slider and reference widgets chosen as the web chooses them (x-widget, format color, a list of two to four numbers; the slider an editable inline SliderField on a number with both bounds; references narrowed by x-accept, or answered by the app's search with reference_search). An inline row's label carries its description on hover, a star when required and an untitled key in mono. A pattern its engine cannot read (a look-around or a back-reference), or one whose test runs out of steps, leaves the value unchecked: one critical issue at the root, said in the banner over the fields with the pattern and why on a line under it, and blocking holds, so the form is not sent (2668f52)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -272,13 +272,5 @@
             "The checker is ajv, loaded when the first form is drawn; a page with a Content Security Policy needs 'unsafe-eval' for it.",
             "words.say and words.issues say each schema issue; words.secret and words.count reach the secret fields and the issue count; the issue mark's words are its own (issueMark.*)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "an unreadable pattern",
-            "spec": "A pattern the renderer's engine cannot read leaves the value unchecked: the unchecked banner, the form not sent.",
-            "today": "As of d501ba6, a pattern its own engine cannot read is passed by: the value counts as matching and no banner shows, so the form fails open."
-        }
-    ]
+    }
 }

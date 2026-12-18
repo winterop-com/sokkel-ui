@@ -11,8 +11,8 @@
         },
         "sokkel-egui": {
             "state": "built",
-            "as_of": "d501ba6",
-            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop. Built since (to d501ba6): a row's own actions (MenuItem::inline) on every row with inline_actions_always, as well as on hover; a labeled one an xs ghost button with its label (MenuItem::inline_label); a shut one (disabled_because) faded, taking no press, its reason in its tooltip; stacked rows and cards carry them on the title line before the menu's button."
+            "as_of": "b1b10b5",
+            "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop. Built since (to d501ba6): a row's own actions (MenuItem::inline) on every row with inline_actions_always, as well as on hover; a labeled one an xs ghost button with its label (MenuItem::inline_label); a shut one (disabled_because) faded, taking no press, its reason in its tooltip; stacked rows and cards carry them on the title line before the menu's button. Built since (to a7d7635): a stacked row's lead at its own height, at least the title's line (a name over its code and two lines of words measured as drawn): on a labeled card the title's line grows to its tallest lead, the title, the box, the grip, the tree's control and the menu on its middle, the card as tall as its values take; in the compact layout (Table::stacked_row) the lead stands from the line's top and the row grows where the lead is taller than the title and its facts. StackPlace::End puts a column at the end of the title's line before the menu (and the row's own actions), each value as wide as it is, 8 apart, together at most half the line, the title giving way 8 before them, centered on the line; the title is the first column that is neither a lead nor an end value. A card's line puts its value 12 after the column of names (cardLabelGap). Story Patterns/Data table stacked card. Built since (to b1b10b5): a free title (Column::stack_title with StackTitle::Free, the web's stackTitle free) drawn as it is, as tall as it needs (words wrapped, a name over its code never cut, or the app's own slot), 2 over and under it, the card or compact row growing with it, the box, the grip, the tree's control, the end values and the menu at the top of its line and the leads from its top; the app's own Cell::Slot drawn in stacked rows and cards, measured as it draws: as a lead (a cover) at the size it draws, at most its column's width and at least the title's line, as the title, and as an end value as wide as it draws. Story Patterns/Data table stacked free title."
         },
         "sokkel-tui": {
             "state": "built",
@@ -714,24 +714,6 @@
             "what": "an empty table's bar",
             "spec": "An empty table whose bar would hold only the columns button draws no bar, unless bar is true.",
             "today": "As of c350c86: the bar is drawn over an empty table."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "a lead taller than the title's line",
-            "spec": "A stacked card's lead stands at its own height, at least the title's line, the title centered on it, and a card with leads is as tall as its values take.",
-            "today": "As of f8d12ea, Table::stacked_row draws the leads and the title on a 24 line at a fixed row height, so a lead taller than the line (a cover, a name over its code) runs past it."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "a stacked card's end values",
-            "spec": "A column stacked at the end (stack end) stands at the end of the title's line, before the menu, as wide as it is up to half the line; the title is the first column that is neither a lead nor an end value.",
-            "today": "As of af13ff0, StackPlace has no End: such a column has no place to say it, and is drawn as a line."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "a stacked line's name and value 12 apart",
-            "spec": "A stacked line's value stands 12 after the column of names (cardLabelGap).",
-            "today": "As of af13ff0, Table::stacked_row puts the value 8 after the names."
         }
     ]
 }

@@ -5,14 +5,14 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {
-            "state": "partial",
-            "as_of": "e38dfac",
-            "note": "The presenter's own window (presenterWindow) is not built as of e38dfac; it lands in sokkel-ui in this round."
+            "state": "built",
+            "as_of": "3c8e2c0",
+            "note": "presenterWindow as of 3c8e2c0 (sokkel-ui PR 1151): the presenter's view in a window of its own, opened with window.open and drawn from the one deck through a portal."
         },
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "62cce70",
-            "note": "Deck::new(id, slides) with stop or default_stop, view or default_view, timed(cues, position), seekable, captions(captions, style), captions_on, elapsed, progress, controls, fill, fullscreen, foot and words (DeckWords, deck.* from the catalog), the app drawing each slide and its overlay on the stage through a closure given the SlideView (proposal f35): the stage 16:9 at the deck's width, or filling its height with fill and in full screen, the slide letterboxed; the progress line 4 along the stage's foot in deck.base.rest.progress, filled in its mark as far through the steps as it stands, eased; the controls 8 under it, ghost icon buttons at control-sm (previous, next, the counter 3 / 8 with the number at 500 in foreground, and at the end captions when it has captions, the presenter view and full screen). The keys (deck_key_action: the arrows, PageUp, PageDown, Space, Shift+Space, Home, End, F, P and C, none with Ctrl, Alt or the command key) work while the stage or one of its buttons has the focus; the stage is one stop, ringed, named Slide 3 of 8: its title. Step 2 of 4. Live, the stop moves and DeckResponse answers slide_changed, step_changed and view_changed; timed, the cue in force sets the stop, the keys and buttons answer seek (off with seekable false), and the caption at the position is drawn by the video player's painter (captions::paint_cue) 2.5% of the canvas from the stage's foot (16 at the least), at most 85% wide, its two lines held for a lower third. Full screen and the captions' on and off are asked of the app (DeckResponse::fullscreen and captions, proposal f36); in the audience's full screen the stage stands alone on the terminal ground and a press on its start third goes back, elsewhere on. The presenter view: the stage at two thirds and the aside beside it from 768, under it narrower, with the next stop as a small stage or a dashed box saying words.end, the notes (words.noNotes without), scrolling where the deck fills its room, and the facts (slideOf, stepOf, elapsed from the app's clock). A polite live region says where the deck stands (Slide 3 of 8: its title. Step 2 of 4) as it moves, whatever moved it: a key, a button or a cue. The slide's words are read inside the stage's group; a preview stage (the presenter's next stop) is hidden from a screen reader."
+            "state": "built",
+            "as_of": "9f7f80e",
+            "note": "Deck::new(id, slides) with stop or default_stop, view or default_view, timed(cues, position), seekable, captions(captions, style), captions_on, elapsed, progress, controls, fill, fullscreen, foot and words (DeckWords, deck.* from the catalog), the app drawing each slide and its overlay on the stage through a closure given the SlideView (proposal f35): the stage 16:9 at the deck's width, or filling its height with fill and in full screen, the slide letterboxed; the progress line 4 along the stage's foot in deck.base.rest.progress, filled in its mark as far through the steps as it stands, eased; the controls 8 under it, ghost icon buttons at control-sm (previous, next, the counter 3 / 8 with the number at 500 in foreground, and at the end captions when it has captions, the presenter view and full screen). The keys (deck_key_action: the arrows, PageUp, PageDown, Space, Shift+Space, Home, End, F, P and C, none with Ctrl, Alt or the command key) work while the stage or one of its buttons has the focus; the stage is one stop, ringed, named Slide 3 of 8: its title. Step 2 of 4. Live, the stop moves and DeckResponse answers slide_changed, step_changed and view_changed; timed, the cue in force sets the stop, the keys and buttons answer seek (off with seekable false), and the caption at the position is drawn by the video player's painter (captions::paint_cue) 2.5% of the canvas from the stage's foot (16 at the least), at most 85% wide, its two lines held for a lower third. Full screen and the captions' on and off are asked of the app (DeckResponse::fullscreen and captions, proposal f36); in the audience's full screen the stage stands alone on the terminal ground and a press on its start third goes back, elsewhere on. The presenter view: the stage at two thirds and the aside beside it from 768, under it narrower, with the next stop as a small stage or a dashed box saying words.end, the notes (words.noNotes without), scrolling where the deck fills its room, and the facts (slideOf, stepOf, elapsed from the app's clock). A polite live region says where the deck stands (Slide 3 of 8: its title. Step 2 of 4) as it moves, whatever moved it: a key, a button or a cue. The slide's words are read inside the stage's group; a preview stage (the presenter's next stop) is hidden from a screen reader. The presenter's own window (to 9f7f80e, its PR 131): Deck::presenter_window(true), the web's presenterWindow, opens the presenter view in a native window of its own beside the app's (an egui viewport drawn with the deck, Context::show_viewport_immediate, 1120 by 720 at first, titled words.presenter), the deck in the app then showing the slide alone; the window draws the same deck in the same pass (the stage at two thirds, the aside and the controls, on the page's ground, 16 in), so the slide, the step, the captions, the notes and the time are the same in both; the deck's keys work in either window, in the window wherever its focus is, F and the full screen button there asking that window for full screen (ViewportCommand::Fullscreen), and P, the button or closing the window go back to the audience view; the deck not drawn closes it. Where egui opens no second window (Context::embed_viewports, as on the web), the presenter view shows in the deck. Story Presentation/Deck/Presenter window."
         },
         "sokkel-tui": {
             "state": "built",
@@ -233,18 +233,12 @@
         ],
         "sokkel-egui": [
             "Deck::show takes what the deck must know of each slide (DeckSlide: its steps, notes and title) and a closure that draws slide index on the stage at the SlideView it is given, called again for the presenter's next stop with view.preview set; an overlay is drawn by the same closure (proposal f35).",
-            "A native window's full screen and the viewer's caption settings are the app's: Deck answers fullscreen and captions in DeckResponse and draws as Deck::fullscreen, Deck::captions_on and the CaptionStyle it is given say (proposal f36)."
+            "A native window's full screen and the viewer's caption settings are the app's: Deck answers fullscreen and captions in DeckResponse and draws as Deck::fullscreen, Deck::captions_on and the CaptionStyle it is given say (proposal f36).",
+            "presenterWindow is Deck::presenter_window: the presenter's window is an immediate egui viewport (eframe's second native window) drawn in the deck's own pass, so it needs no copy of the deck; its full screen is that window's own (ViewportCommand::Fullscreen), not the app's. Where viewports are embedded (Context::embed_viewports, as on the web), the presenter view stays in the deck."
         ],
         "sokkel-tui": [
             "A terminal has one screen and no second window: presenterWindow does not apply, and the presenter view is drawn in the deck's room (principle 25)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the presenter's own window",
-            "spec": "With presenterWindow, the presenter view opens in a window of its own beside the audience's, kept in step with the deck, the keys working in either window, closing it going back to the audience view.",
-            "today": "As of 62cce70, the presenter view is drawn in the deck alone. egui can open a second native window (a viewport, eframe's show_viewport_immediate or show_viewport_deferred), so it is not forced to (principle 25: partial)."
-        }
-    ]
+    "drift": []
 }

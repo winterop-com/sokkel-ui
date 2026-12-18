@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "The look drawn with the painter, and all 28 kinds as ChartKinds from rows: bar, line, area, pie, donut, heatmap, scatter, histogram, boxplot, waterfall, funnel, bullet, step, range, fan, stream, dual, linked, candlestick, radar, rose, gauge, rings, treemap, sunburst, sankey, calendar and parallel, on shared axes (axis.rs) with a second value axis lined up with the first. statuses in the status colors; steps dashed across with their figures (a bullet's bands, a gauge's colors); targets and marks dashed with their labels, the value axis reaching each target; dashed; palette, and colors with an alpha; format and unit; field_names; words over the English defaults, each word left in English read from the installed catalog (ChartWords::resolved). hidden and hovered on ChartSpec: a hidden series, slice, band or stage left out with the others keeping their colors and the axes fitting the rest; an emphasized one drawn whole and the others blurred as blurred says (a line at 20 percent, an area at 4, a bar or mark at 25, the waterfall's bars and the bullet's target ticks among them). The tooltip one popup on the popover's look, at least 144 wide, the title at the medium weight, swatches 10 square rounded radius-mini, the figures in the code face at 450; the axis pointer a dashed muted line over lines and a muted band at 14 percent behind bars. ChartLegend made of buttons: a press, Enter or Space hides an entry, struck through with a hollow swatch; hover or focus emphasizes it; each kind lists what the web's lists, nothing for a heatmap, box plot, gauge or calendar. The linked and candlestick kinds zoom by the slider under the last panel, a drag, a pinch or Ctrl and the wheel, opening on zoom; ohlc with its volume panel, and averages. Not yet: label; the chart is no node of its own to a screen reader, which hears its tooltip (its title and rows as one label) and its legend's entries."
+            "state": "built",
+            "as_of": "250cd26",
+            "note": "The look drawn with the painter, and all 28 kinds as ChartKinds from rows: bar, line, area, pie, donut, heatmap, scatter, histogram, boxplot, waterfall, funnel, bullet, step, range, fan, stream, dual, linked, candlestick, radar, rose, gauge, rings, treemap, sunburst, sankey, calendar and parallel, on shared axes (axis.rs) with a second value axis lined up with the first. statuses in the status colors; steps dashed across with their figures (a bullet's bands, a gauge's colors); targets and marks dashed with their labels, the value axis reaching each target; dashed; palette, and colors with an alpha; format and unit; field_names; words over the English defaults, each word left in English read from the installed catalog (ChartWords::resolved). hidden and hovered on ChartSpec: a hidden series, slice, band or stage left out with the others keeping their colors and the axes fitting the rest; an emphasized one drawn whole and the others blurred as blurred says (a line at 20 percent, an area at 4, a bar or mark at 25, the waterfall's bars and the bullet's target ticks among them). The tooltip one popup on the popover's look, at least 144 wide, the title at the medium weight, swatches 10 square rounded radius-mini, the figures in the code face at 450; the axis pointer a dashed muted line over lines and a muted band at 14 percent behind bars. ChartLegend made of buttons: a press, Enter or Space hides an entry, struck through with a hollow swatch; hover or focus emphasizes it; each kind lists what the web's lists, nothing for a heatmap, box plot, gauge or calendar. The linked and candlestick kinds zoom by the slider under the last panel, a drag, a pinch or Ctrl and the wheel, opening on zoom; ohlc with its volume panel, and averages. label (ChartSpec::label): the chart one AccessKit image node named by it, its tooltip and legend entries nodes of their own; a ChartPanel's or TimeSeriesPanel's chart that names none is named by the panel's title. A sunburst names every slice of 18 degrees or more along its ring, as ECharts' minAngle, a long name running over its edges and faded with its slice; a calendar's cells stretch to the room, as ECharts lays out the web's cellSize ['auto', 'auto'] (a95b390)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -503,19 +503,5 @@
             "hidden and hovered are ChartSpec fields every kind reads. ChartPanel keeps a LegendState in egui's memory, answered each frame by its ChartLegend, and draws a copy of the spec with them; an app with its own legend keeps one too. Emphasis from the legend shows a frame after it answers, as the legend is drawn under the chart; the pointer over a point or a bar emphasizes its series at once (proposal f75).",
             "ChartWords holds the English defaults: a word the app set stands, and a word still at its default is read from the catalog installed on the context (ChartWords::resolved, proposal f87)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "label",
-            "spec": "label names the chart for a screen reader.",
-            "today": "As of d501ba6, ChartSpec takes no label and the chart is no AccessKit node of its own; a screen reader hears the tooltip, its title and rows said as one label, and the legend's entries."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "sunburst and calendar",
-            "spec": "As ECharts draws them: a slice of 18 degrees or more named along its ring, square cells.",
-            "today": "As of d501ba6, a sunburst names a slice along its ring only where the name fits it, leaving the rest unnamed; a calendar's cells stretch to the room (proposal f83)."
-        }
-    ]
+    }
 }
