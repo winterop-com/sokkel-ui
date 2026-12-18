@@ -7,7 +7,7 @@
     "axisGizmo.persp": "Perspective",
     "axisGizmo.right": "Right",
     "axisGizmo.top": "Top",
-    "sceneCanvas.failed": "The 3D engine could not be loaded.",
+    "sceneCanvas.failed": "The 3D view could not be loaded.",
     "sceneCanvas.label": "3D viewport",
     "sceneCanvas.loading": "Loading the 3D view",
     "sceneCanvas.retry": "Try again",

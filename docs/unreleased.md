@@ -18,6 +18,13 @@ release and empties it.
     - `activeStyle`: `bar`, the default, the accent bar at the active entry's start over its wash;
       `wash`, the wash alone, its corners rounded all round.
 
+## Changed
+
+- `SceneCanvas` says "The 3D view could not be loaded." (`sceneCanvas.failed`) where the scene did
+  not load, naming the view as `Map` names the map, where it said "The 3D engine could not be
+  loaded."; translated in the nb and fil catalogs. An app that translates the id itself may want to
+  follow.
+
 ## Fixed
 
 - `Shell` with no `foot` draws no strip at the window's foot. With a `bottom` strip, such as a
