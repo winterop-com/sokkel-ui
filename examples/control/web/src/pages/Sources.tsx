@@ -51,9 +51,8 @@ const columns = (now: number): DataColumn<SourceState>[] => [
             )
         },
         sortValue: (source) => source.label,
-        stack: 'lead',
     },
-    { id: 'status', header: 'Status', width: '8rem', cell: (source) => <StatusChip status={source.status} dot />, stack: 'secondary' },
+    { id: 'status', header: 'Status', width: '8rem', cell: (source) => <StatusChip status={source.status} dot />, stack: 'end' },
     { id: 'mode', header: 'Read', width: '7rem', cell: (source) => MODE_WORDS[source.mode], stack: 'secondary' },
     {
         id: 'latency',

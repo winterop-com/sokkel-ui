@@ -349,6 +349,16 @@ describe('stackColumns', () => {
         expect(ids(parts.primary)).toEqual(['note'])
     })
 
+    it('puts end values at the end of the title’s line, never taking the title or a line', () => {
+        const ended = [{ id: 'flag', stack: 'end' as const }, ...columns, { id: 'amount', stack: 'end' as const }]
+        for (const layout of ['labeled', 'compact'] as const) {
+            const parts = stackColumns(ended, layout)
+            expect(parts.title?.id).toBe('title')
+            expect(ids(parts.end)).toEqual(['flag', 'amount'])
+            expect([...parts.lines, ...parts.facts, ...parts.primary].map((column) => column.id)).not.toContain('flag')
+        }
+    })
+
     it('keeps the first column as the title when nothing leads', () => {
         const plain: { id: string; stack?: 'line' }[] = [{ id: 'job' }, { id: 'state' }]
         expect(stackColumns(plain, 'compact').title?.id).toBe('job')

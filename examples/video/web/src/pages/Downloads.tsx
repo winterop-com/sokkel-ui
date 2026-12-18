@@ -41,7 +41,7 @@ const COLUMNS: DataColumn<Kept>[] = [
         id: 'video',
         header: 'Video',
         width: 'minmax(16rem,1fr)',
-        stack: 'lead',
+        stackTitle: 'free',
         cell: ({ video }) => (
             <Row gap="sm">
                 <span className="w-20 shrink-0 overflow-hidden rounded-mini">
@@ -61,6 +61,7 @@ const COLUMNS: DataColumn<Kept>[] = [
         width: '6rem',
         cell: ({ video }) => formatTime(video.duration),
         sortValue: ({ video }) => video.duration,
+        stack: 'end',
     },
     {
         id: 'quality',

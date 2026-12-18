@@ -44,7 +44,7 @@
         "grip": "With onReorder, while the rows are drawn as given: a grip leading the row's first cell (in a card its title line, before the box) that a press and a drag take; no tab stop.",
         "groupHead": "A row over each group: fold control, select box, label, count, each column's aggregate.",
         "detail": "A row's own detail, under it across the table's width.",
-        "card": "A row stacked as a card on a narrow box: leads, the title, a labeled line per column, the secondary facts on its last line (each named after its value when its column's stackLabel is true or a word, or said whole, value and name, when it is a function of the value and the row), its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A lead stands at its own height, at least the title's line, the title centered on it: a lead taller than the line (a cover, a name over its code) makes the title's line taller, and nothing in a lead reaches the lines under it. A card whose primary value may take more than one line (stackLines), whose title is free (stackTitle free), or that has leads, is as tall as its values take.",
+        "card": "A row stacked as a card on a narrow box: its title's line (leads, the title, the end values and its menu), a labeled line per column, the secondary facts on its last line (each named after its value when its column's stackLabel is true or a word, or said whole, value and name, when it is a function of the value and the row), its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A lead stands at its own height, at least the title's line, the title centered on it: a lead taller than the line (a cover, a name over its code) makes the title's line taller, and nothing in a lead reaches the lines under it. An end value (stack end) stands at the end of the title's line, before the box's menu, as wide as it is up to half the line, the title giving way and cut short; on a free title's line it stands at the top, with the menu. A press on a control in an end value is the control's, beside it the row's. A labeled line's name stands in a column as wide as the widest name (stackLabelMax), its value 12 after it (cardLabelGap), so every value of a card starts at one edge. A card whose primary value may take more than one line (stackLines), whose title is free (stackTitle free), or that has leads, is as tall as its values take.",
         "gridCard": "In the grid view: the app's card for each row, at least cardWidth wide and cardHeight tall, as many a line as fit, 16 apart, 16 in from the box's sides and top.",
         "cardDetail": "A stacked card's detail, under its card.",
         "dropLine": "The line where a dragged row lands, 2 tall.",
@@ -58,7 +58,7 @@
     "options": {
         "columns": {
             "type": "columns",
-            "does": "Each column: id, header, width (a track such as 8rem or minmax(12rem,1fr), or content: as wide as its widest cell and its head on one line, a sortable head with room for its sort arrow, up to maxWidth, never narrower than its head's longest word), cell, align (start, center, end), sortValue, hideable, resizable, stack (lead, line, primary, secondary, none; a primary value takes up to stackLines lines, two by default), stackLabel (a line's name, or false for none; a secondary fact unnamed unless true or a word, when the name follows the value as a unit does, 3 runs; a word said in the name's place; or a function of the cell's value and the row that says the whole fact, so its name can follow the value, 1 run, 3 runs, No runs: an empty value goes to it too, a secondary fact it says nothing for is left out, a line it says takes the whole line unnamed, and a column being edited keeps its name and field), band, aggregate, fill, edit."
+            "does": "Each column: id, header, width (a track such as 8rem or minmax(12rem,1fr), or content: as wide as its widest cell and its head on one line, a sortable head with room for its sort arrow, up to maxWidth, never narrower than its head's longest word), cell, align (start, center, end), sortValue, hideable, resizable, stack (lead, end, line, primary, secondary, none: a lead before the title, a mark, a box or a cover; an end value at the end of the title's line, a state or an amount; the first column that is neither a lead nor an end value is the title, so the row's name is the title and never a lead; a primary value takes up to stackLines lines, two by default), stackLabel (a line's name, or false for none; a secondary fact unnamed unless true or a word, when the name follows the value as a unit does, 3 runs; a word said in the name's place; or a function of the cell's value and the row that says the whole fact, so its name can follow the value, 1 run, 3 runs, No runs: an empty value goes to it too, a secondary fact it says nothing for is left out, a line it says takes the whole line unnamed, and a column being edited keeps its name and field), band, aggregate, fill, edit."
         },
         "rows": {"type": "rows", "does": "The rows, with rowKey giving each a stable key."},
         "variant": {
@@ -226,6 +226,10 @@
         "cardEditLine": {
             "value": 36,
             "note": "A stacked card's line that holds a field to edit in, and a compact card's title or facts once they edit; below 768 a finger and 4 (48), as its field stands a finger tall there. The cards are placed by the height the line is drawn at."
+        },
+        "cardLabelGap": {
+            "value": 12,
+            "note": "A stacked line's name and its value 12 apart (gap-3), so the names read as a column of their own and the values start at one edge; a line that edits the same."
         },
         "stackLabelMax": {
             "value": 192,
@@ -716,6 +720,24 @@
             "what": "a lead taller than the title's line",
             "spec": "A stacked card's lead stands at its own height, at least the title's line, the title centered on it, and a card with leads is as tall as its values take.",
             "today": "As of f8d12ea, Table::stacked_row draws the leads and the title on a 24 line at a fixed row height, so a lead taller than the line (a cover, a name over its code) runs past it."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "a stacked card's end values",
+            "spec": "A column stacked at the end (stack end) stands at the end of the title's line, before the menu, as wide as it is up to half the line; the title is the first column that is neither a lead nor an end value.",
+            "today": "As of af13ff0, StackPlace has no End: such a column has no place to say it, and is drawn as a line."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "a stacked line's name and value 12 apart",
+            "spec": "A stacked line's value stands 12 after the column of names (cardLabelGap).",
+            "today": "As of af13ff0, Table::stacked_row puts the value 8 after the names."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "a stacked card's end values",
+            "spec": "A column stacked at the end (stack end) stands at the end of the title's line, before the menu, as wide as it is up to half the line; the title is the first column that is neither a lead nor an end value.",
+            "today": "As of b241950, a card is its first column's title line and a line for each other field: a column has no stack place, so an end value is drawn as a field line."
         }
     ]
 }

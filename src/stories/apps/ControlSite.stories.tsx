@@ -380,13 +380,13 @@ function Frame({
 type Held = Picture['incidents'][number]
 
 const INCIDENTS: DataColumn<Held>[] = [
-    { id: 'what', header: 'Incident', width: 'minmax(10rem,1fr)', cell: (incident) => incident.label, stack: 'lead' },
+    { id: 'what', header: 'Incident', width: 'minmax(10rem,1fr)', cell: (incident) => incident.label },
     {
         id: 'severity',
         header: 'Severity',
         width: '7rem',
         cell: (incident) => <StatusChip status={incident.severity} label={INCIDENT_WORDS.severities[incident.severity]} />,
-        stack: 'secondary',
+        stack: 'end',
     },
     { id: 'at', header: 'Since', width: '8rem', cell: (incident) => clockTime(incident.at), stack: 'secondary' },
 ]
@@ -555,9 +555,8 @@ const sourceColumns = (now: number): DataColumn<SourceState>[] => [
                 </Row>
             )
         },
-        stack: 'lead',
     },
-    { id: 'status', header: 'Status', width: '8rem', cell: (source) => <StatusChip status={source.status} dot />, stack: 'secondary' },
+    { id: 'status', header: 'Status', width: '8rem', cell: (source) => <StatusChip status={source.status} dot />, stack: 'end' },
     { id: 'kind', header: 'Gives', width: '8rem', cell: (source) => KINDS[source.kind] ?? source.kind, stack: 'secondary' },
     {
         id: 'latency',

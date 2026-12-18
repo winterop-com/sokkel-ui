@@ -389,7 +389,6 @@ const columns = (now: number): DataColumn<Flight>[] => [
             </Row>
         ),
         sortValue: nameOf,
-        stack: 'lead',
     },
     { id: 'hex', header: 'Address', width: '6.5rem', cell: (flight) => flight.id, sortValue: (flight) => flight.id, stack: 'secondary' },
     { id: 'type', header: 'Type', width: '5rem', cell: (flight) => String(flight.properties?.aircraftType ?? ''), stack: 'secondary' },

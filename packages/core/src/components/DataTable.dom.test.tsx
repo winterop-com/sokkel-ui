@@ -493,6 +493,37 @@ describe('a stacked card', () => {
         expect(lead?.className).not.toMatch(/(^| )h-6( |$)/)
     })
 
+    it('draws an end value at the end of the title’s line, before the menu, and leaves a press on a control in it to the control', async () => {
+        const onOpen = vi.fn()
+        const ended: DataColumn<Job>[] = [
+            { id: 'state', header: 'State', width: '6rem', stack: 'end', cell: (job) => <button type="button" data-state={job.id} /> },
+            ...columns,
+            { id: 'took', header: 'Took', width: '4rem', stack: 'end', cell: () => '75s' },
+        ]
+        const at = await mount(
+            <DataTable
+                columns={ended}
+                rows={jobs}
+                rowKey={(job) => job.id}
+                onOpen={onOpen}
+                rowActions={() => [{ id: 'retry', label: 'Retry', onSelect: () => undefined }]}
+            />,
+        )
+        const card = at.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+        const end = card?.querySelector('[data-slot="stack-end"]')
+        expect(end?.textContent).toBe('75s')
+        expect(end?.querySelector('[data-state="sync-inventory"]')).not.toBeNull()
+        // The title comes first on the line, the end values after it, the menu last.
+        const line = end?.parentElement
+        expect(line?.firstElementChild?.textContent).toBe('sync-inventory')
+        expect(end?.nextElementSibling?.getAttribute('aria-label')).toBe('Actions')
+        expect(card?.textContent?.match(/75s/g)).toHaveLength(1)
+        await act(async () => card?.querySelector<HTMLElement>('[data-state="sync-inventory"]')?.click())
+        expect(onOpen).not.toHaveBeenCalled()
+        await act(async () => card?.querySelector<HTMLElement>('[data-slot="stack-end"]')?.click())
+        expect(onOpen).toHaveBeenCalledTimes(1)
+    })
+
     it('names a secondary fact after its value with `stackLabel`, and leaves one without it unnamed', async () => {
         const facts: DataColumn<Job>[] = [
             ...columns,

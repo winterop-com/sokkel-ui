@@ -76,7 +76,6 @@ export function OrgUnits({ selected: given }: { selected?: string }) {
             width: 'minmax(12rem,1.4fr)',
             cell: (one) => one.element,
             sortValue: (one) => one.element,
-            stack: 'lead',
         },
         {
             id: 'combo',
@@ -91,6 +90,7 @@ export function OrgUnits({ selected: given }: { selected?: string }) {
             align: 'end',
             cell: (one) => <span className="tabular-nums">{figure(one.value)}</span>,
             sortValue: (one) => one.value ?? -1,
+            stack: 'end',
         },
     ]
 

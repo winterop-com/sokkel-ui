@@ -66,7 +66,6 @@ export function Functions() {
             width: 'minmax(12rem,1.4fr)',
             cell: (one) => <span className="font-mono text-sm">{one.name}</span>,
             sortValue: (one) => one.name,
-            stack: 'lead',
         },
         { id: 'kind', header: 'Kind', width: '7rem', cell: (one) => one.kind, sortValue: (one) => one.kind },
         {
@@ -83,6 +82,7 @@ export function Functions() {
             width: '8rem',
             cell: (one) => <StatusChip status={one.known ? 'valid' : 'invalid'} label={one.known ? 'known' : 'unknown'} />,
             sortValue: (one) => (one.known ? 1 : 0),
+            stack: 'end',
         },
         {
             id: 'evaluated',

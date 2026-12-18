@@ -11,9 +11,9 @@
             "note": "StepsSlide::new(items) with kicker, headline, step and later (StepsLater::Dimmed or Hidden): each step a tile 56 square (44 past four steps, ROOMY_STEPS) rounded by radius-surface at the canvas's scale, its number at 700 in tabular figures at text.page (text.base past four), the words 24 after it (20) at text.stat at 600 (text.page past four), the steps 16 apart (12); the steps done raised and in full, the current one's tile in steps-slide.base.current.tile's accent, those to come at 40% or hidden in their places; opacity, ground and ink eased over motion-base, at once with motion off. It follows the SlideView's step in a deck, or its own step, and shows every step outside one (step_states). The list is centered in the rest of the slide, 32 under the header at the least. A screen reader reads the kicker and the headline, then the steps as a list inside the stage's group, each item its words (the tile's number is the list's own), the current one marked as the current step (AccessKit's aria-current step); steps to come hidden in their places are left out."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "7f5db81",
-            "note": "As its cells note reads it (c110): StepsSlide, the header, then each step's tile a row of number cells (56 px of the canvas, 44 past four steps, and a column each side of the number at least) on the item's middle row, done on steps-slide.base.rest.tile and the current on steps-slide.base.current.tile, its text bold 24 px (20) on in steps-slide.base.rest.text, wrapped; steps to come in the paints' faded later forms, or hidden in their places (StepsLater::Hidden); without color the current tile in reverse video and steps to come dim; the items 16 px (12) apart, none where the stage is short; the step from the deck, or step(); outside a deck every step done. In a deck the current step is said in the status line by the deck (Deck::tip, Step 2 of 4). Not yet: a slide given its own step outside a deck offers no words for it."
+            "state": "built",
+            "as_of": "c92d0cf",
+            "note": "As its cells note reads it (c110): StepsSlide, the header, then each step's tile a row of number cells (56 px of the canvas, 44 past four steps, and a column each side of the number at least) on the item's middle row, done on steps-slide.base.rest.tile and the current on steps-slide.base.current.tile, its text bold 24 px (20) on in steps-slide.base.rest.text, wrapped; steps to come in the paints' faded later forms, or hidden in their places (StepsLater::Hidden); without color the current tile in reverse video and steps to come dim; the items 16 px (12) apart, none where the stage is short; the step from the deck, or step(); outside a deck every step done. In a deck the current step is said in the status line by the deck (Deck::tip, Step 2 of 4). Outside a deck a slide given its own step says it (StepsSlide::tip, the stepOf words, Step 2 of 4) for the status line, as the cells note reads it."
         }
     },
     "summary": "Numbered steps revealed one by one, as a broadcast explainer walks through them: each step's number in a square tile and its text large beside it, the current step's tile in the accent and the others on a raised neutral ground, the steps done shown in full and the ones to come dimmed or hidden. In a deck it follows the slide's step, so a slide of four steps takes four presses; outside one it shows every step.",
@@ -109,13 +109,5 @@
     },
     "keyboard": [],
     "words": {},
-    "messages": {},
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "the current step outside a deck",
-            "spec": "The current step is marked for a reader in words, not by its tile alone: in cells, the status line says stepOf, the deck's in a deck and the slide's own outside one (cells.note).",
-            "today": "As of 7f5db81, in a deck Deck::tip says the step (Step 2 of 4); a StepsSlide given its own step (step()) outside a deck marks the current step by its accent tile (reverse video without color) alone, and offers no words for the status line."
-        }
-    ]
+    "messages": {}
 }

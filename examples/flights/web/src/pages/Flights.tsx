@@ -100,7 +100,6 @@ function columnsOf(now: number, units: Settings['units']): DataColumn<Flight>[] 
                 </Row>
             ),
             sortValue: nameOf,
-            stack: 'lead',
         },
         {
             id: 'hex',

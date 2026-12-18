@@ -18,6 +18,11 @@ release and empties it.
     - `activeStyle`: `bar`, the default, the accent bar at the active entry's start over its wash;
       `wash`, the wash alone, its corners rounded all round.
 
+- `DataTable`'s column `stack` takes `end`: the column stands at the end of a stacked card's title
+  line, before its menu, such as a state or an amount, as wide as it is up to half the line, the
+  title giving way. A press on a control in it is the control's, as in a lead. The title is now
+  the first column that is neither `lead` nor `end`.
+
 ## Changed
 
 - `SceneCanvas` says "The 3D view could not be loaded." (`sceneCanvas.failed`) where the scene did
@@ -38,6 +43,11 @@ release and empties it.
 - `DataTable`'s stacked cards grow to a lead (`stack: 'lead'`) taller than the title's line, such as
   a cover or a name over its code, the title centered on it, where the lead ran over the lines under
   it. A card with leads is as tall as its values take, as one with a free title is.
+- `DataTable`'s stacked cards set a line's value 12px after the column of names, where 8px let the
+  widest name run into its value. The row's name belongs in the title, not a lead: a name over its
+  code takes `stackTitle: 'free'`, and a lead stays a mark, a box or a cover. A table that led with
+  the name left the next column floating beside it as the title; give that column `stack: 'end'`
+  or a line of its own.
 - `PaginationPrevious` and `PaginationNext` are as wide as their words again: they took the page
   links' `square`, so "Previous" and "Next" ran over the page numbers beside them. Under `sm`, where
   the words are hidden, the chevron stands alone in a box a finger wide. `square` still draws one

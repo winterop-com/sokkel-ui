@@ -372,20 +372,21 @@ export const StackedNames: StoryObj = {
     ),
 }
 
-/** A run's state as a dot leading its stacked card: a mark, not a control. */
+/** A run's state as a dot leading its stacked card, a mark and not a control, and how long it took at the title's end. */
 const STACKED_RUN_COLUMNS: DataColumn<ListRun>[] = [
     { id: 'mark', header: 'State', width: '2.5rem', stack: 'lead', cell: (run) => <Dot status={run.state} label={run.state} /> },
     { id: 'job', header: 'Job', width: 'minmax(10rem,1fr)', cell: (run) => <span className="font-mono">{run.job}</span> },
     { id: 'note', header: 'Note', width: 'minmax(16rem,2fr)', stack: 'primary', cell: (run) => run.note },
     { id: 'by', header: 'Started by', width: '8rem', stack: 'secondary', cell: (run) => run.by },
-    { id: 'took', header: 'Took', width: '6rem', stack: 'secondary', cell: (run) => <span className="tabular-nums">{run.took}</span> },
+    { id: 'took', header: 'Took', width: '6rem', stack: 'end', cell: (run) => <span className="tabular-nums">{run.took}</span> },
 ]
 
 /**
  * Runs as stacked cards at every width (`stackBelow` past any screen's): a state dot leads each
  * title (`stack: 'lead'`), and a press on it opens the run as a press anywhere else on the card
- * does; each note takes up to two lines (`stack: 'primary'`), and a card whose note takes one is that
- * much shorter, with no blank space under it.
+ * does; how long it took stands at the end of the title's line (`stack: 'end'`); each note takes up
+ * to two lines (`stack: 'primary'`), and a card whose note takes one is that much shorter, with no
+ * blank space under it.
  */
 export const StackedCards: StoryObj = {
     name: 'Stacked cards',
