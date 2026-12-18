@@ -21,8 +21,9 @@ import type { DragData } from './DragDrop'
 import type { TreeDropAt } from './tree-drag'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from './ui/context-menu'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu'
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from './ui/context-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
+import { RowMenuItems } from './row-menu'
 import { Spinner } from './ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 import { TOOLTIP_DELAY } from './ui/tooltip.shared'
@@ -202,31 +203,6 @@ function viewOf(list: HTMLElement, box: HTMLElement | null): { start: number; he
 
 /** A closed branch a row is dragged over opens after this many milliseconds, so a row can be moved deep in one drag. */
 const OPEN_AFTER = 600
-
-/** What a row's menu offers, from its button or a right-click. */
-function MenuItems({ actions, kind }: { actions: readonly DataAction[]; kind: 'dropdown' | 'context' }) {
-    const Item = kind === 'dropdown' ? DropdownMenuItem : ContextMenuItem
-    const Separator = kind === 'dropdown' ? DropdownMenuSeparator : ContextMenuSeparator
-    return actions.map((action) =>
-        'separator' in action ? (
-            <Separator key={action.id} />
-        ) : (
-            <Item
-                key={action.id}
-                variant={action.destructive === true ? 'destructive' : 'default'}
-                disabled={action.disabled}
-                // The press does the item's work alone, never the row's choice.
-                onClick={(event) => {
-                    event.stopPropagation()
-                    action.onSelect()
-                }}
-            >
-                {action.icon}
-                {action.label}
-            </Item>
-        ),
-    )
-}
 
 /** The text with every case-blind occurrence of the query marked. */
 function Marked({ text, query }: { text: string; query: string }) {
@@ -1262,7 +1238,7 @@ export function Tree({
                             <Ellipsis aria-hidden />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            <MenuItems actions={menu} kind="dropdown" />
+                            <RowMenuItems actions={menu} kind="dropdown" />
                         </DropdownMenuContent>
                     </DropdownMenu>
                 )}
@@ -1281,7 +1257,7 @@ export function Tree({
             <ContextMenu key={row.node.id}>
                 <ContextMenuTrigger render={item} />
                 <ContextMenuContent className="w-48">
-                    <MenuItems actions={menu} kind="context" />
+                    <RowMenuItems actions={menu} kind="context" />
                 </ContextMenuContent>
             </ContextMenu>
         )

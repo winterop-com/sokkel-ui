@@ -954,6 +954,7 @@
     "quickAdd.adding": "Adding",
     "quickAdd.failed": "Could not add",
     "quickAdd.placeholder": "Add",
+    "rail.actions": "Actions for {item}",
     "rail.collapse": "Collapse the navigation",
     "rail.expand": "Expand the navigation",
     "rail.places": "All places",

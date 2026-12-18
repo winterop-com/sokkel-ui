@@ -954,6 +954,7 @@
     "quickAdd.adding": "Legger til",
     "quickAdd.failed": "Kunne ikke legge til",
     "quickAdd.placeholder": "Legg til",
+    "rail.actions": "Handlinger for {item}",
     "rail.collapse": "Fold sammen navigasjonen",
     "rail.expand": "Fold ut navigasjonen",
     "rail.places": "Alle steder",

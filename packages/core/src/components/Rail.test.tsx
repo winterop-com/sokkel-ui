@@ -1,4 +1,4 @@
-import { Disc3, Radio } from 'lucide-react'
+import { Disc3, Folder, FolderOpen, Radio } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -334,5 +334,66 @@ describe('RailTabs', () => {
             entries: group.entries.map((entry) => ({ ...entry, active: entry.id === 'radio' })),
         }))
         expect(samePlaces(places, moved)).toBe(false)
+    })
+})
+
+describe("a rail of the app's own things", () => {
+    const things: RailGroup[] = [
+        {
+            id: 'projects',
+            title: 'Projects',
+            titleStyle: 'sentence',
+            entries: [
+                {
+                    id: 'harbor',
+                    label: 'harbor',
+                    icon: Folder,
+                    openIcon: FolderOpen,
+                    entries: [{ id: 'export', label: 'nightly-export', href: '#export', active: true }],
+                },
+                {
+                    id: 'juniper',
+                    label: 'juniper',
+                    icon: Folder,
+                    openIcon: FolderOpen,
+                    href: '#juniper',
+                    entries: [{ id: 'digest', label: 'send-digest', href: '#digest' }],
+                },
+            ],
+        },
+    ]
+    const page = (props: Partial<Parameters<typeof Rail>[0]> = {}) =>
+        renderToStaticMarkup(<Rail name="Tidevann" groups={things} {...props} />)
+
+    it("draws a sentence title as written at the label's size, and a caps title small and upper case", () => {
+        expect(page()).toMatch(/<p class="[^"]*text-label[^"]*">Projects<\/p>/)
+        const caps = renderToStaticMarkup(<Rail name="Tidevann" groups={[{ ...things[0], titleStyle: undefined }]} />)
+        expect(caps).toMatch(/<p class="[^"]*uppercase[^"]*">Projects<\/p>/)
+    })
+
+    it("draws an unfolded parent's open icon in place of its chevron", () => {
+        const drawn = page()
+        expect(drawn).toContain('lucide-folder-open')
+        expect(drawn).not.toContain('lucide-chevron-right')
+    })
+
+    it('makes the icon the fold button of a parent with a page of its own', () => {
+        expect(page()).toMatch(/<button[^>]*aria-label="juniper"[^>]*aria-expanded="false"/)
+    })
+
+    it('marks the place shown with the bar by default, and with the wash alone when asked', () => {
+        expect(page()).toContain('border-sidebar-primary')
+        const wash = page({ activeStyle: 'wash' })
+        expect(wash).not.toContain('border-sidebar-primary')
+        expect(wash).toMatch(/aria-current="page"[^>]*class="[^"]*rounded-md|class="[^"]*rounded-md[^"]*"[^>]*aria-current="page"/)
+    })
+
+    it('gives an entry with a menu a more button named for it, and none to the others', () => {
+        const drawn = page({
+            actions: (entry) => (entry.id === 'export' ? [{ id: 'delete', label: 'Delete', onSelect: () => undefined }] : undefined),
+        })
+        expect(drawn).toContain('aria-label="Actions for nightly-export"')
+        expect(drawn).not.toContain('Actions for harbor')
+        expect(page({ actions: () => [{ id: 'gap', separator: true }] })).not.toContain('Actions for')
     })
 })

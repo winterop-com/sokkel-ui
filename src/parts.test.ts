@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { CalendarClock, Eye, Files, Folder, Play, Server, Workflow } from 'lucide-react'
+import { CalendarClock, Eye, Files, Folder, FolderOpen, Play, Server, Workflow } from 'lucide-react'
 import { act, createElement, Fragment, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -1901,6 +1901,29 @@ const HOLDING: RailGroup[] = [
     },
 ]
 
+/** The places with their titles as written, at the label's size. */
+const SENTENCE: RailGroup[] = PLACES.map((group) => ({ ...group, titleStyle: 'sentence' }))
+
+/** A folder with a page of its own, unfolded: its icon the open one, and the button that folds it. */
+const FOLDERS: RailGroup[] = [
+    {
+        id: 'projects',
+        entries: [
+            {
+                id: 'harbor',
+                label: 'harbor',
+                icon: Folder,
+                openIcon: FolderOpen,
+                href: '#/harbor',
+                entries: [{ id: 'export', label: 'nightly-export', href: '#/harbor/export' }],
+            },
+        ],
+    },
+]
+
+/** Every place with a menu of one item. */
+const railMenu = () => [{ id: 'delete', label: 'Delete', onSelect: () => undefined }]
+
 const rail = (props: Partial<RailProps> = {}) =>
     draw(Rail, {
         name: 'Tidevann',
@@ -1984,6 +2007,11 @@ const stripAccount = (labels: boolean) =>
     rail({ variant: 'strip', labels, foot: createElement(AccountMenu, { name: 'ada' }) }).find(
         (element) => element.tag === 'button' && element.attrs['aria-label'] === 'Account',
     )
+/** A parent's icon as the button that folds it, over the room its link keeps. */
+const foldButton = (elements: El[]) => elements.find((element) => element.tag === 'button' && classesOf(element).includes('left-1.5'))
+/** An entry's more button, named for the entry. */
+const actionsButton = (elements: El[], label: string) =>
+    elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === RAIL_WORDS.actions(label))
 /** The foot cell the rail draws in its own column; the docked one is drawn into the shell's foot row, a portal no server drawing reaches. */
 const footCell = (elements: El[]) =>
     elements.find((element) => element.parent?.tag === 'aside' && classesOf(element).includes('h-shell-foot'))
@@ -1997,8 +2025,11 @@ const RAIL_ADAPTER: Adapter = {
         resize: 'RAIL_WORDS.resize',
         unread: 'RAIL_WORDS.unread',
         places: 'RAIL_WORDS.places',
+        actions: ['RAIL_WORDS.actions', (said: (item: string) => string, fill) => said(String(fill.item))],
     },
     options: {
+        titleStyle: propValues(RAIL, 'RailGroup', 'titleStyle'),
+        activeStyle: propValues(RAIL, 'RailProps', 'activeStyle'),
         variant: propValues(RAIL, 'RailProps', 'variant'),
         view: propValues(RAIL, 'RailProps', 'view'),
         collapseWith: propValues(RAIL, 'RailProps', 'collapseWith'),
@@ -2025,6 +2056,14 @@ const RAIL_ADAPTER: Adapter = {
             stripTile: [strip, stripTile(strip, 'Schedules')],
             stripAccount: [[], stripAccount(true)],
             iconStripAccount: [[], stripAccount(false)],
+            sentenceTitle: (() => {
+                const elements = rail({ groups: SENTENCE })
+                return [elements, byText(elements, 'p', 'Operate')] as [El[], El | undefined]
+            })(),
+            foldButton: (() => {
+                const elements = rail({ groups: FOLDERS })
+                return [elements, foldButton(elements)] as [El[], El | undefined]
+            })(),
         }
         // The collapsed rail's tooltip is the library's, in a portal a server drawing leaves out: its box's classes are read from the source.
         if (size === 'tooltip') return { layers: [railTip()], on: [] }
@@ -2126,6 +2165,16 @@ const RAIL_ADAPTER: Adapter = {
                 return at(stripTile(strip, active ? 'Runs' : 'Schedules'), state)
             case 'stripAccount':
                 return at(stripAccount(true), state)
+            case 'sentenceTitle':
+                return at(byText(rail({ groups: SENTENCE }), 'p', 'Operate'), state)
+            case 'washEntry':
+                if (state.startsWith('pressed')) return at(railRow(rail({ groups: PRESSED, activeStyle: 'wash' }), 'Files'), state)
+                if (state.startsWith('holding')) return at(railRow(rail({ groups: HOLDING, activeStyle: 'wash' }), 'Services'), state)
+                return at(railRow(rail({ activeStyle: 'wash' }), active ? 'Runs' : 'Schedules'), state)
+            case 'foldButton':
+                return at(foldButton(rail({ groups: FOLDERS })), state)
+            case 'actions':
+                return at(actionsButton(rail({ actions: railMenu }), 'Schedules'), state)
             default:
                 return undefined
         }
@@ -2188,7 +2237,14 @@ const RAIL_ADAPTER: Adapter = {
                 : "the rail's edge misses an arrow, Home, End or Enter",
         'Alt+ArrowUp, Alt+ArrowDown (a group with onReorder, inside RailDrops)': () =>
             railReorders() === '0>1 1>0' ? true : 'no Alt with the arrows moves an entry',
-        Escape: skip("a flyout is Base UI's popover and the drawer the shell's overlay, both closing on Escape in a browser"),
+        "Enter, Space, ArrowDown (an entry's more button has focus)": () =>
+            focusable(actionsButton(rail({ actions: railMenu }), 'Schedules')) &&
+            actionsButton(rail({ actions: railMenu }), 'Schedules')?.attrs['aria-haspopup'] === 'menu'
+                ? true
+                : "an entry's more button is not a menu's button in the tab order",
+        Escape: skip(
+            "a flyout is Base UI's popover, an entry's menu Base UI's menu and the drawer the shell's overlay, each closing on Escape in a browser",
+        ),
     },
     more: () => {
         const spec = SPECS.get('rail')
@@ -2283,6 +2339,10 @@ const RAIL_ADAPTER: Adapter = {
                 },
                 trafficLights: () => (/ps-\(--spacing-traffic-lights\)/.test(RAIL) ? 'spacing-traffic-lights' : undefined),
                 widthEase: () => durationIn(RAIL, /transition-\[width\] duration-(\w+)/),
+                menuWidth: () => numberIn(RAIL, /<DropdownMenuContent align="end" className="w-(\d+)">/, 'step'),
+                actionsEnd: () => numberIn(RAIL, /chevron \? 'right-8' : 'right-([\d.]+)'/, 'step'),
+                actionsFade: () => numberIn(RAIL, /mask-image:linear-gradient\(to_right,black_calc\(100%-var\(--rail-menu,0\)\*(\d+)px\)/),
+                foldButtonStart: () => lengthOn(foldButton(rail({ groups: FOLDERS })), lengthOf('left-')),
             }),
         ]
     },

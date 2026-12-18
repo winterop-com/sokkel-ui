@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { Folder, FolderOpen } from 'lucide-react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Rail, unfoldReached, type RailGroup } from './Rail'
@@ -84,5 +85,37 @@ describe('a rail whose active entry moves', () => {
         expect(heard).not.toHaveBeenCalled()
         draw('juniper-files', { expanded: [], onExpandedChange: heard })
         expect(heard).toHaveBeenCalledWith(['juniper'])
+    })
+})
+
+describe('a parent with an open icon', () => {
+    it('folds and unfolds from its icon when it has a page of its own', () => {
+        host = document.createElement('div')
+        document.body.append(host)
+        root = createRoot(host)
+        const made = root
+        const things: RailGroup[] = [
+            {
+                id: 'projects',
+                entries: [
+                    {
+                        id: 'harbor',
+                        label: 'harbor',
+                        icon: Folder,
+                        openIcon: FolderOpen,
+                        href: '#/harbor',
+                        entries: [{ id: 'export', label: 'nightly-export', href: '#/export' }],
+                    },
+                ],
+            },
+        ]
+        act(() => made.render(<Rail name="Tidevann" groups={things} />))
+        const fold = host.querySelector<HTMLButtonElement>('button[aria-label="harbor"]')
+        expect(fold?.querySelector('.lucide-folder')).not.toBeNull()
+        act(() => fold?.click())
+        expect(open()).toEqual(['harbor'])
+        expect(fold?.querySelector('.lucide-folder-open')).not.toBeNull()
+        act(() => fold?.click())
+        expect(open()).toEqual([])
     })
 })

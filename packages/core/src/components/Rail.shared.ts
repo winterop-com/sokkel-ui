@@ -1,4 +1,4 @@
-import type { WordsPart } from '../lib/words'
+import type { WordMessages, WordsPart } from '../lib/words'
 import type { RailEntry, RailGroup, RailState, RailView, RailWords, RailSize } from './Rail'
 
 /**
@@ -26,10 +26,16 @@ export const RAIL_WORDS: RailWords = {
     resize: 'Resize the navigation',
     unread: 'Unread',
     places: 'All places',
+    actions: (item) => `Actions for ${item}`,
 }
 
-/** Where a catalog holds a rail's words. */
-export const RAIL_PART: WordsPart<RailWords> = { id: 'rail', words: RAIL_WORDS }
+/** Where a catalog holds a rail's words, and the arguments its phrases name. */
+export const RAIL_PART: WordsPart<RailWords> = { id: 'rail', words: RAIL_WORDS, args: { actions: 'item' } }
+
+/** A rail's phrases as ICU messages in English, for the catalog. */
+export const RAIL_MESSAGES: WordMessages<RailWords> = {
+    actions: 'Actions for {item}',
+}
 
 /**
  * The rail's widths: 240 at the start, 200 to 360 by its edge. An app that keeps the width itself
