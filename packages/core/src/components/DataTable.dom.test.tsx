@@ -483,6 +483,16 @@ describe('a stacked card', () => {
         expect(onOpen).toHaveBeenCalledTimes(1)
     })
 
+    it('grows to a lead taller than the title’s line, so the lead never reaches the lines under it', async () => {
+        const at = await mount(<DataTable columns={leads} rows={jobs} rowKey={(job) => job.id} />)
+        const card = at.querySelector<HTMLElement>('[data-row="sync-inventory"]')
+        expect(card?.style.minHeight).not.toBe('')
+        expect(card?.style.height).toBe('')
+        const lead = at.querySelector('[data-mark="sync-inventory"]')?.parentElement
+        expect(lead?.className).toContain('min-h-6')
+        expect(lead?.className).not.toMatch(/(^| )h-6( |$)/)
+    })
+
     it('names a secondary fact after its value with `stackLabel`, and leaves one without it unnamed', async () => {
         const facts: DataColumn<Job>[] = [
             ...columns,

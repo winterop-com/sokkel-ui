@@ -1423,7 +1423,12 @@ export function DataTable<T>({
     // A free title, or a primary value over more than one line, makes each card as tall as it needs, so
     // a value that takes fewer lines than it may leaves no blank space under it; the cards are then
     // windowed by their measured heights, each placed at the least it takes until it is measured.
-    const grows = stacked && (stackParts.title?.stackTitle === 'free' || stackParts.primary.some((column) => (column.stackLines ?? 2) > 1))
+    // A card is as tall as its values take where one may take more than a line: a free title, a primary value over lines, or a lead.
+    const grows =
+        stacked &&
+        (stackParts.title?.stackTitle === 'free' ||
+            stackParts.lead.length > 0 ||
+            stackParts.primary.some((column) => (column.stackLines ?? 2) > 1))
     const cardPixels = stacked ? stackedCardPixels(stackParts, editable, compact, editLine, grows) : cardBox.height
     // The grid is drawn a line of cards at a time; the table's line is one row.
     const perLine = stacked ? 1 : gridView ? Math.max(1, Math.floor((view.width - 2 * GAP + GAP) / (cardBox.width + GAP))) : 1
@@ -2251,9 +2256,15 @@ export function DataTable<T>({
         ) : null
 
     /** A stacked row's lead columns before its title; a press on a control in one is the control's, beside it the row's. */
+    // A lead stands at its own height, at least the title's line: a cover, or a name over its code, makes the line taller.
     const leadsOf = (entry: FlatRow<T>, listed: boolean) =>
         stackParts.lead.map((column) => (
-            <span key={column.id} role={listed ? 'gridcell' : undefined} className="flex h-6 shrink-0 items-center" onClick={keepControl}>
+            <span
+                key={column.id}
+                role={listed ? 'gridcell' : undefined}
+                className="flex min-h-6 shrink-0 items-center"
+                onClick={keepControl}
+            >
                 {column.cell(entry.row)}
             </span>
         ))
@@ -2618,7 +2629,10 @@ export function DataTable<T>({
                 ) : (
                     <>
                         <div
-                            className={cn('flex min-w-0 gap-2', title?.stackTitle === 'free' ? 'min-h-6 items-start' : 'h-6 items-center')}
+                            className={cn(
+                                'flex min-w-0 gap-2',
+                                title?.stackTitle === 'free' ? 'min-h-6 items-start' : 'min-h-6 items-center',
+                            )}
                         >
                             {gripped && rowGrip(entry.row, grip)}
                             {box !== null && (

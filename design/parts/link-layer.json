@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c17 reads it: links stepped through cells, dashed, with their measures and arcs, heavier under the pointer or selected. Not drawn: the flow; casings and glows are blends."
+            "as_of": "f6995f7",
+            "note": "As proposal c17 reads it: links stepped through cells, straight or along the great circle, dashed, with their measures and arcs, heavier under the pointer or selected, the selected one's measure placed first. The casing, width and opacity as the cells note reads them (c115). Not yet: the flow, the primary tone, colors and group."
         }
     },
     "summary": "Lines between two positions, each in its tone over a casing in the card color: straight on the map or along the great circle, solid or dashed, and with measure a chip midway saying the distance and the bearing from where it starts, as the ruler's does. The link under the pointer thickens; the selected one is drawn in the selection color. Hundreds of links stay cheap. With arc the links curve off the line between their ends; with flow, light runs along each from its start to its end, faster, more often and brighter the busier the link.",
@@ -134,9 +134,9 @@
     "drift": [
         {
             "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c17 reads it: links stepped through cells, dashed, with their measures and arcs, heavier under the pointer or selected. Not drawn: the flow; casings and glows are blends."
+            "what": "the flow, the primary tone, colors and group",
+            "spec": "options.flow with each link's rate, as comets in cells, and the primary tone, colors and group (cells.note).",
+            "today": "As of f6995f7, the flow, the primary tone, colors and group are not drawn yet: Link lacks the rate and the group, and gains them in a change that breaks code building one field by field (the next minor)."
         },
         {
             "renderer": "sokkel-egui",
@@ -144,5 +144,8 @@
             "spec": "A link's chip yields to track and zone labels written before it, through the map's label registry.",
             "today": "As of d22cf9d, a chip is left out only where it would cover another link's chip: the map has no registry of other layers' labels, so a chip may stand over a marker's name."
         }
-    ]
+    ],
+    "cells": {
+        "note": "As sokkel-tui's proposal c17 reads a link and c115 its flow. Each link is stepped through cells, straight or along the great circle, in its tone's ink (primary for primary; a color the app gives in colors as given, and in sixteen colors as colorDepth.ansi16.appColor reads it), dashed two cells of three, light at rest and the heavy box under the pointer and selected; width is a line's, below a cell, and not read. The casing under a line is not drawn, and a link drawn without it is built (principle 21). With flow, each link carries one to three comets by its rate, each a run of two cells of the heavy box in the link's tone moving a cell at a time from its start to its end along its stepped cells on the app's clock, faster the busier, each link starting at its own point drawn from its id; the other lines are drawn as they are, since stepping them back is a blend. While motion is reduced the comets hold 1.2 seconds in, as the web holds them. opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. group selects every feature naming the same thing, as the web's."
+    }
 }

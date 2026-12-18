@@ -36,7 +36,6 @@ import type { ShortcutsDialogWords } from './ShortcutsDialog'
 import { PanelTabStrip, type PanelStrip, type PanelTabs } from './panel-strip'
 import { RailTabs, type RailGroup } from './Rail'
 import { samePlaces } from './Rail.shared'
-import { STATUS_STRIP } from './StatusLine'
 import {
     ShellDesktop,
     ShellDrawer,
@@ -97,11 +96,14 @@ export interface ShellProps {
      * which a `TopBar` here draws in place of its own.
      */
     top?: ReactNode
-    /** What the foot strip holds to the right of the rail's foot cell, if anything. */
+    /**
+     * The status line across the window's foot, beside the rail's foot cell; left out, the frame has
+     * no foot row and the rail keeps its foot cell in itself.
+     */
     foot?: ReactNode
     /** A side panel as the shell's right column, full height, its header level with the top bar. */
     panel?: ReactNode
-    /** A strip across the whole window between the content and the foot, under the rail and the panel. */
+    /** A strip across the whole window under the rail and the panel, over the foot when there is one. */
     bottom?: ReactNode
     /** A strip between the top bar and the content, such as a `Banner`, that does not scroll with the content. */
     banner?: ReactNode
@@ -196,10 +198,14 @@ export type HeadingMarks = readonly (readonly [HTMLElement, string | null])[]
  * corner level with the strip, so the account and the status read as one bar across the window's
  * foot, under the rail, the content and the panel.
  *
- * A `bottom` strip docks between the content and the foot, across the whole window under the rail
- * and the panel, for what belongs to the whole app rather than one screen, such as a player. The
- * rail's foot cell stays at the window's bottom edge under it, beside the foot strip, a status
- * line's empty strip when there is no `foot` and the rail has a foot.
+ * Without a `foot` there is no foot row: the rail's foot cell stays in the rail, at its own foot,
+ * and the content reaches the window's bottom edge. Showing or hiding the foot keeps the page
+ * mounted.
+ *
+ * A `bottom` strip docks across the whole window under the rail and the panel, for what belongs to
+ * the whole app rather than one screen, such as a player. With a `foot` it stands over the foot row,
+ * the rail's foot cell staying at the window's bottom edge beside the status line; without one it
+ * reaches the window's bottom edge, the rail ending above it with its foot cell.
  *
  * A `banner`, such as a `Banner` saying the server is not answering, stands between the top bar and
  * the content: it does not scroll with the content and covers none of it.
@@ -420,8 +426,8 @@ export function Shell({
         setWasWide(wide)
         if (heldOpen === undefined) setOwnOpen(null)
     }
-    // With a foot or a bottom strip the frame is a grid, so the rail's foot can sit in the corner cell.
-    const docked = bottom !== undefined || foot !== undefined
+    // With a foot the rail's foot sits in the frame's corner cell, level with it.
+    const footed = foot !== undefined
     const commandRegistry = useCommandRegistry()
     const screenGroups = commandRegistry.groups
     const groups = useMemo(() => (palette === undefined ? [] : [...screenGroups, ...palette]), [palette, screenGroups])
@@ -563,10 +569,6 @@ export function Shell({
             </div>
         </div>
     )
-    // The foot's room; the status line in it draws the strip.
-    const strip = foot !== undefined && (
-        <footer className={cn('flex min-w-0 shrink-0', docked && 'col-start-2 row-start-3 peer-empty:col-span-full')}>{foot}</footer>
-    )
     const content = (
         <div className="flex min-w-0 flex-1 flex-col">
             {(top !== undefined || topShown !== undefined) && (
@@ -617,7 +619,6 @@ export function Shell({
                     </Fragment>
                 </main>
             </div>
-            {!docked && strip}
         </div>
     )
     const panels = (
@@ -690,29 +691,25 @@ export function Shell({
         if (id !== stripTabs.active) stripTabs.choose(id)
         if (!open) setOpen(true)
     }
-    const tabStrip = (inGrid: boolean) =>
-        stripping &&
-        stripTabs !== null &&
-        stripContext && (
-            <PanelTabStrip
-                {...stripTabs}
-                {...stripContext}
-                open={open}
-                label={words.panelTabs}
-                onPress={pressTab}
-                className={inGrid ? 'col-span-full row-start-4' : undefined}
-            />
-        )
-    const placeTabs = (inGrid: boolean) =>
-        tabbing && (
-            // The bar reaches down through the frame's inset under the home indicator, and pads itself above it.
-            <RailTabs
-                groups={places}
-                count={phoneTabs}
-                label={words.places}
-                className={cn('-mb-[env(safe-area-inset-bottom)]', inGrid && 'col-span-full row-start-5')}
-            />
-        )
+    const tabStrip = stripping && stripTabs !== null && stripContext && (
+        <PanelTabStrip
+            {...stripTabs}
+            {...stripContext}
+            open={open}
+            label={words.panelTabs}
+            onPress={pressTab}
+            className="col-span-full row-start-4"
+        />
+    )
+    const placeTabs = tabbing && (
+        // The bar reaches down through the frame's inset under the home indicator, and pads itself above it.
+        <RailTabs
+            groups={places}
+            count={phoneTabs}
+            label={words.places}
+            className="col-span-full row-start-5 -mb-[env(safe-area-inset-bottom)]"
+        />
+    )
 
     // A press anywhere in the frame is handed to the window when it lands in the top strip.
     const frame = { style: trafficLightsStyle(desktop), onMouseDown: windowPressHandler(desktop) }
@@ -750,30 +747,11 @@ export function Shell({
         </ShortcutRegistry>
     )
 
-    if (!docked)
-        return provide(
-            <div
-                {...frame}
-                className="group/shell relative flex h-svh min-h-0 flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-foreground"
-            >
-                {toggle}
-                <div className="flex min-h-0 flex-1">
-                    {!railHidden && (
-                        <div data-shell-rail className="hidden md:flex">
-                            {rail}
-                        </div>
-                    )}
-                    {drawn}
-                    {content}
-                    {panels}
-                </div>
-                {tabStrip(false)}
-                {placeTabs(false)}
-            </div>,
-        )
-
-    // The rail's column is as wide as the rail, so the foot cell under the bottom strip follows the
+    // One tree with a foot or without, so a foot shown on some pages never remounts the page. The
+    // rail's column is as wide as the rail, so the foot cell under the bottom strip follows the
     // rail's width as it is dragged or collapsed; the cell hides while the rail has no foot in it.
+    // With no foot there is no foot row: the rail keeps its foot and stands on the bottom strip, or
+    // on the window's bottom edge beside the content.
     return provide(
         <div
             {...frame}
@@ -782,7 +760,7 @@ export function Shell({
             {toggle}
             {!railHidden && (
                 <div data-shell-rail className="col-start-1 row-start-1 hidden min-h-0 md:flex">
-                    <ShellFootCell value={footCell}>{rail}</ShellFootCell>
+                    <ShellFootCell value={footed ? footCell : null}>{rail}</ShellFootCell>
                 </div>
             )}
             {drawn}
@@ -790,16 +768,12 @@ export function Shell({
                 {content}
                 {panels}
             </div>
-            <div className="col-span-full row-start-2 min-w-0">{bottom}</div>
-            <div ref={setFootCell} className="peer col-start-1 row-start-3 hidden w-0 min-w-full md:flex md:empty:hidden" />
-            {strip !== false ? (
-                strip
-            ) : (
-                // With no foot, a status line's empty strip stands beside the rail's foot cell, so the cell has its bar.
-                <div aria-hidden className={cn(STATUS_STRIP, 'col-start-2 row-start-3 hidden md:flex md:peer-empty:hidden')} />
-            )}
-            {tabStrip(true)}
-            {placeTabs(true)}
+            {bottom !== undefined && <div className="col-span-full row-start-2 min-w-0">{bottom}</div>}
+            {footed && <div ref={setFootCell} className="peer col-start-1 row-start-3 hidden w-0 min-w-full md:flex md:empty:hidden" />}
+            {/* The foot's room; the status line in it draws the strip. */}
+            {footed && <footer className="col-start-2 row-start-3 flex min-w-0 shrink-0 peer-empty:col-span-full">{foot}</footer>}
+            {tabStrip}
+            {placeTabs}
         </div>,
     )
 }

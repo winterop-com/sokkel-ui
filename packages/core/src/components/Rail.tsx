@@ -239,8 +239,9 @@ export interface RailProps {
 
 /**
  * The app's left navigation: a head with the app's mark and the collapse control, the groups,
- * and a foot cell the shell's foot strip lines up with. In a shell with a `bottom` strip, such as
- * a player, the foot cell is drawn at the window's bottom edge under that strip, as wide as the rail.
+ * and a foot cell the shell's foot strip lines up with. In a shell with a `foot`, the foot cell is
+ * drawn in the shell's foot row, level with the status line under any `bottom` strip, as wide as the
+ * rail; in a shell with none it stays at the rail's own foot.
  *
  * Expanded, an entry is its icon and its label, with its `description` on a quieter line under the
  * label when it has one, and the active one wears a slim accent bar on its left edge over a faint wash. Collapsed, the rail is icons alone, each link named by

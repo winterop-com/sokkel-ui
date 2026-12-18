@@ -1,6 +1,6 @@
 import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
 import type { StatusMap } from '@winterop-com/sokkel-ui/lib/status'
-import { createContext, useContext, useEffect, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react'
 
 import { conceptText, humanName, quantityText, type Resource } from './data/model'
 
@@ -99,10 +99,10 @@ export interface Foot {
 
 export const FootContext = createContext<(foot: Foot) => void>(() => undefined)
 
-/** Says what the shell's foot holds while a page is shown. */
+/** Says what the shell's foot holds while a page is shown; a page that says nothing has no foot. */
 export function useFoot(note: ReactNode, items?: ReactNode, deps: readonly unknown[] = [note]): void {
     const set = useContext(FootContext)
-    useEffect(() => {
+    useLayoutEffect(() => {
         set({ note, items })
         return () => set({})
         // The foot follows the words the page passes, not the nodes made anew each draw.

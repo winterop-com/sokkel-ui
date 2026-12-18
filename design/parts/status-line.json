@@ -166,7 +166,7 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "StatusLine draws the strip (its ground, rule, height, pad and ink) and the note and the facts in it; Shell's footer only gives it its room in the frame. A shell with a bottom strip and a rail foot but no foot draws an empty StatusLine, so the foot cell has a bar to stand beside.",
+            "StatusLine draws the strip (its ground, rule, height, pad and ink) and the note and the facts in it; Shell's footer only gives it its room in the frame. A shell with no foot draws no strip, empty or not: the rail's foot cell stays in the rail.",
             "The live dot's pulse is animate-ping; motion.css stills it when motion is reduced."
         ],
         "sokkel-egui": [

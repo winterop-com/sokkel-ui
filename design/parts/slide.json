@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "Slide::new() with kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView: 1024 by 576 fitted and centered in the stage, every length and type size multiplied by the canvas's scale, proposal f30): padded 48, the kicker and the headline (text.display at 700 in slide.base.rest.headline, balanced) 8 apart at the top, and the body 32 under them, a Ui the app draws in spanning the rest of the slide with the view's scale. The stage is the terminal ground in the dark scheme in either scheme, a theme scope of its own, rounded by radius-surface."
+            "state": "built",
+            "as_of": "62cce70",
+            "note": "Slide::new() with kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView: 1024 by 576 fitted and centered in the stage, every length and type size multiplied by the canvas's scale, proposal f30): padded 48, the kicker and the headline (text.display at 700 in slide.base.rest.headline, balanced) 8 apart at the top, and the body 32 under them, a Ui the app draws in spanning the rest of the slide with the view's scale. The stage is the terminal ground in the dark scheme in either scheme, a theme scope of its own, rounded by radius-surface. A screen reader reads the kicker and the headline, a heading at level 2 as the web's h2, inside the stage's group, before the body the app draws there."
         },
         "sokkel-tui": {
             "state": "built",
@@ -60,13 +60,5 @@
     "states": {"rest": {"means": "The slide on the stage."}},
     "keyboard": [],
     "words": {},
-    "messages": {},
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "reading",
-            "spec": "The slide's words are read in order by a screen reader; what is drawn for the eye alone is left out.",
-            "today": "As of d501ba6, the slide's words are painted on the stage, not given to AccessKit; a screen reader hears the deck's stage, named by the slide's number and title (DeckSlide::title)."
-        }
-    ]
+    "messages": {}
 }

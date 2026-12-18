@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "628dfb9"},
-        "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "6bfea0d",
+            "note": "DetectionTimeline: lanes, spans, the playhead and the time along the foot. With seekable, the playhead is a slider and the first stop, named words.position (Time shown), its value the time: the arrows move it by step (a second by default), Shift by a tick, PageUp and PageDown by ten steps, Home and End to the ends; a press on a lane seeks there and gives the playhead the focus; then each span, Enter seeking to its start."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6e84d0f",
@@ -132,13 +136,5 @@
         },
         "glyphs": ["ellipsis", "scroll-track", "focus-ring-start", "focus-ring-end"],
         "note": "Tab reaches the playhead, then each span, and Enter on a span seeks to its start; on the playhead the arrows step (Shift a tick), PageUp and PageDown ten steps, Home and End to the ends, the playhead's column in reverse video in each lane's row while it has focus, at the start where no time is given (sokkel-ui's slider takes the time as 0 there, with no playhead drawn), and the status line says position and the time shown, the slider's name and its value as the axis writes it; a press on a lane seeks to that column's moment and puts focus on the playhead, so the keys go on from there, as the web's press focuses it. Keyboard focus on a span is focus-ring-start and focus-ring-end in ring in the columns beside it where the lane has them, else the span in reverse video, and reverse video without color. In cells a span is drawn at its full-strength form, its hover form, never at 85 percent over the lane (open questions, C10). Open (sokkel-tui's proposal c107): where the contract stands a focused playhead with no time given; the spec's time names no default, and the web's slider stands at the start."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "keys",
-            "spec": "keyboard: the playhead as a slider (the arrows, Shift, PageUp, PageDown, Home and End).",
-            "today": "As of f75a8a6: not yet."
-        }
-    ]
+    }
 }

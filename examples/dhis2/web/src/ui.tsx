@@ -2,7 +2,7 @@ import { CodeEditor, type CodeCompletion, type CodeMark } from '@winterop-com/so
 import { Field } from '@winterop-com/sokkel-ui/Field'
 import type { Issue } from '@winterop-com/sokkel-ui/IssueMark'
 import type { StatusMap } from '@winterop-com/sokkel-ui/lib/status'
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, type ReactNode } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
 
@@ -39,10 +39,10 @@ export interface Foot {
 
 export const FootContext = createContext<(foot: Foot) => void>(() => undefined)
 
-/** Says what the shell's foot holds while a page is shown. */
+/** Says what the shell's foot holds while a page is shown; a page that says nothing has no foot. */
 export function useFoot(note: ReactNode, items?: ReactNode, deps: readonly unknown[] = [note]): void {
     const set = useContext(FootContext)
-    useEffect(() => {
+    useLayoutEffect(() => {
         set({ note, items })
         return () => set({})
         // The foot follows the words the page passes, not the nodes made anew each draw.

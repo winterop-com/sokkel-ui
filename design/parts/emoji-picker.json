@@ -52,7 +52,7 @@
         },
         "recent": {
             "type": "rows",
-            "does": "The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under storeKey."
+            "does": "The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under storeKey, where its platform keeps an app's state between runs (see storeKey)."
         },
         "onRecentChange": {
             "type": "callback",
@@ -68,7 +68,7 @@
         "storeKey": {
             "type": "text",
             "default": "emoji",
-            "does": "Where the person's recent emoji and tone are kept: <storeKey>.recent and <storeKey>.tone."
+            "does": "Where the person's recent emoji and tone are kept: <storeKey>.recent and <storeKey>.tone. On the web, the browser's storage; in a native renderer, the toolkit's own store of an app's state that is saved between runs (egui's persisted memory, saved where the app turns on eframe's persistence), never a temporary one that the next run loses. A renderer whose platform keeps no state for it (a terminal) leaves recent and the tone to the app, which holds them and hears each change (onRecentChange, onSkinToneChange) (sokkel-egui's proposal f28)."
         },
         "autoFocus": {"type": "boolean", "default": true, "does": "Gives the search focus when the picker is drawn."},
         "onOpenChange": {
@@ -335,7 +335,7 @@
             "In EmojiPickerPopover, Base UI's popover takes Escape and a press outside, puts focus back on its trigger, and gives the picker's focus to the search (initialFocus false, autoFocus on the search); it is named words.label."
         ],
         "sokkel-egui": [
-            "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's temporary data under store_key for the app's run, and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself. Where a native renderer keeps what the web keeps in storage is open (proposal f28).",
+            "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's memory under store_key, which the app saves between runs by turning on eframe's persistence (storeKey, proposal f28), and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself.",
             "Skin tones and the flags made of two letters wait on egui shaping emoji sequences."
         ]
     },

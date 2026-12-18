@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5539aa9"},
-        "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "6bfea0d",
+            "note": "PictureZones: the zones over the app's picture in their tones with their names. The names are a list (with onSelect) of one Tab stop, the focused name or the picked one or the first, the arrows moving along it and stopping at the ends, Home and End to the first and the last, Enter or Space picking or letting go. While drawing, the layer is an application named by words.drawing; the arrows move a cursor ringed in the picture a hundredth of it (Shift, five), its place said (words.cursor); Enter places a point at it and says so (words.placed), or finishes the zone on its last point; Escape gives it up; said in a polite live region."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
@@ -165,14 +169,6 @@
         "placed": [{"with": {"place": 1}, "says": "Point 1 placed"}, {"with": {"place": 3}, "says": "Point 3 placed"}]
     },
     "appText": {"name": "The zone's name."},
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "keys",
-            "spec": "keyboard: the zones' names as a list of one tab stop, and the drawing cursor with Enter placing a point at it.",
-            "today": "As of f75a8a6: not yet."
-        }
-    ],
     "cells": {
         "width": "The picture's cells: the zones draw over the cells the app's picture takes and keep their grounds (index.json's cell rules). A point in shares of the picture is the cell it falls in, columns across and rows down; inside a followed view the points move with the view, as detection-overlay's marks do. With no picture the area is terminal's ground.",
         "density": "Nothing changes.",

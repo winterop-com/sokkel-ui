@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines. Not drawn: a toned zone's solid fill (no resolved color) and the glow."
+            "as_of": "f6995f7",
+            "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, light at rest and heavy under the pointer or selected, dashed two cells of three, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines, the selected one's placed first and ringed. The glow, the halo and opacity as the cells note reads them (c115). Not yet: a toned zone's wash (its tone's variant), the primary tone, colors and group."
         }
     },
     "summary": "Areas on a map, each in its tone: its inside a light wash of the tone, diagonal lines in it or nothing, inside a solid or a dashed edge, and its label written at its middle. The zone under the pointer deepens; the selected zone is edged in the selection color. With glow, a soft blurred line in each zone's tone stands just outside its edge.",
@@ -31,6 +31,42 @@
         "glow": "With glow, under the edge: a soft blurred line round the zone just outside it, in the tone. Not animated."
     },
     "standsOn": {"default": "card"},
+    "variants": {
+        "friend": {
+            "rest": {
+                "ground": "track-friend/18",
+                "edge": "track-friend",
+                "note": "A zone in this tone: its solid fill (ground) and its edge; a plain zone's are pieces.fill and pieces.edge. Resolved so a renderer that cannot blend has each tone's wash in its flat form (sokkel-tui's proposal c115, as C28 settled picture-zones' tones)."
+            },
+            "hover": {"ground": "track-friend/24"},
+            "selected": {"ground": "track-friend/30", "edge": "map-selection"}
+        },
+        "hostile": {
+            "rest": {"ground": "track-hostile/18", "edge": "track-hostile"},
+            "hover": {"ground": "track-hostile/24"},
+            "selected": {"ground": "track-hostile/30", "edge": "map-selection"}
+        },
+        "neutral": {
+            "rest": {"ground": "track-neutral/18", "edge": "track-neutral"},
+            "hover": {"ground": "track-neutral/24"},
+            "selected": {"ground": "track-neutral/30", "edge": "map-selection"}
+        },
+        "unknown": {
+            "rest": {"ground": "track-unknown/18", "edge": "track-unknown"},
+            "hover": {"ground": "track-unknown/24"},
+            "selected": {"ground": "track-unknown/30", "edge": "map-selection"}
+        },
+        "pending": {
+            "rest": {"ground": "track-pending/18", "edge": "track-pending"},
+            "hover": {"ground": "track-pending/24"},
+            "selected": {"ground": "track-pending/30", "edge": "map-selection"}
+        },
+        "primary": {
+            "rest": {"ground": "primary/18", "edge": "primary"},
+            "hover": {"ground": "primary/24"},
+            "selected": {"ground": "primary/30", "edge": "map-selection"}
+        }
+    },
     "options": {
         "zones": {
             "type": "rows",
@@ -86,13 +122,13 @@
         "fill": {
             "rest": {
                 "ground": "muted-foreground/18",
-                "note": "In the zone's tone token; hatched and none as the anatomy says."
+                "note": "A plain zone's; a toned zone's is its tone's variant. Hatched and none as the anatomy says."
             },
             "hover": {"ground": "muted-foreground/24"},
             "selected": {"ground": "muted-foreground/30"}
         },
         "edge": {
-            "rest": {"edge": "muted-foreground", "note": "In the zone's tone token."},
+            "rest": {"edge": "muted-foreground", "note": "A plain zone's; a toned zone's is its tone's variant."},
             "selected": {"edge": "map-selection"}
         },
         "label": {
@@ -121,9 +157,9 @@
     "drift": [
         {
             "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c17 reads it and its cells note says: the edge stepped through cells, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines. Not drawn: a toned zone's solid fill (no resolved color) and the glow."
+            "what": "a toned fill, the primary tone, colors and group",
+            "spec": "A toned zone's solid fill in its tone's variant (zone-layer.<tone>.<state>.container), and options.zones' primary tone and group, with colors (cells.note).",
+            "today": "As of f6995f7, a plain zone's fill alone is laid; a toned zone's solid fill (whose flat form the variants now resolve), the primary tone, colors and group are not drawn yet. Zone gains the fields in a change that breaks code building one field by field (the next minor)."
         },
         {
             "renderer": "sokkel-egui",
@@ -133,6 +169,6 @@
         }
     ],
     "cells": {
-        "note": "In sixteen colors a zone draws no fill: its edge and hatching carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
+        "note": "As sokkel-tui's proposal c17 reads a zone and c115 its washes. The edge is stepped through cells, light at rest and the heavy box under the pointer and selected, whatever its width (1.5, 2 or 2.5); dashed two cells of three. A solid fill is the zone's wash in its flat form over card, in 24-bit and 256 colors: a plain zone's zone-layer.base.<state>.fill, a toned zone's zone-layer.<tone>.<state>.container (friend, hostile, neutral, unknown, pending and primary), at rest, under the pointer and selected; a zone in a color the app gives in colors has no resolved flat form, so it lays no wash, its edge and hatching carrying it. Hatched in its tone's edge in any tone. The glow and the selected zone's halo are blurs and lines under a line, below a cell: not drawn in cells, and a zone drawn without them is built, as principle 21 says of a pulse drawn still. opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. group selects every feature naming the same thing, as the web's. In sixteen colors a zone draws no fill: its edge and hatching carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
     }
 }
