@@ -652,8 +652,14 @@ to `plan.md` when it ships.
   before any release shipped them there, and the chapter helpers both packages read moved to the
   core's `lib/chapters`, and `Deck` has landed with its timed playback (`DeckPlayer`) and the slide
   layouts (title, steps, statement, comparison, quote, picture with a lower third, and a free slide).
-  Next: the parts' specs in sokkel-design leaving preview, and a speaker's own window for the
-  presenter view, opened beside the audience's.
+  Both of its next steps landed on 2026-12-18. The twelve parts' specs in sokkel-design left
+  preview, their sizes, paints and layout checked by `parts.test`; the check found the specs had
+  read `font-bold` and `font-semibold` as 700 and 600, where the weight tokens draw 600 and 500, so
+  the specs now give those weights. And the speaker has a window of their own: `Deck`'s
+  `presenterWindow` opens the presenter view beside the audience's, the same deck in both windows
+  with the keys working in either, and the view stays in the page when the browser blocks the
+  window. Next: sokkel-egui opens it in a second viewport; a terminal has one screen and keeps
+  the presenter view in the deck.
 - **The rail as an app's own list of things.** A chat or notes app's sidebar is the rail with the
   app's things in it: a few places at the top, then groups such as pinned items and projects, each
   project a folder whose items fold out under it. Asked 2026-12-17, the four options it lacked

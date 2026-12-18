@@ -23,6 +23,16 @@ release and empties it.
   title giving way. A press on a control in it is the control's, as in a lead. The title is now
   the first column that is neither `lead` nor `end`.
 
+- `Deck` takes `presenterWindow`: the presenter's view (the slide, the next one, the notes and the
+  time) opens in a window of its own beside the audience's, where P and the presenter view's
+  button open it and the deck in the page shows the slide alone. The window draws the same deck,
+  so both show the same slide and step. The deck's keys work in either window, and F there puts
+  that window in full screen. Closing the window, by its own close button or with P from either
+  window, goes back to the audience's view, and the deck going away closes it. Where the browser
+  blocks the window, the presenter's view shows in the page as before. It wears the page's theme
+  and stylesheets and follows them as they change. Left out, nothing changes
+  (`@winterop-com/sokkel-ui-presentation/Deck`).
+
 ## Changed
 
 - `SceneCanvas` says "The 3D view could not be loaded." (`sceneCanvas.failed`) where the scene did
