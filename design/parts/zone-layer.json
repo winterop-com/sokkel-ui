@@ -11,9 +11,9 @@
             "note": "ZoneLayer (sokkel-egui-maps), a MapLayer holding its zones, handed to MapView::show_with before the layers drawn over it: each Zone (an outline, polygons or a GeoJSON polygon or multipolygon, holes included, a ring it cannot read leaving its polygon out) in its MapTone (track-<affiliation> or muted-foreground for plain; colors override). Solid: the tone at 0.18, 0.24 under the pointer, 0.3 selected, filled even-odd so holes stay open; hatched: lines 1 wide every 6 rising to the right at 0.7, 0.95, 1; none: nothing, the inside still answering. The edge round the zone and its holes 1.5 in the tone, 2 under the pointer, 2.5 selected in map-selection over a 5 wide halo in card, dashed 3 on 2 line widths when dashed. With glow, a soft line in the tone just outside the edge (offset 5, into the holes). The label at the middle of the largest part's area in text.2xs at medium weight on card/80, padded 4, radius-mini, left out where it would cover another zone's, the selected one's first on card ringed 1 in map-selection. opacity fades the whole layer; a press (or within 2 of an edge) selects the zone as the map's selected. Drawn under the map's routes and markers, labels over them, each zone placed at its label so a MapPopup finds it by point_of."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f6995f7",
-            "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, light at rest and heavy under the pointer or selected, dashed two cells of three, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines, the selected one's placed first and ringed. The glow, the halo and opacity as the cells note reads them (c115). Not yet: a toned zone's wash (its tone's variant), the primary tone, colors and group."
+            "state": "built",
+            "as_of": "bf73cac",
+            "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, light at rest and heavy under the pointer or selected, dashed two cells of three, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines, the selected one's placed first and ringed. As the cells note reads them (c115, with the pin at dc8852e): a toned zone's wash its tone's variant in its flat form (zone-layer.<tone>.<state>.container, MapTone with the primary tone) at rest, under the pointer and selected; a zone in a color the app gives (ZoneLayer::colors) its lines in it and no wash; group selecting every zone and link naming the same thing, a press selecting the group; opacity whole above 0 and nothing at 0 (ZoneLayer::opacity); the glow and the halo not drawn (principle 21); no fill in sixteen colors."
         }
     },
     "summary": "Areas on a map, each in its tone: its inside a light wash of the tone, diagonal lines in it or nothing, inside a solid or a dashed edge, and its label written at its middle. The zone under the pointer deepens; the selected zone is edged in the selection color. With glow, a soft blurred line in each zone's tone stands just outside its edge.",
@@ -155,12 +155,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "a toned fill, the primary tone, colors and group",
-            "spec": "A toned zone's solid fill in its tone's variant (zone-layer.<tone>.<state>.container), and options.zones' primary tone and group, with colors (cells.note).",
-            "today": "As of f6995f7, a plain zone's fill alone is laid; a toned zone's solid fill (whose flat form the variants now resolve), the primary tone, colors and group are not drawn yet. Zone gains the fields in a change that breaks code building one field by field (the next minor)."
-        },
         {
             "renderer": "sokkel-egui",
             "what": "glow drawn as stacked lines",
