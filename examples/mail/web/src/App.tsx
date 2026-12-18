@@ -6,7 +6,6 @@ import { PageState } from '@winterop-com/sokkel-ui/PageState'
 import { Rail, type RailEntry, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { useClock } from '@winterop-com/sokkel-ui/hooks/use-clock'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
@@ -31,7 +30,7 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
+import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
@@ -111,7 +110,6 @@ function GlobalKeys() {
 function Mail({ frame }: { frame: ReturnType<typeof useFrame> }) {
     const now = useClock(5_000)?.getTime() ?? Date.now()
     const options = useStore(settings)
-    const saving = savingNote(useSaving())
     const overlay = useOverlayRoute(frame.route, 'settings')
     const [shortcutsOpen, setShortcutsOpen] = useState(false)
     const { rows: all, error } = useCollection(threads)
@@ -257,12 +255,6 @@ function Mail({ frame }: { frame: ReturnType<typeof useFrame> }) {
                                 </Button>
                             }
                         />
-                    }
-                    foot={
-                        <StatusLine live={saving.live} tone={saving.tone} note={saving.note}>
-                            <StatusItem label="unread">{inboxUnread}</StatusItem>
-                            <StatusItem label="drafts">{waiting}</StatusItem>
-                        </StatusLine>
                     }
                 >
                     <GlobalKeys />

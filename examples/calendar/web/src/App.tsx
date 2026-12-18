@@ -5,7 +5,6 @@ import { PageState } from '@winterop-com/sokkel-ui/PageState'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Search, type SearchResult } from '@winterop-com/sokkel-ui/Search'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { SeriesScopeDialog, type SeriesScope } from '@winterop-com/sokkel-ui/calendar/SeriesScopeDialog'
 import type { CalendarEventChange } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
@@ -18,7 +17,7 @@ import { addDays, addMinutes, format, startOfDay } from 'date-fns'
 import { CalendarDays, CalendarPlus, Eye, EyeOff, ListTodo, Settings as SettingsIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
+import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
@@ -30,7 +29,7 @@ import { Settings } from './pages/Settings'
 import { Detail } from './parts'
 import { setHidden, settings, shown as shownStore, VIEWS, type View } from './settings'
 import { CALENDARS, calendarOf, events, serverNow, startAnswering } from './sim/calendar'
-import { dayKey, dayOf, wallIn, zoneLabel } from './sim/zones'
+import { dayKey, dayOf, wallIn } from './sim/zones'
 import { CARRIED } from './themes'
 
 /** The server's clock, moved on each half minute. */
@@ -57,7 +56,6 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
     const options = useStore(settings)
     const { hidden } = useStore(shownStore)
     const { rows, error } = useCollection(events)
-    const saving = savingNote(useSaving())
     const moment = useServerNow()
     const now = wallIn(moment, options.zone)
     const today = startOfDay(now)
@@ -274,12 +272,6 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                             />
                         }
                     />
-                }
-                foot={
-                    <StatusLine live={saving.live} tone={saving.tone} note={saving.note}>
-                        <StatusItem label="time zone">{zoneLabel(options.zone)}</StatusItem>
-                        <StatusItem label="calendars shown">{`${String(CALENDARS.length - hidden.length)} of ${String(CALENDARS.length)}`}</StatusItem>
-                    </StatusLine>
                 }
             >
                 {page}
