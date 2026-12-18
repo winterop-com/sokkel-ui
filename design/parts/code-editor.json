@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "8567f05"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ebf2a56",
-            "note": "Built (00f78b4): the field, pane and line variants; JSON, YAML, jq, markdown, SQL, shell and Jinja colored into the code-* colors; line numbers, the active line and bracket matching; undo, redo and Tab indenting, Escape then Tab leaving an editable editor, words.leave describing the text to a screen reader; marks, the lint gutter and the message on hover; JSON Schema checks on JSON and YAML with completion of keys and values; completions, hover, wiki links followed with Mod held, find and replace, folding, bracket colors, indent guides, reveal, invalid, placeholder and readOnly; run on Enter in the line variant and Mod-Enter otherwise. Phrases are words: CodeEditorWords carries the find bar's and fold marks' words with English defaults, beside the schema issue words. keys map by CodeMirror names and languageWords switches jq's words (9b0c6c4); yamlVersion 1.1 (888a9ae); resolveSchema (b5ed112, b194132) answers found, unknown or waiting, a waiting address asked again a few times a second until it settles. Not yet: a document in the 2020-12 dialect checked against the meta-schema where the app answers none."
+            "state": "built",
+            "as_of": "2668f52",
+            "note": "Built (00f78b4): the field, pane and line variants; JSON, YAML, jq, markdown, SQL, shell and Jinja colored into the code-* colors; line numbers, the active line and bracket matching; undo, redo and Tab indenting, Escape then Tab leaving an editable editor, words.leave describing the text to a screen reader; marks, the lint gutter and the message on hover; JSON Schema checks on JSON and YAML with completion of keys and values; completions, hover, wiki links followed with Mod held, find and replace, folding, bracket colors, indent guides, reveal, invalid, placeholder and readOnly; run on Enter in the line variant and Mod-Enter otherwise. Phrases are words: CodeEditorWords carries the find bar's and fold marks' words with English defaults, beside the schema issue words. keys map by CodeMirror names and languageWords switches jq's words (9b0c6c4); yamlVersion 1.1 (888a9ae); resolveSchema (b5ed112, b194132) answers found, unknown or waiting, a waiting address asked again a few times a second until it settles. A document naming the 2020-12 dialect that the app answers none for, or with no resolver at all, is checked against the contract's vendor/json-schema-2020-12.json, which make tokens copies in beside the resolved tokens and tokens-check holds; a pattern its engine cannot read says issue.unchecked (2668f52)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -744,14 +744,6 @@
             "egui keeps its own text editing; it draws the code-* colors, the marks and the problems from this spec with an engine of its own choice."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the 2020-12 dialect without the app's answer",
-            "spec": "A document in the JSON Schema 2020-12 dialect is checked against the dialect's meta-schema where the app answers none, the contract's vendor/json-schema-2020-12.json (options.resolveSchema).",
-            "today": "As of ebf2a56, with no answer for the dialect's own address nothing is checked: the editor's checker reaches for no meta-schema, though the crate carries sokkel-ui's (json_schema_2020_12) for an app to give as schema."
-        }
-    ],
     "cells": {
         "padX": 1,
         "width": "Fills its container, as the variant says; the line variant one row. The line-number gutter at least 5 columns (40 px), its number with a column after it.",

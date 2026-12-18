@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "Drawn: the box at sm to xl widths held to the window, the edge and elevation-dialog, title and description, the header bar under the title, a body that scrolls, the status line, the footer band with its note at the start and the issue count before the verbs, the phone sheet (fit_on_phone keeps a DialogShell a box), the corner close, dismissible and close_on_outside_press; the body's first control takes the focus the frame after opening (proposal f5), or the confirm with focus_confirm, and the focus goes back to the opener on closing, or where final_focus says (a widget, or nowhere with None); the nested shade (shade/40) over the box while a dialog it opened stands over it, from the frame after that one opens (proposal f48). DialogShell: Cancel, Back, an other answer, actions as many as given (ShellAnswer::Action by place), the confirm shut with why, and the confirm busy with busy-release and Stop waiting (ShellAnswer::StopWaiting); the verbs in one row while they fit, else a line each with the confirm's on top. ConfirmDialog with busy-release. Not yet: initialFocus given as one of the app's controls."
+            "state": "built",
+            "as_of": "e209f1d",
+            "note": "Drawn: the box at sm to xl widths held to the window, the edge and elevation-dialog, title and description, the header bar under the title, a body that scrolls, the status line, the footer band with its note at the start and the issue count before the verbs, the phone sheet (fit_on_phone keeps a DialogShell a box), the corner close, dismissible and close_on_outside_press; the body's first control takes the focus the frame after opening (proposal f5), or the confirm with focus_confirm, and the focus goes back to the opener on closing, or where final_focus says (a widget, or nowhere with None); the nested shade (shade/40) over the box while a dialog it opened stands over it, from the frame after that one opens (proposal f48). DialogShell: Cancel, Back, an other answer, actions as many as given (ShellAnswer::Action by place), the confirm shut with why, and the confirm busy with busy-release and Stop waiting (ShellAnswer::StopWaiting); the verbs in one row while they fit, else a line each with the confirm's on top. ConfirmDialog with busy-release. initialFocus given one of the app's own controls: Dialog::initial_focus and DialogShell::initial_focus take its id and give it the focus on opening, in place of the first control or the confirm."
         },
         "sokkel-tui": {
             "state": "built",
@@ -310,12 +310,5 @@
             "egui knows which modal is on top from the last frame, so a dialog draws the nested shade from the frame after the dialog over it opens; no frame shows the question without it once it has settled (proposal f48)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "initial focus",
-            "spec": "initialFocus: what takes the focus on opening, in place of the first field in the body; confirm focuses the confirming verb.",
-            "today": "As of d501ba6, the body's first control takes it, or the confirm with focus_confirm; no other control of the app's can be named to take it."
-        }
-    ]
+    "drift": []
 }

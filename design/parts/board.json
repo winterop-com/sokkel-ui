@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "df9c8f2"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "Board, BoardColumn, BoardCard, BoardLane, BoardHead and BoardZone in crates/core/src/widgets/board.rs. Cards: the code in the code face, muted and cut short; labels as small chips in their kind's wash and ink (the name picks the kind unless BoardLabel::color is given); the due date (DueText), the comment and checklist counts in the foot (the checklist in good-ink once done, each with its tooltip) and the assignee; title_lines 1 to 4 (3 by default), the whole title on hover once cut; selected (a primary edge and a 1 ring of primary) and locked. The whole card is one control a press, Enter or Space opens (CardResponse::opened), ringed on focus; Tab reaches the card, its grip (Move {card}) and its menu, the grip and menu shown on hover or focus from md up. Columns 288 wide (column_width) on the muted ground with the head's icon, title and count; limit (count / limit, the warning wash and ink past it, its tooltip), empty in a dashed box, the zone at least 80 tall and washed in primary/5 while a card is over it, actions at the head's end, foot under the cards, locked, label. Board: can_drop, align, column_moves (a column dragged by its head or grip with the line beside where it lands, Left and Right from the keyboard), scrolling sideways and toward an edge a card is carried near; BoardResponse answers moved and column_moved. Lanes (Board::lanes) with the heads row kept in view as the board scrolls down, each BoardLane's fold button, title and count kept in view as it scrolls sideways (LaneResponse::collapsed). The keyboard carry: Space or Enter on a grip picks the card up, Up and Down step along its zone's places and past the ends to the zone above or below, Left and Right to the nearest zone that way, Space or Enter lets it go, Escape puts it back (and puts back a pointer drag). A finger drags a card at once (proposal f68); the keyboard carry steps by places (f70). Not yet: the steps of a drag said to a screen reader (f69); a column's zone does not scroll on its own, its cards cut at the column's foot; the due date says DueText's own words, not words.due and words.dueTitle."
+            "state": "built",
+            "as_of": "4f29bf3",
+            "note": "Board, BoardColumn, BoardCard, BoardLane, BoardHead and BoardZone in crates/core/src/widgets/board.rs. Cards: the code in the code face, muted and cut short; labels as small chips in their kind's wash and ink (the name picks the kind unless BoardLabel::color is given); the due date in words.due with words.dueTitle on hover (catalog boardCard.due and boardCard.dueTitle, BoardCardWords::due and due_title), the comment and checklist counts in the foot (the checklist in good-ink once done, each with its tooltip) and the assignee; title_lines 1 to 4 (3 by default), the whole title on hover once cut; selected (a primary edge and a 1 ring of primary) and locked. The whole card is one control a press, Enter or Space opens (CardResponse::opened), ringed on focus; Tab reaches the card, its grip (Move {card}) and its menu, the grip and menu shown on hover or focus from md up. Columns 288 wide (column_width) on the muted ground with the head's icon, title and count; limit (count / limit, the warning wash and ink past it, its tooltip), empty in a dashed box, the zone at least 80 tall and washed in primary/5 while a card is over it, actions at the head's end, foot under the cards, locked, label. Board: can_drop, align, column_moves (a column dragged by its head or grip with the line beside where it lands, Left and Right from the keyboard), scrolling sideways and toward an edge a card is carried near; BoardResponse answers moved and column_moved. Lanes (Board::lanes) with the heads row kept in view as the board scrolls down, each BoardLane's fold button, title and count kept in view as it scrolls sideways (LaneResponse::collapsed). The keyboard carry: Space or Enter on a grip picks the card up, Up and Down step along its zone's places and past the ends to the zone above or below, Left and Right to the nearest zone that way, Space or Enter lets it go, Escape puts it back (and puts back a pointer drag). A finger drags a card at once (proposal f68); the keyboard carry steps by places (f70). A column is as tall as its cards up to the room it is given, its zone scrolling on its own past it (the wheel or the scroll bar), a card dragged near the zone's top or foot scrolling it and a card carried from the keyboard scrolling it to the place it would land. Each step of a carry is said in a polite live region with dragDrop's words (BoardDragWords): picked up, over another column or cell (its column's title, or BoardZone::label), at a place among its own column's cards or the columns, dropped there, put back, cancelled (4f29bf3)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -446,28 +446,8 @@
         "sokkel-egui": [
             "Board::show answers a BoardResponse (moved, column_moved); BoardMove carries from and before. A card answers a CardResponse (opened), a lane a LaneResponse (collapsed).",
             "egui hears a touch as a pointer with no hold before a drag, so on a touch screen a card lifts as soon as the finger moves on it, and the board scrolls by its scroll bars or from an empty part of a column (proposal f68).",
-            "egui's AccessKit tree has no live region a part can speak into, so the board names what a screen reader reaches instead: each card's control by its code or title, its grip Move {card}, a column's grip Move {column}, a lane's fold button by collapse or expand (proposal f69; the steps of a drag unsaid are drift).",
+            "Each step of a carry is said in a polite live region, an AccessKit node with a polite liveness at the board's start keeping the last step said, with dragDrop's words as dnd-kit's announcements say them; a lane's cell is named by BoardZone::label.",
             "A card carried from the keyboard steps by places, not by a copy and the pointer's geometry: Up and Down along the zone's places, past its first or last to the open zone above or below, Left and Right to the nearest zone that way at the place level with the line; a locked zone is passed by, and a place can_drop refuses shows no line. The card fades in its place while the line shows where it lands (proposal f70)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "a column's zone",
-            "spec": "A column is as tall as its cards up to the room it is given, and its zone scrolls on its own.",
-            "today": "As of d501ba6, the zone does not scroll on its own: its cards are cut at the column's foot."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the due date's words",
-            "spec": "The card's due and dueTitle words.",
-            "today": "As of d501ba6, DueText's own words."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the steps of a drag",
-            "spec": "A screen reader hears each step of a carry: picked up, over a place, let go, put back.",
-            "today": "As of d501ba6, the steps are not said: egui's AccessKit tree has no live region, so the board names its controls (a card, its grip Move {card}, a column's grip, a lane's fold button) and the place a carried card would land is drawn, not said (proposal f69)."
-        }
-    ]
+    }
 }

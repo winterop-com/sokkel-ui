@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0c39160"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "TimeSeriesPanel in the chart frame (title, subtitle, info, actions, empty, and loading: after 300 ms the chart dims to half under the sliding bar and takes no presses); lines over gradient or solid fills, step (each figure held flat until the next time), stacking, dashed references; min and max fixing the value axis, the figures past it cut off; thresholds, the scale's steps after the first dashed 1 wide with their figures at their ends; a mark as target(ChartTarget), its label and value at its end and the axis reaching it; the legend as ChartLegend (a press hides a series, hover or focus emphasizes it), a table with legend_table, or none. ThresholdLegend stands in the core (list or bar, labels, noData), drawn by the app beside the panel; the frame's menu comes from drawing the panel inside a PanelMenu. Not yet: the frame's figure, error with Retry and its technical details, and stale; the table legend's rows hide and emphasize nothing (proposal f76); file and fullscreen are the app's, as options.frame allows (proposal f77)."
+            "state": "built",
+            "as_of": "250cd26",
+            "note": "TimeSeriesPanel in the chart frame: title, subtitle, info and actions; figure (a PanelFigure 4 after the title, on its own line under it when the two do not fit); stale and stale_since (the clock and since when in warning ink after the title, none once failed); failed or error with technical and retry (the failure with its technical details and Retry centered in the chart's height, the legend left out; show_response answers ChartPanelResponse::retry); empty; loading (after 300 ms the chart dims under the sliding bar and takes no presses). The data view: data (on by default), default_data, and view held by the app with ChartPanelResponse::view; Data in the head, seen while the pointer is over the frame or it holds focus and keeping its room as the web's opacity-0 button does, shows each series' figure at each time as a table in the chart's place under words.category, series and value, and Chart brings the chart back. The chart is one image node named by the title. Lines over gradient or solid fills, step, stacking, dashed references; min and max fix the value axis; thresholds dashed with their figures at their ends; a target with its label and value, the axis reaching it. The legend as ChartLegend (a press hides a series, hover or focus emphasizes it), a table with legend_table whose names are buttons that hide and emphasize their series (the name struck through in muted ink, its swatch hollow, its figures muted, a missing figure the dash), or none. ThresholdLegend stands in the core, drawn by the app beside the panel; the frame's menu and expanded come from PanelMenu (expandable, expanded). file and fullscreen are the app's, as options.frame allows (proposal f77)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -228,19 +228,5 @@
             "ThresholdLegend's words are a private default object in ThresholdLegend.tsx (WORDS, ThresholdWords); a band's range writes its values with formatValue (en-US grouping) and the unit, or the app's format.",
             "The threshold lines ride on an unseen series of their own (markSeries), so hiding a series in the legend never takes them with it."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "legend table",
-            "spec": "Each series' name in the table a button that hides and emphasizes it, as the list's entries do.",
-            "today": "As of d501ba6, the table is the core DataTable, whose cells are drawn rather than laid out as widgets, so its rows show their figures and hide nothing; the list's entries hide and emphasize (proposal f76)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "frame",
-            "spec": "The frame's options passed through: figure, menu, error, technical, onRetry and stale among them.",
-            "today": "As of d501ba6, the panel takes title, subtitle, info, actions, empty and loading; its menu and window come from drawing it inside a PanelMenu (expandable). Not drawn: figure, error with Retry and technical, stale."
-        }
-    ]
+    }
 }

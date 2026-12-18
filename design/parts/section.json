@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "f8d12ea",
-            "note": "Boxed and flat: the head at panel-head on its ground with its rule, the title, the meta 8 after it, a description the head grows to hold, actions at the end 4 apart, the body padded panel-pad or flush; the tones critical (its mark and the 2 critical rule) and graph (the dot grid on canvas), fill, and a head whose actions go under the title where it would keep less than 160 and whose meta drops under it below 96. Not yet: the section as a region labelled by its heading for a screen reader (the title is painted, and there is no headingId)."
+            "state": "built",
+            "as_of": "e1a3559",
+            "note": "Boxed and flat: the head at panel-head on its ground with its rule, the title, the meta 8 after it, a description the head grows to hold, actions at the end 4 apart, the body padded panel-pad or flush; the tones critical (its mark and the 2 critical rule) and graph (the dot grid on canvas), fill, and a head whose actions go under the title where it would keep less than 160 and whose meta drops under it below 96. The section is an AccessKit region labelled by its heading (labelled_by the title, a heading at level 2, the section's controls inside the region), boxed and flat, and Section::heading_id names the heading's id, as headingId (else the heading has one of its own). Compared side by side with sokkel-ui's specimens (to e1a3559, its PR 133): Storybook's Patterns/Sections/Critical is the web's story of that path at 912 wide, in light and dark, beside the published story at 960 by 640 in each scheme; the head (36, the mark 13 in, the title 37, the meta 8 after it, Retry 28 tall 13 from the end), the critical rule, the body's padding of 12, the dot grid and the 16 between boxes match, and nothing in the section moved. (A description-list row holding a code value is 21 tall on the web, 20 in egui: the description list's, not the section's.)"
         },
         "sokkel-tui": {
             "state": "built",
@@ -210,18 +210,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "labelled by its heading",
-            "spec": "The section is a region labelled by its heading, whose id is headingId or one of its own.",
-            "today": "As of f8d12ea, the title is painted: the section is no AccessKit node labelled by it, and there is no headingId, so a screen reader hears no region and no heading (principle 25: partial)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "not compared yet",
-            "spec": "This spec, side by side with sokkel-ui (specimens).",
-            "today": "As of 1a87987, built from the spec (partial) but not yet compared side by side with sokkel-ui's specimens."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "not compared yet",
