@@ -687,9 +687,9 @@ function ComposeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             words={{ cancel: 'Discard' }}
         >
             <Stack gap="none">
-                <AddressInput label="To" bare value={to} onValueChange={setTo} className="border-b border-border" />
-                <AddressInput label="Cc" bare value={cc} onValueChange={setCc} className="border-b border-border" />
-                <InlineField id="compose-subject" label="Subject" className="border-b border-border">
+                <AddressInput label="To" bare value={to} onValueChange={setTo} />
+                <AddressInput label="Cc" bare value={cc} onValueChange={setCc} />
+                <InlineField id="compose-subject" label="Subject">
                     <Input bare id="compose-subject" value={subject} onChange={(event) => setSubject(event.target.value)} />
                 </InlineField>
                 <Textarea

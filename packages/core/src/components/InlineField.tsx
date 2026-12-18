@@ -17,8 +17,9 @@ export interface InlineFieldProps {
  * and the control taking the rest of the row. The whole row is the label, so a click anywhere on
  * it reaches the control.
  *
- * By default it is a row of a form divided by rules, such as a message being written, matching
- * `AddressInput`'s To and Cc rows: a bare `Input` in it takes their height and padding. `size="sm"`
+ * By default it is a row of a form divided by rules, such as a message being written, with the rule
+ * under it, matching a bare `AddressInput`'s To and Cc rows: a bare `Input` in it takes their height
+ * and padding. `size="sm"`
  * sets the label in small text beside a small control, such as a select in a section's head.
  */
 export function InlineField({ id, label, size = 'md', children, className }: InlineFieldProps) {
@@ -28,7 +29,7 @@ export function InlineField({ id, label, size = 'md', children, className }: Inl
             data-slot="inline-field"
             className={cn(
                 'flex min-w-0 items-center',
-                size === 'md' ? 'min-h-(--density-control) py-1 text-sm max-md:min-h-finger' : 'gap-2 text-xs',
+                size === 'md' ? 'min-h-(--density-control) border-b border-border py-1 text-sm max-md:min-h-finger' : 'gap-2 text-xs',
                 className,
             )}
         >

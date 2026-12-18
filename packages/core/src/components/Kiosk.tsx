@@ -33,7 +33,7 @@ export interface KioskProps {
     aside?: ReactNode
     /** The aside's width beside the stage: 16rem (`sm`), 20rem (`md`, the default) or 24rem (`lg`). */
     asideWidth?: KioskAsideWidth
-    /** A strip along the bottom, such as an alert ticker. */
+    /** A strip along the bottom, such as an alert ticker, in sight while the rest of the frame scrolls. */
     foot?: ReactNode
     /**
      * `room` sizes the page's root type, and every size and space in rem with it, to the screen while
@@ -79,8 +79,9 @@ function scrollOnKeys(event: KeyboardEvent<HTMLElement>) {
  * the stage with an aside beside it, and a strip along the bottom. It fills the height it is given
  * on the app's background and the stage takes all the room the rest leaves. In a room narrower than
  * 48rem everything stacks, the stage keeps 18rem of height and the frame scrolls down, never
- * sideways. Nobody points at a wall, so PageUp, PageDown, Home and End scroll it, or the aside
- * while focus is in it, where the focused stop does not take the key.
+ * sideways; in a room too short for it all the frame scrolls too. The strip stays in sight at the
+ * frame's foot while the rest scrolls under it. Nobody points at a wall, so PageUp, PageDown, Home
+ * and End scroll it, or the aside while focus is in it, where the focused stop does not take the key.
  */
 export function Kiosk({
     mark,
@@ -151,7 +152,11 @@ export function Kiosk({
                     )}
                 </div>
                 {foot !== undefined && (
-                    <footer data-slot="kiosk-foot" className="min-w-0 shrink-0">
+                    // Held at the frame's foot while the rest scrolls, on the frame's ground over its gap and its padding.
+                    <footer
+                        data-slot="kiosk-foot"
+                        className="sticky bottom-0 z-10 -mx-3 -mt-3 -mb-3 min-w-0 shrink-0 bg-background px-3 pt-3 pb-3 @3xl:-mx-4 @3xl:-mt-4 @3xl:-mb-4 @3xl:px-4 @3xl:pt-4 @3xl:pb-4"
+                    >
                         {foot}
                     </footer>
                 )}

@@ -229,7 +229,7 @@ export function Chip({
             data-selected={selected === true ? '' : undefined}
             title={title}
             className={cn(
-                'inline-flex max-w-full min-w-0 shrink-0 items-center rounded-chip border border-transparent whitespace-nowrap [&_svg]:shrink-0',
+                'inline-flex w-fit max-w-full min-w-0 shrink-0 items-center rounded-chip border border-transparent whitespace-nowrap [&_svg]:shrink-0',
                 SIZE[size],
                 mono && 'font-mono',
                 hue === undefined ? TONE[tone] : [HUE[hue], HUE_SELECTED],
