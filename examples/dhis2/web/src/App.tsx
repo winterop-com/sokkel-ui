@@ -22,7 +22,7 @@ import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { ServerMenu } from '@winterop-com/sokkel-ui/ServerMenu'
 import { SettingsDialog, type SettingsGroup } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusLine, StatusItem } from '@winterop-com/sokkel-ui/StatusLine'
+import { StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { StatusProvider } from '@winterop-com/sokkel-ui/StatusProvider'
 import { useThemeSettings } from '@winterop-com/sokkel-ui/ThemePicker'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
@@ -298,6 +298,8 @@ export function App() {
     else if (first === 'functions') page = <Functions />
     else if (missing) page = <NotFound />
     else page = <Indicators />
+    // The editors and the program rules' form report what they work out; the lists draw no foot.
+    const footed = ((first === 'indicators' || first === 'validation-rules') && second !== undefined) || first === 'program-rules'
 
     return (
         <TooltipProvider>
@@ -373,12 +375,7 @@ export function App() {
                                     }
                                 />
                             }
-                            foot={
-                                <StatusLine note={foot.note}>
-                                    {foot.items}
-                                    <StatusItem label="server">{version}</StatusItem>
-                                </StatusLine>
-                            }
+                            foot={footed ? <StatusLine note={foot.note}>{foot.items}</StatusLine> : undefined}
                         >
                             {page}
                         </Shell>

@@ -5,7 +5,7 @@ import { PageState } from '@winterop-com/sokkel-ui/PageState'
 import { Toaster } from '@winterop-com/sokkel-ui/primitives/toast'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
+import { StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { ChartColumn, Database, LayoutDashboard, LayoutGrid, Plus, Presentation, Settings2, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -250,13 +250,7 @@ export function Visualizer({ frame }: { frame: Frame }) {
                     />
                 }
                 top={<TopBar trail={trail} />}
-                foot={
-                    <StatusLine note={saving.note} tone={saving.tone} live={saving.live}>
-                        <StatusItem label="datasets">{allDatasets.length}</StatusItem>
-                        <StatusItem label="charts">{allCharts.length}</StatusItem>
-                        <StatusItem label="boards">{allBoards.length}</StatusItem>
-                    </StatusLine>
-                }
+                foot={<StatusLine note={saving.note} tone={saving.tone} live={saving.live} />}
             >
                 {page}
             </Shell>

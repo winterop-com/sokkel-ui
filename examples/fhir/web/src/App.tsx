@@ -339,6 +339,11 @@ export function App() {
     else if (place === 'search') page = <SearchPage />
     else if (missing) page = <NotFound />
     else page = <Overview />
+    // The editors report their saved version and what they evaluate; the lists draw no foot.
+    const footed =
+        (place === 'resources' && resourceType !== undefined && third !== undefined) ||
+        place === 'fhirpath' ||
+        (place === 'cql' && second !== undefined)
 
     return (
         <TooltipProvider>
@@ -372,7 +377,7 @@ export function App() {
                             />
                         }
                         top={<TopBar trail={trail} />}
-                        foot={<StatusLine note={foot.note}>{foot.items}</StatusLine>}
+                        foot={footed ? <StatusLine note={foot.note}>{foot.items}</StatusLine> : undefined}
                     >
                         {page}
                     </Shell>

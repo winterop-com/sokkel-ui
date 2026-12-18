@@ -16,7 +16,7 @@ import { ServerMenu } from '@winterop-com/sokkel-ui/ServerMenu'
 import { SettingsDialog, type SettingsGroup } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import type { ShortcutGroup } from '@winterop-com/sokkel-ui/ShortcutsDialog'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
+import { StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { StatusProvider } from '@winterop-com/sokkel-ui/StatusProvider'
 import { useThemeSettings } from '@winterop-com/sokkel-ui/ThemePicker'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
@@ -375,6 +375,12 @@ export function App() {
     else if (first === 'health') page = <Health />
     else if (missing) page = <NotFound />
     else page = <Overview serverState={server.state} />
+    // A form being filled or laid out, a response, a household and the playground report on themselves; the lists draw no foot.
+    const footed =
+        (first === 'forms' && second !== undefined) ||
+        (first === 'responses' && second !== undefined && second !== 'in') ||
+        (first === 'people' && second !== undefined) ||
+        first === 'playground'
     // A new page mounts afresh; choosing a place on the map or a state to list keeps the page.
     const contentKey =
         first === 'places' || (first === 'responses' && (second === undefined || second === 'in')) ? first : route.slice(0, 2).join('/')
@@ -457,12 +463,7 @@ export function App() {
                                 }
                             />
                         }
-                        foot={
-                            <StatusLine note={foot.note}>
-                                {foot.items}
-                                {waiting > 0 && place !== 'responses' && <StatusItem label="received">{waiting}</StatusItem>}
-                            </StatusLine>
-                        }
+                        foot={footed ? <StatusLine note={foot.note}>{foot.items}</StatusLine> : undefined}
                     >
                         {page}
                     </Shell>

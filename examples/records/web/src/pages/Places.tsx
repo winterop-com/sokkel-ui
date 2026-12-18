@@ -23,7 +23,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { receipts, STATES, STATE_WORDS } from '../data/backend'
 import { FORMS, KIND } from '../data/forms'
 import { childrenOf, COUNTRY, LEVEL_LABEL, pathOf, PLACE_TREE, placeOf, regions, sites, under, type Place } from '../data/geo'
-import { count, NUMBER, StateChip, useFoot, when } from '../ui'
+import { count, NUMBER, StateChip, when } from '../ui'
 
 /** What the map lights for a place: what lies under it, what it frames, and a note when it has no geometry of its own. */
 function framing(place: Place): { highlighted: string[]; bounds: Bounds | undefined; note?: string } {
@@ -73,7 +73,6 @@ export function Places({ selected: given }: { selected?: string }) {
     const below = new Set([selected, ...under(selected).map((one) => one.id)])
     const here = (rows ?? []).filter((receipt) => below.has(receipt.place))
     const unplaced = sites.features.filter((site) => !site.geometry.coordinates.every(Number.isFinite)).length
-    useFoot(path.map((one) => one.name).join(' / '), undefined, [selected])
     const select = (id: string | null) => navigate(id === null || id === COUNTRY ? '/places' : `/places/${id}`)
 
     const facts = (

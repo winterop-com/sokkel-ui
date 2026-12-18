@@ -14,7 +14,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { OPERATORS, runRule, validationRules, type ValidationRule } from '../data/backend'
 import { check } from '../data/check'
 import { DE, PERIODS, ROOT, sitesUnder, uid } from '../data/metadata'
-import { count, describeItems, useFoot, useIndicatorIds, useVersion, verdict } from '../ui'
+import { describeItems, useIndicatorIds, useVersion, verdict } from '../ui'
 
 const SITES = sitesUnder(ROOT).map((site) => site.id)
 
@@ -42,8 +42,6 @@ export function ValidationRules() {
     type Row = (typeof worked)[number]
     const asked = query.trim().toLowerCase()
     const shown = worked.filter((one) => asked === '' || `${one.name} ${one.code} ${one.id}`.toLowerCase().includes(asked))
-    const total = worked.reduce((sum, one) => sum + (one.violations ?? 0), 0)
-    useFoot(`${count(total, 'violation')} across ${count(SITES.length, 'site')} and ${count(PERIODS.length, 'month')}`, undefined, [total])
 
     const columns: DataColumn<Row>[] = [
         {
