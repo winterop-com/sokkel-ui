@@ -17,7 +17,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { households } from '../data/backend'
 import { checkMetadata, coverage, SEVERITY, type Finding, type Severity } from '../data/health'
-import { count, useFoot } from '../ui'
+import { count } from '../ui'
 
 const COLUMNS: DataColumn<Finding>[] = [
     {
@@ -69,7 +69,6 @@ export function Health() {
     const shown = (findings ?? []).filter(
         (finding) => asked === '' || `${finding.object} ${finding.objectId}`.toLowerCase().includes(asked),
     )
-    useFoot(`Showing ${String(shown.length)} of ${count(findings?.length ?? 0, 'finding')}`, undefined, [shown.length, findings?.length])
     const languages = coverage()
 
     return (

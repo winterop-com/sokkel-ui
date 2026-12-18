@@ -15,7 +15,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { indicators, indicatorValue, INDICATOR_TYPES, type Indicator, type IndicatorType } from '../data/backend'
 import { check } from '../data/check'
 import { DE, PERIODS, periodLabel, ROOT, uid } from '../data/metadata'
-import { count, describeItems, figure, useFoot, useIndicatorIds, useVersion, verdict } from '../ui'
+import { count, describeItems, figure, useIndicatorIds, useVersion, verdict } from '../ui'
 
 const LATEST_PERIOD = PERIODS[PERIODS.length - 1]
 
@@ -52,7 +52,6 @@ export function Indicators() {
             (states.length === 0 || states.includes(one.state)),
     )
     const invalid = worked.filter((one) => one.state === 'invalid').length
-    useFoot(`Showing ${String(shown.length)} of ${count(worked.length, 'indicator')}`, undefined, [shown.length, worked.length])
 
     const columns: DataColumn<Row>[] = [
         {

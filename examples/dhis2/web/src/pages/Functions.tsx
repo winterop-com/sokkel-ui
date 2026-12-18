@@ -10,7 +10,7 @@ import { useState } from 'react'
 import { EVALUATED } from '../data/expression'
 import { EVALUATED_VARIABLES } from '../data/program'
 import { ADDED, LATEST, namesOf, VERSIONS } from '../data/versions'
-import { count, useFoot, useVersion } from '../ui'
+import { count, useVersion } from '../ui'
 
 interface Name {
     id: string
@@ -58,7 +58,6 @@ export function Functions() {
             (shownKnown.length === 0 || shownKnown.includes(one.known ? 'known' : 'unknown')),
     )
     const missing = rows.filter((one) => !one.known).length
-    useFoot(`${version} knows ${String(rows.length - missing)} of ${count(rows.length, 'name')}`, undefined, [version, missing])
 
     const columns: DataColumn<Name>[] = [
         {

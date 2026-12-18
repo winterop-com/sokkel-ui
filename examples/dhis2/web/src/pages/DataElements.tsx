@@ -16,7 +16,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { indicators, validationRules } from '../data/backend'
 import { DATA_ELEMENTS, DATA_SET, dataElement, PERIODS, periodLabel, ROOT, type DataElement } from '../data/metadata'
 import { dataValue } from '../data/values'
-import { count, figure, useFoot } from '../ui'
+import { count, figure } from '../ui'
 
 const LATEST_PERIOD = PERIODS[PERIODS.length - 1]
 
@@ -32,7 +32,6 @@ export function DataElements({ selected }: { selected?: string }) {
     const asked = query.trim().toLowerCase()
     const shown = DATA_ELEMENTS.filter((one) => asked === '' || `${one.name} ${one.code} ${one.id}`.toLowerCase().includes(asked))
     const open = selected === undefined ? undefined : dataElement(selected)
-    useFoot(`Showing ${String(shown.length)} of ${count(DATA_ELEMENTS.length, 'data element')}`, undefined, [shown.length])
 
     const columns: DataColumn<DataElement>[] = [
         {

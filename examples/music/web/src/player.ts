@@ -6,6 +6,7 @@
  * doing is kept by the backend, so a reload picks up where it was.
  */
 import { createStore, useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
+import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import {
     createQueue,
     queueAdd,
@@ -37,7 +38,6 @@ export interface PlayerState {
     loading: boolean
     duration: number
     waveform: readonly number[] | undefined
-    error: string | undefined
     /** The element sounding now, for the visualizer and the bar's frame clock. */
     element: HTMLAudioElement | null
 }
@@ -50,7 +50,6 @@ const EMPTY: PlayerState = {
     loading: false,
     duration: 0,
     waveform: undefined,
-    error: undefined,
     element: null,
 }
 
@@ -162,7 +161,7 @@ function cue(at: number, play: boolean): void {
         position.set(0)
         return
     }
-    set({ loading: true, error: undefined, duration: song.duration })
+    set({ loading: true, duration: song.duration })
     const sound = make(song)
     set({ waveform: sound.waveform, loading: false, element })
     const start = () => {
@@ -189,7 +188,13 @@ function fail(error: unknown): void {
         return
     }
     if (error instanceof DOMException && error.name === 'AbortError') return
-    set({ playing: false, error: error instanceof Error ? error.message : String(error) })
+    failed(error instanceof Error ? error.message : String(error))
+}
+
+/** Stops on a song that cannot play, and says so in a toast. */
+function failed(message: string): void {
+    set({ playing: false })
+    toast.add({ type: 'error', title: 'Could not play the song', description: message })
 }
 
 function prepareNext(): void {
@@ -261,7 +266,7 @@ function hear(element: HTMLAudioElement): void {
         }
     })
     element.addEventListener('play', () => {
-        if (mine()) set({ playing: true, error: undefined })
+        if (mine()) set({ playing: true })
     })
     element.addEventListener('pause', () => {
         if (mine() && !element.ended) {
@@ -286,7 +291,7 @@ function hear(element: HTMLAudioElement): void {
         }
     })
     element.addEventListener('error', () => {
-        if (mine() && element.error !== null) set({ playing: false, error: element.error.message || 'The song could not be played.' })
+        if (mine() && element.error !== null) failed(element.error.message || 'The song could not be played.')
     })
 }
 elements.forEach(hear)

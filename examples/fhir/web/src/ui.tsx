@@ -104,6 +104,7 @@ export function useFoot(note: ReactNode, items?: ReactNode, deps: readonly unkno
     const set = useContext(FootContext)
     useEffect(() => {
         set({ note, items })
+        return () => set({})
         // The foot follows the words the page passes, not the nodes made anew each draw.
         // oxlint-disable-next-line react-hooks/exhaustive-deps -- the deps say when the foot's words change
     }, [set, ...deps])

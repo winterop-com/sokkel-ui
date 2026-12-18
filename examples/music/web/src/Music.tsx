@@ -7,7 +7,6 @@ import { Rail, type RailBody, type RailGroup } from '@winterop-com/sokkel-ui/Rai
 import { Search } from '@winterop-com/sokkel-ui/Search'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
 import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
@@ -480,23 +479,6 @@ export function Music({ frame }: { frame: Frame }) {
                             />
                         }
                     />
-                }
-                foot={
-                    <StatusLine
-                        live={state.playing}
-                        tone={state.error === undefined ? (state.playing ? 'live' : 'quiet') : 'error'}
-                        note={
-                            state.error ??
-                            (song === undefined
-                                ? 'Nothing playing'
-                                : `${state.playing ? 'Playing' : 'Paused'} on this computer, from ${state.source?.label ?? 'the queue'}`)
-                        }
-                    >
-                        {options.crossfade > 0 && <StatusItem label="crossfade">{`${String(options.crossfade)} s`}</StatusItem>}
-                        {options.rate !== 1 && <StatusItem label="speed">{`${String(options.rate)}x`}</StatusItem>}
-                        <StatusItem label="library">{`${String(ALBUMS.length)} albums`}</StatusItem>
-                        <StatusItem label="kept">{kept.filter((row) => row.state === 'kept').length}</StatusItem>
-                    </StatusLine>
                 }
                 bottom={
                     <Player

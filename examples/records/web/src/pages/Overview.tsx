@@ -16,7 +16,7 @@ import { useCollection } from 'tidevann-shared/backend'
 
 import { forwardAll, inOrder, ME, preferences, receipts, SERVER, STATE_WORDS, STATES } from '../data/backend'
 import { FORMS, questionCount, type Form } from '../data/forms'
-import { count, KindBadge, STATE_DOT, useFoot } from '../ui'
+import { count, KindBadge, STATE_DOT } from '../ui'
 
 /** What the simulated server answers: the states this app knows, a subset of what ServerMenu takes. */
 export type ServerHealth = 'up' | 'down' | 'checking'
@@ -40,7 +40,6 @@ export function Overview({ serverState }: { serverState: ServerHealth }) {
         const kept = prefs?.some((one) => one.id === ME) === true
         void (kept ? preferences.update(ME, { formOrder }) : preferences.create({ formOrder }, ME)).finally(() => setHeld(null))
     }
-    useFoot(`${count(all.length, 'response')} · ${count(FORMS.length, 'form')} served`, undefined, [all.length])
 
     const sendOn = () =>
         forwardAll().then(

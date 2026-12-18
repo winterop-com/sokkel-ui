@@ -5,7 +5,6 @@ import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Page } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem } from '@winterop-com/sokkel-ui/StatusLine'
 import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
@@ -14,7 +13,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { eventsOf, households, receipts, type Household } from '../data/backend'
 import { formOf } from '../data/forms'
 import { placeName, regionNameOf } from '../data/geo'
-import { answerText, count, onDay, StateChip, useFoot } from '../ui'
+import { answerText, onDay, StateChip } from '../ui'
 
 const SOURCE = formOf('FRM-ENROLL')?.sections[0]?.questions.find((question) => question.id === 'source')
 
@@ -38,11 +37,6 @@ export function Households() {
         .sort((left, right) => right.registeredAt.localeCompare(left.registeredAt))
     const visits = (home: Household) => eventsOf(all ?? [], home.id).filter((receipt) => receipt.formId !== 'FRM-ENROLL').length
     const filtered = query.trim() !== '' || regions.length + sources.length + states.length > 0
-    useFoot(
-        `Showing ${String(shown.length)} of ${count(homes.length, 'household')}`,
-        query.trim() === '' ? undefined : <StatusItem label="identifier">{query.trim()}</StatusItem>,
-        [shown.length, homes.length, query],
-    )
 
     const columns: DataColumn<Household>[] = [
         {

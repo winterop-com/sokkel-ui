@@ -75,7 +75,6 @@ export function CqlLibraries() {
     const { rows, error } = useCollection(resources)
     const [busy, setBusy] = useState(false)
     const libraries = (rows ?? []).filter((row) => row.type === 'Library')
-    useFoot(count(libraries.length, 'library', 'libraries'), undefined, [libraries.length])
     const make = () => {
         setBusy(true)
         const taken = new Set(libraries.map((row) => String(row.resource.name ?? '')))

@@ -16,7 +16,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { conceptText } from '../data/model'
 import { history, resources, SERVER, type Version } from '../data/server'
 import { TYPE_NAMES } from '../data/types'
-import { NUMBER, useFoot, when } from '../ui'
+import { NUMBER, when } from '../ui'
 
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short' })
 
@@ -35,7 +35,6 @@ export function Overview() {
     const all = rows ?? []
     const counts = TYPE_NAMES.map((type) => ({ type, count: all.filter((row) => row.type === type).length }))
     const recent = [...(versions ?? [])].sort((left, right) => right.at.localeCompare(left.at)).slice(0, 10)
-    useFoot(`${NUMBER.format(all.length)} resources on ${SERVER.address}`, undefined, [all.length])
 
     const measured = useMemo(() => {
         const byMonth = new Map<string, { month: string; at: string; vital: string; count: number }>()

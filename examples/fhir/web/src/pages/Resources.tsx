@@ -14,7 +14,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { conceptText, quantityText, referenceText } from '../data/model'
 import { resources, SERVER, type Stored } from '../data/server'
 import { TYPE_NAMES, typeDef } from '../data/types'
-import { count, onDay, stateOf, titleOf, useFoot, when } from '../ui'
+import { onDay, stateOf, titleOf, when } from '../ui'
 
 const field = (row: Stored, name: string) => (row.resource as Record<string, unknown>)[name]
 
@@ -79,7 +79,6 @@ export function Resources({ type }: { type: string }) {
     const shown = ofType.filter(
         (row) => asked === '' || titleOf(row.resource).toLowerCase().includes(asked) || row.resource.id.includes(asked),
     )
-    useFoot(`Showing ${String(shown.length)} of ${count(ofType.length, type)}`, undefined, [shown.length, ofType.length, type])
     const hasState = ofType.some((row) => stateOf(row.resource) !== undefined)
 
     const columns: DataColumn<Stored>[] = [

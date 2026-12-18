@@ -30,7 +30,7 @@ import {
     type OrgUnit,
 } from '../data/metadata'
 import { dataValue, reports } from '../data/values'
-import { figure, NUMBER, useFoot } from '../ui'
+import { figure, NUMBER } from '../ui'
 
 interface ValueRow {
     id: string
@@ -47,7 +47,6 @@ export function OrgUnits({ selected: given }: { selected?: string }) {
     const path = pathOf(unit.id)
     const sites = sitesUnder(unit.id)
     const reported = reports(unit.id, period)
-    useFoot(path.map((one) => one.name).join(' / '), undefined, [unit.id])
 
     const values: ValueRow[] = useMemo(
         () =>

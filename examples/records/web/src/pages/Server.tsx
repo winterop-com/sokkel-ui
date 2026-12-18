@@ -8,7 +8,6 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
 
 import { SERVER } from '../data/backend'
-import { useFoot } from '../ui'
 
 interface Operation {
     name: string
@@ -115,7 +114,6 @@ const KIND_COLUMNS: DataColumn<Kind>[] = [
 
 /** What the demo server is and what it offers: its kinds of record, the parameters each reads, and its operations. */
 export function Server() {
-    useFoot(`${String(KINDS.length)} kinds served · ${String(OPERATIONS.length)} operations declared`)
     return (
         <Page>
             <PageHeader

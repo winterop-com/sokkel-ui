@@ -4,7 +4,6 @@ import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
 import {
     Activity,
@@ -28,9 +27,9 @@ import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { CHANNELS, VIDEOS, channelById, channelOf, videoById, type Channel, type Video } from './catalog'
-import { posterOf, useMaking } from './clips'
-import { downloads, follows, playlists, ratings, setPrefs, useRows, usePrefs, watched, WATCH_LATER } from './data'
-import { bytesOf, short } from './format'
+import { posterOf } from './clips'
+import { downloads, follows, playlists, ratings, setPrefs, useRows, usePrefs, WATCH_LATER } from './data'
+import { short } from './format'
 import { Channel as ChannelPage } from './pages/Channel'
 import { Downloads } from './pages/Downloads'
 import { History as HistoryPage } from './pages/History'
@@ -60,7 +59,7 @@ const matches = (text: string, query: string) => {
 
 export const videoText = (video: Video) => `${video.title} ${channelOf(video).name} ${video.description} ${video.topic}`
 
-/** Tidevann's video site: the rail of its places, the palette, the page the address names, and what is being made at the foot. */
+/** Tidevann's video site: the rail of its places, the palette, and the page the address names. */
 export function Site({ frame }: { frame: Frame }) {
     const prefs = usePrefs()
     // Settings open as a dialog over the page they were opened from.
@@ -71,8 +70,6 @@ export function Site({ frame }: { frame: Frame }) {
     const { rows: lists } = useRows(playlists)
     const { rows: liked } = useRows(ratings)
     const { rows: kept } = useRows(downloads)
-    const { rows: history } = useRows(watched)
-    const making = useMaking()
     const [query, setQuery] = useState(first === 'search' ? decodeURIComponent(second ?? '') : '')
 
     useEffect(() => {
@@ -315,21 +312,6 @@ export function Site({ frame }: { frame: Frame }) {
                         />
                     }
                 />
-            }
-            foot={
-                <StatusLine
-                    live={making !== undefined}
-                    note={
-                        making === undefined
-                            ? 'Every video is made in this browser'
-                            : `Making ${making.title}, ${String(Math.round(making.share * 100))}%`
-                    }
-                >
-                    <StatusItem label="watched">{history.length}</StatusItem>
-                    <StatusItem label="downloaded">
-                        {kept.length === 0 ? '0' : `${String(kept.length)}, ${bytesOf(kept.reduce((sum, one) => sum + one.bytes, 0))}`}
-                    </StatusItem>
-                </StatusLine>
             }
         >
             <Page>{content}</Page>

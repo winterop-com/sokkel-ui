@@ -8,7 +8,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { FORMS, KIND, PROGRAMS, questionCount, type Form, type FormKind } from '../data/forms'
-import { count, KindBadge, useFoot } from '../ui'
+import { count, KindBadge } from '../ui'
 
 const PROGRAM_COLUMNS: DataColumn<Form>[] = [
     {
@@ -62,12 +62,6 @@ function Cards({ kind }: { kind: FormKind }) {
 /** Every form the server serves, grouped by how it is filed: periodic reports, single events, and programs with their registration and follow-ups. */
 export function Forms() {
     const programs = Object.entries(PROGRAMS)
-    useFoot(
-        `${count(FORMS.filter((form) => form.kind === 'periodic').length, 'periodic report')} · ${count(
-            FORMS.filter((form) => form.kind === 'event').length,
-            'single event',
-        )} · ${count(programs.length, 'program')}`,
-    )
     return (
         <Page>
             <PageHeader

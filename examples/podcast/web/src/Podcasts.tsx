@@ -6,7 +6,6 @@ import { PageState } from '@winterop-com/sokkel-ui/PageState'
 import { Rail, type RailDrop, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Search } from '@winterop-com/sokkel-ui/Search'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
@@ -71,7 +70,7 @@ const TITLES: Record<string, string> = {
     stats: 'Stats',
 }
 
-/** The podcasts app: the rail of places, the page the route names, the player along the foot, and the palette. */
+/** The podcasts app: the rail of places, the page the route names, the player along the bottom, and the palette. */
 export function Podcasts({ frame }: { frame: Frame }) {
     const state = usePodcasts()
     // Settings open as a dialog over the page they were opened from.
@@ -399,13 +398,6 @@ export function Podcasts({ frame }: { frame: Frame }) {
                     />
                 }
                 bottom={<Player fullscreen={fullscreen} onFullscreenChange={setFullscreen} queueShown={page === 'queue'} />}
-                foot={
-                    <StatusLine note={running > 0 ? `Downloading ${String(running)}` : 'All changes saved'} live={running > 0}>
-                        <StatusItem label="new">{fresh}</StatusItem>
-                        <StatusItem label="queued">{state.player.queue.length}</StatusItem>
-                        <StatusItem label="downloaded">{kept}</StatusItem>
-                    </StatusLine>
-                }
             >
                 <Page>
                     <PageState loading={state.loading} error={state.error}>

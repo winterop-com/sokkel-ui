@@ -7,7 +7,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Page } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem } from '@winterop-com/sokkel-ui/StatusLine'
 import { Toolbar } from '@winterop-com/sokkel-ui/Toolbar'
 import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
 import { ArrowUpRight, Copy, RefreshCw, Send, Undo2 } from 'lucide-react'
@@ -19,7 +18,7 @@ import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { forward, forwardAll, receipts, STATE_WORDS, STATES, withdraw, type Receipt, type ReceiptState } from '../data/backend'
 import { formOf, FORMS, isAnswered } from '../data/forms'
 import { placeName } from '../data/geo'
-import { count, KindBadge, STATE_DOT, StateChip, useFoot, when } from '../ui'
+import { count, KindBadge, STATE_DOT, StateChip, when } from '../ui'
 import { ReceiptActions, ReceiptBody } from './Receipt'
 
 const answersOf = (receipt: Receipt) => Object.values(receipt.answers).filter(isAnswered).length
@@ -93,11 +92,6 @@ export function Responses({ state }: { state?: string }) {
     const open = all.find((receipt) => receipt.receipt === opened)
     const openForm = formOf(open?.formId)
     const waiting = all.filter((receipt) => receipt.state === 'received').length
-    useFoot(
-        `Showing ${String(shown.length)} of ${count(all.length, 'response')}`,
-        chosen === 'all' ? undefined : <StatusItem label="state">{STATE_WORDS[chosen].label}</StatusItem>,
-        [shown.length, all.length, chosen],
-    )
 
     const reload = () => {
         setBusy(true)

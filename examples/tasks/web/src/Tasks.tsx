@@ -14,7 +14,7 @@ import { QuickAdd } from '@winterop-com/sokkel-ui/QuickAdd'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
+import { StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
 import { tableEditing } from '@winterop-com/sokkel-ui/table-editing'
 import { Toolbar } from '@winterop-com/sokkel-ui/Toolbar'
@@ -434,11 +434,7 @@ export function TasksDemo({ frame }: { frame: Frame }) {
                 />
             }
             top={<TopBar trail={[{ label: 'Tasks', href: '#/inbox' }, { label }]} />}
-            foot={
-                <StatusLine note={saving.note} tone={saving.tone} live={saving.live}>
-                    <StatusItem label="open">{all.filter((task) => !isDone(task)).length}</StatusItem>
-                </StatusLine>
-            }
+            foot={<StatusLine note={saving.note} tone={saving.tone} live={saving.live} />}
         >
             {missing ? (
                 <Page>

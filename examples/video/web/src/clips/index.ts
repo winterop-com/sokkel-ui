@@ -85,14 +85,7 @@ let running: Pending | undefined
 let worker: Worker | undefined
 let jobs = 0
 
-/** The clip being made now, by its video's title, and how far along it is; the same object until either changes. */
-let makingNow: { title: string; share: number } | undefined
-
 const tell = () => {
-    const share = running === undefined ? undefined : (shares.get(running.key) ?? 0)
-    if (running === undefined) makingNow = undefined
-    else if (makingNow?.title !== running.job.spec.title || makingNow.share !== share)
-        makingNow = { title: running.job.spec.title, share: share ?? 0 }
     for (const listener of Array.from(listeners)) listener()
 }
 
@@ -218,11 +211,6 @@ export function useClip(
         })
     }, [video, rendition])
     return { clip, share, error: error?.key === key ? error.message : undefined }
-}
-
-/** The clip being made now and how far along it is, or undefined while none is. */
-export function useMaking(): { title: string; share: number } | undefined {
-    return useSyncExternalStore(subscribe, () => makingNow)
 }
 
 /** How many clips this visit holds and how many bytes they take, for the settings. */

@@ -24,7 +24,7 @@ import { paramsOf, readQuery, RESULT_PARAMS, search, type SearchParam } from '..
 import { keepSearches, ME, resources, saved, SERVER, type SavedSearch, type Stored } from '../data/server'
 import { TYPE_NAMES } from '../data/types'
 import { Pane } from '../pane'
-import { count, stateOf, titleOf, useFoot, usePrefs, when } from '../ui'
+import { count, stateOf, titleOf, usePrefs, when } from '../ui'
 
 const EXAMPLES = [
     { label: 'Women born before 1970', query: 'Patient?gender=female&birthdate=lt1970-01-01&_sort=birthdate' },
@@ -189,13 +189,6 @@ export function SearchPage() {
         setQuery(text)
         run(text)
     }
-    useFoot(
-        result === undefined
-            ? undefined
-            : `${count(result.total, 'match', 'matches')}${result.matches.length < result.total && result.matches.length > 0 ? `, ${String(result.offset + 1)} to ${String(result.offset + result.matches.length)} shown` : ''}`,
-        undefined,
-        [result?.total, result?.offset, result?.matches.length],
-    )
 
     return (
         <Page className="h-full">
