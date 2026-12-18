@@ -80,8 +80,8 @@ export interface AddressInputProps {
  * not shaped like one. Then the field takes the library's issue mark at its end, saying which
  * addresses are wrong and offering to remove them, with any `issues` the app adds, such as a
  * server's refusal; the form shows the count beside its verb with `IssueCount`, and the field never
- * grows a message under it. `bare` drops the field's own frame, for a form whose rows are divided
- * by rules, such as a message being written.
+ * grows a message under it. `bare` drops the field's own frame for the rule under its row, for a
+ * form whose rows are divided by rules, such as a message being written.
  *
  * With `contacts`, what is typed offers the people who match under the field, each with their
  * picture, name and address, best match first; the arrow keys move through them, Enter or Tab takes
@@ -144,7 +144,7 @@ export function AddressInput({
     }
     const choice = marked >= 0 && marked < offered.length ? offered[marked] : undefined
     return (
-        <div className={cn('relative min-w-0', className)}>
+        <div className={cn('relative min-w-0', bare && 'border-b border-border', className)}>
             <div
                 data-slot="address-input"
                 className={cn(

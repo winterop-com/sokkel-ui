@@ -74,7 +74,7 @@ export const Variants: StoryObj = {
                 <Panel>
                     <Questionnaire
                         shortcuts="numbers"
-                        items={[{ name: 'notify', choices: [{ value: 'email' }, { value: 'slack' }, { value: 'webhook' }] }]}
+                        items={[{ name: 'notify', choices: [{ value: 'email' }, { value: 'chat' }, { value: 'webhook' }] }]}
                     >
                         <QuestionnaireItem name="notify" multiple>
                             <QuestionnaireTitle>Who hears when it fails again?</QuestionnaireTitle>
@@ -84,8 +84,8 @@ export const Variants: StoryObj = {
                                     Email
                                     <QuestionnaireChoiceDescription>The job's owners</QuestionnaireChoiceDescription>
                                 </QuestionnaireChoice>
-                                <QuestionnaireChoice value="slack" defaultChecked>
-                                    Slack
+                                <QuestionnaireChoice value="chat" defaultChecked>
+                                    Chat
                                     <QuestionnaireChoiceDescription>#orders</QuestionnaireChoiceDescription>
                                 </QuestionnaireChoice>
                                 <QuestionnaireChoice value="webhook">

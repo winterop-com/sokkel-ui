@@ -60,7 +60,7 @@ export function StatusChip({ status, label, statuses, dot: given, className, ...
             data-status={status}
             {...props}
             className={cn(
-                'inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-badge whitespace-nowrap',
+                'inline-flex w-fit items-center gap-1 rounded-chip px-1.5 py-0.5 text-badge whitespace-nowrap',
                 CHIP[look.color],
                 className,
             )}

@@ -90,7 +90,7 @@ export function DescriptionList({ items, columns = 1, layout = 'side', termWidth
                         <dd
                             className={cn(
                                 'min-w-0 break-words',
-                                // An `InlineEdit`'s box reaches into the gap before it, so its text starts where a plain value's does.
+                                // An `InlineEdit`'s box, or an `InlineValue`'s, reaches into the gap before it, so its text starts where a plain value's does.
                                 layout !== 'row' &&
                                     '[&>[data-slot^=inline-edit]]:-ml-[calc(--spacing(2.5)+1px)] [&>[data-slot^=inline-edit]]:w-[calc(100%+--spacing(2.5)+1px)]',
                                 item.code === true && !empty && 'font-mono',

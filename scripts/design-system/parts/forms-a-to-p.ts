@@ -406,8 +406,8 @@ function Compose() {
     var to = React.useState([{ address: 'grace@example.org', name: 'Grace' }]);
     var subject = React.useState('nightly-export failed at validate');
     return h(S.Stack, { gap: 'none', className: 'max-w-lg' },
-        h(S.AddressInput, { label: 'To', bare: true, value: to[0], onValueChange: to[1], className: 'border-b border-border' }),
-        h(S.InlineField, { id: 'subject', label: 'Subject', className: 'border-b border-border' },
+        h(S.AddressInput, { label: 'To', bare: true, value: to[0], onValueChange: to[1] }),
+        h(S.InlineField, { id: 'subject', label: 'Subject' },
             h(S.Input, { bare: true, id: 'subject', value: subject[0], onChange: function (event) { subject[1](event.target.value) } })))
 }
 render(h(S.Stack, { gap: 'xl' },

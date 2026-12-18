@@ -283,7 +283,7 @@ export interface InlineValueProps {
 export function InlineValue({ children, className }: InlineValueProps) {
     return (
         <span
-            data-slot="inline-value"
+            data-slot="inline-edit-value"
             className={cn(
                 'flex min-h-(--density-control) w-full min-w-0 items-center rounded-control border border-transparent px-2.5 py-1 text-left text-sm max-md:min-h-finger',
                 className,
