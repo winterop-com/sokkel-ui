@@ -46,4 +46,29 @@ describe('DescriptionList', () => {
         expect(html).toContain('data-slot="inline-edit-value"')
         expect(html).toContain('[&amp;&gt;[data-slot^=inline-edit]]:-ml-[calc(--spacing(2.5)+1px)]')
     })
+
+    it("sets a term beside its value on the xs line, inside the value's, so the row keeps the list's line", () => {
+        const side = renderToStaticMarkup(
+            <DescriptionList
+                items={[
+                    { term: 'Step', value: 'validate', code: true },
+                    { term: 'Rule', value: 'orders.total >= 0', code: true, wide: true },
+                ]}
+            />,
+        )
+        const terms = [...side.matchAll(/<dt class="([^"]*)"/g)].map((match) => match[1])
+        expect(terms[0]).toContain('leading-4')
+        expect(terms[0]).not.toContain('leading-5')
+        // A wide pair's term stands over its value, on the list's line.
+        expect(terms[1]).toContain('leading-5')
+        expect(side).toMatch(/<dl[^>]*class="[^"]*text-sm leading-5/)
+        expect(side).toContain('items-baseline')
+
+        const row = renderToStaticMarkup(<DescriptionList layout="row" items={[{ term: 'Job', value: 'nightly-export', code: true }]} />)
+        expect(row).toMatch(/<dt class="[^"]*leading-4/)
+        const stacked = renderToStaticMarkup(
+            <DescriptionList layout="stacked" items={[{ term: 'Base URL', value: 'https://api.example.org', code: true }]} />,
+        )
+        expect(stacked).toMatch(/<dt class="[^"]*leading-5/)
+    })
 })

@@ -75,6 +75,8 @@ export function DescriptionList({ items, columns = 1, layout = 'side', termWidth
             {items.map((item, index) => {
                 const empty = item.value === null || item.value === undefined || item.value === ''
                 const wide = item.wide === true
+                // A term beside its value takes the xs line (16), inside the value's 20, so lining up their baselines keeps the row on the list's line.
+                const beside = (side && !wide) || layout === 'row'
                 return (
                     <div
                         key={index}
@@ -86,7 +88,9 @@ export function DescriptionList({ items, columns = 1, layout = 'side', termWidth
                             layout === 'stacked' && wide && 'md:col-span-full',
                         )}
                     >
-                        <dt className={cn('min-w-0 text-xs text-muted-foreground', small ? 'leading-4' : 'leading-5')}>{item.term}</dt>
+                        <dt className={cn('min-w-0 text-xs text-muted-foreground', small || beside ? 'leading-4' : 'leading-5')}>
+                            {item.term}
+                        </dt>
                         <dd
                             className={cn(
                                 'min-w-0 break-words',
