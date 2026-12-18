@@ -212,6 +212,13 @@ and ask before acting.
 - Every example has Settings, and only as a `SettingsDialog` over the page it was opened from, on
   `#/settings` through the library's `useOverlayRoute` (`hooks/use-overlay-route`): never a routed
   page, never settings embedded in the layout.
+- Settings has a visible entry of its own in the rail, beside the account menu's: an entry
+  `href: '#/settings'` in the last group, which `placeCommands` also lists in the palette. A frame
+  with no rail puts it in the top bar.
+- An example draws the status line only when it reports live state the user needs (an editor's
+  saving, a stream, a connection or a sync, a run in progress, a wall's freshness). One that would
+  only say "All changes saved" where no editor or draft waits to be saved, or repeat counts the rail
+  and the page already show, is left out, and the shell gets no `foot`.
 - Light and dark are chosen only in Settings › Appearance and the command palette
   (`appearanceCommands`): the account menu's Appearance entry opens Settings at Appearance, and
   there is never a scheme toggle in the top bar or the account menu.

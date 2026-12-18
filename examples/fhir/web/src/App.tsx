@@ -109,6 +109,19 @@ function railGroups(place: string, type: string | undefined, counts: Record<stri
                 },
             ],
         },
+        {
+            id: 'system',
+            entries: [
+                {
+                    id: 'settings',
+                    label: 'Settings',
+                    description: 'Look, editors, demo server',
+                    icon: Settings,
+                    href: '#/settings',
+                    keywords: ['preferences', 'theme'],
+                },
+            ],
+        },
     ]
 }
 
@@ -158,17 +171,13 @@ export function App() {
         ...placeCommands(groups, (href) => navigate(href.slice(1)), { title: 'Pages' }),
         {
             title: 'Actions',
-            verb: 'Open',
-            commands: [
-                ...TYPE_NAMES.map((name) => ({
-                    id: `new-${name}`,
-                    label: `New ${name}`,
-                    icon: Database,
-                    verb: 'Make',
-                    onSelect: () => navigate(`/resources/${name}/new`),
-                })),
-                { id: 'settings', label: 'Settings', icon: Settings, keywords: ['preferences', 'theme'], onSelect: () => openSettings() },
-            ],
+            verb: 'Make',
+            commands: TYPE_NAMES.map((name) => ({
+                id: `new-${name}`,
+                label: `New ${name}`,
+                icon: Database,
+                onSelect: () => navigate(`/resources/${name}/new`),
+            })),
         },
         ...frame.palette,
     ]

@@ -122,6 +122,19 @@ function railGroups(place: string, waiting: number): RailGroup[] {
                 entry('health', 'Metadata health', 'Names, codes and translations', HeartPulse, '#/health'),
             ],
         },
+        {
+            id: 'system',
+            entries: [
+                {
+                    id: 'settings',
+                    label: 'Settings',
+                    description: 'Look, forms, demo server',
+                    icon: Settings,
+                    href: '#/settings',
+                    keywords: ['preferences', 'theme'],
+                },
+            ],
+        },
     ]
 }
 
@@ -229,14 +242,6 @@ export function App() {
                     label: 'Check the server again',
                     icon: ServerCrash,
                     onSelect: server.check,
-                },
-                {
-                    id: 'settings',
-                    label: 'Settings',
-                    icon: Settings,
-                    verb: 'Open',
-                    keywords: ['preferences', 'theme'],
-                    onSelect: () => openSettings(),
                 },
             ],
         },

@@ -8,9 +8,9 @@ import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Search } from '@winterop-com/sokkel-ui/Search'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
 import { SidePanel, type SidePanelTab } from '@winterop-com/sokkel-ui/SidePanel'
-import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
+import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { useStore } from '@winterop-com/sokkel-ui/hooks/use-store'
 import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
@@ -23,26 +23,28 @@ import {
     Hash,
     House,
     Info,
+    Keyboard,
     Lock,
     MessageSquare,
     MessagesSquare,
     Phone,
     Plus,
     Search as SearchIcon,
+    Settings as SettingsIcon,
     Star,
     Users,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
+import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
 import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
-import { channels as channelStore, ME, messages as messageStore, personOf, TEAMMATES, type Channel } from './data'
+import { channels as channelStore, ME, messages as messageStore, personOf, type Channel } from './data'
 import { Dialogs } from './dialogs'
 import { placeName, unreadIn } from './format'
 import { land, live, startCall } from './live'
-import { CallPage, callLength } from './pages/Call'
+import { CallPage } from './pages/Call'
 import { Find, openFound, searchChat } from './pages/Find'
 import { newReplies, Saved, Threads } from './pages/Lists'
 import { People, Profile } from './pages/People'
@@ -52,6 +54,20 @@ import { settings } from './settings'
 import { startTeammates } from './sim'
 import { ChatContext, ask, type ChatData } from './state'
 import { CARRIED } from './themes'
+
+/** The keys that go to a place from every page, each G then a letter. */
+function GlobalKeys({ home }: { home: string }) {
+    useShortcuts(
+        [
+            { id: 'go-home', key: 'g', next: 'h', label: 'Go to Home', group: 'Going', run: () => navigate(`/c/${home}`) },
+            { id: 'go-threads', key: 'g', next: 't', label: 'Go to Threads', group: 'Going', run: () => navigate('/threads') },
+            { id: 'go-saved', key: 'g', next: 's', label: 'Go to Saved', group: 'Going', run: () => navigate('/saved') },
+            { id: 'go-people', key: 'g', next: 'p', label: 'Go to People', group: 'Going', run: () => navigate('/people') },
+        ],
+        [home],
+    )
+    return null
+}
 
 /** The time in ms, moved on each second. */
 function useNow(): number {
@@ -84,13 +100,13 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
     const now = useNow()
     const options = useStore(settings)
     const state = useStore(live)
-    const saving = savingNote(useSaving())
     const overlay = useOverlayRoute(frame.route, 'settings')
     const [last, setLast] = useStored('last', 'harbor')
     const [find, setFind] = useState('')
     const [topQuery, setTopQuery] = useState('')
     const [details, setDetails] = useState(false)
     const [panelTab, setPanelTab] = useState('thread')
+    const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
     const [first, second, third, fourth] = overlay.route
     const place = first === undefined || first === '' ? 'c' : first
@@ -189,6 +205,18 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                       ]),
             ],
         },
+        {
+            id: 'system',
+            entries: [
+                {
+                    id: 'settings',
+                    label: 'Settings',
+                    icon: SettingsIcon,
+                    href: '#/settings',
+                    description: 'Conversations, teammates, look',
+                },
+            ],
+        },
     ]
 
     const palette: PaletteGroup[] = [
@@ -223,6 +251,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                         void Promise.all(all.map((one) => channelStore.update(one.id, { read: latest })))
                     },
                 },
+                { id: 'shortcuts', label: 'Keyboard shortcuts', icon: Keyboard, onSelect: () => setShortcutsOpen(true) },
             ],
         },
         {
@@ -336,7 +365,6 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                 )}
             </Page>
         )
-    const active = TEAMMATES.filter((one) => state.presence[one.id] === 'active').length
 
     return (
         <ChatContext.Provider value={data ?? { channels: [], messages: [] }}>
@@ -345,6 +373,9 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                 paletteFilter="terms"
                 desktop={frame.desktop}
                 route={overlay.route.join('/')}
+                shortcuts={[]}
+                shortcutsOpen={shortcutsOpen}
+                onShortcutsOpenChange={setShortcutsOpen}
                 panel={
                     tabs.length === 0 ? undefined : (
                         <SidePanel tabs={tabs} active={shownTab} onActiveChange={setPanelTab} defaultSize={384} />
@@ -417,14 +448,8 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                         }
                     />
                 }
-                foot={
-                    <StatusLine live={saving.live} tone={saving.tone} note={saving.note}>
-                        {call !== null && <StatusItem label="on a call">{callLength(call, now)}</StatusItem>}
-                        <StatusItem label="active">{`${String(active)} of ${String(TEAMMATES.length)}`}</StatusItem>
-                        <StatusItem label="unread">{unreadTotal}</StatusItem>
-                    </StatusLine>
-                }
             >
+                <GlobalKeys home={last} />
                 {page}
             </Shell>
             <Dialogs />

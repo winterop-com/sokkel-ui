@@ -103,6 +103,19 @@ function railGroups(place: string): RailGroup[] {
                 entry('functions', 'Functions', 'What the server version knows', FunctionSquare, ['variables', 'version']),
             ],
         },
+        {
+            id: 'system',
+            entries: [
+                {
+                    id: 'settings',
+                    label: 'Settings',
+                    description: 'Look, server, demo data',
+                    icon: Settings,
+                    href: '#/settings',
+                    keywords: ['preferences', 'theme', 'version'],
+                },
+            ],
+        },
     ]
 }
 
@@ -147,19 +160,6 @@ export function App() {
                 keywords: ['version', 'server'],
                 onSelect: () => setVersion(one),
             })),
-        },
-        {
-            title: 'Actions',
-            commands: [
-                {
-                    id: 'settings',
-                    label: 'Settings',
-                    icon: Settings,
-                    verb: 'Open',
-                    keywords: ['preferences', 'theme', 'version'],
-                    onSelect: () => openSettings(),
-                },
-            ],
         },
         ...frame.palette,
     ]
