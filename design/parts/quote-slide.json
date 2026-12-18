@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "QuoteSlide::new(quote) with name, role and kicker, stacked 20 apart and centered down the slide: the opening mark at 2.5 × text.display at 700 in terminal-accent in a box 1.25 × text.display tall, the words close under it; the quote at text.display at 600, balanced, at most five sixths wide; the credit, the name at text.page and the role 12 after it at text.base in terminal-muted."
+            "state": "built",
+            "as_of": "62cce70",
+            "note": "QuoteSlide::new(quote) with name, role and kicker, stacked 20 apart and centered down the slide: the opening mark at 2.5 × text.display at 700 in terminal-accent in a box 1.25 × text.display tall, the words close under it; the quote at text.display at 600, balanced, at most five sixths wide; the credit, the name at text.page and the role 12 after it at text.base in terminal-muted. A screen reader reads it as a figure inside the stage's group: the kicker, a blockquote holding the quote, and a figure caption holding the name and the role; the opening mark is drawn for the eye alone."
         },
         "sokkel-tui": {
             "state": "built",
@@ -58,13 +58,5 @@
             }
         },
         "note": "From sokkel-tui's proposal, section c109."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "reading",
-            "spec": "The slide's words are read in order by a screen reader; what is drawn for the eye alone is left out.",
-            "today": "As of d501ba6, the slide's words are painted on the stage, not given to AccessKit; a screen reader hears the deck's stage, named by the slide's number and title (DeckSlide::title)."
-        }
-    ]
+    }
 }

@@ -14,19 +14,19 @@ describe('Shell', () => {
         expect(SOURCE).toMatch(/<main className="[^"]*@container[ "]/)
     })
 
-    it('clips both of its roots, so nothing inside can make the page scroll', () => {
+    it('clips its root, so nothing inside can make the page scroll', () => {
         const roots = SOURCE.match(/className="(?:group\/shell )?relative (flex|grid) h-svh[^"]*"/g) ?? []
-        expect(roots).toHaveLength(2)
+        expect(roots).toHaveLength(1)
         for (const root of roots) expect(root).toContain('overflow-hidden')
     })
 
     it('marks the column its rail stands in, which the top bar reads to leave the room for the window buttons', () => {
-        expect(SOURCE.match(/<div data-shell-rail /g) ?? []).toHaveLength(2)
+        expect(SOURCE.match(/<div data-shell-rail /g) ?? []).toHaveLength(1)
     })
 
-    it('keeps both of its roots clear of the safe areas on all four sides', () => {
+    it('keeps its root clear of the safe areas on all four sides', () => {
         const roots = SOURCE.match(/className="(?:group\/shell )?relative (flex|grid) h-svh[^"]*"/g) ?? []
-        expect(roots).toHaveLength(2)
+        expect(roots).toHaveLength(1)
         for (const root of roots)
             for (const side of [
                 'pt-[env(safe-area-inset-top)]',

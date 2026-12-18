@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1ad1d7d"},
-        "sokkel-egui": {"state": "partial", "as_of": "f75a8a6"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "6bfea0d",
+            "note": "CameraControl: the pad, the home button, the zoom and the wrapping presets, a group named by words.presets, the pressed one marked. The keys as the spec reads them: the pad is one stop, its direction buttons out of the Tab order; an arrow held on it turns the camera that way, two held together on the diagonal between them, opposite arrows cancelling, every arrow let go stopping it, a key's repeats not counted; Home on the pad sends the camera home, as the home button does (off without home); Enter or Space held on a zoom button zooms until it is let go."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6e84d0f",
@@ -146,13 +150,5 @@
             "focus-ring-end"
         ],
         "note": "Held, where the terminal reports no key's release (index.json's cell rules): a direction or a zoom from the keyboard moves while presses keep coming, the terminal's own repeat, and stops 500 ms after the last; under the kitty keyboard protocol with release events the release stops it at once. A pointer press holds until its release, which mouse reporting carries. The arrows on the pad move it; a diagonal only by the pad's buttons, since two arrows held at once never arrive. Keyboard focus on a button is as on any one-row control."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "keys",
-            "spec": "keyboard: a diagonal on two arrows held together, Home on the pad, and Enter or Space held on a zoom button.",
-            "today": "As of f75a8a6: not yet."
-        }
-    ]
+    }
 }

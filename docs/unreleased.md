@@ -20,6 +20,17 @@ release and empties it.
 
 ## Fixed
 
+- `Shell` with no `foot` draws no strip at the window's foot. With a `bottom` strip, such as a
+  player, and no `foot`, it stood an empty status line beside the account; now the account stays at
+  the rail's own foot and the bottom strip reaches the window's bottom edge, as the content does in
+  a shell with neither.
+- `Shell` keeps its page mounted when `foot` comes and goes. A page that shows the foot only while
+  it has something to report lost its state, and ran its effects again, each time the foot appeared
+  or went; an app that decided the foot from its route to get round it can decide it from what the
+  page reports.
+- `DataTable`'s stacked cards grow to a lead (`stack: 'lead'`) taller than the title's line, such as
+  a cover or a name over its code, the title centered on it, where the lead ran over the lines under
+  it. A card with leads is as tall as its values take, as one with a free title is.
 - `PaginationPrevious` and `PaginationNext` are as wide as their words again: they took the page
   links' `square`, so "Previous" and "Next" ran over the page numbers beside them. Under `sm`, where
   the words are hidden, the chevron stands alone in a box a finger wide. `square` still draws one

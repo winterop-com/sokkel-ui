@@ -15,7 +15,7 @@ const TONE: Record<StatusTone, string> = {
 
 /**
  * The foot strip a status line draws: the shell's foot height on the foot's ground under its rule,
- * padded 12 across. The shell stands it empty beside the rail's foot cell when it has no foot.
+ * padded 12 across.
  */
 export const STATUS_STRIP =
     'flex h-shell-foot w-full min-w-0 shrink-0 items-center gap-3 border-t border-page-foot-line bg-page-foot-ground px-3 text-xs text-page-foot-ink'

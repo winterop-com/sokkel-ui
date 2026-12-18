@@ -339,11 +339,8 @@ export function App() {
     else if (place === 'search') page = <SearchPage />
     else if (missing) page = <NotFound />
     else page = <Overview />
-    // The editors report their saved version and what they evaluate; the lists draw no foot.
-    const footed =
-        (place === 'resources' && resourceType !== undefined && third !== undefined) ||
-        place === 'fhirpath' ||
-        (place === 'cql' && second !== undefined)
+    // The pages that report their own state say it in the foot; the rest draw none.
+    const footed = foot.note !== undefined || foot.items !== undefined
 
     return (
         <TooltipProvider>

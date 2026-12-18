@@ -298,8 +298,8 @@ export function App() {
     else if (first === 'functions') page = <Functions />
     else if (missing) page = <NotFound />
     else page = <Indicators />
-    // The editors and the program rules' form report what they work out; the lists draw no foot.
-    const footed = ((first === 'indicators' || first === 'validation-rules') && second !== undefined) || first === 'program-rules'
+    // The pages that report their own state say it in the foot; the rest draw none.
+    const footed = foot.note !== undefined || foot.items !== undefined
 
     return (
         <TooltipProvider>

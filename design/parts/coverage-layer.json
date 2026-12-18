@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "f137bfe",
-            "note": "As proposal c17 reads it, over the app's cells: cones and range rings stepped through cells, the sweep's beam, a plain cone's fill in 24-bit and 256 colors. Not drawn: a toned cone's fill (no resolved color), the fade by distance and the sweep's glow."
+            "as_of": "f6995f7",
+            "note": "As proposal c17 reads it, over the app's cells: cones and range rings stepped through cells, the rings dashed with their distances on chips, the sweep's beam turning on the app's clock and held three tenths round with motion reduced, a plain cone's fill in 24-bit and 256 colors in one wash. The fade over the bands, the sweep's glow and opacity as the cells note reads them (c115). Not yet: a toned cone's wash (its tone's variant), the primary tone and colors."
         }
     },
     "summary": "What sensors cover, under the tracks: each cone a wedge from where its sensor stands, turned to its bearing and opened to its width (360 a whole disc), in its tone, fading out with distance to its range, inside a faint edge; and range rings, dashed circles at given distances round a position, each written with its distance. It answers no pointer. With sweep, a radar's beam turns round each cone: a bright leading edge with a phosphor glow fading behind it, once each period.",
@@ -32,6 +32,20 @@
         "sweep": "With sweep, over the cones: a beam standing on a line from the sensor to its range, turning clockwise once each period (4000 ms), round a disc from north, or across a sector from one edge to the other and on until its trail has left (the turn is the width and the trail), each cone starting at its own point of the turn, drawn from its id. Its leading edge is bright in the tone (lighter in the dark scheme), with a glow fading behind it over the trail (90 degrees), both dimmer toward the range. It holds still where motion is reduced (the look's motion setting, else the system's), and stops while the map is out of sight: the document hidden, or the map's element off the screen. Held still, the beam stands three tenths of the way round its turn."
     },
     "standsOn": {"default": "card"},
+    "variants": {
+        "friend": {
+            "rest": {
+                "ground": "track-friend/28",
+                "edge": "track-friend/55",
+                "note": "A cone in this tone: its nearest band's wash (ground) and its edge; a plain cone's are pieces.cone and pieces.edge. Resolved so a renderer that cannot blend has each tone's wash in its flat form (sokkel-tui's proposal c115)."
+            }
+        },
+        "hostile": {"rest": {"ground": "track-hostile/28", "edge": "track-hostile/55"}},
+        "neutral": {"rest": {"ground": "track-neutral/28", "edge": "track-neutral/55"}},
+        "unknown": {"rest": {"ground": "track-unknown/28", "edge": "track-unknown/55"}},
+        "pending": {"rest": {"ground": "track-pending/28", "edge": "track-pending/55"}},
+        "primary": {"rest": {"ground": "primary/28", "edge": "primary/55"}}
+    },
     "options": {
         "cones": {
             "type": "rows",
@@ -79,10 +93,12 @@
         "cone": {
             "rest": {
                 "ground": "muted-foreground/28",
-                "note": "The nearest band, in the cone's tone token; each further band less."
+                "note": "A plain cone's nearest band; a toned cone's is its tone's variant. Each further band less."
             }
         },
-        "edge": {"rest": {"edge": "muted-foreground/55", "note": "In the tone token."}},
+        "edge": {
+            "rest": {"edge": "muted-foreground/55", "note": "A plain cone's; a toned cone's is its tone's variant."}
+        },
         "ring": {"rest": {"edge": "muted-foreground/70", "note": "In the tone token; plain unless given."}},
         "distance": {
             "rest": {"ground": "card/80", "ink": "muted-foreground", "text": "text.2xs", "radius": "radius-mini"}
@@ -106,9 +122,9 @@
     "drift": [
         {
             "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as proposal c17 reads it, over the app's cells: cones and range rings stepped through cells, the sweep's beam, a plain cone's fill in 24-bit and 256 colors. Not drawn: a toned cone's fill (no resolved color), the fade by distance and the sweep's glow."
+            "what": "a toned cone's fill, the primary tone and colors",
+            "spec": "A toned cone's wash in its tone's variant (coverage-layer.<tone>.rest.container), and the primary tone and colors (cells.note).",
+            "today": "As of f6995f7, a plain cone's wash alone is laid; a toned cone's (whose flat form the variants now resolve), the primary tone and colors are not drawn yet. Cone gains the fields in a change that breaks code building one field by field (the next minor)."
         },
         {
             "renderer": "sokkel-egui",
@@ -118,6 +134,6 @@
         }
     ],
     "cells": {
-        "note": "In sixteen colors a coverage cone draws no fill: its edges carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
+        "note": "As sokkel-tui's proposal c17 reads a cone and c115 its wash. Cones and range rings are stepped through cells, the rings dashed with their distances on chips. A cone is one wash whatever bands says, its nearest band's flat form over card, since a cell cannot fade: a plain cone's coverage-layer.base.rest.cone, a toned cone's coverage-layer.<tone>.rest.container (friend, hostile, neutral, unknown, pending and primary), in 24-bit and 256 colors; a cone in a color the app gives in colors has no resolved flat form, so it lays no wash, its edges carrying it. The sweep's beam is a light line in the sweep's tone turning on the app's clock, held three tenths round while motion is reduced; its glow behind the beam is a blur below a cell, not drawn, and a sweep drawn without it is built (principle 21). opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. In sixteen colors a coverage cone draws no fill: its edges carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
     }
 }

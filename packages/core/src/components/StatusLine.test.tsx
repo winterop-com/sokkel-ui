@@ -20,19 +20,20 @@ describe('a status line', () => {
                 harbor
             </Shell>,
         )
-        expect(html).toMatch(/<footer class="flex min-w-0 shrink-0[^"]*"><div class="flex h-shell-foot/)
+        expect(html).toMatch(/<footer class="[^"]*"><div class="flex h-shell-foot/)
         expect(html.match(/bg-page-foot-ground/g)?.length).toBe(1)
     })
 
-    it('lends its empty strip to stand beside the rail’s foot cell when a shell with a bottom strip has no foot', () => {
-        const html = renderToStaticMarkup(
-            <Shell rail={null} bottom={<div>player</div>}>
-                harbor
-            </Shell>,
-        )
-        expect(html).toMatch(
-            /<div aria-hidden="true" class="h-shell-foot [^"]*bg-page-foot-ground[^"]* hidden md:flex md:peer-empty:hidden"><\/div>/,
-        )
+    it('leaves no strip in a shell with no foot, a bottom strip or none', () => {
+        for (const bottom of [undefined, <div key="player">player</div>]) {
+            const html = renderToStaticMarkup(
+                <Shell rail={null} bottom={bottom}>
+                    harbor
+                </Shell>,
+            )
+            expect(html).not.toContain('<footer')
+            expect(html).not.toContain('bg-page-foot-ground')
+        }
     })
 
     it('drops a fact with no room out of sight whole, so only whole facts show when the strip is narrow', () => {

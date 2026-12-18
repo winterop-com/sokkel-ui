@@ -44,7 +44,7 @@
         "grip": "With onReorder, while the rows are drawn as given: a grip leading the row's first cell (in a card its title line, before the box) that a press and a drag take; no tab stop.",
         "groupHead": "A row over each group: fold control, select box, label, count, each column's aggregate.",
         "detail": "A row's own detail, under it across the table's width.",
-        "card": "A row stacked as a card on a narrow box: leads, the title, a labeled line per column, the secondary facts on its last line (each named after its value when its column's stackLabel is true or a word, or said whole, value and name, when it is a function of the value and the row), its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A card whose primary value may take more than one line (stackLines), or whose title is free (stackTitle free), is as tall as its values take.",
+        "card": "A row stacked as a card on a narrow box: leads, the title, a labeled line per column, the secondary facts on its last line (each named after its value when its column's stackLabel is true or a word, or said whole, value and name, when it is a function of the value and the row), its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A lead stands at its own height, at least the title's line, the title centered on it: a lead taller than the line (a cover, a name over its code) makes the title's line taller, and nothing in a lead reaches the lines under it. A card whose primary value may take more than one line (stackLines), whose title is free (stackTitle free), or that has leads, is as tall as its values take.",
         "gridCard": "In the grid view: the app's card for each row, at least cardWidth wide and cardHeight tall, as many a line as fit, 16 apart, 16 in from the box's sides and top.",
         "cardDetail": "A stacked card's detail, under its card.",
         "dropLine": "The line where a dragged row lands, 2 tall.",
@@ -710,6 +710,12 @@
             "what": "an empty table's bar",
             "spec": "An empty table whose bar would hold only the columns button draws no bar, unless bar is true.",
             "today": "As of c350c86: the bar is drawn over an empty table."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "a lead taller than the title's line",
+            "spec": "A stacked card's lead stands at its own height, at least the title's line, the title centered on it, and a card with leads is as tall as its values take.",
+            "today": "As of f8d12ea, Table::stacked_row draws the leads and the title on a 24 line at a fixed row height, so a lead taller than the line (a cover, a name over its code) runs past it."
         }
     ]
 }

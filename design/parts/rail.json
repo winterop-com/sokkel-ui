@@ -4,20 +4,16 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {
-            "state": "partial",
-            "as_of": "2035b63",
-            "note": "Built before the app's own list's four options. Not yet: a group's titleStyle sentence, a parent's openIcon in place of its chevron (and its fold button on a parent with a page of its own), an entry's menu (actions, its more button, a right-click, words.actions), and activeStyle wash. They land in sokkel-ui's next round, and this record moves to built at that commit."
-        },
+        "sokkel-ui": {"state": "built", "as_of": "8702731"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "7cd68d3",
-            "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel. Built since (to ebf2a56): unread dots, a collapsed parent's flyout, resizing by the end edge, the strip, reordering by drag and Alt+arrows, and a pressed entry wearing the accent on its icon alone in the expanded and collapsed rail, the strip and the flyout. Built since (to 7cd68d3): the strip without labels (labels false) at the collapsed rail's size, each place an icon named in a tooltip, its foot stacked at the bottom, and the account's compact face in a strip's foot. Not yet, the app's own list's four options: a group's titleStyle sentence (the title as written at the label's size, 20 from the rail's start); a parent's openIcon drawn in its icon's place while unfolded, with no chevron, and on a parent with a page of its own the icon as its fold button (foldButton); an entry's menu (actions): the more button at the row's end while the row is hovered or has keyboard focus or its menu is open, a Tab stop after the entry named by words.actions, the same menu on a right-click (secondary click) on the row, the row's count or dot hidden and its words faded under the button; and activeStyle wash, the active entry on its wash with no bar and radius-md at every corner."
+            "as_of": "f8d12ea",
+            "note": "collapseWith as Rail::collapse_with(RailCollapse::Mark): the mark toggles in both states, the drawer and a rail with no mark keep the head's control. A parent that is or holds the active entry starts unfolded, and one the active entry later moves to or into unfolds. A described entry takes its label and description line heights from the tokens (body and text.help), as describedEntry says, and a group's title line takes text-xs's line height; the collapsed rail centers its rule in that line. The tasks and analytics rails match web shots at 0.38.3 to the pixel. Built since (to ebf2a56): unread dots, a collapsed parent's flyout, resizing by the end edge, the strip, reordering by drag and Alt+arrows, and a pressed entry wearing the accent on its icon alone in the expanded and collapsed rail, the strip and the flyout. Built since (to 7cd68d3): the strip without labels (labels false) at the collapsed rail's size, each place an icon named in a tooltip, its foot stacked at the bottom, and the account's compact face in a strip's foot. Built since (to f8d12ea), the app's own list's four options: a group's titleStyle sentence (RailGroup::title_style(RailTitleStyle::Sentence)), the title as written in text.label and muted-foreground, 20 from the rail's start, the rule in its place collapsed; a parent's openIcon (RailEntry::open_icon) in its icon's place while unfolded with no chevron, and on a parent with a page of its own its fold button, 28 square, radius-md, 6 from the row's start, named by the label with its expanded state, in the row's ink with the hover ground and foreground under the pointer; RailEntry::page(false) a parent without a page of its own, folding on a press anywhere on its row; an entry's menu (Rail::actions, MenuItems through DropdownMenu as the tree's row menu takes them): a ghost xs square more button with the ellipsis at the row's end (4 in, 32 beside a chevron), seen while the row is hovered, holds the focus or its menu is open, always a Tab stop after the entry named by words.actions (rail.actions), the row's count or dot hidden and its words faded over their last 32 while it shows, Enter, Space or ArrowDown opening the menu (192 wide, its end at the button's) on its first item, Escape closing it with the focus back on the button, and the same items at the pointer on a secondary click on the row; expanded rows and their children only, the chosen item a RailAction; and activeStyle wash (Rail::active_style(RailActiveStyle::Wash)), the place shown on sidebar-accent with sidebar-accent-foreground at 450, no bar, radius-md all round, in the flyout too. With them RailEntry::text, an entry with no mark (its label at the row's start, collapsed or in a strip its initial), and ArrowRight and ArrowLeft folding a parent from its row, its chevron, fold or more button, or one of its entries."
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "5341188",
-            "note": "The pressed state (RailEntry::press) expanded, collapsed and in the strip: the expanded icon from entryIcon.pressed, the collapsed and strip icons in sidebar-primary, the label in foreground at 450, no wash or bar; folds never follow a pressed entry. The strip's active label takes the label role. The strip without labels (Rail::labels(false)) at the collapsed rail's 7 columns and the labeled strip at 9, two rows an entry, the last column the edge taking no focus, the tile three columns; the account's compact face in either strip's foot; the link home (Rail::home, markHref), the rail's first stop: all as the cells note holds them (open questions, C29). Built with the pin at 2d7584f: reordering (RailGroup::reorder, onReorder), , and . moving the focused entry a place up and down in its group, a parent with its children, focus staying on it, the app applying the RailMove and the status line saying sortable-grid's moved until the next key; and the foot's items besides the account (Rail::foot_items), one row each stacked up from the foot row under the foot cell's rule, an icon alone centered collapsed and in a strip, named in the status line, focused as an icon entry, each a stop before the account. Not yet, the app's own list's four options, as the cells note reads them: a group's titleStyle sentence (cells.pieces.sentenceTitle); a parent's openIcon in its icon's column with no chevron, and the icon column as a stop of its own on a parent with a page of its own (cells.pieces.foldButton); an entry's menu (actions): the more button (cells.pieces.actions), a Tab stop after the entry, opening the menu from the keyboard, with no right-click; and activeStyle wash, the active row on its wash with no bar glyph (cells.pieces.washEntry)."
+            "as_of": "7f5db81",
+            "note": "The pressed state (RailEntry::press) expanded, collapsed and in the strip: the expanded icon from entryIcon.pressed, the collapsed and strip icons in sidebar-primary, the label in foreground at 450, no wash or bar; folds never follow a pressed entry. The strip's active label takes the label role. The strip without labels (Rail::labels(false)) at the collapsed rail's 7 columns and the labeled strip at 9, two rows an entry, the last column the edge taking no focus, the tile three columns; the account's compact face in either strip's foot; the link home (Rail::home, markHref), the rail's first stop: all as the cells note holds them (open questions, C29). Built with the pin at 2d7584f: reordering (RailGroup::reorder, onReorder), , and . moving the focused entry a place up and down in its group, a parent with its children, focus staying on it, the app applying the RailMove and the status line saying sortable-grid's moved until the next key; and the foot's items besides the account (Rail::foot_items), one row each stacked up from the foot row under the foot cell's rule, an icon alone centered collapsed and in a strip, named in the status line, focused as an icon entry, each a stop before the account. Built with the pin at 1b8d8e7 (as of 7f5db81), the app's own list's four options as the cells note reads them: a group's titleStyle sentence (RailTitleStyle::Sentence), the title as written in the label role and muted-foreground from the entries' icon column, the rule in its place collapsed; a parent's openIcon (RailEntry::open_icon) in its icon's column while unfolded with no chevron, and on a parent with a page of its own (RailEntry::own_page) that column the fold button, a stop after the row, Enter, Space or a press folding it (ShellApp::fold), focus-mark at the row's start; an entry's menu (RailEntry::actions, the tree's row actions' items): the more button, the ellipsis over the row's last three columns (three before a chevron), shown on hover, focus within the row or its menu open, the label cut before it and the count or dot hidden, always a stop after the entry named by words.actions (rail.actions), Enter, Space, Down or a press opening it under the row, its end at the row's end, focus on the first item (ShellApp::rail_action), Escape closing it with focus back on the button, and no right-click; and activeStyle wash (RailActiveStyle::Wash), the active row on its washEntry ground with no bar glyph in the hover, focus, active, holding and pressed states. With them, the expanded rows' hover ground under the pointer, a parent unfolded over the place shown drawn holding, and ArrowRight and ArrowLeft folding a parent from its row or one of its entries. The sentence title stands in the entries' icon column, as the cells note now says (c116). Not yet: the fold button's state in words; the status line says the parent's label and the chevron of its state."
         }
     },
     "summary": "The app's places down the window's start: a head with the mark and the name, groups of entries, and a foot cell for the account. Expanded, collapsed to its icons, or a strip of labeled icons; its end edge resizes it, and pulled outward expands a collapsed rail. It also lists an app's own things (pinned items, projects as folders that open), with titles as written, a parent's open icon in place of its chevron, a menu on each entry and the place shown on its wash alone.",
@@ -166,7 +162,7 @@
         "docked": {
             "type": "boolean",
             "default": false,
-            "does": "In a shell with a foot or a bottom strip: the foot cell stands in the shell's foot row under the rail's column, level with the status line, on the foot's ground.",
+            "does": "In a shell with a foot: the foot cell stands in the shell's foot row under the rail's column, level with the status line, on the foot's ground.",
             "context": "ShellFootCell from Shell"
         },
         "trafficLights": {
@@ -385,7 +381,7 @@
                 "note": "An unfolded parent with an openIcon draws the open icon in its icon's column, its icon while folded, and no chevron at the row's end; collapsed and in a strip, its icon."
             },
             "foldButton": {
-                "note": "On a parent with an openIcon and an href: the icon's column is a stop of its own, after the row (as the chevron button is), Enter or Space folding or unfolding the parent; focus-mark in ring stands at the row's first column while it has focus, and the status line says the parent's label and whether it is open (principle 23). ArrowRight and ArrowLeft on the row fold it as on any parent."
+                "note": "On a parent with an openIcon and an href: the icon's column is a stop of its own, after the row (as the chevron button is), Enter or Space folding or unfolding the parent; focus-mark in ring stands at the row's first column while it has focus, and the status line says the parent's label and, in words, what Enter does to it, which says whether it is open: foldingRail.unfold (Unfold) while it is folded, foldingRail.fold (Fold) while it is open (principle 23). A chevron glyph alone does not say it: a reader hears a symbol, not a state (sokkel-tui's proposal c116). ArrowRight and ArrowLeft on the row fold it as on any parent."
             },
             "actions": {
                 "width": "The last 3 columns: ellipsis with a column either side, over the row's end (its count or dot hides); 3 columns before the chevron's where one stands at the end.",
@@ -403,7 +399,7 @@
             "groupTitle": {"rows": 1, "note": "In faint, after a blank row at regular."},
             "sentenceTitle": {
                 "rows": 1,
-                "note": "With titleStyle sentence: the title as written, in muted ink rather than faint, from the entries' icon column (one column further in than a caps title), after a blank row at regular; collapsed, the rule glyph as for a caps title."
+                "note": "With titleStyle sentence: the title as written, in muted ink rather than faint, from the entries' icon column, the column a caps title starts in too (sokkel-tui's proposal c116), after a blank row at regular; collapsed, the rule glyph as for a caps title."
             },
             "edge": {
                 "note": "A column of the track glyph in sidebar-border at the rail's end. A strip's edge is drawn the same and takes no focus: there is nothing to drag."
@@ -467,7 +463,7 @@
         "dragging": {"means": "The edge is being dragged.", "reached": "pointer down on the edge"},
         "docked": {
             "means": "The foot cell in the shell's foot row, level with the status line, on the foot's ground.",
-            "reached": "a Shell with a foot or a bottom strip"
+            "reached": "a Shell with a foot; a shell with no foot leaves the foot cell in the rail, a bottom strip or not"
         },
         "drawer": {
             "means": "Below 768, the rail in the shell's drawer: expanded, without its edge, its head's control closing the drawer.",
@@ -729,7 +725,7 @@
         "resize": {"id": "rail.resize", "en": "Resize the navigation"},
         "unread": {"id": "rail.unread", "en": "Unread"},
         "places": {"id": "rail.places", "en": "All places"},
-        "actions": null
+        "actions": {"id": "rail.actions", "en": "Actions for {item}"}
     },
     "samples": {"actions": [{"with": {"item": "Runs"}, "says": "Actions for Runs"}]},
     "appText": {
@@ -752,7 +748,8 @@
             "There are no URLs: a press on an entry sets the app's active place, which the app routes by.",
             "The rail fills the rect the Shell gives it; a width the reader drags is app state the Shell is told.",
             "A collapsed entry's name shows in the library's tooltip.",
-            "Keyboard-only focus needs the last input kind tracked, as for every part."
+            "Keyboard-only focus needs the last input kind tracked, as for every part.",
+            "An entry's menu is the library's DropdownMenu from its more button and its context form at the pointer on a secondary click, the same MenuItems in both, as the tree's row menu; the item chosen comes back as a RailAction (the entry's id and the item's index) for the app to apply."
         ]
     },
     "drift": [
@@ -763,16 +760,10 @@
             "today": "As of 7cd68d3, there is no markHref, so neither the head nor a strip's tile goes home; the unfolded set is kept inside the widget, with no expanded held from outside nor onExpandedChange."
         },
         {
-            "renderer": "sokkel-egui",
-            "what": "the app's own list's four options",
-            "spec": "titleStyle sentence, openIcon in place of the chevron with its fold button, an entry's menu (actions, its more button, a right-click, words.actions), and activeStyle wash.",
-            "today": "As of ebf2a56: none of the four; every title upper case, every parent a chevron, no entry menu, the active entry with its bar."
-        },
-        {
             "renderer": "sokkel-tui",
-            "what": "the app's own list's four options",
-            "spec": "titleStyle sentence, openIcon in place of the chevron with its fold button, an entry's menu from its more button, and activeStyle wash, as the cells note reads them.",
-            "today": "As of 5341188: none of the four; every title in faint, every parent a chevron, no entry menu, the active entry with its bar glyph."
+            "what": "the fold button's state in words",
+            "spec": "While the fold button has focus the status line says the parent's label and what Enter does, foldingRail.unfold (Unfold) while folded or foldingRail.fold (Fold) while open (cells.pieces.foldButton).",
+            "today": "As of 7f5db81, the status line says the parent's label and the chevron of its state (chevron-down open, chevron-right folded), a symbol rather than a word (proposal c116)."
         }
     ]
 }

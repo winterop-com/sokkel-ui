@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "d501ba6",
-            "note": "StatementSlide::new(statement) with figure, kicker and detail, its lines centered both ways 16 apart: the kicker centered; the figure at 2.5 × text.display at 700, leading none, in tabular figures in statement-slide.base.rest.figure's accent; the statement balanced at most four fifths wide, text.display at 700 alone or text.stat at 600 under a figure; the detail at text.page in terminal-muted at most three quarters wide."
+            "state": "built",
+            "as_of": "62cce70",
+            "note": "StatementSlide::new(statement) with figure, kicker and detail, its lines centered both ways 16 apart: the kicker centered; the figure at 2.5 × text.display at 700, leading none, in tabular figures in statement-slide.base.rest.figure's accent; the statement balanced at most four fifths wide, text.display at 700 alone or text.stat at 600 under a figure; the detail at text.page in terminal-muted at most three quarters wide. A screen reader reads the kicker, the figure, the statement and the detail in that order, inside the stage's group."
         },
         "sokkel-tui": {
             "state": "built",
@@ -61,13 +61,5 @@
         },
         "glyphs": ["figure-glyphs"],
         "note": "From sokkel-tui's proposal, section c109."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "reading",
-            "spec": "The slide's words are read in order by a screen reader; what is drawn for the eye alone is left out.",
-            "today": "As of d501ba6, the slide's words are painted on the stage, not given to AccessKit; a screen reader hears the deck's stage, named by the slide's number and title (DeckSlide::title)."
-        }
-    ]
+    }
 }
