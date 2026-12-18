@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ff63c38",
-            "note": "egui lays text out a character at a time and shapes no sequences, so it offers no skin tones or country flags (no tone button, skinTone or skinTones), as anatomy.toneButton allows (proposal f65). The box is 384 tall, the grid taking what the head and the tabs leave it. The group heads stick at the grid's top as it scrolls, the next pushing the last up. recent is the app's, or, not given, kept by the picker under store_key in egui's memory for as long as the app runs; each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange (proposal f28). Its words from the catalog under emojiPicker.*. EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. Not yet: recent emoji kept from one run to the next."
+            "state": "built",
+            "as_of": "af13ff0",
+            "note": "egui lays text out a character at a time and shapes no sequences, so it offers no skin tones or country flags (no tone button, skinTone or skinTones), as anatomy.toneButton allows (proposal f65). The box is 384 tall, the grid taking what the head and the tabs leave it. The group heads stick at the grid's top as it scrolls, the next pushing the last up. recent is the app's, or, not given, kept by the picker in egui's persisted memory under <store_key>.recent (emoji_recent_storage_id), which eframe saves between runs in the app's storage (proposal f28); each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange. Its words from the catalog under emojiPicker.*. EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. The grid is one Tab stop, the cell last reached, and the tabs one, the current tab, the arrows walking them and stopping at the first and the last; a cell's or a tab's focus outline drawn inside it in ring at focus-ring-offset. The data set is in the crate, so no loading or failed state is drawn."
         },
         "sokkel-tui": {
             "state": "built",
@@ -335,16 +335,8 @@
             "In EmojiPickerPopover, Base UI's popover takes Escape and a press outside, puts focus back on its trigger, and gives the picker's focus to the search (initialFocus false, autoFocus on the search); it is named words.label."
         ],
         "sokkel-egui": [
-            "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's memory under store_key, which the app saves between runs by turning on eframe's persistence (storeKey, proposal f28), and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself.",
+            "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's persisted memory under <store_key>.recent (emoji_recent_storage_id), which eframe saves between runs where the app turns on its persistence (storeKey, proposal f28), and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself.",
             "Skin tones and the flags made of two letters wait on egui shaping emoji sequences."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "recent kept",
-            "spec": "Without recent, the picker keeps the person's recent emoji under storeKey (<storeKey>.recent), in the browser's storage on the web.",
-            "today": "As of ff63c38, kept in egui's temporary data under the key: they last for the app's run and are not saved with egui's memory; an app that keeps them longer holds recent itself (proposal f28)."
-        }
-    ]
+    }
 }

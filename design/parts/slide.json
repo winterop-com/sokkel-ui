@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "slide",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "Slide::new() with kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView: 1024 by 576 fitted and centered in the stage, every length and type size multiplied by the canvas's scale, proposal f30): padded 48, the kicker and the headline (text.display at 700 in slide.base.rest.headline, balanced) 8 apart at the top, and the body 32 under them, a Ui the app draws in spanning the rest of the slide with the view's scale. The stage is the terminal ground in the dark scheme in either scheme, a theme scope of its own, rounded by radius-surface. A screen reader reads the kicker and the headline, a heading at level 2 as the web's h2, inside the stage's group, before the body the app draws there."
+            "note": "Slide::new() with kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView: 1024 by 576 fitted and centered in the stage, every length and type size multiplied by the canvas's scale, proposal f30): padded 48, the kicker and the headline (text.display at 600 in slide.base.rest.headline, balanced) 8 apart at the top, and the body 32 under them, a Ui the app draws in spanning the rest of the slide with the view's scale. The stage is the terminal ground in the dark scheme in either scheme, a theme scope of its own, rounded by radius-surface. A screen reader reads the kicker and the headline, a heading at level 2 as the web's h2, inside the stage's group, before the body the app draws there."
         },
         "sokkel-tui": {
             "state": "built",
@@ -21,7 +21,7 @@
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the body taking the rest, 32 apart.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The large line, the app's: text.display (48) at 700 in terminal-foreground, balanced.",
+        "headline": "The large line, the app's: text.display (48) at 600 in terminal-foreground, balanced.",
         "body": "The app's children, filling the rest of the slide (a positioned column, so a chart sized to its box fills it)."
     },
     "standsOn": {"default": "terminal"},
@@ -31,7 +31,7 @@
         "children": {"type": "node", "does": "What fills the slide under the header: a chart, a table, anything."}
     },
     "layout": {"padding": 48, "gap": 32},
-    "pieces": {"headline": {"rest": {"ink": "terminal-foreground", "weight": 700}}},
+    "pieces": {"headline": {"rest": {"ink": "terminal-foreground", "weight": 600}}},
     "appText": {"kicker": "The small line.", "headline": "The large line."},
     "cells": {
         "width": "The stage: the largest 16:9 its room holds, w columns wide and round(w × 9 / 32) rows tall (index.json's picture rule, a column 8.4 px and a row twice as tall), centered in what is left. A slide's lengths are read on the 1024 by 576 px canvas laid over the stage's cells, so they keep their share of it as the web's scaled canvas does: across, round(px × columns / 1024) columns, at least one where the length is not 0; down, round(px × rows / 576) rows, none under 12 px and at least one from it. The 48 padding is four columns and two rows on an 80-column stage.",

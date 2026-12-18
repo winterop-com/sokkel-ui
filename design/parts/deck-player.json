@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "deck-player",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
         "sokkel-egui": {

@@ -14359,19 +14359,66 @@ const COUNTDOWN_ADAPTER: Adapter = {
 
 // Lower third and chapter badge
 
+/** The color classes a piece draws its mark with as a ground (`bg-`) or an edge (`border-`), read as the ink the paint check reads a mark by. */
+const markOf = (element: El | undefined, as: 'bg' | 'border' = 'bg') =>
+    element === undefined
+        ? undefined
+        : classesOf(element)
+              .split(/\s+/)
+              .filter((token) => token.startsWith(`${as}-`))
+              .map((token) => `text-${token.slice(as.length + 1)}`)
+              .join(' ')
+
+/** The length the classes give, read as the contract writes lengths. */
+const lengthIn = (classes: string, read: Reader) => resolve([classes], [], read)
+
+/** A lower third in a tone and a size, and its pieces: the card, its bar, the box of its lines, the kicker and the headline. */
+function lowerThirdPieces(props: Partial<Parameters<typeof LowerThird>[0]> = {}) {
+    const drawn = draw(LowerThird, { kicker: 'Same project, new name', headline: 'Juniper → Larkspur · 2024', ...props })
+    const card = drawn.find((element) => element.attrs['data-slot'] === 'lower-third')
+    return {
+        card,
+        bar: drawn.find((element) => element.attrs['data-slot'] === 'lower-third-bar'),
+        lines: drawn.find((element) => element.parent === card && element.tag === 'div'),
+        kicker: drawn.find((element) => element.attrs['data-slot'] === 'lower-third-kicker'),
+        headline: drawn.find((element) => element.attrs['data-slot'] === 'lower-third-headline'),
+    }
+}
+
+const isSize = (size: string): size is (typeof VIDEO_OVERLAY_SIZES)[number] => (VIDEO_OVERLAY_SIZES as readonly string[]).includes(size)
+const isTone = (tone: string): tone is (typeof VIDEO_OVERLAY_TONES)[number] => (VIDEO_OVERLAY_TONES as readonly string[]).includes(tone)
+
 const LOWER_THIRD_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
     options: { tone: VIDEO_OVERLAY_TONES, size: VIDEO_OVERLAY_SIZES },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (!isSize(size)) return undefined
+        if (key === 'text') return skip("the headline's size at 700, a plain size at a weight of its own: checked under more")
+        const pieces = lowerThirdPieces({ size })
+        return pieceWhere(key === 'radius' ? pieces.card : pieces.lines)
+    },
+    paint: (group, name, state) => {
+        if (state !== 'rest') return undefined
+        if (group === 'variants') {
+            if (!isTone(name)) return undefined
+            const pieces = lowerThirdPieces({ tone: name })
+            const where = pieceWhere(pieces.kicker)
+            return where === undefined ? undefined : { ...where, mark: markOf(pieces.bar) }
+        }
+        const pieces = lowerThirdPieces()
+        return pieceWhere(
+            name === 'container' ? pieces.card : name === 'kicker' ? pieces.kicker : name === 'headline' ? pieces.headline : undefined,
+        )
+    },
+    effect: (state) => (state === 'hidden' ? pieceWhere(lowerThirdPieces({ open: false }).card) : undefined),
     keys: {},
     more: () => {
         const shown = draw(LowerThird, { kicker: 'Same project, new name', headline: 'Juniper → Larkspur · 2024' })
         const hidden = draw(LowerThird, { headline: 'Margaret', open: false })
         const card = (elements: El[]) => elements.find((element) => element.attrs['data-slot'] === 'lower-third')
+        const pieces = lowerThirdPieces()
         return [
             check(
                 'options.kicker (in capitals)',
@@ -14384,8 +14431,44 @@ const LOWER_THIRD_ADAPTER: Adapter = {
                 String(classesOf(card(shown)).includes('var(--video-bottom-held')),
             ),
             check('options.open (false: out of the reading order)', 'true', card(hidden)?.attrs['aria-hidden']),
+            ...VIDEO_OVERLAY_SIZES.map((size) =>
+                check(
+                    `sizes.${size}.text (the headline's, on the narrowest player)`,
+                    String(SPECS.get('lower-third')?.sizes?.[size]?.text),
+                    ((found) => (found === undefined ? undefined : `text.${found}`))(
+                        resolve([classesOf(lowerThirdPieces({ size }).headline)], [], READ.size),
+                    ),
+                ),
+            ),
+            check(
+                'layout.inset (from the edges, 8 on the narrowest player)',
+                '8',
+                /\[--lower-third-inset:--spacing\(2\)\]/.test(classesOf(pieces.card)) ? '8' : classesOf(pieces.card),
+            ),
+            check('layout.bar (its width)', '4', lengthIn(classesOf(pieces.bar), READ.width)),
+            check(
+                'layout.enter (eased in and out)',
+                'motion-base',
+                /\bduration-base\b/.test(classesOf(pieces.card)) ? 'motion-base' : undefined,
+            ),
         ]
     },
+}
+
+/** A chapter badge at its third of ten chapters, and its pieces: the card, the count, its number, the title and a segment of each kind. */
+function chapterBadgePieces(props: Partial<Parameters<typeof ChapterBadge>[0]> = {}) {
+    const drawn = draw(ChapterBadge, { index: 2, count: 10, title: 'The harbor at dawn', ...props })
+    const count = drawn.find((element) => element.attrs['data-slot'] === 'chapter-badge-count')
+    const segment = (kind: string) => drawn.find((element) => element.attrs['data-segment'] === kind)
+    return {
+        card: drawn.find((element) => element.attrs['data-slot'] === 'chapter-badge'),
+        count,
+        number: drawn.find((element) => element.parent === count && element.tag === 'span' && /\bfont-bold\b/.test(classesOf(element))),
+        title: drawn.find((element) => element.attrs['data-slot'] === 'chapter-badge-title'),
+        segments: drawn.find((element) => element.attrs['data-slot'] === 'chapter-badge-segments'),
+        later: segment('later'),
+        current: segment('current'),
+    }
 }
 
 const CHAPTER_BADGE_ADAPTER: Adapter = {
@@ -14403,13 +14486,35 @@ const CHAPTER_BADGE_ADAPTER: Adapter = {
         ],
     },
     options: { tone: VIDEO_OVERLAY_TONES, size: VIDEO_OVERLAY_SIZES },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (!isSize(size)) return undefined
+        const pieces = chapterBadgePieces({ size })
+        // The count's size is the badge's text; the card pads it and stands the count's line over the segments.
+        return pieceWhere(key === 'text' ? pieces.count : pieces.card)
+    },
+    paint: (group, name, state) => {
+        if (state !== 'rest') return undefined
+        if (group === 'variants') {
+            if (!isTone(name)) return undefined
+            const pieces = chapterBadgePieces({ tone: name })
+            const where = pieceWhere(pieces.title)
+            return where === undefined ? undefined : { ...where, mark: markOf(pieces.current) }
+        }
+        const pieces = chapterBadgePieces()
+        if (name === 'count')
+            return pieces.count === undefined || pieces.number === undefined
+                ? undefined
+                : { layers: [classesOf(pieces.count), classesOf(pieces.number)], on: [], around: ancestors(pieces.number) }
+        return pieceWhere(
+            name === 'container' ? pieces.card : name === 'title' ? pieces.title : name === 'segments' ? pieces.later : undefined,
+        )
+    },
+    effect: () => skip('the chapter badge states no effects'),
     keys: {},
     more: () => {
         const badge = draw(ChapterBadge, { index: 2, count: 10, title: 'The harbor at dawn' })
         const segments = badge.map((element) => element.attrs['data-segment']).filter((segment) => segment !== undefined)
+        const pieces = chapterBadgePieces()
         return [
             check('options.index (the segments played, playing and to come)', 'past past current later', segments.slice(0, 4).join(' ')),
             check('options.count (a segment per chapter)', '10', String(segments.length)),
@@ -14419,24 +14524,42 @@ const CHAPTER_BADGE_ADAPTER: Adapter = {
                 badge.find((element) => classesOf(element) === 'sr-only')?.text,
             ),
             check('options.index (nothing before the first chapter)', '0', String(draw(ChapterBadge, { index: -1, count: 10 }).length)),
+            check(
+                'layout.inset (from the edges, 8 on the narrowest player)',
+                '8',
+                /\[--chapter-badge-inset:--spacing\(2\)\]/.test(classesOf(pieces.card)) ? '8' : classesOf(pieces.card),
+            ),
+            check('layout.segmentHeight', '4', lengthIn(classesOf(pieces.later), READ.height)),
+            check('layout.segmentGap', '2', lengthIn(classesOf(pieces.segments), READ.gap)),
         ]
     },
 }
 
 // The deck and its slide layouts
 
-/** A slide layout's adapter: no words or keys of its own, its options' values, and what else to check. */
-const slideAdapter = (options: Adapter['options'], more?: () => Check[]): Adapter => ({
+/** A slide layout's adapter: no words or keys of its own, its options' values, where its pieces are drawn, and what else to check. */
+const slideAdapter = (
+    options: Adapter['options'],
+    pieces: (name: string, state: string) => Where | Skip | undefined = () => undefined,
+    more?: () => Check[],
+    effect: Adapter['effect'] = () => skip('it states no effects'),
+): Adapter => ({
     wordObjects: {},
     complete: [],
     words: {},
     options,
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: () => skip('it has no sizes'),
+    paint: (_, name, state) => pieces(name, state),
+    effect,
     keys: {},
     more,
 })
+
+/** The frame every slide layout is laid out in: its padding, and the gap between its lines. */
+const slideFrame = (frame: El | undefined, gap: string): Check[] => [
+    check('layout.padding (the frame, all round)', '48', lengthIn(classesOf(frame), READ.pad)),
+    check('layout.gap', gap, lengthIn(classesOf(frame), READ.gap)),
+]
 
 /** Whether every key in the list is read as the action: true, or the keys read otherwise. */
 const deckKeys = (action: DeckKeyAction, keys: [string, boolean?][]) => () => {
@@ -14444,79 +14567,278 @@ const deckKeys = (action: DeckKeyAction, keys: [string, boolean?][]) => () => {
     return other.length === 0 ? (true as const) : `not ${action}: ${other.join(', ')}`
 }
 
-const KICKER_ADAPTER = slideAdapter({ tone: VIDEO_OVERLAY_TONES }, () => [
-    check('anatomy.container (in capitals)', 'true', String(/\buppercase\b/.test(classesOf(draw(Kicker, { children: 'Harbor' })[0])))),
-])
-
-const TITLE_SLIDE_ADAPTER = slideAdapter({}, () => [
-    check(
-        'anatomy.headline (a heading)',
-        'h2',
-        draw(TitleSlide, { headline: 'Nightly-export moves' }).find((element) => element.tag === 'h2')?.tag,
+const KICKER_ADAPTER: Adapter = {
+    ...slideAdapter({ tone: VIDEO_OVERLAY_TONES }, (name, state) =>
+        name === 'container' && state === 'rest' ? pieceWhere(draw(Kicker, { children: 'Harbor' })[0]) : undefined,
     ),
-])
+    paint: (group, name, state) => {
+        if (state !== 'rest') return undefined
+        if (group === 'variants') return isTone(name) ? pieceWhere(draw(Kicker, { children: 'Harbor', tone: name })[0]) : undefined
+        return name === 'container' ? pieceWhere(draw(Kicker, { children: 'Harbor' })[0]) : undefined
+    },
+    more: () => [
+        check('anatomy.container (in capitals)', 'true', String(/\buppercase\b/.test(classesOf(draw(Kicker, { children: 'Harbor' })[0])))),
+    ],
+}
 
-const STATEMENT_SLIDE_ADAPTER = slideAdapter({}, () => [
-    check(
-        'anatomy.figure (in the accent)',
-        'true',
-        String(
-            classesOf(
-                draw(StatementSlide, { statement: 'of nightly runs on time', figure: '99.8%' }).find(
-                    (element) => element.attrs['data-slot'] === 'statement-figure',
-                ),
-            ).includes('text-terminal-accent'),
-        ),
-    ),
-])
+const titleSlide = () => draw(TitleSlide, { headline: 'Nightly-export moves', subtitle: 'From a cron line to the scheduler' })
 
-const QUOTE_SLIDE_ADAPTER = slideAdapter({}, () => [
-    check(
-        'anatomy.quote (a blockquote)',
-        'blockquote',
-        draw(QuoteSlide, { quote: 'It just runs.' }).find((element) => element.tag === 'blockquote')?.tag,
-    ),
-])
-
-const SLIDE_ADAPTER = slideAdapter({}, () => [
-    check(
-        "anatomy.body (the app's children)",
-        'chart',
-        draw(Slide, { headline: 'Runs', children: 'chart' }).find((element) => element.attrs['data-slot'] === 'slide-body')?.text,
-    ),
-])
-
-const STEPS_SLIDE_ADAPTER = slideAdapter({ later: STEPS_SLIDE_LATER }, () => {
-    const steps = draw(StepsSlide, { items: ['Fetch', 'Transform', 'Validate'], step: 1 })
-    return [
+const TITLE_SLIDE_ADAPTER = slideAdapter(
+    {},
+    (name, state) => {
+        if (state !== 'rest') return undefined
+        const drawn = titleSlide()
+        return pieceWhere(
+            name === 'headline'
+                ? drawn.find((element) => element.tag === 'h2')
+                : name === 'subtitle'
+                  ? byText(drawn, 'p', 'From a cron line to the scheduler')
+                  : undefined,
+        )
+    },
+    () => [
         check(
-            'states (done, current, later)',
-            'done current later',
-            steps
-                .map((element) => element.attrs['data-step'])
-                .filter((state) => state !== undefined)
-                .join(' '),
+            'anatomy.headline (a heading)',
+            'h2',
+            draw(TitleSlide, { headline: 'Nightly-export moves' }).find((element) => element.tag === 'h2')?.tag,
         ),
-        check('states.current (marked)', 'step', steps.find((element) => element.attrs['data-step'] === 'current')?.attrs['aria-current']),
-    ]
-})
+        ...slideFrame(
+            titleSlide().find((element) => element.attrs['data-slot'] === 'title-slide'),
+            '16',
+        ),
+    ],
+)
+
+const statementSlide = (figure?: string) =>
+    draw(StatementSlide, { statement: 'of nightly runs on time', figure, detail: 'Since the move, across harbor and juniper' })
+
+const STATEMENT_SLIDE_ADAPTER = slideAdapter(
+    {},
+    (name, state) => {
+        if (state !== 'rest') return undefined
+        const drawn = statementSlide(name === 'figure' ? '99.8%' : undefined)
+        return pieceWhere(
+            drawn.find((element) =>
+                name === 'figure'
+                    ? element.attrs['data-slot'] === 'statement-figure'
+                    : name === 'statement'
+                      ? element.attrs['data-slot'] === 'statement'
+                      : name === 'detail'
+                        ? element.tag === 'p' && element.text === 'Since the move, across harbor and juniper'
+                        : false,
+            ),
+        )
+    },
+    () => {
+        const counted = statementSlide('99.8%')
+        return [
+            check(
+                'anatomy.figure (in the accent)',
+                'true',
+                String(
+                    classesOf(counted.find((element) => element.attrs['data-slot'] === 'statement-figure')).includes(
+                        'text-terminal-accent',
+                    ),
+                ),
+            ),
+            check(
+                'pieces.statement.rest.weight (500 under a figure)',
+                '500',
+                resolve([classesOf(counted.find((element) => element.attrs['data-slot'] === 'statement'))], [], READ.weight),
+            ),
+            ...slideFrame(
+                counted.find((element) => element.attrs['data-slot'] === 'statement-slide'),
+                '16',
+            ),
+        ]
+    },
+)
+
+const quoteSlide = () => draw(QuoteSlide, { quote: 'It just runs.', name: 'Margaret', role: 'Runs the harbor project' })
+
+const QUOTE_SLIDE_ADAPTER = slideAdapter(
+    {},
+    (name, state) => {
+        if (state !== 'rest') return undefined
+        const drawn = quoteSlide()
+        const frame = drawn.find((element) => element.attrs['data-slot'] === 'quote-slide')
+        return pieceWhere(
+            name === 'mark'
+                ? drawn.find((element) => element.parent === frame && element.tag === 'span')
+                : name === 'quote'
+                  ? drawn.find((element) => element.tag === 'blockquote')
+                  : name === 'credit'
+                    ? byText(drawn, 'span', 'Runs the harbor project')
+                    : undefined,
+        )
+    },
+    () => {
+        const drawn = quoteSlide()
+        const named = byText(drawn, 'span', 'Margaret')
+        return [
+            check(
+                'anatomy.quote (a blockquote)',
+                'blockquote',
+                draw(QuoteSlide, { quote: 'It just runs.' }).find((element) => element.tag === 'blockquote')?.tag,
+            ),
+            check(
+                'pieces.credit.rest (the name in terminal-foreground at 600)',
+                'terminal-foreground 600',
+                `${String(resolve([classesOf(named)], [], READ.ink))} ${String(resolve([classesOf(named)], [], READ.weight))}`,
+            ),
+            ...slideFrame(
+                drawn.find((element) => element.attrs['data-slot'] === 'quote-slide'),
+                '20',
+            ),
+        ]
+    },
+)
+
+const freeSlide = () => draw(Slide, { headline: 'Runs', children: 'chart' })
+
+const SLIDE_ADAPTER = slideAdapter(
+    {},
+    (name, state) =>
+        name === 'headline' && state === 'rest' ? pieceWhere(freeSlide().find((element) => element.tag === 'h2')) : undefined,
+    () => [
+        check(
+            "anatomy.body (the app's children)",
+            'chart',
+            freeSlide().find((element) => element.attrs['data-slot'] === 'slide-body')?.text,
+        ),
+        ...slideFrame(
+            freeSlide().find((element) => element.attrs['data-slot'] === 'slide'),
+            '32',
+        ),
+    ],
+)
+
+const stepsSlide = (items = ['Fetch', 'Transform', 'Validate']) => draw(StepsSlide, { items, step: 1 })
+/** A step of a steps slide in a state, its tile and its text. */
+function stepPieces(state: string) {
+    const drawn = stepsSlide()
+    const row = drawn.find((element) => element.attrs['data-step'] === state)
+    return {
+        row,
+        tile: drawn.find((element) => element.parent === row && element.attrs['data-slot'] === 'step-tile'),
+        text: drawn.find((element) => element.parent === row && element.tag === 'span' && element.attrs['data-slot'] === undefined),
+    }
+}
+
+const STEPS_SLIDE_ADAPTER = slideAdapter(
+    { later: STEPS_SLIDE_LATER },
+    (name, state) => {
+        if (name === 'tile') return pieceWhere(stepPieces(state === 'current' ? 'current' : 'done').tile)
+        if (name === 'text') return state === 'rest' ? pieceWhere(stepPieces('done').text) : undefined
+        return undefined
+    },
+    () => {
+        const steps = stepsSlide()
+        const frame = steps.find((element) => element.attrs['data-slot'] === 'steps-slide')
+        const tile = stepPieces('done').tile
+        return [
+            check(
+                'states (done, current, later)',
+                'done current later',
+                steps
+                    .map((element) => element.attrs['data-step'])
+                    .filter((state) => state !== undefined)
+                    .join(' '),
+            ),
+            check(
+                'states.current (marked)',
+                'step',
+                steps.find((element) => element.attrs['data-step'] === 'current')?.attrs['aria-current'],
+            ),
+            ...slideFrame(frame, '32'),
+            check('layout.tile (square)', '56', lengthIn(classesOf(tile), READ.square)),
+            check(
+                'layout.tile (44 past four steps)',
+                '44',
+                lengthIn(
+                    classesOf(
+                        stepsSlide(['Fetch', 'Transform', 'Validate', 'Upload', 'Notify']).find(
+                            (element) => element.attrs['data-slot'] === 'step-tile',
+                        ),
+                    ),
+                    READ.square,
+                ),
+            ),
+            check('layout.reveal (eased)', 'motion-base', /\bduration-base\b/.test(classesOf(tile)) ? 'motion-base' : undefined),
+        ]
+    },
+    (state) => (state === 'later' ? pieceWhere(stepPieces('later').row) : undefined),
+)
+
+/** A comparison slide, its after side shown or not, and its pieces. */
+function comparisonPieces(revealed = true) {
+    const drawn = draw(ComparisonSlide, { before: 'A cron line', after: 'A scheduled job', revealed })
+    const before = drawn.find((element) => element.attrs['data-slot'] === 'comparison-before')
+    const after = drawn.find((element) => element.attrs['data-slot'] === 'comparison-after')
+    return {
+        frame: drawn.find((element) => element.attrs['data-slot'] === 'comparison-slide'),
+        grid: before?.parent,
+        before,
+        beforeText: drawn.find((element) => element.parent === before && element.tag === 'div'),
+        after,
+        arrow: drawn.find((element) => element.tag === 'svg'),
+    }
+}
 
 const COMPARISON_SLIDE_ADAPTER: Adapter = {
-    ...slideAdapter({}, () => [
-        check(
-            'states.before (the after side out of the reading order)',
-            'true',
-            draw(ComparisonSlide, { before: 'A cron line', after: 'A scheduled job', revealed: false }).find(
-                (element) => element.attrs['data-slot'] === 'comparison-after',
-            )?.attrs['aria-hidden'],
-        ),
-    ]),
+    ...slideAdapter(
+        {},
+        (name, state) => {
+            if (state !== 'rest') return undefined
+            const pieces = comparisonPieces()
+            if (name === 'panel')
+                return pieces.before === undefined || pieces.beforeText === undefined
+                    ? undefined
+                    : { layers: [classesOf(pieces.before), classesOf(pieces.beforeText)], on: [], around: ancestors(pieces.beforeText) }
+            if (name === 'arrow') return pieceWhere(pieces.arrow)
+            if (name === 'bar') return pieces.after === undefined ? undefined : { layers: [], on: [], mark: markOf(pieces.after, 'border') }
+            return undefined
+        },
+        () => {
+            const pieces = comparisonPieces()
+            return [
+                check(
+                    'states.before (the after side out of the reading order)',
+                    'true',
+                    comparisonPieces(false).after?.attrs['aria-hidden'],
+                ),
+                check('layout.padding (the frame, all round)', '48', lengthIn(classesOf(pieces.frame), READ.pad)),
+                check('layout.gap (between the panels and the arrow)', '24', lengthIn(classesOf(pieces.grid), READ.gap)),
+                check('layout.arrow (square)', '48', lengthIn(classesOf(pieces.arrow), READ.square)),
+                check("layout.bar (the after panel's start edge)", '4', /\bborder-s-4\b/.test(classesOf(pieces.after)) ? '4' : undefined),
+                check(
+                    'layout.reveal (eased)',
+                    'motion-base',
+                    /\bduration-base\b/.test(classesOf(pieces.after)) ? 'motion-base' : undefined,
+                ),
+            ]
+        },
+        (state) => (state === 'before' ? pieceWhere(comparisonPieces(false).after) : undefined),
+    ),
     wordObjects: { COMPARISON_SLIDE_WORDS },
     complete: ['COMPARISON_SLIDE_WORDS'],
     words: { before: 'COMPARISON_SLIDE_WORDS.before', after: 'COMPARISON_SLIDE_WORDS.after' },
 }
 
 const PICTURE_SLIDE_ADAPTER = slideAdapter({ fit: PICTURE_SLIDE_FITS, tone: VIDEO_OVERLAY_TONES, size: VIDEO_OVERLAY_SIZES })
+
+/** A deck of two slides at its first, and its stage and progress line. */
+function deckPieces() {
+    const drawn = draw(Deck, { slides: [{ content: 'Nightly-export moves' }, { content: 'Four steps' }] })
+    const progress = drawn.find((element) => element.attrs['data-slot'] === 'deck-progress')
+    return {
+        deck: drawn.find((element) => element.attrs['data-slot'] === 'deck'),
+        stage: drawn.find((element) => element.attrs['data-slot'] === 'deck-stage'),
+        canvas: drawn.find((element) => element.attrs['data-slot'] === 'deck-canvas'),
+        progress,
+        fill: drawn.find((element) => element.parent === progress),
+    }
+}
 
 const DECK_ADAPTER: Adapter = {
     wordObjects: { DECK_WORDS },
@@ -14537,9 +14859,18 @@ const DECK_ADAPTER: Adapter = {
         ],
     },
     options: { view: DECK_VIEWS },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: () => skip('the deck has no sizes'),
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const pieces = deckPieces()
+        if (name === 'stage') return pieceWhere(pieces.stage)
+        if (name === 'progress') {
+            const where = pieceWhere(pieces.progress)
+            return where === undefined ? undefined : { ...where, mark: markOf(pieces.fill) }
+        }
+        return undefined
+    },
+    effect: () => skip('the deck states no effects'),
     keys: {
         'ArrowRight, ArrowDown, PageDown, Space': deckKeys('next', [['ArrowRight'], ['ArrowDown'], ['PageDown'], [' ']]),
         'ArrowLeft, ArrowUp, PageUp, Shift+Space': deckKeys('previous', [['ArrowLeft'], ['ArrowUp'], ['PageUp'], [' ', true]]),
@@ -14550,18 +14881,13 @@ const DECK_ADAPTER: Adapter = {
         'C (the deck has captions)': deckKeys('captions', [['c'], ['C']]),
     },
     more: () => {
-        const deck = draw(Deck, { slides: [{ content: 'Nightly-export moves' }, { content: 'Four steps' }] })
+        const pieces = deckPieces()
         return [
-            check(
-                'anatomy.container (a region named Slides)',
-                'Slides',
-                deck.find((element) => element.attrs['data-slot'] === 'deck')?.attrs['aria-label'],
-            ),
-            check(
-                'anatomy.progress (along the foot)',
-                'true',
-                String(deck.some((element) => element.attrs['data-slot'] === 'deck-progress')),
-            ),
+            check('anatomy.container (a region named Slides)', 'Slides', pieces.deck?.attrs['aria-label']),
+            check('anatomy.progress (along the foot)', 'true', String(pieces.progress !== undefined)),
+            check('layout.canvas (its width)', '1024', lengthIn(classesOf(pieces.canvas), READ.width)),
+            check('layout.gap (the stage over the controls)', '8', lengthIn(classesOf(pieces.deck), READ.gap)),
+            check('layout.progress (its height)', '4', lengthIn(classesOf(pieces.progress), READ.height)),
         ]
     },
 }

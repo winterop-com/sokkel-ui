@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "title-slide",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "TitleSlide::new(headline) with kicker and subtitle: the kicker, the headline at 1.5 × text.display (72) at 700 with leading 1.25, balanced, and the subtitle at text.page in terminal-muted at most four fifths wide, 16 apart, set from the start edge and centered down the slide, at the canvas's scale. A screen reader reads the kicker, the headline (a heading at level 2) and the subtitle in that order, inside the stage's group."
+            "note": "TitleSlide::new(headline) with kicker and subtitle: the kicker, the headline at 1.5 × text.display (72) at 600 with leading 1.25, balanced, and the subtitle at text.page in terminal-muted at most four fifths wide, 16 apart, set from the start edge and centered down the slide, at the canvas's scale. A screen reader reads the kicker, the headline (a heading at level 2) and the subtitle in that order, inside the stage's group."
         },
         "sokkel-tui": {
             "state": "built",
@@ -21,7 +21,7 @@
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines stacked 16 apart and centered from top to bottom.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The title, the app's: 1.5 × text.display (72) at 700, leading tight, balanced, in terminal-foreground.",
+        "headline": "The title, the app's: 1.5 × text.display (72) at 600, leading tight, balanced, in terminal-foreground.",
         "subtitle": "Under it, the app's: text.page (24) in terminal-muted, at most four fifths of the slide wide."
     },
     "standsOn": {"default": "terminal"},
@@ -32,7 +32,7 @@
     },
     "layout": {"padding": 48, "gap": 16},
     "pieces": {
-        "headline": {"rest": {"ink": "terminal-foreground", "weight": 700}},
+        "headline": {"rest": {"ink": "terminal-foreground", "weight": 600}},
         "subtitle": {"rest": {"ink": "terminal-muted"}}
     },
     "appText": {"kicker": "The small line.", "headline": "The title.", "subtitle": "The line under it."},

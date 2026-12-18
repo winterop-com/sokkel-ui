@@ -2,21 +2,21 @@
     "$schema": "../schema/part.schema.json",
     "id": "kicker",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "Kicker::new(words).tone(VideoOverlayTone) in the four tones, its ink from kicker.<tone>.rest.container: text.base at 600, in capitals, letter-spaced as the eyebrow role, at the stage's scale (Kicker::show(ui, view)), named as a label to a screen reader. Every slide layout draws its kicker with it."
+            "note": "Kicker::new(words).tone(VideoOverlayTone) in the four tones, its ink from kicker.<tone>.rest.container: text.base at 500, in capitals, letter-spaced as the eyebrow role, at the stage's scale (Kicker::show(ui, view)), named as a label to a screen reader. Every slide layout draws its kicker with it."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "Kicker: one row of the words in capitals at the eyebrow role (600 bold in a cell) in kicker.<tone>.rest.container's ink, the four tones, cut with the ellipsis where the room is narrower; the 0.18em letter spacing is not drawn. Every slide layout's kicker is it, and the lower third's and the chapter badge's titles read the same."
+            "note": "Kicker: one row of the words in capitals at the eyebrow role (500 bold in a cell) in kicker.<tone>.rest.container's ink, the four tones, cut with the ellipsis where the room is narrower; the 0.18em letter spacing is not drawn. Every slide layout's kicker is it, and the lower third's and the chapter badge's titles read the same."
         }
     },
-    "summary": "The small line over a slide's headline, as a broadcast title has one: letter-spaced as the eyebrow role is, in capitals, at 600, in the accent's ink on the terminal ground or a tone's. Every slide layout draws its kicker with it, and a lower third's kicker reads the same.",
+    "summary": "The small line over a slide's headline, as a broadcast title has one: letter-spaced as the eyebrow role is, in capitals, at 500, in the accent's ink on the terminal ground or a tone's. Every slide layout draws its kicker with it, and a lower third's kicker reads the same.",
     "sources": {
         "sokkel-ui": [
             "packages/presentation/src/Kicker.tsx",
@@ -25,7 +25,7 @@
         ]
     },
     "anatomy": {
-        "container": "One line of the app's words at text.base (16 on the stage), at 600, in capitals, letter-spaced 0.18em, in the tone's ink."
+        "container": "One line of the app's words at text.base (16 on the stage), at 500, in capitals, letter-spaced 0.18em, in the tone's ink."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -44,7 +44,7 @@
         "critical": {"rest": {"ink": "terminal-critical"}}
     },
     "pieces": {
-        "container": {"rest": {"weight": 600, "note": "In capitals, letter-spaced 0.18em (the eyebrow role's)."}}
+        "container": {"rest": {"weight": 500, "note": "In capitals, letter-spaced 0.18em (the eyebrow role's)."}}
     },
     "appText": {"children": "The kicker's words."},
     "cells": {
@@ -52,7 +52,7 @@
         "width": "Its words in capitals, cut with the ellipsis where its room is narrower.",
         "pieces": {
             "container": {
-                "note": "The eyebrow role, its 600 bold in a cell, in kicker.<tone>.rest.container's ink. The 0.18em letter spacing is not drawn: a cell grid spaces no letters."
+                "note": "The eyebrow role, its 500 bold in a cell, in kicker.<tone>.rest.container's ink. The 0.18em letter spacing is not drawn: a cell grid spaces no letters."
             }
         },
         "glyphs": ["ellipsis"],

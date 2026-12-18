@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "comparison-slide",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "ComparisonSlide::new(before, after) with kicker, headline, revealed and words (ComparisonSlideWords, comparisonSlide.before and comparisonSlide.after from the catalog): the panels centered in the room under the header, equal shares 24 from a 48 ArrowRight in terminal-accent, each on comparison-slide.base.rest.panel rounded by radius-surface at the canvas's scale and padded 32, a kicker label (Before in terminal-muted, After in the accent) 16 over the words at text.stat at 600, balanced; the after panel's start edge a 4 bar in the accent. The after panel and the arrow fade in over motion-base from a two-step slide's second step, or as revealed says, at once with motion off. A screen reader reads the kicker and the headline (a heading at level 2), then each side as a section, its label a heading at level 3 over its words, the after side only once it shows, inside the stage's group; the arrow is drawn for the eye alone."
+            "note": "ComparisonSlide::new(before, after) with kicker, headline, revealed and words (ComparisonSlideWords, comparisonSlide.before and comparisonSlide.after from the catalog): the panels centered in the room under the header, equal shares 24 from a 48 ArrowRight in terminal-accent, each on comparison-slide.base.rest.panel rounded by radius-surface at the canvas's scale and padded 32, a kicker label (Before in terminal-muted, After in the accent) 16 over the words at text.stat at 500, balanced; the after panel's start edge a 4 bar in the accent. The after panel and the arrow fade in over motion-base from a two-step slide's second step, or as revealed says, at once with motion off. A screen reader reads the kicker and the headline (a heading at level 2), then each side as a section, its label a heading at level 3 over its words, the after side only once it shows, inside the stage's group; the arrow is drawn for the eye alone."
         },
         "sokkel-tui": {
             "state": "built",
@@ -28,8 +28,8 @@
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the panels centered in the rest, 32 apart.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The large line, the app's: text.display (48) at 700 in terminal-foreground, balanced.",
-        "panel": "Before or after: on terminal-foreground/10, rounded by radius-surface, padded 32; its label a kicker (Before muted, After in the accent) over the app's words at text.stat (32), 600. The two take equal shares, 24 from the arrow.",
+        "headline": "The large line, the app's: text.display (48) at 600 in terminal-foreground, balanced.",
+        "panel": "Before or after: on terminal-foreground/10, rounded by radius-surface, padded 32; its label a kicker (Before muted, After in the accent) over the app's words at text.stat (32), 500. The two take equal shares, 24 from the arrow.",
         "arrow": "Between them, drawn for the eye alone: an arrow 48 in terminal-accent, pointing to the after panel (mirrored right to left).",
         "bar": "The after panel's start edge: 4 wide in terminal-accent."
     },
@@ -68,7 +68,7 @@
                 "ground": "terminal-foreground/10",
                 "ink": "terminal-foreground",
                 "radius": "radius-surface",
-                "weight": 600
+                "weight": 500
             }
         },
         "arrow": {"rest": {"ink": "terminal-accent"}},
@@ -86,7 +86,7 @@
         "pieces": {
             "container": {"note": "The header, then the panels centered in the rest 32 px under it."},
             "panel": {
-                "note": "Two equal shares of the frame on comparison-slide.base.rest.panel's flat ground (terminal-foreground/10 over the stage), padded 32 px, as tall as the taller one's words. Its label is a kicker row (words.before in terminal-muted, words.after in the accent), its words bold (600) in the panel's ink, balanced, a row (16 px) under the label."
+                "note": "Two equal shares of the frame on comparison-slide.base.rest.panel's flat ground (terminal-foreground/10 over the stage), padded 32 px, as tall as the taller one's words. Its label is a kicker row (words.before in terminal-muted, words.after in the accent), its words bold (500) in the panel's ink, balanced, a row (16 px) under the label."
             },
             "arrow": {
                 "note": "48 px of the light rule ending in arrow-right, in comparison-slide.base.rest.arrow's ink, on the panels' middle row, 24 px from each panel."

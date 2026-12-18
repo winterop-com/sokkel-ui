@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "quote-slide",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e38dfac"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "QuoteSlide::new(quote) with name, role and kicker, stacked 20 apart and centered down the slide: the opening mark at 2.5 × text.display at 700 in terminal-accent in a box 1.25 × text.display tall, the words close under it; the quote at text.display at 600, balanced, at most five sixths wide; the credit, the name at text.page and the role 12 after it at text.base in terminal-muted. A screen reader reads it as a figure inside the stage's group: the kicker, a blockquote holding the quote, and a figure caption holding the name and the role; the opening mark is drawn for the eye alone."
+            "note": "QuoteSlide::new(quote) with name, role and kicker, stacked 20 apart and centered down the slide: the opening mark at 2.5 × text.display at 600 in terminal-accent in a box 1.25 × text.display tall, the words close under it; the quote at text.display at 500, balanced, at most five sixths wide; the credit, the name at text.page and the role 12 after it at text.base in terminal-muted. A screen reader reads it as a figure inside the stage's group: the kicker, a blockquote holding the quote, and a figure caption holding the name and the role; the opening mark is drawn for the eye alone."
         },
         "sokkel-tui": {
             "state": "built",
@@ -21,9 +21,9 @@
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A figure, its pieces stacked 20 apart and centered from top to bottom.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "mark": "The opening quotation mark, drawn for the eye alone: 2.5 × text.display at 700 in terminal-accent, its box 1.25 × text.display tall so the words sit close under it.",
-        "quote": "The words, the app's, a blockquote: text.display (48) at 600 in terminal-foreground, balanced, at most five sixths wide.",
-        "credit": "Who said it, the app's: the name at text.page (24), 700, in terminal-foreground, and the role after it at text.base in terminal-muted."
+        "mark": "The opening quotation mark, drawn for the eye alone: 2.5 × text.display at 600 in terminal-accent, its box 1.25 × text.display tall so the words sit close under it.",
+        "quote": "The words, the app's, a blockquote: text.display (48) at 500 in terminal-foreground, balanced, at most five sixths wide.",
+        "credit": "Who said it, the app's: the name at text.page (24), 600, in terminal-foreground, and the role after it at text.base in terminal-muted."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -34,9 +34,9 @@
     },
     "layout": {"padding": 48, "gap": 20},
     "pieces": {
-        "mark": {"rest": {"ink": "terminal-accent", "weight": 700}},
-        "quote": {"rest": {"ink": "terminal-foreground", "weight": 600}},
-        "credit": {"rest": {"ink": "terminal-muted", "note": "The name in terminal-foreground at 700."}}
+        "mark": {"rest": {"ink": "terminal-accent", "weight": 600}},
+        "quote": {"rest": {"ink": "terminal-foreground", "weight": 500}},
+        "credit": {"rest": {"ink": "terminal-muted", "note": "The name in terminal-foreground at 600."}}
     },
     "appText": {"quote": "The words.", "name": "Who said them.", "role": "Their role."},
     "states": {"rest": {"means": "The slide on the stage."}},
@@ -52,7 +52,7 @@
             "mark": {
                 "note": "Two rows of half blocks, ▄▀ ▄▀ over ██ ██, in quote-slide.base.rest.mark, the words on the row straight under it as the web's mark box sits them close; \" on one row in ASCII. glyphs.json holds no quote mark: the renderer's own until it does."
             },
-            "quote": {"note": "Bold (600) in quote-slide.base.rest.quote, balanced over five sixths of the frame."},
+            "quote": {"note": "Bold (500) in quote-slide.base.rest.quote, balanced over five sixths of the frame."},
             "credit": {
                 "note": "The name bold in terminal-foreground, then the role plain in quote-slide.base.rest.credit a column (12 px) after it on one row, the role on the next row where the two do not fit."
             }
