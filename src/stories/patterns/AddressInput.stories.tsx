@@ -36,17 +36,7 @@ function Live({
     defaultText?: string
 }) {
     const [value, setValue] = useState(start)
-    return (
-        <AddressInput
-            value={value}
-            onValueChange={setValue}
-            label={label}
-            bare={bare}
-            contacts={contacts}
-            defaultText={defaultText}
-            className={bare ? 'border-b border-border' : undefined}
-        />
-    )
+    return <AddressInput value={value} onValueChange={setValue} label={label} bare={bare} contacts={contacts} defaultText={defaultText} />
 }
 
 const meta: Meta = { title: 'Patterns/Address input', parameters: { frame: 'padded' } }

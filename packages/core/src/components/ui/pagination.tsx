@@ -87,10 +87,17 @@ function PaginationLink({ className, isActive, size = 'md', square = true, href,
 
 export type PaginationPreviousProps = React.ComponentProps<typeof PaginationLink> & { text?: string }
 
-function PaginationPrevious({ className, text, ...props }: PaginationPreviousProps) {
+/** The step back: as wide as its words, never square as a page's number is; under `sm` its chevron alone, a finger wide. */
+function PaginationPrevious({ className, text, square = false, ...props }: PaginationPreviousProps) {
     const words = useWords(PAGINATION_PART)
     return (
-        <PaginationLink aria-label={words.previousLabel} size="md" className={cn('pl-1.5!', className)} {...props}>
+        <PaginationLink
+            aria-label={words.previousLabel}
+            size="md"
+            square={square}
+            className={cn('pl-1.5! max-sm:min-w-finger max-sm:px-0!', className)}
+            {...props}
+        >
             <ChevronLeftIcon data-icon="inline-start" />
             <span className="hidden sm:block">{text ?? words.previous}</span>
         </PaginationLink>
@@ -99,10 +106,17 @@ function PaginationPrevious({ className, text, ...props }: PaginationPreviousPro
 
 export type PaginationNextProps = React.ComponentProps<typeof PaginationLink> & { text?: string }
 
-function PaginationNext({ className, text, ...props }: PaginationNextProps) {
+/** The step on: as wide as its words, never square as a page's number is; under `sm` its chevron alone, a finger wide. */
+function PaginationNext({ className, text, square = false, ...props }: PaginationNextProps) {
     const words = useWords(PAGINATION_PART)
     return (
-        <PaginationLink aria-label={words.nextLabel} size="md" className={cn('pr-1.5!', className)} {...props}>
+        <PaginationLink
+            aria-label={words.nextLabel}
+            size="md"
+            square={square}
+            className={cn('pr-1.5! max-sm:min-w-finger max-sm:px-0!', className)}
+            {...props}
+        >
             <span className="hidden sm:block">{text ?? words.next}</span>
             <ChevronRightIcon data-icon="inline-end" />
         </PaginationLink>

@@ -42,4 +42,26 @@ describe('Kiosk', () => {
         expect(html).toContain('grid-rows-[minmax(18rem,1fr)_auto]')
         expect(renderToStaticMarkup(<Kiosk title="Tidevann">stage</Kiosk>)).not.toContain('@3xl:grid-cols')
     })
+
+    it("holds the foot in sight at the frame's bottom while the rest scrolls, on the frame's ground", () => {
+        const html = renderToStaticMarkup(
+            <Kiosk title="Tidevann" figures="counters" foot="alerts">
+                stage
+            </Kiosk>,
+        )
+        const foot = /<footer data-slot="kiosk-foot" class="([^"]*)"/.exec(html)?.[1].split(' ') ?? []
+        for (const name of ['sticky', 'bottom-0', 'shrink-0', 'bg-background']) expect(foot).toContain(name)
+        // Its gap and padding are drawn inside it, so the frame lays out as it does without it held.
+        for (const [pull, pad] of [
+            ['-mt-3', 'pt-3'],
+            ['-mb-3', 'pb-3'],
+            ['-mx-3', 'px-3'],
+            ['@3xl:-mt-4', '@3xl:pt-4'],
+            ['@3xl:-mb-4', '@3xl:pb-4'],
+            ['@3xl:-mx-4', '@3xl:px-4'],
+        ]) {
+            expect(foot).toContain(pull)
+            expect(foot).toContain(pad)
+        }
+    })
 })

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import type { StatusMap } from '../lib/status'
+import { Chip } from './Chip'
 import { Dot } from './Dot'
 import { StatusChip } from './StatusChip'
 import { StatusProvider } from './StatusProvider'
@@ -57,6 +58,17 @@ describe('StatusChip', () => {
 
     it('draws a state no map knows neutral, by its name', () => {
         expect(renderToStaticMarkup(<StatusChip status="on_hold" />)).toContain('bg-faint/15 text-muted-foreground">on hold<')
+    })
+
+    it('stays as wide as its word in a column that stretches its children, as a panel section does', () => {
+        const html = renderToStaticMarkup(
+            <div className="flex flex-col">
+                <StatusChip status="succeeded" />
+                <Chip>harbor</Chip>
+            </div>,
+        )
+        expect(html).toMatch(/<span data-status="succeeded" class="inline-flex w-fit /)
+        expect(html).toMatch(/data-slot="chip"[^>]*class="inline-flex w-fit /)
     })
 })
 
