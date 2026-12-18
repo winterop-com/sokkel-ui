@@ -89,13 +89,13 @@ export function Operator({ watch, hidden }: { watch: Watch; hidden: ReadonlySet<
 }
 
 const INCIDENT_COLUMNS = (zone: 'utc' | 'local'): DataColumn<Held>[] => [
-    { id: 'what', header: 'Incident', width: 'minmax(10rem,1fr)', cell: (incident) => incident.label, stack: 'lead' },
+    { id: 'what', header: 'Incident', width: 'minmax(10rem,1fr)', cell: (incident) => incident.label },
     {
         id: 'severity',
         header: 'Severity',
         width: '7rem',
         cell: (incident) => <StatusChip status={incident.severity} label={INCIDENT_WORDS.severities[incident.severity]} />,
-        stack: 'secondary',
+        stack: 'end',
     },
     { id: 'at', header: 'Since', width: '7rem', cell: (incident) => clockTime(incident.at, zone), stack: 'secondary' },
 ]
@@ -210,7 +210,7 @@ export function OperatorPanel({
     const [tab, setTab] = useState('pick')
     const columns = useMemo(() => INCIDENT_COLUMNS(options.zone), [options.zone])
     const layers: DataColumn<(typeof LAYERS)[number]>[] = [
-        { id: 'layer', header: 'Layer', width: 'minmax(8rem,1fr)', cell: (layer) => layer.name, stack: 'lead' },
+        { id: 'layer', header: 'Layer', width: 'minmax(8rem,1fr)', cell: (layer) => layer.name },
         { id: 'holds', header: 'Holds', width: 'minmax(10rem,1.4fr)', cell: (layer) => layer.description, stack: 'secondary' },
         {
             id: 'shown',
@@ -228,7 +228,7 @@ export function OperatorPanel({
                     }}
                 />
             ),
-            stack: 'secondary',
+            stack: 'end',
         },
     ]
     const pick = (key: string) => {

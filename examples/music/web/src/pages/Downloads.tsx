@@ -25,7 +25,7 @@ const COLUMNS: DataColumn<Line>[] = [
         id: 'album',
         header: 'Album',
         width: 'minmax(14rem,1.4fr)',
-        stack: 'lead',
+        stackTitle: 'free',
         cell: ({ album }) => (
             <Row gap="sm" className="min-w-0">
                 <span className="block size-8 shrink-0 overflow-hidden rounded-mini">
@@ -78,8 +78,7 @@ const COLUMNS: DataColumn<Line>[] = [
                 onRemove={() => removeDownload(album.id)}
             />
         ),
-        stack: 'line',
-        stackLabel: false,
+        stack: 'end',
     },
 ]
 

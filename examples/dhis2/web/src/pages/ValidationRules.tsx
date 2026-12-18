@@ -55,7 +55,7 @@ export function ValidationRules() {
                 </span>
             ),
             sortValue: (one) => one.name,
-            stack: 'lead',
+            stackTitle: 'free',
         },
         {
             id: 'importance',
@@ -63,6 +63,7 @@ export function ValidationRules() {
             width: '7rem',
             cell: (one) => <StatusChip status={one.importance} />,
             sortValue: (one) => one.importance,
+            stack: 'end',
         },
         {
             id: 'rule',

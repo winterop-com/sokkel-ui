@@ -356,16 +356,18 @@ export function movedColumn(columns: readonly { id: string }[], id: string, by: 
 
 /**
  * The columns of a stacked row by where they go: the leads before the title, the title (the first
- * column that is not a lead), the primary values under it, the labeled lines, and the facts that
- * share one quiet line. Compact, every line is a fact.
+ * column that is neither a lead nor an end value), the end values at the end of the title's line,
+ * the primary values under it, the labeled lines, and the facts that share one quiet line. Compact,
+ * every line is a fact.
  */
 export function stackColumns<C extends { stack?: DataColumn<unknown>['stack'] }>(shown: readonly C[], layout: 'labeled' | 'compact') {
-    const title = shown.find((column) => column.stack !== 'lead')
-    const rest = shown.filter((column) => column !== title && column.stack !== 'lead' && column.stack !== 'none')
+    const title = shown.find((column) => column.stack !== 'lead' && column.stack !== 'end')
+    const rest = shown.filter((column) => column !== title && column.stack !== 'lead' && column.stack !== 'end' && column.stack !== 'none')
     const line = (column: C) => (column.stack ?? 'line') === 'line'
     return {
         lead: shown.filter((column) => column.stack === 'lead'),
         title,
+        end: shown.filter((column) => column.stack === 'end'),
         primary: rest.filter((column) => column.stack === 'primary'),
         lines: layout === 'compact' ? [] : rest.filter(line),
         facts: rest.filter((column) => column.stack === 'secondary' || (layout === 'compact' && line(column))),

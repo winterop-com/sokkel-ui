@@ -447,7 +447,7 @@ export const tableEditing: TableEditing = {
                 key={column.id}
                 role={listed ? 'gridcell' : undefined}
                 data-column={column.id}
-                className={cn('flex min-w-0 items-center gap-2 text-xs', !listed && STACK_EDIT_HEIGHT)}
+                className={cn('flex min-w-0 items-center gap-3 text-xs', !listed && STACK_EDIT_HEIGHT)}
                 style={indent}
             >
                 {label && (

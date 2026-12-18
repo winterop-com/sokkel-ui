@@ -45,7 +45,7 @@ export function DataElements({ selected }: { selected?: string }) {
                 </span>
             ),
             sortValue: (one) => one.name,
-            stack: 'lead',
+            stackTitle: 'free',
         },
         {
             id: 'code',

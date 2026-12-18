@@ -268,13 +268,15 @@ export interface DataColumn<T> {
     aggregate?: (rows: readonly T[]) => ReactNode
     /**
      * How the column shows once the table stacks its rows as cards on a narrow box: `line` (the
-     * default) a line of its own, `primary` the value in body text under the title over up to
-     * `stackLines` lines, `secondary` among the muted facts that share the card's last line, `lead`
-     * before the title, such as a box that marks a row done or a mark of its kind, and `none` not
-     * at all. A press on a control in a lead is the control's, and one beside it opens the row as a
-     * press anywhere else on it does. The first column that is not `lead` is the title.
+     * default) a line of its own, its name before its value, `primary` the value in body text under
+     * the title over up to `stackLines` lines, `secondary` among the muted facts that share the
+     * card's last line, `lead` before the title, such as a box that marks a row done, a mark of its
+     * kind or a cover, `end` at the end of the title's line, such as a state or an amount, and
+     * `none` not at all. A press on a control in a lead or an end value is the control's, and one
+     * beside it opens the row as a press anywhere else on it does. The first column that is neither
+     * `lead` nor `end` is the title, so the row's name belongs in it, not in a lead.
      */
-    stack?: 'lead' | 'line' | 'primary' | 'secondary' | 'none'
+    stack?: 'lead' | 'end' | 'line' | 'primary' | 'secondary' | 'none'
     /**
      * The most lines a `primary` value takes in a stacked card; 2 by default. Over more than one, a
      * card is as tall as its values take, never leaving the lines a short value does not fill blank.
@@ -2269,6 +2271,35 @@ export function DataTable<T>({
             </span>
         ))
 
+    /**
+     * A stacked row's end values at the end of its title's line, before its menu, each on the title's
+     * line and as wide as it is, the title giving way; a press on a control in one is the control's.
+     */
+    const endsOf = (entry: FlatRow<T>, listed: boolean) =>
+        stackParts.end.length === 0 ? null : (
+            <span data-slot="stack-end" className="flex max-w-1/2 min-w-0 shrink-0 items-center gap-2" onClick={keepControl}>
+                {stackParts.end.map((column) => {
+                    const value = column.cell(entry.row)
+                    return (
+                        <span
+                            key={column.id}
+                            ref={roomOf(column.id)}
+                            role={listed ? 'gridcell' : undefined}
+                            className="flex h-6 min-w-0 items-center text-sm tabular-nums"
+                        >
+                            {typeof value === 'string' || typeof value === 'number' ? (
+                                <span title={String(value)} className="min-w-0 truncate">
+                                    {value}
+                                </span>
+                            ) : (
+                                inColumn(column.id, value)
+                            )}
+                        </span>
+                    )
+                })}
+            </span>
+        )
+
     /** Whether a stacked row draws a value; a card keeps every line, so all cards are one height. */
     const saidIn = (listed: boolean) => (value: ReactNode) =>
         !listed || (value !== null && value !== undefined && value !== false && value !== '')
@@ -2348,7 +2379,7 @@ export function DataTable<T>({
                         <div
                             key={column.id}
                             role={listed ? 'gridcell' : undefined}
-                            className={cn('flex min-w-0 gap-2 text-xs', listed ? 'items-baseline' : 'min-h-5 items-center')}
+                            className={cn('flex min-w-0 gap-3 text-xs', listed ? 'items-baseline' : 'min-h-5 items-center')}
                             style={indent}
                         >
                             {stackLineNamed(column) && (
@@ -2417,9 +2448,10 @@ export function DataTable<T>({
                                     title.stackTitle === 'free' ? 'min-h-6 py-0.5' : titleEdits && !listed ? STACK_EDIT_HEIGHT : 'h-6',
                                 )}
                             >
-                                <span className={cn('min-w-0', title.stackTitle === 'free' ? 'flex-1' : 'truncate')}>
+                                <span className={cn('min-w-0 flex-1', title.stackTitle !== 'free' && 'truncate')}>
                                     {inColumn(title.id, valueOf(title))}
                                 </span>
+                                {endsOf(entry, listed)}
                             </div>
                         ))}
                     {primaryLines(entry, listed)}
@@ -2652,6 +2684,7 @@ export function DataTable<T>({
                                     {title === undefined ? null : inColumn(title.id, title.cell(entry.row))}
                                 </span>
                             )}
+                            {endsOf(entry, false)}
                             {menu}
                         </div>
                         {stackedLines(entry, false)}
@@ -2725,6 +2758,7 @@ export function DataTable<T>({
             <div className={cn('flex min-w-0 items-center gap-2', item ? 'h-5' : 'h-6')}>
                 {selectable && <Skeleton className="size-4 shrink-0 rounded-sm" />}
                 {bar(PLACEHOLDER_WIDTHS[index % PLACEHOLDER_WIDTHS.length], 'h-3')}
+                {stackParts.end.length > 0 && <Skeleton className="ml-auto h-2.5 w-12 shrink-0" />}
             </div>
         )
         const facts = stackParts.facts.length > 0 && (
@@ -3291,6 +3325,7 @@ export function DataTable<T>({
                                                                     <span className="min-w-0 truncate">{title.cell(entry.row)}</span>
                                                                 </div>
                                                             )}
+                                                            {endsOf(entry, true)}
                                                             {menu}
                                                         </div>
                                                         {stackedLines(entry, true)}

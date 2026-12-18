@@ -65,7 +65,7 @@ export function Indicators() {
                 </span>
             ),
             sortValue: (one) => one.name,
-            stack: 'lead',
+            stackTitle: 'free',
         },
         { id: 'type', header: 'Type', width: '8rem', cell: (one) => INDICATOR_TYPES[one.type].label, sortValue: (one) => one.type },
         {
@@ -85,6 +85,7 @@ export function Indicators() {
             width: '8rem',
             cell: (one) => <StatusChip status={one.state} label={one.findings === 0 ? 'valid' : count(one.findings, 'finding')} />,
             sortValue: (one) => one.state,
+            stack: 'end',
         },
         {
             id: 'value',
