@@ -1,7 +1,8 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Ellipsis, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react'
 import {
+    createContext,
     Fragment,
     useContext,
     useEffect,
@@ -27,12 +28,17 @@ import { Count } from './Count'
 import { Dot } from './Dot'
 import { GroupLabel } from './GroupLabel'
 import { Link, type LinkProps } from './Link'
+import { RowMenuItems } from './row-menu'
+import { Button } from './ui/button'
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from './ui/context-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
+import type { DataAction } from './DataTable'
 import type { DragData } from './DragDrop'
 import { RAIL_PART, RAIL_SIZE, placeShown, railShows, railTabs, railViewAfter, unfoldReached } from './Rail.shared'
 
-export { RAIL_PART, RAIL_SIZE, RAIL_WORDS, railShows, railViewAfter, unfoldReached } from './Rail.shared'
+export { RAIL_MESSAGES, RAIL_PART, RAIL_SIZE, RAIL_WORDS, railShows, railViewAfter, unfoldReached } from './Rail.shared'
 
 /**
  * An entry as a place things dragged from the page are dropped on, such as a track onto a playlist:
@@ -56,6 +62,12 @@ export interface RailEntry {
     description?: string
     /** The entry's icon. Entries without one read as text, their labels lined up at the row's start. */
     icon?: LucideIcon
+    /**
+     * The icon a parent shows in place of `icon` while its entries are unfolded, such as an open
+     * folder. Given, the parent draws no chevron: its icon is the fold mark, and on a parent with a
+     * page of its own the icon is the button that folds it. Collapsed or in a strip, `icon` stands.
+     */
+    openIcon?: LucideIcon
     /** Where the entry leads. A parent may have none; then its row folds and unfolds its entries. */
     href?: string
     /**
@@ -88,6 +100,12 @@ export interface RailEntry {
 export interface RailGroup {
     id: string
     title?: string
+    /**
+     * How the title is drawn: `caps`, small, upper case and tracked, over the app's sections; or
+     * `sentence`, as written at the size of an entry's label, over a list of the app's own things,
+     * such as pinned items or projects. Collapsed, either is a rule.
+     */
+    titleStyle?: 'caps' | 'sentence'
     entries: RailEntry[]
     /**
      * Lets the reader put the group's entries in order inside a `RailDrops`, such as dashboards or
@@ -135,6 +153,8 @@ export interface RailWords {
     resize: string
     unread: string
     places: string
+    /** The button at an entry's end that opens its menu, named by the entry's label. */
+    actions: (item: string) => string
 }
 
 /** The expanded rail's width in pixels: where it starts, and how narrow and how wide its edge drags. */
@@ -203,6 +223,18 @@ export interface RailProps {
     /** Whether the expanded rail shows its places or its `body`, held from outside with `onViewChange`. */
     view?: RailView
     onViewChange?: (view: RailView) => void
+    /**
+     * How the expanded rail marks the place shown: `bar`, a slim accent bar at the entry's start
+     * over a wash; or `wash`, the wash alone, its corners all round, for a list of the app's own things.
+     */
+    activeStyle?: 'bar' | 'wash'
+    /**
+     * What an entry's menu offers in the expanded rail (rename, move, delete), opened from a more
+     * button at its end, shown while the entry is pointed at or has keyboard focus, and by a
+     * right-click on the entry. The button is a stop of its own after the entry, named by
+     * `words.actions`. An entry it gives nothing for has no menu.
+     */
+    actions?: (entry: RailEntry) => DataAction[] | undefined
 }
 
 /**
@@ -308,6 +340,8 @@ export function Rail({
     body,
     view,
     onViewChange,
+    activeStyle = 'bar',
+    actions,
 }: RailProps) {
     const aside = useRef<HTMLElement>(null)
     // A shell drawing the places as a phone's tab bar is handed them.
@@ -354,6 +388,7 @@ export function Rail({
         target?.focus()
     })
     const words = useWords(RAIL_PART, given)
+    const rows: RailRowsValue = { wash: activeStyle === 'wash', menu: (entry) => menuOf(actions, entry), actionsWord: words.actions }
     const above = body?.places === 'above'
     // Places above a body show with it whenever the rail is expanded.
     const both = above && shows !== 'icons'
@@ -362,7 +397,7 @@ export function Rail({
         <div data-rail-body="" hidden={shows !== 'body' && !both} className="flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 flex-col px-2 pb-2">
                 {!above && (
-                    <button type="button" className={rowClass('idle')} onClick={() => setView('places')}>
+                    <button type="button" className={rowClass('idle', 'none', false, rows.wash)} onClick={() => setView('places')}>
                         <ChevronLeft className="size-4 shrink-0" aria-hidden />
                         <span className="truncate">{words.places}</span>
                     </button>
@@ -497,107 +532,115 @@ export function Rail({
     )
     return (
         <RailCollapsed value={narrowed ? collapsed : undefined}>
-            <aside
-                ref={aside}
-                data-collapsed={collapsed || undefined}
-                style={collapsed ? undefined : { width: held.style }}
-                className={cn(
-                    'flex h-full shrink-0 flex-col border-r border-border-strong bg-sidebar text-sidebar-foreground transition-[width] duration-base',
-                    collapsed && COLLAPSED_WIDTH,
-                )}
-            >
-                <div
-                    data-window-drag={drag}
+            <RailRows value={rows}>
+                <aside
+                    ref={aside}
+                    data-collapsed={collapsed || undefined}
+                    style={collapsed ? undefined : { width: held.style }}
                     className={cn(
-                        'flex h-shell-top shrink-0 items-center gap-2 px-3',
-                        lights && !collapsed && 'ps-(--spacing-traffic-lights)',
-                        under && UNDRAWN_EDGE,
+                        'flex h-full shrink-0 flex-col border-r border-border-strong bg-sidebar text-sidebar-foreground transition-[width] duration-base',
+                        collapsed && COLLAPSED_WIDTH,
                     )}
                 >
-                    {collapsed ? (
-                        !under && expand
-                    ) : (
-                        <>
-                            {!lights && brand}
-                            {end}
-                        </>
-                    )}
-                </div>
-                {under && <div className="flex shrink-0 justify-center py-1">{expand}</div>}
-                {lights && !collapsed && <div className="flex shrink-0 items-center gap-2 px-3 py-1">{brand}</div>}
-                {!above && bodyView}
-                <div
-                    ref={places}
-                    data-rail-places=""
-                    hidden={shows === 'body' && !both}
-                    className={cn('overflow-y-auto', both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3')}
-                    // A place chosen while a body waits brings the body back, as the page that holds it is reached again.
-                    onClick={
-                        body === undefined
-                            ? undefined
-                            : (event) => {
-                                  if ((event.target as HTMLElement).closest('a') !== null) setView('body')
-                              }
-                    }
-                >
-                    {groups.map((group, index) => (
-                        <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
-                            {group.title !== undefined &&
-                                (collapsed ? <GroupRule /> : <GroupLabel className="px-2 pt-4 pb-1.5">{group.title}</GroupLabel>)}
-                            <SortGroup group={group}>
-                                {group.entries.map((entry) =>
-                                    entry.entries !== undefined && entry.entries.length > 0 ? (
-                                        collapsed ? (
-                                            <RailFlyout
-                                                key={entry.id}
-                                                entry={entry}
-                                                unread={unread}
-                                                defaultOpen={defaultFlyout === entry.id}
-                                            />
-                                        ) : (
-                                            <RailParent
-                                                key={entry.id}
-                                                entry={entry}
-                                                open={unfolded.includes(entry.id)}
-                                                onOpen={(next) => fold(entry.id, next)}
-                                                unread={unread}
-                                            />
-                                        )
+                    <div
+                        data-window-drag={drag}
+                        className={cn(
+                            'flex h-shell-top shrink-0 items-center gap-2 px-3',
+                            lights && !collapsed && 'ps-(--spacing-traffic-lights)',
+                            under && UNDRAWN_EDGE,
+                        )}
+                    >
+                        {collapsed ? (
+                            !under && expand
+                        ) : (
+                            <>
+                                {!lights && brand}
+                                {end}
+                            </>
+                        )}
+                    </div>
+                    {under && <div className="flex shrink-0 justify-center py-1">{expand}</div>}
+                    {lights && !collapsed && <div className="flex shrink-0 items-center gap-2 px-3 py-1">{brand}</div>}
+                    {!above && bodyView}
+                    <div
+                        ref={places}
+                        data-rail-places=""
+                        hidden={shows === 'body' && !both}
+                        className={cn('overflow-y-auto', both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3')}
+                        // A place chosen while a body waits brings the body back, as the page that holds it is reached again.
+                        onClick={
+                            body === undefined
+                                ? undefined
+                                : (event) => {
+                                      if ((event.target as HTMLElement).closest('a') !== null) setView('body')
+                                  }
+                        }
+                    >
+                        {groups.map((group, index) => (
+                            <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
+                                {group.title !== undefined &&
+                                    (collapsed ? (
+                                        <GroupRule />
+                                    ) : group.titleStyle === 'sentence' ? (
+                                        <p className="truncate px-3 pt-4 pb-1.5 text-label text-muted-foreground">{group.title}</p>
                                     ) : (
-                                        <RailLink key={entry.id} entry={entry} collapsed={collapsed} unread={unread} />
-                                    ),
-                                )}
-                            </SortGroup>
-                        </nav>
-                    ))}
-                </div>
-                {above && bodyView}
-                {foot !== undefined && footCell === null && (
-                    <div className="flex h-shell-foot shrink-0 items-stretch border-t border-border-strong">{foot}</div>
+                                        <GroupLabel className="px-2 pt-4 pb-1.5">{group.title}</GroupLabel>
+                                    ))}
+                                <SortGroup group={group}>
+                                    {group.entries.map((entry) =>
+                                        entry.entries !== undefined && entry.entries.length > 0 ? (
+                                            collapsed ? (
+                                                <RailFlyout
+                                                    key={entry.id}
+                                                    entry={entry}
+                                                    unread={unread}
+                                                    defaultOpen={defaultFlyout === entry.id}
+                                                />
+                                            ) : (
+                                                <RailParent
+                                                    key={entry.id}
+                                                    entry={entry}
+                                                    open={unfolded.includes(entry.id)}
+                                                    onOpen={(next) => fold(entry.id, next)}
+                                                    unread={unread}
+                                                />
+                                            )
+                                        ) : (
+                                            <RailLink key={entry.id} entry={entry} collapsed={collapsed} unread={unread} />
+                                        ),
+                                    )}
+                                </SortGroup>
+                            </nav>
+                        ))}
+                    </div>
+                    {above && bodyView}
+                    {foot !== undefined && footCell === null && (
+                        <div className="flex h-shell-foot shrink-0 items-stretch border-t border-border-strong">{foot}</div>
+                    )}
+                </aside>
+                {/* The corner cell is the foot strip's start, so it stands on the foot's ground. */}
+                {foot !== undefined &&
+                    footCell !== null &&
+                    createPortal(
+                        <div className="flex h-shell-foot w-full items-stretch border-t border-r border-t-page-foot-line border-r-border-strong bg-page-foot-ground text-sidebar-foreground">
+                            {foot}
+                        </div>,
+                        footCell,
+                    )}
+                {resizable && held.changeable && (!collapsed || collapsible) && (
+                    // One handle through the change, so a drag that expands a collapsed rail goes on sizing it.
+                    <ResizeHandle
+                        target={aside}
+                        size={held.size}
+                        onSize={held.set}
+                        onReset={held.reset}
+                        min={minSize}
+                        max={maxSize}
+                        label={collapsed ? words.expand : words.resize}
+                        onExpand={collapsed ? () => setCollapsed(false) : undefined}
+                    />
                 )}
-            </aside>
-            {/* The corner cell is the foot strip's start, so it stands on the foot's ground. */}
-            {foot !== undefined &&
-                footCell !== null &&
-                createPortal(
-                    <div className="flex h-shell-foot w-full items-stretch border-t border-r border-t-page-foot-line border-r-border-strong bg-page-foot-ground text-sidebar-foreground">
-                        {foot}
-                    </div>,
-                    footCell,
-                )}
-            {resizable && held.changeable && (!collapsed || collapsible) && (
-                // One handle through the change, so a drag that expands a collapsed rail goes on sizing it.
-                <ResizeHandle
-                    target={aside}
-                    size={held.size}
-                    onSize={held.set}
-                    onReset={held.reset}
-                    min={minSize}
-                    max={maxSize}
-                    label={collapsed ? words.expand : words.resize}
-                    onExpand={collapsed ? () => setCollapsed(false) : undefined}
-                />
-            )}
+            </RailRows>
         </RailCollapsed>
     )
 }
@@ -626,6 +669,21 @@ function Droppable({ entry, children }: { entry: RailEntry; children: ReactEleme
             {children}
         </Row>
     )
+}
+
+/** What every expanded row reads: whether the place shown wears the wash alone, each entry's menu, and the menu button's name. */
+interface RailRowsValue {
+    wash: boolean
+    menu: (entry: RailEntry) => DataAction[] | undefined
+    actionsWord: (item: string) => string
+}
+
+const RailRows = createContext<RailRowsValue>({ wash: false, menu: () => undefined, actionsWord: (item) => item })
+
+/** An entry's menu items, or undefined where the app gives it none, or only separators. */
+function menuOf(actions: RailProps['actions'], entry: RailEntry): DataAction[] | undefined {
+    const items = actions?.(entry)
+    return items === undefined || items.every((item) => 'separator' in item) ? undefined : items
 }
 
 /** The collapsed rail's width, its icons' column and its 1px edge; a strip without labels is as wide. */
@@ -708,10 +766,10 @@ function EntryMark({ entry, initial = false, className = 'size-4' }: { entry: Ra
 }
 
 /** An entry's words in an expanded row: its label, and its description on a quieter line under it. */
-function EntryText({ entry, active = false }: { entry: RailEntry; active?: boolean }) {
-    if (entry.description === undefined) return <span className="truncate">{entry.label}</span>
+function EntryText({ entry, active = false, className }: { entry: RailEntry; active?: boolean; className?: string }) {
+    if (entry.description === undefined) return <span className={cn('truncate', className)}>{entry.label}</span>
     return (
-        <span className="flex min-w-0 flex-col">
+        <span className={cn('flex min-w-0 flex-col', className)}>
             <span className="truncate">{entry.label}</span>
             <span
                 className={cn('text-help text-pretty break-words', active ? 'text-sidebar-accent-foreground/75' : 'text-muted-foreground')}
@@ -722,15 +780,105 @@ function EntryText({ entry, active = false }: { entry: RailEntry; active?: boole
     )
 }
 
-/** An expanded row's contents: the entry's mark, its words, and what waits at its end. */
-function RowFace({ entry, active, unread, end = true }: { entry: RailEntry; active: boolean; unread: string; end?: boolean }) {
+/**
+ * An expanded row's contents: the entry's mark, its words, and what waits at its end. `icon` draws
+ * another icon in the mark's place (a parent's open icon), or with `null` keeps the mark's room empty
+ * for a button drawn over it. With a `menu`, the words fade and the end hides under the more button.
+ */
+function RowFace({
+    entry,
+    active,
+    unread,
+    end = true,
+    icon,
+    menu = false,
+}: {
+    entry: RailEntry
+    active: boolean
+    unread: string
+    end?: boolean
+    icon?: LucideIcon | null
+    menu?: boolean
+}) {
     const described = entry.description !== undefined
+    const mark = cn('size-4', described && 'mt-0.75', lookOf(entry) === 'pressed' && PRESSED_MARK)
     return (
         <>
-            <EntryMark entry={entry} className={cn('size-4', described && 'mt-0.75', lookOf(entry) === 'pressed' && PRESSED_MARK)} />
-            <EntryText entry={entry} active={active} />
-            {end && <RowEnd entry={entry} unread={unread} />}
+            {icon === null ? (
+                <span className={cn('shrink-0', mark)} aria-hidden />
+            ) : (
+                <EntryMark entry={icon === undefined ? entry : { ...entry, icon }} className={mark} />
+            )}
+            <EntryText entry={entry} active={active} className={cn(menu && cn('flex-1', MENU_FADE))} />
+            {end && <RowEnd entry={entry} unread={unread} menu={menu} />}
         </>
+    )
+}
+
+/** An expanded row's words fade out at their end while its more button shows (`--rail-menu` is 1 then, set by the row's menu). */
+const MENU_FADE =
+    '[mask-image:linear-gradient(to_right,black_calc(100%-var(--rail-menu,0)*32px),transparent_calc(100%-var(--rail-menu,0)*20px))]'
+
+/** A row's count or dot, hidden under the more button while it shows. */
+const MENU_HIDES = 'opacity-[calc(1-var(--rail-menu,0))]'
+
+/**
+ * An expanded row with the app's menu: a more button at its end (before a chevron, with `chevron`),
+ * drawn while the row is pointed at, holds keyboard focus or its menu is open (`--rail-menu` is 1
+ * then, so the row's words fade and its count hides under the button), and a Tab stop either way;
+ * and the same menu on a right-click anywhere on the row. Without items, the row alone.
+ */
+function WithMenu({
+    entry,
+    items,
+    chevron = false,
+    children,
+}: {
+    entry: RailEntry
+    items: DataAction[] | undefined
+    chevron?: boolean
+    children: ReactNode
+}) {
+    const { actionsWord } = useContext(RailRows)
+    if (items === undefined) return children
+    return (
+        <ContextMenu>
+            <ContextMenuTrigger
+                render={
+                    <div
+                        data-rail-menu=""
+                        className="relative flex flex-col [&:is(:hover,[data-popup-open],:has(:focus-visible),:has([data-popup-open]))]:[--rail-menu:1]"
+                    />
+                }
+            >
+                {children}
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        render={
+                            <Button
+                                variant="ghost"
+                                size="xs"
+                                square
+                                aria-label={actionsWord(entry.label)}
+                                className={cn(
+                                    'absolute text-muted-foreground opacity-[var(--rail-menu,0)] hover:text-foreground',
+                                    chevron ? 'right-8' : 'right-1',
+                                    entry.description === undefined ? 'inset-y-0 my-auto' : 'top-2',
+                                )}
+                            />
+                        }
+                    >
+                        <Ellipsis aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                        <RowMenuItems actions={items} kind="dropdown" />
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </ContextMenuTrigger>
+            <ContextMenuContent className="w-48">
+                <RowMenuItems actions={items} kind="context" />
+            </ContextMenuContent>
+        </ContextMenu>
     )
 }
 
@@ -773,14 +921,20 @@ function iconClass(look: EntryLook | boolean, extra?: string): string {
  * An expanded row's look: `active` wears the accent bar over a wash, `holding` sets a parent's label
  * apart. A `described` row grows to hold the description under its label, its icon level with the label.
  */
-function rowClass(state: 'active' | 'pressed' | 'holding' | 'idle', inset: 'none' | 'icon' | 'text' = 'none', described = false): string {
+function rowClass(
+    state: 'active' | 'pressed' | 'holding' | 'idle',
+    inset: 'none' | 'icon' | 'text' = 'none',
+    described = false,
+    wash = false,
+): string {
     return cn(
-        'flex w-full gap-3 rounded-l-sm rounded-r-md border-l-2 pr-3 text-left text-sm',
+        'flex w-full gap-3 border-l-2 pr-3 text-left text-sm',
+        wash ? 'rounded-md' : 'rounded-l-sm rounded-r-md',
         FOCUS,
         described ? 'min-h-(--density-row) items-start py-1.5 max-md:min-h-finger' : 'h-(--density-row) items-center max-md:h-finger',
         inset === 'none' ? 'pl-2.5' : inset === 'icon' ? 'pl-9.5' : 'pl-5.5',
         state === 'active'
-            ? 'border-sidebar-primary bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+            ? cn(wash ? 'border-transparent' : 'border-sidebar-primary', 'bg-sidebar-accent font-medium text-sidebar-accent-foreground')
             : state === 'holding' || state === 'pressed'
               ? 'border-transparent font-medium text-foreground hover:bg-hover'
               : 'border-transparent text-muted-foreground hover:bg-hover hover:text-foreground',
@@ -793,23 +947,36 @@ function lookState(entry: RailEntry): 'active' | 'pressed' | 'idle' {
     return look === 'current' ? 'active' : look
 }
 
-/** What waits at an expanded row's end: its count, or its unread dot. */
-function RowEnd({ entry, unread }: { entry: RailEntry; unread: string }) {
+/** What waits at an expanded row's end: its count, or its unread dot; with a `menu`, hidden while the more button shows. */
+function RowEnd({ entry, unread, menu = false }: { entry: RailEntry; unread: string; menu?: boolean }) {
     const described = entry.description !== undefined
     if (entry.count !== undefined && entry.count > 0)
-        return <span className={cn('ml-auto text-xs font-semibold text-foreground tabular-nums', described && 'mt-px')}>{entry.count}</span>
-    if (entry.unread === true) return <UnreadDot label={unread} className={cn('ml-auto ring-0', described && 'mt-1.75')} />
+        return (
+            <span className={cn('ml-auto text-xs font-semibold text-foreground tabular-nums', described && 'mt-px', menu && MENU_HIDES)}>
+                {entry.count}
+            </span>
+        )
+    if (entry.unread === true)
+        return <UnreadDot label={unread} className={cn('ml-auto ring-0', described && 'mt-1.75', menu && MENU_HIDES)} />
     return null
 }
 
-/** A parent in the expanded rail: its row with the chevron at its end, and its entries folded under it. */
+/**
+ * A parent in the expanded rail: its row with the chevron at its end, and its entries folded under
+ * it. With an `openIcon` there is no chevron: the icon turns to the open one while unfolded, and on
+ * a parent with a page of its own the icon is the button that folds it.
+ */
 function RailParent({ entry, open, onOpen, unread }: { entry: RailEntry; open: boolean; onOpen: (open: boolean) => void; unread: string }) {
     const id = useId()
     const control = useRef<HTMLButtonElement>(null)
+    const { wash, menu } = useContext(RailRows)
     const holds = holdsActive(entry)
     const state = entry.active === true || (holds && !open) ? 'active' : holds ? 'holding' : 'idle'
     const marked = entry.icon !== undefined || entry.dot !== undefined
     const described = entry.description !== undefined
+    const opens = entry.openIcon !== undefined
+    const icon = opens && open ? entry.openIcon : undefined
+    const items = menu(entry)
     const chevron = (
         <ChevronRight className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} aria-hidden />
     )
@@ -828,58 +995,104 @@ function RailParent({ entry, open, onOpen, unread }: { entry: RailEntry; open: b
         event.preventDefault()
         onOpen(!open)
     }
+    const fold = {
+        ref: control,
+        type: 'button' as const,
+        'aria-label': entry.label,
+        'aria-expanded': open,
+        'aria-controls': id,
+        onClick: toggle,
+    }
     return (
         <div className="flex flex-col gap-1" onKeyDown={keys}>
-            {entry.href === undefined ? (
-                <button
-                    ref={control}
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={id}
-                    className={rowClass(state, 'none', described)}
-                    onClick={toggle}
-                >
-                    <RowFace entry={entry} active={state === 'active'} unread={unread} end={false} />
-                    <span className={cn('ml-auto flex items-center gap-2', described && 'mt-0.75')}>
-                        <RowEnd entry={entry} unread={unread} />
-                        {chevron}
-                    </span>
-                </button>
-            ) : (
-                <div className="relative">
-                    {renderLink(
-                        entry,
-                        <RowFace entry={entry} active={state === 'active'} unread={unread} />,
-                        cn(rowClass(state, 'none', described), 'pr-9'),
-                    )}
+            <WithMenu entry={entry} items={items} chevron={!opens}>
+                {entry.href === undefined ? (
                     <button
                         ref={control}
                         type="button"
-                        aria-label={entry.label}
                         aria-expanded={open}
                         aria-controls={id}
-                        className={cn(
-                            'absolute right-1 flex size-7 items-center justify-center rounded-md hover:bg-hover',
-                            FOCUS,
-                            described ? 'top-1' : 'inset-y-0 my-auto',
-                        )}
+                        className={rowClass(state, 'none', described, wash)}
                         onClick={toggle}
                     >
-                        {chevron}
+                        <RowFace
+                            entry={entry}
+                            active={state === 'active'}
+                            unread={unread}
+                            end={opens}
+                            icon={icon}
+                            menu={items !== undefined}
+                        />
+                        {!opens && (
+                            <span className={cn('ml-auto flex items-center gap-2', described && 'mt-0.75')}>
+                                <RowEnd entry={entry} unread={unread} menu={items !== undefined} />
+                                {chevron}
+                            </span>
+                        )}
                     </button>
-                </div>
-            )}
+                ) : opens ? (
+                    <div className="relative">
+                        {renderLink(
+                            entry,
+                            <RowFace entry={entry} active={state === 'active'} unread={unread} icon={null} menu={items !== undefined} />,
+                            rowClass(state, 'none', described, wash),
+                        )}
+                        {/* The icon folds the parent, standing over the room the link keeps for it. */}
+                        <button
+                            {...fold}
+                            className={cn(
+                                'absolute left-1.5 flex size-7 items-center justify-center rounded-md hover:bg-hover hover:text-foreground',
+                                FOCUS,
+                                described ? 'top-1' : 'inset-y-0 my-auto',
+                                state === 'active'
+                                    ? 'text-sidebar-accent-foreground'
+                                    : state === 'holding'
+                                      ? 'text-foreground'
+                                      : 'text-muted-foreground',
+                            )}
+                        >
+                            <EntryMark entry={icon === undefined ? entry : { ...entry, icon }} />
+                        </button>
+                    </div>
+                ) : (
+                    <div className="relative">
+                        {renderLink(
+                            entry,
+                            <RowFace entry={entry} active={state === 'active'} unread={unread} menu={items !== undefined} />,
+                            cn(rowClass(state, 'none', described, wash), 'pr-9'),
+                        )}
+                        <button
+                            {...fold}
+                            className={cn(
+                                'absolute right-1 flex size-7 items-center justify-center rounded-md hover:bg-hover',
+                                FOCUS,
+                                described ? 'top-1' : 'inset-y-0 my-auto',
+                            )}
+                        >
+                            {chevron}
+                        </button>
+                    </div>
+                )}
+            </WithMenu>
             <div id={id} role="group" aria-label={entry.label} data-rail-children="" hidden={!open} className="flex flex-col gap-1">
                 {open &&
-                    (entry.entries ?? []).map((child) => (
-                        <Fragment key={child.id}>
-                            {renderLink(
-                                child,
-                                <RowFace entry={child} active={lookOf(child) === 'current'} unread={unread} />,
-                                rowClass(lookState(child), marked ? 'icon' : 'text', child.description !== undefined),
-                            )}
-                        </Fragment>
-                    ))}
+                    (entry.entries ?? []).map((child) => {
+                        const childItems = menu(child)
+                        return (
+                            <WithMenu key={child.id} entry={child} items={childItems}>
+                                {renderLink(
+                                    child,
+                                    <RowFace
+                                        entry={child}
+                                        active={lookOf(child) === 'current'}
+                                        unread={unread}
+                                        menu={childItems !== undefined}
+                                    />,
+                                    rowClass(lookState(child), marked ? 'icon' : 'text', child.description !== undefined, wash),
+                                )}
+                            </WithMenu>
+                        )
+                    })}
             </div>
         </div>
     )
@@ -900,6 +1113,7 @@ function Flyout({
     sideOffset: number
 }) {
     const [open, setOpen] = useState(defaultOpen)
+    const { wash } = useContext(RailRows)
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger render={(props) => trigger(props as ComponentPropsWithRef<'button'>)} />
@@ -920,7 +1134,7 @@ function Flyout({
                         {renderLink(
                             child,
                             <RowFace entry={child} active={lookOf(child) === 'current'} unread={unread} />,
-                            rowClass(lookState(child), 'none', child.description !== undefined),
+                            rowClass(lookState(child), 'none', child.description !== undefined, wash),
                         )}
                     </Fragment>
                 ))}
@@ -1144,10 +1358,21 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
             </Tooltip>
         )
     }
-    return renderLink(
-        entry,
-        <RowFace entry={entry} active={lookOf(entry) === 'current'} unread={unread} />,
-        rowClass(lookState(entry), 'none', entry.description !== undefined),
+    return <ExpandedLink entry={entry} unread={unread} />
+}
+
+/** An entry's row in the expanded rail, with its menu when the app gives one. */
+function ExpandedLink({ entry, unread }: { entry: RailEntry; unread: string }) {
+    const { wash, menu } = useContext(RailRows)
+    const items = menu(entry)
+    return (
+        <WithMenu entry={entry} items={items}>
+            {renderLink(
+                entry,
+                <RowFace entry={entry} active={lookOf(entry) === 'current'} unread={unread} menu={items !== undefined} />,
+                rowClass(lookState(entry), 'none', entry.description !== undefined, wash),
+            )}
+        </WithMenu>
     )
 }
 

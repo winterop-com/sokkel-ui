@@ -9,16 +9,24 @@ import {
     Ellipsis,
     Files,
     FlaskConical,
+    Folder,
+    FolderOpen,
     House,
+    Library,
     Link2,
     LayoutDashboard,
     MessagesSquare,
+    PencilLine,
+    Pin,
+    PinOff,
     Play,
     Plus,
     Search,
     Server,
     Settings,
+    SquarePen,
     Star,
+    Trash2,
     Webhook,
     Workflow,
 } from 'lucide-react'
@@ -33,6 +41,8 @@ import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import { SubNav } from '@winterop-com/sokkel-ui/SubNav'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
+import type { DataAction } from '@winterop-com/sokkel-ui/DataTable'
+import { PromptDialog } from '@winterop-com/sokkel-ui/PromptDialog'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { routerLink } from '../fixtures/router'
 import { pictureOf } from '../fixtures/portraits'
@@ -538,6 +548,133 @@ export const NestedCollapsed: StoryObj = {
     ),
 }
 
+/** The navigation's groups with their titles as written, at the size of an entry's label. */
+const SENTENCE: RailGroup[] = NAV.map((group) => ({ ...group, titleStyle: 'sentence' }))
+
+/**
+ * Group titles in sentence case at the label's size (`titleStyle: 'sentence'`), for a rail that lists
+ * the app's own things rather than its sections; collapsed, each is the same rule as a small title.
+ */
+export const SentenceTitles: StoryObj = {
+    name: 'Sentence titles',
+    render: () => (
+        <Frame>
+            <Rail
+                mark={<TidevannMark />}
+                name="Tidevann"
+                groups={SENTENCE}
+                onCollapsedChange={() => undefined}
+                foot={<AccountMenu name="ada" where="tidevann.example.org" onSettings={() => undefined} />}
+            />
+        </Frame>
+    ),
+}
+
+/** Projects as folders that open: harbor folds on a press on its row, juniper has a page of its own and folds by its icon. */
+const FOLDERS: RailGroup[] = [
+    {
+        id: 'projects',
+        title: 'Projects',
+        titleStyle: 'sentence',
+        entries: [
+            {
+                id: 'harbor',
+                label: 'harbor',
+                icon: Folder,
+                openIcon: FolderOpen,
+                entries: [
+                    { id: 'harbor/nightly-export', label: 'nightly-export', href: '#' },
+                    { id: 'harbor/sync-inventory', label: 'sync-inventory', href: '#', active: true },
+                ],
+            },
+            {
+                id: 'juniper',
+                label: 'juniper',
+                icon: Folder,
+                openIcon: FolderOpen,
+                href: '#',
+                entries: [
+                    { id: 'juniper/send-digest', label: 'send-digest', href: '#' },
+                    { id: 'juniper/import-orders', label: 'import-orders', href: '#' },
+                ],
+            },
+            {
+                id: 'larkspur',
+                label: 'larkspur',
+                icon: Folder,
+                openIcon: FolderOpen,
+                entries: [{ id: 'larkspur/rebuild-index', label: 'rebuild-index', href: '#' }],
+            },
+        ],
+    },
+]
+
+/**
+ * Parents with an open icon (`openIcon`): a folder that opens in place of the chevron. harbor holds
+ * the active entry and starts open; juniper, with a page of its own, folds by a press on its icon,
+ * which is a button of its own, and larkspur by a press anywhere on its row.
+ */
+export const OpenIcons: StoryObj = {
+    name: 'Open icons',
+    render: () => (
+        <Frame>
+            <Rail
+                mark={<TidevannMark />}
+                name="Tidevann"
+                groups={FOLDERS}
+                defaultExpanded={['juniper']}
+                onCollapsedChange={() => undefined}
+                foot={<AccountMenu name="ada" where="tidevann.example.org" onSettings={() => undefined} />}
+            />
+        </Frame>
+    ),
+}
+
+/** A place's menu: rename and delete, the app's own work. */
+const placeMenu = (): DataAction[] => [
+    { id: 'rename', label: 'Rename', icon: <PencilLine />, onSelect: () => undefined },
+    { id: 'gap', separator: true },
+    { id: 'delete', label: 'Delete', icon: <Trash2 />, destructive: true, onSelect: () => undefined },
+]
+
+/**
+ * A menu on each entry (`actions`): a more button at the row's end while the row is pointed at or
+ * has keyboard focus, standing over its count, and the same menu on a right-click. Tab reaches the
+ * button after its entry, and it is named for the entry ("Actions for Runs").
+ */
+export const EntryMenus: StoryObj = {
+    name: 'Entry menus',
+    render: () => (
+        <Frame>
+            <Rail
+                mark={<TidevannMark />}
+                name="Tidevann"
+                groups={NAV}
+                actions={placeMenu}
+                onCollapsedChange={() => undefined}
+                foot={<AccountMenu name="ada" where="tidevann.example.org" onSettings={() => undefined} />}
+            />
+        </Frame>
+    ),
+}
+
+/** The place shown on its wash alone, without the bar at its start (`activeStyle="wash"`), the corners rounded all round. */
+export const ActiveWash: StoryObj = {
+    name: 'Active wash',
+    render: () => (
+        <Frame>
+            <Rail
+                mark={<TidevannMark />}
+                name="Tidevann"
+                groups={NAV}
+                activeStyle="wash"
+                onCollapsedChange={() => undefined}
+                foot={<AccountMenu name="ada" where="tidevann.example.org" onSettings={() => undefined} />}
+            />
+        </Frame>
+    ),
+}
+
 const BOARDS: RailEntry[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, href: '#/d/overview', active: true },
     { id: 'harbor', label: 'harbor exports', icon: LayoutDashboard, href: '#/d/harbor' },
@@ -586,3 +723,146 @@ export const Body: StoryObj = { render: () => <BodyRail /> }
  * tree, with no row between them, as an app with a few places and one tree keeps them.
  */
 export const PlacesAbove: StoryObj = { name: 'Places above', render: () => <BodyRail above /> }
+
+/** One conversation in a sidebar of the app's own things. */
+interface Talk {
+    id: string
+    label: string
+    project?: string
+    pinned?: boolean
+}
+
+const TALKS: Talk[] = [
+    { id: 'export-failures', label: 'Why nightly-export failed', pinned: true },
+    { id: 'release-steps', label: 'Release steps for the worker', pinned: true },
+    { id: 'harbor-sync', label: 'sync-inventory over the weekend', project: 'harbor' },
+    { id: 'harbor-index', label: 'rebuild-index timings', project: 'harbor' },
+    { id: 'juniper-digest', label: 'send-digest wording', project: 'juniper' },
+    { id: 'larkspur-orders', label: 'import-orders field mapping', project: 'larkspur' },
+    { id: 'scheduler-drift', label: 'Scheduler clock drift' },
+    { id: 'api-limits', label: 'Rate limits on the api' },
+    { id: 'queued-runs', label: 'Runs stuck in queued' },
+]
+
+const PROJECTS = ['harbor', 'juniper', 'larkspur']
+
+/**
+ * A chat app's sidebar as the rail: a few places at the top, then the app's own things under
+ * sentence-case titles, pinned conversations, projects as folders that open with their conversations
+ * under them, and the recent ones. The conversation shown wears the wash alone, with no bar, and each
+ * conversation and project has a menu from its more button or a right-click: pin, rename and delete,
+ * each doing what it says.
+ */
+export const ChatSidebar: StoryObj = {
+    name: 'Chat sidebar',
+    render: function Render() {
+        const [talks, setTalks] = useState(TALKS)
+        const [projects, setProjects] = useState(PROJECTS)
+        const [shown, setShown] = useState('harbor-sync')
+        const [renaming, setRenaming] = useState<{ id: string; label: string } | null>(null)
+        const talk = (one: Talk): RailEntry => ({ id: one.id, label: one.label, href: `#${one.id}`, active: one.id === shown })
+        const groups: RailGroup[] = [
+            {
+                id: 'places',
+                entries: [
+                    { id: 'new', label: 'New conversation', icon: SquarePen, href: '#new', active: shown === 'new' },
+                    { id: 'search', label: 'Search', icon: Search, href: '#search', active: shown === 'search' },
+                    { id: 'library', label: 'Library', icon: Library, href: '#library', active: shown === 'library' },
+                ],
+            },
+            { id: 'pinned', title: 'Pinned', titleStyle: 'sentence', entries: talks.filter((one) => one.pinned).map(talk) },
+            {
+                id: 'projects',
+                title: 'Projects',
+                titleStyle: 'sentence',
+                entries: projects.map((project) => ({
+                    id: `project:${project}`,
+                    label: project,
+                    icon: Folder,
+                    openIcon: FolderOpen,
+                    entries: talks.filter((one) => one.project === project && one.pinned !== true).map(talk),
+                })),
+            },
+            {
+                id: 'recent',
+                title: 'Recent',
+                titleStyle: 'sentence',
+                entries: talks.filter((one) => one.project === undefined && one.pinned !== true).map(talk),
+            },
+        ]
+        const remove = (id: string) => setTalks((all) => all.filter((one) => one.id !== id))
+        const actions = (entry: RailEntry): DataAction[] | undefined => {
+            if (entry.id.startsWith('project:')) {
+                const project = entry.id.slice('project:'.length)
+                return [
+                    {
+                        id: 'rename',
+                        label: 'Rename',
+                        icon: <PencilLine />,
+                        onSelect: () => setRenaming({ id: entry.id, label: entry.label }),
+                    },
+                    { id: 'gap', separator: true },
+                    {
+                        id: 'delete',
+                        label: 'Delete',
+                        icon: <Trash2 />,
+                        destructive: true,
+                        onSelect: () => {
+                            setProjects((all) => all.filter((one) => one !== project))
+                            setTalks((all) => all.filter((one) => one.project !== project))
+                        },
+                    },
+                ]
+            }
+            const one = talks.find((each) => each.id === entry.id)
+            if (one === undefined) return undefined
+            return [
+                {
+                    id: 'pin',
+                    label: one.pinned === true ? 'Unpin' : 'Pin',
+                    icon: one.pinned === true ? <PinOff /> : <Pin />,
+                    onSelect: () =>
+                        setTalks((all) => all.map((each) => (each.id === one.id ? { ...each, pinned: one.pinned !== true } : each))),
+                },
+                { id: 'rename', label: 'Rename', icon: <PencilLine />, onSelect: () => setRenaming({ id: one.id, label: one.label }) },
+                { id: 'gap', separator: true },
+                { id: 'delete', label: 'Delete', icon: <Trash2 />, destructive: true, onSelect: () => remove(one.id) },
+            ]
+        }
+        const rename = (label: string) => {
+            if (renaming === null) return
+            if (renaming.id.startsWith('project:')) {
+                const before = renaming.id.slice('project:'.length)
+                setProjects((all) => all.map((one) => (one === before ? label : one)))
+                setTalks((all) => all.map((one) => (one.project === before ? { ...one, project: label } : one)))
+            } else setTalks((all) => all.map((one) => (one.id === renaming.id ? { ...one, label } : one)))
+            setRenaming(null)
+        }
+        return (
+            <Frame>
+                <LinkProvider render={routerLink((href) => setShown(href.slice(1)))}>
+                    <Rail
+                        mark={<TidevannMark />}
+                        name="Tidevann"
+                        markHref="#new"
+                        groups={groups}
+                        activeStyle="wash"
+                        actions={actions}
+                        onCollapsedChange={() => undefined}
+                        foot={<AccountMenu name="ada" where="tidevann.example.org" onSettings={() => undefined} />}
+                    />
+                </LinkProvider>
+                <PromptDialog
+                    open={renaming !== null}
+                    onOpenChange={(open) => {
+                        if (!open) setRenaming(null)
+                    }}
+                    title="Rename"
+                    label="Name"
+                    defaultValue={renaming?.label}
+                    onSubmit={rename}
+                />
+            </Frame>
+        )
+    },
+}

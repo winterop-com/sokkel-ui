@@ -68,6 +68,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/panel-strip':
             "the strip of a `SidePanel`'s tabs `Shell` draws on a phone with `panelStrip` and the types the context names",
         'components/panel-strip.shared': SHARED,
+        'components/row-menu': "the items of a row's menu, from its button and a right-click, that `Tree` and `Rail` share",
         'components/option-list':
             'the searchable list `FilterChip`, `FilterBar` and their menus draw values in; `FilterOption` is exported by `FilterChip`',
         'components/emoji-data':
