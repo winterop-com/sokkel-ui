@@ -124,6 +124,18 @@ describe('PlainMarkdown raw HTML', () => {
         expect(html).toContain('<b>nightly-export</b>')
         expect(html).not.toContain('script')
     })
+
+    it('drops a style or script element with everything in it', async () => {
+        await loadHtml()
+        const text =
+            'Before.\n\n<style>.job { color: red }</style>\n\nRun <style>p { margin: 0 }</style><script>alert(1)</script>now.\n\nAfter.'
+        for (const schemes of [undefined, ['javascript']]) {
+            const html = draw(text, { allowHtml: true, linkSchemes: schemes })
+            expect(html).toContain('After.')
+            expect(html).toContain('Run now.')
+            expect(html).not.toMatch(/style|color|margin|script|alert/)
+        }
+    })
 })
 
 describe('PlainMarkdown inline', () => {

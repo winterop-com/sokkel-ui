@@ -42,6 +42,9 @@ release and empties it.
 
 ## Fixed
 
+- `Markdown` and `PlainMarkdown` with `allowHtml` drop a `style` element with everything in it, as
+  they drop a `script`. The sanitizer took away a style's tags alone, so its rules showed in the
+  text as words.
 - `Shell` with no `foot` draws no strip at the window's foot. With a `bottom` strip, such as a
   player, and no `foot`, it stood an empty status line beside the account; now the account stays at
   the rail's own foot and the bottom strip reaches the window's bottom edge, as the content does in
