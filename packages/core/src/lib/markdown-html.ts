@@ -9,7 +9,8 @@ const codeClasses = (defaultSchema.attributes?.code ?? []).filter((entry) => !(A
  * The sanitize schema `Markdown` uses with `allowHtml`: GitHub's, with the classes remark-math puts
  * on its math (`language-math`, `math-inline`, `math-display`) kept, so KaTeX, which runs after it,
  * finds them, and the attributes Markdown draws links between notes, callouts, embeds, highlights and
- * parts with.
+ * parts with. A `style` or `script` element goes with everything in it, where GitHub's schema drops a
+ * style's tag alone and leaves its rules standing as words.
  */
 export const markdownSchema: SanitizeSchema = {
     ...defaultSchema,
@@ -32,6 +33,7 @@ export const markdownSchema: SanitizeSchema = {
         ),
     },
     tagNames: [...(defaultSchema.tagNames ?? []), 'mark'],
+    strip: ['script', 'style'],
 }
 
 /** `markdownSchema` with links of the given schemes kept too, for a text whose `linkSchemes` lists more than GitHub's. */
