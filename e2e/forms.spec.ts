@@ -44,9 +44,10 @@ test("a field's stored files are taken out and new ones go up before saving", as
     await expect(summary).toHaveText('To save: keep 2, remove 0, add 0.')
     await page.getByRole('button', { name: /remove.*validate-report/i }).click()
     await expect(summary).toHaveText('To save: keep 1, remove 1, add 0.')
-    await page
-        .locator('input[type=file]')
-        .setInputFiles({ name: 'october.csv', mimeType: 'text/csv', buffer: Buffer.from('id,total\n1,2\n') })
+    // The field's own button opens its picker; the camera's input beside it is for a touch screen.
+    const chooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: 'Attachments' }).click()
+    await (await chooser).setFiles({ name: 'october.csv', mimeType: 'text/csv', buffer: Buffer.from('id,total\n1,2\n') })
     await expect(summary).toHaveText('Saving waits for the uploads.')
     for (let step = 0; step < 4; step += 1) await page.getByRole('button', { name: 'Move uploads on' }).click()
     await expect(summary).toHaveText('To save: keep 1, remove 1, add 1.')
