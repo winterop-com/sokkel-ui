@@ -88,7 +88,7 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "A dl: side by side its pairs are subgrids of the list's tracks, so every term shares one column; in a DescriptionListGroup a one-column side list takes the group's term column, lining values up across what sits between the lists.",
-            "An InlineEdit value reaches into the gap so its text starts where a plain value's does.",
+            "An InlineEdit value, or an InlineValue (a value read-only beside editable ones), reaches into the gap so its text starts where a plain value's does: both carry a data-slot beginning inline-edit (InlineValue's is inline-edit-value), which the rule matches.",
             "parts/detail-pane draws each section's facts as this list, side by side."
         ]
     },

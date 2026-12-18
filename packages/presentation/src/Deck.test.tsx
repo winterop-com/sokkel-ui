@@ -272,3 +272,110 @@ describe('Deck', () => {
         expect(html).toContain('Lysbilde 2 av 3')
     })
 })
+
+describe("Deck's presenter window", () => {
+    /** A window the deck opens in place of a browser's: a document of its own, its close watched. */
+    function windowed() {
+        const page = document.implementation.createHTMLDocument('')
+        const popup = Object.assign(new EventTarget(), { document: page, closed: false, close: () => undefined }) as unknown as Window
+        const close = vi.spyOn(popup, 'close')
+        const open = vi.spyOn(window, 'open').mockReturnValue(popup)
+        return {
+            popup,
+            open,
+            close,
+            room: () => page.querySelector<HTMLElement>('[data-slot="deck-presenter-window"]'),
+            done: () => open.mockRestore(),
+        }
+    }
+
+    it("opens the presenter's view in a window of its own, the page keeping the slide alone", () => {
+        const opened = windowed()
+        const views: string[] = []
+        try {
+            const box = draw(<Deck slides={SLIDES} presenterWindow elapsed={754} onViewChange={(view) => views.push(view)} />)
+            press(box, 'p')
+            expect(opened.open).toHaveBeenCalledTimes(1)
+            expect(opened.open.mock.calls[0]?.[0]).toBe('')
+            expect(views).toEqual(['presenter'])
+            expect(opened.popup.document.title).toBe(DECK_WORDS.presenter)
+            const room = opened.room()
+            expect(room?.querySelector('[data-slot="deck-notes"]')?.textContent).toContain('Open with the failed night.')
+            expect(room?.querySelector('[data-slot="deck-elapsed"]')?.textContent).toContain('12:34')
+            expect(box.querySelector('[data-slot="deck-presenter"]')).toBeNull()
+            expect(box.querySelector('[data-slot="deck"]')?.hasAttribute('data-presenter-window')).toBe(true)
+            expect(box.querySelector('[aria-label="Audience view"]')?.getAttribute('aria-pressed')).toBe('true')
+        } finally {
+            opened.done()
+        }
+    })
+
+    it('moves the deck with keys pressed in either window, both showing the same stop', () => {
+        const opened = windowed()
+        const slides: number[] = []
+        try {
+            const box = draw(<Deck slides={SLIDES} presenterWindow defaultView="presenter" onSlideChange={(slide) => slides.push(slide)} />)
+            const room = opened.room()
+            expect(room).not.toBeNull()
+            act(() => {
+                opened.popup.document.body.dispatchEvent(
+                    new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+                )
+            })
+            expect(slides).toEqual([1])
+            expect(counter(box)).toBe('2 / 3')
+            expect(opened.room()?.querySelector('[data-slot="deck-counter"]')?.textContent).toBe('2 / 3')
+            press(box, 'ArrowRight')
+            expect(current(box)).toBe(1)
+            expect(
+                [...(opened.room()?.querySelectorAll('[data-slot="deck-stage"] li') ?? [])].findIndex(
+                    (item) => item.getAttribute('aria-current') === 'step',
+                ),
+            ).toBe(1)
+        } finally {
+            opened.done()
+        }
+    })
+
+    it('goes back to the audience view as the window closes, and closes it with P or as the deck goes', () => {
+        const opened = windowed()
+        const views: string[] = []
+        try {
+            const box = draw(<Deck slides={SLIDES} presenterWindow onViewChange={(view) => views.push(view)} />)
+            press(box, 'p')
+            act(() => {
+                opened.popup.dispatchEvent(new Event('pagehide'))
+            })
+            expect(views).toEqual(['presenter', 'audience'])
+            expect(box.querySelector('[data-slot="deck"]')?.getAttribute('data-view')).toBe('audience')
+            press(box, 'p')
+            expect(opened.open).toHaveBeenCalledTimes(2)
+            act(() => {
+                opened.popup.document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true, cancelable: true }))
+            })
+            expect(views).toEqual(['presenter', 'audience', 'presenter', 'audience'])
+            expect(opened.close).toHaveBeenCalled()
+            const closed = opened.close.mock.calls.length
+            press(box, 'p')
+            act(() => root?.unmount())
+            root = undefined
+            expect(opened.close.mock.calls.length).toBeGreaterThan(closed)
+        } finally {
+            opened.done()
+        }
+    })
+
+    it("shows the presenter's view in the page where the browser blocks the window", () => {
+        const open = vi.spyOn(window, 'open').mockReturnValue(null)
+        try {
+            const box = draw(<Deck slides={SLIDES} presenterWindow />)
+            press(box, 'p')
+            expect(open).toHaveBeenCalledTimes(1)
+            expect(box.querySelector('[data-slot="deck-presenter"]')).not.toBeNull()
+            press(box, 'p')
+            expect(box.querySelector('[data-slot="deck-presenter"]')).toBeNull()
+        } finally {
+            open.mockRestore()
+        }
+    })
+})

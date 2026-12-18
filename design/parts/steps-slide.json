@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "steps-slide",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "24bf3bd",
-            "note": "StepsSlide::new(items) with kicker, headline, step and later (StepsLater::Dimmed or Hidden): each step a tile 56 square (44 past four steps, ROOMY_STEPS) rounded by radius-surface at the canvas's scale, its number at 700 in tabular figures at text.page (text.base past four), the words 24 after it (20) at text.stat at 600 (text.page past four), the steps 16 apart (12); the steps done raised and in full, the current one's tile in steps-slide.base.current.tile's accent, those to come at 40% or hidden in their places; opacity, ground and ink eased over motion-base, at once with motion off. It follows the SlideView's step in a deck, or its own step, and shows every step outside one (step_states). The list is centered in the rest of the slide, 32 under the header at the least. A screen reader reads the kicker and the headline, then the steps as a list inside the stage's group, each item its words (the tile's number is the list's own), the current one marked as the current step (AccessKit's aria-current step); steps to come hidden in their places are left out."
+            "note": "StepsSlide::new(items) with kicker, headline, step and later (StepsLater::Dimmed or Hidden): each step a tile 56 square (44 past four steps, ROOMY_STEPS) rounded by radius-surface at the canvas's scale, its number at 600 in tabular figures at text.page (text.base past four), the words 24 after it (20) at text.stat at 500 (text.page past four), the steps 16 apart (12); the steps done raised and in full, the current one's tile in steps-slide.base.current.tile's accent, those to come at 40% or hidden in their places; opacity, ground and ink eased over motion-base, at once with motion off. It follows the SlideView's step in a deck, or its own step, and shows every step outside one (step_states). The list is centered in the rest of the slide, 32 under the header at the least. A screen reader reads the kicker and the headline, then the steps as a list inside the stage's group, each item its words (the tile's number is the list's own), the current one marked as the current step (AccessKit's aria-current step); steps to come hidden in their places are left out."
         },
         "sokkel-tui": {
             "state": "built",
@@ -28,10 +28,10 @@
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the list centered in the rest, 32 apart.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The large line, the app's: text.display (48) at 700 in terminal-foreground, balanced.",
+        "headline": "The large line, the app's: text.display (48) at 600 in terminal-foreground, balanced.",
         "item": "A step: its tile, then its text, 24 apart (20 past four steps); the items 16 apart (12 past four).",
-        "tile": "The step's number, drawn for the eye alone: a square 56 (44 past four steps), rounded by radius-surface, the number at 700 in tabular figures at text.page (text.base past four).",
-        "text": "The step's words, the app's: text.stat (32) at 600 (text.page past four) in terminal-foreground."
+        "tile": "The step's number, drawn for the eye alone: a square 56 (44 past four steps), rounded by radius-surface, the number at 600 in tabular figures at text.page (text.base past four).",
+        "text": "The step's words, the app's: text.stat (32) at 500 (text.page past four) in terminal-foreground."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -79,11 +79,11 @@
                 "ground": "terminal-foreground/10",
                 "ink": "terminal-foreground",
                 "radius": "radius-surface",
-                "weight": 700
+                "weight": 600
             },
-            "current": {"ground": "terminal-accent", "ink": "terminal", "radius": "radius-surface", "weight": 700}
+            "current": {"ground": "terminal-accent", "ink": "terminal", "radius": "radius-surface", "weight": 600}
         },
-        "text": {"rest": {"ink": "terminal-foreground", "weight": 600}}
+        "text": {"rest": {"ink": "terminal-foreground", "weight": 500}}
     },
     "appText": {"items": "The steps' words.", "kicker": "The small line.", "headline": "The large line."},
     "cells": {
@@ -97,7 +97,7 @@
                 "note": "One row of cells, the number centered in them: 56 px of the canvas across (44 past four steps), and at least a column each side of the number. Done steps on steps-slide.base.rest.tile's ground and ink (the raised tile), the current on steps-slide.base.current.tile's (the accent). Without color the current tile is in reverse video."
             },
             "text": {
-                "note": "Bold (600) in steps-slide.base.rest.text, wrapped over the rest of the frame. A step to come is drawn in the tile's and the text's faded later forms (the web's 40 percent, flattened), dim without color; hidden, it is not drawn and keeps its rows, so the list does not move as steps come in."
+                "note": "Bold (500) in steps-slide.base.rest.text, wrapped over the rest of the frame. A step to come is drawn in the tile's and the text's faded later forms (the web's 40 percent, flattened), dim without color; hidden, it is not drawn and keeps its rows, so the list does not move as steps come in."
             }
         },
         "note": "The reveal's easing is motion a cell grid does not draw. From sokkel-tui's proposal, section c110. The current step is marked for a reader in words, not by its tile alone (states.current): in a deck the status line says it while the deck has focus, deck's stepOf after the slide (Slide 3 of 8: The plan. Step 2 of 4), the terminal's form of aria-current; a steps slide given its own step outside a deck offers the same words (stepOf, its step and its count) for the status line, which the app says while what shows the slide has focus."

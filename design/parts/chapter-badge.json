@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "chapter-badge",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4f73f48"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "ChapterBadge::new() with chapters (each its title and start), position, index, count, title, tone, size and words (ChapterBadgeWords, chapterBadge.chapterOf's select read as its two forms), drawn over a picture's rect at a scale (show; show_on over a slide's canvas): the card at the upper end corner, inset 8, 12 from lg or 24 from 4xl, at most half the picture from lg, on chapter-badge.<tone>.rest.container's ground with the pop elevation, rounded by radius-surface; the number in tabular figures in terminal-foreground, then a slash and the count in terminal-muted at 400; the title on the count's baseline 8 after it (12 from 4xl), in capitals, letter-spaced as the eyebrow role, in the tone's ink, cut with an ellipsis, left out of the drawing under lg; one segment per chapter rounded by radius-mini, 2 apart (4 from lg), narrowing together and never under 2, played in terminal-foreground, playing in the tone's mark, to come in chapter-badge.base.rest.segments; sm, md and lg as the sizes say. It finds the chapter playing with its own chapter_at (the last started) and draws nothing before the first or with no chapter at the index; a screen reader hears words.chapterOf with the number, the count and the title. The number is at 700 and the title at 600, as sokkel-ui's code sets them (proposal f33)."
+            "note": "ChapterBadge::new() with chapters (each its title and start), position, index, count, title, tone, size and words (ChapterBadgeWords, chapterBadge.chapterOf's select read as its two forms), drawn over a picture's rect at a scale (show; show_on over a slide's canvas): the card at the upper end corner, inset 8, 12 from lg or 24 from 4xl, at most half the picture from lg, on chapter-badge.<tone>.rest.container's ground with the pop elevation, rounded by radius-surface; the number in tabular figures in terminal-foreground, then a slash and the count in terminal-muted at 400; the title on the count's baseline 8 after it (12 from 4xl), in capitals, letter-spaced as the eyebrow role, in the tone's ink, cut with an ellipsis, left out of the drawing under lg; one segment per chapter rounded by radius-mini, 2 apart (4 from lg), narrowing together and never under 2, played in terminal-foreground, playing in the tone's mark, to come in chapter-badge.base.rest.segments; sm, md and lg as the sizes say. It finds the chapter playing with its own chapter_at (the last started) and draws nothing before the first or with no chapter at the index; a screen reader hears words.chapterOf with the number, the count and the title. The number is at 600 and the title at 500, as sokkel-ui's code sets them (proposal f33)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -27,8 +27,8 @@
     },
     "anatomy": {
         "container": "A card in the video player's overlay at the picture's upper end corner, inset 8 from the top and the end (12 from a player as wide as lg, 24 from 4xl), at most the player less its insets wide, and half the player from lg: a column of the count line and the segments, on terminal/80, rounded by radius-surface, the pop elevation under it. A renderer whose video player keeps no playhead or publishes no held room is handed the picture's box, the position and the room held at its foot by the app (sokkel-egui's proposal f31).",
-        "count": "The chapter's number counted from 1 at 700 in terminal-foreground, then a slash and the count in terminal-muted at 400, in tabular figures on one line. Hidden from a screen reader, which hears words.chapterOf.",
-        "title": "The chapter's title after the count, 8 apart (12 from 4xl), on its baseline: letter-spaced as the eyebrow role is (0.18em), in capitals, at 600, in the tone's ink, cut with an ellipsis. On a player narrower than lg it is left out of the drawing (a screen reader still hears it), so the badge keeps to its corner beside a lower third.",
+        "count": "The chapter's number counted from 1 at 600 in terminal-foreground, then a slash and the count in terminal-muted at 400, in tabular figures on one line. Hidden from a screen reader, which hears words.chapterOf.",
+        "title": "The chapter's title after the count, 8 apart (12 from 4xl), on its baseline: letter-spaced as the eyebrow role is (0.18em), in capitals, at 500, in the tone's ink, cut with an ellipsis. On a player narrower than lg it is left out of the drawing (a screen reader still hears it), so the badge keeps to its corner beside a lower third.",
         "segments": "One segment per chapter, in a row from the start, 2 apart (4 from lg): each 4 tall, rounded by radius-mini, of the same short width (by size), narrowing together where the badge is narrower, never below 2. Played: terminal-foreground. Playing: the tone's mark. To come: terminal-foreground at 25%.",
         "reading": "What a screen reader hears, words.chapterOf with the number, the count and the title; with a title that is not plain text, words.chapterOf without one, then the title."
     },
@@ -114,11 +114,11 @@
         "count": {
             "rest": {
                 "ink": "terminal-foreground",
-                "weight": 700,
+                "weight": 600,
                 "note": "The number; the slash and the count in terminal-muted at 400."
             }
         },
-        "title": {"rest": {"weight": 600, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
+        "title": {"rest": {"weight": 500, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
         "segments": {
             "rest": {
                 "ground": "terminal-foreground/25",

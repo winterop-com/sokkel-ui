@@ -69,6 +69,21 @@ export const Presenter: StoryObj = {
 }
 
 /**
+ * The presenter's view in a window of its own: press P, or the presenter view's button, and it opens
+ * beside this one, the slide, the next one, the notes and the time there, the slide alone here for
+ * the audience. Both windows show the same deck and take its keys; closing the window comes back to
+ * the audience's view. Where the browser blocks the window, the presenter's view shows here.
+ */
+export const PresenterWindow: StoryObj = {
+    name: 'Presenter window',
+    render: () => (
+        <Ground>
+            <Deck slides={TALK} defaultSlide={2} presenterWindow elapsed={754} />
+        </Ground>
+    ),
+}
+
+/**
  * The same slides as an explainer, at 0:29 of the narration: the slide and step from the cue in
  * force, the caption at the stage's foot in the viewer's caption settings, and the chapter badge
  * following the same position.

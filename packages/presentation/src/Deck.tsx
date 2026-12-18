@@ -3,16 +3,17 @@
 import { Captions, ChevronLeft, ChevronRight, Maximize, Minimize, Presentation } from 'lucide-react'
 import {
     useEffect,
+    useId,
     useLayoutEffect,
     useRef,
     useState,
     useSyncExternalStore,
     type CSSProperties,
-    type KeyboardEvent,
     type MouseEvent,
     type ReactNode,
     type RefObject,
 } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useStored, type Store } from '@winterop-com/sokkel-ui/hooks/use-stored'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
@@ -40,6 +41,7 @@ import {
     stopIndex,
     type DeckCaption,
     type DeckCue,
+    type DeckKeyAction,
     type DeckStop,
     type DeckView,
 } from './Deck.shared'
@@ -127,6 +129,14 @@ export interface DeckProps {
     defaultView?: DeckView
     onViewChange?: (view: DeckView) => void
     /**
+     * Whether the presenter's view opens in a window of its own, beside the audience's: P and the
+     * presenter view's button open it, and the deck in the page shows the slide alone. The window
+     * draws the same deck, so both show the same slide and step, and the deck's keys work in either;
+     * F there puts that window in full screen. Closing it goes back to the audience's view. Where the
+     * browser blocks the window, the presenter's view shows in the page, as it does without this.
+     */
+    presenterWindow?: boolean
+    /**
      * The moments of a narration that move the deck, in order of their start. With `position`, the
      * deck plays to the narration: the slide and step showing are the cue's in force at `position`,
      * and next and previous ask `onSeek` for the next or the previous cue's start.
@@ -181,7 +191,9 @@ function useFit(box: RefObject<HTMLElement | null>, canvas: RefObject<HTMLElemen
     useLayoutEffect(() => {
         const outer = box.current
         const inner = canvas.current
-        if (outer === null || inner === null || typeof ResizeObserver === 'undefined') return
+        // A stage in the presenter's window is watched by that window's observer, which runs with its frames.
+        const Observer = outer?.ownerDocument.defaultView?.ResizeObserver ?? globalThis.ResizeObserver
+        if (outer === null || inner === null || typeof Observer === 'undefined') return
         const measure = () => {
             const width = inner.offsetWidth
             const height = inner.offsetHeight
@@ -189,11 +201,68 @@ function useFit(box: RefObject<HTMLElement | null>, canvas: RefObject<HTMLElemen
             setScale(Math.min(outer.clientWidth / width, outer.clientHeight / height))
         }
         measure()
-        const observer = new ResizeObserver(measure)
+        const observer = new Observer(measure)
         observer.observe(outer)
         return () => observer.disconnect()
     }, [box, canvas])
     return scale
+}
+
+/** The presenter's own window while it is open, and the room in it the presenter's view is drawn in. */
+interface PresenterRoom {
+    window: Window
+    room: HTMLElement
+}
+
+/** A key press as the deck reads it, from the page's deck or the presenter's window. */
+type KeyPress = Pick<
+    KeyboardEvent,
+    'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey' | 'defaultPrevented' | 'target' | 'preventDefault'
+>
+
+/** Marks the stylesheets the presenter's window carries from the page. */
+const CARRIED = 'data-deck-carried'
+
+/** The page root's attributes (its theme, scheme, language and direction) worn by the window's root. */
+function wear(page: Element, root: Element): void {
+    for (const name of root.getAttributeNames()) if (!page.hasAttribute(name)) root.removeAttribute(name)
+    for (const name of page.getAttributeNames()) root.setAttribute(name, page.getAttribute(name) ?? '')
+}
+
+/** The page's stylesheets copied into the window, in place of those carried before. */
+function carry(page: Document, into: Document): void {
+    for (const old of into.head.querySelectorAll(`[${CARRIED}]`)) old.remove()
+    for (const sheet of page.head.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('style, link[rel="stylesheet"]')) {
+        const copy = into.importNode(sheet, true)
+        // A link's address is read whole, so a relative one still finds its file from the window.
+        if ('href' in sheet && 'href' in copy) copy.href = sheet.href
+        copy.setAttribute(CARRIED, '')
+        into.head.append(copy)
+    }
+}
+
+/**
+ * Opens the presenter's window beside the page, its title the presenter's view, wearing the page's
+ * stylesheets and theme, with an empty room for the view; null where the browser blocks it. Called
+ * from the press that asks, as a browser opens a window only then.
+ */
+function openPresenter(name: string, title: string): PresenterRoom | null {
+    let opened: Window | null = null
+    try {
+        opened = window.open('', name, 'popup,width=1120,height=720')
+        if (opened === null) return null
+        const page = opened.document
+        page.title = title
+        wear(document.documentElement, page.documentElement)
+        carry(document, page)
+        const room = page.createElement('div')
+        page.body.replaceChildren(room)
+        page.body.style.margin = '0'
+        return { window: opened, room }
+    } catch {
+        opened?.close()
+        return null
+    }
 }
 
 interface StageProps {
@@ -295,8 +364,9 @@ function Stage({ slide, stop, overlay, caption, progress, preview, label, roleDe
  * Given live, someone drives it: → ↓ Page Down and Space go on a step (Shift+Space back), ← ↑ and
  * Page Up go back, Home and End go to the first and the last, F goes full screen (where a press on
  * the stage goes on, and one on its start third back), P shows the presenter's view (the slide,
- * the next one, the notes and the time from the app's `elapsed`), and C turns captions off and on.
- * The slide and step follow Base UI's naming, held by the deck or by the app.
+ * the next one, the notes and the time from the app's `elapsed`), in a window of its own beside the
+ * audience's with `presenterWindow`, and C turns captions off and on. The slide and step follow
+ * Base UI's naming, held by the deck or by the app.
  *
  * Given `cues` and a `position`, it plays to a narration: the slide and step are the cue's in force,
  * the same keys ask `onSeek` for another cue's start, and the narration's `captions` are drawn at
@@ -314,6 +384,7 @@ export function Deck({
     view: givenView,
     defaultView = 'audience',
     onViewChange,
+    presenterWindow = false,
     cues,
     position,
     onSeek,
@@ -336,6 +407,16 @@ export function Deck({
     const [heldStep, setHeldStep] = useState(defaultStep)
     const [heldView, setHeldView] = useState<DeckView>(defaultView)
     const view = givenView ?? heldView
+
+    // The presenter's own window: open while the presenter's view is shown in it, and blocked when the browser opened none.
+    const windowName = `deck-presenter-${useId().replace(/[^\w-]/g, '')}`
+    const [opened, setOpened] = useState<PresenterRoom | null>(null)
+    const [blocked, setBlocked] = useState(false)
+    const [windowFull, setWindowFull] = useState(false)
+    const presenter = useRef<PresenterRoom | null>(null)
+    const windowed = presenterWindow && view === 'presenter' && !blocked
+    // What the page draws: the slide alone for the audience while the presenter's view is in its window.
+    const pageView: DeckView = windowed ? 'audience' : view
 
     const timed = cues !== undefined && position !== undefined
     const cue = timed ? cueAt(cues, position) : -1
@@ -385,6 +466,13 @@ export function Deck({
         if (fullscreen) exitFullscreen(element)
         else enterFullscreen(element)
     }
+    // The presenter's window goes full screen on its own: a browser lets a window do so only from a press in it.
+    const toggleWindowFull = () => {
+        const page = presenter.current?.window.document
+        if (page === undefined) return
+        const asked = page.fullscreenElement === null ? page.documentElement.requestFullscreen() : page.exitFullscreen()
+        asked.catch(() => undefined)
+    }
 
     const goTo = (target: DeckStop) => {
         if (timed) return
@@ -406,31 +494,108 @@ export function Deck({
         } else goTo(end === 'first' ? { slide: 0, step: 0 } : moveStop(counts, stop, stopCount))
     }
     const setView = (next: DeckView) => {
+        // The window opens in the press that asks for it, as a browser wants.
+        if (next === 'presenter' && presenterWindow && presenter.current === null) {
+            const room = openPresenter(windowName, words.presenter)
+            presenter.current = room
+            setOpened(room)
+            setBlocked(room === null)
+        }
         if (givenView === undefined) setHeldView(next)
         onViewChange?.(next)
     }
+    const toggleView = () => setView(view === 'presenter' ? 'audience' : 'presenter')
 
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // The window follows the view the app holds: opened when it turns to the presenter's (a browser may block that without a press), closed when it leaves it.
+    useEffect(() => {
+        if (!presenterWindow || view !== 'presenter') setBlocked(false)
+    }, [presenterWindow, view])
+    useEffect(() => {
+        if (windowed && presenter.current === null) {
+            const room = openPresenter(windowName, words.presenter)
+            presenter.current = room
+            setOpened(room)
+            setBlocked(room === null)
+        } else if (!windowed && presenter.current !== null) {
+            const room = presenter.current
+            presenter.current = null
+            setOpened(null)
+            setWindowFull(false)
+            room.window.close()
+        }
+    }, [windowed, windowName, words.presenter])
+    // The deck going away takes its window with it.
+    useEffect(
+        () => () => {
+            presenter.current?.window.close()
+            presenter.current = null
+        },
+        [],
+    )
+
+    const onKey = (event: KeyPress, where: 'page' | 'window', home: Element | null) => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
-        const target = event.target as HTMLElement
-        if (target.closest('input, textarea, select, [contenteditable="true"], [role="slider"]') !== null) return
+        const target = event.target as Element | null
+        if (target?.closest?.('input, textarea, select, [contenteditable="true"], [role="slider"]') != null) return
         // Space on a button presses it; the arrows still move the deck.
-        if (event.key === ' ' && target !== root.current && target.closest('button, a') !== null) return
-        const action = deckKeyAction(event.key, event.shiftKey)
+        if (event.key === ' ' && target !== home && target?.closest?.('button, a') != null) return
+        const action: DeckKeyAction | undefined = deckKeyAction(event.key, event.shiftKey)
         if (action === undefined) return
         if (action === 'captions' && !captioned) return
         event.preventDefault()
         if (action === 'next') move(1)
         else if (action === 'previous') move(-1)
         else if (action === 'first' || action === 'last') toEnd(action)
-        else if (action === 'fullscreen') toggleFullscreen()
-        else if (action === 'presenter') setView(view === 'presenter' ? 'audience' : 'presenter')
+        else if (action === 'fullscreen') {
+            if (where === 'window') toggleWindowFull()
+            else toggleFullscreen()
+        } else if (action === 'presenter') toggleView()
         else toggleCaptions()
     }
+    const keys = useRef(onKey)
+    useEffect(() => {
+        keys.current = onKey
+    })
+
+    // The presenter's window: the deck's keys heard anywhere in it, the page's theme and stylesheets followed, and its closing heard.
+    useEffect(() => {
+        if (opened === null) return
+        const popup = opened.window
+        const page = popup.document
+        const onWindowKey = (event: KeyboardEvent) => keys.current(event, 'window', page.body)
+        const onFull = () => setWindowFull(page.fullscreenElement !== null)
+        const onHide = () => {
+            if (presenter.current !== opened) return
+            presenter.current = null
+            setOpened(null)
+            setWindowFull(false)
+            if (!popup.closed) popup.close()
+            if (givenView === undefined) setHeldView('audience')
+            latestView.current?.('audience')
+        }
+        const theme = new MutationObserver(() => wear(document.documentElement, page.documentElement))
+        theme.observe(document.documentElement, { attributes: true })
+        const sheets = new MutationObserver(() => carry(document, page))
+        sheets.observe(document.head, { childList: true, subtree: true, characterData: true })
+        page.addEventListener('keydown', onWindowKey)
+        page.addEventListener('fullscreenchange', onFull)
+        popup.addEventListener('pagehide', onHide)
+        return () => {
+            theme.disconnect()
+            sheets.disconnect()
+            page.removeEventListener('keydown', onWindowKey)
+            page.removeEventListener('fullscreenchange', onFull)
+            popup.removeEventListener('pagehide', onHide)
+        }
+    }, [opened, givenView])
+    const latestView = useRef(onViewChange)
+    useEffect(() => {
+        latestView.current = onViewChange
+    })
 
     // In full screen a press on the stage goes on, and one on its start third back, as a slide show's does.
     const onStageClick = (event: MouseEvent<HTMLDivElement>) => {
-        if (!fullscreen || view !== 'audience') return
+        if (!fullscreen || pageView !== 'audience') return
         const box = event.currentTarget.getBoundingClientRect()
         const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
         const share = (event.clientX - box.left) / Math.max(1, box.width)
@@ -442,139 +607,158 @@ export function Deck({
     const spoken = current?.title === undefined ? where : `${where}: ${current.title}`
     const canMove = !timed || onSeek !== undefined
     const stageBox = fill || fullscreen ? 'min-h-0 flex-1' : 'aspect-video'
-    const shownControls = controls && !(fullscreen && view === 'audience')
+    const shownControls = controls && !(fullscreen && pageView === 'audience')
+    const progressAt = progress ? (stopCount <= 1 ? 1 : at / (stopCount - 1)) : undefined
 
-    const main = (
+    const said = (
+        <p className="sr-only" aria-live="polite">
+            {spoken}
+            {steps > 1 ? `. ${words.stepOf(stop.step + 1, steps)}` : ''}
+        </p>
+    )
+
+    const stage = (onClick?: (event: MouseEvent<HTMLDivElement>) => void, box?: string) => (
         <Stage
             slide={current}
             stop={stop}
             overlay={overlay}
             caption={caption}
-            progress={progress ? (stopCount <= 1 ? 1 : at / (stopCount - 1)) : undefined}
+            progress={progressAt}
             label={spoken}
             roleDescription={words.slide}
-            onClick={onStageClick}
-            className={cn(view === 'presenter' ? 'aspect-video' : stageBox, !fullscreen && 'rounded-surface')}
+            onClick={onClick}
+            className={box}
         />
     )
 
-    return (
+    /** The presenter's view: the slide at two thirds, and beside it the next stop, the notes and where the talk stands. */
+    const presenterView = (main: ReactNode, filled: boolean) => (
         <div
-            ref={root}
-            role="region"
-            aria-label={words.deck}
-            tabIndex={0}
-            onKeyDown={onKeyDown}
-            data-slot="deck"
-            data-view={view}
-            data-fullscreen={fullscreen || undefined}
-            className={cn(
-                '@container/deck flex min-w-0 flex-col gap-2 outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
-                fill && 'h-full min-h-0',
-                fullscreen && (view === 'audience' ? 'dark gap-0 bg-terminal scheme-dark' : 'bg-background p-4'),
-                className,
-            )}
+            data-slot="deck-presenter"
+            className={cn('grid min-h-0 gap-4 @3xl/deck:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]', filled && 'flex-1')}
         >
-            <p className="sr-only" aria-live="polite">
-                {spoken}
-                {steps > 1 ? `. ${words.stepOf(stop.step + 1, steps)}` : ''}
-            </p>
-            {view === 'presenter' ? (
-                <div
-                    data-slot="deck-presenter"
-                    className={cn('grid min-h-0 gap-4 @3xl/deck:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]', (fill || fullscreen) && 'flex-1')}
-                >
-                    <div className="flex min-w-0 flex-col gap-2">{main}</div>
-                    <aside className="flex min-h-0 min-w-0 flex-col gap-4">
-                        <section className="flex flex-col gap-1.5">
-                            <h3 className="text-eyebrow text-muted-foreground uppercase">{words.nextSlide}</h3>
-                            {last ? (
-                                <div className="flex aspect-video items-center justify-center rounded-surface border border-dashed border-border text-sm text-muted-foreground">
-                                    {words.end}
-                                </div>
-                            ) : (
-                                <Stage
-                                    preview
-                                    slide={slides[next.slide]}
-                                    stop={next}
-                                    overlay={overlay}
-                                    className="aspect-video rounded-surface"
-                                />
-                            )}
-                        </section>
-                        <section data-slot="deck-notes" className="flex min-h-0 flex-1 flex-col gap-1.5">
-                            <h3 className="text-eyebrow text-muted-foreground uppercase">{words.notes}</h3>
-                            <div className="min-h-0 flex-1 overflow-auto text-base text-pretty">
-                                {current?.notes ?? <p className="text-muted-foreground">{words.noNotes}</p>}
-                            </div>
-                        </section>
-                        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
-                            <span className="text-foreground">{where}</span>
-                            {steps > 1 && <span>{words.stepOf(stop.step + 1, steps)}</span>}
-                            {elapsed !== undefined && (
-                                <span data-slot="deck-elapsed">
-                                    {words.elapsed} <span className="font-medium text-foreground">{formatTime(elapsed)}</span>
-                                </span>
-                            )}
-                        </p>
-                    </aside>
-                </div>
-            ) : (
-                main
-            )}
-            {shownControls && (
-                <div data-slot="deck-controls" className="flex min-w-0 items-center gap-1">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        square
-                        aria-label={words.previous}
-                        disabled={!canMove || at === 0}
-                        onClick={() => move(-1)}
-                    >
-                        <ChevronLeft className="rtl:rotate-180" aria-hidden />
-                    </Button>
-                    <Button variant="ghost" size="sm" square aria-label={words.next} disabled={!canMove || last} onClick={() => move(1)}>
-                        <ChevronRight className="rtl:rotate-180" aria-hidden />
-                    </Button>
-                    <span aria-hidden data-slot="deck-counter" className="px-1 text-sm text-muted-foreground tabular-nums">
-                        <span className="font-medium text-foreground">{stop.slide + 1}</span> / {slides.length}
-                    </span>
-                    <span className="flex-1" />
-                    {captioned && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            square
-                            aria-label={words.captions}
-                            aria-pressed={captionsOn}
-                            onClick={toggleCaptions}
-                        >
-                            <Captions className={cn(captionsOn && 'text-primary')} aria-hidden />
-                        </Button>
+            <div className="flex min-w-0 flex-col gap-2">{main}</div>
+            <aside className="flex min-h-0 min-w-0 flex-col gap-4">
+                <section className="flex flex-col gap-1.5">
+                    <h3 className="text-eyebrow text-muted-foreground uppercase">{words.nextSlide}</h3>
+                    {last ? (
+                        <div className="flex aspect-video items-center justify-center rounded-surface border border-dashed border-border text-sm text-muted-foreground">
+                            {words.end}
+                        </div>
+                    ) : (
+                        <Stage preview slide={slides[next.slide]} stop={next} overlay={overlay} className="aspect-video rounded-surface" />
                     )}
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        square
-                        aria-label={view === 'presenter' ? words.audience : words.presenter}
-                        aria-pressed={view === 'presenter'}
-                        onClick={() => setView(view === 'presenter' ? 'audience' : 'presenter')}
-                    >
-                        <Presentation className={cn(view === 'presenter' && 'text-primary')} aria-hidden />
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        square
-                        aria-label={fullscreen ? words.exitFullscreen : words.fullscreen}
-                        onClick={toggleFullscreen}
-                    >
-                        {fullscreen ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
-                    </Button>
-                </div>
-            )}
-            {foot}
+                </section>
+                <section data-slot="deck-notes" className="flex min-h-0 flex-1 flex-col gap-1.5">
+                    <h3 className="text-eyebrow text-muted-foreground uppercase">{words.notes}</h3>
+                    <div className="min-h-0 flex-1 overflow-auto text-base text-pretty">
+                        {current?.notes ?? <p className="text-muted-foreground">{words.noNotes}</p>}
+                    </div>
+                </section>
+                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
+                    <span className="text-foreground">{where}</span>
+                    {steps > 1 && <span>{words.stepOf(stop.step + 1, steps)}</span>}
+                    {elapsed !== undefined && (
+                        <span data-slot="deck-elapsed">
+                            {words.elapsed} <span className="font-medium text-foreground">{formatTime(elapsed)}</span>
+                        </span>
+                    )}
+                </p>
+            </aside>
         </div>
+    )
+
+    /** The bar under the stage; in the presenter's window, its full screen button is that window's. */
+    const bar = (inWindow: boolean) => {
+        const full = inWindow ? windowFull : fullscreen
+        return (
+            <div data-slot="deck-controls" className="flex min-w-0 items-center gap-1">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    square
+                    aria-label={words.previous}
+                    disabled={!canMove || at === 0}
+                    onClick={() => move(-1)}
+                >
+                    <ChevronLeft className="rtl:rotate-180" aria-hidden />
+                </Button>
+                <Button variant="ghost" size="sm" square aria-label={words.next} disabled={!canMove || last} onClick={() => move(1)}>
+                    <ChevronRight className="rtl:rotate-180" aria-hidden />
+                </Button>
+                <span aria-hidden data-slot="deck-counter" className="px-1 text-sm text-muted-foreground tabular-nums">
+                    <span className="font-medium text-foreground">{stop.slide + 1}</span> / {slides.length}
+                </span>
+                <span className="flex-1" />
+                {captioned && (
+                    <Button variant="ghost" size="sm" square aria-label={words.captions} aria-pressed={captionsOn} onClick={toggleCaptions}>
+                        <Captions className={cn(captionsOn && 'text-primary')} aria-hidden />
+                    </Button>
+                )}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    square
+                    aria-label={view === 'presenter' ? words.audience : words.presenter}
+                    aria-pressed={view === 'presenter'}
+                    onClick={toggleView}
+                >
+                    <Presentation className={cn(view === 'presenter' && 'text-primary')} aria-hidden />
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    square
+                    aria-label={full ? words.exitFullscreen : words.fullscreen}
+                    onClick={inWindow ? toggleWindowFull : toggleFullscreen}
+                >
+                    {full ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+                </Button>
+            </div>
+        )
+    }
+
+    const main = stage(onStageClick, cn(pageView === 'presenter' ? 'aspect-video' : stageBox, !fullscreen && 'rounded-surface'))
+
+    return (
+        <>
+            <div
+                ref={root}
+                role="region"
+                aria-label={words.deck}
+                tabIndex={0}
+                onKeyDown={(event) => onKey(event, 'page', root.current)}
+                data-slot="deck"
+                data-view={view}
+                data-presenter-window={windowed || undefined}
+                data-fullscreen={fullscreen || undefined}
+                className={cn(
+                    '@container/deck flex min-w-0 flex-col gap-2 outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
+                    fill && 'h-full min-h-0',
+                    fullscreen && (pageView === 'audience' ? 'dark gap-0 bg-terminal scheme-dark' : 'bg-background p-4'),
+                    className,
+                )}
+            >
+                {said}
+                {pageView === 'presenter' ? presenterView(main, fill || fullscreen) : main}
+                {shownControls && bar(false)}
+                {foot}
+            </div>
+            {windowed &&
+                opened !== null &&
+                createPortal(
+                    <div
+                        role="region"
+                        aria-label={words.presenter}
+                        data-slot="deck-presenter-window"
+                        className="@container/deck flex h-svh min-w-0 flex-col gap-2 bg-background p-4 text-foreground"
+                    >
+                        {said}
+                        {presenterView(stage(undefined, 'aspect-video rounded-surface'), true)}
+                        {bar(true)}
+                    </div>,
+                    opened.room,
+                )}
+        </>
     )
 }

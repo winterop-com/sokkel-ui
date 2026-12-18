@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "586f905",
-            "note": "OneTimeCodeField: the field's label, hint, description, help and the required star over the places, density.control square in the code face at text.base, a group's places sharing their edges with its ends rounded by radius-control, groups 8 apart with a dash between, the row wrapping between groups; the active place in ring with a 3 ring at 50 percent and a blinking caret while it is empty; length, groups and characters, a character not taken not typed; one focus stop reading the typing, an IME's commit and a paste into the places, its caret kept at the code's end, Backspace taking the last; a paste taken whole when each of its characters is, spaces left out, and refused otherwise; complete answers onComplete; error and issues said under the places, or behind the mark (issues_marked), every place edged critical while a critical issue stands; reason shutting it, saying why on hover, focus and a tap and as its description; enabled and auto_focus. No one-time-code hint or number pad is asked of the platform (proposal f13). Not yet: requiredMark word (a required field shows the star alone); a paste's dashes left out."
+            "state": "built",
+            "as_of": "0b26f25",
+            "note": "OneTimeCodeField: the field's label, hint, description, help and the required star, or with required_mark the word after the label, over the places, density.control square in the code face at text.base, a group's places sharing their edges with its ends rounded by radius-control, groups 8 apart with a dash between, the row wrapping between groups; the active place in ring with a 3 ring at 50 percent and a blinking caret while it is empty; length, groups and characters, a character not taken not typed; one focus stop reading the typing, an IME's commit and a paste into the places, its caret kept at the code's end, Backspace taking the last; a paste taken whole when each of its characters is, its separators left out (any space, the hyphen, the dashes U+2010 to U+2015 and the minus sign, code_from_paste), and refused otherwise; complete answers onComplete; error and issues said under the places, or behind the mark (issues_marked), every place edged critical while a critical issue stands; reason shutting it, saying why on hover, focus and a tap and as its description; enabled and auto_focus. No one-time-code hint or number pad is asked of the platform (proposal f13)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -174,13 +174,5 @@
         "sokkel-egui": [
             "egui's input asks the platform only for a text or a password keyboard (IMEPurpose), and AccessKit has no autocomplete hint, so no phone offers the code from a message or brings up its number pad; the field reads the typing, an IME's commit and a paste itself, its caret at the code's end (proposal f13)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "a paste's dashes",
-            "spec": "A paste's separators are left out: spaces, the hyphen, the dashes and the minus sign.",
-            "today": "As of 586f905, only the spaces are left out, so a code pasted as 123-456 is refused."
-        }
-    ]
+    }
 }
