@@ -7,7 +7,7 @@
     "axisGizmo.persp": "Perspektiv",
     "axisGizmo.right": "Høyre",
     "axisGizmo.top": "Over",
-    "sceneCanvas.failed": "Kunne ikke laste 3D-motoren.",
+    "sceneCanvas.failed": "Kunne ikke laste 3D-visningen.",
     "sceneCanvas.label": "3D-visning",
     "sceneCanvas.loading": "Laster 3D-visningen",
     "sceneCanvas.retry": "Prøv igjen",

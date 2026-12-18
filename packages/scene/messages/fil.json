@@ -7,7 +7,7 @@
     "axisGizmo.persp": "Perspective",
     "axisGizmo.right": "Kanan",
     "axisGizmo.top": "Itaas",
-    "sceneCanvas.failed": "Hindi ma-load ang 3D engine.",
+    "sceneCanvas.failed": "Hindi ma-load ang 3D view.",
     "sceneCanvas.label": "3D viewport",
     "sceneCanvas.loading": "Nilo-load ang 3D view",
     "sceneCanvas.retry": "Subukan muli",

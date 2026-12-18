@@ -11135,7 +11135,13 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {}
+const PENDING: Record<string, Record<string, string>> = {
+    'scene-canvas': {
+        'words.failed': 'The failed word names the view, as map.failed names the map (f88).',
+        'messages.failed': 'The failed word names the view, as map.failed names the map (f88).',
+        'messages.failed says': 'The failed word names the view, as map.failed names the map (f88).',
+    },
+}
 
 // Markdown view
 
