@@ -91,8 +91,8 @@ render(h('div', { className: 'max-w-md' }, h(S.ListRows, { label: 'Jobs' },
         name: 'DataTable',
         module: 'DataTable',
         group: 'Data',
-        height: 320,
-        shows: 'A short listing of runs: the job in the code face, its state, who started it and how long it took, with a foot that counts the rows.',
+        height: 344,
+        shows: 'A short listing of runs: the job in the code face, its state, who started it and how long it took, with a foot that counts the rows; and the same list in a narrow box, stacked as cards, the job the title with its state at the end of the title line and the rest as named lines under it.',
         preview: `
 var runs = [
     { id: 'r1', job: 'nightly-export', state: 'succeeded', by: 'ada', took: '4m 12s' },
@@ -103,11 +103,13 @@ var runs = [
 ];
 var columns = [
     { id: 'job', header: 'Job', width: 'minmax(0,1fr)', cell: function (r) { return h('span', { className: 'font-mono' }, r.job) } },
-    { id: 'state', header: 'State', width: '9rem', cell: function (r) { return h(S.StatusChip, { status: r.state }) } },
+    { id: 'state', header: 'State', width: '9rem', stack: 'end', cell: function (r) { return h(S.StatusChip, { status: r.state }) } },
     { id: 'by', header: 'Started by', width: '8rem', cell: function (r) { return h('span', { className: 'text-muted-foreground' }, r.by) } },
     { id: 'took', header: 'Took', width: '6rem', align: 'end', cell: function (r) { return h('span', { className: 'tabular-nums' }, r.took) } },
 ];
-render(h(S.DataTable, { variant: 'list', columns: columns, rows: runs, rowKey: function (r) { return r.id }, foot: '5 of 248' }))`,
+render(h('div', { className: 'flex items-start gap-6' },
+    h('div', { className: 'min-w-0 flex-1' }, h(S.DataTable, { variant: 'list', columns: columns, rows: runs, rowKey: function (r) { return r.id }, foot: '5 of 248' })),
+    h('div', { className: 'w-72 shrink-0' }, h(S.DataTable, { variant: 'list', columns: columns, rows: runs.slice(0, 3), rowKey: function (r) { return r.id }, foot: '3 of 248' }))))`,
     },
     {
         name: 'DepartureBoard',

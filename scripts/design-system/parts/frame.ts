@@ -94,8 +94,8 @@ render(h('div', { className: '-m-4' }, h(App)))`,
         name: 'Rail',
         module: 'Rail',
         group: 'Navigation',
-        height: 536,
-        shows: "Tidevann's navigation three ways: expanded with titled groups, Runs chosen with its count, a dot on Jobs and the account at its foot; collapsed to its icons; and as the labeled strip a team chat keeps on its far left.",
+        height: 616,
+        shows: "Tidevann's navigation four ways: expanded with titled groups, Runs chosen with its count, a dot on Jobs and the account at its foot; collapsed to its icons; as the labeled strip a team chat keeps on its far left; and as a chat app's own list, its titles in sentence case, its projects folders that open, the conversation shown on its wash alone, and a menu on each conversation behind a more button that shows on pointing, or a right-click.",
         icons: [
             'Play',
             'CalendarClock',
@@ -109,6 +109,13 @@ render(h('div', { className: '-m-4' }, h(App)))`,
             'Files',
             'Ellipsis',
             'Plus',
+            'SquarePen',
+            'Search',
+            'Folder',
+            'FolderOpen',
+            'Pin',
+            'PencilLine',
+            'Trash2',
         ],
         preview:
             MARK +
@@ -133,6 +140,33 @@ var strip = [{ id: 'places', entries: [
     { id: 'files', label: 'Files', icon: I.Files, href: '#', unread: true },
     { id: 'more', label: 'More', icon: I.Ellipsis, href: '#' },
 ] }];
+var talk = function (id, label, active) { return { id: id, label: label, href: '#', active: active } };
+var talks = [
+    { id: 'places', entries: [
+        { id: 'new', label: 'New conversation', icon: I.SquarePen, href: '#' },
+        { id: 'search', label: 'Search', icon: I.Search, href: '#' },
+    ] },
+    { id: 'pinned', title: 'Pinned', titleStyle: 'sentence', entries: [talk('export-failures', 'Why nightly-export failed')] },
+    { id: 'projects', title: 'Projects', titleStyle: 'sentence', entries: [
+        { id: 'harbor', label: 'harbor', icon: I.Folder, openIcon: I.FolderOpen, entries: [
+            talk('harbor-sync', 'sync-inventory retries', true),
+            talk('harbor-index', 'rebuild-index timings'),
+        ] },
+        { id: 'juniper', label: 'juniper', icon: I.Folder, openIcon: I.FolderOpen, entries: [talk('juniper-digest', 'send-digest wording')] },
+    ] },
+    { id: 'recent', title: 'Recent', titleStyle: 'sentence', entries: [
+        talk('scheduler-drift', 'Scheduler clock drift'),
+    ] },
+];
+function talkMenu(entry) {
+    if (entry.icon) return undefined;
+    return [
+        { id: 'pin', label: 'Pin', icon: h(I.Pin), onSelect: function () {} },
+        { id: 'rename', label: 'Rename', icon: h(I.PencilLine), onSelect: function () {} },
+        { id: 'gap', separator: true },
+        { id: 'delete', label: 'Delete', icon: h(I.Trash2), destructive: true, onSelect: function () {} },
+    ]
+}
 function Navigation(props) {
     var c = React.useState(props.collapsed), collapsed = c[0], setCollapsed = c[1];
     return h(S.Rail, {
@@ -140,12 +174,14 @@ function Navigation(props) {
         foot: h(S.AccountMenu, { name: 'ada', where: 'tidevann.example.org', collapsed: collapsed, onSettings: function () {} }),
     })
 }
-render(h(S.TooltipProvider, null, h('div', { className: 'flex h-[504px] gap-10' },
+render(h(S.TooltipProvider, null, h('div', { className: 'flex h-[584px] gap-10' },
     h(Navigation, { collapsed: false }),
     h(Navigation, { collapsed: true }),
     h(S.Rail, { variant: 'strip', mark: h(Mark, { className: 'size-5' }), name: 'Tidevann', groups: strip, foot: h(React.Fragment, null,
         h(S.IconButton, { label: 'Create', variant: 'secondary', size: 'lg' }, h(I.Plus, { 'aria-hidden': true })),
-        h(S.AccountMenu, { name: 'ada', where: 'tidevann.example.org', onSettings: function () {}, onSignOut: function () {} })) }))))`,
+        h(S.AccountMenu, { name: 'ada', where: 'tidevann.example.org', onSettings: function () {}, onSignOut: function () {} })) }),
+    h(S.Rail, { mark: h(Mark), name: 'Tidevann', markHref: '#', groups: talks, activeStyle: 'wash', actions: talkMenu, onCollapsedChange: function () {},
+        foot: h(S.AccountMenu, { name: 'ada', where: 'tidevann.example.org', onSettings: function () {} }) }))))`,
     },
     {
         name: 'TopBar',
