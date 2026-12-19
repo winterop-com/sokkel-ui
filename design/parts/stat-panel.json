@@ -12,7 +12,7 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "1ede106",
+            "as_of": "e996bdf",
             "note": "In cells as proposal c4 reads it; the cells notes here say the same. The arrow by direction, arrow-right when flat, else down for a leading - or U+2212; where the title and the change with compared do not fit one row whole, the change takes a second row under the title (proposal c41)."
         }
     },
@@ -335,13 +335,5 @@
         "sokkel-egui": [
             "egui answers in the frame it draws, so href opens the address with the context's open_url in the same tab, selected sets the app's &mut bool when the tile is pressed (onSelect), and menu writes the chosen item's place to an &mut Option<usize>; show returns nothing, so a tile stays one line in a board (proposal f80)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "a flat change",
-            "spec": "direction flat draws arrow-right.",
-            "today": "As of 58c5083: a signed change, its arrow up or down by its sign; no flat."
-        }
-    ]
+    }
 }

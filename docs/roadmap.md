@@ -6,7 +6,12 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.44.0** is the latest release (2026-12-18), on the 0.44 train with the contract and the other
+- **0.45.0** is the latest release (2026-12-19), on the 0.45 train with the contract and the other
+  renderers: `TimeRangePicker` holds a custom range and its presets to `min`, `max` and `maxDays`,
+  charts take `minStep` and the panels tick at whole figures under `decimals={0}`, the tray theme's
+  light status inks hold 4.5:1 on a status chip's wash, and `DescriptionList` keeps a term beside
+  its value on the list's 20-tall line. Contract 0.45.0.
+- **0.44.0** (2026-12-18), on the 0.44 train with the contract and the other
   renderers: `Rail` lists an app's own things (sentence titles, open icons, entry menus and the wash
   alone), `DataTable`'s stacked cards take `end` and align their names and values, `Deck` opens the
   presenter's view in a window of its own, `Kiosk` holds its foot in sight, and `Shell` with no foot

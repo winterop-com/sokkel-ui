@@ -30,7 +30,7 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control the tooltip speaks for. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size. The hit area is the trigger's own, given by the part that draws it (parts/button and the other parts that draw a trigger), not something the tooltip adds.",
+        "trigger": "The control the tooltip speaks for. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size. The hit area is the trigger's own, given by the part that draws it (parts/button and the other parts that draw a trigger), not something the tooltip adds. The web's TooltipTrigger gives one to an element the app hands it; where a tooltip is laid on its trigger after the trigger was drawn and sensed, as in immediate mode, it cannot, and a trigger the app draws itself takes its finger hit area as the library's own controls do (open questions, decision 15).",
         "box": "The line on the foreground ground in the background's ink: one line as wide as its words up to 320, then wrapping. Beside the trigger, above it by default, 6 away, centered on it, so the arrow clears the trigger.",
         "arrow": "A 10 square turned 45 degrees at the box's edge toward the trigger, in the box's ground.",
         "keys": "The key that does the same, after the words: a small key cap on a wash of the background over the box's ground."
@@ -175,12 +175,5 @@
             "The tooltip is laid on a Response after its trigger was laid out and sensed, so it cannot widen what the trigger takes; the library's controls take a finger on a phone themselves (proposal f2)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "finger hit area",
-            "spec": "The trigger's own spacing-finger hit area below 768.",
-            "today": "As of d501ba6, the library's controls take a finger themselves (a button grows to spacing-finger; IconButton's xs keeps its size with a finger-square hit area); a trigger the app draws has what the app gives it, since the tooltip cannot widen it (proposal f2)."
-        }
-    ]
+    "drift": []
 }

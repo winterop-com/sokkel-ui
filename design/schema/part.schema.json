@@ -75,6 +75,11 @@
         },
         "variants": {"type": "object", "additionalProperties": {"$ref": "#/$defs/paintMap"}},
         "pieces": {"type": "object", "additionalProperties": {"$ref": "#/$defs/paintMap"}},
+        "variantsWithout": {
+            "description": "By piece, the variants that never draw it (a status chip has no remove button): a piece in its variant's ink gets no paints of its own on them.",
+            "type": "object",
+            "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        },
         "breakpoints": {
             "type": "object",
             "additionalProperties": {

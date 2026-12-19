@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "64f4b19",
-            "note": "Boxed and flat, the critical and graph tones, flush and fill."
+            "as_of": "e996bdf",
+            "note": "Boxed and flat, the critical and graph tones, flush and fill. Compared side by side with sokkel-ui's section stories: the head wraps as the web's pane header does, the meta dropping under a title left less than 12 columns and the actions going under it at the head's end, wrapping, where it would keep less than 20."
         }
     },
     "summary": "A titled part of a page. Boxed (the default): a bordered surface whose head is a bar of its own, its title set like a table's column heads. Flat: a heading over a rule with the content on the page's own ground. Either takes a count or fact beside the title, a description under it and actions at the head's end; a tone draws the body as a graph's dot grid or marks the section critical.",
@@ -208,13 +208,5 @@
             "Section::new(title) with flat, meta, description, actions, flush, fill and tone (SectionTone::Graph or Critical), drawn with show(ui, body).",
             "The head's actions are measured on the frame before: when their size changes the frame is drawn again."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not compared yet",
-            "spec": "This spec, side by side with sokkel-ui (specimens).",
-            "today": "As of 64f4b19, built from the spec (built) but not yet compared side by side with sokkel-ui's specimens."
-        }
-    ]
+    }
 }

@@ -11,13 +11,13 @@
         },
         "sokkel-egui": {
             "state": "built",
-            "as_of": "21583d9",
-            "note": "TextField over Field, the frame every field shares: the label (in the code face with mono_label), required with the star, said as words.required, or with requiredMark word after the label; the hint, in the code face and never translated with key_hint; the note after it, its words (note) or a part the app draws (note_ui: a badge, a docs link), 8 after the label on its line or under it where the line has no room; the description, help and fallback; error and issues, each with its detail and its actions, the input edged in the worst tone (warning with a 1px warning/25 ring on focus, critical with the 3 invalid ring on focus only) and the control-sm issue mark 4 from its end, the input keeping 36 at its end (64 with the spinner too); issue_open held from outside; issues_below, each issue a line after its 14 mark with its detail quiet and its actions as links; busy, the text held read only with a spinner at the end and the focus kept; read_only, focusable and selectable on the field's ground; enabled; reason, the field shut as one stop named by its label that says the reason in a tooltip on hover, focus and a tap; mono, numeric (tabular), multiline with rows and max_rows; placeholder; a finger tall on a phone; fields lined up across Columns::fields. In a row it is 280 wide unless given a width (proposal f16). An issue's actions are answered in FieldOutput::action (proposal f19)."
+            "as_of": "ef28444",
+            "note": "TextField over Field, the frame every field shares: the label (in the code face with mono_label), required with the star, said as words.required, or with requiredMark word after the label; the hint, in the code face and never translated with key_hint; the note after it, its words (note) or a part the app draws (note_ui: a badge, a docs link), 8 after the label on its line or under it where the line has no room; the description, help and fallback; error and issues, each with its detail and its actions, the input edged in the worst tone (warning with a 1px warning/25 ring on focus, critical with the 3 invalid ring on focus only) and the control-sm issue mark 4 from its end, the input keeping 36 at its end (64 with the spinner too); issue_open held from outside; issues_below, each issue a line after its 14 mark with its detail quiet and its actions as links; busy, the text held read only with a spinner at the end and the focus kept; read_only, focusable and selectable on the field's ground; enabled; reason, the field shut as one stop named by its label that says the reason in a tooltip on hover, focus and a tap; mono, numeric (tabular), multiline with rows and max_rows; placeholder; a finger tall on a phone; fields lined up across Columns::fields. In a row it is 280 wide unless given a width (proposal f16). An issue's actions are answered in FieldOutput::action (proposal f19). Compared side by side with sokkel-ui's Primitives/Inputs/Text field stories in light and dark as of ef28444 (its storybook's text field stories draw in dark too): nothing differs."
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "248f24e",
-            "note": "The frame, the issue mark and its popover, multiline, inRow, busy (its spinner in text-field.base.rest.spinner, Enter and Escape calling nothing until it is done) and read only; masked as parts/secret-field reads it."
+            "as_of": "e996bdf",
+            "note": "The frame, the issue mark and its popover, multiline, inRow, busy (its spinner in text-field.base.rest.spinner, Enter and Escape calling nothing until it is done) and read only; masked as parts/secret-field reads it. Compared side by side with sokkel-ui's text field stories: issuePlacement below (each issue a line under the control in its tone's ink, its detail and actions under it, no mark) and reason (shut, its words under the label, still a stop that says them in the status line, the ring beside the control) built."
         }
     },
     "summary": "A labeled text input: the field frame every field shares (label, hint, description, control, help, fallback, the issue mark) around a one-line input or a growing text area. A problem is said by a mark at the control's end, so a form never changes height.",
@@ -379,19 +379,5 @@
             "What a screen reader hears is said through the parts (proposal f18): egui has no hidden text, so the label says the required word after its text (Owner required); a busy field is held read only with its spinner and says nothing more, as egui sets no busy state; only a shut field's reason is a description, on its one stop, and the description, help and fallback are not tied to the control. Which words each renderer must say is open.",
             "egui's parts hold no callbacks over a frame: a FieldIssue carries its actions' words, and the one pressed comes back in FieldOutput::action as the issue's place (the error first) and the action's, for the app to do (proposal f19)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not compared yet",
-            "spec": "This spec, side by side with sokkel-ui (specimens).",
-            "today": "As of 21583d9, built from the spec (built) but not yet compared side by side with sokkel-ui's specimens."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "not compared yet",
-            "spec": "This spec, side by side with sokkel-ui (specimens).",
-            "today": "As of 64f4b19, built from the spec (built) but not yet compared side by side with sokkel-ui's specimens."
-        }
-    ]
+    }
 }

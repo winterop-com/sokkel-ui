@@ -7,7 +7,7 @@
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "f2f85ae",
+            "as_of": "cc609fb",
             "note": "AxisGizmo is in the add-on crate sokkel-egui-scene: the six ends drawn farthest first on a popover face, the positive ends lettered on their axis color with a line to the middle, the negative ends faint (70 percent on hover); each end a button named by its view that looks down its axis on a click, Enter or Space, reached by Tab farthest first with the focus outline; the view's name under it (Perspective, Top and so on, read out as it changes; hideLabel), the sm and md sizes (56 and 72), view, defaultView and onViewChange, an orientation given as a quaternion, and the canvas's view and turn when drawn over a SceneCanvas."
         },
         "sokkel-tui": {
@@ -160,13 +160,5 @@
         "sokkel-egui": [
             "AxisGizmo lives in the add-on crate sokkel-egui-scene and is drawn with egui's painter, not on wgpu; over a SceneCanvas it follows and sets the canvas's view through the egui context, as the web's context does."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the ends' letters (the contrast round)",
-            "spec": "In on-fill.",
-            "today": "As of f2f85ae, in background, below 4.5:1 in some themes."
-        }
-    ]
+    }
 }

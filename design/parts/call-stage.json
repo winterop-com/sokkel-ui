@@ -7,7 +7,7 @@
         "sokkel-ui": {"state": "built", "as_of": "dd52547"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "e7c2d1e",
+            "as_of": "cc609fb",
             "note": "CallStage after sokkel-ui's: CallStage::new(id, tiles) takes the call tiles (CallTile each, in the order given) and lays them with Columns in equal columns 8 apart with 12 around them: call_stage_columns(people) asks two for up to four, three for up to nine and four past that, and Columns takes a column away while one would be narrower than CALL_STAGE_COLUMN (160), down to one. The whole stage is drawn in scope(ui, theme, Some(true), ..), so its own paints (call-stage.base.rest.container: terminal ground, terminal-foreground ink) and those of the tiles and the bar in it are the dark scheme's in either scheme; each tile is given .ground(terminal) for its video's corners. show(ui) draws it without a bar; show_with_bar(ui, |ui| ..) draws the bar (a CallBar) in a room 12 in from the stage's sides and foot, its height (as drawn the frame before) and 12 more kept under the last row, so it never covers a name; overlay(|ui| ..) draws over the tiles and under the bar in a ui over the whole stage. The stage is as tall as its tiles and the bar and rounded by radius-surface, its content clipped to it. With fill(true) it is as tall as its room, square, its tiles in a vertical ScrollArea under the bar, which stays 12 above the foot; it takes the focus before its tiles' and the bar's controls (Tab), said as words.label (People on the call), drawing the call-stage.base.focus.container ring (ring/50, focus-ring-width, inside its edge) under keyboard focus only; ArrowUp and ArrowDown scroll 40, PageUp, PageDown and Space a view, Home and End to the first or the last row. Every word is a field of CallStageWords."
         },
         "sokkel-tui": {
@@ -21,7 +21,7 @@
     "anatomy": {
         "container": "The stage: on terminal, its ink terminal-foreground, its content clipped to it. It wears the dark scheme in either scheme (scheme dark): its own paints are the dark scheme's, and so are those of every part drawn in it, the call tiles and the call bar, so they draw as on a dark page on a light one too. As tall as its tiles and the bar and rounded by radius-surface, with no edge; or with fill as tall as its container, square, its tiles scrolling under the bar, and then it takes focus to scroll (words.label) with the focus ring inside its edge.",
         "tiles": "The call tiles, in the order given, in equal columns 8 apart with 12 around them: two columns for up to four people, three for up to nine, four past that, and fewer while a column would be narrower than the column's least width (sizes.column.width, 160), down to one.",
-        "overlay": "What the app draws over the tiles and under the bar, such as captions or a reaction just given; it takes no presses.",
+        "overlay": "What the app draws over the tiles and under the bar, such as captions or a reaction just given; it takes no presses. Where a toolkit cannot let presses through what it draws over the tiles, the overlay holds only what senses no press, pictures and words, so a press still reaches the tile under it (open questions, decision 14).",
         "bar": "The call bar, 12 in from the stage's sides and foot. It stands after the tiles, so they keep the bar's own height and 12 more under their last row (the stage's 12 at its foot below it), and while a filled stage scrolls it stays 12 above the foot, over the tiles."
     },
     "scheme": "dark",
@@ -85,18 +85,10 @@
     ],
     "words": {"label": "People on the call"},
     "messages": {"label": {"id": "callStage.label", "en": "People on the call"}},
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "overlay presses",
-            "spec": "anatomy.overlay: it takes no presses.",
-            "today": "The overlay is a ui over the stage; egui has no pointer-events-none, so a control an app put there would take presses. It is documented for pictures and words only."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "bar room one frame late",
-            "spec": "anatomy.bar: the tiles keep the bar's own height under their last row.",
-            "today": "The bar's height is measured as it is drawn and kept for the next frame, so on the frame the bar grows (the reactions' tray opening) the room under the last row catches up one frame later."
-        }
-    ]
+    "rendererSpecific": {
+        "sokkel-egui": [
+            "The overlay is a child ui over the whole stage, drawn after the tiles and before the bar; egui has no pointer-events-none, so it is for pictures and words only, which sense no press, and a control an app put there would take presses."
+        ]
+    },
+    "drift": []
 }

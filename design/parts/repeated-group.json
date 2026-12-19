@@ -12,7 +12,7 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "10fea67",
+            "as_of": "e996bdf",
             "note": "As its cells note says. Inside a RepeatedDrag (RepeatedGroup::drags) each moving row has its grip, grip-vertical a column before a gap of one before its box, level with its head, a stop before Move up: Up and Down move the row with focus following, Space or Enter picks it up and puts it down, Escape puts it back; a press on the grip picks it up and a drag over another row's box moves it there. As proposal c13 reads the sortable grid: no 40 percent lift, the held row moving through the group with its box edged in ring; the grip's name and each move (Item 2 moved to 1 of 3) said in the status line."
         }
     },
@@ -318,13 +318,5 @@
             "focus-ring-end"
         ],
         "note": "Add, Move and Remove are parts/button's ghosts: no edge, and keyboard focus as focus-ring-start and focus-ring-end beside them (principle 21). The issue mark's message is said in the status line while the title has focus (principle 23)."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of f137bfe, as its cells note says. Not yet: the drag grip (RepeatedDrag)."
-        }
-    ]
+    }
 }

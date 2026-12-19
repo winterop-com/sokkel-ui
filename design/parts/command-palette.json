@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "1072bb6",
-            "note": "Built (to 1072bb6): two-line rows with a 32 tile, code, meta and key caps, kind and verb, a group's rank and merging, disabled rows skipped, the refused line, the phone layout and the foot, and the app's own search results under the commands from minQuery on with their artwork (PaletteSearch). Not yet: See all, the failed and Retry rows, and the debounce."
+            "as_of": "ef28444",
+            "note": "Built (to 1072bb6): two-line rows with a 32 tile, code, meta and key caps, kind and verb, a group's rank and merging, disabled rows skipped, the refused line, the phone layout and the foot, and the app's own search results under the commands from minQuery on with their artwork (PaletteSearch). Built since (to ef28444): See all (PaletteSearch::see_all, PaletteOutcome::see_all), standing at the list's foot; a failed search's words over a Retry row (PaletteSearch::failed, PaletteOutcome::retry), never saying no command matches; the debounce (PaletteSearch::debounce, 150 by default), the earlier results out of reach until the query's own come, dimmed and passed over past wait-shown, Searching with its spinner under the commands where none is listed; a result's title and second line marking the query's words."
         },
         "sokkel-tui": {
             "state": "built",
@@ -436,13 +436,5 @@
             "A row is the dropdown menu's MenuItem::Action, drawn in the palette's look (action_row with RowLook::Palette).",
             "place_commands and appearance_commands build groups from the rail's places and the look."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 8a0d6b1, CommandPalette matches the spec's ends, rows, search icon, empty, edge and shadow, list and matching (fuzzy as cmdk 1.1.1's commandScore, terms, or the app's score, the groups by their best command under each), and has a command's promise (busy and held open, the Running row, Stop waiting), the app's search, width, Home and End, and Mod+K closing it. Not yet: meta and metaTone, hint tones, code, mono, sequences, kind, verbs and the foot, two-line rows, disabled commands, description, wrap, ranks, the touch screen's Close, finger rows below 768, and the words title and close; a refused command's line is not reported."
-        }
-    ]
+    }
 }

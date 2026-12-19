@@ -7,12 +7,12 @@
         "sokkel-ui": {"state": "built", "as_of": "0c39160"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "a917ce2",
-            "note": "DepartureBoard after sokkel-ui's layout: one grid for the head and rows, 7 columns from 672 of its own width and 4 below it, sides 12 widening to 16 from 768. The board is a region, its rows a list, and each row one list item that says the whole departure: time, line, destination, Track and its number, stops or note, operator, then the status. A departure's tone draws its time, mark, word and note in warning-ink or critical-ink (the critical mark pulsing with the live pulse, still with motion off), giving on-time rows the mark; status_word replaces the board's word. fit fills the height given and draws the rows that fit (rows_that_fit), then 'and N more' (words.more) counting more."
+            "as_of": "4b5ff68",
+            "note": "DepartureBoard after sokkel-ui's layout: one grid for the head and rows, 7 columns from 672 of its own width and 4 below it, sides 12 widening to 16 from 768. The board is a region, its rows a list, and each row one list item that says the whole departure: time (a late one's planned time, then its new one), line, destination, the track's number, stops or note, operator, then the status, as the web's row reads; the line's badge shows its name on hover. A departure's tone draws its time, mark, word and note in warning-ink or critical-ink (the critical mark pulsing with the live pulse, still with motion reduced (the app's or the system's)), giving on-time rows the mark; status_word replaces the board's word. fit fills the height given and draws the rows that fit (rows_that_fit), then 'and N more' (words.more) counting more."
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "1ede106",
+            "as_of": "e996bdf",
             "note": "As its cells note says, with the replacement-bus and middle-dot glyphs. A tone inks the time, word, mark and note in warning-ink or critical-ink (info or triangle-alert; the critical pulse drawn still, principle 21); statusWord takes the word's place; fit draws the rows that fit, then a rule and a row 'and N more' in muted-foreground, counting more (proposal c41)."
         }
     },
@@ -21,7 +21,7 @@
     "anatomy": {
         "container": "A card rounded by radius-surface, its head and rows on one grid so each column lines up down the board.",
         "head": "A band in primary: the title in semibold, a second title beside it lighter (such as the same word in another language), the track column's head over the track column, and the clock at the end in tabular figures.",
-        "row": "One departure, the rows a rule apart: the time (a late one struck through over its new time), the line's badge (parts/line-badge), the destination (struck through when cancelled), the status said in warning-ink with its mark, the track, and the stops it calls at in muted-foreground, which a troubled departure's note takes the place of, in warning-ink.",
+        "row": "One departure, the rows a rule apart: the time (a late one struck through over its new time), the line's badge (parts/line-badge), the destination (struck through when cancelled), the status said in warning-ink with its mark, the track, and the stops it calls at in muted-foreground, which a troubled departure's note takes the place of, in warning-ink. A renderer that cannot give a row's pieces nodes of their own may say a row as one, its name the row's words in the web's order, joined by commas (open questions, decision 14).",
         "mark": "A round mark in warning-ink, its glyph in background, beside a status that changes the journey: a triangle when cancelled, a bus when replaced, an i when the track changed. A departure given a tone has it whatever its status, in that tone's ink: an i in warning, a triangle in critical, pulsing.",
         "empty": "Under the head, said in muted-foreground when nothing leaves.",
         "status": "The status said in warning-ink in its own column, before its mark, or the departure's own statusWord in place of the board's word, in its tone's ink; in a narrow room said only to a screen reader.",
@@ -142,44 +142,13 @@
         "clock": "The time.",
         "departures": "Each departure's time, line, destination, stops, track, note and status word."
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "tabular figures",
-            "spec": "The clock in tabular figures.",
-            "today": "As of f03adfa, egui cannot pick a face's tabular figures, so the clock, times and tracks are drawn with each digit in a slot as wide as the widest digit (tabular_job), which principle 3 allows."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "what a row says",
-            "spec": "Each row read in order: time, badge, destination, track, stops or note, operator, then the status said only to a screen reader.",
-            "today": "As of f03adfa, each row is one list item with a single name joined by commas, the track said after the track word (\"Track 3\"), and a late row's new time said only once, in the status (\"New time 12:16\")."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "line badge in a row",
-            "spec": "The line's badge (parts/line-badge).",
-            "today": "As of f03adfa, the row paints the badge without a node or tooltip of its own; its code and name are part of the row's name."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the mark (the contrast round)",
-            "spec": "warning-ink, its glyph in background.",
-            "today": "As of f03adfa, warning, its glyph in background, below 4.5:1 in light."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "tone, statusWord, fit and more",
-            "spec": "A departure's tone and statusWord; fit with the line saying how many more.",
-            "today": "No tone or statusWord; every row drawn."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "tone, statusWord, fit and more",
-            "spec": "A departure's tone and statusWord; fit with the line saying how many more.",
-            "today": "No tone or statusWord; every row drawn."
-        }
-    ],
+    "rendererSpecific": {
+        "sokkel-egui": [
+            "egui cannot pick a face's tabular figures, so the clock, the times and the tracks are drawn with each digit in a slot as wide as the widest digit (tabular_job), as principle 3 allows.",
+            "Each row is one list item named by its words joined by commas, in the words and order sokkel-ui's row reads: the time (a late one's planned time, then its new one), the line, the destination, the track's number, the stops or note, the operator, then the status."
+        ]
+    },
+    "drift": [],
     "cells": {
         "padX": 1,
         "gap": 1,

@@ -8,7 +8,7 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "bf83556",
-            "note": "ZoneLayer (sokkel-egui-maps), a MapLayer holding its zones, handed to MapView::show_with before the layers drawn over it: each Zone (an outline, polygons or a GeoJSON polygon or multipolygon, holes included, a ring it cannot read leaving its polygon out) in its MapTone (track-<affiliation> or muted-foreground for plain; colors override). Solid: the tone at 0.18, 0.24 under the pointer, 0.3 selected, filled even-odd so holes stay open; hatched: lines 1 wide every 6 rising to the right at 0.7, 0.95, 1; none: nothing, the inside still answering. The edge round the zone and its holes 1.5 in the tone, 2 under the pointer, 2.5 selected in map-selection over a 5 wide halo in card, dashed 3 on 2 line widths when dashed. With glow, a soft line in the tone just outside the edge (offset 5, into the holes). The label at the middle of the largest part's area in text.2xs at medium weight on card/80, padded 4, radius-mini, left out where it would cover another zone's, the selected one's first on card ringed 1 in map-selection. opacity fades the whole layer; a press (or within 2 of an edge) selects the zone as the map's selected. Drawn under the map's routes and markers, labels over them, each zone placed at its label so a MapPopup finds it by point_of."
+            "note": "ZoneLayer (sokkel-egui-maps), a MapLayer holding its zones, handed to MapView::show_with before the layers drawn over it: each Zone (an outline, polygons or a GeoJSON polygon or multipolygon, holes included, a ring it cannot read leaving its polygon out) in its MapTone (track-<affiliation> or muted-foreground for plain; colors override). Solid: the tone at 0.18, 0.24 under the pointer, 0.3 selected, filled even-odd so holes stay open; hatched: lines 1 wide every 6 rising to the right at 0.7, 0.95, 1; none: nothing, the inside still answering. The edge round the zone and its holes 1.5 in the tone, 2 under the pointer, 2.5 selected in map-selection over a 5 wide halo in card, dashed 3 on 2 line widths when dashed. With glow, a soft line in the tone just outside the edge (offset 5, into the holes), drawn as stacked lines as the spec allows. The label at the middle of the largest part's area in text.2xs at medium weight on card/80, padded 4, radius-mini, left out where it would cover another zone's, the selected one's first on card ringed 1 in map-selection. opacity fades the whole layer; a press (or within 2 of an edge) selects the zone as the map's selected. Drawn under the map's routes and markers, labels over them, each zone placed at its label so a MapPopup finds it by point_of."
         },
         "sokkel-tui": {
             "state": "built",
@@ -28,7 +28,7 @@
         "fill": "solid: the tone at 0.18 of full, 0.24 under the pointer, 0.3 selected. hatched: diagonal lines in the tone, 1 wide every 6, rising to the right, on nothing, at 0.7 of full, 0.95 under the pointer, full selected. none: nothing, though the inside still answers the pointer.",
         "edge": "Round the zone and its holes, 1.5 wide in the tone, 2 under the pointer, 2.5 selected in map-selection over a 5 wide halo in card; dashed 3 on 2 when the edge is dashed.",
         "label": "The zone's label at the middle of its area (of its largest part's), centered on it: text.2xs at 450 on card at 80 percent, padded 4 across, rounded by radius-mini. A label that would cover another zone's is left out; the selected zone's never is, and is placed first, on card, ringed 1 in map-selection.",
-        "glow": "With glow, under the edge: a soft blurred line round the zone just outside it, in the tone. Not animated."
+        "glow": "With glow, under the edge: a soft blurred line round the zone just outside it, in the tone. Not animated. A renderer with no blur may draw it as lines stacked from wide to narrow along the same place, each faint, so it is strongest along its middle (open questions, decision 14)."
     },
     "standsOn": {"default": "card"},
     "variants": {
@@ -152,16 +152,12 @@
             "Labels are written in the map's overlay at each zone's middle, projected again after every move, and only those in view.",
             "zoneLegendEntry keys a zone's tone and fill in a MapLegend.",
             "The glow is one more line layer on the zones' source, under the halo and the edges, with a line-offset of half its width signed by the outline's winding; without glow it is drawn at no opacity, which maplibre skips."
+        ],
+        "sokkel-egui": [
+            "egui's painter has no blur: the glow is nine lines from 18 to 2 wide along the edge moved 5 outward, each the tone at 0.55 of 12 percent, in place of maplibre's 10 wide line blurred over 8; it is strongest along its middle, its steps faintly visible."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "glow drawn as stacked lines",
-            "spec": "glow: a soft blurred line round the zone just outside it, in the tone.",
-            "today": "As of bf83556, nine lines from 18 to 2 wide, each the tone at 0.55 of 12 percent, along the edge moved 5 outward, in place of maplibre's 10 wide line blurred over 8: strongest along its middle, its steps faintly visible."
-        }
-    ],
+    "drift": [],
     "cells": {
         "note": "As sokkel-tui's proposal c17 reads a zone and c115 its washes. The edge is stepped through cells, light at rest and the heavy box under the pointer and selected, whatever its width (1.5, 2 or 2.5); dashed two cells of three. A solid fill is the zone's wash in its flat form over card, in 24-bit and 256 colors: a plain zone's zone-layer.base.<state>.fill, a toned zone's zone-layer.<tone>.<state>.container (friend, hostile, neutral, unknown, pending and primary), at rest, under the pointer and selected; a zone in a color the app gives in colors has no resolved flat form, so it lays no wash, its edge and hatching carrying it. Hatched in its tone's edge in any tone. The glow and the selected zone's halo are blurs and lines under a line, below a cell: not drawn in cells, and a zone drawn without them is built, as principle 21 says of a pulse drawn still. opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. group selects every feature naming the same thing, as the web's. In sixteen colors a zone draws no fill: its edge and hatching carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
     }

@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "e5bcd38",
-            "note": "One line in text.help with tabular figures (egui's tabular_job); the live dot pulses as animate-live and is still with motion off; the tooltip's time is on the UTC clock in en-US medium form; without now it reads the system clock and asks egui to repaint as often as the age needs."
+            "as_of": "4b5ff68",
+            "note": "One line in text.help with tabular figures (egui's tabular_job); the live dot pulses as animate-live and is still with motion reduced (the app's or the system's); the tooltip's time is written in the app's locale (or Freshness::locale) on Freshness::zone's wall clock (UTC without one), as Intl.DateTimeFormat's medium forms for the locales the library knows (freshness_time_in); without now it reads the system clock and asks egui to repaint as often as the age needs."
         },
         "sokkel-tui": {
             "state": "built",
@@ -27,7 +27,10 @@
     "standsOn": {"default": "background"},
     "options": {
         "at": {"type": "text", "does": "When the last reading came; none for no reading."},
-        "now": {"type": "text", "does": "The moment to count from; without it, a clock shared by every mark."},
+        "now": {
+            "type": "text",
+            "does": "The moment to count from; without it, a clock shared by every mark. A renderer that draws every mark in one pass may have each read the clock as it is drawn and ask for the next pass at its own tick: one pass redraws them all, so they change on the same frame, as one clock has them (open questions, decision 15)."
+        },
         "thresholds": {
             "type": "text",
             "does": "live, stale and lost, in milliseconds of age: 5000, 60000 and 300000 by default."
@@ -85,22 +88,12 @@
     },
     "appText": {"at": "The reading's time."},
     "rendererSpecific": {
-        "sokkel-ui": ["One timer per period however many marks are drawn (useClock), stopped once none reads it."]
+        "sokkel-ui": ["One timer per period however many marks are drawn (useClock), stopped once none reads it."],
+        "sokkel-egui": [
+            "Without now each mark reads the system clock as it is drawn and asks egui for a pass after its tick (freshness_tick); egui joins the asks into one repaint and draws every mark in it, so the marks change together, as one shared clock has them."
+        ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the shared clock",
-            "spec": "Every mark reads one shared clock.",
-            "today": "As of e5bcd38, each mark reads the system clock and asks egui to repaint after its own tick; egui draws every mark in one pass, so marks share frames but there is no clock object."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the tooltip's time",
-            "spec": "Updated and the time of the reading, in the locale and zone.",
-            "today": "As of e5bcd38, always the UTC clock in en-US medium form ('2:29:59 PM', 'Nov 20, 2026, 2:29:59 PM'); there is no locale or timeZone option."
-        }
-    ],
+    "drift": [],
     "samples": {
         "seconds": [{"with": {"count": 12}, "says": "12 s ago"}, {"with": {"count": 1}, "says": "1 s ago"}],
         "minutes": [{"with": {"count": 2}, "says": "2 min ago"}, {"with": {"count": 45}, "says": "45 min ago"}],

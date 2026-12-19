@@ -12,7 +12,7 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "3c101e9",
+            "as_of": "e996bdf",
             "note": "The 8 placements, down or across, wrapping, lined up with the edge, bare or in a floating bar with a rounded edge on popover."
         }
     },
@@ -93,13 +93,5 @@
         "sokkel-egui": [
             "ViewportOverlay lives in the add-on crate sokkel-egui-scene. It measures its pieces on the first frame it is drawn (drawn invisibly, that frame discarded) and places them from the next."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of c0c1668: no such part."
-        }
-    ]
+    }
 }
