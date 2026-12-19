@@ -23,20 +23,24 @@ function niceStep(value: number): number {
     return (fraction < 1.5 ? 1 : fraction < 2.5 ? 2 : fraction < 4 ? 3 : fraction < 7 ? 5 : 10) * power
 }
 
-/** An extent widened to round ticks, about `count` of them (five by default), with the step between them. */
-export function niceExtent([low, high]: Extent, count = 5): { min: number; max: number; interval: number } {
-    if (low === high) return { min: low - 1, max: high + 1, interval: 1 }
-    const interval = clean(niceStep((high - low) / count))
+/**
+ * An extent widened to round ticks, about `count` of them (five by default), with the step between
+ * them, never less than `least` (1 for counts, so 0 to 1 ticks at 0 and 1 rather than at fifths).
+ */
+export function niceExtent([low, high]: Extent, count = 5, least = 0): { min: number; max: number; interval: number } {
+    if (low === high) return { min: low - Math.max(1, least), max: high + Math.max(1, least), interval: Math.max(1, least) }
+    const interval = Math.max(clean(niceStep((high - low) / count)), least)
     return { min: clean(Math.floor(clean(low / interval)) * interval), max: clean(Math.ceil(clean(high / interval)) * interval), interval }
 }
 
 /**
  * Round ends for an extent in a given number of steps, so a second axis' ticks fall on the first's
- * lines: the smallest step of 1, 2, 3 or 5 times a power of ten that holds the extent.
+ * lines: the smallest step of 1, 2, 3 or 5 times a power of ten that holds the extent, and is at
+ * least `least`.
  */
-export function alignedExtent([low, high]: Extent, steps: number): { min: number; max: number; interval: number } {
+export function alignedExtent([low, high]: Extent, steps: number, least = 0): { min: number; max: number; interval: number } {
     const count = Math.max(1, steps)
-    const raw = (high - low) / count
+    const raw = Math.max((high - low) / count, least)
     if (!(raw > 0)) return { min: low, max: low + count, interval: 1 }
     for (let power = 10 ** Math.floor(Math.log10(raw)); ; power *= 10)
         for (const factor of [1, 2, 3, 5]) {
@@ -168,6 +172,9 @@ function joinAll(all: readonly (Extent | null)[][]): (Extent | null)[] {
 /** The extent an axis holds: zero stays in view unless the axis scales to its data. */
 const held = (axis: Item, extent: Extent): Extent => (axis.scale === true ? extent : [Math.min(0, extent[0]), Math.max(0, extent[1])])
 
+/** The least step an axis' ticks take (`minStep`, as ECharts' `minInterval`), 0 where it sets none. */
+const leastOf = (axis: Item): number => (typeof axis.minInterval === 'number' ? axis.minInterval : 0)
+
 /** Whether an axis takes a shared extent: a value axis that sets neither end itself. */
 const open = (axis: Item | undefined): axis is Item =>
     axis !== undefined && axis.type === 'value' && axis.min === undefined && axis.max === undefined
@@ -185,8 +192,8 @@ function fitAxes(value: unknown, extents: readonly (Extent | null)[]): unknown {
         if (!open(axis) || extent === null) fitted.push(axis)
         else if (index > 0 && axis.alignTicks === true && typeof first.interval === 'number') {
             const steps = Math.round(((first.max as number) - (first.min as number)) / first.interval)
-            fitted.push({ ...axis, ...alignedExtent(held(axis, extent), steps), alignTicks: false })
-        } else fitted.push({ ...axis, ...niceExtent(held(axis, extent)) })
+            fitted.push({ ...axis, ...alignedExtent(held(axis, extent), steps, leastOf(axis)), alignTicks: false })
+        } else fitted.push({ ...axis, ...niceExtent(held(axis, extent), 5, leastOf(axis)) })
     })
     return Array.isArray(value) ? fitted : fitted[0]
 }

@@ -3,6 +3,27 @@
 What changed since 0.44.0, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Added
+
+- `TimeRangePicker` takes `min`, `max` and `maxDays`, holding a custom range to the days an app can
+  show, as a dashboard over the past whose server reads at most two weeks
+  (`@winterop-com/sokkel-ui/dashboard/TimeRange`). The calendar offers no day before `min` or after
+  `max`, and none further from a picked first day than `maxDays` reach, both ends counted whole;
+  Apply waits for a range that keeps to them. A preset that reaches back further than `maxDays` is
+  turned off, and the longest span is said beside the calendar's heading ("At most 14 days",
+  `timeRange.longest`, translated in the nb and fil catalogs). `RangePreset` takes `days`, how far an
+  app's own preset reaches back; the default presets know theirs. Left out, the picker is as before.
+- Charts take `minStep`, the least step between the value axis' ticks, and a two-axis chart's
+  `axes.left` and `axes.right` take one each (`@winterop-com/sokkel-ui-charts`). Charts sharing a
+  scale (`ChartGrid`) keep it.
+
+## Changed
+
+- `BarPanel`, `TimeSeriesPanel` and `ComboPanel`'s axes tick no closer than one step of the last
+  place their `decimals` write: `decimals={0}` ticks at whole figures, so a panel of counts from 0
+  to 1 ticks at 0 and 1, where it ticked at 0.2, 0.4 and on; `decimals={1}` ticks at tenths at the
+  closest. A panel without `decimals` ticks as before.
+
 ## Fixed
 
 - `DescriptionList` draws a term beside its value (side by side, and in a row) 20 tall, the list's

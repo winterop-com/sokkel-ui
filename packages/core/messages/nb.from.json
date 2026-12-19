@@ -1388,6 +1388,7 @@
     "timeRange.end": "End time",
     "timeRange.lastDays": "{count, plural, one {Last day} other {Last # days}}",
     "timeRange.lastHours": "{count, plural, one {Last hour} other {Last # hours}}",
+    "timeRange.longest": "{count, plural, one {At most # day} other {At most # days}}",
     "timeRange.start": "Start time",
     "toast.close": "Close toast",
     "toast.region": "Notifications",

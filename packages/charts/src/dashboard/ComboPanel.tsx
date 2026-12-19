@@ -11,7 +11,7 @@ import type { ChartAxis, ChartSpec } from '../kinds'
 import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
 import { type PanelSeries, usePanelFields, type PanelWords } from './series'
-import { legendItems, seriesSpec, PANEL_CHART_PART } from './series.shared'
+import { legendItems, minStepOf, seriesSpec, PANEL_CHART_PART } from './series.shared'
 import { formatValue } from '@winterop-com/sokkel-ui/dashboard/thresholds'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
@@ -26,16 +26,23 @@ export interface ComboSeries extends PanelSeries {
 export interface ComboAxis {
     name?: string
     unit?: string
+    /**
+     * Places each figure is written with where `format` does not write it. The value axis never ticks
+     * closer than one step of the last place, so `0` ticks a count at whole figures.
+     */
     decimals?: number
     format?: (value: number) => string
     min?: number
     max?: number
 }
 
-/** A combined chart's axis as the dual kind reads it, its figures written to its decimals with its unit after. */
+/**
+ * A combined chart's axis as the dual kind reads it, its figures written to its decimals with its
+ * unit after, its ticks never closer than one step of the last place written.
+ */
 function comboAxis(axis: ComboAxis = {}): ChartAxis {
     const format = axis.format ?? ((value: number) => `${formatValue(value, axis.decimals)}${axis.unit ?? ''}`)
-    return { name: axis.name, unit: axis.unit ?? '', format, min: axis.min, max: axis.max }
+    return { name: axis.name, unit: axis.unit ?? '', format, minStep: minStepOf(axis.decimals), min: axis.min, max: axis.max }
 }
 
 export interface ComboPanelProps extends ChartFrameViewProps {

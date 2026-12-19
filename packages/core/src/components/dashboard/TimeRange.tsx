@@ -12,14 +12,19 @@ import { Spinner } from '../ui/spinner'
 import { useLocale, useWords } from '../../lib/words'
 import {
     DEFAULT_PRESETS,
+    PRESET_SPANS,
     REFRESH_INTERVALS,
     REFRESH_PART,
     TIME_RANGE_PART,
     atTime,
+    closedDays,
+    presetDays,
+    rangeFits,
     rangeLabel,
     refreshInterval,
     sameRange,
     timeOfDay,
+    type RangeLimits,
 } from './TimeRange.shared'
 
 export {
@@ -32,10 +37,15 @@ export {
     TIME_RANGE_PART,
     TIME_RANGE_WORDS,
     atTime,
+    closedDays,
+    daysSpanned,
+    presetDays,
+    rangeFits,
     rangeLabel,
     refreshInterval,
     sameRange,
     timeOfDay,
+    type RangeLimits,
 } from './TimeRange.shared'
 
 /** The calendar and its date library, fetched when the picker is first pointed at, focused or opened. */
@@ -49,6 +59,11 @@ const RangeTimes = lazy(() => loadTimes().then((module) => ({ default: module.Ra
 export interface RangePreset {
     id: string
     label: string
+    /**
+     * How many days it reaches back, a part of one for hours (`1 / 24` for the last hour), so a
+     * picker with `maxDays` turns it off where it is longer; the default presets know their own.
+     */
+    days?: number
 }
 
 /** What a dashboard covers: a preset, or a custom span of days, or of moments when the picker takes times. */
@@ -72,16 +87,9 @@ export interface TimeRangeWords {
     /** The default presets' names (`DEFAULT_PRESETS`): the last hours and the last days, by how many. */
     lastHours: (count: number) => string
     lastDays: (count: number) => string
+    /** The longest span a custom range may cover, with `maxDays`: `At most 14 days`. */
+    longest: (count: number) => string
     range: (from: Date, to: Date) => string
-}
-
-/** The default presets' spans, which the picker names in its words rather than by their English labels. */
-const PRESET_SPANS: Readonly<Record<string, readonly ['lastHours' | 'lastDays', number]>> = {
-    '1h': ['lastHours', 1],
-    '24h': ['lastHours', 24],
-    '7d': ['lastDays', 7],
-    '30d': ['lastDays', 30],
-    '90d': ['lastDays', 90],
 }
 
 export interface TimeRangePickerProps {
@@ -99,6 +107,16 @@ export interface TimeRangePickerProps {
     times?: boolean
     /** The clock the times are written on: 24-hour (`14:30`) or 12-hour (`2:30 PM`). */
     clock?: 12 | 24
+    /** The earliest day a custom range may start on; the calendar offers none before it. */
+    min?: Date
+    /** The latest day a custom range may end on; the calendar offers none after it, and Apply waits for one that keeps to it. */
+    max?: Date
+    /**
+     * The most days a custom range may cover, its first and last day each counted whole, as a server
+     * that reads at most two weeks takes 14. Once a first day is picked the calendar offers none
+     * further from it, and a preset that reaches back further is turned off.
+     */
+    maxDays?: number
     /** Whether the popover is open, held from outside with `onOpenChange`. */
     open?: boolean
     /** Whether the popover starts open when `open` is not given. */
@@ -113,8 +131,10 @@ export interface TimeRangePickerProps {
  * beside a calendar for a custom span. Choosing a preset applies it at once; a custom span applies
  * with the Apply button. With `times`, a custom span starts and ends at a time of day, typed or
  * picked under the calendar (the whole of its days, `00:00` to `23:59`, until one is changed), and
- * Apply waits for an end after the start. The calendar loads when the trigger is first pointed at
- * or focused, with a spinner in its place until it arrives.
+ * Apply waits for an end after the start. `min`, `max` and `maxDays` hold a custom range to the days
+ * an app can show: the calendar offers no day outside them, says the longest span beside its
+ * heading, and turns off a preset that reaches back further. The calendar loads when the trigger is
+ * first pointed at or focused, with a spinner in its place until it arrives.
  *
  * Left to itself the popover opens and closes on its own, starting at `defaultOpen`; `open` with
  * `onOpenChange` holds it from outside.
@@ -127,6 +147,9 @@ export function TimeRangePicker({
     today,
     times = false,
     clock = 24,
+    min,
+    max,
+    maxDays,
     open: openProp,
     defaultOpen = false,
     onOpenChange,
@@ -144,6 +167,12 @@ export function TimeRangePicker({
     const nameOf = (preset: RangePreset) => {
         const span = DEFAULT_PRESETS.includes(preset) ? PRESET_SPANS[preset.id] : undefined
         return span === undefined ? preset.label : words[span[0]](span[1])
+    }
+    const limits: RangeLimits = { min, max, maxDays }
+    /** Whether a preset reaches back further than `maxDays`. */
+    const tooLong = (preset: RangePreset) => {
+        const days = presetDays(preset)
+        return maxDays !== undefined && days !== undefined && days > maxDays
     }
     const id = useId()
     const prefetch = () => {
@@ -172,7 +201,14 @@ export function TimeRangePicker({
             : times
               ? { from: atTime(draft.from, start), to: atTime(draft.to, end) }
               : { from: draft.from, to: draft.to }
-    const ready = picked !== null && (!times || picked.from < picked.to)
+    const ready = picked !== null && (!times || picked.from < picked.to) && rangeFits(picked.from, picked.to, limits)
+    // While one day is picked, the first of a range, the next pick stretches the range from it, so
+    // the days further from it than maxDays reach are closed.
+    const first =
+        draft?.from !== undefined && (draft.to === undefined || draft.to.toDateString() === draft.from.toDateString())
+            ? draft.from
+            : undefined
+    const longestId = `${id}-longest`
     const label =
         'preset' in value
             ? (presets.flatMap((preset) => (preset.id === value.preset ? [nameOf(preset)] : []))[0] ?? value.preset)
@@ -192,18 +228,23 @@ export function TimeRangePicker({
                 <ul className="flex w-40 flex-col gap-0.5 border-r border-border p-1.5">
                     {presets.map((preset) => {
                         const chosen = 'preset' in value && value.preset === preset.id
+                        const off = tooLong(preset)
                         return (
                             <li key={preset.id}>
                                 <button
                                     ref={chosen ? chosenRef : undefined}
                                     type="button"
                                     aria-pressed={chosen}
+                                    aria-disabled={off || undefined}
+                                    aria-describedby={off ? longestId : undefined}
                                     onClick={() => {
+                                        if (off) return
                                         onValueChange({ preset: preset.id })
                                         setOpen(false)
                                     }}
                                     className={cn(
-                                        'flex h-8 w-full items-center rounded-md px-2 text-left text-sm outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-ring focus-visible:outline-solid',
+                                        'flex h-8 w-full items-center rounded-md px-2 text-left text-sm outline-none focus-visible:outline-focus focus-visible:outline-ring focus-visible:outline-solid',
+                                        off ? 'cursor-not-allowed opacity-disabled' : 'hover:bg-hover',
                                         chosen && 'bg-secondary font-medium',
                                     )}
                                 >
@@ -214,7 +255,10 @@ export function TimeRangePicker({
                     })}
                 </ul>
                 <div className="flex flex-col max-sm:hidden">
-                    <p className="px-3 pt-2.5 text-xs font-medium text-muted-foreground">{words.custom}</p>
+                    <p className="flex items-baseline justify-between gap-3 px-3 pt-2.5 text-xs text-muted-foreground">
+                        <span className="font-medium">{words.custom}</span>
+                        {maxDays !== undefined && <span id={longestId}>{words.longest(maxDays)}</span>}
+                    </p>
                     <Suspense
                         fallback={
                             <div className="flex h-72 w-106 items-center justify-center">
@@ -227,6 +271,11 @@ export function TimeRangePicker({
                             numberOfMonths={2}
                             defaultMonth={defaultMonth}
                             today={today}
+                            startMonth={min}
+                            endMonth={max}
+                            disabled={closedDays(first, limits)}
+                            // The calendar's own guard counts nights: a span of 14 days is 13 of them.
+                            max={maxDays === undefined ? undefined : Math.max(0, maxDays - 1)}
                             selected={draft}
                             onSelect={setDraft}
                         />

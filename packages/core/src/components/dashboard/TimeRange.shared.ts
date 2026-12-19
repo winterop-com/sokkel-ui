@@ -49,6 +49,59 @@ export function sameRange(a: TimeRangeValue, b: TimeRangeValue): boolean {
     return a.from.getTime() === b.from.getTime() && a.to.getTime() === b.to.getTime()
 }
 
+/** A moment's day at midnight on the wall clock. */
+const dayOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
+
+/** A day moved by whole days on the wall clock, the same at a change to or from summer time. */
+const addDays = (day: Date, days: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
+
+/** How many days a span touches, its first and last day each counted whole: 1 for a span within one day. */
+export function daysSpanned(from: Date, to: Date): number {
+    return Math.round((dayOf(to).getTime() - dayOf(from).getTime()) / 86_400_000) + 1
+}
+
+/** The days a custom range may cover: from `min` to `max`, and at most `maxDays` of them. */
+export interface RangeLimits {
+    min?: Date
+    max?: Date
+    maxDays?: number
+}
+
+/** Whether a span keeps to the limits: no day before `min` or after `max`, and no more than `maxDays` days. */
+export function rangeFits(from: Date, to: Date, { min, max, maxDays }: RangeLimits): boolean {
+    if (min !== undefined && dayOf(from) < dayOf(min)) return false
+    if (max !== undefined && dayOf(to) > dayOf(max)) return false
+    return maxDays === undefined || daysSpanned(from, to) <= maxDays
+}
+
+/**
+ * The days the calendar turns off: those before `min` and after `max`, and, once a range's first day
+ * is picked alone, every day further from it than `maxDays` reach, on either side.
+ */
+export function closedDays(start: Date | undefined, { min, max, maxDays }: RangeLimits): ({ before: Date } | { after: Date })[] {
+    const closed: ({ before: Date } | { after: Date })[] = []
+    if (min !== undefined) closed.push({ before: dayOf(min) })
+    if (max !== undefined) closed.push({ after: dayOf(max) })
+    if (start !== undefined && maxDays !== undefined && maxDays >= 1) {
+        closed.push({ before: addDays(start, 1 - maxDays) }, { after: addDays(start, maxDays - 1) })
+    }
+    return closed
+}
+
+/** The default presets' spans: what each names, and how many days it reaches back. */
+export const PRESET_SPANS: Readonly<Record<string, readonly [word: 'lastHours' | 'lastDays', count: number, days: number]>> = {
+    '1h': ['lastHours', 1, 1 / 24],
+    '24h': ['lastHours', 24, 1],
+    '7d': ['lastDays', 7, 7],
+    '30d': ['lastDays', 30, 30],
+    '90d': ['lastDays', 90, 90],
+}
+
+/** How many days a preset reaches back: its own `days`, a default preset's span, or unknown. */
+export function presetDays(preset: RangePreset): number | undefined {
+    return preset.days ?? (DEFAULT_PRESETS.includes(preset) ? PRESET_SPANS[preset.id]?.[2] : undefined)
+}
+
 export const TIME_RANGE_WORDS: Omit<TimeRangeWords, 'range'> = {
     custom: 'Custom range',
     apply: 'Apply',
@@ -57,13 +110,14 @@ export const TIME_RANGE_WORDS: Omit<TimeRangeWords, 'range'> = {
     between: (from, to) => `${from} to ${to}`,
     lastHours: (count) => (count === 1 ? 'Last hour' : `Last ${writeCount(count)} hours`),
     lastDays: (count) => (count === 1 ? 'Last day' : `Last ${writeCount(count)} days`),
+    longest: (count) => (count === 1 ? 'At most 1 day' : `At most ${writeCount(count)} days`),
 }
 
 /** Where a catalog holds a time range picker's words, and the arguments its phrases name; `range` writes a span in the locale. */
 export const TIME_RANGE_PART: WordsPart<Omit<TimeRangeWords, 'range'>> = {
     id: 'timeRange',
     words: TIME_RANGE_WORDS,
-    args: { between: 'from to', lastHours: 'count', lastDays: 'count' },
+    args: { between: 'from to', lastHours: 'count', lastDays: 'count', longest: 'count' },
 }
 
 /** A time range picker's phrases as ICU messages in English, for the catalog. */
@@ -71,6 +125,7 @@ export const TIME_RANGE_MESSAGES: WordMessages<Omit<TimeRangeWords, 'range'>> = 
     between: '{from} to {to}',
     lastHours: '{count, plural, one {Last hour} other {Last # hours}}',
     lastDays: '{count, plural, one {Last day} other {Last # days}}',
+    longest: '{count, plural, one {At most # day} other {At most # days}}',
 }
 
 /** How often a dashboard refreshes itself, in seconds; 0 is never. */

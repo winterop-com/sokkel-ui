@@ -173,6 +173,7 @@ What a chart reads. Each kind reads some of these fields; its row in the tables 
 | `showScale`      | A heatmap's color scale shown beside the grid.                                                                                                                                                                |
 | `total`          | A ring's total written in its middle with this word under it; under a gauge's figure, the word alone.                                                                                                         |
 | `fit`            | A scatter's axes, or a line's, an area's or a step's value axis, fitted to the figures rather than starting at zero: a pulse, a temperature.                                                                  |
+| `minStep`        | The least step between the value axis' ticks: `1` for counts, so 0 to 1 ticks at 0 and 1, never at 0.2. The dashboard panels set it from `decimals`, one step of the last place written.                      |
 | `bins`           | How many bins a histogram splits its numbers into, or `{ width }` for how wide each is, with `start` and `count` for the edges themselves.                                                                    |
 | `steps`          | Steps along the value axis, each a `value` where it starts, a `color` token and a `label`: thresholds, bands. A line draws each after the first as a dashed line across, kept when the legend hides a series. |
 | `min`, `max`     | Where the value axis starts and ends, for a kind that fixes it, such as a gauge's dial or a heatmap's scale.                                                                                                  |
@@ -185,7 +186,7 @@ What a chart reads. Each kind reads some of these fields; its row in the tables 
 | `stacks`         | The stack each series joins, by its name; series sharing one are drawn on top of each other.                                                                                                                  |
 | `dashed`         | Series drawn as a thin dashed line with no area: a reference, such as a target or the period before.                                                                                                          |
 | `layers`         | How a two-axis chart draws each series or field, by its name: `mark` (`bar`, `line`) and `axis` (`left`, `right`).                                                                                            |
-| `axes`           | A two-axis chart's axes, `left` and `right`: each one's `name`, `unit`, `format`, `min` and `max`. A chart of one value axis reads the `unit` of `left` for its ticks.                                        |
+| `axes`           | A two-axis chart's axes, `left` and `right`: each one's `name`, `unit`, `format`, `minStep`, `min` and `max`. A chart of one value axis reads the `unit` of `left` for its ticks.                             |
 | `rims`           | Where each radar spoke ends, by its category's name, in place of the one scale.                                                                                                                               |
 | `round`          | A radar's rings drawn as circles rather than polygons.                                                                                                                                                        |
 | `levels`         | How many rings a radar's scale is drawn with.                                                                                                                                                                 |
@@ -207,7 +208,10 @@ as one that moves to a larger unit does (`1.50 TB`), is kept as it writes it. `a
 the ticks' unit in place of the spec's on a chart of one value axis, and an axis with a `format` of
 its own in `axes` writes its ticks with it, unit and all. Figures stacked to 100% are written in
 percent; a needle gauge's ticks and a heatmap's scale follow `format` too. A builder that draws a
-value axis writes its ticks with `tickWriter` from `kinds/axes.ts`.
+value axis writes its ticks with `tickWriter` from `kinds/axes.ts`. Ticks never stand closer than
+`minStep`, on charts that share one scale too: a dashboard panel sets it from its `decimals`, one
+step of the last place written, so a panel of counts (`decimals={0}`) ticks at whole figures and
+never between two figures it can write.
 
 **Dates.** A `Date` in the rows is read by the reader's own calendar: a category of its local day,
 `2026-03-01`, with its time after it where it is not midnight, `2026-03-01 10:00`, so two hours of
