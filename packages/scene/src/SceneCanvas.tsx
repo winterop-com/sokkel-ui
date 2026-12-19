@@ -330,7 +330,9 @@ export function SceneCanvas({
                 onKeyDown={onKeyDown}
                 onPointerDown={() => host.current?.focus({ preventScroll: true })}
                 className={cn(
-                    'relative isolate h-full min-h-0 w-full min-w-0 overflow-hidden bg-canvas outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
+                    // The focus ring is drawn on a layer over the canvas, inside the box: the canvas covers an outline of
+                    // the box's own, and one outside it is cut by any container that clips the viewport.
+                    'relative isolate h-full min-h-0 w-full min-w-0 overflow-hidden bg-canvas outline-none after:pointer-events-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-focus focus-visible:after:outline-offset-focus-inset focus-visible:after:outline-ring focus-visible:after:outline-solid',
                     className,
                 )}
             >
