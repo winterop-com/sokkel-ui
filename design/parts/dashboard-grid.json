@@ -1,0 +1,88 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "dashboard-grid",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "ec8e76b",
+            "note": "DashboardGrid with GridCells: twelve columns of the grid's own width, a span as named from 896 and a sixth a third from 672 (PanelSpan::columns), section-gap apart or 6 dense, each row as tall as its tallest panel with the panels stretched to it (cell_height, report_natural_height)."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f668d06",
+            "note": "grid lays the panels by their spans (Span::columns), a column apart and a blank row between rows at regular, none at compact, as the cells note reads it; its widths are the ones drift names."
+        }
+    },
+    "summary": "The grid a dashboard's panels sit in: twelve columns, each panel taking its span's share of the grid's own width, never the window's, so a dashboard beside a rail or in a side panel lays out for the room it has. Wide (from 896), a span takes its named share; tablet-wide (from 672), a sixth takes a third, a quarter half and the rest the row; phone-wide, every span takes the row but a sixth and a quarter, which take half, so stat tiles and gauges stand two to a row. Panels fill the grid in order, a row ending where the next panel would pass twelve columns, and every panel in a row stretches to its tallest. The gap is density.section-gap, or 6 in a dense grid. A dashboard row (parts/dashboard-row) and an arranged dashboard (parts/dashboard-arrange) lay their panels in it.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/dashboard/DashboardGrid.tsx",
+            "packages/core/src/components/dashboard/DashboardGrid.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "grid": "Twelve equal columns across the whole width it is given, its own container, so its panels' spans read its width and not the window's; the app places it in the page.",
+        "cell": "A panel's place: as many columns as its span takes at the grid's width (dashboard-panel's span), in the order given; a panel that would pass the twelfth column starts the next row. Every cell in a row is as tall as the tallest, its panel stretched to fill it."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "dense": {
+            "type": "boolean",
+            "default": false,
+            "does": "Packs the panels 6 apart in place of density.section-gap, as a dashboard row's grid is by default."
+        }
+    },
+    "sizes": {
+        "grid": {
+            "gap": "density.section-gap",
+            "note": "Between columns and between rows alike: 16 regular, 12 compact."
+        },
+        "dense": {"gap": 6, "note": "A dense grid's gap, between columns and rows alike, at every density."}
+    },
+    "layout": {
+        "columns": {"value": 12, "note": "The grid's columns, each an equal share of its width less the gaps."},
+        "wide": {
+            "value": 896,
+            "note": "The grid's own width from which each span takes its named share: 2, 3, 4, 6, 8 or 12 columns (Tailwind's @4xl container, 56rem)."
+        },
+        "tabletWide": {
+            "value": 672,
+            "note": "The grid's own width from which a sixth takes a third (4 columns) rather than half (Tailwind's @2xl container, 42rem); below wide, a quarter takes half and the rest the row."
+        }
+    },
+    "cells": {
+        "width": "Twelve columns of the grid's own width in columns, panels one column apart. The spans read that width as they read px, by index.json's rule (round(px / pxPerColumn)): wide from 107 columns (896 px), tablet-wide from 80 (672 px), phone-wide below.",
+        "density": "A blank row between rows of panels at regular, none at compact; a dense grid draws the same, as 6 and 16 px both read a column across and a row down.",
+        "pieces": {
+            "cell": {
+                "note": "Each panel's box takes its span's columns less the column between neighbours; a row of panels takes the rows of its tallest, the others' boxes stretched down to it."
+            }
+        }
+    },
+    "states": {"rest": {"means": "The panels in their places."}},
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches each panel's controls in the grid's order, row by row; the grid takes no focus of its own."
+        }
+    ],
+    "words": {},
+    "messages": {},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The grid is a CSS grid and a container (@container/dashboard), so the spans are container queries (@2xl, @4xl) on each panel's classes (SPAN), and the rows' heights are the grid's own stretch.",
+            "className places the grid in the page; a panel's span is its own option (DashboardPanelProps span)."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-tui",
+            "what": "the spans' widths",
+            "spec": "cells.width: wide from 107 columns (896 px), tablet-wide from 80 (672 px), phone-wide below.",
+            "today": "As of f668d06, wide from 122 columns (1024 px) and tablet-wide from 76 (640 px), as dashboard-panel's cells note read them until the grid had a part of its own."
+        }
+    ]
+}

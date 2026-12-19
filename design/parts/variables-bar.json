@@ -1,0 +1,117 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "variables-bar",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b",
+            "note": "variable_select and variable_toggle draw one variable each as the bar's chip: control-sm tall on field in a 1px border at radius-control, the label 8 across on secondary in text.xs at medium weight and muted-foreground with a border rule after it, then a bare small Select at least 96 wide or a small Switch 8 in from either side. What drift names is left."
+        },
+        "sokkel-tui": {"state": "missing", "as_of": "f668d06"}
+    },
+    "summary": "The bar across a dashboard's top: its variables, which filter every panel, as labeled chips (a dropdown of choices or a toggle), and at its end the app's controls, such as the time range (parts/time-range-picker) and refreshing (parts/refresh-control). Each chip is one control-sm tall box: the variable's name on the secondary ground, a rule, then a bare select or a small switch. The bar wraps on a narrow screen, the end group keeping to the end of its line, and below md a chip grows to a finger's height.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/dashboard/VariablesBar.tsx",
+            "packages/core/src/components/ui/select.tsx",
+            "packages/core/src/components/ui/switch.tsx"
+        ]
+    },
+    "anatomy": {
+        "bar": "A row of the variables, then the end, 6 apart, wrapping onto more lines where it is narrow.",
+        "variable": "One variable as a chip: density.control-sm tall (at least a finger below md, its height then the select's), a 1px border edge at radius-control on field, clipping, text.xs; the label, then its control.",
+        "label": "The variable's name, the control's label: 8 across on secondary, in muted-foreground at weight 450, a 1px border rule at its end.",
+        "select": "A dropdown variable's control: parts/select's trigger at sm, bare (no edge, no ground, no corners), the chip's whole height, at least 96 wide, 8 before the value and 6 after the chevron, text.xs; its focus a 1px ring inside the chip.",
+        "choices": "The select's popup (parts/select's), lined up with the trigger's start rather than over the chosen item, its items in text.xs.",
+        "toggle": "A toggle variable's control: a small switch (switch-width-sm by switch-height-sm), 8 in from either side.",
+        "end": "The app's controls, at the end of the bar's last line (pushed there however short the line), 6 apart, wrapping among themselves."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "variables": {
+            "type": "rows",
+            "does": "The variables in order, each a select (id, label, value, options of value and label, onValueChange) or a toggle (id, label, checked, onCheckedChange).",
+            "sokkel-ui": "Variable, VariableOption"
+        },
+        "end": {"type": "node", "does": "The controls at the bar's end, such as the range picker and the refresh."}
+    },
+    "sizes": {
+        "bar": {"gap": 6},
+        "variable": {
+            "height": "density.control-sm",
+            "text": "text.xs",
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger"
+        },
+        "label": {"padX": 8},
+        "select": {
+            "minWidth": 96,
+            "text": "text.xs",
+            "note": "8 before the value, 6 after the chevron, no padding top or bottom."
+        },
+        "toggle": {"padX": 8},
+        "end": {"gap": 6}
+    },
+    "layout": {
+        "selectStart": {"value": 8, "note": "The bare select's padding before its value."},
+        "selectEnd": {"value": 6, "note": "The bare select's padding after its chevron."}
+    },
+    "states": {
+        "rest": {"means": "Each variable's name and its choice or switch."},
+        "focus": {
+            "means": "Keyboard focus on a select: a 1px ring in ring inside the chip; on a switch, the switch's own focus outline.",
+            "on": "keyboard",
+            "reached": "Tab"
+        },
+        "open": {
+            "means": "A select's choices open under it, lined up with its start.",
+            "reached": "a press on the select, or its keys"
+        }
+    },
+    "pieces": {
+        "variable": {"rest": {"ground": "field", "edge": "border", "radius": "radius-control", "text": "text.xs"}},
+        "label": {
+            "rest": {
+                "ground": "secondary",
+                "ink": "muted-foreground",
+                "rule": "border",
+                "weight": 450,
+                "note": "The rule 1 wide at its end.",
+                "text": "text.xs"
+            }
+        },
+        "select": {
+            "rest": {"ground": "none", "text": "text.xs", "note": "No edge and square corners, inside the chip."},
+            "focus": {"ring": {"color": "ring", "width": 1, "inset": "all"}}
+        }
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches each variable's select or switch in turn, then the end's controls."},
+        {
+            "keys": ["Enter", "Space", "ArrowDown"],
+            "does": "Opens the select's choices, its keys then parts/select's; a choice filters every panel.",
+            "when": "a select has focus"
+        },
+        {"keys": ["Space"], "does": "Turns the toggle on or off.", "when": "a switch has focus"}
+    ],
+    "words": {},
+    "messages": {},
+    "appText": {"variables": "Each variable's label and its choices' labels.", "end": "The end's controls."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The label is a label element for the select's trigger or the switch, so a press on the name focuses the control and a screen reader names it.",
+            "The select's popup opens with alignItemWithTrigger off, under the trigger at its start, as a menu does, rather than over the chosen item."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the bar",
+            "spec": "bar: the variables 6 apart, wrapping, with the end's controls at the end of the last line, 6 apart.",
+            "today": "As of ec8e76b, there is no bar: variable_select and variable_toggle each draw one chip where the app lays it, and the app places the range and the refresh itself."
+        }
+    ]
+}
