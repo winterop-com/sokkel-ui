@@ -42,7 +42,8 @@ import { SERIES_SCOPE_DIALOG_WORDS, type SeriesAction } from '@winterop-com/sokk
 import { CALL_TILE_WORDS, CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { CHART_LEGEND_WORDS, ChartLegend } from '@winterop-com/sokkel-ui-charts/ChartLegend'
 import { CHART_WORDS, KINDS } from '@winterop-com/sokkel-ui-charts/kinds'
-import { PANEL_WORDS } from '@winterop-com/sokkel-ui-charts/dashboard/series'
+import { BarGauge } from '@winterop-com/sokkel-ui-charts/dashboard/BarGauge'
+import { PANEL_CHART_WORDS, PANEL_WORDS } from '@winterop-com/sokkel-ui-charts/dashboard/series'
 import {
     COMMAND_PALETTE_WORDS,
     CommandPalette,
@@ -6687,6 +6688,7 @@ const CHART_CATEGORIES = chartSource('kinds/categories.ts')
 const TIME_SERIES_PANEL = chartSource('dashboard/TimeSeriesPanel.tsx')
 const CANDLESTICK = chartSource('kinds/candlestick.ts')
 const WATERFALL_TONES = chartSource('kinds/legend-waterfall.ts')
+const CHART_KIND_SPEC = chartSource('kinds/spec.ts')
 
 /** The classes a panel's content takes while it loads long enough to dim (`LoadingOverlay`, after its delay). */
 const DIMMED = literalAfter(LOADERS, 'long &&')
@@ -6759,6 +6761,11 @@ const CHART_ON: Record<string, string[]> = {
 
 /** A literal number after a pattern in a source, as a string. */
 const literalIn = (text: string, pattern: RegExp) => pattern.exec(text)?.[1]
+/** A percent literal in a source as a share: `'88%'` is 0.88. */
+const shareIn = (text: string, pattern: RegExp, group = 1) => {
+    const found = pattern.exec(text)?.[group]
+    return found === undefined ? undefined : String(Number(found) / 100)
+}
 
 /** The token a candlestick's rises or falls take: the waterfall's tone for the word, where the candlestick reads those tones. */
 const candleTone = (word: 'rise' | 'fall') =>
@@ -6784,7 +6791,12 @@ const CHART_ADAPTER: Adapter = {
         ...Object.keys(CHART_WORDS).map((key) => [key, `CHART_WORDS.${key}`]),
         ...Object.keys(CHART_LEGEND_WORDS).map((key) => [`legend.${key}`, `CHART_LEGEND_WORDS.${key}`]),
     ]),
-    options: { kind: Object.keys(KINDS) },
+    options: {
+        kind: Object.keys(KINDS),
+        stack: propValues(CHART_KIND_SPEC, 'ChartSpec', 'stack'),
+        gap: propValues(CHART_KIND_SPEC, 'ChartSpec', 'gap'),
+        fill: propValues(CHART_KIND_SPEC, 'ChartSpec', 'fill'),
+    },
     size: (size) => {
         const { shown } = LEGENDS()
         if (size in TOOLTIP_PIECES) return TOOLTIP_PIECES[size]()
@@ -6868,6 +6880,11 @@ const CHART_ADAPTER: Adapter = {
             sliceEdge: () => literalIn(CHART_THEME, /pie: \{\s*itemStyle: \{ borderColor: look\.card, borderWidth: (\d+) \}/),
             candleWidth: () => literalIn(CANDLESTICK, /const WIDEST = (\d+)/),
             averageWidth: () => literalIn(CANDLESTICK, /lineStyle: \{ color: averageColor\[index\], width: ([\d.]+) \}/),
+            stackEdge: () =>
+                literalIn(CHART_CATEGORIES, /groups\[index\] === undefined \? \{\} : \{ borderColor: look\.card, borderWidth: (\d+) \}/),
+            tightGap: () => shareIn(CHART_CATEGORIES, /gap === 'tight' \? \{ barCategoryGap: '(\d+)%', barMaxWidth: \d+ \}/),
+            stackedGap: () => shareIn(CHART_CATEGORIES, /: stacked \? \{ barCategoryGap: '(\d+)%' \}/),
+            baselineHeight: () => literalIn(CHART_CATEGORIES, /barMinHeight: (\d+)/),
         }),
 }
 
@@ -7209,6 +7226,189 @@ const TIME_SERIES_PANEL_ADAPTER: Adapter = {
             thresholdLineWidth: () => literalIn(CHART_AXES, /lineStyle: \{ color, type: 'dashed', width: ([\d.]+) \}/),
             referenceWidth: () => literalIn(CHART_CATEGORIES, /dashed \? \{ color, width: ([\d.]+), type: 'dashed' \}/),
             solidFill: () => literalIn(CHART_CATEGORIES, /opacity: stack === undefined \? ([\d.]+) :/),
+        }),
+}
+
+// The chart family's second stage: the gauge panel, the bar gauge and the heatmap panel
+
+const GAUGE_PANEL = chartSource('dashboard/GaugePanel.tsx')
+const GAUGE = chartSource('kinds/gauge.ts')
+const BAR_GAUGE = chartSource('dashboard/BarGauge.tsx')
+const HEATMAP_PANEL = chartSource('dashboard/HeatmapPanel.tsx')
+
+/** One dial shape's line of GEOMETRY in kinds/gauge.ts: its start and end angles, its center down, its band's and its arc's radius. */
+const DIAL_GEOMETRY = /\n\s+arc: \{ startAngle: (-?\d+), endAngle: (-?\d+), center: \['50%', '(\d+)%'\], band: '(\d+)%', arc: '(\d+)%' \}/
+/** The arc dial's places in PLACES: the figure's alone, the figure's over a label, and the label's. */
+const DIAL_PLACES = /\n\s+arc: \{ figure: '(-?\d+)%', labeled: '(-?\d+)%', title: '(-?\d+)%' \}/
+/** The color a panel's dial or bars take where no threshold gives one: the `color` prop's default. */
+const defaultColorIn = (text: string) => /\n\s+color = '([a-z0-9-]+)',/.exec(text)?.[1]
+
+const GAUGE_PANEL_ADAPTER: Adapter = {
+    wordObjects: { PANEL_CHART_WORDS },
+    complete: [],
+    words: { chart: 'PANEL_CHART_WORDS.gauge' },
+    options: { dial: unionOf(CHART_KIND_SPEC, 'GaugeDial'), span: Object.keys(SPAN) },
+    size: (size) =>
+        size === 'dial' ? { layers: [/bodyClassName=\{cn\('([^']+)', bodyClassName\)\}/.exec(GAUGE_PANEL)?.[1] ?? ''], on: [] } : undefined,
+    paint: (_, name) => {
+        const color = defaultColorIn(GAUGE_PANEL)
+        switch (name) {
+            case 'track':
+                return drawnAs(
+                    lookClass(GAUGE, /axisLine: \{ lineStyle: \{ width: half \? \d+ : \d+, color: \[\[1, look\.(\w+)\]\] \} \}/, 'border-'),
+                )
+            case 'progress':
+                return drawnAs(
+                    /progress: \{ show: true, [^\n]*itemStyle: \{ color: tone \} \}/.test(GAUGE) && color !== undefined
+                        ? `border-${color}`
+                        : '',
+                )
+            case 'figure':
+                return drawnAs(/color: tone,\s+formatter:/.test(GAUGE) && color !== undefined ? `text-${color}` : '')
+            case 'label':
+                return drawnAs(lookClass(GAUGE, /const title = \{[^}\n]*color: look\.(\w+) \}/, 'text-'))
+            case 'band':
+                return drawnAs(/steps\.length === 0 \? \[\{ color: tone \}\]/.test(GAUGE) && color !== undefined ? `border-${color}` : '')
+            default:
+                return undefined
+        }
+    },
+    effect: () => skip('the gauge panel states no effects'),
+    keys: {},
+    more: () =>
+        layoutChecks('gauge-panel', {
+            phoneHeight: () => numberIn(GAUGE_PANEL, /max-md:h-(\d+)/, 'step'),
+            startAngle: () => DIAL_GEOMETRY.exec(GAUGE)?.[1],
+            endAngle: () => DIAL_GEOMETRY.exec(GAUGE)?.[2],
+            centerY: () => shareIn(GAUGE, DIAL_GEOMETRY, 3),
+            bandRadius: () => shareIn(GAUGE, DIAL_GEOMETRY, 4),
+            arcRadius: () => shareIn(GAUGE, DIAL_GEOMETRY, 5),
+            bandWidth: () => literalIn(GAUGE, /name: 'thresholds',[\s\S]*?axisLine: \{ lineStyle: \{ width: (\d+), color: band \} \}/),
+            arcWidth: () => literalIn(GAUGE, /lineStyle: \{ width: half \? \d+ : (\d+), color: \[\[1, look\.grid\]\] \}/),
+            halfWidth: () => literalIn(GAUGE, /lineStyle: \{ width: half \? (\d+) : \d+, color: \[\[1, look\.grid\]\] \}/),
+            figureOffset: () => shareIn(GAUGE, DIAL_PLACES, 1),
+            labelOffset: () => shareIn(GAUGE, DIAL_PLACES, 3),
+            statText: () =>
+                /fontSize: small \? look\.size\.statSmall : look\.size\.stat,/.test(GAUGE) &&
+                /stat: pixels\('chart-stat-size', \d+\)/.test(CHART_LOOK)
+                    ? 'chart-stat-size'
+                    : undefined,
+            labelText: () =>
+                /const title = \{ show: label !== undefined, fontSize: look\.size\.label,/.test(GAUGE) &&
+                /label: pixels\('chart-text-size', \d+\)/.test(CHART_LOOK)
+                    ? 'chart-text-size'
+                    : undefined,
+            pointerLength: () => shareIn(GAUGE, /icon: 'triangle', length: '(\d+)%'/),
+            needleLength: () => shareIn(GAUGE, /pointer: \{ show: true, length: '(\d+)%', width: \d+,/),
+            majorTick: () => literalIn(GAUGE, /splitLine: \{ show: true, distance: \d+, length: (\d+),/),
+            minorTick: () => literalIn(GAUGE, /axisTick: \{ show: true, distance: \d+, length: (\d+),/),
+            tickLabelInset: () => literalIn(GAUGE, /axisLabel: \{\s*show: true,\s*distance: (\d+),/),
+        }),
+}
+
+/** A class that paints with the row's run-time tone, `bg-(--tone)`, as the class its tone's token would take. */
+const toned = (classes: string, tone: string | undefined) => (tone === undefined ? classes : classes.replaceAll('(--tone)', tone))
+const barGauge = (mode: 'gradient' | 'basic') =>
+    draw(BarGauge, {
+        title: 'Worker load',
+        unit: '%',
+        mode,
+        bars: [
+            { name: 'worker-1', value: 34 },
+            { name: 'worker-2', value: null },
+        ],
+    })
+const BAR_GAUGES = once(() => ({ basic: barGauge('basic') }))
+/** Each piece of a bar gauge's first row, by its name in the spec, its tone put in for `--tone`. */
+const barGaugePieces = (gauge: El[]): Record<string, Where | undefined> => {
+    const row = byTag(gauge, 'li')
+    const tone = /--tone:var\(--([a-z0-9-]+)\)/.exec(row?.attrs.style ?? '')?.[1]
+    const inRow = gauge.filter((element) => element.parent === row)
+    const track = inRow.find((element) => element.attrs.role === 'meter')
+    const bar = gauge.find((element) => element.parent === track)
+    const at = (element: El | undefined) => (element === undefined ? undefined : drawnAs(toned(classesOf(element), tone)))
+    return {
+        list: pieceWhere(startingWith(gauge, 'flex flex-col gap-1.5')),
+        row: pieceWhere(row),
+        name: at(inRow[0]),
+        track: pieceWhere(track),
+        bar: at(bar),
+        figure: at(inRow[2]),
+    }
+}
+
+const BAR_GAUGE_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: { mode: propValues(BAR_GAUGE, 'BarGaugeProps', 'mode'), span: Object.keys(SPAN) },
+    size: (size) => barGaugePieces(BAR_GAUGES().basic)[size],
+    paint: (_, name) => barGaugePieces(BAR_GAUGES().basic)[name],
+    effect: () => skip('the bar gauge states no effects'),
+    keys: {},
+    more: () =>
+        layoutChecks('bar-gauge', {
+            nameWidth: () => numberIn(BAR_GAUGE, /grid-cols-\[minmax\(0,([\d.]+)rem\)_/, 'rem'),
+            figureMinWidth: () => numberIn(BAR_GAUGE, /"min-w-(\d+) text-right/, 'step'),
+            trackCorner: () => literalIn(BAR_GAUGE, /rounded-\[calc\(var\(--radius\)\*([\d.]+)\)\]/),
+            gradientFrom: () => shareIn(BAR_GAUGE, /color-mix\(in_oklab,var\(--tone\)_(\d+)%,transparent\)/),
+        }),
+}
+
+/** A one-token scale's colors (look.ramp): its first share into the card, how many it steps through, and the panel's own token. */
+const RAMP = /Math\.round\((\d+) \+ \((\d+) \* index\) \/ Math\.max\(1, steps - 1\)\)/
+const rampMix = (share: number) => {
+    const token = /\n\s+scale = '([a-z0-9-]+)',/.exec(HEATMAP_PANEL)?.[1]
+    if (token === undefined || !/look\.ramp\(scale, \d+\)/.test(CHART_CATEGORIES)) return ''
+    return share >= 100 ? `bg-${token}` : `bg-[color-mix(in_oklab,var(--${token})_${String(share)}%,var(--card))]`
+}
+const HEATMAP_SERIES =
+    /type: 'heatmap',\s+data: cells,\s+itemStyle: \{ borderColor: look\.(\w+), borderWidth: (\d+), borderRadius: look\.corner \},\s+emphasis: \{ itemStyle: \{ borderColor: look\.(\w+) \} \}/
+const HEATMAP_MAP = /visualMap: \{[\s\S]*?\n\s+\},\n\s+series:/
+
+const HEATMAP_PANEL_ADAPTER: Adapter = {
+    wordObjects: { PANEL_CHART_WORDS, PANEL_FIELD_WORDS },
+    complete: ['PANEL_FIELD_WORDS'],
+    words: {
+        chart: 'PANEL_CHART_WORDS.heatmap',
+        category: 'PANEL_FIELD_WORDS.category',
+        series: 'PANEL_FIELD_WORDS.series',
+        value: 'PANEL_FIELD_WORDS.value',
+    },
+    options: { firstRow: propValues(HEATMAP_PANEL, 'HeatmapPanelProps', 'firstRow'), span: Object.keys(SPAN) },
+    size: (size) => (size === 'chart' ? { layers: [/bodyClassName = '([^']+)'/.exec(HEATMAP_PANEL)?.[1] ?? ''], on: [] } : undefined),
+    paint: (_, name, state) => {
+        const ramp = RAMP.exec(CHART_LOOK)
+        const first = ramp === null ? undefined : Number(ramp[1])
+        const last = ramp === null ? undefined : Number(ramp[1]) + Number(ramp[2])
+        const series = HEATMAP_SERIES.exec(CHART_CATEGORIES)
+        const edge = (field: string | undefined) =>
+            field === undefined || LOOK_COLORS[field] === undefined ? '' : `border-${LOOK_COLORS[field]}`
+        if (name === 'cell') {
+            if (state === 'hover') return drawnAs(edge(series?.[3]))
+            if (state === 'highest') return drawnAs(last === undefined ? '' : rampMix(last))
+            return drawnAs(first === undefined ? '' : rampMix(first), edge(series?.[1]))
+        }
+        if (name === 'scale')
+            return drawnAs(
+                /visualMap: \{ textStyle: text,/.test(CHART_THEME)
+                    ? lookClass(CHART_THEME, /const text = \{[^}]*color: look\.(\w+),/, 'text-')
+                    : '',
+            )
+        return undefined
+    },
+    effect: () => skip('the heatmap panel states no effects'),
+    keys: {},
+    more: () =>
+        layoutChecks('heatmap-panel', {
+            cellEdge: () => HEATMAP_SERIES.exec(CHART_CATEGORIES)?.[2],
+            scaleWidth: () => literalIn(HEATMAP_MAP.exec(CHART_CATEGORIES)?.[0] ?? '', /itemWidth: (\d+),/),
+            scaleHeight: () => literalIn(HEATMAP_MAP.exec(CHART_CATEGORIES)?.[0] ?? '', /itemHeight: (\d+),/),
+            scaleTop: () => literalIn(HEATMAP_MAP.exec(CHART_CATEGORIES)?.[0] ?? '', /\n\s+top: (\d+),/),
+            scaleGap: () => literalIn(HEATMAP_MAP.exec(CHART_CATEGORIES)?.[0] ?? '', /textGap: (\d+),/),
+            gridEnd: () => literalIn(CHART_CATEGORIES, /right: spec\.showScale === true \? (\d+) :/),
+            rampSteps: () => literalIn(CHART_CATEGORIES, /look\.ramp\(scale, (\d+)\)/),
+            rampFrom: () => RAMP.exec(CHART_LOOK)?.[1],
         }),
 }
 
@@ -17141,6 +17341,9 @@ const ADAPTERS: Record<string, Adapter> = {
     'dashboard-panel': DASHBOARD_PANEL_ADAPTER,
     'stat-panel': STAT_PANEL_ADAPTER,
     'time-series-panel': TIME_SERIES_PANEL_ADAPTER,
+    'gauge-panel': GAUGE_PANEL_ADAPTER,
+    'bar-gauge': BAR_GAUGE_ADAPTER,
+    'heatmap-panel': HEATMAP_PANEL_ADAPTER,
     'code-editor': CODE_EDITOR_ADAPTER,
     'date-field': DATE_FIELD_ADAPTER,
     banner: BANNER_ADAPTER,
