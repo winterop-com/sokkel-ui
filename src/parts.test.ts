@@ -28,7 +28,7 @@ import { BOARD_COLUMN_WORDS, BoardColumn, BoardColumnHead } from '@winterop-com/
 import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
 import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
-import { CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
+import { CallStage, CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
 import { Agenda, AGENDA_WORDS } from '@winterop-com/sokkel-ui/calendar/Agenda'
 import {
     RepeatField,
@@ -186,7 +186,8 @@ import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorF
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
 import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
-import { DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
+import { DepartureBoard, DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
+import { LineBadge, type LineHue } from '@winterop-com/sokkel-ui/LineBadge'
 import { ServiceNotice, SERVICE_NOTICE_WORDS } from '@winterop-com/sokkel-ui/ServiceNotice'
 import { AssetGrid, ASSET_GRID_WORDS, gridStep, type AssetGridProps } from '@winterop-com/sokkel-ui/AssetGrid'
 import { TOUR_WORDS, Tour } from '@winterop-com/sokkel-ui/Tour'
@@ -256,8 +257,8 @@ import { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'
 import { MAP_COORDINATES_WORDS, MapCoordinates, scaleBar } from '@winterop-com/sokkel-ui-maps/MapCoordinates'
 import { MAP_FOLLOW_WORDS, MapFollow } from '@winterop-com/sokkel-ui-maps/MapFollow'
 import { MAP_GO_TO_WORDS, MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
-import { MAP_AREA_WORDS } from '@winterop-com/sokkel-ui-maps/MapArea'
-import { MAP_SEARCH_WORDS } from '@winterop-com/sokkel-ui-maps/MapSearch'
+import { boxArea, MapArea, MAP_AREA_WORDS } from '@winterop-com/sokkel-ui-maps/MapArea'
+import { MapSearch, MAP_SEARCH_WORDS } from '@winterop-com/sokkel-ui-maps/MapSearch'
 import { MAP_RULER_WORDS, MapRuler } from '@winterop-com/sokkel-ui-maps/MapRuler'
 import { TRACK_WORDS, TrackLayer, type Track, type TrackLayerProps } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { MapContext, type MapContextValue } from '../packages/maps/src/context'
@@ -11978,6 +11979,8 @@ function fakeMap(): FakeMap {
     const images: FakeMap['images'] = new Map()
     const calls: FakeMap['calls'] = []
     const container = document.createElement('div')
+    const canvas = document.createElement('canvas')
+    container.append(canvas)
     let bearing = 0
     const matches = (filter: unknown, properties: Record<string, unknown>): boolean => {
         if (!Array.isArray(filter)) return true
@@ -11996,6 +11999,8 @@ function fakeMap(): FakeMap {
         getZoom: () => 6,
         getCenter: () => ({ lng: 0, lat: 0 }),
         getContainer: () => container,
+        getCanvas: () => canvas,
+        getCanvasContainer: () => container,
         project: ([lng, lat]: [number, number]) => ({ x: lng * 100, y: -lat * 100 }),
         unproject: ([x, y]: [number, number]) => ({ lng: x / 100, lat: -y / 100 }),
         easeTo: (options: Record<string, unknown>) => {
@@ -12552,19 +12557,42 @@ const MAP_GO_TO_ADAPTER: Adapter = {
     ],
 }
 
-// Map area (preview)
+// Map area
 
 const MAP_AREA = MAPS_SOURCE('MapArea.tsx')
-/** Whether the map area's source handles a key: preview, so its keys are read in the source rather than pressed. */
+/** Whether the map area's source handles a key: its keys are read in the source rather than pressed. */
 const areaHandles = (pattern: RegExp, missing: string) => (pattern.test(MAP_AREA) ? true : missing)
+/** A box drawn about the middle of the fake map, whose handles stand over it. */
+const HARBOR_BOX = boxArea([5.3, 60.4], [5.4, 60.35])
+const AREAS = once(() => ({
+    rest: drawLayer(createElement(MapArea, {})),
+    drawing: drawLayer(createElement(MapArea, { defaultActive: true })),
+    drawn: drawLayer(createElement(MapArea, { defaultArea: HARBOR_BOX })),
+}))
+/** An area's layer on the fake map, by the end of its id: `-fill`, `-casing` or `-edge`. */
+const areaLayer = (fake: FakeMap, suffix: string) => [...fake.layers.values()].find((layer) => layer.id.endsWith(suffix))
+const areaHandle = (elements: El[], key: string) => elements.find((element) => element.attrs['data-area-handle'] === key)
 const MAP_AREA_ADAPTER: Adapter = {
     wordObjects: { MAP_AREA_WORDS },
     complete: ['MAP_AREA_WORDS'],
     words: Object.fromEntries(Object.keys(MAP_AREA_WORDS).map((key) => [key, `MAP_AREA_WORDS.${key}`])),
     options: { shape: mapUnion('MapArea.tsx', 'MapAreaShape'), corner: MAP_CORNERS },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size) =>
+        size === 'button'
+            ? pieceWhere(mapButton(AREAS().rest.elements))
+            : size === 'handle'
+              ? pieceWhere(areaHandle(AREAS().drawn.elements, 'northwest'))
+              : undefined,
+    paint: (_, name, state) => {
+        if (name === 'button')
+            return pieceWhere(
+                mapButton((state === 'drawing' ? AREAS().drawing : AREAS().rest).elements),
+                state === 'hover' ? ['hover'] : [],
+            )
+        if (name === 'handle') return pieceWhere(areaHandle(AREAS().drawn.elements, 'northwest'))
+        return skip('maplibre paints the area on its canvas: read from its style layers in more')
+    },
+    effect: () => skip('a map area states no effects'),
     keys: {
         "Enter (drawing, and the map has focus, or nothing has where the map takes none (sokkel-egui's proposal f10))": () =>
             areaHandles(/event\.key !== 'Enter'/, 'no Enter handled while drawing'),
@@ -12574,26 +12602,66 @@ const MAP_AREA_ADAPTER: Adapter = {
         'Delete, Backspace (a handle has focus)': () =>
             areaHandles(/event\.key === 'Delete' \|\| event\.key === 'Backspace'/, 'no Delete or Backspace handled on a handle'),
     },
+    more: () => {
+        const { fake, elements } = AREAS().drawn
+        const fill = areaLayer(fake, '-fill')
+        const casing = areaLayer(fake, '-casing')
+        const edge = areaLayer(fake, '-edge')
+        const handles = elements.filter((element) => element.attrs['data-area-handle'] !== undefined)
+        return [
+            ...mapPaintChecks('map-area', 'area', 'rest', {
+                ground: mapColor(fill?.paint?.['fill-color'], fill?.paint?.['fill-opacity']),
+                edge: mapColor(edge?.paint?.['line-color']),
+            }),
+            check(
+                'anatomy.area (its edge 2 wide over a 4 wide casing in card at 80 percent)',
+                '2 4 card/80',
+                `${String(edge?.paint?.['line-width'])} ${String(casing?.paint?.['line-width'])} ${mapColor(casing?.paint?.['line-color'], casing?.paint?.['line-opacity'])}`,
+            ),
+            check(
+                "anatomy.handle (a box's four corners on radius-mini, its middle round)",
+                'northwest:radius-mini northeast:radius-mini southeast:radius-mini southwest:radius-mini move:radius-full',
+                handles
+                    .map((handle) => `${handle.attrs['data-area-handle']}:${String(resolve([classesOf(handle)], [], READ.radius))}`)
+                    .join(' '),
+            ),
+            check(
+                "anatomy.handle (the surface's elevation)",
+                'elevation-surface',
+                /\bshadow-surface\b/.test(classesOf(handles[0])) ? 'elevation-surface' : classesOf(handles[0]),
+            ),
+        ]
+    },
 }
 
-// Map search (preview)
+// Map search
 
 const MAP_SEARCH = MAPS_SOURCE('MapSearch.tsx')
 /** The map search stands on the page search, whose own checks press these keys. */
 const onSearch = () => (/<Search\b/.test(MAP_SEARCH) ? true : 'it no longer stands on Search, which handles these keys')
+const MAP_SEARCHES = once(() => drawMap(createElement(MapSearch, { search: () => [] })))
+/** The map search's card: the box the page search stands in. */
+const mapSearchCard = () => MAP_SEARCHES().find((element) => /\bw-56\b/.test(classesOf(element)))
 const MAP_SEARCH_ADAPTER: Adapter = {
     wordObjects: { MAP_SEARCH_WORDS },
     complete: ['MAP_SEARCH_WORDS'],
     words: Object.fromEntries(Object.keys(MAP_SEARCH_WORDS).map((key) => [key, `MAP_SEARCH_WORDS.${key}`])),
     options: { corner: MAP_CORNERS },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: () => pieceWhere(mapSearchCard()),
+    paint: (_, name) => (name === 'container' ? pieceWhere(mapSearchCard()) : undefined),
+    effect: () => skip('a map search states no effects'),
     keys: {
         'ArrowDown, ArrowUp (the field has focus)': onSearch,
         'Enter (the field has focus and places are listed)': onSearch,
         'Escape (the field has focus)': onSearch,
     },
+    more: () => [
+        check(
+            "anatomy.container (the surface's elevation)",
+            'elevation-surface',
+            /\bshadow-surface\b/.test(classesOf(mapSearchCard())) ? 'elevation-surface' : classesOf(mapSearchCard()),
+        ),
+    ],
 }
 
 // Map follow
@@ -17232,22 +17300,67 @@ const callStageScrolls = (): true | string =>
         ? true
         : 'the filled stage does not take focus to scroll'
 
+/** A stage of two people and a bar, held or filled, and its pieces: the stage, its scrolling box, the tiles' grid and the bar's room. */
+function callStagePieces(fill = false) {
+    const drawn = draw(CallStage, {
+        fill,
+        bar: createElement('span', {}, 'bar'),
+        children: [createElement('span', { key: 'ada' }, 'ada'), createElement('span', { key: 'grace' }, 'grace')],
+    })
+    const scroll = drawn.find((element) => element.attrs['data-slot'] === 'call-stage-scroll')
+    return {
+        stage: drawn.find((element) => element.attrs['data-slot'] === 'call-stage'),
+        scroll,
+        tiles: drawn.find((element) => element.parent === scroll && /\bgrid\b/.test(classesOf(element))),
+        bar: drawn.find((element) => element.attrs['data-slot'] === 'call-stage-bar'),
+    }
+}
+
 const CALL_STAGE_ADAPTER: Adapter = {
     wordObjects: { CALL_STAGE_WORDS },
     complete: ['CALL_STAGE_WORDS'],
     words: { label: 'CALL_STAGE_WORDS.label' },
     options: {},
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        const pieces = callStagePieces()
+        if (size === 'column') return skip("the least width is in the grid's track, a style: read in more")
+        // The bar stands in the stage's padding, so its distance from the sides and the foot is the stage's own.
+        if (size === 'bar') return pieceWhere(pieces.scroll)
+        if (key === 'radius') return pieceWhere(pieces.stage)
+        return pieceWhere(key === 'gap' ? pieces.tiles : pieces.scroll)
+    },
+    paint: (_, name, state) => {
+        if (name !== 'container') return undefined
+        if (state === 'focus') return pieceWhere(callStagePieces(true).scroll, ['focus-visible'])
+        return pieceWhere(callStagePieces().stage)
+    },
+    effect: () => skip('the call stage states no effects'),
     keys: {
         'Tab (fill)': callStageScrolls,
         'ArrowUp, ArrowDown (the filled stage has focus)': callStageScrolls,
         'PageUp, PageDown, Space (the filled stage has focus)': callStageScrolls,
         'Home, End (the filled stage has focus)': callStageScrolls,
     },
+    more: () => {
+        const held = callStagePieces()
+        const filled = callStagePieces(true)
+        return [
+            check(
+                'sizes.column.width (the least width of a column, in the grid track)',
+                '160',
+                numberIn(held.tiles?.attrs.style ?? '', /minmax\(max\(min\(([\d.]+)rem/, 'rem'),
+            ),
+            check('sizes.bar.padY (12 between the last row and the bar)', '12', lengthOn(held.bar, lengthOf('pt-'))),
+            check('sizes.bar.padY (12 above the foot while the tiles scroll)', '12', lengthOn(held.bar, lengthOf('bottom-'))),
+            check('sizes.stage.radius (none with fill)', 'none', resolve([classesOf(filled.stage)], [], READ.radius) ?? 'none'),
+            check('anatomy.container (the dark scheme in either scheme)', 'true', String(/(^|\s)dark(\s|$)/.test(classesOf(held.stage)))),
+        ]
+    },
 }
 
+/** A badge for line R10, drawn with the props given. */
+const lineBadge = (props: Partial<Parameters<typeof LineBadge>[0]> = {}) => draw(LineBadge, { code: 'R10', ...props })[0]
+const isLineSize = (size: string): size is 'sm' | 'md' | 'lg' => size === 'sm' || size === 'md' || size === 'lg'
 const LINE_BADGE_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -17261,10 +17374,67 @@ const LINE_BADGE_ADAPTER: Adapter = {
         ],
         size: [...(/export type LineBadgeSize = ([^\n]+)/.exec(LINE_BADGE)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        if (!isLineSize(size)) return undefined
+        if (key === 'text') return skip('the code at 500, a plain size at a weight of its own: checked under more')
+        return pieceWhere(lineBadge({ size }))
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        if (name === 'none') return pieceWhere(lineBadge())
+        const hue = /^hue-(.+)$/.exec(name)?.[1]
+        if (hue === undefined) return undefined
+        return pieceWhere(lineBadge({ hue: (/^\d$/.test(hue) ? Number(hue) : hue) as LineHue }))
+    },
     effect: () => skip('the line badge states no effects'),
     keys: {},
+    more: () => [
+        ...(['sm', 'md', 'lg'] as const).map((size) => {
+            const badge = lineBadge({ size })
+            const where = pieceWhere(badge)
+            const wanted = String(SPECS.get('line-badge')?.sizes?.[size]?.text)
+            return check(`sizes.${size}.text (at 500)`, wanted, where === undefined ? undefined : roleOf(where, [], wanted, '500'))
+        }),
+        check('anatomy.container (its code at 500)', '500', resolve([classesOf(lineBadge())], [], READ.weight)),
+    ],
+}
+
+/** A board of a departure on time, one cancelled, one in the critical tone and more left out, and its pieces. */
+function departureBoardPieces(size: 'md' | 'lg' = 'md') {
+    const drawn = draw(DepartureBoard, {
+        size,
+        clock: '12:04',
+        more: 3,
+        departures: [
+            { id: 'one', time: '12:05', line: { code: 'R10', hue: 1 }, destination: 'Harbor', via: ['Juniper', 'Larkspur'], track: '2' },
+            { id: 'two', time: '12:10', line: { code: 'R11', hue: 2 }, destination: 'Juniper', status: 'cancelled', note: 'Bus instead' },
+            { id: 'three', time: '12:15', destination: 'Larkspur', status: 'changed', tone: 'critical', track: '4' },
+        ],
+    })
+    const row = (id: number) => drawn.filter((element) => element.attrs['data-slot'] === 'departure')[id]
+    const inRow = (index: number, found: (element: El) => boolean) => {
+        const at = row(index)
+        return at === undefined ? undefined : drawn.find((element) => within(element, at) && found(element))
+    }
+    const rows = drawn.find((element) => element.attrs['data-slot'] === 'departure-board-rows')
+    return {
+        board: drawn.find((element) => element.attrs['data-slot'] === 'departure-board'),
+        grid: drawn.find((element) => element.parent?.attrs['data-slot'] === 'departure-board'),
+        head: drawn.find((element) => element.attrs['data-slot'] === 'departure-board-head'),
+        rows,
+        row: row(0),
+        time: inRow(0, (element) => element.parent === row(0) && element.tag === 'span'),
+        via: inRow(
+            0,
+            (element) => element.text.startsWith(DEPARTURE_BOARD_WORDS.via) && /\btext-muted-foreground\b/.test(classesOf(element)),
+        ),
+        status: inRow(1, (element) => element.attrs['aria-hidden'] !== undefined && element.text === DEPARTURE_BOARD_WORDS.cancelled),
+        statusCritical: inRow(2, (element) => element.attrs['aria-hidden'] !== undefined && element.text === DEPARTURE_BOARD_WORDS.changed),
+        mark: inRow(1, (element) => element.attrs['data-slot'] === 'departure-mark'),
+        markCritical: inRow(2, (element) => element.attrs['data-slot'] === 'departure-mark'),
+        more: drawn.find((element) => element.attrs['data-slot'] === 'departure-board-more'),
+        empty: draw(DepartureBoard, { departures: [] }).find((element) => element.tag === 'p'),
+    }
 }
 
 const DEPARTURE_BOARD_ADAPTER: Adapter = {
@@ -17286,10 +17456,60 @@ const DEPARTURE_BOARD_ADAPTER: Adapter = {
             (match) => match[1],
         ),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'md' && size !== 'lg') return undefined
+        const pieces = departureBoardPieces(size)
+        return pieceWhere(key === 'gap' ? pieces.grid : key === 'text' ? pieces.time : pieces.row)
+    },
+    paint: (_, name, state) => {
+        const pieces = departureBoardPieces()
+        const critical = state === 'critical'
+        switch (name) {
+            case 'container':
+                return pieceWhere(pieces.board)
+            case 'head':
+                return pieceWhere(pieces.head)
+            case 'row':
+                return pieceWhere(pieces.rows)
+            case 'status':
+                return pieceWhere(critical ? pieces.statusCritical : pieces.status)
+            case 'mark':
+                return pieceWhere(critical ? pieces.markCritical : pieces.mark)
+            case 'via':
+                return pieceWhere(pieces.via)
+            case 'empty':
+                return pieceWhere(pieces.empty)
+            case 'more':
+                return pieceWhere(pieces.more)
+            default:
+                return undefined
+        }
+    },
     effect: () => skip('the departure board states no effects'),
     keys: {},
+    more: () => {
+        const pieces = departureBoardPieces()
+        return [check('states.critical (its mark pulsing)', 'true', String(/\banimate-live\b/.test(classesOf(pieces.markCritical))))]
+    },
+}
+
+/** A notice of each kind, and its pieces: the mark, the folded times, a section's head and a link out. */
+function serviceNoticePieces(kind: 'incident' | 'work' | 'planned' = 'planned') {
+    const base = { title: 'Harbor – Juniper', kind, from: '12:00', to: '18:00', children: 'Closed.' }
+    const folded = draw(ServiceNotice, base)
+    const open = draw(ServiceNotice, {
+        ...base,
+        defaultOpen: true,
+        stations: ['Harbor', 'Juniper'],
+        links: [{ label: 'Trains', href: 'https://example.org/trains' }],
+    })
+    const notice = folded.find((element) => element.attrs['data-slot'] === 'service-notice')
+    return {
+        mark: folded.find((element) => element.parent === notice && element.attrs['aria-hidden'] !== undefined),
+        times: folded.find((element) => element.attrs['data-slot'] === 'unfoldable-summary'),
+        head: open.find((element) => element.tag === 'h3'),
+        link: open.find((element) => element.tag === 'a'),
+    }
 }
 
 const SERVICE_NOTICE_ADAPTER: Adapter = {
@@ -17297,8 +17517,17 @@ const SERVICE_NOTICE_ADAPTER: Adapter = {
     complete: ['SERVICE_NOTICE_WORDS'],
     words: Object.fromEntries(Object.keys(SERVICE_NOTICE_WORDS).map((key) => [key, `SERVICE_NOTICE_WORDS.${key}`])),
     options: { kind: ['incident', 'work', 'planned'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the service notice has no sizes'),
+    paint: (_, name, state) => {
+        if (name === 'mark') {
+            const pieces = serviceNoticePieces(state === 'incident' ? 'incident' : state === 'work' ? 'work' : 'planned')
+            const where = pieceWhere(pieces.mark)
+            return where === undefined ? undefined : { ...where, mark: markOf(pieces.mark) }
+        }
+        const pieces = serviceNoticePieces()
+        if (name === 'link') return pieceWhere(pieces.link, state === 'hover' ? ['hover'] : [])
+        return pieceWhere(name === 'times' ? pieces.times : name === 'head' ? pieces.head : undefined)
+    },
     effect: () => skip('the service notice states no effects'),
     keys: {
         'Enter, Space (its row has focus)': () => {
@@ -17428,6 +17657,24 @@ const ASSET_GRID_ADAPTER: Adapter = {
 /** A sample's `YYYY-MM-DD` as that day's local midnight; the spec's own words are said of Thursday 3 December 2026. */
 const sampleDay = (fill: Record<string, string | number>) => new Date(`${String(fill.date ?? '2026-12-03')}T00:00`)
 
+/** An agenda of today and tomorrow, and its pieces: a day's head, today's date, and the empty line. */
+function agendaPieces() {
+    const today = new Date(2026, 10, 16)
+    const drawn = draw(Agenda, {
+        days: [today, new Date(2026, 10, 17)],
+        now: new Date(2026, 10, 16, 9),
+        emptyDays: 'show',
+        events: [{ id: 'export', title: 'nightly-export', start: new Date(2026, 10, 16, 2), end: new Date(2026, 10, 16, 3) }],
+    })
+    const heads = drawn.filter((element) => element.tag === 'h3')
+    return {
+        head: heads[1],
+        todayHead: heads[0],
+        todayDate: drawn.find((element) => element.parent === heads[0] && element.tag === 'span'),
+        empty: draw(Agenda, { days: [today], events: [] }).find((element) => element.tag === 'p'),
+    }
+}
+
 const AGENDA_ADAPTER: Adapter = {
     wordObjects: { AGENDA_WORDS },
     complete: ['AGENDA_WORDS'],
@@ -17438,8 +17685,17 @@ const AGENDA_ADAPTER: Adapter = {
         empty: 'AGENDA_WORDS.empty',
     },
     options: { emptyDays: ['hide', 'show'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the agenda has no sizes'),
+    paint: (_, name, state) => {
+        const pieces = agendaPieces()
+        if (name === 'empty') return pieceWhere(pieces.empty)
+        if (name !== 'head') return undefined
+        if (state !== 'today') return pieceWhere(pieces.head)
+        // Today's date wears the primary ink, in the head's own classes.
+        return pieces.todayHead === undefined || pieces.todayDate === undefined
+            ? undefined
+            : { layers: [classesOf(pieces.todayHead), classesOf(pieces.todayDate)], on: [], around: ancestors(pieces.todayDate) }
+    },
     effect: () => skip('the agenda states no effects'),
     keys: {
         Tab: () => {
@@ -17504,8 +17760,15 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
         ],
     },
     options: { weekStartsOn: ['0', '1'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the repeat field has no sizes'),
+    paint: (_, name, state) => {
+        const drawn = draw(RepeatField, { id: 'repeat', value: CUSTOM_RULE, onValueChange: () => undefined, first: new Date(2026, 11, 3) })
+        if (name === 'summary') return pieceWhere(drawn.find((element) => element.tag === 'p' && element.attrs['aria-live'] === 'polite'))
+        if (name !== 'weekdays') return undefined
+        return pieceWhere(
+            drawn.find((element) => element.tag === 'button' && element.attrs['aria-pressed'] === (state === 'pressed' ? 'true' : 'false')),
+        )
+    },
     effect: () => skip('the repeat field states no effects'),
     keys: {
         Tab: () => {
@@ -17531,6 +17794,17 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
                 : 'no weekday toggle is a pressed button'
         },
     },
+    more: () => {
+        const drawn = draw(RepeatField, { id: 'repeat', value: CUSTOM_RULE, onValueChange: () => undefined, first: new Date(2026, 11, 3) })
+        const field = drawn.find((element) => element.attrs['data-slot'] === 'repeat-field')
+        const toggle = drawn.find((element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined)
+        const group = drawn.find((element) => element.attrs.role === 'group')
+        return layoutChecks('repeat-field', {
+            gap: () => lengthOn(field, READ.gap),
+            toggle: () => lengthOn(toggle, READ.square),
+            toggleGap: () => lengthOn(group, READ.gap),
+        })
+    },
 }
 
 const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
@@ -17548,8 +17822,8 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
         ],
     },
     options: { action: ['change', 'delete'], defaultScope: ['this', 'following', 'all'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the series scope dialog has no sizes'),
+    paint: () => skip('the series scope dialog paints nothing of its own'),
     effect: () => skip('the series scope dialog states no effects'),
     keys: {
         'ArrowDown, ArrowUp (the choices have focus)': skip(
