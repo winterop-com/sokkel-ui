@@ -97,9 +97,37 @@ export const PRESET_SPANS: Readonly<Record<string, readonly [word: 'lastHours' |
     '90d': ['lastDays', 90, 90],
 }
 
-/** How many days a preset reaches back: its own `days`, a default preset's span, or unknown. */
+/**
+ * How many days a preset covers: an absolute one's days from `from` to `to`, both counted whole, a
+ * relative one's own `days`, a default preset's span, or unknown.
+ */
 export function presetDays(preset: RangePreset): number | undefined {
+    if (preset.from !== undefined && preset.to !== undefined) return daysSpanned(preset.from, preset.to)
     return preset.days ?? (DEFAULT_PRESETS.includes(preset) ? PRESET_SPANS[preset.id]?.[2] : undefined)
+}
+
+/**
+ * The days a preset covers, each counted whole: an absolute preset's own `from` to `to`; a relative
+ * one's days (a part of one counting as its day) ending on `today`, or on `max` where that falls
+ * before today, so it reaches no day after `max`. Unknown for a relative preset whose days are not
+ * known. Its ends are days at midnight, as a custom range of whole days, so an app can resolve a
+ * preset the picker applied to the same days it measured.
+ */
+export function presetSpan(preset: RangePreset, today: Date, max?: Date): { from: Date; to: Date } | undefined {
+    if (preset.from !== undefined && preset.to !== undefined) return { from: dayOf(preset.from), to: dayOf(preset.to) }
+    const days = presetDays(preset)
+    if (days === undefined) return undefined
+    const end = max !== undefined && dayOf(max) < dayOf(today) ? dayOf(max) : dayOf(today)
+    return { from: addDays(end, 1 - Math.max(1, Math.ceil(days))), to: end }
+}
+
+/**
+ * Whether a preset keeps to the limits, measured by the days it covers (`presetSpan`): none before
+ * `min` or after `max`, and no more than `maxDays`. One whose days are unknown is taken to keep to them.
+ */
+export function presetFits(preset: RangePreset, today: Date, limits: RangeLimits): boolean {
+    const span = presetSpan(preset, today, limits.max)
+    return span === undefined || rangeFits(span.from, span.to, limits)
 }
 
 export const TIME_RANGE_WORDS: Omit<TimeRangeWords, 'range'> = {

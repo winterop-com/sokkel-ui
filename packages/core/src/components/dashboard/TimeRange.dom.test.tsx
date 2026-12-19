@@ -86,6 +86,50 @@ describe('TimeRangePicker held to the days an app can show', () => {
         expect(preset('This quarter')?.getAttribute('aria-disabled')).toBeNull()
     })
 
+    it('turns off a preset that would start before min, ending the relative ones on max where it falls before today', async () => {
+        const change = vi.fn()
+        // Today is the 20th and max the 15th: the last 30 days end on the 15th and would start on
+        // September 16th, a day before min; ending on the 20th they would have fitted.
+        await draw({ min: new Date(2026, 8, 17), max: new Date(2026, 9, 15), onValueChange: change })
+        expect(preset('Last 24 hours')?.getAttribute('aria-disabled')).toBeNull()
+        expect(preset('Last 7 days')?.getAttribute('aria-disabled')).toBeNull()
+        expect(preset('Last 30 days')?.getAttribute('aria-disabled')).toBe('true')
+        expect(preset('Last 90 days')?.getAttribute('aria-disabled')).toBe('true')
+        // Turned off by min, not by a length, so it is not described by a longest span.
+        expect(preset('Last 30 days')?.getAttribute('aria-describedby')).toBeNull()
+        act(() => preset('Last 30 days')?.click())
+        expect(change).not.toHaveBeenCalled()
+        expect(closed(day(15))).toBe(false)
+        expect(closed(day(16))).toBe(true)
+    })
+
+    it('keeps the relative presets that end on today when max is after it', async () => {
+        await draw({ min: new Date(2026, 8, 21), max: new Date(2026, 10, 30) })
+        expect(preset('Last 30 days')?.getAttribute('aria-disabled')).toBeNull()
+        expect(preset('Last 90 days')?.getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('turns off an absolute preset with a day outside min or max', async () => {
+        const change = vi.fn()
+        await draw({
+            min: new Date(2026, 7, 15),
+            max: new Date(2026, 9, 15),
+            onValueChange: change,
+            presets: [
+                { id: 'aug', label: 'August', from: new Date(2026, 7, 1), to: new Date(2026, 7, 31) },
+                { id: 'sep', label: 'September', from: new Date(2026, 8, 1), to: new Date(2026, 8, 30) },
+                { id: 'oct', label: 'October', from: new Date(2026, 9, 1), to: new Date(2026, 9, 31) },
+            ],
+        })
+        expect(preset('August')?.getAttribute('aria-disabled')).toBe('true')
+        expect(preset('September')?.getAttribute('aria-disabled')).toBeNull()
+        expect(preset('October')?.getAttribute('aria-disabled')).toBe('true')
+        act(() => preset('October')?.click())
+        expect(change).not.toHaveBeenCalled()
+        act(() => preset('September')?.click())
+        expect(change).toHaveBeenCalledWith({ preset: 'sep' })
+    })
+
     it('offers no day after max, and none further from a first day than maxDays reach', async () => {
         await draw({ max: new Date(2026, 9, 20), maxDays: 14 })
         expect(closed(day(20))).toBe(false)

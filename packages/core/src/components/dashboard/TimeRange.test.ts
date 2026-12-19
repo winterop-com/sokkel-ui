@@ -1,6 +1,19 @@
 import { describe, expect, test } from 'vitest'
 
-import { DEFAULT_PRESETS, atTime, closedDays, daysSpanned, presetDays, rangeFits, rangeLabel, sameRange, timeOfDay } from './TimeRange'
+import {
+    DEFAULT_PRESETS,
+    atTime,
+    closedDays,
+    daysSpanned,
+    presetDays,
+    presetFits,
+    presetSpan,
+    rangeFits,
+    rangeLabel,
+    sameRange,
+    timeOfDay,
+    type RangePreset,
+} from './TimeRange'
 
 describe('a custom range for a reader', () => {
     test('names both days and the year once', () => {
@@ -62,5 +75,46 @@ describe('the days a custom range may cover', () => {
         expect(DEFAULT_PRESETS.map(presetDays)).toEqual([1 / 24, 1, 7, 30, 90])
         expect(presetDays({ id: 'week', label: 'This week', days: 7 })).toBe(7)
         expect(presetDays({ id: '7d', label: 'Seven days' })).toBeUndefined()
+        expect(presetDays({ id: 'q3', label: 'Q3', from: new Date(2026, 6, 1), to: new Date(2026, 8, 30) })).toBe(92)
+    })
+})
+
+describe('the days a preset covers', () => {
+    const october = (date: number, hours = 0) => new Date(2026, 9, date, hours)
+    const [hour, day, week, month, quarter] = DEFAULT_PRESETS as [RangePreset, RangePreset, RangePreset, RangePreset, RangePreset]
+    const september = { id: 'sep', label: 'September', from: new Date(2026, 8, 1), to: new Date(2026, 8, 30) }
+
+    test('ends a relative preset on today, its days counted whole', () => {
+        expect(presetSpan(week, october(20, 14))).toEqual({ from: october(14), to: october(20) })
+        expect(presetSpan(day, october(20, 14))).toEqual({ from: october(20), to: october(20) })
+        expect(presetSpan(hour, october(20, 14))).toEqual({ from: october(20), to: october(20) })
+        expect(presetSpan({ id: 'quarter', label: 'This quarter' }, october(20))).toBeUndefined()
+    })
+
+    test('ends a relative preset on max where it falls before today, keeping its length', () => {
+        expect(presetSpan(week, october(20), october(15, 9))).toEqual({ from: october(9), to: october(15) })
+        expect(presetSpan(week, october(20), october(25))).toEqual({ from: october(14), to: october(20) })
+    })
+
+    test("keeps an absolute preset's own days, wherever today is", () => {
+        expect(presetSpan(september, october(20), october(15))).toEqual({ from: new Date(2026, 8, 1), to: new Date(2026, 8, 30) })
+    })
+
+    test('turns off a preset that starts before min, rather than shortening it', () => {
+        const limits = { min: new Date(2026, 8, 16), max: october(15) }
+        expect(presetFits(month, october(20), limits)).toBe(true)
+        expect(presetFits(quarter, october(20), limits)).toBe(false)
+        // The same 30 days ending today rather than on the 15th would start on September 21st.
+        expect(presetFits(month, october(20), { min: new Date(2026, 8, 17), max: october(15) })).toBe(false)
+        expect(presetFits(month, october(20), { min: new Date(2026, 8, 17) })).toBe(true)
+    })
+
+    test('turns off a preset longer than maxDays, and an absolute one with a day outside min or max', () => {
+        expect(presetFits(week, october(20), { maxDays: 7 })).toBe(true)
+        expect(presetFits(month, october(20), { maxDays: 14 })).toBe(false)
+        expect(presetFits(september, october(20), { min: new Date(2026, 8, 1), max: october(15) })).toBe(true)
+        expect(presetFits(september, october(20), { min: new Date(2026, 8, 2) })).toBe(false)
+        expect(presetFits(september, october(20), { max: new Date(2026, 8, 29) })).toBe(false)
+        expect(presetFits({ id: 'quarter', label: 'This quarter' }, october(20), { min: october(19), maxDays: 1 })).toBe(true)
     })
 })
