@@ -173,7 +173,7 @@ export function ReferenceField({
                 data-drop-over={coming !== null || undefined}
                 aria-invalid={invalid || undefined}
                 className={cn(
-                    'flex w-full min-w-0 items-center rounded-control border border-input bg-field',
+                    'flex w-full min-w-0 items-center rounded-control border border-input bg-field text-foreground',
                     REFERENCE_FIELD_SIZES[size],
                     INVALID_EDGE,
                     coming !== null && 'border-dashed border-primary bg-accent text-accent-foreground',
