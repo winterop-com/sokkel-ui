@@ -104,6 +104,12 @@ export interface ChartSpec {
     /** A scatter's axes, or a line's, an area's or a step's value axis, fitted to the figures rather than starting at zero. */
     fit?: boolean
     /**
+     * The least step between the value axis' ticks, such as 1 for counts, so a small range of whole
+     * figures (0 to 1) ticks at 0 and 1, never at 0.2 and 0.4. The dashboard panels set it from their
+     * `decimals`: one step of the last place written.
+     */
+    minStep?: number
+    /**
      * How many bins a histogram splits its numbers into, or how wide each is; with `start` and
      * `count` too, the edges themselves, as `ChartGrid` gives each of its charts so they bin alike.
      */
@@ -256,6 +262,8 @@ export interface ChartAxis {
     unit?: string
     /** How its figures are written in tooltips and, short, on its ticks, unit and all, in place of the spec's `format`. */
     format?: (value: number) => string
+    /** The least step between its ticks, in place of the spec's `minStep`. */
+    minStep?: number
     min?: number
     max?: number
 }

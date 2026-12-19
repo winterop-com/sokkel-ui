@@ -31,6 +31,10 @@ export interface TimeSeriesPanelProps extends ChartFrameViewProps {
     x: readonly string[]
     series: readonly PanelSeries[]
     unit?: string
+    /**
+     * Places each figure is written with where `format` does not write it. The value axis never ticks
+     * closer than one step of the last place, so `0` ticks a count at whole figures.
+     */
     decimals?: number
     format?: (value: number) => string
     fill?: SeriesFill

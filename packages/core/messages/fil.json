@@ -1388,6 +1388,7 @@
     "timeRange.end": "Oras ng pagtatapos",
     "timeRange.lastDays": "{count, plural, one {Nakaraang araw} other {Nakaraang # araw}}",
     "timeRange.lastHours": "{count, plural, one {Nakaraang oras} other {Nakaraang # oras}}",
+    "timeRange.longest": "{count, plural, one {Hanggang # araw} other {Hanggang # araw}}",
     "timeRange.start": "Oras ng simula",
     "toast.close": "Isara ang notification",
     "toast.region": "Mga notification",

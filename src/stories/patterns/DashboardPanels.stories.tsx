@@ -282,6 +282,28 @@ export const Bars: StoryObj = {
     ),
 }
 
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const FAILED_NIGHTS: PanelSeries[] = [{ name: 'Failed', values: [0, 1, 0, 0, 1, 1, 0], color: 'status-failed' }]
+const RETRY_SERIES: PanelSeries[] = [
+    { name: 'sync-inventory', values: [1, 0, 2, 1, 0, 0, 1] },
+    { name: 'send-digest', values: [0, 0, 1, 0, 0, 1, 0] },
+]
+
+/**
+ * Counts too small to need fractions: nightly-export's failures a night, none or one, and retries a
+ * day. With `decimals={0}` the value axis ticks at whole figures only, 0 and 1, never at 0.2 or 0.5.
+ */
+export const Counts: StoryObj = {
+    render: () => (
+        <Ground title="Counts">
+            <DashboardGrid dense>
+                <BarPanel title="nightly-export failures" subtitle="per night" x={WEEK} series={FAILED_NIGHTS} decimals={0} />
+                <TimeSeriesPanel title="Retries" subtitle="per day" x={WEEK} series={RETRY_SERIES} decimals={0} fill="none" step />
+            </DashboardGrid>
+        </Ground>
+    ),
+}
+
 /** Runs per hour and duration bucket, on one hue and on a scale through three; and runs by weekday and hour read as a table, Monday on top (`firstRow`). */
 export const Heatmap: StoryObj = {
     render: () => (
@@ -674,11 +696,34 @@ function OpenTimedRange() {
     )
 }
 
+function OpenLimitedRange() {
+    const [range, setRange] = useState<TimeRangeValue>({ preset: '7d' })
+    return (
+        <Row gap="none" align="stretch" justify="end" className="min-h-svh bg-background p-6 text-foreground">
+            <TimeRangePicker
+                value={range}
+                onValueChange={setRange}
+                max={new Date(2026, 9, 20)}
+                maxDays={14}
+                today={new Date(2026, 9, 20)}
+                defaultOpen
+            />
+        </Row>
+    )
+}
+
 /** The range picker open: presets beside a calendar for a range of its own. */
 export const TimeRange: StoryObj = { name: 'Time range', render: () => <OpenRange /> }
 
 /** A custom range with a time of day at each end, typed or picked under the calendar, and named with its times. */
 export const TimedRange: StoryObj = { name: 'Range with times', render: () => <OpenTimedRange /> }
+
+/**
+ * A range over the past, as a server that reads at most two weeks serves: no day after today
+ * (`max`), the longest span said beside the heading (`maxDays`), the presets longer than it turned
+ * off, and, once a first day is picked, no day further from it than 14 days reach.
+ */
+export const LimitedRange: StoryObj = { name: 'Range limits', render: () => <OpenLimitedRange /> }
 
 /** Rows grouping panels: one open, one collapsed saying how many panels it holds. */
 export const Rows: StoryObj = {

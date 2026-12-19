@@ -1,5 +1,5 @@
 import { tooltipMarkup } from '../look.shared'
-import { compactWritten, endsStack, farCorners, tickWriter } from './axes'
+import { compactWritten, endsStack, farCorners, leastStep, tickWriter } from './axes'
 import { shaped } from './legend-series'
 import {
     written,
@@ -60,6 +60,7 @@ export const dual: ChartBuilder = (spec, look) => {
                     : (value: number) => compactWritten(own.format?.(value) ?? '', value, spec.locale),
             min: own.min,
             max: own.max,
+            minStep: own.minStep ?? spec.minStep,
             write: (value: number | null) =>
                 value === null ? '—' : own.format !== undefined ? own.format(value) : written({ ...spec, unit }, value),
         }
@@ -77,6 +78,7 @@ export const dual: ChartBuilder = (spec, look) => {
             max: own.max,
             alignTicks: side === 'right' && own.min === undefined && own.max === undefined,
             splitNumber: 4,
+            ...leastStep(own.minStep),
             axisLabel: { formatter: own.tick, hideOverlap: true },
             splitLine: side === 'right' ? { show: false } : undefined,
         }

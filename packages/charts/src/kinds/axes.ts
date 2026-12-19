@@ -44,10 +44,19 @@ export function valueLabels(spec: ChartSpec) {
     return valueTicks(spec)
 }
 
-/** A value axis' ticks, written as the tooltips write its figures, short: by the spec's `format`, then the unit of `left` or the spec's. */
+/**
+ * A value axis' ticks, written as the tooltips write its figures, short: by the spec's `format`, then
+ * the unit of `left` or the spec's; never closer than the spec's `minStep`.
+ */
 export function valueTicks(spec: ChartSpec) {
-    return { axisLabel: { formatter: tickWriter(spec.format, spec.axes?.left?.unit ?? unitAt(spec), spec.locale) } }
+    return {
+        ...leastStep(spec.axes?.left?.minStep ?? spec.minStep),
+        axisLabel: { formatter: tickWriter(spec.format, spec.axes?.left?.unit ?? unitAt(spec), spec.locale) },
+    }
 }
+
+/** The least step between a value axis' ticks, where one is set: counts tick at whole figures. */
+export const leastStep = (step: number | undefined) => (step === undefined || !(step > 0) ? {} : { minInterval: step })
 
 /** The spec's steps after the first, each a dashed line across the chart at its value, in its color and labeled with its figure. */
 function stepMarks(spec: ChartSpec, look: ChartLook) {

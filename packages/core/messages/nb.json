@@ -1388,6 +1388,7 @@
     "timeRange.end": "Sluttidspunkt",
     "timeRange.lastDays": "{count, plural, one {Siste døgn} other {Siste # dager}}",
     "timeRange.lastHours": "{count, plural, one {Siste time} other {Siste # timer}}",
+    "timeRange.longest": "{count, plural, one {Høyst # dag} other {Høyst # dager}}",
     "timeRange.start": "Starttidspunkt",
     "toast.close": "Lukk varselet",
     "toast.region": "Varsler",

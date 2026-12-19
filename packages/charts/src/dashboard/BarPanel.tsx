@@ -27,6 +27,10 @@ export interface BarPanelProps extends ChartFrameViewProps {
     x: readonly string[]
     series: readonly PanelSeries[]
     unit?: string
+    /**
+     * Places each figure is written with where `format` does not write it. The value axis never ticks
+     * closer than one step of the last place, so `0` ticks a count at whole figures.
+     */
     decimals?: number
     format?: (value: number) => string
     /** Stacks the series; `percent` stacks each category's share of its total, to 100%. */

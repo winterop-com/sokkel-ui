@@ -69,6 +69,26 @@ describe('the shared scales', () => {
         expect(alignedExtent([-5, 12], 2)).toEqual({ min: -20, max: 20, interval: 20 })
         expect(alignedExtent([-5, 12], 3)).toEqual({ min: -10, max: 20, interval: 10 })
     })
+
+    it('never steps closer than the least step an axis takes, as counts do', () => {
+        expect(niceExtent([0, 1], 5, 1)).toEqual({ min: 0, max: 1, interval: 1 })
+        expect(niceExtent([0, 3], 5, 1)).toEqual({ min: 0, max: 3, interval: 1 })
+        expect(niceExtent([0, 437], 5, 1)).toEqual({ min: 0, max: 500, interval: 100 })
+        expect(niceExtent([0, 0.3], 5, 0.1)).toEqual({ min: 0, max: 0.3, interval: 0.1 })
+        expect(alignedExtent([0, 1], 4, 1)).toEqual({ min: 0, max: 4, interval: 1 })
+        const counts = (data: number[]) => ({
+            xAxis: { type: 'category', data: ['a', 'b'] },
+            yAxis: { type: 'value', minInterval: 1 },
+            series: [{ type: 'bar', data }],
+        })
+        expect(shareScales([counts([0, 1]), counts([1, 0])])[0].yAxis).toEqual({
+            type: 'value',
+            minInterval: 1,
+            min: 0,
+            max: 1,
+            interval: 1,
+        })
+    })
 })
 
 describe('charts side by side', () => {

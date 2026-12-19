@@ -24,16 +24,26 @@ export function valueWriter(unit = '', decimals?: number, format?: (value: numbe
 
 /**
  * How a panel's figures are written, as a chart's spec says it: by `format` alone when given, unit
- * and all, or to `decimals` with the unit after. The value axis' ticks are written the same way, short.
+ * and all, or to `decimals` with the unit after. The value axis' ticks are written the same way, short,
+ * and with `decimals` never closer than one step of the last place written (`minStepOf`).
  */
 export function panelFormat(
     unit?: string,
     decimals?: number,
     format?: (value: number) => string,
-): Pick<ChartSpec, 'format' | 'unit' | 'axes'> {
-    if (format === undefined) return { format: (value) => formatValue(value, decimals), unit }
-    return { format }
+): Pick<ChartSpec, 'format' | 'unit' | 'axes' | 'minStep'> {
+    const step = minStepOf(decimals)
+    const least = step === undefined ? {} : { minStep: step }
+    if (format === undefined) return { format: (value) => formatValue(value, decimals), unit, ...least }
+    return { format, ...least }
 }
+
+/**
+ * The least step a value axis ticks at for figures written to `decimals` places: 1 for none, as
+ * counts are, 0.1 for one, so no tick falls between two figures the panel can write.
+ */
+export const minStepOf = (decimals: number | undefined): number | undefined =>
+    decimals === undefined || !Number.isInteger(decimals) || decimals < 0 ? undefined : Number((10 ** -decimals).toPrecision(1))
 
 /** The field of a panel's rows each category is in. */
 export const CATEGORY = 'category'
