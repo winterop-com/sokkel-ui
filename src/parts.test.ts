@@ -16929,9 +16929,10 @@ const SHELL_PANEL_ADAPTER: Adapter = {
     complete: ['SHELL_PANEL_WORDS'],
     words: { show: 'SHELL_PANEL_WORDS.show', hide: 'SHELL_PANEL_WORDS.hide' },
     options: {},
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    // Its looks are the shell's and the side panel's (patterns/shell, parts/side-panel): it has no sizes, paints or effects of its own.
+    size: () => skip('it has no sizes of its own'),
+    paint: () => skip('it has no paints of its own'),
+    effect: () => skip('it states no effects'),
     keys: {
         // The shell's toggle is a native button: a browser presses it on Enter and Space.
         'Enter, Space (the panel toggle has focus)': () =>
