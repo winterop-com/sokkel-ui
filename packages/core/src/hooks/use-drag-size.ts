@@ -5,6 +5,14 @@ import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent, 
 /** How far a collapsed panel's edge is pulled before the pull counts as a drag that expands it. */
 const PULL = 8
 
+/** A panel that folds away when its edge is dragged far enough past its narrowest. */
+export interface DragFold {
+    /** The size under the pointer below which a release folds the panel. */
+    below: number
+    /** Folds the panel; the size is put back to where the drag started first. */
+    onFold: () => void
+}
+
 /**
  * Follow a drag on an element's edge and report the size it gives. The drag is followed on the
  * document, so the pointer may leave the handle mid-drag; the element's own style follows every
@@ -16,6 +24,11 @@ const PULL = 8
  * Given `expand`, the panel is collapsed: a press that is not pulled outward stays a press, and
  * once the edge is pulled a few pixels outward `expand` is called and the drag sizes the panel from
  * where it stood, never below what `clamp` allows.
+ *
+ * Given `fold`, a drag whose size under the pointer falls below `fold.below` previews the fold: the
+ * panel stays at the size `clamp` allows and the element is marked `data-folding` until the pointer
+ * comes back above it. A release while folding puts the size back to where the drag started, so
+ * the panel opens again at it, and calls `fold.onFold`.
  */
 export function useDragSize(
     axis: 'x' | 'y',
@@ -26,6 +39,7 @@ export function useDragSize(
     element: RefObject<HTMLElement | null>,
     follow = true,
     expand?: () => void,
+    fold?: DragFold,
 ) {
     const [dragging, setDragging] = useState(false)
     const start = useRef({ at: 0, size: 0 })
@@ -39,6 +53,12 @@ export function useDragSize(
             let latest = start.current.size
             let frame: number | null = null
             let awake = expand === undefined
+            let folding = false
+            const markFolding = (next: boolean) => {
+                if (next === folding) return
+                folding = next
+                element.current?.toggleAttribute('data-folding', next)
+            }
             const wake = () => {
                 awake = true
                 document.body.style.cursor = axis === 'x' ? 'col-resize' : 'row-resize'
@@ -52,6 +72,7 @@ export function useDragSize(
                     expand?.()
                     wake()
                 }
+                if (fold !== undefined) markFolding(start.current.size + pulled < fold.below)
                 latest = clamp(start.current.size + pulled)
                 if (follow && element.current !== null) element.current.style[axis === 'x' ? 'width' : 'height'] = `${latest}px`
                 frame ??= requestAnimationFrame(() => {
@@ -68,6 +89,14 @@ export function useDragSize(
                 document.body.style.removeProperty('cursor')
                 if (follow) element.current?.style.removeProperty('transition')
                 setDragging(false)
+                if (folding) {
+                    markFolding(false)
+                    if (follow && element.current !== null)
+                        element.current.style[axis === 'x' ? 'width' : 'height'] = `${start.current.size}px`
+                    set(start.current.size)
+                    fold?.onFold()
+                    return
+                }
                 set(latest)
             }
             if (awake) wake()
@@ -76,7 +105,7 @@ export function useDragSize(
             // A drag the browser takes over, such as a touch turned into a scroll, ends where it stood.
             document.addEventListener('pointercancel', release)
         },
-        [axis, size, grows, set, clamp, element, follow, expand],
+        [axis, size, grows, set, clamp, element, follow, expand, fold],
     )
 
     return { dragging, begin }

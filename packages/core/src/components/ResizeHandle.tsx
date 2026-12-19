@@ -1,6 +1,6 @@
 'use client'
 
-import type { RefObject } from 'react'
+import { useMemo, type RefObject } from 'react'
 
 import { useDragSize } from '../hooks/use-drag-size'
 import { cn } from '../lib/cn'
@@ -33,6 +33,15 @@ export interface ResizeHandleProps {
      * arrow that grows the panel call it too. It carries no size meanwhile.
      */
     onExpand?: () => void
+    /**
+     * Given, the edge folds the panel away: a drag whose size under the pointer falls below
+     * `foldBelow` marks the target `data-folding` (a preview), and a release there calls this with
+     * the size put back to where the drag started; a new press of the arrow that shrinks the panel
+     * calls it too while the panel is at `min`, though a held key's repeats stop there.
+     */
+    onFold?: () => void
+    /** The size under the pointer below which a drag folds the panel, half of `min` by default. */
+    foldBelow?: number
     className?: string
 }
 
@@ -41,7 +50,8 @@ export interface ResizeHandleProps {
  * to its limits with Home and End, and put back to `reset` with a double click or Enter. It draws a
  * line in the accent while it is hovered, focused or dragged, and nothing otherwise. Inside an
  * element marked `data-overlay`, such as the shell's drawer and its panel sheet, it is not drawn.
- * With `onExpand` it is a collapsed panel's edge, which a drag outward or a key expands.
+ * With `onExpand` it is a collapsed panel's edge, which a drag outward or a key expands. With
+ * `onFold` it folds the panel away from a drag well past `min`, or a further step from the keyboard.
  */
 export function ResizeHandle({
     target,
@@ -56,6 +66,8 @@ export function ResizeHandle({
     follow = true,
     label,
     onExpand,
+    onFold,
+    foldBelow = min / 2,
     className,
 }: ResizeHandleProps) {
     const clamp = (value: number) => Math.round(Math.min(max, Math.max(min, value)))
@@ -64,7 +76,8 @@ export function ResizeHandle({
         const element = target.current
         return element === null ? min : axis === 'x' ? element.offsetWidth : element.offsetHeight
     }
-    const { dragging, begin } = useDragSize(axis, now, grows, onSize, clamp, target, follow, onExpand)
+    const fold = useMemo(() => (onFold === undefined ? undefined : { below: foldBelow, onFold }), [onFold, foldBelow])
+    const { dragging, begin } = useDragSize(axis, now, grows, onSize, clamp, target, follow, onExpand, fold)
     const step = (by: number) => onSize(clamp(now() + by))
     const restore = () => {
         if (onReset !== undefined) onReset()
@@ -92,7 +105,9 @@ export function ResizeHandle({
                     return
                 }
                 if (event.key === forward) step(16)
-                else if (event.key === back) step(-16)
+                else if (event.key === back && onFold !== undefined && now() <= min) {
+                    if (!event.repeat) onFold()
+                } else if (event.key === back) step(-16)
                 else if (event.key === 'Home') onSize(min)
                 else if (event.key === 'End') onSize(max)
                 else if (event.key === 'Enter' && (onReset !== undefined || reset !== undefined)) restore()

@@ -3,6 +3,9 @@ import type { SubNavWords } from './SubNav'
 
 export const SUB_NAV_WORDS: SubNavWords = {
     resize: 'Resize the column',
+    show: 'Show the column',
+    folded: 'Column hidden',
+    unfolded: 'Column shown',
 }
 
 /** Where a catalog holds a sub-navigation's words. */

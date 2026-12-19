@@ -1231,7 +1231,14 @@ conversation and of a thread), ConversationStart, ChatMessage with ChatDay, and 
 An app's own navigation strip is the library's `Rail`, with no hand-drawn badge. An entry with `onSelect` in place
 of `href` is a press, not a place: a button with the entry's face and tooltip, pressed while
 `active`, that changes no address, so a strip works as an editor's ribbon switching the column
-beside it; `placeCommands` runs it from the palette.
+beside it; `placeCommands` runs it from the palette. Beside a place shown, a pressed entry wears the
+accent on its icon alone, so a rail of places with a press or two marks both. An editor's strip whose
+presses fold a sidebar (Pages, Search, Tags beside Home) takes `ribbon`: the presses carry the
+selection, the active one on the wash, and no place is marked, so with the sidebar folded nothing is;
+the place shown keeps `aria-current`, which a screen reader says apart from `aria-pressed`. The
+sidebar is a `SubNav` the app holds with `open` and `onOpenChange`: its edge, dragged well past the
+narrowest (below half of `minSize`) or stepped past it with the left arrow, folds it, said to a screen
+reader, and the press brings it back at its last width.
 
 Reactions are emoji. `ReactionBar` is the short list, round buttons with the emoji large and a
 more button that opens `EmojiPicker`, the full list: a search over names and keywords, the grid
