@@ -6,7 +6,7 @@ import { CalendarClock, Eye, Files, Folder, FolderOpen, Gauge, Play, Server, Wor
 import { act, createElement, Fragment, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { API_LINK_WORDS, ApiLink } from '@winterop-com/sokkel-ui/ApiLink'
 import { CheckboxField, CheckboxList } from '@winterop-com/sokkel-ui/CheckboxField'
@@ -15,6 +15,7 @@ import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { ITEM_CARD_WORDS, ItemCard } from '@winterop-com/sokkel-ui/ItemCard'
 import { Badge, type BadgeProps } from '@winterop-com/sokkel-ui/primitives/badge'
+import { Popover, PopoverTrigger } from '@winterop-com/sokkel-ui/primitives/popover'
 import { CHIP_WORDS, Chip, type ChipProps } from '@winterop-com/sokkel-ui/Chip'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { FILTER_BAR_WORDS, FilterBar, type Filter, type FilterField } from '@winterop-com/sokkel-ui/FilterBar'
@@ -325,6 +326,17 @@ vi.mock('@winterop-com/sokkel-ui/primitives/command', async (original) => {
 // Base UI's menu, which a menu drawn in the page fetches after its first paint, never arrives here: once it has, an open
 // menu's parts would draw in the server drawings below with no root around them. Menus in the page stay stand-ins.
 vi.mock('../packages/core/src/components/ui/menu-engine', () => ({ Menu: undefined }))
+
+// Base UI's popover, which a popover drawn in the page fetches after its first paint, is here before the parts are drawn, so a
+// key that opens one opens it at once, as in a page that has been drawn. The server drawings still draw its stand-in.
+beforeAll(async () => {
+    const box = document.createElement('div')
+    const root = createRoot(box)
+    act(() => root.render(createElement(Popover, null, createElement(PopoverTrigger, null, 'harbor'))))
+    // The real trigger carries the id Base UI gives it; the stand-in has none.
+    await vi.waitFor(() => expect(box.querySelector('button')?.id).toBeTruthy())
+    act(() => root.unmount())
+})
 
 // No canvas paints in happy-dom, so the maps' colors cannot be resolved to rgb: each style layer keeps the CSS color it is given,
 // which names its tokens.

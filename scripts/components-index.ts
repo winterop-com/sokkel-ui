@@ -139,9 +139,13 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/ui/cmdk': 'the searchable list of commands `primitives/command` draws, taken from cmdk without its dialog',
         'components/ui/cmdk.shared': SHARED,
         'components/ui/context-menu-engine': "Base UI's context menu, which `primitives/context-menu` loads on first use",
+        'components/ui/deferred':
+            "the loading the menus and the popover share: Base UI's parts fetched once a page is drawn, and the press or focus a stand-in trigger takes over to the real one",
+        'components/ui/deferred.shared': SHARED,
         'components/ui/deferred-menu': "the stand-in triggers menus draw until Base UI's menu has loaded, and the loading",
         'components/ui/deferred-menu.shared': SHARED,
         'components/ui/menu-engine': "Base UI's menu, which `primitives/dropdown-menu` and `AccountMenu` load on first use",
+        'components/ui/popover-engine': "Base UI's popover, which `primitives/popover` loads on first use",
         'hooks/use-drag-size': "the drag on a resizable edge, for the library's own panels",
         'hooks/use-file-drop': 'files dragged onto `DropZone` and `FileField`, which take them',
         'hooks/use-file-drop.shared': SHARED,

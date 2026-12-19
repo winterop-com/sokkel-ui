@@ -530,6 +530,7 @@ describe("'use client'", () => {
     const CLIENT_VALUES: Record<string, string> = {
         'core:components/ui/deferred-menu menu': "Base UI's menu parts, loaded on first use, which only a client draws",
         'core:components/ui/deferred-menu contextMenu': "Base UI's context menu parts, loaded on first use, which only a client draws",
+        'core:components/ui/deferred loadedPart': "makes a part that draws Base UI's once it has loaded, which only a client draws",
         'core:components/markdown-view MARKDOWN_COMPONENTS': 'the components `Markdown` draws each node with',
         'core:components/table-editing tableEditing':
             "a `DataTable`'s editable cells, with their handlers, which only a client table takes",

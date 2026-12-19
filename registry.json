@@ -6606,7 +6606,7 @@
             "name": "primitives-popover",
             "type": "registry:ui",
             "title": "Popover",
-            "description": "Popover, from `@winterop-com/sokkel-ui/primitives/popover`.",
+            "description": "A box of content opened from a trigger, or held open by the app beside an anchor.",
             "dependencies": [
                 "@winterop-com/sokkel-ui@0.46.0"
             ],
