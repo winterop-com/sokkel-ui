@@ -15,7 +15,13 @@ import { HeatmapPanel } from '@winterop-com/sokkel-ui-charts/dashboard/HeatmapPa
 import type { PanelSeries } from '@winterop-com/sokkel-ui-charts/dashboard/series'
 import { StatPanel } from '@winterop-com/sokkel-ui/dashboard/StatPanel'
 import { tokenVar, type Threshold } from '@winterop-com/sokkel-ui/dashboard/thresholds'
-import { RefreshControl, TimeRangePicker, type TimeRangeValue } from '@winterop-com/sokkel-ui/dashboard/TimeRange'
+import {
+    DEFAULT_PRESETS,
+    RefreshControl,
+    TimeRangePicker,
+    type RangePreset,
+    type TimeRangeValue,
+} from '@winterop-com/sokkel-ui/dashboard/TimeRange'
 import { useRefresh } from '@winterop-com/sokkel-ui/hooks/use-refresh'
 import { TimeSeriesPanel } from '@winterop-com/sokkel-ui-charts/dashboard/TimeSeriesPanel'
 import { VariablesBar } from '@winterop-com/sokkel-ui/dashboard/VariablesBar'
@@ -712,6 +718,31 @@ function OpenLimitedRange() {
     )
 }
 
+/** The default presets and two whole months, as an app that reports by month offers them. */
+const MONTH_PRESETS: RangePreset[] = [
+    ...DEFAULT_PRESETS,
+    { id: 'sep', label: 'September', from: new Date(2026, 8, 1), to: new Date(2026, 8, 30) },
+    { id: 'aug', label: 'August', from: new Date(2026, 7, 1), to: new Date(2026, 7, 31) },
+]
+
+function OpenEarlyRange() {
+    const [range, setRange] = useState<TimeRangeValue>({ preset: '7d' })
+    return (
+        <Row gap="none" align="stretch" justify="end" className="min-h-svh bg-background p-6 text-foreground">
+            <TimeRangePicker
+                value={range}
+                onValueChange={setRange}
+                presets={MONTH_PRESETS}
+                min={new Date(2026, 7, 15)}
+                max={new Date(2026, 9, 15)}
+                defaultMonth={new Date(2026, 8, 1)}
+                today={new Date(2026, 9, 20)}
+                defaultOpen
+            />
+        </Row>
+    )
+}
+
 /** The range picker open: presets beside a calendar for a range of its own. */
 export const TimeRange: StoryObj = { name: 'Time range', render: () => <OpenRange /> }
 
@@ -724,6 +755,14 @@ export const TimedRange: StoryObj = { name: 'Range with times', render: () => <O
  * off, and, once a first day is picked, no day further from it than 14 days reach.
  */
 export const LimitedRange: StoryObj = { name: 'Range limits', render: () => <OpenLimitedRange /> }
+
+/**
+ * A range over data that stops before today, as a server that has read up to the 15th serves on the
+ * 20th: no day after `max` or before `min`. The relative presets end on the 15th and keep their
+ * length, so the last 90 days, which would start before `min`, are turned off rather than shortened,
+ * as is August, a month starting before it.
+ */
+export const EarlyRange: StoryObj = { name: 'Range ending early', render: () => <OpenEarlyRange /> }
 
 /** Rows grouping panels: one open, one collapsed saying how many panels it holds. */
 export const Rows: StoryObj = {
