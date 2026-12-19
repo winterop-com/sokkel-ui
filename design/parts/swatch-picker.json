@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "swatch-picker",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1137c91"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "SwatchPicker, in the core (BasemapGallery is built on it): a tile each, the picture 4 by 3 with radius-mini and a 1 ring of foreground at 15 percent (an image egui loads, or painted by the app), its name on one line in muted-foreground, cut; as many to a row as the size's least width holds (sm 64, md 88, lg 128) sharing the rest, 6 apart, or columns given; the chosen one ringed 2 in primary, its name in foreground at 500; the hover wash; a radio group named by label, Tab reaching the chosen tile (the first when none is), the arrows moving and choosing with wrapping, a press choosing; enabled(false) at disabled-opacity, taking no press. value is the app's (&mut Option<String>)."
+            "note": "SwatchPicker, in the core (BasemapGallery is built on it): a tile each, the picture 4 by 3 with radius-mini and a 1 ring of foreground at 15 percent (an image egui loads, or painted by the app), its name on one line in muted-foreground, cut; as many to a row as the size's least width holds (sm 64, md 88, lg 128) sharing the rest, 6 apart, or columns given; the chosen one ringed 2 in primary, its name in foreground at 450; the hover wash; a radio group named by label, Tab reaching the chosen tile (the first when none is), the arrows moving and choosing with wrapping, a press choosing; enabled(false) at disabled-opacity, taking no press. value is the app's (&mut Option<String>)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -28,7 +28,7 @@
         "grid": "The tiles in rows, each at least the size's width (sm 64, md 88, lg 128) and sharing the row's rest evenly, 6 apart. A radio group, named by label.",
         "tile": "One picture: its image over its name, 4 inside and 4 between, corners radius-md; a radio of the group.",
         "image": "The picture, 4 by 3 as wide as the tile within its padding, corners radius-mini, covering its box: an image's address drawn as an image, or the app's node. A 1 wide foreground/15 ring around it; chosen, a 2 wide primary ring.",
-        "name": "The picture's label on one line, cut with an ellipsis, in muted-foreground; chosen, in foreground at 500. text.2xs at sm, text.xs at md and lg."
+        "name": "The picture's label on one line, cut with an ellipsis, in muted-foreground; chosen, in foreground at 450. text.2xs at sm, text.xs at md and lg."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -65,7 +65,7 @@
         "rest": {"means": "A picture not chosen."},
         "hover": {"means": "The pointer over a tile: washed.", "reached": "pointer over"},
         "chosen": {
-            "means": "The chosen picture: its image ringed in primary, its name in foreground at 500.",
+            "means": "The chosen picture: its image ringed in primary, its name in foreground at 450.",
             "reached": "value, a press or the arrow keys",
             "sokkel-ui": "aria-checked"
         },
@@ -74,7 +74,11 @@
             "reached": "Tab, the arrow keys",
             "on": "keyboard"
         },
-        "disabled": {"means": "Shut: at disabled-opacity, taking no press.", "reached": "disabled"}
+        "disabled": {
+            "means": "Shut: at disabled-opacity, taking no press.",
+            "reached": "disabled",
+            "effect": {"piece": "tile", "opacity": "disabled-opacity", "cursor": "not-allowed"}
+        }
     },
     "pieces": {
         "tile": {
@@ -126,7 +130,7 @@
             },
             "name": {
                 "rows": 1,
-                "note": "Cut with the ellipsis, in the help role, muted-foreground, chosen foreground (500 is not bold in a cell). Without color the chosen name is bold, since in ASCII the heavy box is the plain one and nothing else marks it there."
+                "note": "Cut with the ellipsis, in the help role, muted-foreground, chosen foreground (450 is not bold in a cell). Without color the chosen name is bold, since in ASCII the heavy box is the plain one and nothing else marks it there."
             }
         },
         "glyphs": ["box", "ellipsis", "focus-ring-start", "focus-ring-end"],

@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "money-choice-field",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {

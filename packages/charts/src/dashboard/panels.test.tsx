@@ -5,9 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ChartFrameProps, ChartFrameViewProps } from '../ChartFrame'
 import { dataColumns } from '../data-columns'
 import type { ChartKind, ChartSpec } from '../kinds'
+import { BarGauge } from './BarGauge'
 import { BarPanel } from './BarPanel'
 import { ChartPanel } from './ChartPanel'
 import { ComboPanel } from './ComboPanel'
+import { GaugePanel } from './GaugePanel'
 import { HeatmapPanel } from './HeatmapPanel'
 import { RadarPanel } from './RadarPanel'
 import { TimeSeriesPanel } from './TimeSeriesPanel'
@@ -68,6 +70,20 @@ describe('dashboard panels', () => {
             const onRetry = () => undefined
             const state = { error: 'The database did not answer.', technical: 'timeout after 30s', onRetry, stale: '5 minutes behind' }
             const element = panel({})
+            const frame = frameOf({ ...element, props: { ...(element.props as object), ...state } } as ReactElement)
+            expect([frame.error, frame.technical, frame.onRetry, frame.stale]).toEqual([state.error, state.technical, onRetry, state.stale])
+        })
+    }
+
+    const GAUGES: Record<string, () => ReactElement> = {
+        GaugePanel: () => <GaugePanel title="Success rate" value={99.3} />,
+        BarGauge: () => <BarGauge title="Worker load" bars={[{ name: 'worker-1', value: 34 }]} />,
+    }
+    for (const [name, panel] of Object.entries(GAUGES)) {
+        it(`${name} hands a failed read and a stale mark to the frame`, () => {
+            const onRetry = () => undefined
+            const state = { error: 'The database did not answer.', technical: 'timeout after 30s', onRetry, stale: '5 minutes behind' }
+            const element = panel()
             const frame = frameOf({ ...element, props: { ...(element.props as object), ...state } } as ReactElement)
             expect([frame.error, frame.technical, frame.onRetry, frame.stale]).toEqual([state.error, state.technical, onRetry, state.stale])
         })
