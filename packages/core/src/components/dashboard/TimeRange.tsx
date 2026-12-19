@@ -19,6 +19,7 @@ import {
     atTime,
     closedDays,
     presetDays,
+    presetFits,
     rangeFits,
     rangeLabel,
     refreshInterval,
@@ -40,6 +41,8 @@ export {
     closedDays,
     daysSpanned,
     presetDays,
+    presetFits,
+    presetSpan,
     rangeFits,
     rangeLabel,
     refreshInterval,
@@ -55,15 +58,24 @@ const Calendar = lazy(() => loadCalendar().then((module) => ({ default: module.C
 const loadTimes = () => import('./range-times')
 const RangeTimes = lazy(() => loadTimes().then((module) => ({ default: module.RangeTimes })))
 
-/** A named range a dashboard covers: the last hour, the last 7 days. */
+/**
+ * A named range a dashboard covers: relative, as the last hour or the last 7 days, ending on today
+ * (or on the picker's `max` where that falls before today), or absolute, as a quarter, with `from`
+ * and `to`.
+ */
 export interface RangePreset {
     id: string
     label: string
     /**
-     * How many days it reaches back, a part of one for hours (`1 / 24` for the last hour), so a
-     * picker with `maxDays` turns it off where it is longer; the default presets know their own.
+     * How many days a relative preset reaches back, a part of one for hours (`1 / 24` for the last
+     * hour), so a picker with `min` or `maxDays` turns it off where it reaches further; the default
+     * presets know their own.
      */
     days?: number
+    /** The first day an absolute preset covers, with `to`; a picker turns it off where a day it covers falls outside `min`, `max` or `maxDays`. */
+    from?: Date
+    /** The last day an absolute preset covers, with `from`. */
+    to?: Date
 }
 
 /** What a dashboard covers: a preset, or a custom span of days, or of moments when the picker takes times. */
@@ -98,7 +110,7 @@ export interface TimeRangePickerProps {
     presets?: readonly RangePreset[]
     /** The month the calendar shows first. */
     defaultMonth?: Date
-    /** The day the calendar marks as today; the clock's day when omitted. */
+    /** The day the calendar marks as today, and the relative presets end on; the clock's day when omitted. */
     today?: Date
     /**
      * Whether a custom range takes a time of day at each end, typed or picked in two fields under
@@ -107,9 +119,16 @@ export interface TimeRangePickerProps {
     times?: boolean
     /** The clock the times are written on: 24-hour (`14:30`) or 12-hour (`2:30 PM`). */
     clock?: 12 | 24
-    /** The earliest day a custom range may start on; the calendar offers none before it. */
+    /**
+     * The earliest day a range may start on: the calendar offers none before it, and a preset that
+     * reaches back further is turned off.
+     */
     min?: Date
-    /** The latest day a custom range may end on; the calendar offers none after it, and Apply waits for one that keeps to it. */
+    /**
+     * The latest day a range may end on: the calendar offers none after it, and Apply waits for one
+     * that keeps to it. Where it falls before `today`, the relative presets end on it (`presetSpan`),
+     * and an absolute preset reaching past it is turned off.
+     */
     max?: Date
     /**
      * The most days a custom range may cover, its first and last day each counted whole, as a server
@@ -131,10 +150,13 @@ export interface TimeRangePickerProps {
  * beside a calendar for a custom span. Choosing a preset applies it at once; a custom span applies
  * with the Apply button. With `times`, a custom span starts and ends at a time of day, typed or
  * picked under the calendar (the whole of its days, `00:00` to `23:59`, until one is changed), and
- * Apply waits for an end after the start. `min`, `max` and `maxDays` hold a custom range to the days
- * an app can show: the calendar offers no day outside them, says the longest span beside its
- * heading, and turns off a preset that reaches back further. The calendar loads when the trigger is
- * first pointed at or focused, with a spinner in its place until it arrives.
+ * Apply waits for an end after the start. `min`, `max` and `maxDays` hold a range to the days an app
+ * can show: the calendar offers no day outside them and says the longest span beside its heading.
+ * A relative preset ends on today, or on `max` where that falls before today, and keeps its length:
+ * one that would start before `min` or run longer than `maxDays` is turned off, never shortened, as
+ * is an absolute preset with a day outside them. An app resolves a preset to the same days with
+ * `presetSpan`. The calendar loads when the trigger is first pointed at or focused, with a spinner
+ * in its place until it arrives.
  *
  * Left to itself the popover opens and closes on its own, starting at `defaultOpen`; `open` with
  * `onOpenChange` holds it from outside.
@@ -169,10 +191,11 @@ export function TimeRangePicker({
         return span === undefined ? preset.label : words[span[0]](span[1])
     }
     const limits: RangeLimits = { min, max, maxDays }
-    /** Whether a preset reaches back further than `maxDays`. */
+    const day = today ?? new Date()
+    /** Whether a preset covers more days than `maxDays`, which the longest span beside the heading explains. */
     const tooLong = (preset: RangePreset) => {
         const days = presetDays(preset)
-        return maxDays !== undefined && days !== undefined && days > maxDays
+        return maxDays !== undefined && days !== undefined && Math.ceil(days) > maxDays
     }
     const id = useId()
     const prefetch = () => {
@@ -228,7 +251,7 @@ export function TimeRangePicker({
                 <ul className="flex w-40 flex-col gap-0.5 border-r border-border p-1.5">
                     {presets.map((preset) => {
                         const chosen = 'preset' in value && value.preset === preset.id
-                        const off = tooLong(preset)
+                        const off = !presetFits(preset, day, limits)
                         return (
                             <li key={preset.id}>
                                 <button
@@ -236,7 +259,7 @@ export function TimeRangePicker({
                                     type="button"
                                     aria-pressed={chosen}
                                     aria-disabled={off || undefined}
-                                    aria-describedby={off ? longestId : undefined}
+                                    aria-describedby={off && tooLong(preset) ? longestId : undefined}
                                     onClick={() => {
                                         if (off) return
                                         onValueChange({ preset: preset.id })

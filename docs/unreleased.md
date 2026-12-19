@@ -9,10 +9,16 @@ release and empties it.
   show, as a dashboard over the past whose server reads at most two weeks
   (`@winterop-com/sokkel-ui/dashboard/TimeRange`). The calendar offers no day before `min` or after
   `max`, and none further from a picked first day than `maxDays` reach, both ends counted whole;
-  Apply waits for a range that keeps to them. A preset that reaches back further than `maxDays` is
-  turned off, and the longest span is said beside the calendar's heading ("At most 14 days",
-  `timeRange.longest`, translated in the nb and fil catalogs). `RangePreset` takes `days`, how far an
-  app's own preset reaches back; the default presets know theirs. Left out, the picker is as before.
+  Apply waits for a range that keeps to them. The presets keep to them too, measured by the days they
+  cover: a relative preset ("Last 7 days") ends on `today`, or on `max` where that falls before
+  today, and keeps its length, so one that would start before `min` or run longer than `maxDays` is
+  turned off, never shortened. The longest span is said beside the calendar's heading ("At most 14
+  days", `timeRange.longest`, translated in the nb and fil catalogs). `RangePreset` takes `days`, how
+  far an app's own relative preset reaches back (the default presets know theirs), or `from` and `to`
+  for an absolute one, as a month, which is turned off where a day it covers falls outside `min`,
+  `max` or `maxDays`. `presetSpan(preset, today, max)` gives the days a preset covers, ending where
+  the picker measured it, so an app resolves the preset it applied to the same days, and
+  `presetFits` whether it keeps to the limits. Left out, the picker is as before.
 - Charts take `minStep`, the least step between the value axis' ticks, and a two-axis chart's
   `axes.left` and `axes.right` take one each (`@winterop-com/sokkel-ui-charts`). Charts sharing a
   scale (`ChartGrid`) keep it.
