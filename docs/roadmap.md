@@ -6,7 +6,13 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.45.0** is the latest release (2026-12-19), on the 0.45 train with the contract and the other
+- **0.46.0** is the latest release (2026-12-19), on the 0.46 train with the contract and the other
+  renderers: `Rail` takes `ribbon` for an editor's strip whose presses switch a sidebar, `SubNav`
+  takes `open`, `defaultOpen` and `onOpenChange` and folds when its edge is dragged below half its
+  `minSize`, `ResizeHandle` takes `onFold`, the optional peers accept KaTeX 0.19 and Mermaid 13, and
+  `SwitchField`'s help mark, `ReferenceField`'s ink and `SceneCanvas`'s focus ring are fixed.
+  Contract 0.46.0, where every part is stable.
+- **0.45.0** (2026-12-19), on the 0.45 train with the contract and the other
   renderers: `TimeRangePicker` holds a custom range and its presets to `min`, `max` and `maxDays`,
   charts take `minStep` and the panels tick at whole figures under `decimals={0}`, the tray theme's
   light status inks hold 4.5:1 on a status chip's wash, and `DescriptionList` keeps a term beside
