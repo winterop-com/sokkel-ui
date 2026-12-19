@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { API_LINK_WORDS, ApiLink } from '@winterop-com/sokkel-ui/ApiLink'
+import { CheckboxField, CheckboxList } from '@winterop-com/sokkel-ui/CheckboxField'
 import { ChoiceList } from '@winterop-com/sokkel-ui/ChoiceList'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
@@ -149,6 +150,8 @@ import {
     type RunTimelineProps,
 } from '@winterop-com/sokkel-ui/RunTimeline'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
+import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
+import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
 import { SECRET_FIELD_WORDS, SecretField, type SecretFieldProps } from '@winterop-com/sokkel-ui/SecretField'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Section, type SectionProps } from '@winterop-com/sokkel-ui/Section'
@@ -181,7 +184,7 @@ import { MoneyChoiceField } from '@winterop-com/sokkel-ui/MoneyChoiceField'
 import { MONEY_CHOICE_FIELD_WORDS } from '@winterop-com/sokkel-ui/MoneyChoiceField.shared'
 import { MoneyField } from '@winterop-com/sokkel-ui/MoneyField'
 import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
-import { PROPERTY_LABEL_WIDTH, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
+import { PROPERTY_LABEL_WIDTH, PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorField'
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
@@ -775,7 +778,7 @@ const READ = {
     underline: (name: string) => (name === 'underline' ? 'true' : name === 'no-underline' ? 'false' : undefined),
     radius: (name: string) => {
         if (name.startsWith('rounded-[min(var(--control-radius),')) return 'radius-control'
-        const match = /^rounded-(control|surface|composer|chip|mini|xs|sm|md|lg|xl|none|full)$/.exec(name)
+        const match = /^rounded-(control|surface|composer|chip|mini|thumb|xs|sm|md|lg|xl|none|full)$/.exec(name)
         return match === null ? undefined : `radius-${match[1]}`
     },
     radiusMax: (name: string) => /^rounded-\[min\(var\(--control-radius\),(\d+)px\)\]$/.exec(name)?.[1],
@@ -9537,6 +9540,37 @@ function segmentedTold(): string {
     )
 }
 
+type SegmentedLook = 'track' | 'tint' | 'outline' | 'solid'
+/** A segmented control in a look and a size, List chosen, Grid off (with its hint), Board free, Board counted and Files an icon. */
+const segmented = (props: { variant?: SegmentedLook; size?: 'sm' | 'md'; disabled?: boolean; icons?: boolean } = {}) =>
+    draw(
+        TooltipProvider,
+        {},
+        createElement(Segmented, {
+            label: 'View',
+            value: 'list',
+            variant: props.variant,
+            size: props.size,
+            disabled: props.disabled,
+            options: [
+                ...SEGMENTED_OPTIONS,
+                { value: 'files', label: 'Files', icon: Files, count: 3 },
+                ...(props.icons === true ? [{ value: 'folder', label: 'Folder', icon: Folder, iconOnly: true }] : []),
+            ],
+            onValueChange: () => {},
+        }),
+    )
+const segmentedFrame = (elements: El[]) => elements.find((element) => element.attrs.role === 'group')
+/** An option by its place: List, Grid, Board, Files, then Folder (at sm each option holds every label, the others unseen). */
+const SEGMENTED_PLACES = ['List', 'Grid', 'Board', 'Files', 'Folder']
+const segmentedOption = (elements: El[], text: string) =>
+    elements.filter((element) => element.tag === 'button')[SEGMENTED_PLACES.indexOf(text)]
+const SEGMENTED_LOOKS = ['track', 'tint', 'outline', 'solid'] as const
+const isLook = (name: string): name is SegmentedLook => (SEGMENTED_LOOKS as readonly string[]).includes(name)
+/** The classes each look lays on its options, read from the source: its least height by size. */
+const segmentedLine = (look: SegmentedLook) =>
+    new RegExp(`\\n\\s+${look}: '([^']*)'`).exec(SEGMENTED.slice(SEGMENTED.indexOf('const LINE')))?.[1] ?? ''
+
 const SEGMENTED_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -9553,10 +9587,72 @@ const SEGMENTED_ADAPTER: Adapter = {
         check('options.variant.default', 'track', /variant = '(\w+)'/.exec(SEGMENTED)?.[1]),
         check('options.optionWidth.default', 'equal', /optionWidth = '(\w+)'/.exec(SEGMENTED)?.[1]),
         check('anatomy.iconOnly (a finger wide below md)', 'true', String(/bare \? '[^']*max-md:min-w-finger/.test(SEGMENTED))),
+        // At sm the frame has no height of its own: its options' least height from md, control-sm less the track's edge and inset.
+        check(
+            'sizes.sm.height (the track look: its options control-sm less its 1 edge and 1 inset, from md)',
+            'density.control-sm',
+            /md:min-h-\[calc\(var\(--density-control-sm\)-4px\)\]/.test(segmentedLine('track')) &&
+                /\bp-px\b/.test(classesOf(segmentedFrame(segmented()))) &&
+                /(?:^|\s)border(?:\s|$)/.test(classesOf(segmentedFrame(segmented())))
+                ? 'density.control-sm'
+                : segmentedLine('track'),
+        ),
+        // Below md an option's least height is its plain min-h, which md: overrides.
+        ...(['sm', 'md'] as const).map((size) =>
+            check(
+                `sizes.${size}.phoneMinHeight (an option's, below md)`,
+                String(SPECS.get('segmented')?.sizes?.[size]?.phoneMinHeight),
+                lengthOn(segmentedOption(segmented({ size }), 'Board'), READ.minHeight),
+            ),
+        ),
+        ...layoutChecks('segmented', {
+            tintGap: () => lengthOn(segmentedFrame(segmented({ variant: 'tint' })), READ.gap),
+            frameInset: () => lengthOn(segmentedFrame(segmented()), READ.pad),
+            dot: () => numberIn(source('components/Dot.tsx'), /sm: 'size-(\d+(?:\.\d+)?)'/, 'step'),
+            iconOnlyPadX: () => lengthOn(segmentedOption(segmented({ icons: true }), 'Folder'), READ.padX),
+            iconOnlyPhoneWidth: () =>
+                resolve(under([classesOf(segmentedOption(segmented({ icons: true }), 'Folder'))], 'max-md'), ['max-md'], READ.minWidth),
+        }),
     ],
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'sm' && size !== 'md') return undefined
+        const drawn = segmented({ size })
+        const board = segmentedOption(drawn, 'Board')
+        if (key === 'height')
+            return size === 'md' ? pieceWhere(segmentedFrame(drawn), ['md']) : skip('the options give it: checked under more')
+        if (key === 'phoneMinHeight') return skip("an option's plain min-h below md: checked under more")
+        if (key === 'icon') return pieceWhere(iconOf(drawn, segmentedOption(drawn, 'Files')))
+        if (key === 'gap') {
+            const files = segmentedOption(drawn, 'Files')
+            return pieceWhere(drawn.find((element) => files !== undefined && within(element, files) && classesOf(element).includes('gap-')))
+        }
+        return pieceWhere(board)
+    },
+    paint: (group, name, state) => {
+        if (group === 'variants') {
+            if (!isLook(name)) return undefined
+            const drawn = segmented({ variant: name })
+            const option = segmentedOption(drawn, state === 'chosen' ? 'List' : state === 'off' ? 'Grid' : 'Board')
+            return pieceWhere(option, state === 'hover' ? ['hover'] : [])
+        }
+        if (name === 'frame') return pieceWhere(segmentedFrame(segmented({ disabled: state === 'disabled' })))
+        if (name === 'count' && state === 'rest') {
+            const drawn = segmented({ size: 'md' })
+            const count = drawn.find((element) => element.tag === 'span' && element.text === '3')
+            // Its own classes alone: it sets no ink, so it wears the option's, whichever state that is in.
+            return count === undefined ? undefined : { layers: [classesOf(count)], on: [] }
+        }
+        return undefined
+    },
+    effect: (state) => {
+        if (state === 'disabled') {
+            const drawn = segmented({ disabled: true })
+            const where = pieceWhere(segmentedFrame(drawn))
+            return where === undefined ? undefined : { ...where, focusable: focusable(segmentedOption(drawn, 'Board')) }
+        }
+        if (state === 'keyFocus') return pieceWhere(segmentedOption(segmented(), 'Board'), ['focus-visible'])
+        return undefined
+    },
     keys: {
         Tab: () => {
             const buttons = draw(
@@ -11364,6 +11460,253 @@ const CHOICE_LIST_ADAPTER: Adapter = {
                 ? "a choice is not Base UI's radio"
                 : choiceReadOnly() || 'readOnly does not reach the radio group, which keeps Space from choosing',
     },
+}
+
+// Checkbox field: the field, the list, and the box every part draws
+
+const CHECKBOX_LOOK = source('components/ui/checkbox-look.tsx')
+const KIND_SOURCE_FOR_DOT = source('lib/kind.ts')
+const CHECKS = once(() => ({
+    plain: draw(CheckboxField, {
+        label: 'Runs',
+        description: 'Every run in the period',
+        dot: 'blue',
+        checked: false,
+        onCheckedChange: noop,
+    }),
+    ticked: draw(CheckboxField, { label: 'fetch', quiet: 'checked', checked: true, onCheckedChange: noop }),
+    mixed: draw(CheckboxField, { label: 'All runs', indeterminate: true, checked: false, onCheckedChange: noop }),
+    critical: draw(CheckboxField, { label: 'I understand', tone: 'critical', checked: false, onCheckedChange: noop }),
+    disabled: draw(CheckboxField, { label: 'Skip the notify step', disabled: true }),
+    shut: draw(CheckboxField, { label: 'Keep the logs', reason: 'Logs are kept on this plan.' }),
+    list: draw(CheckboxList, { label: 'Include', children: createElement(CheckboxField, { label: 'Logs' }) }),
+}))
+/** Each piece of a drawn checkbox field, by its name in the spec. */
+const checkPieces = (elements: El[]): Record<string, El | undefined> => {
+    const row = elements.find((element) => element.tag === 'label')
+    const inRow = (test: (element: El) => boolean) =>
+        row === undefined ? undefined : elements.find((element) => within(element, row) && test(element))
+    return {
+        list: elements.find((element) => element.tag === 'fieldset'),
+        title: elements.find((element) => element.tag === 'legend'),
+        row,
+        box: inRow((element) => element.attrs.role === 'checkbox'),
+        mark: inRow((element) => element.attrs['data-slot'] === 'checkbox-indicator'),
+        label: inRow((element) => /\bleading-5\b/.test(classesOf(element))),
+        dot: inRow((element) => /\bsize-2\.5\b/.test(classesOf(element))),
+        description: inRow((element) => /\btext-xs\b/.test(classesOf(element))),
+    }
+}
+const CHECK_ON: Record<string, string[]> = {
+    rest: [],
+    hover: ['hover'],
+    focus: ['focus-visible'],
+    checked: ['data-checked'],
+    indeterminate: ['data-indeterminate'],
+    invalid: ['aria-invalid'],
+    'invalid+focus': ['aria-invalid', 'focus-visible'],
+}
+const CHECK_DRAWN: Record<string, keyof ReturnType<typeof CHECKS>> = {
+    checked: 'ticked',
+    quiet: 'ticked',
+    indeterminate: 'mixed',
+}
+/** Whether a press on a checkbox field's row reaches its box, and whether a shut one stays as it is. */
+const checkRowPress = (reason?: string) => {
+    const heard: boolean[] = []
+    return live(createElement(CheckboxField, { label: 'Runs', reason, onCheckedChange: (next) => heard.push(next) }), (box) => {
+        act(() => box.querySelector('label')?.click())
+        return heard.join(' ')
+    })
+}
+
+const CHECKBOX_FIELD_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        tone: propValues(CHECKBOX_FIELD, 'CheckboxFieldProps', 'tone'),
+        dot: [...(/export type KindColor = ([^\n]+)/.exec(KIND_SOURCE_FOR_DOT)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+        quiet: propValues(CHECKBOX_FIELD, 'CheckboxFieldProps', 'quiet'),
+    },
+    size: (size, key) => {
+        if (size === 'critical') return pieceWhere(checkPieces(CHECKS().critical).row)
+        // The check inside a ticked box's indicator.
+        if (size === 'box' && key === 'icon') return pieceWhere(checkPieces(CHECKS().ticked).mark, ['[&>svg]'])
+        const elements = size === 'list' || size === 'title' ? CHECKS().list : CHECKS().plain
+        return pieceWhere(checkPieces(elements)[size])
+    },
+    paint: (group, name, state) => {
+        if (group === 'variants')
+            return pieceWhere(checkPieces(name === 'critical' ? CHECKS().critical : CHECKS().plain).row, CHECK_ON[state])
+        const pieces = checkPieces(name === 'title' ? CHECKS().list : CHECKS()[CHECK_DRAWN[state] ?? 'plain'])
+        if (name === 'label') return inside(pieces.row, pieces.label)
+        return pieceWhere(pieces[name], CHECK_ON[state] ?? [])
+    },
+    effect: (state) => {
+        const drawn = state === 'disabled' ? CHECKS().disabled : state === 'shut' ? CHECKS().shut : undefined
+        if (drawn === undefined) return undefined
+        const pieces = checkPieces(drawn)
+        const where = pieceWhere(pieces.row, state === 'disabled' ? ['has-disabled'] : [])
+        return where === undefined ? undefined : { ...where, focusable: focusable(pieces.box) }
+    },
+    keys: {
+        Tab: () =>
+            !focusable(checkPieces(CHECKS().plain).box)
+                ? 'the box takes no focus'
+                : !focusable(checkPieces(CHECKS().shut).box)
+                  ? 'a shut box leaves the tab order'
+                  : focusable(checkPieces(CHECKS().disabled).box)
+                    ? 'a disabled box stays in the tab order'
+                    : true,
+        'Space, Enter (the box has focus)': () => {
+            const box = checkPieces(CHECKS().plain).box
+            if (box?.tag !== 'button' || box.attrs.role !== 'checkbox')
+                return 'the box is not a button with role checkbox, which Space and Enter press'
+            return /if \(!shut\) onCheckedChange/.test(CHECKBOX_LOOK) ? true : 'a press on a shut box is not let go'
+        },
+        Click: () => {
+            const ticks = checkRowPress()
+            if (ticks !== 'true') return `a press on the row says ${ticks || 'nothing'}`
+            const shut = checkRowPress('Logs are kept on this plan.')
+            return shut === '' ? true : `a press on a shut row says ${shut}`
+        },
+    },
+    more: () =>
+        layoutChecks('checkbox-field', {
+            boxTop: () => numberIn(CHECKBOX_FIELD, /className="mt-(\d+(?:\.\d+)?)\b/, 'step'),
+            dotGap: () => numberIn(CHECKBOX_FIELD, /\bme-(\d+(?:\.\d+)?)\b/, 'step'),
+            titleGap: () => numberIn(CHECKBOX_FIELD, /<legend className="mb-(\d+(?:\.\d+)?)\b/, 'step'),
+            boxHitX: () => numberIn(CHECKBOX_LOOK, /after:-inset-x-(\d+(?:\.\d+)?)\b/, 'step'),
+            boxHitY: () => numberIn(CHECKBOX_LOOK, /after:-inset-y-(\d+(?:\.\d+)?)\b/, 'step'),
+        }),
+}
+
+// Switch field: the field, and the switch every part draws
+
+const SWITCH = source('components/ui/switch.tsx')
+const SWITCHES = once(() => ({
+    off: draw(SwitchField, {
+        id: 'sf-retry',
+        label: 'Retry a failed step once',
+        explain: 'One retry a run.',
+        note: 'default',
+        onCheckedChange: noop,
+    }),
+    on: draw(SwitchField, { id: 'sf-schedule', label: 'Run on its schedule', checked: true, onCheckedChange: noop }),
+    held: draw(SwitchField, { id: 'sf-delete', label: 'Delete runs after 30 days', reason: 'Only an owner can change this.' }),
+    sm: draw(Switch, { size: 'sm', 'aria-label': 'Paused' }),
+}))
+/** Each piece of a drawn switch field, by its name in the spec. */
+const switchPieces = (elements: El[]): Record<string, El | undefined> => {
+    const help = elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] !== undefined)
+    return {
+        row: elements.find((element) => element.tag === 'label'),
+        labelLine: elements.find((element) => /\bflex-wrap\b/.test(classesOf(element))),
+        label: elements.find((element) => element.attrs.id?.endsWith('-label') === true),
+        note: elements.find((element) => element.tag === 'span' && /\btext-xs\b/.test(classesOf(element))),
+        help,
+        helpIcon: help === undefined ? undefined : elements.find((element) => element.tag === 'svg' && within(element, help)),
+        reason: elements.find((element) => element.attrs.id?.endsWith('-reason') === true),
+        switch: elements.find((element) => element.attrs['data-slot'] === 'switch'),
+        thumb: elements.find((element) => element.attrs['data-slot'] === 'switch-thumb'),
+    }
+}
+const SWITCH_ON: Record<string, string[]> = {
+    rest: ['data-unchecked'],
+    hover: ['hover'],
+    focus: ['data-unchecked', 'focus-visible'],
+    checked: ['data-checked'],
+    disabled: ['data-unchecked', 'data-disabled'],
+    invalid: ['data-unchecked', 'aria-invalid'],
+    'invalid+focus': ['data-unchecked', 'aria-invalid', 'focus-visible'],
+}
+/** What a switch field hears when its row is pressed. */
+const switchRowPress = (reason?: string) => {
+    const heard: boolean[] = []
+    return live(
+        createElement(SwitchField, { id: 'sf-press', label: 'Retry', reason, onCheckedChange: (next) => heard.push(next) }),
+        (box) => {
+            act(() => box.querySelector('label')?.click())
+            return heard.join(' ')
+        },
+    )
+}
+/** What a switch hears when a key is pressed on it. */
+const switchKeyed = (key: string) => {
+    const heard: boolean[] = []
+    return live(createElement(Switch, { 'aria-label': 'Paused', onCheckedChange: (next: boolean) => heard.push(next) }), (box) => {
+        const target = box.querySelector('[role=switch]')
+        press(target, key)
+        act(() => {
+            target?.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }))
+        })
+        return heard.join(' ')
+    })
+}
+
+const SWITCH_FIELD_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        size: [...(/size\?: ([^\n]+)/.exec(SWITCH)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+    },
+    size: (size, key) => {
+        const off = switchPieces(SWITCHES().off)
+        if (size === 'sm') return pieceWhere(switchPieces(SWITCHES().sm).switch, ['data-[size=sm]'])
+        if (size === 'thumbSm') return pieceWhere(switchPieces(SWITCHES().sm).thumb, ['group-data-[size=sm]/switch'])
+        if (size === 'switch') return pieceWhere(off.switch, ['data-[size=md]'])
+        if (size === 'thumb') return pieceWhere(off.thumb, ['group-data-[size=md]/switch'])
+        if (size === 'reason') return pieceWhere(switchPieces(SWITCHES().held).reason)
+        // The icon's own size is on the svg inside the mark.
+        if (size === 'help' && key === 'icon') return pieceWhere(off.helpIcon)
+        return pieceWhere(off[size])
+    },
+    paint: (_, name, state) => {
+        const pieces = switchPieces(state === 'checked' ? SWITCHES().on : state === 'disabled' ? SWITCHES().held : SWITCHES().off)
+        if (name === 'reason') return pieceWhere(switchPieces(SWITCHES().held).reason)
+        const on = name === 'help' ? (state === 'rest' ? [] : (CHECK_ON[state] ?? [])) : (SWITCH_ON[state] ?? [])
+        return pieceWhere(pieces[name], on)
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        const held = switchPieces(SWITCHES().held).switch
+        const where = pieceWhere(held, SWITCH_ON.disabled)
+        return where === undefined ? undefined : { ...where, focusable: focusable(held) }
+    },
+    keys: {
+        Tab: () =>
+            !focusable(switchPieces(SWITCHES().off).help)
+                ? 'the help mark takes no focus'
+                : !focusable(switchPieces(SWITCHES().off).switch)
+                  ? 'the switch takes no focus'
+                  : focusable(switchPieces(SWITCHES().held).switch)
+                    ? 'a disabled switch stays in the tab order'
+                    : true,
+        'Space, Enter (the switch has focus)': () => {
+            const space = switchKeyed(' ')
+            const enter = switchKeyed('Enter')
+            return space === 'true' && enter === 'true' ? true : `Space says ${space || 'nothing'}, Enter ${enter || 'nothing'}`
+        },
+        Click: () => {
+            const turns = switchRowPress()
+            if (turns !== 'true') return `a press on the row says ${turns || 'nothing'}`
+            const held = switchRowPress('Only an owner can change this.')
+            return held === '' ? true : `a press on a disabled row says ${held}`
+        },
+    },
+    more: () =>
+        layoutChecks('switch-field', {
+            thumbTravel: () => {
+                const thumb = numberIn(SWITCH, /group-data-\[size=md\]\/switch:size-(\d+(?:\.\d+)?)\b/, 'step')
+                return /group-data-\[size=md\]\/switch:data-checked:translate-x-\[calc\(100%-2px\)\]/.test(SWITCH) && thumb !== undefined
+                    ? String(Number(thumb) - 2)
+                    : undefined
+            },
+            switchHitX: () => numberIn(SWITCH, /after:-inset-x-(\d+(?:\.\d+)?)\b/, 'step'),
+            switchHitY: () => numberIn(SWITCH, /after:-inset-y-(\d+(?:\.\d+)?)\b/, 'step'),
+        }),
 }
 
 // Badge
@@ -15102,14 +15445,31 @@ const COLOR_FIELD_ADAPTER: Adapter = {
 // Property row
 
 const PROPERTY_ROW = source('components/PropertyRow.tsx')
+const propertyRow = (size?: 'xs' | 'sm') => draw(PropertyRow, { label: 'Range', htmlFor: 'range', size, children: 'x' })
+/** A property row's label classes once a bare field with scrub has handed it its handle, read from the page. */
+const scrubbedLabel = once(() =>
+    live(
+        createElement(PropertyRow, {
+            label: 'Range',
+            htmlFor: 'range',
+            children: createElement(NumberField, { id: 'range', label: 'Range', bare: true, scrub: true, defaultValue: 140 }),
+        }),
+        (box) => box.querySelector('[data-slot="property-row"] > label')?.getAttribute('class') ?? '',
+    ),
+)
 
 const PROPERTY_ROW_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
     options: { size: propValues(PROPERTY_ROW, 'PropertyRowProps', 'size') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size) => (size === 'xs' || size === 'sm' ? pieceWhere(propertyRow(size)[0]) : undefined),
+    paint: (_, name, state) => {
+        if (name !== 'label') return undefined
+        if (state === 'rest') return pieceWhere(propertyRow().find((element) => element.tag === 'label'))
+        if (state === 'scrub+hover') return { layers: [scrubbedLabel()], on: ['hover'] }
+        return undefined
+    },
     effect: () => skip('the property row states no effects'),
     keys: {},
     more: () => {
@@ -15125,6 +15485,14 @@ const PROPERTY_ROW_ADAPTER: Adapter = {
             check('options.labelWidth.default', '24', String(PROPERTY_LABEL_WIDTH)),
             check('options.size.default', 'sm', /size = '(\w+)'/.exec(PROPERTY_ROW)?.[1]),
             check("options.scrub (the label is the bare field's handle)", 'true', String(scrubbing)),
+            ...layoutChecks('property-row', {
+                labelWidth: () =>
+                    /calc\(var\(--spacing\)\*(\d+)\)/.exec(classesOf(propertyRow()[0]))?.[1] === String(PROPERTY_LABEL_WIDTH)
+                        ? String(PROPERTY_LABEL_WIDTH * 4)
+                        : classesOf(propertyRow()[0]),
+                groupGap: () => lengthOn(draw(PropertyGroup, { children: 'x' })[0], READ.gap),
+                scrubSlop: () => /SCRUB_SLOP = (\d+)/.exec(source('hooks/use-scrub.shared.ts'))?.[1],
+            }),
         ]
     },
 }
@@ -15146,6 +15514,40 @@ const numberAfter = (key: string, shiftKey = false): number | null | undefined =
         },
     )
     return told
+}
+
+/** A typed field's frame: the box around its input that sets its height. */
+const typedFrame = (elements: El[]) =>
+    elements.find((element) => element.tag === 'div' && /(?:^|\s)h-\(--density-control(?:-sm|-xs)?\)/.test(classesOf(element)))
+const numberField = (props: Partial<Parameters<typeof NumberField>[0]> = {}) =>
+    draw(NumberField, { id: 'n', label: 'Count', defaultValue: 5, ...props })
+
+/**
+ * Where a typed field's frame is drawn in a state: the drawing that reaches it (refused, disabled
+ * or plain) and the variants it turns on; focus anywhere in the frame is `focus-within`.
+ */
+function typedFrameWhere(drawn: (props: { error?: string; disabled?: boolean }) => El[], state: string): Where | undefined {
+    const elements = state.startsWith('invalid')
+        ? drawn({ error: 'Too many' })
+        : state === 'disabled'
+          ? drawn({ disabled: true })
+          : drawn({})
+    const frame = typedFrame(elements)
+    if (frame === undefined) return undefined
+    const input = elements.find((element) => element.tag === 'input')
+    return {
+        layers: [classesOf(frame)],
+        on: state.endsWith('focus') ? ['focus-within'] : [],
+        around: ancestors(frame),
+        focusable: focusable(input),
+    }
+}
+
+/** A typed field's frame at a size; its text from md up, where the phone's 16 gives way to the size's own. */
+function typedSizeWhere(drawn: (props: { size?: 'xs' | 'sm' | 'md' }) => El[], size: string, key: string): Where | undefined {
+    if (!FIELD_SIZES.includes(size)) return undefined
+    const frame = typedFrame(drawn({ size: size as 'xs' | 'sm' | 'md' }))
+    return frame === undefined ? undefined : { layers: [classesOf(frame)], on: key === 'text' ? ['md'] : [], around: ancestors(frame) }
 }
 
 const NUMBER_FIELD_ADAPTER: Adapter = {
@@ -15177,9 +15579,23 @@ const NUMBER_FIELD_ADAPTER: Adapter = {
         size: FIELD_SIZES,
         issuePlacement: propValues(source('components/Field.tsx'), 'FieldProps', 'issuePlacement'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size === 'frameButton') {
+            const drawn = numberField({ stepper: true })
+            const plus = byLabel(drawn, NUMBER_FIELD_WORDS.increase)
+            return key === 'icon' ? pieceWhere(iconOf(drawn, plus)) : pieceWhere(plus)
+        }
+        return typedSizeWhere(numberField, size, key)
+    },
+    paint: (_, name, state) => {
+        if (name === 'control') return typedFrameWhere(numberField, state)
+        const drawn = numberField({ stepper: true, prefix: '$', suffix: 'ms' })
+        if (name === 'prefix' && state === 'rest') return pieceWhere(byText(drawn, 'span', '$'))
+        if (name === 'suffix' && state === 'rest') return pieceWhere(byText(drawn, 'span', 'ms'))
+        if (name === 'stepper') return pieceWhere(byLabel(drawn, NUMBER_FIELD_WORDS.increase), state === 'hover' ? ['hover'] : [])
+        return undefined
+    },
+    effect: (state) => typedFrameWhere(numberField, state),
     keys: {
         'ArrowUp, ArrowDown (the input has focus)': () => {
             const up = numberAfter('ArrowUp', true)
@@ -15233,9 +15649,19 @@ const moneyAfter = (key: string, shiftKey = false): number | null | undefined =>
     return told
 }
 
+const moneyField = (props: Partial<Parameters<typeof MoneyField>[0]> = {}) =>
+    draw(MoneyField, { id: 'm', label: 'Cap', currency: 'USD', defaultValue: 500, ...props })
+
 const MONEY_FIELD_ADAPTER: Adapter = {
     ...NUMBER_FIELD_ADAPTER,
     options: { size: FIELD_SIZES, display: fieldDisplays(MONEY_FIELD) },
+    size: (size, key) => typedSizeWhere(moneyField, size, key),
+    paint: (_, name, state) => {
+        if (name === 'control') return typedFrameWhere(moneyField, state)
+        if (name === 'mark' && state === 'rest') return pieceWhere(byText(moneyField(), 'span', '$'))
+        return undefined
+    },
+    effect: (state) => typedFrameWhere(moneyField, state),
     keys: {
         'ArrowUp, ArrowDown (the input has focus)': () => {
             const up = moneyAfter('ArrowUp', true)
@@ -15273,8 +15699,14 @@ const MONEY_ADAPTER: Adapter = {
     complete: ['MONEY_WORDS'],
     words: { was: ['MONEY_WORDS.was', (said: (was: string, now: string) => string, fill) => said(String(fill.was), String(fill.now))] },
     options: { display: moneyUnion('MoneyDisplay'), sign: moneyUnion('MoneySign') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size) => (size === 'former' ? pieceWhere(draw(Money, { value: 7200, was: 9000, currency: 'USD' })[0]) : undefined),
+    paint: (_, name, state) => {
+        const lowered = draw(Money, { value: 7200, was: 9000, currency: 'USD' })
+        if (name === 'sum' && state === 'rest') return pieceWhere(draw(Money, { value: 7200, currency: 'USD' })[0])
+        if (name === 'sum' && state === 'former') return pieceWhere(byText(lowered, 'span', '$72.00'))
+        if (name === 'former' && state === 'rest') return pieceWhere(lowered.find((element) => element.tag === 's'))
+        return undefined
+    },
     effect: () => skip('money states no effects'),
     keys: {},
     more: () => {
@@ -15301,13 +15733,57 @@ const MONEY_ADAPTER: Adapter = {
     },
 }
 
+/** Line items with a detail, a credit and a note, and their pieces. */
+const lineItemsPieces = once(() => {
+    const drawn = draw(LineItems, {
+        items: [
+            { label: 'Worker hours', amount: 5040, detail: '12 h at $4.20' },
+            { label: 'Credit', amount: -1000 },
+        ],
+        currency: 'USD',
+        note: 'Billed monthly',
+    })
+    const rows = drawn.filter((element) => element.tag === 'div' && classesOf(element).includes('grid-cols-subgrid'))
+    const sums = drawn.filter((element) => element.tag === 'dd')
+    return {
+        rows,
+        label: byText(drawn, 'span', 'Worker hours'),
+        detail: byText(drawn, 'span', '12 h at $4.20'),
+        amount: sums[0],
+        credit: sums[1],
+        total: rows.at(-1),
+        note: byText(drawn, 'p', 'Billed monthly'),
+    }
+})
+
 const LINE_ITEMS_ADAPTER: Adapter = {
     wordObjects: { LINE_ITEMS_WORDS },
     complete: ['LINE_ITEMS_WORDS'],
     words: { total: 'LINE_ITEMS_WORDS.total' },
     options: { display: moneyUnion('MoneyDisplay') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        const { rows } = lineItemsPieces()
+        if (size === 'list') return pieceWhere(rows[0])
+        // The total's 10 is its padding below the rule alone (pt-), which the size readers do not take: read under more.
+        if (size === 'total' && key === 'padY') return skip('the padding below the rule alone: checked under more')
+        return undefined
+    },
+    paint: (_, name, state) => {
+        const pieces = lineItemsPieces()
+        if (name === 'amount') return pieceWhere(state === 'credit' ? pieces.credit : pieces.amount)
+        if (state !== 'rest') return undefined
+        return pieceWhere(
+            name === 'label'
+                ? pieces.label
+                : name === 'detail'
+                  ? pieces.detail
+                  : name === 'total'
+                    ? pieces.total
+                    : name === 'note'
+                      ? pieces.note
+                      : undefined,
+        )
+    },
     effect: () => skip('line items state no effects'),
     keys: {},
     more: () => {
@@ -15322,6 +15798,11 @@ const LINE_ITEMS_ADAPTER: Adapter = {
         return [
             check('options.items (a credit in good-ink)', 'true', String(/\btext-good-ink\b/.test(classesOf(sums[1])))),
             check('options.total (the lines’ sum by default)', '$40.40', sums[2]?.text),
+            check(
+                'sizes.total.padY (below the rule)',
+                String(SPECS.get('line-items')?.sizes?.total?.padY),
+                lengthOn(lineItemsPieces().total, lengthOf('pt-')),
+            ),
         ]
     },
 }
@@ -16317,8 +16798,8 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
         display: fieldDisplays(MONEY_CHOICE_FIELD),
         variant: [...(/export type SegmentedVariant = ([^\n]+)/.exec(SEGMENTED)?.[1].matchAll(/'(\w+)'/g) ?? [])].map((match) => match[1]),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('it has no sizes of its own: its options are parts/segmented at md'),
+    paint: () => skip('it paints nothing of its own: its options are parts/segmented'),
     effect: () => skip('the money choice field states no effects'),
     keys: {
         // The options are Segmented's native buttons, each in the tab order, then the typed field's input.
@@ -16342,6 +16823,9 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
                 '0',
                 String(chosen.filter((element) => element.attrs['aria-pressed'] === 'true').length),
             ),
+            ...layoutChecks('money-choice-field', {
+                otherGap: () => numberIn(MONEY_CHOICE_FIELD, /<MoneyField[\s\S]*?className="mt-(\d+(?:\.\d+)?)"/, 'step'),
+            }),
         ]
     },
 }
@@ -16350,13 +16834,35 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
 
 const SLIDER_FIELD = source('components/SliderField.tsx')
 
+const sliderField = (props: { size?: 'xs' | 'sm' | 'md'; inline?: boolean; editable?: boolean } = {}) =>
+    draw(SliderField, { id: 's', label: 'Gain', value: 40, max: 100, onValueChange: noop, ...props })
+const sliderRoot = (elements: El[]) => elements.find((element) => element.attrs['data-slot'] === 'slider-field')
+
 const SLIDER_FIELD_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
     options: { size: FIELD_SIZES },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        const drawn = sliderField()
+        if (size === 'track')
+            return pieceWhere(
+                drawn.find((element) => element.attrs['data-slot'] === 'slider-track'),
+                ['data-horizontal'],
+            )
+        if (size === 'thumb') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'slider-thumb'))
+        const box = /^box-(xs|sm|md)$/.exec(size)?.[1] as 'xs' | 'sm' | 'md' | undefined
+        if (box === undefined) return undefined
+        const frame = typedFrame(sliderField({ size: box, editable: true }))
+        return frame === undefined ? undefined : { layers: [classesOf(frame)], on: key === 'text' ? ['md'] : [] }
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const drawn = sliderField()
+        if (name === 'slider') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'slider-track'))
+        if (name === 'value') return pieceWhere(byText(drawn, 'span', '40'))
+        return undefined
+    },
     effect: () => skip('the slider field states no effects'),
     keys: {
         // Base UI's slider takes these on its thumb.
@@ -16374,7 +16880,21 @@ const SLIDER_FIELD_ADAPTER: Adapter = {
     },
     more: () => [
         check('options.size.default', 'md', /size = '(\w+)'/.exec(SLIDER_FIELD)?.[1]),
-        check('layout.sliderMinWidth (min-w-20)', 'true', String(SLIDER_FIELD.includes('min-w-20'))),
+        ...layoutChecks('slider-field', {
+            stackGap: () => lengthOn(sliderRoot(sliderField()), READ.gap),
+            inlineGap: () => lengthOn(sliderRoot(sliderField({ inline: true })), READ.gap),
+            editableGap: () => lengthOn(sliderRoot(sliderField({ inline: true, editable: true })), READ.gap),
+            valueWidth: () =>
+                lengthOn(
+                    sliderField({ inline: true }).find((element) => element.tag === 'span' && element.text === '40'),
+                    READ.width,
+                ),
+            sliderMinWidth: () =>
+                lengthOn(
+                    sliderField({ inline: true }).find((element) => classesOf(element).includes('flex-1')),
+                    READ.minWidth,
+                ),
+        }),
     ],
 }
 
@@ -16403,6 +16923,8 @@ const vectorAfter = (key: string, shiftKey = false): number[][] => {
     return told
 }
 
+const vectorTag = () => draw(VectorField, { id: 'v', label: 'Position' }).find((element) => element.attrs['data-axis'] === 'x')
+
 const VECTOR_FIELD_ADAPTER: Adapter = {
     wordObjects: { VECTOR_FIELD_WORDS },
     complete: ['VECTOR_FIELD_WORDS'],
@@ -16411,9 +16933,17 @@ const VECTOR_FIELD_ADAPTER: Adapter = {
         axes: [...(/export type VectorAxes = ([^\n]+)/.exec(VECTOR_FIELD)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
         size: FIELD_SIZES,
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) =>
+        typedSizeWhere((props) => draw(VectorField, { id: 'v', label: 'Position', defaultValue: [1, 2, 3], ...props }), size, key),
+    paint: (group, name, state) => {
+        if (group !== 'variants' || state !== 'rest') return undefined
+        const drawn = draw(VectorField, { id: 'v', label: 'Position', axes: 'xyzw', defaultValue: [1, 2, 3, 4] })
+        return pieceWhere(drawn.find((element) => element.attrs['data-axis'] === name))
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        return typedFrameWhere(() => draw(VectorField, { id: 'v', label: 'Position', defaultValue: [1, 2, 3], disabled: true }), state)
+    },
     keys: {
         "ArrowUp, ArrowDown (an axis's field has focus)": () => {
             const up = vectorAfter('ArrowUp', true).at(-1)?.join(' ')
@@ -16433,6 +16963,12 @@ const VECTOR_FIELD_ADAPTER: Adapter = {
         check('options.axes.default', 'xyz', /axes = '(\w+)'/.exec(VECTOR_FIELD)?.[1]),
         check('options.step.default', '0.1', /step = ([\d.]+)/.exec(VECTOR_FIELD)?.[1]),
         check('options.size.default', 'md', /size = '(\w+)'/.exec(VECTOR_FIELD)?.[1]),
+        ...layoutChecks('vector-field', {
+            gap: () => lengthOn(draw(VectorField, { id: 'v', label: 'Position' })[0], READ.gap),
+            tagWidth: () => lengthOn(vectorTag(), READ.width),
+            scrubSlop: () => /SCRUB_SLOP = (\d+)/.exec(source('hooks/use-scrub.shared.ts'))?.[1],
+            phoneTagWidth: () => resolve(under([classesOf(vectorTag())], 'max-md'), ['max-md'], READ.width),
+        }),
     ],
 }
 
@@ -18989,6 +19525,8 @@ const ADAPTERS: Record<string, Adapter> = {
     'group-label': GROUP_LABEL_ADAPTER,
     unfoldable: UNFOLDABLE_ADAPTER,
     'choice-list': CHOICE_LIST_ADAPTER,
+    'checkbox-field': CHECKBOX_FIELD_ADAPTER,
+    'switch-field': SWITCH_FIELD_ADAPTER,
     badge: BADGE_ADAPTER,
     chip: CHIP_ADAPTER,
     'filter-chip': FILTER_CHIP_ADAPTER,

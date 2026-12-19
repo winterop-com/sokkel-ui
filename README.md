@@ -567,12 +567,13 @@ app's bundler still resolves the import when it builds, so the app installs it a
 | Geist as a theme's typeface                                                                                                                        | `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`                                                                                                                                                                                                                                               |
 | `hlsSource` (media package)                                                                                                                        | `hls.js`                                                                                                                                                                                                                                                                                                         |
 
-KaTeX is 0.18.2 or later. `rehype-katex` and `remark-math` still ask for KaTeX 0.16, so without more
-an app gets a second, older copy that draws the formulas while the 0.18 stylesheet styles them. One
-line in the app's `package.json` makes the one copy do both:
+KaTeX is 0.18.2 or later, 0.19 included, and Mermaid is 12.3 or later, 13 included.
+`rehype-katex` and `remark-math` still ask for KaTeX 0.16, so without more an app gets a second,
+older copy that draws the formulas while the newer stylesheet styles them. One line in the app's
+`package.json` makes the one copy do both, naming the KaTeX it installs:
 
 ```json
-"overrides": { "katex": "^0.18.2" }
+"overrides": { "katex": "^0.19.1" }
 ```
 
 Schema checks (`schema/SchemaForm`, `schema/validate` and a `CodeEditor` given a `schema`) compile
