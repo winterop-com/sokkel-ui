@@ -50,7 +50,7 @@ export function SwitchField({ id, label, explain, note, reason, checked, default
                                         {...props}
                                         type="button"
                                         aria-label={explain}
-                                        className="flex size-4 items-center justify-center rounded-full text-faint hover:text-muted-foreground"
+                                        className="flex size-4 items-center justify-center rounded-full text-faint outline-none hover:text-muted-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid"
                                     >
                                         <CircleHelp className="size-3.5" aria-hidden />
                                     </button>
