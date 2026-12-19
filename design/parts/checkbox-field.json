@@ -1,0 +1,261 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "checkbox-field",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "eb1edd1"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b",
+            "note": "Checkbox with field(): the whole row its label, as wide as its room, 8 in and 6 down, the 16 box radius-sm with an input edge (input/30 in dark), ticked or a dash (indeterminate) on primary with a 14 mark in primary-foreground, 10 before a label in the body role on lines 20 tall that wraps, the box level with the label's first line; the row washed hover under the pointer; enabled(false) fading the box and the label once, out of Tab's reach, the cursor not-allowed; quiet_checked setting a ticked label in muted-foreground and struck through; the focus ring on the box from the keys only. checkbox_list draws a list's title, medium, 6 over the boxes. What is left is in drift."
+        },
+        "sokkel-tui": {"state": "missing", "as_of": "f668d06"}
+    },
+    "summary": "A checkbox with its label beside it and, where the label alone does not say enough, a line under it. The whole row is the label, so a press anywhere on it ticks the box. A dot in a kind color can lead the label, for toggles that each stand for a colored thing such as a calendar, and the label can be quiet in one state: while unticked for such a toggle, while ticked and struck through for a step that is done. The critical tone frames the row for an acknowledgement a destructive step waits on. A reason shuts the box and says why, as a shut button does. A titled list groups the fields. The box itself is the checkbox every part draws, bare where a row or a cell names it.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/CheckboxField.tsx",
+            "packages/core/src/components/ui/checkbox-look.tsx",
+            "packages/core/src/components/ui/checkbox-look.shared.ts",
+            "packages/core/src/components/ui/checkbox.tsx",
+            "packages/core/src/components/Field.shared.ts",
+            "packages/core/src/lib/kind.ts",
+            "packages/core/src/lib/issue-edge.ts",
+            "src/stories/primitives/CheckboxField.stories.tsx",
+            "src/stories/primitives/Checkbox.stories.tsx"
+        ],
+        "sokkel-egui": ["crates/core/src/widgets/choice.rs"]
+    },
+    "anatomy": {
+        "list": "With CheckboxList: the fields one under the other, 2 apart, under the list's title; a group (a fieldset on the web) named by its title.",
+        "title": "The list's title, over the fields: text.sm at 450, 6 above the first field.",
+        "row": "One field, the whole of it its label, so a press anywhere on it ticks the box: the box, then the words, 10 apart, set at their top; padded 8 across and 6 down, rounded by radius-control, as wide as its room. Washed hover under the pointer, unless shut or in the critical tone.",
+        "box": "The checkbox: 16 square, radius-sm, a 1px edge; ticked or indeterminate it is filled and holds its mark. In a row it stands 2 under the row's top, level with the label's first line. Its hit area reaches 12 past it across and 8 down and up, so a box drawn bare (a table's select column, a tree's row) takes a press near it.",
+        "mark": "Inside the box: a check while ticked, a dash while indeterminate, 14 across, in the box's ink.",
+        "words": "The label over the description, in a column beside the box.",
+        "label": "The field's name, text.sm on lines 20 tall, wrapping; quiet in one state with quiet.",
+        "dot": "With dot: a dot 10 across, round, in the kind color named, before the label on its first line and 8 before its words, as a calendar's toggle wears its calendar's color.",
+        "description": "With description: a line under the label saying what ticking it means, text.xs in muted-foreground.",
+        "tooltip": "With reason: parts/tooltip over the row, saying the reason on hover, on keyboard focus on the box and on a tap (parts/tooltip tap)."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
+    "options": {
+        "label": {"type": "node", "does": "The field's name, beside the box; the box's accessible name."},
+        "description": {"type": "node", "does": "A line under the label: what ticking it means."},
+        "checked": {
+            "type": "boolean",
+            "default": false,
+            "does": "Whether the box is ticked; held from outside with onCheckedChange, or from where defaultChecked starts it.",
+            "sokkel-ui": "checked, defaultChecked, onCheckedChange"
+        },
+        "onCheckedChange": {"type": "callback", "does": "Hears the box ticked or unticked, with its new state."},
+        "indeterminate": {
+            "type": "boolean",
+            "default": false,
+            "does": "Some but not all of what it stands for is ticked: the box filled with a dash, said as mixed to assistive technology."
+        },
+        "tone": {
+            "values": ["plain", "critical"],
+            "default": "plain",
+            "does": "critical frames the row in the critical tone (a critical/30 edge on a critical/4 wash, padded 12 across and 10 down, no hover wash), for an acknowledgement a destructive step waits on."
+        },
+        "dot": {
+            "values": ["blue", "green", "jade", "pink", "teal", "violet"],
+            "does": "A dot in this kind color before the label (index.json's kind colors, the kind-* tokens), for a list of toggles that each stand for a colored thing.",
+            "sokkel-ui": "dot, a KindColor"
+        },
+        "quiet": {
+            "values": ["checked", "unchecked"],
+            "does": "Which state sets the label quiet, in muted-foreground: unchecked for a toggle whose thing is hidden while off (a calendar), checked for a step that is done, its label then struck through too."
+        },
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "Cannot be ticked or unticked: the row at disabled-opacity once, the box with it and not again on its own, out of the tab order, the cursor not-allowed."
+        },
+        "reason": {
+            "type": "text",
+            "does": "Why it cannot be ticked or unticked now, in the app's words: the box is shut, yet stays in the tab order (aria-disabled on the web), a press doing nothing; the row is faded as disabled, and the reason is said in a tooltip over the row on hover, on keyboard focus and on a tap by touch or pen (parts/tooltip tap), and is the box's description to a screen reader, as parts/button's reason does."
+        },
+        "listLabel": {
+            "type": "text",
+            "does": "The title of a list of checkbox fields, naming what the boxes choose among.",
+            "sokkel-ui": "CheckboxList label"
+        }
+    },
+    "sizes": {
+        "list": {"gap": 2},
+        "row": {"padX": 8, "padY": 6, "gap": 10, "radius": "radius-control", "text": "text.sm"},
+        "critical": {"padX": 12, "padY": 10, "note": "The row in the critical tone."},
+        "box": {"height": 16, "width": 16, "icon": 14, "radius": "radius-sm"},
+        "dot": {"height": 10, "width": 10, "note": "Fully round."},
+        "description": {"text": "text.xs"}
+    },
+    "layout": {
+        "boxTop": {"value": 2, "note": "The box's offset from the words' top, so it sits on the label's first line."},
+        "dotGap": {"value": 8, "note": "Between the dot and the label's words."},
+        "titleGap": {"value": 6, "note": "Between the list's title and its first field."},
+        "boxHitX": {"value": 12, "note": "How far the box's hit area reaches past it on each side across."},
+        "boxHitY": {"value": 8, "note": "How far the box's hit area reaches past it above and below."}
+    },
+    "states": {
+        "rest": {"means": "The box not ticked, the label in the ink of what it stands on."},
+        "hover": {
+            "means": "The pointer is over the row: washed hover, unless shut or in the critical tone.",
+            "reached": "the pointer"
+        },
+        "focus": {
+            "means": "Keyboard focus on the box: the focus outline in ring, focus-ring-width wide, focus-ring-offset off.",
+            "on": "keyboard",
+            "reached": "Tab"
+        },
+        "checked": {
+            "means": "Ticked: the box filled primary, edged primary, its check in primary-foreground.",
+            "reached": "checked, or a press on the row, Space or Enter"
+        },
+        "indeterminate": {
+            "means": "Some but not all: the box filled as ticked, a dash for its mark.",
+            "reached": "indeterminate"
+        },
+        "quiet": {
+            "means": "The label quiet: in muted-foreground while ticked with quiet checked, struck through too; or while unticked with quiet unchecked.",
+            "reached": "quiet, in the state it names"
+        },
+        "disabled": {
+            "means": "Cannot be ticked or unticked: the row at disabled-opacity, its box with it and not faded again, the cursor not-allowed, the box out of the tab order.",
+            "reached": "disabled",
+            "effect": {"piece": "row", "opacity": "disabled-opacity", "cursor": "not-allowed", "focusable": false}
+        },
+        "shut": {
+            "means": "Shut with a reason: faded and not-allowed as disabled, no hover wash, the box still a stop of the tab order that says the reason in a tooltip; a press, Space and Enter do nothing.",
+            "reached": "reason",
+            "effect": {"piece": "row", "opacity": "disabled-opacity", "cursor": "not-allowed", "focusable": true}
+        },
+        "invalid": {
+            "means": "A bare box a form marks invalid (aria-invalid on the web): its edge critical/80 at rest, and with keyboard focus the critical edge and the invalid ring, as parts/text-field's control; a ticked box keeps its primary edge. A checkbox field itself takes no issues.",
+            "reached": "the app marking the box invalid"
+        }
+    },
+    "variants": {
+        "plain": {"rest": {"ground": "none", "edge": "none"}, "hover": {"ground": "hover"}},
+        "critical": {"rest": {"ground": "critical/4", "edge": "critical/30"}}
+    },
+    "pieces": {
+        "title": {"rest": {"text": "text.sm", "weight": 450}},
+        "row": {"rest": {"radius": "radius-control", "text": "text.sm"}},
+        "box": {
+            "rest": {"ground": "none", "edge": "input", "radius": "radius-sm", "dark": {"ground": "input/30"}},
+            "checked": {
+                "ground": "primary",
+                "edge": "primary",
+                "ink": "primary-foreground",
+                "dark": {"ground": "primary"}
+            },
+            "indeterminate": {
+                "ground": "primary",
+                "edge": "primary",
+                "ink": "primary-foreground",
+                "dark": {"ground": "primary"}
+            },
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
+            "invalid": {"edge": "critical/80"},
+            "invalid+focus": {"edge": "critical", "ring": {"color": "invalid-ring", "width": "invalid-ring-width"}}
+        },
+        "label": {
+            "rest": {"text": "text.sm", "note": "In the ink of what it stands on, on lines 20 tall."},
+            "quiet": {"ink": "muted-foreground", "note": "Struck through too while ticked with quiet checked."}
+        },
+        "dot": {"rest": {"note": "The kind color dot names (kind-blue, kind-violet ...), solid, fully round."}},
+        "description": {"rest": {"ink": "muted-foreground", "text": "text.xs"}}
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches the box, a shut one too; a disabled box is passed over."},
+        {"keys": ["Space", "Enter"], "does": "Ticks or unticks the box, unless shut.", "when": "the box has focus"},
+        {"keys": ["Click"], "does": "Ticks or unticks the box: a press anywhere on the row, unless shut or disabled."}
+    ],
+    "words": {},
+    "messages": {},
+    "appText": {
+        "label": "The field's name.",
+        "description": "What ticking it means.",
+        "reason": "Why it cannot be changed now.",
+        "listLabel": "The list's title."
+    },
+    "cells": {
+        "padX": 1,
+        "gap": 0,
+        "width": "The width its container gives it.",
+        "density": "Nothing changes: a field is its rows, with no row between the fields of a list.",
+        "pieces": {
+            "row": {
+                "padX": 1,
+                "note": "The box, a column, then the label, which wraps under itself; the description on the rows under the label in muted-foreground in the help role. A press anywhere on its rows ticks the box. Under the pointer the row is washed in hover's flat ground; in the critical tone it stands in a box of critical/30's flat edge, a column in, on critical/4's flat ground."
+            },
+            "box": {
+                "width": "1 column: checkbox-on in primary while ticked, checkbox-mixed in primary while indeterminate, checkbox-off in muted-foreground otherwise.",
+                "note": "Focus is focus-ring-start and focus-ring-end in ring either side of it, which the column before the box and the one after it hold."
+            },
+            "dot": {"width": "1 column: status-dot in the kind color, then a column, before the label."},
+            "label": {
+                "note": "In the body role; quiet, in muted-foreground, struck through as well where the terminal draws it (crossed out) with quiet checked."
+            },
+            "title": {"rows": 1, "note": "One row over the fields in the label role."}
+        },
+        "glyphs": ["checkbox-on", "checkbox-off", "checkbox-mixed", "status-dot", "focus-ring-start", "focus-ring-end"],
+        "note": "Disabled or shut: the box and the words in faint, the cells form of disabled-opacity, as a cell has no opacity; a shut box stays a stop and the status line says the reason while it has focus, the cells form of the tooltip (principle 23)."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "CheckboxField's box is PlainCheckbox, a native button with role checkbox, so a form that draws only these loads none of Base UI's checkbox; the bare Checkbox (primitives/checkbox) is Base UI's, in the same look (CHECKBOX and CHECKBOX_INDICATOR in checkbox-look), and takes aria-invalid for the invalid state.",
+            "The dot is painted from var(--kind-<dot>), the kind token the option names.",
+            "The shut box keeps the reason in a span drawn for screen readers only, which its aria-describedby names, as a shut button does.",
+            "CheckboxList is a fieldset whose legend is its title."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "description",
+            "spec": "description: a line under the label in text.xs, muted-foreground.",
+            "today": "As of ec8e76b, Checkbox takes no description."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "critical tone",
+            "spec": "tone critical: the row on critical/4 with a critical/30 edge, 12 by 10, no hover wash.",
+            "today": "As of ec8e76b, Checkbox has no tone."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "dot",
+            "spec": "dot: a round dot 10 across in a kind color before the label on its first line, 8 before its words.",
+            "today": "As of ec8e76b, Checkbox has no kind color; its mark paints whatever the app draws into a 16 square 8 after the box and 8 before the label."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "quiet unchecked",
+            "spec": "quiet unchecked: the label in muted-foreground while the box is not ticked.",
+            "today": "As of ec8e76b, only quiet_checked, the ticked label quiet and struck through."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "reason",
+            "spec": "reason: the box shut but still a Tab stop, the row faded, the reason in a tooltip on hover, focus and a tap and as the box's description.",
+            "today": "As of ec8e76b, Checkbox takes no reason; enabled(false) takes the box out of Tab's reach and says nothing."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "list gap",
+            "spec": "list: the fields 2 apart.",
+            "today": "As of ec8e76b, checkbox_list sets its boxes 0 apart."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the box's hit area",
+            "spec": "box: its hit area reaches 12 past it across and 8 down and up.",
+            "today": "As of ec8e76b, a box without field() senses its own 16 square and its label alone."
+        }
+    ]
+}
