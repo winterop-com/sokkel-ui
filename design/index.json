@@ -394,6 +394,7 @@
         {"id": "one-time-code-field", "file": "parts/one-time-code-field.json", "status": "stable"},
         {"id": "table", "file": "parts/table.json", "status": "stable"},
         {"id": "rail", "file": "parts/rail.json", "status": "stable"},
+        {"id": "sub-nav", "file": "parts/sub-nav.json", "status": "stable"},
         {"id": "top-bar", "file": "parts/top-bar.json", "status": "stable"},
         {"id": "status-line", "file": "parts/status-line.json", "status": "stable"},
         {"id": "page-header", "file": "parts/page-header.json", "status": "stable"},
