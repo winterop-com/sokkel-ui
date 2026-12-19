@@ -13,7 +13,7 @@
     },
     "dashboard": {
         "engines": ["echarts", "dnd-kit"],
-        "start": 214.8,
+        "start": 215.2,
         "lazy": 471.1,
         "css": 49.3,
         "first": {
