@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "call-stage",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "dd52547"},
         "sokkel-egui": {
