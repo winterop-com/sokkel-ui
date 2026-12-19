@@ -23,7 +23,7 @@
     "anatomy": {
         "header": "One row density.control tall on panel-ground, 4 in at each side and 6 between its pieces; a press on it, outside the box and the menu, folds the body.",
         "chevron": "The fold button, 20 square, corners radius-sm: a chevron 14 in muted-foreground pointing right while folded and down while open, turning over motion-fast. Named by the title; it says whether the body is shown (aria-expanded).",
-        "box": "With enabled or defaultEnabled: parts/yes-no-field's checkbox, named words.enabled, ticked while the component is on.",
+        "box": "With enabled or defaultEnabled: parts/checkbox-field's box, bare, named words.enabled, ticked while the component is on.",
         "icon": "The component's icon, 14, in muted-foreground.",
         "title": "The component's name on one line in text.xs at 500, cut with an ellipsis; foreground while on, muted-foreground while off.",
         "menu": "With menu: a ghost icon button square at xs with a horizontal ellipsis, named words.menu, that opens parts/dropdown-menu with the menu's entries (a label with its icon, destructive in the critical tone, disabled shut) and its separators, aligned to its end, 192 wide.",
