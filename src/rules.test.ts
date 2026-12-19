@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { ADDONS, exportedComponents, exportProblems, importPath, manifestOf, PACKAGES, type PackageDir } from '../scripts/components-index'
+import { alias } from '../vite.config'
 
 /**
  * The library's rules, checked on every source file: sizes and colors come from tokens, and the
@@ -397,6 +398,24 @@ describe('the exports maps', () => {
         expect(missing, missing.join('\n')).toEqual([])
     })
 
+    // Without a build, a name the alias misses falls through to the package's `dist`, which a fresh install lacks.
+    it('resolve every built module to its source through the alias Storybook and the tests run on', () => {
+        const unresolved: string[] = []
+        for (const name of PACKAGES) {
+            for (const [key, target] of Object.entries(EXPORTS[name])) {
+                const source = typeof target === 'string' ? undefined : /^\.\/dist\/(.+)\.js$/.exec(target.import ?? '')?.[1]
+                if (source === undefined || key.includes('*')) continue
+                const path = `${NAMES[name]}/${key.slice(2)}`
+                const rule = alias.find(({ find }) => (typeof find === 'string' ? path.startsWith(`${find}/`) : find.test(path)))
+                const found = rule === undefined ? undefined : path.replace(rule.find, rule.replacement)
+                // A folder's module is its index.
+                if (found !== join(ROOT, 'packages', name, 'src', source.replace(/\/index$/, '')))
+                    unresolved.push(`${path}: ${found ?? 'no alias'}`)
+            }
+        }
+        expect(unresolved, unresolved.join('\n')).toEqual([])
+    })
+
     // Reads some 1,500 files, which takes a few hundred milliseconds alone and longer than the default 5 s on a loaded machine.
     it('export every package path the packages, stories, examples, tools and docs import', { timeout: 30_000 }, () => {
         const unexported: string[] = []
@@ -407,7 +426,7 @@ describe('the exports maps', () => {
         }
         // A path a doc names in code, quotes or backticks; a placeholder such as `<name>` or `*`, or a folder, names no one module.
         for (const path of DOCS) {
-            for (const match of text(path).matchAll(/[`'"](@winterop-com\/sokkel-ui(?:-[a-z]+)?\/[^`'"\s]+)[`'"]/g)) {
+            for (const match of text(path).matchAll(/[`'"](@winterop-com\/sokkel-ui(?:-[a-z0-9]+)?\/[^`'"\s]+)[`'"]/g)) {
                 if (/[<*{$]|\/$/.test(match[1])) continue
                 if (exported(match[1]) === undefined) unexported.push(`${relative(ROOT, path)}: ${match[1]}`)
             }
