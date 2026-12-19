@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "component-section",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "1137c91"},
         "sokkel-egui": {
@@ -25,7 +25,7 @@
         "chevron": "The fold button, 20 square, corners radius-sm: a chevron 14 in muted-foreground pointing right while folded and down while open, turning over motion-fast. Named by the title; it says whether the body is shown (aria-expanded).",
         "box": "With enabled or defaultEnabled: parts/checkbox-field's box, bare, named words.enabled, ticked while the component is on.",
         "icon": "The component's icon, 14, in muted-foreground.",
-        "title": "The component's name on one line in text.xs at 500, cut with an ellipsis; foreground while on, muted-foreground while off.",
+        "title": "The component's name on one line in text.xs at 450, cut with an ellipsis; foreground while on, muted-foreground while off.",
         "menu": "With menu: a ghost icon button square at xs with a horizontal ellipsis, named words.menu, that opens parts/dropdown-menu with the menu's entries (a label with its icon, destructive in the critical tone, disabled shut) and its separators, aligned to its end, 192 wide.",
         "body": "The component's rows under the header, 8 in at the sides, 6 over and 8 under, 4 apart; at disabled-opacity while the component is off. Hidden while folded.",
         "section": "The whole: the header over the body, a border rule under it."
@@ -87,7 +87,7 @@
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "icon": {"rest": {"ink": "muted-foreground"}},
-        "title": {"rest": {"ink": "foreground", "text": "text.xs", "weight": 500}, "off": {"ink": "muted-foreground"}},
+        "title": {"rest": {"ink": "foreground", "text": "text.xs", "weight": 450}, "off": {"ink": "muted-foreground"}},
         "section": {"rest": {"rule": "border", "note": "1 wide under the body, or under the header while folded."}}
     },
     "keyboard": [
@@ -124,7 +124,7 @@
                 "width": "1 column: checkbox-on in primary, checkbox-off in muted-foreground.",
                 "note": "Focus is focus-ring-start and focus-ring-end either side of it."
             },
-            "title": {"note": "In the body role: 500 is not bold in a cell. Off, in its off ink."},
+            "title": {"note": "In the body role: 450 is not bold in a cell. Off, in its off ink."},
             "menu": {"width": "parts/button's xs ghost icon button: ellipsis."},
             "body": {
                 "padX": 1,

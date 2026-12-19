@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "scene-canvas",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
         "sokkel-egui": {
@@ -172,7 +172,9 @@
     "pieces": {
         "viewport": {
             "rest": {"ground": "canvas"},
-            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+            "focus": {
+                "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
+            }
         },
         "grid": {
             "rest": {

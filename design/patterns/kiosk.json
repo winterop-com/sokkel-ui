@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "kiosk",
     "kind": "pattern",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f0af875"},
         "sokkel-egui": {

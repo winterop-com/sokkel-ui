@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "pane-tabs",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
         "sokkel-egui": {

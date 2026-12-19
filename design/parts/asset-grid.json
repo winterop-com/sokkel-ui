@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "asset-grid",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3add504"},
         "sokkel-egui": {
@@ -110,7 +110,7 @@
     },
     "pieces": {
         "tile": {
-            "rest": {"ground": "none", "edge": "none", "ink": "foreground"},
+            "rest": {"ground": "none", "edge": "none", "ink": "inherit", "note": "The surface's ink."},
             "hover": {"ground": "hover"},
             "selected": {"ground": "primary/12", "edge": "primary/50", "ink": "primary-ink"},
             "selected+hover": {"ground": "primary/18", "edge": "primary/50", "ink": "primary-ink"}
