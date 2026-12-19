@@ -122,17 +122,17 @@ them:
 ```
 
 ```
-bun add @winterop-com/sokkel-ui@0.44.0
-bun add @winterop-com/sokkel-ui-charts@0.44.0   # only for charts and chart panels
-bun add @winterop-com/sokkel-ui-maps@0.44.0     # only for maps
-bun add @winterop-com/sokkel-ui-graph@0.44.0    # only for graphs
-bun add @winterop-com/sokkel-ui-terminal@0.44.0 # only for terminals
-bun add @winterop-com/sokkel-ui-scene@0.44.0    # only for 3D scenes
-bun add @winterop-com/sokkel-ui-media@0.44.0    # only for the music and video parts
-bun add @winterop-com/sokkel-ui-presentation@0.44.0 # only for slide decks and the titles over a video
-bun add @winterop-com/sokkel-ui-fhir@0.44.0     # only for FHIRPath and CQL in the code editor
-bun add @winterop-com/sokkel-ui-dhis2@0.44.0    # only for DHIS2's expression languages in the code editor, and a DHIS2 server's checks
-bun add @winterop-com/sokkel-ui-tracking@0.44.0 # only for tracks, incidents and server checks on a tracking console
+bun add @winterop-com/sokkel-ui@0.45.0
+bun add @winterop-com/sokkel-ui-charts@0.45.0   # only for charts and chart panels
+bun add @winterop-com/sokkel-ui-maps@0.45.0     # only for maps
+bun add @winterop-com/sokkel-ui-graph@0.45.0    # only for graphs
+bun add @winterop-com/sokkel-ui-terminal@0.45.0 # only for terminals
+bun add @winterop-com/sokkel-ui-scene@0.45.0    # only for 3D scenes
+bun add @winterop-com/sokkel-ui-media@0.45.0    # only for the music and video parts
+bun add @winterop-com/sokkel-ui-presentation@0.45.0 # only for slide decks and the titles over a video
+bun add @winterop-com/sokkel-ui-fhir@0.45.0     # only for FHIRPath and CQL in the code editor
+bun add @winterop-com/sokkel-ui-dhis2@0.45.0    # only for DHIS2's expression languages in the code editor, and a DHIS2 server's checks
+bun add @winterop-com/sokkel-ui-tracking@0.45.0 # only for tracks, incidents and server checks on a tracking console
 ```
 
 The components are styled with Tailwind classes, so every app runs Tailwind CSS 4.1 or later and
