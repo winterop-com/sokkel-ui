@@ -1,0 +1,157 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "refresh-control",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b",
+            "note": "RefreshControl: when it last refreshed in text.xs and muted-foreground, then one control-sm group in a 1px border at radius-control: refresh now (refresh-cw), a pause or resume while an interval is set, a border rule before it, and the interval (Off, 10s, 5m) with a chevron opening a menu 144 wide at its end of the intervals as checked rows, the interval in muted-foreground while paused. What drift names is left."
+        },
+        "sokkel-tui": {"state": "missing", "as_of": "f668d06"}
+    },
+    "summary": "Refreshing a dashboard: when it last refreshed, already written for a reader, then one bordered group of a button that refreshes now and turns while it does, a pause that holds refreshing by itself without losing the interval (where the app offers one and an interval is set), and a menu choosing how often it refreshes by itself, Off or an interval, closing on a choice. useRefresh runs the app's refresh on the interval and pause the control sets: one at a time, never while the page is hidden, and at once when the page shows again if one fell due.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/dashboard/TimeRange.tsx",
+            "packages/core/src/components/dashboard/TimeRange.shared.ts",
+            "packages/core/src/hooks/use-refresh.ts"
+        ]
+    },
+    "anatomy": {
+        "control": "A row: the updated words, then the group, 8 apart.",
+        "updated": "With updated: when it last refreshed (updated 2 min ago), in text.xs and muted-foreground; hidden below sm (640).",
+        "group": "The buttons in one box: a 1px border edge at radius-control, each button parts/button ghost at sm, the corners only at the group's ends.",
+        "refresh": "Refresh now: refresh-cw alone, named and titled words.refresh; the icon turns while refreshing.",
+        "pause": "With onPausedChange and an interval set: a button with a border rule before it, pause while refreshing by itself runs and play while it is paused, named and titled words.pause or words.resume, pressed while paused.",
+        "interval": "The menu's button, named words.every: the interval written (words.off for never, else words.seconds or words.minutes) in tabular figures, then a chevron in muted-foreground, 8 across, a border rule before it; in muted-foreground while paused.",
+        "chevron": "The interval's chevron, 14, in muted-foreground after the interval written.",
+        "menu": "A dropdown menu (parts/dropdown-menu) 144 wide at the button's end: the intervals as radio items, the one set chosen; a choice closes it."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "onRefresh": {"type": "callback", "does": "Refreshes now."},
+        "refreshing": {"type": "boolean", "default": false, "does": "Whether a refresh runs, turning the refresh icon."},
+        "interval": {"type": "number", "does": "Seconds between refreshes by itself; 0 is never."},
+        "onIntervalChange": {"type": "callback", "does": "Hears an interval chosen."},
+        "intervals": {
+            "type": "rows",
+            "does": "The intervals the menu offers, in seconds, 0 for never; 0, 10, 30, 60 and 300 by default.",
+            "sokkel-ui": "REFRESH_INTERVALS"
+        },
+        "paused": {
+            "type": "boolean",
+            "default": false,
+            "does": "Whether refreshing by itself is held, keeping the interval for when it resumes; with onPausedChange the pause button shows while an interval is set."
+        },
+        "updated": {"type": "text", "does": "When it last refreshed, already written for a reader."},
+        "words": {"type": "node", "does": "The control's words, by key."}
+    },
+    "sizes": {
+        "control": {"gap": 8},
+        "updated": {"text": "text.xs"},
+        "group": {"radius": "radius-control"},
+        "button": {
+            "height": "density.control-sm",
+            "icon": 14,
+            "note": "parts/button ghost at sm; the refresh and the pause square on their icon with sm's padding."
+        },
+        "interval": {"padX": 8}
+    },
+    "layout": {
+        "menuWidth": {"value": 144, "note": "The interval menu's popup."},
+        "updatedFrom": {"value": 640, "note": "The window's width from which the updated words show (sm)."}
+    },
+    "states": {
+        "rest": {"means": "The updated words, refresh, the pause where offered, and the interval set."},
+        "hover": {"means": "The pointer on a button: parts/button ghost's hover.", "reached": "the pointer"},
+        "focus": {"means": "Keyboard focus on a button: parts/button's focus.", "on": "keyboard", "reached": "Tab"},
+        "refreshing": {"means": "A refresh runs: the refresh icon turns.", "reached": "refreshing"},
+        "paused": {
+            "means": "Refreshing by itself held: the play icon, the pause pressed, the interval in muted-foreground.",
+            "reached": "paused, with onPausedChange and an interval set"
+        },
+        "open": {
+            "means": "The interval menu open at the button's end.",
+            "reached": "a press on the interval, or its keys"
+        }
+    },
+    "pieces": {
+        "updated": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
+        "group": {"rest": {"edge": "border", "radius": "radius-control"}},
+        "pause": {"rest": {"rule": "border", "note": "The rule before it."}},
+        "interval": {
+            "rest": {"rule": "border", "text": "text.xs", "weight": 450, "note": "The rule before it; tabular figures."},
+            "paused": {"ink": "muted-foreground"}
+        },
+        "chevron": {"rest": {"ink": "muted-foreground"}}
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches refresh, the pause where shown, then the interval."},
+        {"keys": ["Enter", "Space"], "does": "Refreshes now.", "when": "refresh has focus"},
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Holds refreshing by itself, or resumes it.",
+            "when": "the pause has focus"
+        },
+        {
+            "keys": ["Enter", "Space", "ArrowDown"],
+            "does": "Opens the interval menu, its keys then parts/dropdown-menu's; a choice sets the interval and closes it.",
+            "when": "the interval has focus"
+        }
+    ],
+    "words": {
+        "refresh": "Refresh",
+        "every": "Refresh every",
+        "off": "Off",
+        "pause": "Pause",
+        "resume": "Resume",
+        "seconds": "{value}s",
+        "minutes": "{value}m"
+    },
+    "messages": {
+        "refresh": {"id": "refresh.refresh", "en": "Refresh"},
+        "every": {"id": "refresh.every", "en": "Refresh every"},
+        "off": {"id": "refresh.off", "en": "Off"},
+        "pause": {"id": "refresh.pause", "en": "Pause"},
+        "resume": {"id": "refresh.resume", "en": "Resume"},
+        "seconds": {
+            "id": "refresh.seconds",
+            "en": "{unit, select, minute {{value}m} other {{value}s}}",
+            "with": {"unit": "second"}
+        },
+        "minutes": {
+            "id": "refresh.seconds",
+            "en": "{unit, select, minute {{value}m} other {{value}s}}",
+            "with": {"unit": "minute"}
+        }
+    },
+    "samples": {
+        "seconds": [{"with": {"value": 10}, "says": "10s"}, {"with": {"value": 30}, "says": "30s"}],
+        "minutes": [{"with": {"value": 1}, "says": "1m"}, {"with": {"value": 5}, "says": "5m"}]
+    },
+    "appText": {"updated": "When it last refreshed, written by the app."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "An interval is written in whole seconds under a minute and in minutes from one (refreshInterval), both by one word taking the value and its unit.",
+            "useRefresh drives the refresh outside React: one at a time, skipped while document.hidden, caught up on visibilitychange; refreshing holds while the app's promise runs, and updated says when the last one ended.",
+            "The turning icon is Tailwind's animate-spin, which keeps turning with motion reduced, as every spinner does (styles/motion.css), since it says work is under way."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "refreshing",
+            "spec": "refreshing: the refresh icon turns while a refresh runs.",
+            "today": "As of ec8e76b, RefreshControl takes no refreshing, so the icon stands still; RefreshAsked says a press."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the interval's words",
+            "spec": "words.seconds and words.minutes, refresh.seconds in the catalog, write an interval.",
+            "today": "As of ec8e76b, the interval is written as {value}s or {value}m in the code, not from RefreshWords, so a translation cannot reach it."
+        }
+    ]
+}

@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "agenda",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
         "sokkel-egui": {
@@ -59,10 +59,7 @@
         }
     },
     "pieces": {
-        "head": {
-            "rest": {"ground": "background", "ink": "foreground", "rule": "border"},
-            "today": {"ink": "primary-ink"}
-        },
+        "head": {"rest": {"ground": "background", "ink": "inherit", "rule": "border"}, "today": {"ink": "primary-ink"}},
         "empty": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [{"keys": ["Tab"], "does": "Reaches each event in turn; Enter or Space opens its details."}],
