@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "line-items",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "586f905",
-            "note": "LineItems: two columns in the body text, the labels wrapping in the room the sums' column (as wide as the widest) leaves 16 across, a detail under a label in the help text and muted-foreground, lines 6 apart, a credit in good-ink with the minus sign; after a rule in border 10 under the last line, the total (the lines' sum, the one given, or none with without_total) under its label (total_label, or words.total) at 600; the note 6 under them in the help text and muted-foreground; a list named by label for a screen reader, each line an item saying its label, detail and sum. Sums as money's (proposals f7 and f8)."
+            "note": "LineItems: two columns in the body text, the labels wrapping in the room the sums' column (as wide as the widest) leaves 16 across, a detail under a label in the help text and muted-foreground, lines 6 apart, a credit in good-ink with the minus sign; after a rule in border 10 under the last line, the total (the lines' sum, the one given, or none with without_total) under its label (total_label, or words.total) at 500; the note 6 under them in the help text and muted-foreground; a list named by label for a screen reader, each line an item saying its label, detail and sum. Sums as money's (proposals f7 and f8)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -26,10 +26,10 @@
     },
     "anatomy": {
         "list": "A description list in two columns, the labels taking the room and the sums as wide as the widest, 6 between lines and 16 across; text.sm.",
-        "label": "A line's label, wrapping.",
+        "label": "A line's label, wrapping, in the ink of what holds it.",
         "detail": "With a line's detail: a line under its label, such as how the sum was made, in text.help and muted-foreground.",
-        "amount": "A line's sum as parts/money writes it, at the column's end in tabular figures, on one line, so the sums line up at their last digit; a negative one in good-ink.",
-        "total": "After a rule in border, 4 more above it and 10 below it: words.total (or the app's totalLabel) and the total, the lines' sum unless given, both at 600.",
+        "amount": "A line's sum as parts/money writes it, at the column's end in tabular figures, on one line, so the sums line up at their last digit; in the ink of what holds it, a negative one in good-ink.",
+        "total": "After a rule in border, 4 more above it and 10 below it: words.total (or the app's totalLabel) and the total, the lines' sum unless given, both at 500 in the ink of what holds it.",
         "note": "With note: a line under the list, 6 below it, in text.help and muted-foreground."
     },
     "standsOn": {"default": "background"},
@@ -64,10 +64,10 @@
         "credit": {"means": "A line whose sum is below zero.", "reached": "amount < 0"}
     },
     "pieces": {
-        "label": {"rest": {"ink": "foreground"}},
+        "label": {"rest": {"ink": "inherit", "note": "The ink of what holds it."}},
         "detail": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
-        "amount": {"rest": {"ink": "foreground"}, "credit": {"ink": "good-ink"}},
-        "total": {"rest": {"ink": "foreground", "rule": "border", "weight": 600}},
+        "amount": {"rest": {"ink": "inherit", "note": "The ink of what holds it."}, "credit": {"ink": "good-ink"}},
+        "total": {"rest": {"ink": "inherit", "rule": "border", "weight": 500, "note": "The ink of what holds it."}},
         "note": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
     },
     "keyboard": [],
@@ -92,7 +92,7 @@
                 "note": "Against the column's end, so the sums line up at their last digit; never wrapped. Where the sums' column would leave the labels under a third of the width, it is cut to leave them a third, and a longer sum is cut at its end with the ellipsis. A credit in good-ink with the minus sign."
             },
             "total": {
-                "note": "A rule row across the whole width in the total's rule (border), with no blank row above or under it, then the total's name and the total, both bold. Its 600 is text.sm at the strong weight, no text role of its own; a cell draws it bold, and whether the head role or the label role carries it changes nothing a cell shows, since index.json's textRoles give both bold in the piece's ink. With total null, no rule and no total."
+                "note": "A rule row across the whole width in the total's rule (border), with no blank row above or under it, then the total's name and the total, both bold. Its 500 is text.sm at the semibold weight, no text role of its own; a cell draws it bold, and whether the head role or the label role carries it changes nothing a cell shows, since index.json's textRoles give both bold in the piece's ink. With total null, no rule and no total."
             },
             "note": {"note": "Under the total, wrapping across the whole width, in the help role and muted-foreground."}
         },
@@ -101,8 +101,15 @@
     },
     "rendererSpecific": {
         "sokkel-egui": [
-            "LineItems::new(items, currency) with LineItem::new(label, amount).detail(..), and total, without_total, total_label, note and label; its sums in the body text, a credit in good-ink and the total at 600, as it hands them to the sums (proposal f8)."
+            "LineItems::new(items, currency) with LineItem::new(label, amount).detail(..), and total, without_total, total_label, note and label; its sums in the body text, a credit in good-ink and the total at 500, as it hands them to the sums (proposal f8)."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the lines' ink",
+            "spec": "pieces.label, pieces.amount and pieces.total: the ink of what holds them (inherit), as parts/money's sum.",
+            "today": "As of ec8e76b, the labels, the sums and the total in foreground (t.color(\"foreground\")), whatever ink the ui around them holds; a list on a surface whose ink is not foreground draws them apart from it."
+        }
+    ]
 }

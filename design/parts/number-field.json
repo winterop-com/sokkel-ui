@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "number-field",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "c1a7fea"},
         "sokkel-egui": {
