@@ -74,8 +74,8 @@ export interface RailEntry {
      * Makes the entry a press instead of a place: drawn as a button with the entry's face and
      * tooltip, pressed (`aria-pressed`) while `active`, that changes no address, such as an editor's
      * ribbon switching the column beside it. While pressed it wears the accent on its icon alone, never
-     * the wash of the place shown, so a press and a place can both be on at once. Give it in place of
-     * `href`; `placeCommands` runs it.
+     * the wash of the place shown, so a press and a place can both be on at once; in a `ribbon` it
+     * wears the wash, and the place none. Give it in place of `href`; `placeCommands` runs it.
      */
     onSelect?: () => void
     active?: boolean
@@ -229,6 +229,16 @@ export interface RailProps {
      */
     activeStyle?: 'bar' | 'wash'
     /**
+     * An editor's ribbon: a strip, most often without labels, whose presses (`onSelect` with
+     * `active`) switch a sidebar beside it, such as Pages, Search and Tags, with a place or two among
+     * them, such as Home. The presses carry the selection: an active press wears the wash (and in the
+     * expanded rail the bar) that marks the place shown elsewhere, and no place is marked, nor a
+     * parent holding it, so with the sidebar folded nothing is. The place shown keeps
+     * `aria-current="page"`, which a screen reader says apart from a press's `aria-pressed`. Leave it
+     * off for a rail of places, or one with a press or two beside its places.
+     */
+    ribbon?: boolean
+    /**
      * What an entry's menu offers in the expanded rail (rename, move, delete), opened from a more
      * button at its end, shown while the entry is pointed at or has keyboard focus, and by a
      * right-click on the entry. The button is a stop of its own after the entry, named by
@@ -288,6 +298,12 @@ export interface RailProps {
  * Each entry's link, and the mark's, is a `Link`, drawn as the app's `LinkProvider` says, so an app
  * sets its router's link once at its root.
  *
+ * An entry with `onSelect` in place of `href` is a press, such as an editor's toggle that shows a
+ * column beside the rail: pressed while `active`, it wears the accent on its icon alone beside the
+ * place shown. With `ribbon`, for an editor's strip of such presses (Pages, Search, Tags) with a
+ * place or two among them (Home), the presses carry the selection: the active one wears the wash,
+ * and no place is marked, so with the column folded nothing is.
+ *
  * A screen in a `Shell` may narrow the rail to its icons while it is shown (`useRailMode`, or the
  * shell's `railMode`): the rail draws collapsed whatever the app holds, its mark and its edge still
  * widen it for the reader until the ask changes, and the app's own `collapsed` is left as it was.
@@ -342,6 +358,7 @@ export function Rail({
     view,
     onViewChange,
     activeStyle = 'bar',
+    ribbon = false,
     actions,
 }: RailProps) {
     const aside = useRef<HTMLElement>(null)
@@ -389,7 +406,12 @@ export function Rail({
         target?.focus()
     })
     const words = useWords(RAIL_PART, given)
-    const rows: RailRowsValue = { wash: activeStyle === 'wash', menu: (entry) => menuOf(actions, entry), actionsWord: words.actions }
+    const rows: RailRowsValue = {
+        wash: activeStyle === 'wash',
+        ribbon,
+        menu: (entry) => menuOf(actions, entry),
+        actionsWord: words.actions,
+    }
     const above = body?.places === 'above'
     // Places above a body show with it whenever the rail is expanded.
     const both = above && shows !== 'icons'
@@ -457,18 +479,20 @@ export function Rail({
     })
     if (variant === 'strip')
         return (
-            <Strip
-                mark={mark}
-                name={name}
-                markHref={markHref}
-                groups={groups}
-                labels={labels}
-                foot={foot}
-                unread={unread}
-                flyout={defaultFlyout}
-                drag={drag}
-                lights={lights}
-            />
+            <RailRows value={rows}>
+                <Strip
+                    mark={mark}
+                    name={name}
+                    markHref={markHref}
+                    groups={groups}
+                    labels={labels}
+                    foot={foot}
+                    unread={unread}
+                    flyout={defaultFlyout}
+                    drag={drag}
+                    lights={lights}
+                />
+            </RailRows>
         )
     // Collapsed, the rail is narrower than the window's buttons: its mark stands under the strip.
     const under = collapsed && lights
@@ -672,14 +696,18 @@ function Droppable({ entry, children }: { entry: RailEntry; children: ReactEleme
     )
 }
 
-/** What every expanded row reads: whether the place shown wears the wash alone, each entry's menu, and the menu button's name. */
+/**
+ * What every row reads: whether the place shown wears the wash alone, whether the rail is a ribbon
+ * (its presses marked, its places not), each entry's menu, and the menu button's name.
+ */
 interface RailRowsValue {
     wash: boolean
+    ribbon: boolean
     menu: (entry: RailEntry) => DataAction[] | undefined
     actionsWord: (item: string) => string
 }
 
-const RailRows = createContext<RailRowsValue>({ wash: false, menu: () => undefined, actionsWord: (item) => item })
+const RailRows = createContext<RailRowsValue>({ wash: false, ribbon: false, menu: () => undefined, actionsWord: (item) => item })
 
 /** An entry's menu items, or undefined where the app gives it none, or only separators. */
 function menuOf(actions: RailProps['actions'], entry: RailEntry): DataAction[] | undefined {
@@ -719,14 +747,20 @@ const UNDRAWN_EDGE = 'relative after:absolute after:inset-y-0 after:-right-px af
 
 /**
  * How an entry is marked: `current` the place shown (the accent wash), `pressed` a press that is on
- * (the accent on its icon alone, so it never reads as a second place), `idle` neither.
+ * (the accent on its icon alone, so it never reads as a second place), `idle` neither. In a ribbon
+ * a press that is on is marked `current` and a place never is.
  */
 type EntryLook = 'current' | 'pressed' | 'idle'
 
-function lookOf(entry: RailEntry): EntryLook {
+function lookOf(entry: RailEntry, ribbon: boolean): EntryLook {
     if (entry.active !== true) return 'idle'
-    return entry.onSelect !== undefined && entry.href === undefined ? 'pressed' : 'current'
+    const press = entry.onSelect !== undefined && entry.href === undefined
+    if (ribbon) return press ? 'current' : 'idle'
+    return press ? 'pressed' : 'current'
 }
+
+/** Whether a parent is marked for the place shown it is or holds: never in a ribbon, where the presses alone are marked. */
+const parentMarked = (entry: RailEntry, ribbon: boolean) => !ribbon && (entry.active === true || holdsActive(entry))
 
 /** A pressed entry's icon: the accent on the mark alone. */
 const PRESSED_MARK = 'text-sidebar-primary'
@@ -801,8 +835,9 @@ function RowFace({
     icon?: LucideIcon | null
     menu?: boolean
 }) {
+    const { ribbon } = useContext(RailRows)
     const described = entry.description !== undefined
-    const mark = cn('size-4', described && 'mt-0.75', lookOf(entry) === 'pressed' && PRESSED_MARK)
+    const mark = cn('size-4', described && 'mt-0.75', lookOf(entry, ribbon) === 'pressed' && PRESSED_MARK)
     return (
         <>
             {icon === null ? (
@@ -943,8 +978,8 @@ function rowClass(
 }
 
 /** An entry's expanded row state from its look. */
-function lookState(entry: RailEntry): 'active' | 'pressed' | 'idle' {
-    const look = lookOf(entry)
+function lookState(entry: RailEntry, ribbon: boolean): 'active' | 'pressed' | 'idle' {
+    const look = lookOf(entry, ribbon)
     return look === 'current' ? 'active' : look
 }
 
@@ -970,9 +1005,9 @@ function RowEnd({ entry, unread, menu = false }: { entry: RailEntry; unread: str
 function RailParent({ entry, open, onOpen, unread }: { entry: RailEntry; open: boolean; onOpen: (open: boolean) => void; unread: string }) {
     const id = useId()
     const control = useRef<HTMLButtonElement>(null)
-    const { wash, menu } = useContext(RailRows)
-    const holds = holdsActive(entry)
-    const state = entry.active === true || (holds && !open) ? 'active' : holds ? 'holding' : 'idle'
+    const { wash, ribbon, menu } = useContext(RailRows)
+    const holds = !ribbon && holdsActive(entry)
+    const state = (!ribbon && entry.active === true) || (holds && !open) ? 'active' : holds ? 'holding' : 'idle'
     const marked = entry.icon !== undefined || entry.dot !== undefined
     const described = entry.description !== undefined
     const opens = entry.openIcon !== undefined
@@ -1085,11 +1120,11 @@ function RailParent({ entry, open, onOpen, unread }: { entry: RailEntry; open: b
                                     child,
                                     <RowFace
                                         entry={child}
-                                        active={lookOf(child) === 'current'}
+                                        active={lookOf(child, ribbon) === 'current'}
                                         unread={unread}
                                         menu={childItems !== undefined}
                                     />,
-                                    rowClass(lookState(child), marked ? 'icon' : 'text', child.description !== undefined, wash),
+                                    rowClass(lookState(child, ribbon), marked ? 'icon' : 'text', child.description !== undefined, wash),
                                 )}
                             </WithMenu>
                         )
@@ -1114,7 +1149,7 @@ function Flyout({
     sideOffset: number
 }) {
     const [open, setOpen] = useState(defaultOpen)
-    const { wash } = useContext(RailRows)
+    const { wash, ribbon } = useContext(RailRows)
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger render={(props) => trigger(props as ComponentPropsWithRef<'button'>)} />
@@ -1134,8 +1169,8 @@ function Flyout({
                     <Fragment key={child.id}>
                         {renderLink(
                             child,
-                            <RowFace entry={child} active={lookOf(child) === 'current'} unread={unread} />,
-                            rowClass(lookState(child), 'none', child.description !== undefined, wash),
+                            <RowFace entry={child} active={lookOf(child, ribbon) === 'current'} unread={unread} />,
+                            rowClass(lookState(child, ribbon), 'none', child.description !== undefined, wash),
                         )}
                     </Fragment>
                 ))}
@@ -1146,6 +1181,7 @@ function Flyout({
 
 /** A parent in the collapsed rail: its icon opens its entries in a flyout, and its tooltip names it. */
 function RailFlyout({ entry, unread, defaultOpen }: { entry: RailEntry; unread: string; defaultOpen: boolean }) {
+    const { ribbon } = useContext(RailRows)
     return (
         <Flyout
             entry={entry}
@@ -1160,7 +1196,7 @@ function RailFlyout({ entry, unread, defaultOpen }: { entry: RailEntry; unread: 
                                 {...props}
                                 type="button"
                                 aria-label={entry.label}
-                                className={iconClass(entry.active === true || holdsActive(entry), 'data-popup-open:bg-hover')}
+                                className={iconClass(parentMarked(entry, ribbon), 'data-popup-open:bg-hover')}
                             />
                         }
                     >
@@ -1197,6 +1233,7 @@ function Strip({
     drag?: string
     lights: boolean
 }) {
+    const { ribbon } = useContext(RailRows)
     const face = mark !== undefined && (
         <span
             title={name}
@@ -1240,16 +1277,8 @@ function Strip({
                                         defaultOpen={flyout === entry.id}
                                         sideOffset={8}
                                         trigger={(props) => (
-                                            <button
-                                                {...props}
-                                                type="button"
-                                                className={stripClass(entry.active === true || holdsActive(entry))}
-                                            >
-                                                <StripFace
-                                                    entry={entry}
-                                                    active={entry.active === true || holdsActive(entry)}
-                                                    unread={unread}
-                                                />
+                                            <button {...props} type="button" className={stripClass(parentMarked(entry, ribbon))}>
+                                                <StripFace entry={entry} active={parentMarked(entry, ribbon)} unread={unread} />
                                             </button>
                                         )}
                                     />
@@ -1316,11 +1345,12 @@ function StripFace({ entry, active, unread }: { entry: RailEntry; active: EntryL
 }
 
 function StripLink({ entry, unread }: { entry: RailEntry; unread: string }) {
-    const look = lookOf(entry)
+    const look = lookOf(entry, useContext(RailRows).ribbon)
     return renderLink(entry, <StripFace entry={entry} active={look} unread={unread} />, stripClass(look))
 }
 
 function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: boolean; unread: string }) {
+    const { ribbon } = useContext(RailRows)
     if (collapsed) {
         return (
             <Tooltip>
@@ -1335,7 +1365,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
                                     onClick={entry.onSelect}
                                     aria-label={entry.label}
                                     aria-pressed={entry.active === true}
-                                    className={iconClass(lookOf(entry))}
+                                    className={iconClass(lookOf(entry, ribbon))}
                                 >
                                     <EntryMark entry={entry} initial />
                                     <Corner entry={entry} unread={unread} />
@@ -1346,7 +1376,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
                                     href={entry.href}
                                     aria-label={entry.label}
                                     aria-current={entry.active ? 'page' : undefined}
-                                    className={iconClass(lookOf(entry))}
+                                    className={iconClass(lookOf(entry, ribbon))}
                                 >
                                     <EntryMark entry={entry} initial />
                                     <Corner entry={entry} unread={unread} />
@@ -1364,14 +1394,14 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
 
 /** An entry's row in the expanded rail, with its menu when the app gives one. */
 function ExpandedLink({ entry, unread }: { entry: RailEntry; unread: string }) {
-    const { wash, menu } = useContext(RailRows)
+    const { wash, ribbon, menu } = useContext(RailRows)
     const items = menu(entry)
     return (
         <WithMenu entry={entry} items={items}>
             {renderLink(
                 entry,
-                <RowFace entry={entry} active={lookOf(entry) === 'current'} unread={unread} menu={items !== undefined} />,
-                rowClass(lookState(entry), 'none', entry.description !== undefined, wash),
+                <RowFace entry={entry} active={lookOf(entry, ribbon) === 'current'} unread={unread} menu={items !== undefined} />,
+                rowClass(lookState(entry, ribbon), 'none', entry.description !== undefined, wash),
             )}
         </WithMenu>
     )

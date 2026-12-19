@@ -140,6 +140,7 @@ import {
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import { Rail, RAIL_SIZE, RAIL_WORDS, type RailGroup, type RailProps } from '@winterop-com/sokkel-ui/Rail'
 import { RailDrops } from '@winterop-com/sokkel-ui/RailDrops'
+import { SUB_NAV_WORDS, SubNav, type SubNavProps } from '@winterop-com/sokkel-ui/SubNav'
 import { ResizeHandle, type ResizeHandleProps } from '@winterop-com/sokkel-ui/ResizeHandle'
 import {
     RUN_TIMELINE_WORDS,
@@ -2297,7 +2298,27 @@ const RAIL_ADAPTER: Adapter = {
             const found = new RegExp(`(?:^|\\s)rounded-${side}-(\\w+)(?:\\s|$)`).exec(classesOf(row))?.[1]
             return found === undefined ? undefined : `radius-${found}`
         }
+        // In a ribbon the active press is drawn as the place shown is outside one, and the place shown as a place at rest.
+        const iconIn = (props: Partial<RailProps>, label: string) => iconEntry(rail({ collapsed: true, ...props }), label)
+        const ribbonPlace = iconIn({ ribbon: true }, 'Runs')
         return [
+            check(
+                'options.ribbon (an active press wears the place shown’s paints)',
+                classesOf(iconIn({ groups: PRESSED }, 'Runs')),
+                classesOf(iconIn({ groups: PRESSED, ribbon: true }, 'Files')),
+            ),
+            check(
+                'options.ribbon (the place shown is drawn at rest, and keeps aria-current)',
+                `${classesOf(iconIn({ ribbon: true }, 'Schedules'))} page`,
+                `${classesOf(ribbonPlace)} ${String(ribbonPlace?.attrs['aria-current'])}`,
+            ),
+            check(
+                'options.ribbon (a parent holding the place shown is not marked)',
+                classesOf(iconIn({ groups: HOLDING }, 'Services')).includes('bg-sidebar-accent')
+                    ? 'unmarked'
+                    : 'a parent marked outside a ribbon',
+                classesOf(iconIn({ groups: HOLDING, ribbon: true }, 'Services')).includes('bg-sidebar-accent') ? 'marked' : 'unmarked',
+            ),
             ...pads,
             ...layoutChecks('rail', {
                 // The widths are RAIL_SIZE's, which the rail's props default to.
@@ -10938,6 +10959,156 @@ const GROUP_LABEL_ADAPTER: Adapter = {
     keys: {},
 }
 
+// Sub nav
+
+const SUB_NAV = source('components/SubNav.tsx')
+const RESIZE_HANDLE = source('components/ResizeHandle.tsx')
+
+/** A sub nav with a title and an action, drawn shown; `folds` with an onOpenChange, so its edge folds it. */
+const subNav = (props: Partial<SubNavProps> = {}) =>
+    draw(SubNav, {
+        title: 'Folders',
+        actions: createElement('button', { type: 'button' }, 'New'),
+        children: createElement('p', {}, 'harbor'),
+        ...props,
+    })
+const SUB_NAVS = once(() => ({
+    shown: subNav(),
+    folds: subNav({ onOpenChange: noop }),
+    folded: subNav({ open: false, onOpenChange: noop }),
+}))
+const subNavColumn = (elements: El[]) => elements.find((element) => element.tag === 'aside')
+const subNavTop = (elements: El[]) =>
+    elements.find((element) => element.parent?.tag === 'aside' && classesOf(element).includes('items-center'))
+const subNavEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator')
+
+/** A sub nav its page holds open, drawn in the page: its edge, and what the page heard, handed to `look`. */
+function liveSubNav<T>(start: boolean, look: (edge: () => HTMLElement | null, heard: boolean[], box: HTMLElement) => T): T {
+    const heard: boolean[] = []
+    function Page() {
+        const [open, setOpen] = useState(start)
+        return createElement(SubNav, {
+            title: 'Folders',
+            from: 'always',
+            open,
+            onOpenChange: (next: boolean) => {
+                heard.push(next)
+                setOpen(next)
+            },
+            children: createElement('p', {}, 'harbor'),
+        })
+    }
+    return live(createElement(Page), (box) => look(() => box.querySelector<HTMLElement>('[role="separator"]'), heard, box))
+}
+
+const SUB_NAV_ADAPTER: Adapter = {
+    wordObjects: { SUB_NAV_WORDS },
+    complete: ['SUB_NAV_WORDS'],
+    words: {
+        resize: 'SUB_NAV_WORDS.resize',
+        show: 'SUB_NAV_WORDS.show',
+        folded: 'SUB_NAV_WORDS.folded',
+        unfolded: 'SUB_NAV_WORDS.unfolded',
+    },
+    options: { from: [...(/const SHOWN = \{([^}]*)\}/.exec(SUB_NAV)?.[1].matchAll(/^\s+(\w+):/gm) ?? [])].map((match) => match[1]) },
+    size: (size) => {
+        const { shown } = SUB_NAVS()
+        const top = subNavTop(shown)
+        const drawn: Record<string, El | undefined> = {
+            column: subNavColumn(shown),
+            top,
+            title: shown.find((element) => element.tag === 'h2'),
+            actions: shown.find((element) => element.parent === top && classesOf(element).includes('shrink-0')),
+            edge: subNavEdge(shown),
+        }
+        return pieceWhere(drawn[size])
+    },
+    paint: (_, name, state) => {
+        const { shown } = SUB_NAVS()
+        if (name === 'column') return at(subNavColumn(shown), state)
+        if (name === 'edge')
+            return at(
+                shown.find((element) => element.parent?.attrs.role === 'separator'),
+                state,
+            )
+        return undefined
+    },
+    effect: (state) => {
+        if (state !== 'folding') return undefined
+        // The drag marks the box data-folding; the column inside it fades.
+        const column = subNavColumn(SUB_NAVS().folds)
+        return column === undefined
+            ? undefined
+            : { layers: [classesOf(column)], on: ['group-data-folding/sub-nav'], around: ancestors(column) }
+    },
+    keys: {
+        Tab: () => {
+            const { shown, folded } = SUB_NAVS()
+            return focusable(subNavEdge(shown)) && focusable(subNavEdge(folded))
+                ? true
+                : 'the edge, or the folded edge, is out of the tab order'
+        },
+        'ArrowLeft, ArrowRight, Home, End, Enter (the edge has focus)': () =>
+            focusable(subNavEdge(SUB_NAVS().shown)) && handleKeys() ? true : "the column's edge misses an arrow, Home, End or Enter",
+        'ArrowLeft (the edge has focus at the narrowest, with onOpenChange)': () =>
+            liveSubNav(true, (edge, heard, box) => {
+                press(edge(), 'Home')
+                press(edge(), 'ArrowLeft', { repeat: true })
+                const held = heard.length === 0
+                press(edge(), 'ArrowLeft')
+                const said = box.querySelector('[aria-live]')?.textContent?.trim()
+                return (
+                    held &&
+                    heard.join(' ') === 'false' &&
+                    edge()?.getAttribute('aria-label') === SUB_NAV_WORDS.show &&
+                    said === SUB_NAV_WORDS.folded
+                )
+            })
+                ? true
+                : 'no new press of ArrowLeft at the narrowest folds the column, keeping its edge and saying so',
+        'Enter, Space, ArrowRight (the closed edge has focus)': () =>
+            ['Enter', ' ', 'ArrowRight'].every((key) =>
+                liveSubNav(false, (edge, heard, box) => {
+                    press(edge(), key)
+                    const said = box.querySelector('[aria-live]')?.textContent?.trim()
+                    return (
+                        heard.join(' ') === 'true' &&
+                        edge()?.getAttribute('aria-label') === SUB_NAV_WORDS.resize &&
+                        said === SUB_NAV_WORDS.unfolded
+                    )
+                }),
+            )
+                ? true
+                : 'the closed edge does not open the column on Enter, Space and the arrow',
+    },
+    more: () => {
+        const { folded } = SUB_NAVS()
+        const box = folded.find((element) => element.attrs['data-sub-nav'] !== undefined)
+        return [
+            ...layoutChecks('sub-nav', {
+                width: () => /defaultSize = (\d+),/.exec(SUB_NAV)?.[1],
+                minWidth: () => /minSize = (\d+),/.exec(SUB_NAV)?.[1],
+                maxWidth: () => /maxSize = (\d+),/.exec(SUB_NAV)?.[1],
+                step: handleStep,
+                foldBelow: () => {
+                    const min = /minSize = (\d+),/.exec(SUB_NAV)?.[1]
+                    return /foldBelow = min \/ 2,/.test(RESIZE_HANDLE) && min !== undefined ? String(Number(min) / 2) : undefined
+                },
+                widthEase: () => durationIn(SUB_NAV, /transition-\[width\] duration-(\w+)/),
+            }),
+            check(
+                'states.closed (no width, inert, the edge taking no pointer)',
+                'true',
+                String(
+                    box?.attrs.style === 'width:0' &&
+                        'inert' in (box?.attrs ?? {}) &&
+                        classesOf(subNavEdge(folded)).includes('pointer-events-none'),
+                ),
+            ),
+        ]
+    },
+}
+
 // Unfoldable
 
 const UNFOLDABLES = once(() => ({
@@ -18706,6 +18877,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'text-field': TEXT_FIELD_ADAPTER,
     table: TABLE_ADAPTER,
     rail: RAIL_ADAPTER,
+    'sub-nav': SUB_NAV_ADAPTER,
     'top-bar': TOP_BAR_ADAPTER,
     'status-line': STATUS_LINE_ADAPTER,
     'page-header': PAGE_HEADER_ADAPTER,

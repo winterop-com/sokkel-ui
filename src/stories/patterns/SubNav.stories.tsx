@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Plus } from 'lucide-react'
+import { PanelLeft, Plus } from 'lucide-react'
 import { useState } from 'react'
 
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
@@ -101,6 +101,47 @@ export const Searching: StoryObj = {
                     <Fill scroll>
                         <Page>
                             <PageHeader title="Nightly export" />
+                        </Page>
+                    </Fill>
+                </Row>
+            </TooltipProvider>
+        )
+    },
+}
+
+/**
+ * A column that folds away, held open by the page: dragged well past its narrowest (the width under
+ * the pointer below half of it) the column fades, and released there it folds, as an editor folds
+ * its sidebar; at the narrowest, the left arrow on its edge folds it too. The page header's toggle
+ * brings it back at the width it had, and a fold is said to a screen reader.
+ */
+export const Folding: StoryObj = {
+    render: function Render() {
+        const [open, setOpen] = useState(true)
+        const [folder, setFolder] = useState('harbor/exports')
+        return (
+            <TooltipProvider>
+                <Row gap="none" align="stretch" className="h-svh bg-background text-foreground">
+                    <SubNav title="Folders" open={open} onOpenChange={setOpen}>
+                        <Tree
+                            label="Folders"
+                            nodes={FOLDERS}
+                            selected={[folder]}
+                            onSelectedChange={(ids) => setFolder(ids[0])}
+                            defaultExpanded={['harbor', 'harbor/shared']}
+                        />
+                    </SubNav>
+                    <Fill scroll>
+                        <Page>
+                            <PageHeader
+                                title={folder.split('/').pop() ?? folder}
+                                count="214 items"
+                                actions={
+                                    <IconButton label="Folders" pressed={open} onClick={() => setOpen(!open)}>
+                                        <PanelLeft aria-hidden />
+                                    </IconButton>
+                                }
+                            />
                         </Page>
                     </Fill>
                 </Row>

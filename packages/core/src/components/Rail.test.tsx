@@ -241,6 +241,55 @@ describe('Rail presses', () => {
             expect(press).toContain('text-sidebar-primary')
         }
     })
+
+    it('marks the active press and no place in a ribbon, the place keeping aria-current, in every form of the rail', () => {
+        const forms = [
+            renderToStaticMarkup(<Rail name="Tidevann" groups={MIXED} ribbon />),
+            renderToStaticMarkup(<Rail name="Tidevann" groups={MIXED} collapsed ribbon />),
+            renderToStaticMarkup(<Rail variant="strip" name="Tidevann" groups={MIXED} ribbon />),
+            renderToStaticMarkup(<Rail variant="strip" labels={false} name="Tidevann" groups={MIXED} ribbon />),
+        ]
+        for (const html of forms) {
+            const place = entryOf(html, /aria-current="page"/, '</a>')
+            const press = entryOf(html, /aria-pressed="true"/, '</button>')
+            expect(place).not.toBe('')
+            expect(place).not.toContain('bg-sidebar-accent')
+            expect(place).not.toContain('text-sidebar-primary')
+            expect(press).toContain('bg-sidebar-accent')
+            expect(press).not.toContain('text-sidebar-primary')
+        }
+    })
+
+    it('marks nothing in a ribbon while no press is on', () => {
+        const folded: RailGroup[] = [
+            { ...MIXED[0], entries: MIXED[0].entries.map((entry) => (entry.onSelect ? { ...entry, active: false } : entry)) },
+        ]
+        const html = renderToStaticMarkup(<Rail variant="strip" labels={false} name="Tidevann" groups={folded} ribbon />)
+        expect(html).not.toContain('bg-sidebar-accent')
+        expect(html).toContain('aria-current="page"')
+        expect(html).toContain('aria-pressed="false"')
+    })
+
+    it('leaves a parent holding the place shown unmarked in a ribbon', () => {
+        const nested: RailGroup[] = [
+            {
+                id: 'files',
+                entries: [
+                    {
+                        id: 'harbor',
+                        label: 'harbor',
+                        icon: Folder,
+                        entries: [{ id: 'export', label: 'nightly-export', href: '#/export', active: true }],
+                    },
+                ],
+            },
+        ]
+        for (const html of [
+            renderToStaticMarkup(<Rail name="Tidevann" groups={nested} collapsed ribbon />),
+            renderToStaticMarkup(<Rail variant="strip" labels={false} name="Tidevann" groups={nested} ribbon />),
+        ])
+            expect(html).not.toContain('bg-sidebar-accent')
+    })
 })
 
 describe('Rail strip without labels', () => {

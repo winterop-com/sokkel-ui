@@ -26,6 +26,7 @@ import {
     Settings,
     SquarePen,
     Star,
+    Tag,
     Trash2,
     Webhook,
     Workflow,
@@ -366,10 +367,11 @@ function RibbonRail() {
 }
 
 /**
- * The strip as an editor's ribbon: Home and Settings are places, and the entries between them are
- * presses that show their column beside the strip without changing the address. Home, the place
- * shown, wears the accent wash; the pressed entry wears the accent on its icon alone, so the two
- * never read as two current places. Pressing the shown one again folds the column away.
+ * The strip with presses among its places: Home and Settings are places, and the entries between
+ * them are presses that show their column beside the strip without changing the address. Home, the
+ * place shown, wears the accent wash; the pressed entry wears the accent on its icon alone, so the
+ * two never read as two current places. Pressing the shown one again folds the column away. An
+ * editor whose presses fold a sidebar marks the presses alone, as Editor ribbon shows.
  */
 export const Ribbon: StoryObj = { render: () => <RibbonRail /> }
 
@@ -442,6 +444,123 @@ function IconStripRail() {
  * button and the account; the strip never collapses or resizes.
  */
 export const IconStrip: StoryObj = { name: 'Icon strip', render: () => <IconStripRail /> }
+
+/** The sidebars an editor's ribbon switches between. */
+const EDITOR: { id: string; label: string; icon: typeof Files; nodes: TreeNode[] }[] = [
+    {
+        id: 'pages',
+        label: 'Pages',
+        icon: Files,
+        nodes: [
+            {
+                id: 'runbooks',
+                label: 'Runbooks',
+                children: [
+                    { id: 'nightly-export', label: 'Nightly export' },
+                    { id: 'sync-inventory', label: 'Sync inventory' },
+                    { id: 'rebuild-index', label: 'Rebuild index' },
+                ],
+            },
+            {
+                id: 'services',
+                label: 'Services',
+                children: [
+                    { id: 'api', label: 'api' },
+                    { id: 'worker', label: 'worker' },
+                ],
+            },
+            { id: 'send-digest', label: 'Send digest' },
+        ],
+    },
+    {
+        id: 'search',
+        label: 'Search',
+        icon: Search,
+        nodes: [
+            { id: 'nightly-export', label: 'Nightly export', meta: '4' },
+            { id: 'import-orders', label: 'Import orders', meta: '1' },
+        ],
+    },
+    {
+        id: 'tags',
+        label: 'Tags',
+        icon: Tag,
+        nodes: [
+            { id: 'harbor', label: 'harbor', meta: '12' },
+            { id: 'juniper', label: 'juniper', meta: '7' },
+            { id: 'larkspur', label: 'larkspur', meta: '3' },
+        ],
+    },
+]
+
+function EditorRibbonRail() {
+    const [shown, setShown] = useState('pages')
+    const [open, setOpen] = useState(true)
+    const [query, setQuery] = useState('export')
+    const column = EDITOR.find((one) => one.id === shown) ?? EDITOR[0]
+    const groups: RailGroup[] = [
+        { id: 'home', entries: [{ id: 'home', label: 'Home', icon: House, href: '#', active: true }] },
+        {
+            id: 'sidebars',
+            entries: EDITOR.map(({ id, label, icon }) => ({
+                id,
+                label,
+                icon,
+                active: open && id === shown,
+                // The pressed one folds the sidebar; another shows its own, opening it at its last width.
+                onSelect: () => {
+                    setOpen(!(open && id === shown))
+                    setShown(id)
+                },
+            })),
+        },
+    ]
+    return (
+        <TooltipProvider>
+            <Shell
+                rail={
+                    <Rail
+                        variant="strip"
+                        labels={false}
+                        ribbon
+                        mark={<TidevannMark />}
+                        name="Tidevann"
+                        markHref="#"
+                        groups={groups}
+                        foot={ICON_FOOT}
+                    />
+                }
+                top={<TopBar trail={[{ label: 'harbor', href: '#' }, { label: 'Nightly export' }]} onSearch={() => undefined} />}
+            >
+                <Row gap="none" align="stretch" className="h-full min-h-0">
+                    <SubNav
+                        title={column.id === 'search' ? undefined : column.label}
+                        label={column.label}
+                        search={
+                            column.id === 'search' ? <SearchField value={query} onValueChange={setQuery} placeholder="Search" /> : undefined
+                        }
+                        from="md"
+                        open={open}
+                        onOpenChange={setOpen}
+                    >
+                        <Tree label={column.label} nodes={column.nodes} selected={['nightly-export']} defaultExpanded={['runbooks']} />
+                    </SubNav>
+                </Row>
+            </Shell>
+        </TooltipProvider>
+    )
+}
+
+/**
+ * An editor's ribbon (`ribbon`): the icon strip whose presses, Pages, Search and Tags, switch the
+ * sidebar beside it, with Home, a place, among them. The presses carry the selection: Pages, pressed,
+ * wears the wash, and Home, the place shown, is not marked, though it still says it is the current
+ * page to a screen reader. Pressing Pages again folds the sidebar and leaves nothing marked. The
+ * sidebar folds by its edge too: dragged well past its narrowest it fades, and released there it
+ * folds, the left arrow on its edge at the narrowest doing the same; its press brings it back at
+ * the width it had.
+ */
+export const EditorRibbon: StoryObj = { name: 'Editor ribbon', render: () => <EditorRibbonRail /> }
 
 /** The navigation, collapsing and expanding as it is asked to, its mark and name a link home. */
 function Navigation({ collapsed: start, collapseWith }: { collapsed: boolean; collapseWith?: 'button' | 'mark' }) {

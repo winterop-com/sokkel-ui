@@ -3,6 +3,28 @@
 What changed since 0.45.0, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Added
+
+- `Rail` `ribbon`, for an editor's strip whose presses (`onSelect` with `active`) switch a sidebar
+  beside it, such as Pages, Search and Tags beside Home. The presses carry the selection: the active
+  one wears the wash (in the expanded rail, the wash and its bar), and no place, nor a parent or a
+  collapsed parent holding it, is marked, so with the sidebar folded nothing is. The place shown
+  keeps `aria-current="page"`, which a screen reader says apart from a press's `aria-pressed`. Off by
+  default; an app that passed `active: false` on its places to get this passes `ribbon` instead.
+- `SubNav` `open`, `defaultOpen` and `onOpenChange`, and drag to close: with `onOpenChange`, its edge
+  dragged well past `minSize` (the width under the pointer below half of it) fades the column, and
+  released there folds it; the left arrow on the edge at the narrowest folds it too, a held key's
+  repeats stopping at the narrowest. Folded, the column eases to no width as far as motion allows,
+  its content kept and inert, and its edge stays a keyboard stop (`words.show`) whose Enter, Space or
+  right arrow open it again; the pointer passes through it to the app's toggle, which reopens the
+  column at the width it had before the drag. A fold or opening through the edge is said in a live
+  region (`words.folded`, `words.unfolded`). New message ids `subNav.show`, `subNav.folded` and
+  `subNav.unfolded`. Without `onOpenChange` the column resizes as before.
+- `ResizeHandle` `onFold` and `foldBelow`, the edge's fold for any panel: a drag below `foldBelow`
+  (half of `min` by default) marks the target `data-folding`, and a release there calls `onFold` with
+  the size put back to where the drag started; a new press of the shrinking arrow at `min` calls it
+  too.
+
 ## Changed
 
 - KaTeX 0.19 and Mermaid 13: the optional peers `katex` and `mermaid` take `^0.18.2 || ^0.19.0` and
