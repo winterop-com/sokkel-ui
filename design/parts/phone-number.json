@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "phone-number",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "f99ac3a"},
         "sokkel-egui": {

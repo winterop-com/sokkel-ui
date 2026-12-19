@@ -34,6 +34,11 @@ export interface BarGaugeProps {
     span?: PanelSpan
     loading?: boolean
     empty?: boolean
+    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    error?: boolean | string
+    technical?: string
+    onRetry?: () => void
+    stale?: boolean | string
     /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
     fullscreen?: boolean
     /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
@@ -66,6 +71,10 @@ export function BarGauge({
     span = 'third',
     loading,
     empty,
+    error,
+    technical,
+    onRetry,
+    stale,
     fullscreen,
     expanded,
     onExpandedChange,
@@ -86,6 +95,10 @@ export function BarGauge({
             onExpandedChange={onExpandedChange}
             loading={loading}
             empty={empty}
+            error={error}
+            technical={technical}
+            onRetry={onRetry}
+            stale={stale}
             fit
             words={words}
             className={cn(SPAN[span], className)}

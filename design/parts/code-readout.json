@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "code-readout",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "16cb182"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "CodeReadout: a column, the label (text.xs in muted-foreground, or the label's text in foreground as a tile) wrapping with words.expired after it at 500, the copy button at the label row's end (an xs IconButton, Copy then Check, words.copy then words.copied for 1.5 s), the code in the code face spaced widest in tabular figures at text.statistic (text.statistic-hero at lg), 4 more above it in a tile, in groups of group half a character apart wrapping between them, said one character at a time; the note (text.xs, the help text in a tile) in muted-foreground; expired faint without the copy button; copy(false); Tile on card with a border-strong edge, radius-surface, padded 16."
+            "note": "CodeReadout: a column, the label (text.xs in muted-foreground, or the label's text in foreground as a tile) wrapping with words.expired after it at 450, the copy button at the label row's end (an xs IconButton, Copy then Check, words.copy then words.copied for 1.5 s), the code in the code face spaced widest in tabular figures at text.statistic (text.statistic-hero at lg), 4 more above it in a tile, in groups of group half a character apart wrapping between them, said one character at a time; the note (text.xs, the help text in a tile) in muted-foreground; expired faint without the copy button; copy(false); Tile on card with a border-strong edge, radius-surface, padded 16."
         },
         "sokkel-tui": {
             "state": "built",
@@ -28,7 +28,7 @@
         "container": "A column, 4 apart, standing in whatever holds it.",
         "tile": "With variant tile, the container as a card of its own: on card with a border-strong edge, rounded by radius-surface, padded 16, in card-foreground.",
         "label": "What the code is for, wrapping, with the expired word after it 8 apart: plain, text.xs in muted-foreground; as a tile, text.label in foreground.",
-        "expired": "With expired: words.expired beside the label, text.xs at 500 in muted-foreground.",
+        "expired": "With expired: words.expired beside the label, text.xs at 450 in muted-foreground.",
         "copy": "parts/button's ghost xs copy button at the label row's end (CopyButton), saying words.copy and then words.copied; none when expired or copy is false.",
         "code": "The code in the code face, its letters spaced widest, in tabular figures: text.statistic, or text.statistic-hero at lg; 4 more above it in a tile. With group, its characters in groups of that many, half a character apart, each kept on one line, wrapping between groups. In foreground, or faint when expired. Hidden from a screen reader, which hears the code one character at a time instead.",
         "note": "A line under the code: plain, text.xs; as a tile, text.help; in muted-foreground, wrapping."
@@ -112,7 +112,7 @@
                 "note": "Plain, the body role in muted-foreground; in a tile, the label role in foreground. Cut with the ellipsis before the copy button rather than wrapped, so the button stays on the label's row."
             },
             "expired": {
-                "note": "A column (8 px) after the label, in the body role in muted-foreground: its 500 is not bold in a cell."
+                "note": "A column (8 px) after the label, in the body role in muted-foreground: its 450 is not bold in a cell."
             },
             "copy": {
                 "width": "Three columns at the label row's end: parts/button's ghost icon button.",

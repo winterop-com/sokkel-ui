@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "line-badge",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5642edf"},
         "sokkel-egui": {"state": "built", "as_of": "cc609fb"},
