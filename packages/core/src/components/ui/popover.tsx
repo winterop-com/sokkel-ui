@@ -1,19 +1,126 @@
+'use client'
+
 import * as React from 'react'
-import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
+import type { Popover as PopoverPrimitive } from '@base-ui/react/popover'
+import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
 import { cn } from '../../lib/cn'
 import { POPUP } from '../../lib/popup'
 import { returnFocusOnKeyboard } from '../../lib/focus'
+import { loadedPart, useMissed, useMissedRecord, useParts, useReplay, type StandInRender } from './deferred'
+import { fetched, focusHandlers } from './deferred.shared'
+
+type PopoverParts = (typeof import('./popover-engine'))['Popover']
+
+// Pure, so an app that draws no popover bundles no popover.
+const popoverParts = /* @__PURE__ */ fetched(() => import('./popover-engine').then((module) => module.Popover))
+
+/** Base UI's popover under a root that has it, so its parts draw real only inside a real root. */
+const PopoverHere = React.createContext<PopoverParts | undefined>(undefined)
+
+const usePopoverHere = () => React.useContext(PopoverHere)
+
+/** Base UI's popover parts that only an open popover draws, once they are here, and nothing before. */
+const Parts = {
+    Portal: /* @__PURE__ */ loadedPart(usePopoverHere, 'Portal'),
+    Positioner: /* @__PURE__ */ loadedPart(usePopoverHere, 'Positioner'),
+    Popup: /* @__PURE__ */ loadedPart(usePopoverHere, 'Popup'),
+    Title: /* @__PURE__ */ loadedPart(usePopoverHere, 'Title'),
+    Description: /* @__PURE__ */ loadedPart(usePopoverHere, 'Description'),
+}
 
 export type PopoverProps = PopoverPrimitive.Root.Props
 
-function Popover({ ...props }: PopoverProps) {
-    return <PopoverPrimitive.Root data-slot="popover" {...props} />
+/**
+ * A box of content opened from a trigger, or held open by the app beside an anchor. Base UI's popover
+ * loads once the page is drawn, or as soon as a trigger is pointed at, focused or pressed; until then
+ * the root draws its children, the trigger a stand-in that looks and reads as Base UI's closed
+ * trigger, and the content nothing. A press on the stand-in opens the popover once it is here, and
+ * one held open from the start opens then.
+ */
+function Popover({ children, ...props }: PopoverProps) {
+    const Real = useParts(popoverParts, undefined)
+    const inner = useMissed(children, false, Real !== undefined)
+    if (Real === undefined) return typeof inner === 'function' ? null : inner
+    return (
+        <PopoverHere.Provider value={Real}>
+            <Real.Root data-slot="popover" {...props}>
+                {inner}
+            </Real.Root>
+        </PopoverHere.Provider>
+    )
 }
 
 export type PopoverTriggerProps = PopoverPrimitive.Trigger.Props
 
-function PopoverTrigger({ ...props }: PopoverTriggerProps) {
-    return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+function PopoverTrigger(props: PopoverTriggerProps) {
+    const Real = usePopoverHere()
+    return Real === undefined ? (
+        <PopoverTriggerStandIn data-slot="popover-trigger" {...props} />
+    ) : (
+        <PopoverTriggerReal Trigger={Real.Trigger} data-slot="popover-trigger" {...props} />
+    )
+}
+
+/** The mark Base UI's trigger carries, by which its popover tells a press on a trigger from one outside. */
+const CLICK_TRIGGER = { 'data-base-ui-click-trigger': '' }
+
+/**
+ * A popover's trigger before the popover has arrived: the same element with the same attributes as
+ * Base UI's closed trigger. A press on it opens the popover once the parts are here.
+ */
+function PopoverTriggerStandIn({
+    render,
+    className,
+    style,
+    disabled = false,
+    nativeButton = true,
+    // The rest of the trigger's options only matter to the real one.
+    openOnHover: _openOnHover,
+    delay: _delay,
+    closeDelay: _closeDelay,
+    handle: _handle,
+    payload: _payload,
+    ...props
+}: PopoverTriggerProps) {
+    const missed = useMissedRecord()
+    const state: PopoverPrimitive.Trigger.State = { disabled, open: false }
+    const load = popoverParts.load
+    const press = () => {
+        if (disabled) return
+        if (missed !== undefined) missed.press = true
+        load()
+    }
+    const button = nativeButton
+        ? { type: 'button' as const, tabIndex: 0, disabled }
+        : { role: 'button', tabIndex: disabled ? -1 : 0, 'aria-disabled': disabled || undefined }
+    return useRender({
+        defaultTagName: 'button',
+        render: render as StandInRender,
+        state: { ...state },
+        props: mergeProps<'button'>(
+            {
+                ...button,
+                ...CLICK_TRIGGER,
+                'aria-haspopup': 'dialog',
+                'aria-expanded': false,
+                className: typeof className === 'function' ? className(state) : className,
+                style: typeof style === 'function' ? style(state) : style,
+                onPointerEnter: load,
+                ...focusHandlers(missed, load),
+                onClick: press,
+                onKeyDown: (event: React.KeyboardEvent) => {
+                    if (!nativeButton && (event.key === 'Enter' || event.key === ' ')) press()
+                },
+            },
+            props,
+        ),
+    })
+}
+
+function PopoverTriggerReal({ Trigger, ref, onClick, ...props }: PopoverTriggerProps & { Trigger: PopoverParts['Trigger'] }) {
+    const replay = useReplay(ref)
+    return <Trigger ref={replay.ref} onClick={replay.once(onClick)} {...props} />
 }
 
 export type PopoverContentProps = PopoverPrimitive.Popup.Props &
@@ -32,8 +139,8 @@ function PopoverContent({
     ...props
 }: PopoverContentProps) {
     return (
-        <PopoverPrimitive.Portal container={container}>
-            <PopoverPrimitive.Positioner
+        <Parts.Portal container={container}>
+            <Parts.Positioner
                 anchor={anchor}
                 align={align}
                 alignOffset={alignOffset}
@@ -42,7 +149,7 @@ function PopoverContent({
                 collisionPadding={collisionPadding}
                 className="isolate z-popover"
             >
-                <PopoverPrimitive.Popup
+                <Parts.Popup
                     data-slot="popover-content"
                     className={cn(
                         POPUP,
@@ -52,8 +159,8 @@ function PopoverContent({
                     finalFocus={returnFocusOnKeyboard}
                     {...props}
                 />
-            </PopoverPrimitive.Positioner>
-        </PopoverPrimitive.Portal>
+            </Parts.Positioner>
+        </Parts.Portal>
     )
 }
 
@@ -66,13 +173,13 @@ function PopoverHeader({ className, ...props }: PopoverHeaderProps) {
 export type PopoverTitleProps = PopoverPrimitive.Title.Props
 
 function PopoverTitle({ className, ...props }: PopoverTitleProps) {
-    return <PopoverPrimitive.Title data-slot="popover-title" className={cn('font-medium', className)} {...props} />
+    return <Parts.Title data-slot="popover-title" className={cn('font-medium', className)} {...props} />
 }
 
 export type PopoverDescriptionProps = PopoverPrimitive.Description.Props
 
 function PopoverDescription({ className, ...props }: PopoverDescriptionProps) {
-    return <PopoverPrimitive.Description data-slot="popover-description" className={cn('text-muted-foreground', className)} {...props} />
+    return <Parts.Description data-slot="popover-description" className={cn('text-muted-foreground', className)} {...props} />
 }
 
 export { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger }

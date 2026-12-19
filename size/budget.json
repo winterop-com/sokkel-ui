@@ -1,19 +1,19 @@
 {
     "forms": {
         "engines": ["dnd-kit"],
-        "start": 208.0,
-        "lazy": 115.4,
+        "start": 205.4,
+        "lazy": 119.8,
         "css": 49.3
     },
     "forms-lean": {
         "engines": ["dnd-kit"],
-        "start": 208.0,
-        "lazy": 115.3,
+        "start": 205.4,
+        "lazy": 119.8,
         "css": 25.1
     },
     "dashboard": {
         "engines": ["echarts", "dnd-kit"],
-        "start": 215.5,
+        "start": 213.2,
         "lazy": 471.1,
         "css": 49.5,
         "first": {
@@ -28,14 +28,14 @@
     },
     "map": {
         "engines": ["maplibre"],
-        "start": 179.5,
-        "lazy": 344.0,
+        "start": 172.1,
+        "lazy": 354.7,
         "css": 59.7
     },
     "music": {
         "engines": [],
-        "start": 177.6,
-        "lazy": 36.9,
+        "start": 169.9,
+        "lazy": 47.6,
         "css": 50.4
     }
 }

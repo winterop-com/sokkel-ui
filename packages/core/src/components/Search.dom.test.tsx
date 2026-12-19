@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { useSearch, type SearchAnswer } from '../hooks/use-search'
 import type { SearchGroup, SearchSource } from '../lib/search'
 import { Search, type SearchProps } from './Search'
+import { Popover, PopoverTrigger } from './ui/popover'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -24,8 +25,20 @@ const PEOPLE: SearchGroup = { kind: 'people', title: 'People', results: [{ id: '
 let root: Root | undefined
 let host: HTMLElement | undefined
 
-beforeAll(() => {
+beforeAll(async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
+    // Base UI's popover, which a page fetches after its first paint, is here before a test types, as it is before a person does.
+    mount(
+        <Popover>
+            <PopoverTrigger>harbor</PopoverTrigger>
+        </Popover>,
+    )
+    // The real trigger carries the id Base UI gives it; the stand-in has none.
+    await vi.waitFor(() => expect(document.querySelector('button')?.id).toBeTruthy())
+    act(() => root?.unmount())
+    host?.remove()
+    root = undefined
+    host = undefined
 })
 
 afterEach(() => {

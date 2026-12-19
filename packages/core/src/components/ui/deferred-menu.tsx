@@ -4,22 +4,9 @@ import type { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu
 import type { Menu as BaseMenu } from '@base-ui/react/menu'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useSyncExternalStore,
-    type ComponentType,
-    type FocusEvent,
-    type KeyboardEvent,
-    type MouseEvent,
-    type ReactNode,
-    type Ref,
-    type RefObject,
-} from 'react'
+import { createContext, useContext, type KeyboardEvent, type MouseEvent } from 'react'
+import { loadedPart, useMissed, useMissedRecord, useParts, useReplay, type StandInRender } from './deferred'
+import { fetched, focusHandlers } from './deferred.shared'
 import { standInOpens } from './deferred-menu.shared'
 
 export { standInOpens } from './deferred-menu.shared'
@@ -31,53 +18,9 @@ export const menuPartsAtOnce = createContext<MenuParts | undefined>(undefined)
 
 type ContextMenuParts = (typeof import('./context-menu-engine'))['ContextMenu']
 
-/** Parts fetched once and shared by every menu after: undefined until they arrive, a failed fetch tried again on the next ask. */
-interface Fetched<T> {
-    load: () => void
-    get: () => T | undefined
-    subscribe: (listener: () => void) => () => void
-}
-
-function fetched<T>(fetch: () => Promise<T>): Fetched<T> {
-    let loading: Promise<void> | undefined
-    let loaded: T | undefined
-    const listeners = new Set<() => void>()
-    return {
-        load: () => {
-            loading ??= fetch().then(
-                (parts) => {
-                    loaded = parts
-                    for (const listener of listeners) listener()
-                },
-                () => {
-                    loading = undefined
-                },
-            )
-        },
-        get: () => loaded,
-        subscribe: (listener) => {
-            listeners.add(listener)
-            return () => {
-                listeners.delete(listener)
-            }
-        },
-    }
-}
-
 // Pure, so an app that draws no context menu bundles no context menu.
 const menuParts = /* @__PURE__ */ fetched(() => import('./menu-engine').then((module) => module.Menu))
 const contextMenuParts = /* @__PURE__ */ fetched(() => import('./context-menu-engine').then((module) => module.ContextMenu))
-
-const nothing = () => undefined
-
-/** The parts once they are here, fetching them after the first paint; undefined until then. */
-function useParts<T>(parts: Fetched<T>, given: T | undefined): T | undefined {
-    const loaded = useSyncExternalStore(parts.subscribe, parts.get, nothing)
-    useEffect(() => {
-        if (given === undefined && loaded === undefined) parts.load()
-    }, [parts, given, loaded])
-    return given ?? loaded
-}
 
 function useMenuParts(): MenuParts | undefined {
     const given = useContext(menuPartsAtOnce)
@@ -87,53 +30,6 @@ function useMenuParts(): MenuParts | undefined {
 function useContextMenuParts(): ContextMenuParts | undefined {
     return useParts(contextMenuParts, undefined)
 }
-
-/**
- * What a menu's stand-in was given before the parts arrived, done again on the real trigger: the
- * focus it held, a press that opens it, a right click at a point. Held by the menu's root, which
- * outlives the swap from stand-in to real trigger.
- */
-interface Missed {
-    focus: boolean
-    press: boolean
-    point?: { x: number; y: number }
-    disabled: boolean
-}
-
-const MissedContext = createContext<Missed | undefined>(undefined)
-
-type RootChildren = ReactNode | ((arg: { payload: unknown }) => ReactNode)
-
-/**
- * A menu root's children around its record of what their stand-in missed, given to Base UI's root
- * once it is here (`real`). The root keeps the record, as it outlives the swap its children go through.
- */
-function useMissed(children: RootChildren, disabled: boolean | undefined, real: boolean): RootChildren {
-    const missed = useRef<Missed>({ focus: false, press: false, disabled: false }).current
-    missed.disabled = disabled === true
-    const wrap = (node: ReactNode) => <MissedContext.Provider value={missed}>{node}</MissedContext.Provider>
-    if (typeof children !== 'function') return wrap(children)
-    return real ? (arg: { payload: unknown }) => wrap(children(arg)) : wrap(children({ payload: undefined }))
-}
-
-/** Keeps the stand-in's focus in the record; a blur waits a beat, as the swap's removal blurs it too. */
-function focusHandlers(missed: Missed | undefined, load: () => void) {
-    return {
-        onFocus: (event: FocusEvent) => {
-            if (missed !== undefined && event.target === event.currentTarget) missed.focus = true
-            load()
-        },
-        onBlur: (event: FocusEvent) => {
-            if (missed === undefined || event.target !== event.currentTarget) return
-            queueMicrotask(() => {
-                missed.focus = false
-            })
-        },
-    }
-}
-
-/** A trigger's `render` as `useRender` takes it, whose state type wants an index signature Base UI's state types lack. */
-type StandInRender = useRender.RenderProp | undefined
 
 /**
  * A menu's trigger before the menu has arrived: the same element with the same attributes as Base
@@ -153,7 +49,7 @@ function MenuTriggerStandIn({
     payload: _payload,
     ...props
 }: BaseMenu.Trigger.Props) {
-    const missed = useContext(MissedContext)
+    const missed = useMissedRecord()
     const disabled = own || missed?.disabled === true
     const state: BaseMenu.Trigger.State = { disabled, open: false }
     const load = menuParts.load
@@ -196,7 +92,7 @@ function MenuTriggerStandIn({
  * browser's own menu away. A right click on it opens the menu at its point once the parts are here.
  */
 function ContextMenuTriggerStandIn({ render, className, style, ...props }: BaseContextMenu.Trigger.Props) {
-    const missed = useContext(MissedContext)
+    const missed = useMissedRecord()
     const state: BaseContextMenu.Trigger.State = { open: false }
     const load = contextMenuParts.load
     return useRender({
@@ -219,61 +115,6 @@ function ContextMenuTriggerStandIn({ render, className, style, ...props }: BaseC
             props,
         ),
     })
-}
-
-/**
- * The real trigger's side of the swap: its element, and once it is mounted the focus and the
- * press or right click its stand-in was given, with the app's own handlers kept from running twice.
- */
-function useReplay<E extends Element>(given: Ref<E> | undefined) {
-    const missed = useContext(MissedContext)
-    const node: RefObject<E | null> = useRef<E>(null)
-    const replaying = useRef(false)
-    const ref = useCallback(
-        (element: E | null) => {
-            node.current = element
-            if (typeof given !== 'function') {
-                if (given !== undefined && given !== null) given.current = element
-                return
-            }
-            // A ref that hands back a cleanup gets its cleanup, not a call with null, as React does.
-            const cleanup = given(element)
-            if (typeof cleanup !== 'function') return
-            return () => {
-                node.current = null
-                cleanup()
-            }
-        },
-        [given],
-    )
-    useLayoutEffect(() => {
-        if (missed?.focus !== true) return
-        missed.focus = false
-        if (node.current instanceof HTMLElement) node.current.focus({ preventScroll: true })
-    }, [missed])
-    useEffect(() => {
-        const element = node.current
-        if (missed === undefined || !(element instanceof HTMLElement)) return
-        replaying.current = true
-        if (missed.press) element.click()
-        if (missed.point !== undefined) {
-            const { x, y } = missed.point
-            element.dispatchEvent(
-                new globalThis.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 }),
-            )
-        }
-        replaying.current = false
-        missed.press = false
-        missed.point = undefined
-    }, [missed])
-    /** Wraps one of the app's handlers so a replayed event does not reach it a second time. */
-    const once = <A extends unknown[]>(handler: ((...args: A) => void) | undefined) =>
-        handler === undefined
-            ? undefined
-            : (...args: A) => {
-                  if (!replaying.current) handler(...args)
-              }
-    return { ref, once }
 }
 
 function MenuRoot({ children, ...props }: BaseMenu.Root.Props) {
@@ -313,17 +154,6 @@ function ContextMenuTriggerReal({
 }: BaseContextMenu.Trigger.Props & { Trigger: ContextMenuParts['Trigger'] }) {
     const replay = useReplay(ref)
     return <Trigger ref={replay.ref} onContextMenu={replay.once(onContextMenu)} {...props} />
-}
-
-/** A part only an open menu draws, which renders once the parts are here and nothing before. */
-function loadedPart<Parts, K extends keyof Parts>(useHere: () => Parts | undefined, name: K): Parts[K] {
-    function Part(props: object) {
-        const here = useHere()
-        if (here === undefined || here === null) return null
-        const Real = here[name] as ComponentType<object>
-        return <Real {...props} />
-    }
-    return Part as Parts[K]
 }
 
 /** The menu's parts for a part drawn in a menu bar, which has them at once, else once they are fetched. */
