@@ -379,7 +379,6 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                     }
                 >
                     <StatusItem label="loaded">{ready.length === 0 ? 'none' : ready.map((one) => one.model).join(', ')}</StatusItem>
-                    <StatusItem label="on disk">{`${String(models.length)} · ${bytes(models.reduce((sum, model) => sum + model.size, 0))}`}</StatusItem>
                 </StatusLine>
             }
         >
