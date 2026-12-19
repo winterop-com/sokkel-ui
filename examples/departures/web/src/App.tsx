@@ -128,7 +128,6 @@ function Departures({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 foot={
                     <StatusLine live tone="live" note={`Live ${clockOf(now)}`}>
                         <StatusItem label="disruptions">{affecting}</StatusItem>
-                        <StatusItem label="board shows">{options.rows}</StatusItem>
                     </StatusLine>
                 }
             >

@@ -169,13 +169,11 @@ export function Home({ frame }: { frame: Frame }) {
                 />
             }
             foot={
-                <StatusLine note={saving.note} tone={saving.tone} live={saving.live}>
-                    {editing ? (
+                editing ? (
+                    <StatusLine note={saving.note} tone={saving.tone} live={saving.live}>
                         <StatusItem label="length">{lengthText(lengthOf(project))}</StatusItem>
-                    ) : (
-                        <StatusItem label={all.length === 1 ? 'project' : 'projects'}>{all.length}</StatusItem>
-                    )}
-                </StatusLine>
+                    </StatusLine>
+                ) : undefined
             }
         >
             <Page className="h-full">{content}</Page>
