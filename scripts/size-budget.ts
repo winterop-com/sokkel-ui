@@ -39,7 +39,7 @@ const ENGINES: Record<string, RegExp> = {
     three: /\/node_modules\/three\//,
     'hls.js': /\/node_modules\/hls\.js\//,
     codemirror: /\/node_modules\/(@codemirror|@lezer)\//,
-    mermaid: /\/node_modules\/mermaid\//,
+    mermaid: /\/node_modules\/(mermaid|@mermaid-js)\//,
     katex: /\/node_modules\/(katex|rehype-katex|remark-math)\//,
     'dnd-kit': /\/node_modules\/@dnd-kit\//,
 }
