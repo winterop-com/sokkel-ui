@@ -2,13 +2,13 @@
     "$schema": "../schema/part.schema.json",
     "id": "countdown",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4036311"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "Countdown: bar, the label (text.sm in muted-foreground, cut) and the time at the row's end, then the track 4 tall in muted 6 under them with the fill from the start by the share left, fully rounded; ring, a 16 ring of stroke 2 in muted with the fill going round from the top, then the label and the time 8 apart; the time whole seconds rounded up as a clock writes it at 500 in tabular figures, in critical-ink with the fill in critical for the last critical seconds (10), words.ended in muted-foreground once over; a progress indicator from 0 to 100 for a screen reader, its value words.left with the time or words.ended. Instants are milliseconds since the epoch; without now it reads the clock and asks to be drawn every 250 ms until the end; expired answers onExpire, once for each end (proposal f15)."
+            "note": "Countdown: bar, the label (text.sm in muted-foreground, cut) and the time at the row's end, then the track 4 tall in muted 6 under them with the fill from the start by the share left, fully rounded; ring, a 16 ring of stroke 2 in muted with the fill going round from the top, then the label and the time 8 apart; the time whole seconds rounded up as a clock writes it at 450 in tabular figures, in critical-ink with the fill in critical for the last critical seconds (10), words.ended in muted-foreground once over; a progress indicator from 0 to 100 for a screen reader, its value words.left with the time or words.ended. Instants are milliseconds since the epoch; without now it reads the clock and asks to be drawn every 250 ms until the end; expired answers onExpire, once for each end (proposal f15)."
         },
         "sokkel-tui": {
             "state": "built",
@@ -23,7 +23,7 @@
     "anatomy": {
         "container": "bar: a column, 6 apart, the label and the time on one baseline row 12 apart, then the bar. ring: one line, 8 apart, the ring, the label and the time.",
         "label": "What it counts down to, text.sm in muted-foreground, cut to one line.",
-        "time": "The time left as a clock writes it, whole seconds rounded up, text.sm at 500 in tabular figures on one line, at the row's end in bar: foreground; critical-ink in the last critical seconds; words.ended in muted-foreground once the time is up.",
+        "time": "The time left as a clock writes it, whole seconds rounded up, text.sm at 450 in tabular figures on one line, at the row's end in bar: foreground; critical-ink in the last critical seconds; words.ended in muted-foreground once the time is up.",
         "track": "bar: 4 tall across the width, fully rounded, in muted; ring: a circle 16 square, its stroke 2 in muted.",
         "fill": "The share of the span still left, from the start: bar, a fully rounded bar over the track; ring, the stroke from the top going round, rounded at its ends. In primary, critical in the last critical seconds. A progressbar for a screen reader, 0 to 100, its value text words.left with the time, or words.ended."
     },
@@ -102,7 +102,7 @@
                 "note": "The body role in muted-foreground at the row's start, cut with the ellipsis; in bar a column at least (12 px) before the time."
             },
             "time": {
-                "note": "The body role, its 500 not bold in a cell: in foreground, in critical-ink in the last critical seconds, and words.ended in muted-foreground once the time is up."
+                "note": "The body role, its 450 not bold in a cell: in foreground, in critical-ink in the last critical seconds, and words.ended in muted-foreground once the time is up."
             },
             "track": {
                 "note": "bar: rule-heavy across the width in the track's muted, the light rule without color. ring: the empty ring in muted."

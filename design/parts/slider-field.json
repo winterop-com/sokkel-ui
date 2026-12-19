@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "slider-field",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b15cf83"},
         "sokkel-egui": {

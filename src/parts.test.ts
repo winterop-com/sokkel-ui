@@ -67,7 +67,7 @@ import {
     type TimelineClip,
     type TimelineTrack,
 } from '@winterop-com/sokkel-ui/ClipTimeline'
-import { SCHEMA_FORM_WORDS } from '@winterop-com/sokkel-ui/schema/SchemaForm'
+import { SCHEMA_FORM_WORDS, SchemaForm, useSchemaForm } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
 import { DASHBOARD_PANEL_WORDS, DashboardPanel, SPAN, type DashboardPanelProps } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { DASHBOARD_ARRANGE_WORDS, DashboardArrange } from '@winterop-com/sokkel-ui/dashboard/DashboardArrange'
@@ -14192,6 +14192,26 @@ const LINE_ITEMS_ADAPTER: Adapter = {
 
 const ONE_TIME_CODE_FIELD = source('components/OneTimeCodeField.tsx')
 
+/** A one-time code field in two groups of three, and its pieces: the row, a group, its first place, the separator and the input. */
+function oneTimeCodePieces(props: Partial<Parameters<typeof OneTimeCodeField>[0]> = {}) {
+    const drawn = draw(OneTimeCodeField, { id: 'code', label: 'Code', groups: [3, 3], ...props })
+    return {
+        row: drawn.find((element) => classesOf(element).includes('cn-input-otp')),
+        group: drawn.find((element) => element.attrs['data-slot'] === 'input-otp-group'),
+        place: drawn.find((element) => element.attrs['data-slot'] === 'input-otp-slot'),
+        separator: drawn.find((element) => element.attrs['data-slot'] === 'input-otp-separator'),
+        input: drawn.find((element) => element.tag === 'input'),
+    }
+}
+
+/** The variants each of the places' states turns on. */
+const ONE_TIME_CODE_ON: Record<string, string[]> = {
+    rest: [],
+    active: ['data-[active=true]'],
+    invalid: ['aria-invalid'],
+    'invalid+active': ['aria-invalid', 'data-[active=true]'],
+}
+
 const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
     wordObjects: { FIELD_WORDS },
     complete: ['FIELD_WORDS'],
@@ -14213,9 +14233,34 @@ const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
         requiredMark: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'requiredMark'),
         issuePlacement: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'issuePlacement'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        const pieces = oneTimeCodePieces()
+        if (size === 'place')
+            // A group is rounded as one box: its first and last places take its corners (checked under more).
+            return pieceWhere(key === 'radius' ? pieces.group : pieces.place)
+        if (size === 'row') return key === 'icon' ? pieceWhere(pieces.separator, SIZE_ON.icon) : pieceWhere(pieces.row)
+        return undefined
+    },
+    paint: (_, name, state) => {
+        if (name === 'separator') return state === 'rest' ? pieceWhere(oneTimeCodePieces().separator) : undefined
+        if (name !== 'places') return undefined
+        if (state === 'disabled') {
+            const { row } = oneTimeCodePieces({ disabled: true })
+            return row === undefined ? undefined : { layers: [classesOf(row)], on: ['has-disabled'], around: ancestors(row) }
+        }
+        const on = ONE_TIME_CODE_ON[state]
+        if (on === undefined) return undefined
+        const { group, place } = oneTimeCodePieces(state.startsWith('invalid') ? { error: 'That code is wrong' } : {})
+        // The group's corners, under the place's own edge and ring.
+        return place === undefined ? undefined : { layers: [classesOf(group), classesOf(place)], on, around: ancestors(place) }
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        const { row, input } = oneTimeCodePieces({ disabled: true })
+        return row === undefined || input === undefined
+            ? undefined
+            : { layers: [classesOf(row), classesOf(input)], on: ['has-disabled', 'disabled'], around: ancestors(row) }
+    },
     keys: {
         Tab: () =>
             live(createElement(OneTimeCodeField, { id: 'code', label: 'Code' }), (box) => {
@@ -14248,20 +14293,60 @@ const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
                     'true',
                     String((box.textContent ?? '').includes('That code is wrong')),
                 ),
+                check(
+                    "sizes.place.radius (a group's first and last places rounded at their outer corners)",
+                    'true',
+                    String(
+                        /\bfirst:rounded-l-control\b/.test(classesOf(oneTimeCodePieces().place)) &&
+                            /\blast:rounded-r-control\b/.test(classesOf(oneTimeCodePieces().place)),
+                    ),
+                ),
             ]
         }),
 }
 
 // Phone number
 
+/** A link's underline (`decoration-*`) read as the rule the paint check reads: its color as a border's. */
+const underlineAsRule = (classes: string) =>
+    classes
+        .split(/\s+/)
+        .map((token) => {
+            const { mods, name } = utility(token)
+            const color = /^decoration-(.+)$/.exec(name)?.[1]
+            return color === undefined || ['dotted', 'solid', 'dashed', 'wavy', 'double'].includes(color)
+                ? token
+                : [...mods, `border-${color}`].join(':')
+        })
+        .join(' ')
+
+/** A linked phone number's pieces: the link and its glyph. */
+function phoneNumberPieces() {
+    const drawn = draw(PhoneNumber, { value: '+47 22 33 44 55' })
+    return { link: drawn.find((element) => element.tag === 'a'), glyph: drawn.find((element) => element.tag === 'svg') }
+}
+
+const PHONE_NUMBER_ON: Record<string, string[]> = { rest: [], hover: ['hover'], focus: ['focus-visible'] }
+
 const PHONE_NUMBER_ADAPTER: Adapter = {
     wordObjects: { PHONE_NUMBER_WORDS },
     complete: ['PHONE_NUMBER_WORDS'],
     words: { call: ['PHONE_NUMBER_WORDS.call', (said: (phone: string) => string, fill) => said(String(fill.phone))] },
     options: {},
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'link') return undefined
+        const { link, glyph } = phoneNumberPieces()
+        if (key === 'icon') return pieceWhere(glyph)
+        return pieceWhere(link, key === 'phoneHitHeight' ? SIZE_ON.phoneHitHeight : [])
+    },
+    paint: (_, name, state) => {
+        const { link, glyph } = phoneNumberPieces()
+        if (name === 'glyph') return state === 'rest' ? pieceWhere(glyph) : undefined
+        const on = PHONE_NUMBER_ON[state]
+        if (name !== 'link' || on === undefined || link === undefined) return undefined
+        return { layers: [underlineAsRule(classesOf(link))], on, around: ancestors(link) }
+    },
+    effect: () => skip('the phone number states no effects'),
     keys: {
         // A native link: a browser follows it on Enter.
         'Enter (the link has focus)': () => {
@@ -14277,6 +14362,12 @@ const PHONE_NUMBER_ADAPTER: Adapter = {
             check('options.href (the tel: address, its separators taken out)', 'tel:+4722334455', link?.attrs.href),
             check('words.call (the link named for a screen reader)', 'Call +47 (22) 33-44.55', link?.attrs['aria-label']),
             check('options.plain (no link)', '0', String(plain.filter((element) => element.tag === 'a').length)),
+            check(
+                'pieces.link.rest.rule (dotted, 2 under the baseline)',
+                'dotted 2',
+                `${/\bdecoration-dotted\b/.test(classesOf(link)) ? 'dotted' : 'not dotted'} ${String(/\bunderline-offset-(\d+)\b/.exec(classesOf(link))?.[1])}`,
+            ),
+            check('pieces.link.hover.rule (solid)', 'true', String(/\bhover:decoration-solid\b/.test(classesOf(link)))),
         ]
     },
 }
@@ -14284,6 +14375,20 @@ const PHONE_NUMBER_ADAPTER: Adapter = {
 // Code readout
 
 const CODE_READOUT = source('components/CodeReadout.tsx')
+
+/** A code readout and its pieces: the container, the label's line, the expired word, the code and the note. */
+function codeReadoutPieces(props: Partial<Parameters<typeof CodeReadout>[0]> = {}) {
+    const drawn = draw(CodeReadout, { value: '481226', label: 'Pairing code', note: 'Type it on the other screen', ...props })
+    const container = drawn[0]
+    const row = drawn.find((element) => element.parent === container)
+    return {
+        container,
+        label: drawn.find((element) => element.parent === row && element.tag === 'span'),
+        expired: byText(drawn, 'span', CODE_READOUT_WORDS.expired),
+        code: drawn.find((element) => element.attrs['aria-hidden'] !== undefined && /\bfont-mono\b/.test(classesOf(element))),
+        note: byText(drawn, 'span', 'Type it on the other screen'),
+    }
+}
 
 const CODE_READOUT_ADAPTER: Adapter = {
     wordObjects: { CODE_READOUT_WORDS },
@@ -14293,9 +14398,21 @@ const CODE_READOUT_ADAPTER: Adapter = {
         size: propValues(CODE_READOUT, 'CodeReadoutProps', 'size'),
         variant: propValues(CODE_READOUT, 'CodeReadoutProps', 'variant'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size === 'tile') return pieceWhere(codeReadoutPieces({ variant: 'tile' }).container)
+        if (size !== 'md' && size !== 'lg') return undefined
+        const pieces = codeReadoutPieces({ size })
+        return pieceWhere(key === 'text' ? pieces.code : pieces.container)
+    },
+    paint: (_, name, state) => {
+        if (name === 'tile') return state === 'rest' ? pieceWhere(codeReadoutPieces({ variant: 'tile' }).container) : undefined
+        if (name === 'code' && state === 'expired') return pieceWhere(codeReadoutPieces({ expired: true }).code)
+        if (state !== 'rest') return undefined
+        if (name === 'expired') return pieceWhere(codeReadoutPieces({ expired: true }).expired)
+        const pieces = codeReadoutPieces()
+        return pieceWhere(name === 'label' ? pieces.label : name === 'code' ? pieces.code : name === 'note' ? pieces.note : undefined)
+    },
+    effect: () => skip('the code readout states no effects'),
     keys: {
         // CopyButton's native button: a browser presses it on Enter and Space.
         'Enter, Space (the copy button has focus)': () => {
@@ -14323,6 +14440,22 @@ const CODE_READOUT_ADAPTER: Adapter = {
             ),
             check('options.expired (no copy button)', '0', String(expired.filter((element) => element.tag === 'button').length)),
             check('options.expired (the word beside the label)', 'Expired', byText(expired, 'span', CODE_READOUT_WORDS.expired)?.text),
+            ...((tile) => [
+                check(
+                    'pieces.label.rest (foreground at text.label in a tile)',
+                    'foreground text.label',
+                    `${String(resolve([classesOf(tile.label)], [], READ.ink))} text.${String(resolve([classesOf(tile.label)], [], READ.size))}`,
+                ),
+                check('anatomy.code (4 more above it in a tile)', '4', lengthOn(tile.code, lengthOf('mt-'))),
+            ])(codeReadoutPieces({ variant: 'tile' })),
+            check(
+                'anatomy.expired (text.xs at 450)',
+                'text.xs 450',
+                ((word) =>
+                    `text.${String(resolve([classesOf(word)], [], READ.size))} ${String(resolve([classesOf(word)], [], READ.weight))}`)(
+                    codeReadoutPieces({ expired: true }).expired,
+                ),
+            ),
         ]
     },
 }
@@ -14330,6 +14463,27 @@ const CODE_READOUT_ADAPTER: Adapter = {
 // Countdown
 
 const COUNTDOWN = source('components/Countdown.tsx')
+
+/** A two-minute countdown drawn at a moment in a shape, and its pieces: the container, the label, the time, the track and the fill. */
+function countdownPieces(now: string, shape: 'bar' | 'ring' = 'bar') {
+    const drawn = draw(Countdown, { start: '2026-11-02T09:00:00Z', end: '2026-11-02T09:02:00Z', now, label: 'Code works for', shape })
+    const track = drawn.find((element) => element.attrs.role === 'progressbar')
+    return {
+        container: drawn[0],
+        label: byText(drawn, 'span', 'Code works for'),
+        time: drawn.find((element) => /\btabular-nums\b/.test(classesOf(element))),
+        track,
+        fill: drawn.find((element) => element.parent === track),
+        circles: drawn.filter((element) => element.tag === 'circle'),
+    }
+}
+
+/** A moment in each of the countdown's states. */
+const COUNTDOWN_AT: Record<string, string> = {
+    rest: '2026-11-02T09:01:18Z',
+    critical: '2026-11-02T09:01:55Z',
+    ended: '2026-11-02T09:03:00Z',
+}
 
 const COUNTDOWN_ADAPTER: Adapter = {
     wordObjects: { COUNTDOWN_WORDS },
@@ -14339,9 +14493,30 @@ const COUNTDOWN_ADAPTER: Adapter = {
         ended: 'COUNTDOWN_WORDS.ended',
     },
     options: { shape: propValues(COUNTDOWN, 'CountdownProps', 'shape') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'bar' && size !== 'ring') return undefined
+        const pieces = countdownPieces(COUNTDOWN_AT.rest, size)
+        if (key === 'text') return pieceWhere(pieces.label)
+        if (key === 'height' || key === 'icon') return pieceWhere(pieces.track)
+        return pieceWhere(pieces.container)
+    },
+    paint: (_, name, state) => {
+        const at = COUNTDOWN_AT[state]
+        if (at === undefined) return undefined
+        const pieces = countdownPieces(at)
+        return pieceWhere(
+            name === 'time'
+                ? pieces.time
+                : name === 'label'
+                  ? pieces.label
+                  : name === 'track'
+                    ? pieces.track
+                    : name === 'fill'
+                      ? pieces.fill
+                      : undefined,
+        )
+    },
+    effect: () => skip('the countdown states no effects'),
     keys: {},
     more: () => {
         const at = (now: string) =>
@@ -14360,6 +14535,22 @@ const COUNTDOWN_ADAPTER: Adapter = {
                 `${String(tone(running))} ${String(tone(critical))}`,
             ),
             check('words.ended (in place of the time)', 'Time is up', meter(ended)?.attrs['aria-valuetext']),
+            ...((pieces) => [
+                check('anatomy.container (the label and the time 12 apart)', '12', lengthOn(pieces.label?.parent, READ.gap)),
+                check(
+                    'anatomy.time (text.sm at 450)',
+                    'text.sm 450',
+                    `text.${String(resolve([classesOf(pieces.time)], [], READ.size))} ${String(resolve([classesOf(pieces.time)], [], READ.weight))}`,
+                ),
+                check('anatomy.track (fully rounded)', 'radius-full', resolve([classesOf(pieces.track)], [], READ.radius)),
+            ])(countdownPieces(COUNTDOWN_AT.rest)),
+            ...((rest, urgent) => [
+                check(
+                    'anatomy.track (ring: its stroke 2 in muted, the fill in primary, critical in the last seconds)',
+                    '2 stroke-muted stroke-primary stroke-critical',
+                    `${String(rest.circles[0]?.attrs['stroke-width'])} ${classesOf(rest.circles[0])} ${classesOf(rest.circles[1])} ${classesOf(urgent.circles[1])}`,
+                ),
+            ])(countdownPieces(COUNTDOWN_AT.rest, 'ring'), countdownPieces(COUNTDOWN_AT.critical, 'ring')),
         ]
     },
 }
@@ -16963,6 +17154,24 @@ const liveSwatches = <T>(look: (radios: HTMLElement[], said: string[]) => T) => 
     )
 }
 
+/** A swatch picker at a size with dusk chosen, and its pieces: the grid, a tile not chosen, the chosen tile, and each tile's image. */
+function swatchPieces(size: 'sm' | 'md' | 'lg' = 'md', disabled = false) {
+    const drawn = draw(SwatchPicker, { label: 'Sky', options: SWATCHES, defaultValue: 'dusk', size, disabled })
+    const tiles = drawn.filter((element) => element.attrs['data-slot'] === 'swatch')
+    const chosen = tiles.find((tile) => tile.attrs['aria-checked'] === 'true')
+    const other = tiles.find((tile) => tile.attrs['aria-checked'] !== 'true')
+    const imageOf = (tile: El | undefined) => drawn.find((element) => element.parent === tile && element.tag === 'span')
+    return {
+        grid: drawn.find((element) => element.attrs['data-slot'] === 'swatch-picker'),
+        tile: other,
+        chosen,
+        image: imageOf(other),
+        chosenImage: imageOf(chosen),
+    }
+}
+
+const SWATCH_ON: Record<string, string[]> = { rest: [], hover: ['hover'], focus: ['focus-visible'], chosen: [] }
+
 const SWATCH_PICKER_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -16972,9 +17181,46 @@ const SWATCH_PICKER_ADAPTER: Adapter = {
             (match) => match[1],
         ),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'sm' && size !== 'md' && size !== 'lg') return undefined
+        // The least width is the grid's column (checked under more).
+        if (key === 'width') return skip("a grid column's least width, read from its template under more")
+        return pieceWhere(swatchPieces(size).tile)
+    },
+    paint: (_, name, state) => {
+        const on = SWATCH_ON[state]
+        if (on === undefined) return undefined
+        const pieces = swatchPieces()
+        const chosen = state === 'chosen'
+        if (name === 'tile') return pieceWhere(chosen ? pieces.chosen : pieces.tile, on)
+        if (name === 'image') return pieceWhere(chosen ? pieces.chosenImage : pieces.image, on)
+        return undefined
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        // The grid fades every tile; each tile takes the cursor.
+        const { grid, tile } = swatchPieces('md', true)
+        return tile === undefined
+            ? undefined
+            : { layers: [classesOf(grid), classesOf(tile)], on: ['data-disabled'], around: ancestors(tile) }
+    },
+    more: () => {
+        const pieces = swatchPieces()
+        return [
+            ...(['sm', 'md', 'lg'] as const).map((size) =>
+                check(
+                    `sizes.${size}.width (the grid's least column)`,
+                    String(SPECS.get('swatch-picker')?.sizes?.[size]?.width),
+                    numberIn(classesOf(swatchPieces(size).grid), /minmax\(--spacing\((\d+(?:\.\d+)?)\),1fr\)/, 'step'),
+                ),
+            ),
+            ...layoutChecks('swatch-picker', {
+                gridGap: () => lengthOn(pieces.grid, READ.gap),
+                imageRadius: () => resolve([classesOf(pieces.image)], [], READ.radius),
+            }),
+            check('pieces.tile.chosen.weight (the name at 450)', '450', resolve([classesOf(pieces.chosen)], [], READ.weight)),
+        ]
+    },
     keys: {
         Tab: () =>
             liveSwatches((radios) =>
@@ -17001,6 +17247,26 @@ const COOKIE = { id: 'beam-cookie', label: 'beam_cookie', kind: 'texture' }
 
 const REFERENCE_FIELD = source('components/ReferenceField.tsx')
 
+/** A reference field at a size pointing at the cookie, with its kind's icon, and its pieces: the field, the icon, the clear and pick buttons. */
+function referencePieces(size: 'xs' | 'sm' | 'md' = 'md', disabled = false) {
+    const drawn = draw(ReferenceField, { defaultValue: COOKIE, size, disabled, renderIcon: () => createElement('svg') })
+    const field = drawn.find((element) => element.attrs['data-slot'] === 'reference-field')
+    return {
+        field,
+        icon: drawn.find((element) => element.parent === field && element.attrs['aria-hidden'] !== undefined && element.tag === 'span'),
+        clear: byLabel(drawn, REFERENCE_FIELD_WORDS.clear),
+        pick: byLabel(drawn, REFERENCE_FIELD_WORDS.pick),
+    }
+}
+
+/** The start's inset of a field's classes read as the padX the spec gives (8 in at the start); its end is checked under more. */
+const startPad = (classes: string) =>
+    classes
+        .split(/\s+/)
+        .filter((token) => utility(token).name.startsWith('pl-'))
+        .map((token) => token.replace(/\bpl-/, 'px-'))
+        .join(' ')
+
 const REFERENCE_FIELD_ADAPTER: Adapter = {
     wordObjects: { REFERENCE_FIELD_WORDS, ASYNC_SELECT_WORDS },
     complete: ['REFERENCE_FIELD_WORDS'],
@@ -17017,10 +17283,53 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
         retry: 'ASYNC_SELECT_WORDS.retry',
     },
     options: { size: FIELD_SIZES },
-    more: () => [check('options.size.default', 'md', /size = '(\w+)'/.exec(REFERENCE_FIELD)?.[1])],
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    more: () => [
+        check('options.size.default', 'md', /size = '(\w+)'/.exec(REFERENCE_FIELD)?.[1]),
+        ...(['xs', 'sm', 'md'] as const).map((size) =>
+            check(`sizes.${size}.padX (at the end)`, size === 'xs' ? '1' : '2', lengthOn(referencePieces(size).field, lengthOf('pr-'))),
+        ),
+        check(
+            'sizes.pick (the clear and pick buttons 16 square at xs)',
+            '16',
+            resolve([classesOf(referencePieces('xs').field)], ['[&>button]'], READ.square),
+        ),
+        check('sizes.pick (the clear button as the pick button)', 'density.control-xs', lengthOn(referencePieces().clear, READ.square)),
+        check(
+            'pieces.field.dropOver (the edge dashed)',
+            'true',
+            String(/\bborder-dashed\b/.test(literalAfter(REFERENCE_FIELD, 'coming !== null && '))),
+        ),
+    ],
+    size: (size, key) => {
+        if (size === 'pick') {
+            const { pick } = referencePieces()
+            return pieceWhere(pick, key === 'icon' ? ['[&_svg]'] : [])
+        }
+        if (size !== 'xs' && size !== 'sm' && size !== 'md') return undefined
+        const { field, icon } = referencePieces(size)
+        if (key === 'icon') return pieceWhere(icon, ['[&_svg]'])
+        if (field === undefined) return undefined
+        return { layers: [key === 'padX' ? startPad(classesOf(field)) : classesOf(field)], on: [], around: ancestors(field) }
+    },
+    paint: (_, name, state) => {
+        const pieces = referencePieces()
+        if (name === 'field') {
+            if (pieces.field === undefined) return undefined
+            if (state === 'rest') return pieceWhere(pieces.field)
+            if (state === 'disabled') return pieceWhere(referencePieces('md', true).field)
+            // The drop's look is drawn only while a drag is over the field, inside a drag area.
+            if (state === 'dropOver')
+                return { layers: [classesOf(pieces.field), literalAfter(REFERENCE_FIELD, 'coming !== null && ')], on: [], around: [] }
+            return undefined
+        }
+        if (name === 'icon') return state === 'rest' ? pieceWhere(pieces.icon) : undefined
+        const button = name === 'clear' ? pieces.clear : name === 'pick' ? pieces.pick : undefined
+        if (state === 'rest') return pieceWhere(button)
+        if (state === 'hover') return pieceWhere(button, ['hover'])
+        if (state === 'focus') return pieceWhere(button, ['focus-visible'])
+        return undefined
+    },
+    effect: (state) => (state === 'disabled' ? pieceWhere(referencePieces('md', true).field) : undefined),
     keys: {
         'Enter, Space (the pick button has focus)': () => {
             const pick = draw(ReferenceField, { defaultValue: COOKIE }).find(
@@ -17046,6 +17355,36 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
 
 const SCHEMA_FORM = source('components/schema/SchemaForm.tsx')
 const FIELD_SOURCE = source('components/Field.tsx')
+
+/** A schema form over a job's name (with a description), its retries and its owner, an object, in a layout. */
+function SchemaFormDrawn({ layout }: { layout: 'grid' | 'inline' }) {
+    const form = useSchemaForm(
+        {
+            type: 'object',
+            properties: {
+                name: { type: 'string', title: 'Name', description: 'What the job is called' },
+                retries: { type: 'integer' },
+                owner: { type: 'object', title: 'Owner', properties: { email: { type: 'string' } } },
+            },
+            required: ['name'],
+        },
+        { initial: { name: 'nightly-export', retries: 2, owner: { email: 'ada@example.org' } } },
+    )
+    return createElement(SchemaForm, { form, marks: false, layout })
+}
+
+/** A schema form's pieces in a layout: the form, the grid, the object's box, the name's label, its help and its input. */
+function schemaFormPieces(layout: 'grid' | 'inline' = 'grid') {
+    const drawn = draw(SchemaFormDrawn, { layout })
+    return {
+        form: drawn[0],
+        grid: drawn.find((element) => /\bgrid\b/.test(classesOf(element)) && /@lg:grid-cols-2/.test(classesOf(element))),
+        section: drawn.find((element) => element.tag === 'fieldset'),
+        label: drawn.find((element) => element.tag === 'label' && element.text.startsWith('Name')),
+        help: drawn.find((element) => element.tag === 'p' && element.text === 'What the job is called')?.parent,
+        input: drawn.find((element) => element.tag === 'input' && element.attrs.value === 'nightly-export'),
+    }
+}
 
 const SCHEMA_FORM_ADAPTER: Adapter = {
     wordObjects: { SCHEMA_FORM_WORDS },
@@ -17094,10 +17433,31 @@ const SCHEMA_FORM_ADAPTER: Adapter = {
         marks: 'SCHEMA_FORM_WORDS.marks',
     },
     options: { layout: unionOf(SCHEMA_FORM, 'SchemaFormLayout'), requiredMark: unionOf(FIELD_SOURCE, 'RequiredMark') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'row') return undefined
+        // Its text from md up: below it every input's is 16, as a phone needs.
+        return pieceWhere(schemaFormPieces('inline').input, key === 'text' ? ['md'] : [])
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const pieces = schemaFormPieces()
+        return pieceWhere(name === 'section' ? pieces.section : name === 'label' ? pieces.label : name === 'help' ? pieces.help : undefined)
+    },
+    effect: () => skip('the schema form states no effects'),
     keys: {},
+    more: () => {
+        const grid = schemaFormPieces()
+        const inline = schemaFormPieces('inline')
+        return layoutChecks('schema-form', {
+            gridRowGap: () => lengthOn(grid.grid, lengthOf('gap-y-')),
+            gridColumnGap: () => lengthOn(grid.grid, READ.gapX),
+            // Tailwind's @lg container is 32rem.
+            twoColumnsFrom: () => (/(?:^|\s)@lg:grid-cols-2(?:\s|$)/.test(classesOf(grid.grid)) ? '512' : classesOf(grid.grid)),
+            formGap: () => lengthOn(grid.form, READ.gap),
+            inlineFormGap: () => lengthOn(inline.form, READ.gap),
+            objectPad: () => lengthOn(grid.section, READ.pad),
+        })
+    },
 }
 
 const ADAPTERS: Record<string, Adapter> = {

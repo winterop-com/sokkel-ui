@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "map-layer-toggle",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b49ed92"},
         "sokkel-egui": {
