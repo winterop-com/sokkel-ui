@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "departure-board",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "0c39160"},
         "sokkel-egui": {

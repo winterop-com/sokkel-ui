@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "series-scope-dialog",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
         "sokkel-egui": {

@@ -1,0 +1,328 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "dashboard-arrange",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b",
+            "note": "DashboardArrange (with ArrangeItem, DashboardWidget, DashboardLayoutItem, arranged_index, move_item, panel_tools): the grid's panels outlined dashed 2 out while arranging, the grip, configure, the size menu and remove in each head (panel_tools), a press and a drag carrying a panel at 0.4 with a 2 wide primary line where it lands, the arrows on a focused grip moving it a place with the focus kept, the palette's chips (32 tall, border-strong on card) dragged in or pressed to add at the end, and the end drop zone washed in primary at 5 percent while aimed. DashboardEdit and DashboardEditActions draw Edit, then Reset (shut while the layout is the default), Cancel and Done, with primary and show_with for the page's other actions, and guard_cancel for an app that asks before throwing edits away. What drift names is left."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f668d06",
+            "note": "Arranged hands each DashboardPanel's head the arranged grid's tools as dashboard-panel's cells note reads them (C35): the grip, configure where the app gives it, the size menu and remove, the grip moving its panel a place on the arrows and on , and ., ArrangeWords::moved said in the status line, a press and drag carrying it live over the others (arranged_step, arranged_drag). What drift names is left."
+        }
+    },
+    "summary": "A dashboard whose panels the reader arranges, and its edit mode. While arranging, every panel stands in a dashed outline and its head holds the arranged grid's tools (dashboard-panel's anatomy): a grip that drags it, a configure button where the app gives one, a menu of the widths the grid offers and remove. A dragged panel fades in its place under a card of its name that follows the pointer, and a line at a panel's side shows where it lands. With the grip focused the arrows move the panel a place, said to a screen reader, and Enter or Space picks it up to carry. A palette of widgets above the grid adds a panel where one is dropped, or at the end when pressed, and a dashed place after the last panel takes a drop at the end. Every change comes back as the layout, an order of id and span to keep. Edit mode holds the changes in a draft behind the page's Edit button: Done keeps them, Cancel throws them away and Reset puts the dashboard as it comes in the draft.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/dashboard/DashboardArrange.tsx",
+            "packages/core/src/components/dashboard/DashboardArrange.shared.ts",
+            "packages/core/src/components/dashboard/DashboardEdit.tsx",
+            "packages/core/src/components/dashboard/DashboardEdit.shared.ts",
+            "packages/core/src/components/dashboard/panel-tools.tsx",
+            "packages/core/src/components/DragDrop.tsx",
+            "packages/core/src/components/DragSource.tsx"
+        ]
+    },
+    "anatomy": {
+        "arrange": "The arranged dashboard: the palette over the grid (parts/dashboard-grid), 12 apart.",
+        "palette": "While arranging and given widgets: a wrapping row of widgets, 8 apart, named words.palette for a screen reader.",
+        "widget": "A kind of panel the palette offers: a chip 32 tall, 10 across, its icon (16, muted-foreground) 6 before its label in text.sm, a 1px border-strong edge on card, radius-control corners, a grab cursor; titled words.add. Dragged onto the grid it adds a panel where it lands; pressed, at the end.",
+        "place": "A panel's place in the grid: its width from the layout's span (third when it gives none). While arranging, a dashed 1px outline in border-strong 2 outside it, at radius-surface; while it is dragged, at 40 percent.",
+        "tools": "While arranging, at the end of each panel's head after its own tools (dashboard-panel's tools), 2 apart: the grip, configure, the size tool and remove.",
+        "tool": "Each arranged tool: an icon button density.control-xs square, its icon 12, in dashboard-panel's tool paints; remove takes the destructive hover.",
+        "grip": "The grip (grip-vertical), named words.move: a press and a drag carry the panel (on a touch screen after a 300 ms hold); with focus the arrows move it a place, and Enter or Space pick it up.",
+        "configure": "With onConfigure, and configurable where given: a button (settings) named words.configure that opens the panel's options.",
+        "sizeTool": "With spans: a button (stretch-horizontal) named words.size that opens the size menu.",
+        "sizeMenu": "A dropdown menu (parts/dropdown-menu) at the size tool's end: the spans offered as radio items named words.spans, the panel's own chosen.",
+        "remove": "With removable: a button (x) named words.remove that takes the panel out of the layout.",
+        "aim": "Where a dragged panel or widget lands beside a panel: a 2 wide line in primary with round ends, the panel's height, 6 outside its start or end, by which half the pointer is over.",
+        "end": "While arranging with a palette: a place after the last panel across the whole grid, at least 56 tall, a dashed 1px border-strong edge at radius-surface, a plus (16) 6 before words.end in text.sm and muted-foreground, centered. Aimed, its edge primary on primary at 5 percent, its ink foreground.",
+        "preview": "What follows the pointer while a panel is dragged: a card of the panel's size, its name at the top in text.sm at weight 450, 12 across and 10 down, at least 40 tall, a border-strong edge at radius-surface on card with elevation-pop under it.",
+        "announcement": "Said to a screen reader after a keyboard move: words.moved with the panel's new place, counted from 1.",
+        "editActions": "The page header's edit buttons (parts/button at sm, or md): Edit (outline, a pencil) after the page's other actions and before its primary one; while editing, those hidden, Reset (ghost, a turning-back arrow; shut with words.isDefault while the layout is the default), Cancel (outline) and Done (default, a check)."
+    },
+    "standsOn": {"default": "background", "widget": "background", "preview": "background"},
+    "options": {
+        "layout": {
+            "type": "rows",
+            "does": "The panels in their order, each an id and a span; the order is the order drawn."
+        },
+        "onLayoutChange": {
+            "type": "callback",
+            "does": "Hears the layout after a panel is moved, sized or removed, as plain data to keep."
+        },
+        "renderPanel": {
+            "type": "callback",
+            "does": "Draws a panel: a dashboard panel, a stat tile or a chart panel. Its width comes from the layout."
+        },
+        "label": {"type": "callback", "does": "What a panel is called by its grip and its tools."},
+        "arranging": {
+            "type": "boolean",
+            "default": true,
+            "does": "Whether the panels are being arranged: the outline, the tools in each head, the palette and the end. Off, it is a plain dashboard."
+        },
+        "palette": {
+            "type": "rows",
+            "does": "The kinds of panel the palette offers while arranging: each an id, a label, an icon and the span a new panel starts at."
+        },
+        "onAdd": {
+            "type": "callback",
+            "does": "Adds a panel of a widget at an index of the layout: where it was dropped, or at the end when pressed."
+        },
+        "spans": {
+            "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
+            "does": "The widths the size menu offers, every one by default; false for none, which leaves the size tool out."
+        },
+        "removable": {"type": "boolean", "default": true, "does": "Whether each panel has remove while arranging."},
+        "onConfigure": {
+            "type": "callback",
+            "does": "Opens a panel's options from its configure button while arranging; with configurable, only for the panels it names."
+        },
+        "dense": {
+            "type": "boolean",
+            "default": false,
+            "does": "Whether the grid packs the panels 6 apart (parts/dashboard-grid's dense)."
+        },
+        "edit": {
+            "type": "node",
+            "does": "Edit mode (useDashboardEdit): the kept layout, the default Reset puts back (no Reset without it), onSave keeping the edits once Done is pressed (a promise holding the edited layout drawn until it settles), and same, how two items are compared (by id and span by default). It gives the layout to draw and a change to hand onLayoutChange, editing, changed and isDefault.",
+            "sokkel-ui": "useDashboardEdit, DashboardEditOptions, DashboardEdit"
+        },
+        "editSize": {
+            "values": ["sm", "md"],
+            "default": "sm",
+            "does": "The edit buttons' size: sm in a panel's or a page's head, md beside a page's own md actions.",
+            "sokkel-ui": "DashboardEditActionsProps size"
+        },
+        "words": {"type": "node", "does": "The arranged dashboard's and the edit buttons' words, by key."}
+    },
+    "sizes": {
+        "arrange": {"gap": 12, "note": "Between the palette and the grid."},
+        "palette": {"gap": 8},
+        "widget": {"height": 32, "padX": 10, "gap": 6, "icon": 16, "text": "text.sm", "radius": "radius-control"},
+        "tools": {"gap": 2},
+        "tool": {
+            "height": "density.control-xs",
+            "width": "density.control-xs",
+            "icon": 12,
+            "radius": "radius-control",
+            "radiusMax": 10
+        },
+        "end": {"gap": 6, "icon": 16, "text": "text.sm", "radius": "radius-surface"},
+        "preview": {
+            "padX": 12,
+            "padY": 10,
+            "radius": "radius-surface",
+            "note": "Its text in the preview's paint (text.sm at weight 450)."
+        }
+    },
+    "layout": {
+        "aimWidth": {"value": 2, "note": "The landing line's width."},
+        "aimOffset": {
+            "value": 6,
+            "note": "How far outside a panel's start or end the landing line stands, in the gap between panels."
+        },
+        "endHeight": {"value": 56, "note": "The end drop zone's least height."},
+        "previewHeight": {"value": 40, "note": "The dragged panel's card's least height."},
+        "hold": {
+            "value": 300,
+            "note": "ms a finger holds a grip or a widget before it drags, so a touch screen still scrolls."
+        }
+    },
+    "states": {
+        "rest": {"means": "Not arranging: a plain dashboard grid, no tools, no palette."},
+        "arranging": {
+            "means": "Each panel in its dashed outline with the tools in its head; with a palette, the widgets above the grid and the end after it.",
+            "reached": "arranging, or editing in edit mode"
+        },
+        "hover": {"means": "The pointer on a widget: the hover ground.", "reached": "the pointer"},
+        "focus": {
+            "means": "Keyboard focus on a widget: the focus outline in ring, focus-ring-width wide, focus-ring-offset off.",
+            "on": "keyboard",
+            "reached": "Tab"
+        },
+        "dragging": {
+            "means": "A panel carried by its grip: its place at 40 percent, the preview following the pointer.",
+            "reached": "a drag on the grip, or Enter or Space on it",
+            "effect": {"piece": "place", "opacity": 0.4}
+        },
+        "aimed": {
+            "means": "Where the carried panel or widget would land: the line beside the panel it is over, or the end washed in primary.",
+            "reached": "carrying over a panel's half or over the end"
+        },
+        "editing": {
+            "means": "Edit mode: the dashboard arranging into a draft, Reset, Cancel and Done in the page header in place of Edit and the page's other actions.",
+            "reached": "Edit pressed"
+        },
+        "isDefault": {
+            "means": "While editing, the layout drawn is the default: Reset shut, its reason words.isDefault (parts/button's reason).",
+            "reached": "editing with the default layout drawn"
+        }
+    },
+    "pieces": {
+        "widget": {
+            "rest": {"ground": "card", "edge": "border-strong", "text": "text.sm", "radius": "radius-control"},
+            "hover": {"ground": "hover"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "place": {
+            "rest": {"note": "No outline while not arranging."},
+            "arranging": {
+                "ring": {"color": "border-strong", "width": 1, "offset": 2},
+                "radius": "radius-surface",
+                "note": "A dashed outline, 1 wide, 2 outside the panel."
+            }
+        },
+        "aim": {"rest": {"note": "Drawn only while aimed."}, "aimed": {"ground": "primary", "note": "Round ends."}},
+        "end": {
+            "rest": {
+                "edge": "border-strong",
+                "ink": "muted-foreground",
+                "text": "text.sm",
+                "radius": "radius-surface",
+                "note": "A dashed edge."
+            },
+            "aimed": {"edge": "primary", "ground": "primary/5", "ink": "foreground"}
+        },
+        "preview": {
+            "rest": {
+                "ground": "card",
+                "edge": "border-strong",
+                "text": "text.sm",
+                "weight": 450,
+                "radius": "radius-surface",
+                "note": "elevation-pop under it."
+            }
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the palette's widgets, then each panel's head: its own tools, then the grip, configure, the size tool and remove."
+        },
+        {
+            "keys": ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"],
+            "does": "Moves the panel a place, Left and Up earlier, Right and Down later; focus stays on the grip and words.moved is said.",
+            "when": "a grip has focus"
+        },
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Picks the panel up to carry it by the arrows, the landing line showing where; again puts it down there.",
+            "when": "a grip has focus"
+        },
+        {
+            "keys": ["Escape"],
+            "does": "Puts a carried panel or widget back where it was.",
+            "when": "a panel or a widget is carried"
+        },
+        {"keys": ["Enter"], "does": "Adds a panel of the widget at the end.", "when": "a widget has focus"},
+        {
+            "keys": ["Space"],
+            "does": "Picks the widget up to carry it onto the grid by the arrows; Space or Enter adds a panel where it is aimed.",
+            "when": "a widget has focus"
+        },
+        {
+            "keys": ["Enter", "Space", "ArrowDown"],
+            "does": "Opens the size menu, its keys then parts/dropdown-menu's; choosing a width sizes the panel.",
+            "when": "the size tool has focus"
+        }
+    ],
+    "words": {
+        "move": "Move {panel}",
+        "size": "Size of {panel}",
+        "remove": "Remove {panel}",
+        "configure": "Configure {panel}",
+        "spans.sixth": "Sixth",
+        "spans.quarter": "Quarter",
+        "spans.third": "Third",
+        "spans.half": "Half",
+        "spans.two-thirds": "Two thirds",
+        "spans.full": "Full width",
+        "palette": "Widgets",
+        "add": "Add {widget}",
+        "end": "Drop here to add at the end",
+        "moved": "{panel} moved to {place} of {count}",
+        "edit": "Edit",
+        "done": "Done",
+        "cancel": "Cancel",
+        "reset": "Reset",
+        "isDefault": "The dashboard is as it comes."
+    },
+    "messages": {
+        "move": {"id": "dashboardArrange.move", "en": "Move {panel}"},
+        "size": {"id": "dashboardArrange.size", "en": "Size of {panel}"},
+        "remove": {"id": "dashboardArrange.remove", "en": "Remove {panel}"},
+        "configure": {"id": "dashboardArrange.configure", "en": "Configure {panel}"},
+        "spans.sixth": {"id": "dashboardArrange.spans.sixth", "en": "Sixth"},
+        "spans.quarter": {"id": "dashboardArrange.spans.quarter", "en": "Quarter"},
+        "spans.third": {"id": "dashboardArrange.spans.third", "en": "Third"},
+        "spans.half": {"id": "dashboardArrange.spans.half", "en": "Half"},
+        "spans.two-thirds": {"id": "dashboardArrange.spans.two-thirds", "en": "Two thirds"},
+        "spans.full": {"id": "dashboardArrange.spans.full", "en": "Full width"},
+        "palette": {"id": "dashboardArrange.palette", "en": "Widgets"},
+        "add": {"id": "dashboardArrange.add", "en": "Add {widget}"},
+        "end": {"id": "dashboardArrange.end", "en": "Drop here to add at the end"},
+        "moved": {"id": "dashboardArrange.moved", "en": "{panel} moved to {place} of {count}"},
+        "edit": {"id": "dashboardEdit.edit", "en": "Edit"},
+        "done": {"id": "dashboardEdit.done", "en": "Done"},
+        "cancel": {"id": "dashboardEdit.cancel", "en": "Cancel"},
+        "reset": {"id": "dashboardEdit.reset", "en": "Reset"},
+        "isDefault": {"id": "dashboardEdit.isDefault", "en": "The dashboard is as it comes."}
+    },
+    "samples": {
+        "move": [{"with": {"panel": "Runs"}, "says": "Move Runs"}],
+        "size": [{"with": {"panel": "Runs"}, "says": "Size of Runs"}],
+        "remove": [{"with": {"panel": "Runs"}, "says": "Remove Runs"}],
+        "configure": [{"with": {"panel": "Runs"}, "says": "Configure Runs"}],
+        "add": [{"with": {"widget": "Success rate"}, "says": "Add Success rate"}],
+        "moved": [
+            {"with": {"panel": "Runs", "place": 2, "count": 7}, "says": "Runs moved to 2 of 7"},
+            {"with": {"panel": "Runs", "place": 1200, "count": 1500}, "says": "Runs moved to 1,200 of 1,500"}
+        ]
+    },
+    "appText": {
+        "label": "Each panel's name, in its tools' names and words.moved.",
+        "palette": "Each widget's label and icon.",
+        "editActions": "The page's other actions and its primary one, beside the edit buttons."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Dragging is dnd-kit through DragDrop, the library's one drag engine: a pointer drags after 4 px, a finger after a 300 ms hold within 8 px, and the keyboard sensor picks up on Enter or Space; the preview is DragOverlay's card.",
+            "The tools reach each panel's head through PanelToolsProvider; an app's own head draws them with PanelTools.",
+            "After a keyboard move the grip that moved keeps the focus in its new place (refocus), and words.moved goes to an aria-live region.",
+            "arrangedIndex gives where a drop lands, the moved panel taken out first; a drop where the panel already was changes nothing.",
+            "useDashboardEdit holds the draft in React state, and a save that answers a promise keeps the edited layout drawn until it settles, so Done never jumps back."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the keyboard pick-up",
+            "spec": "keyboard: Enter or Space on a grip picks the panel up to carry by the arrows and puts it down; Space on a widget picks it up to carry onto the grid; Escape puts back what is carried.",
+            "today": "As of ec8e76b, the arrows on a focused grip move its panel a place, and Enter, Space and Escape do nothing there; Enter and Space on a widget both add it at the end."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the move said",
+            "spec": "announcement: words.moved said after a keyboard move; words.palette names the palette.",
+            "today": "As of ec8e76b, DashboardArrangeWords has neither moved nor palette, so a keyboard move is not said and the palette has no name."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "the palette, the end and the outline",
+            "spec": "anatomy: the palette's widgets, the end drop zone and each place's dashed outline while arranging.",
+            "today": "As of f668d06, Arranged draws the tools in each panel's head only: no palette, no end and no outline, which C35 left for a renderer that draws them."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "edit mode",
+            "spec": "editActions: Edit, and while editing Reset (shut while the layout is the default), Cancel and Done, over a draft of the layout.",
+            "today": "As of f668d06, no edit mode: an app turns the arranged tools on and keeps the layout itself."
+        }
+    ]
+}

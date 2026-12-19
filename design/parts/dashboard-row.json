@@ -1,0 +1,116 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "dashboard-row",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
+        "sokkel-egui": {"state": "missing", "as_of": "ec8e76b"},
+        "sokkel-tui": {"state": "missing", "as_of": "f668d06"}
+    },
+    "summary": "A collapsible group of a dashboard's panels under a heading, such as Overview or Latency. The head is the toggle (a chevron, the title and, while collapsed, how many panels the row holds), a rule running to the end and the app's actions; under it the panels stand in a grid of their own (parts/dashboard-grid), dense unless asked otherwise. Collapsed, the grid is gone and the chevron points to the title.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/dashboard/DashboardRow.tsx",
+            "packages/core/src/components/dashboard/DashboardRow.shared.ts",
+            "packages/core/src/components/ui/collapsible.tsx"
+        ]
+    },
+    "anatomy": {
+        "row": "The group: the head over the grid, 6 apart.",
+        "head": "The head row, 28 tall, its pieces 8 apart: the toggle, the rule, then the app's actions.",
+        "toggle": "The button that opens and collapses the row: the chevron, the title and the count, 4 apart, 6 padding at its end, radius-md corners, text.sm at weight 450; it narrows before the rule does, the title cut short.",
+        "chevron": "A 16 chevron in muted-foreground pointing down while open, turned a quarter toward the title (pointing at it) while collapsed.",
+        "title": "The row's title, cut short at the end.",
+        "count": "While collapsed and given count: words.panels (3 panels), 4 after the title, in text.xs at weight 400 and muted-foreground. Hidden while open.",
+        "rule": "A 1 tall line in border filling the room between the toggle and the actions.",
+        "actions": "The app's own controls at the head's end.",
+        "grid": "The row's panels in a grid of their own (parts/dashboard-grid), dense by default; gone while collapsed."
+    },
+    "standsOn": {"default": "background"},
+    "options": {
+        "title": {"type": "node", "does": "The row's heading."},
+        "count": {
+            "type": "number",
+            "does": "How many panels the row holds, said after the title while it is collapsed."
+        },
+        "open": {
+            "type": "boolean",
+            "does": "Whether the row is open, held by the app with onOpenChange; left out, the row holds it from defaultOpen.",
+            "sokkel-ui": "DashboardRowProps open, defaultOpen (true), onOpenChange"
+        },
+        "dense": {
+            "type": "boolean",
+            "default": true,
+            "does": "Whether its grid packs the panels 6 apart (parts/dashboard-grid's dense)."
+        },
+        "actions": {"type": "node", "does": "The app's controls at the head's end."},
+        "words": {"type": "node", "does": "The row's words, by key."}
+    },
+    "sizes": {
+        "head": {"height": 28, "gap": 8},
+        "toggle": {
+            "gap": 4,
+            "radius": "radius-md",
+            "note": "6 padding at its end only; its text in the toggle's paint (text.sm at weight 450)."
+        },
+        "chevron": {"icon": 16},
+        "count": {"text": "text.xs", "note": "4 after the title."}
+    },
+    "layout": {
+        "headGap": {"value": 6, "note": "Between the head and the grid."},
+        "toggleEnd": {"value": 6, "note": "The toggle's padding at its end, so the focus outline clears the title."},
+        "countGap": {"value": 4, "note": "Between the title and the count, beside the toggle's own gap."},
+        "ruleHeight": {"value": 1, "note": "The rule's thickness."}
+    },
+    "states": {
+        "rest": {"means": "Open: the chevron down, the head over the grid of panels."},
+        "hover": {"means": "The pointer on the toggle: its ink foreground.", "reached": "the pointer"},
+        "focus": {
+            "means": "Keyboard focus on the toggle: the focus outline in ring, focus-ring-width wide, with no offset.",
+            "on": "keyboard",
+            "reached": "Tab"
+        },
+        "collapsed": {
+            "means": "The grid gone, the chevron turned a quarter to point at the title, and the count after the title.",
+            "reached": "a press on the toggle, defaultOpen false, or open false"
+        }
+    },
+    "pieces": {
+        "toggle": {
+            "rest": {"text": "text.sm", "weight": 450, "radius": "radius-md", "note": "In the ink of the page."},
+            "hover": {"ink": "foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
+        },
+        "chevron": {"rest": {"ink": "muted-foreground"}},
+        "count": {
+            "rest": {"note": "Drawn only while collapsed."},
+            "collapsed": {"ink": "muted-foreground", "text": "text.xs", "weight": 400}
+        },
+        "rule": {"rest": {"ground": "border"}}
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the toggle, the head's actions, then the panels' controls while the row is open."
+        },
+        {"keys": ["Enter", "Space"], "does": "Opens or collapses the row.", "when": "the toggle has focus"}
+    ],
+    "words": {"panels": {"one": "{count} panel", "other": "{count} panels"}},
+    "messages": {"panels": {"id": "dashboardRow.panels", "en": "{n, plural, one {# panel} other {# panels}}"}},
+    "samples": {
+        "panels": [
+            {"with": {"count": 0, "n": 0}, "says": "0 panels"},
+            {"with": {"count": 1, "n": 1}, "says": "1 panel"},
+            {"with": {"count": 1200, "n": 1200}, "says": "1,200 panels"}
+        ]
+    },
+    "appText": {"title": "The row's title and its actions."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The row is Base UI's Collapsible; the head is its trigger and the grid its panel, so a screen reader hears the toggle as expanded or collapsed.",
+            "The count is in the toggle, hidden while open, so a screen reader names a collapsed row with what it holds.",
+            "The chevron turns a quarter (-rotate-90) on Tailwind's transition-transform."
+        ]
+    }
+}

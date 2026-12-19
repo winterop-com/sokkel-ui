@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "one-time-code-field",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "2f7293c"},
         "sokkel-egui": {
