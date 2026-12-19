@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "shell-panel",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "378f72d"},
         "sokkel-egui": {

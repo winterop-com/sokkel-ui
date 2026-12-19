@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "transform-tools",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
         "sokkel-egui": {
@@ -85,7 +85,12 @@
     },
     "pieces": {
         "tool": {
-            "rest": {"ground": "none", "ink": "foreground", "radius": "radius-control"},
+            "rest": {
+                "ground": "none",
+                "ink": "inherit",
+                "radius": "radius-control",
+                "note": "The bar's ink, popover-foreground in a viewport-overlay's bar."
+            },
             "hover": {"ground": "hover", "ink": "foreground"},
             "pressed": {"ground": "primary/15", "ink": "primary-ink"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}

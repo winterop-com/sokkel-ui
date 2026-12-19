@@ -189,7 +189,7 @@ import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/
 import { DepartureBoard, DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
 import { LineBadge, type LineHue } from '@winterop-com/sokkel-ui/LineBadge'
 import { ServiceNotice, SERVICE_NOTICE_WORDS } from '@winterop-com/sokkel-ui/ServiceNotice'
-import { AssetGrid, ASSET_GRID_WORDS, gridStep, type AssetGridProps } from '@winterop-com/sokkel-ui/AssetGrid'
+import { AssetGrid, ASSET_GRID_WORDS, ASSET_TILE_SIZE, gridStep, type AssetGridProps } from '@winterop-com/sokkel-ui/AssetGrid'
 import { TOUR_WORDS, Tour } from '@winterop-com/sokkel-ui/Tour'
 import { NOTIFICATION_INBOX_WORDS, NotificationInbox, type NotificationInboxProps } from '@winterop-com/sokkel-ui/NotificationInbox'
 import {
@@ -217,12 +217,12 @@ import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/S
 import { Shell, SHELL_PANEL_WORDS, SHELL_WORDS, ShellPanel, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
-import { DOCK_LAYOUT_WORDS, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
+import { DOCK_LAYOUT_WORDS, DOCK_PANE_MIN, DOCK_PANE_SIZE, DockLayout } from '@winterop-com/sokkel-ui/DockLayout'
 import { AXIS_GIZMO_WORDS, AxisGizmo, SCENE_VIEWS, type SceneView } from '@winterop-com/sokkel-ui-scene/AxisGizmo'
 import { SCENE_CANVAS_WORDS, SceneCanvas, type SceneCanvasProps } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
 import { TRANSFORM_SPACE_WORDS, TransformSpace } from '@winterop-com/sokkel-ui-scene/TransformSpace'
 import { SCENE_TOOLS, TRANSFORM_TOOLS_WORDS, TransformTools, toolOfKey } from '@winterop-com/sokkel-ui-scene/TransformTools'
-import { VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
+import { OVERLAY_INSET, placeViewportOverlay, VIEWPORT_PLACEMENTS, ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
 import { CHAPTER_BADGE_WORDS, ChapterBadge } from '@winterop-com/sokkel-ui-presentation/ChapterBadge'
 import { LowerThird, VIDEO_OVERLAY_SIZES, VIDEO_OVERLAY_TONES } from '@winterop-com/sokkel-ui-presentation/LowerThird'
 import { COMPARISON_SLIDE_WORDS, ComparisonSlide } from '@winterop-com/sokkel-ui-presentation/ComparisonSlide'
@@ -8886,6 +8886,30 @@ const paneTabsReached = (keys: string[]) => {
     })
 }
 
+const PANE_TABS_SIZES = ['xs', 'sm', 'md'] as const
+
+/** A strip of three tabs, the first shown, the last closable, a disabled one, with the add and more buttons: its pieces. */
+function paneTabsPieces(props: Partial<Parameters<typeof PaneTabs>[0]> = {}) {
+    const drawn = draw(PaneTabs, {
+        tabs: [...PANE_TAB_LIST, { id: 'output', label: 'Output', disabled: true }],
+        onRemove: () => {},
+        onAdd: () => {},
+        menu: 'menu',
+        ...props,
+    })
+    const tabs = drawn.filter((element) => element.attrs.role === 'tab')
+    const buttons = drawn.filter((element) => element.tag === 'button' && element.attrs.role !== 'tab')
+    return {
+        strip: bySlot(drawn, 'pane-tabs'),
+        shown: tabs.find((element) => element.attrs['aria-selected'] === 'true'),
+        tab: tabs.find((element) => element.attrs['aria-selected'] !== 'true' && element.attrs['aria-disabled'] !== 'true'),
+        disabled: tabs.find((element) => element.attrs['aria-disabled'] === 'true'),
+        close: buttons.find((element) => element.attrs['aria-label'] === PANE_TABS_WORDS.close('Tweaks')),
+        add: buttons.find((element) => element.attrs['aria-label'] === PANE_TABS_WORDS.add),
+        more: buttons.find((element) => element.attrs['aria-label'] === PANE_TABS_WORDS.menu),
+    }
+}
+
 const PANE_TABS_ADAPTER: Adapter = {
     wordObjects: { PANE_TABS_WORDS },
     complete: ['PANE_TABS_WORDS'],
@@ -8898,9 +8922,53 @@ const PANE_TABS_ADAPTER: Adapter = {
         side: propValues(PANE_TABS, 'PaneTabsProps', 'side'),
         size: propValues(PANE_TABS, 'PaneTabsProps', 'size'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (!(PANE_TABS_SIZES as readonly string[]).includes(size)) return undefined
+        const pieces = paneTabsPieces({ size: size as (typeof PANE_TABS_SIZES)[number] })
+        if (key === 'height') return pieceWhere(pieces.strip)
+        if (key === 'text') return skip("the tab's size at 450, a plain size at a weight of its own: checked under more")
+        // An icon-only tab's icon, drawn only once the labels are measured not to fit.
+        if (key === 'icon') return { layers: [literalAfter(PANE_TABS, 'function IconFace', '<Icon aria-hidden className=')], on: [] }
+        return pieceWhere(pieces.tab)
+    },
+    paint: (_, name, state) => {
+        const pieces = paneTabsPieces()
+        if (name === 'strip') return pieceWhere(pieces.strip)
+        if (name === 'line') return pieceWhere(pieces.shown, ['after'])
+        if (name === 'tab') {
+            if (state === 'selected') return pieceWhere(pieces.shown)
+            if (state === 'disabled') return pieceWhere(pieces.disabled)
+            return pieceWhere(pieces.tab, state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : [])
+        }
+        const element = name === 'close' ? pieces.close : name === 'add' ? pieces.add : name === 'more' ? pieces.more : undefined
+        return pieceWhere(element, state === 'hover' ? ['hover'] : [])
+    },
+    effect: (state) => (state === 'focus' ? pieceWhere(paneTabsPieces().tab, ['focus-visible']) : undefined),
+    more: () => {
+        const pieces = paneTabsPieces()
+        const tablist = pieces.shown?.parent?.parent
+        return [
+            ...PANE_TABS_SIZES.map((size) =>
+                check(
+                    `sizes.${size}.text (at 450)`,
+                    String(SPECS.get('pane-tabs')?.sizes?.[size]?.text),
+                    ((found) => (found === undefined ? undefined : `text.${found}`))(
+                        resolve([classesOf(paneTabsPieces({ size }).tab)], [], READ.size),
+                    ),
+                ),
+            ),
+            ...layoutChecks('pane-tabs', {
+                stripInset: () => {
+                    const start = lengthOn(pieces.strip, lengthOf('ps-'))
+                    return start === lengthOn(pieces.strip, lengthOf('pe-')) ? start : undefined
+                },
+                tabGap: () => (tablist?.attrs.role === 'tablist' ? lengthOn(tablist, READ.gap) : undefined),
+                lineHeight: () => resolve([classesOf(pieces.shown)], ['after'], READ.height),
+                lineInset: () => resolve([classesOf(pieces.shown)], ['after'], lengthOf('inset-x-')),
+                closeSize: () => lengthOn(pieces.close, READ.square),
+            }),
+        ]
+    },
     keys: {
         'ArrowLeft, ArrowRight, Home, End (a tab has focus)': async () =>
             (await paneTabsReached(['ArrowRight', 'End', 'ArrowRight', 'ArrowLeft', 'Home', 'ArrowRight'])) ===
@@ -8940,6 +9008,28 @@ const dockRestores = () =>
         },
     )
 
+/** The classes a pane, a strip and an empty pane's edge take while a dragged tab is over them. */
+const DOCK_OVER = literalAfter(DOCK_LAYOUT, 'function FoldedStrip', 'target.over && ')
+/** An empty pane's edge at a side, drawn only while a tab is dragged: its classes, the left one's rule with them. */
+const DOCK_EDGE = `${literalAfter(DOCK_LAYOUT, 'function DropEdge', 'className={cn(')} ${literalAfter(DOCK_LAYOUT, 'function DropEdge', "side === 'left' && ")}`
+/** The line where a dragged tab lands, drawn only while one is over a tab. */
+const DOCK_INSERT = literalAfter(DOCK_LAYOUT, 'data-slot="dock-layout-insert" className=')
+
+/** A layout with its left pane open and its right pane folded to a strip: the workspace, the pane, the strip and a strip button. */
+function dockPieces() {
+    const drawn = draw(DockLayout, {
+        panels: DOCK_PANELS,
+        defaultValue: { left: { panels: ['hierarchy'] }, right: { panels: ['console'], folded: true } },
+    })
+    const strip = bySlot(drawn, 'dock-layout-strip')
+    return {
+        root: bySlot(drawn, 'dock-layout'),
+        pane: bySlot(drawn, 'dock-layout-pane'),
+        strip,
+        stripButton: drawn.find((element) => element.tag === 'button' && strip !== undefined && within(element, strip)),
+    }
+}
+
 const DOCK_LAYOUT_ADAPTER: Adapter = {
     wordObjects: { DOCK_LAYOUT_WORDS },
     complete: ['DOCK_LAYOUT_WORDS'],
@@ -8967,10 +9057,56 @@ const DOCK_LAYOUT_ADAPTER: Adapter = {
             (match) => match[1],
         ),
     },
-    more: () => [check('options.bottomSpan.default', 'documents', /bottomSpan = '(\w+)'/.exec(DOCK_LAYOUT)?.[1])],
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    more: () => {
+        const pieces = dockPieces()
+        return [
+            check('options.bottomSpan.default', 'documents', /bottomSpan = '(\w+)'/.exec(DOCK_LAYOUT)?.[1]),
+            ...layoutChecks('dock-layout', {
+                paneLeft: () => String(DOCK_PANE_SIZE.left),
+                paneRight: () => String(DOCK_PANE_SIZE.right),
+                paneBottom: () => String(DOCK_PANE_SIZE.bottom),
+                sideMin: () => (DOCK_PANE_MIN.left === DOCK_PANE_MIN.right ? String(DOCK_PANE_MIN.left) : undefined),
+                bottomMin: () => String(DOCK_PANE_MIN.bottom),
+                documentsMin: () => numberIn(DOCK_LAYOUT, /const DOCUMENTS_MIN = (\d+)/),
+                stripInset: () => lengthOn(pieces.strip, READ.pad),
+                dropEdge: () => {
+                    // A side's edge is as wide as the bottom's is tall.
+                    const sized = /function DropEdge[\s\S]*?across \? 'h-(\d+) [^']*' : 'w-(\d+)'/.exec(DOCK_LAYOUT)
+                    return sized !== null && sized[1] === sized[2] ? String(Number(sized[1]) * 4) : undefined
+                },
+                insertWidth: () => resolve([DOCK_INSERT], [], READ.width),
+                overlayGap: () => numberIn(DOCK_LAYOUT, /Math\.min\(layout\[side\]\.size, room\.width - (\d+)\)/),
+            }),
+        ]
+    },
+    size: () => skip('it has no sizes'),
+    paint: (_, name, state) => {
+        const pieces = dockPieces()
+        const over = state === 'dropOver' ? [DOCK_OVER] : []
+        const where = (classes: string | undefined, around: El | undefined) =>
+            classes === undefined
+                ? undefined
+                : { layers: [classes, ...over], on: [], around: around === undefined ? [] : ancestors(around) }
+        switch (name) {
+            case 'workspace':
+                return pieceWhere(pieces.root)
+            case 'pane':
+                return where(classesOf(pieces.pane), pieces.pane)
+            case 'strip':
+                return where(classesOf(pieces.strip), pieces.strip)
+            case 'stripButton':
+                return pieceWhere(pieces.stripButton)
+            case 'dropEdge':
+                return where(DOCK_EDGE, pieces.root)
+            case 'insert':
+                return where(DOCK_INSERT, pieces.root)
+            case 'overlay':
+                return where(`${classesOf(pieces.pane)} ${literalAfter(DOCK_LAYOUT, 'overlay && cn(')}`, pieces.pane)
+            default:
+                return undefined
+        }
+    },
+    effect: () => skip('it states no effects'),
     keys: {
         'Escape (a pane is maximized)': async () => {
             const said = await dockRestores()
@@ -9009,6 +9145,11 @@ const DOCK_LAYOUT_ADAPTER: Adapter = {
 const SCENE_SOURCE = (path: string) => withShared(join(ROOT, 'packages', 'scene', 'src', path))
 const SCENE_CANVAS = SCENE_SOURCE('SceneCanvas.tsx')
 const SCENE_ENGINE = SCENE_SOURCE('engine.ts')
+/** three.js's TransformControls, which the scene add-on installs: the handles' own materials. */
+const TRANSFORM_CONTROLS = readFileSync(
+    join(ROOT, 'packages', 'scene', 'node_modules', 'three', 'examples', 'jsm', 'controls', 'TransformControls.js'),
+    'utf8',
+)
 /** Whether the canvas picks a tool by its key while it has the focus itself. */
 const sceneToolKey = (key: string, tool: string) =>
     toolOfKey(key) === tool &&
@@ -9058,9 +9199,55 @@ const SCENE_CANVAS_ADAPTER: Adapter = {
         view: SCENE_VIEWS,
         defaultView: SCENE_VIEWS,
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: () => skip('it has no sizes'),
+    paint: (_, name, state) => {
+        // What three.js draws takes its colors from the tokens the engine names, as a class would.
+        const painted = (key: string, as: string): Where | undefined => {
+            const token = new RegExp(`\\b${key}: 'var\\(--([a-z0-9-]+)\\)'`).exec(SCENE_ENGINE)?.[1]
+            return token === undefined ? undefined : { layers: [`${as}${token}`], on: [] }
+        }
+        switch (name) {
+            case 'viewport':
+                // The focus ring is drawn on the layer over the canvas (after).
+                return pieceWhere(
+                    draw(SceneCanvas, { objects: SCENE_PICKS }).find((element) => element.attrs.role === 'application'),
+                    state === 'focus' ? ['focus-visible', 'after'] : [],
+                )
+            case 'grid':
+                return painted('grid', 'border-')
+            case 'outline':
+                return painted('selection', 'border-')
+            case 'handles':
+                return painted('axisX', 'text-')
+            case 'viewRing': {
+                // three.js's activeTransparent, which setColors paints in the active color, at the opacity three.js gives it.
+                const active = painted('active', 'text-')
+                const opacity = /matYellowTransparent\.opacity = ([\d.]+);/.exec(TRANSFORM_CONTROLS)?.[1]
+                return active === undefined ||
+                    opacity === undefined ||
+                    !/handles\.setColors\(x, colors\.read\(PAINTS\.axisY\), z, colors\.read\(PAINTS\.active\)\)/.test(SCENE_ENGINE) ||
+                    !/activeTransparent: matYellowTransparent/.test(TRANSFORM_CONTROLS)
+                    ? undefined
+                    : { layers: [`${active.layers[0]}/${String(Math.round(Number(opacity) * 100))}`], on: [] }
+            }
+            case 'freeRing':
+                return skip("three.js's own gray, which setColors does not reach: said in rendererSpecific (f89)")
+            case 'message':
+                return { layers: [literalAfter(SCENE_CANVAS, '{failed && (', '<div className=')], on: [] }
+            default:
+                return undefined
+        }
+    },
+    effect: () => skip('it states no effects'),
+    more: () =>
+        layoutChecks('scene-canvas', {
+            gridLines: () => {
+                const lines = /new GridHelper\((\d+), (\d+),/.exec(SCENE_ENGINE)
+                return lines !== null && lines[1] === lines[2] ? lines[1] : undefined
+            },
+            clickSlop: () => numberIn(SCENE_SOURCE('SceneCanvas.shared.ts'), /export const CLICK_SLOP = (\d+)/),
+            flyDuration: () => numberIn(SCENE_ENGINE, /prefers-reduced-motion: reduce\)'\)\.matches \? 0 : (\d+)/),
+        }),
     keys: {
         'Q (the viewport has focus)': () => sceneToolKey('Q', 'select'),
         'W (the viewport has focus)': () => sceneToolKey('W', 'move'),
@@ -9104,6 +9291,12 @@ const SCENE_CANVAS_ADAPTER: Adapter = {
     },
 }
 
+/** A viewport overlay's box, with a bar or bare. */
+const viewportOverlay = (bar: boolean) =>
+    draw(ViewportOverlay, { label: 'Tools', bar, children: createElement('button', { type: 'button' }, 'Frame') }).find(
+        (element) => element.attrs['data-placement'] !== undefined,
+    )
+
 const VIEWPORT_OVERLAY_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -9112,9 +9305,23 @@ const VIEWPORT_OVERLAY_ADAPTER: Adapter = {
         placement: VIEWPORT_PLACEMENTS,
         orientation: ['horizontal', 'vertical'],
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: () => skip('it has no sizes'),
+    paint: (_, name) => (name === 'bar' ? pieceWhere(viewportOverlay(true)) : undefined),
+    effect: () => skip('it states no effects'),
+    more: () => {
+        const bar = viewportOverlay(true)
+        return layoutChecks('viewport-overlay', {
+            inset: () =>
+                OVERLAY_INSET === 'calc(var(--spacing) * 2)' && placeViewportOverlay('top-left').top === OVERLAY_INSET
+                    ? '8'
+                    : OVERLAY_INSET,
+            barPad: () => {
+                const pad = lengthOn(bar, READ.pad)
+                return pad === lengthOn(bar, READ.gap) ? pad : undefined
+            },
+            bareGap: () => lengthOn(viewportOverlay(false), READ.gap),
+        })
+    },
     keys: {
         Tab: () =>
             draw(ViewportOverlay, { label: 'Tools', children: createElement('button', { type: 'button' }, 'Frame') }).some(
@@ -9134,6 +9341,27 @@ const gizmoPressed = (end: SceneView, key: string) => {
     })
 }
 
+/** An SVG piece's classes read as a box's: its fill as a ground, its stroke as an edge. */
+const svgPaint = (classes: string) => classes.replace(/(^|\s|:)fill-/g, '$1bg-').replace(/(^|\s|:)stroke-/g, '$1border-')
+const svgWhere = (element: El | undefined, on: string[] = []): Where | undefined =>
+    element === undefined ? undefined : { layers: [svgPaint(classesOf(element))], on, around: ancestors(element) }
+
+/** An axis gizmo looking from the default view: its face, disc, the X end's button, circle and letter, an opposite end and the label. */
+function gizmoPieces(size: 'sm' | 'md' = 'md') {
+    const drawn = draw(AxisGizmo, { size })
+    const face = drawn.find((element) => element.tag === 'svg')
+    const endButton = drawn.find((element) => element.attrs['data-view'] === 'right')
+    return {
+        face,
+        disc: drawn.find((element) => element.tag === 'circle' && element.parent === face),
+        endButton,
+        end: drawn.find((element) => element.tag === 'circle' && element.parent === endButton),
+        letter: drawn.find((element) => element.tag === 'text' && element.parent === endButton),
+        opposite: drawn.find((element) => element.tag === 'circle' && element.parent?.attrs['data-view'] === 'left'),
+        label: drawn.find((element) => element.tag === 'span' && element.attrs['aria-live'] === 'polite'),
+    }
+}
+
 const AXIS_GIZMO_ADAPTER: Adapter = {
     wordObjects: { AXIS_GIZMO_WORDS },
     complete: ['AXIS_GIZMO_WORDS'],
@@ -9143,9 +9371,37 @@ const AXIS_GIZMO_ADAPTER: Adapter = {
         defaultView: SCENE_VIEWS,
         size: ['sm', 'md'],
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size) => (size === 'sm' || size === 'md' ? pieceWhere(gizmoPieces(size).face) : undefined),
+    paint: (_, name, state) => {
+        const pieces = gizmoPieces()
+        const on = state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : []
+        switch (name) {
+            case 'face':
+                return svgWhere(pieces.disc)
+            case 'end': {
+                if (state === 'focus') return pieceWhere(pieces.endButton, on)
+                const where = svgWhere(pieces.end)
+                return where === undefined || pieces.letter === undefined
+                    ? undefined
+                    : // The letter's fill is its ink.
+                      { ...where, layers: [...where.layers, classesOf(pieces.letter).replace(/(^|\s)fill-/g, '$1text-')] }
+            }
+            case 'opposite':
+                return svgWhere(pieces.opposite, on)
+            case 'label':
+                return pieceWhere(pieces.label)
+            default:
+                return undefined
+        }
+    },
+    effect: () => skip('it states no effects'),
+    more: () => {
+        const pieces = gizmoPieces()
+        return layoutChecks('axis-gizmo', {
+            reach: () => numberIn(SCENE_SOURCE('AxisGizmo.tsx'), /const REACH = (\d+)/),
+            labelGap: () => lengthOn(pieces.face?.parent, READ.gap),
+        })
+    },
     keys: {
         Tab: () =>
             draw(AxisGizmo, {}).filter((element) => element.attrs['data-view'] !== undefined && element.attrs.tabindex === '0').length === 6
@@ -9160,6 +9416,12 @@ const AXIS_GIZMO_ADAPTER: Adapter = {
     },
 }
 
+/** A transform tool at a size: the picked one (select) or another. */
+const transformTool = (size: 'sm' | 'md', picked: boolean) =>
+    draw(TransformTools, { size, defaultValue: 'select' }).find(
+        (element) => element.tag === 'button' && element.attrs['aria-pressed'] === String(picked),
+    )
+
 const TRANSFORM_TOOLS_ADAPTER: Adapter = {
     wordObjects: { TRANSFORM_TOOLS_WORDS },
     complete: ['TRANSFORM_TOOLS_WORDS'],
@@ -9170,9 +9432,20 @@ const TRANSFORM_TOOLS_ADAPTER: Adapter = {
         orientation: ['horizontal', 'vertical'],
         size: ['sm', 'md'],
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size) => (size === 'sm' || size === 'md' ? pieceWhere(transformTool(size, false)) : undefined),
+    paint: (_, name, state) => {
+        if (name !== 'tool') return undefined
+        const on = state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : state === 'pressed' ? ['aria-pressed'] : []
+        return pieceWhere(transformTool('sm', state === 'pressed'), on)
+    },
+    effect: () => skip('it states no effects'),
+    more: () =>
+        layoutChecks('transform-tools', {
+            gap: () =>
+                /'group\/toggle-group [^']*gap-\[--spacing\(var\(--gap\)\)\]/.test(source('components/ui/toggle-group.tsx'))
+                    ? numberIn(SCENE_SOURCE('TransformTools.tsx'), /spacing=\{([\d.]+)\}/, 'step')
+                    : undefined,
+        }),
     keys: {
         Tab: BASE_UI('toggle group', 'keeps one tool in the tab order'),
         'ArrowDown, ArrowRight (a tool has focus)': BASE_UI('toggle group', 'moves the focus to the next tool'),
@@ -9200,9 +9473,30 @@ const TRANSFORM_SPACE_ADAPTER: Adapter = {
         defaultValue: ['world', 'local'],
         size: ['sm', 'md'],
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'sm' && size !== 'md') return undefined
+        if (key === 'text') return skip("the word's size at 450, a plain size at a weight of its own: checked under more")
+        return pieceWhere(draw(TransformSpace, { size }).find((element) => element.tag === 'button'))
+    },
+    more: () =>
+        (['sm', 'md'] as const).map((size) =>
+            check(
+                `sizes.${size}.text (at 450)`,
+                String(SPECS.get('transform-space')?.sizes?.[size]?.text),
+                ((found) => (found === undefined ? undefined : `text.${found}`))(
+                    resolve([classesOf(draw(TransformSpace, { size }).find((element) => element.tag === 'button'))], [], READ.size),
+                ),
+            ),
+        ),
+    paint: (_, name, state) => {
+        if (name !== 'button') return undefined
+        const on = state === 'hover' ? ['hover'] : state === 'focus' ? ['focus-visible'] : state === 'pressed' ? ['aria-pressed'] : []
+        return pieceWhere(
+            draw(TransformSpace, { defaultValue: state === 'pressed' ? 'local' : 'world' }).find((element) => element.tag === 'button'),
+            on,
+        )
+    },
+    effect: () => skip('it states no effects'),
     keys: {
         'Enter, Space (it has focus)': () =>
             draw(TransformSpace, {}).find((element) => element.tag === 'button')?.attrs['aria-pressed'] === 'false'
@@ -10621,6 +10915,30 @@ const treeKeyMoves = (id: string, key: string) => {
     return said.join(', ')
 }
 
+/** A row of a tree, with the list's classes under it, which give it its text. */
+function treeRowWhere(elements: El[], id: string, on: string[] = []): Where | undefined {
+    const row = treeRow(elements, id)
+    const list = elements.find((element) => element.attrs.role === 'tree')
+    return row === undefined ? undefined : { layers: [classesOf(list), classesOf(row)], on, around: ancestors(row) }
+}
+
+/** The tree's pieces drawn only while a row is renamed, refused, dragged or dropped on: their classes, read from the source. */
+const TREE_PIECES = {
+    renameField: literalAfter(TREE, 'function RenameField', 'className={cn('),
+    renameKept: literalAfter(TREE, 'function RenameField', 'className={cn(', 'refused === null ? '),
+    renameRefused: literalAfter(TREE, 'function RenameField', 'className={cn(', "refused === null ? 'border-primary' : "),
+    refusal: literalAfter(TREE, 'id={refusalId}', 'className='),
+    dropLine: literalAfter(TREE, "(at === 'before' || at === 'after') && (", 'className={cn('),
+    dragging: literalAfter(TREE, "dragProps['data-dragging'] === true && "),
+    dropInside: literalAfter(TREE, "at === 'inside' && "),
+}
+
+/** Trees with a row toggle and with row actions. */
+const TREE_DRAWN = once(() => ({
+    toggled: tree({ rowToggles: [{ id: 'show', icon: Eye, label: 'Show', value: () => true, onValueChange: () => undefined }] }),
+    acting: tree({ actions: () => [{ id: 'rename', label: 'Rename', onSelect: () => undefined }] }),
+}))
+
 const TREE_ADAPTER: Adapter = {
     wordObjects: { TREE_WORDS },
     complete: ['TREE_WORDS'],
@@ -10646,9 +10964,87 @@ const TREE_ADAPTER: Adapter = {
         selectionBehavior: propValues(TREE, 'TreeProps', 'selectionBehavior'),
         cut: propValues(TREE, 'TreeProps', 'cut'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        const { single, multiple } = TREE_SELECTS()
+        const literal = (classes: string): Where => ({ layers: [classes], on: [] })
+        switch (size) {
+            case 'row':
+                return treeRowWhere(single, 'europe')
+            case 'toggle':
+                return key === 'icon' ? pieceWhere(iconOf(single, treeToggle(single))) : pieceWhere(treeToggle(single))
+            case 'icon':
+                return pieceWhere(nodeIcon(single))
+            case 'checkbox':
+                return pieceWhere(multiple.find((element) => element.attrs['data-slot'] === 'checkbox'))
+            case 'renameField':
+                return literal(TREE_PIECES.renameField)
+            case 'refusal':
+                return literal(TREE_PIECES.refusal)
+            case 'statusRow':
+                return literal(TREE_SELECT_POPUP.statusRow)
+            case 'retry':
+                return literal(key === 'icon' ? TREE_SELECT_POPUP.retryIcon : TREE_SELECT_POPUP.retry)
+            case 'note':
+                return literal(TREE_SELECT_POPUP.note)
+            default:
+                return undefined
+        }
+    },
+    paint: (_, name, state) => {
+        const { single, multiple, found } = TREE_SELECTS()
+        const on = state.split('+').flatMap((one) => TREE_ON[one] ?? [])
+        const literal = (...layers: string[]): Where => ({ layers, on })
+        switch (name) {
+            case 'row':
+                if (state === 'dragging') return literal(classesOf(treeRow(single, 'europe')), TREE_PIECES.dragging)
+                if (state === 'dropInside') return literal(classesOf(treeRow(single, 'europe')), TREE_PIECES.dropInside)
+                return treeRowWhere(single, state.startsWith('chosen') ? 'bergen' : state === 'shut' ? 'oslo' : 'europe', on)
+            case 'toggle':
+                return pieceWhere(treeToggle(single), on)
+            case 'icon':
+                return pieceWhere(nodeIcon(single))
+            case 'checkbox':
+                return pieceWhere(
+                    multiple.find((element) => element.attrs['data-slot'] === 'checkbox'),
+                    on,
+                )
+            case 'match':
+                return pieceWhere(found.find((element) => element.tag === 'mark'))
+            case 'trailPath':
+                return literal(TREE_SELECT_POPUP.trailPath)
+            case 'reason':
+                return pieceWhere(single.find((element) => element.tag === 'span' && element.attrs.title === 'Outside the assignment'))
+            case 'meta':
+                return pieceWhere(
+                    single.find((element) => element.tag === 'span' && element.text === '2' && classesOf(element).includes('tabular-nums')),
+                )
+            case 'rowToggles':
+                return pieceWhere(
+                    TREE_DRAWN().toggled.find((element) => element.attrs['data-slot'] === 'tree-toggle'),
+                    on,
+                )
+            case 'actions':
+                return pieceWhere(TREE_DRAWN().acting.find((element) => element.attrs['aria-label'] === TREE_WORDS.actions))
+            case 'renameField':
+                return literal(TREE_PIECES.renameField, state === 'refused' ? TREE_PIECES.renameRefused : TREE_PIECES.renameKept)
+            case 'refusal':
+                return literal(TREE_PIECES.refusal)
+            case 'dropLine':
+                return literal(TREE_PIECES.dropLine)
+            case 'loadingRow':
+            case 'emptyRow':
+                return literal(TREE_SELECT_POPUP.statusRow)
+            case 'failedRow':
+                return literal(TREE_SELECT_POPUP.statusRow, TREE_SELECT_POPUP.failed)
+            case 'retry':
+                return literal(TREE_SELECT_POPUP.retry)
+            case 'note':
+                return literal(TREE_SELECT_POPUP.note)
+            default:
+                return undefined
+        }
+    },
+    effect: () => skip('it states no effects'),
     keys: {
         'Tab (a row has focus)': () =>
             liveTree({}, (row) => row('europe')?.tabIndex === 0 && row('asia')?.tabIndex === -1)
@@ -17773,6 +18169,20 @@ const tileKey = (tile: HTMLElement | null, key: string, init: KeyboardEventInit 
 }
 const ASSET_GRID = source('components/AssetGrid.tsx')
 
+/** A grid of the assets with planks chosen and a toolbar over it: its bar, grid, a tile, the chosen tile, a thumb and a name. */
+function assetGridPieces() {
+    const drawn = draw(AssetGrid, { label: 'Harbor', items: ASSETS, defaultSelected: ['planks'], toolbar: 'Kinds' })
+    const tile = drawn.find((element) => element.attrs.role === 'option' && element.attrs['aria-selected'] === 'false')
+    return {
+        bar: bySlot(drawn, 'asset-bar'),
+        grid: drawn.find((element) => element.attrs.role === 'listbox'),
+        tile,
+        chosen: drawn.find((element) => element.attrs.role === 'option' && element.attrs['aria-selected'] === 'true'),
+        thumb: drawn.find((element) => element.tag === 'span' && element.parent === tile && classesOf(element).includes('aspect-square')),
+        name: drawn.find((element) => element.tag === 'span' && element.parent === tile && element.text === 'foghorn'),
+    }
+}
+
 const ASSET_GRID_ADAPTER: Adapter = {
     wordObjects: { ASSET_GRID_WORDS },
     complete: ['ASSET_GRID_WORDS'],
@@ -17790,9 +18200,39 @@ const ASSET_GRID_ADAPTER: Adapter = {
         view: [...(/export type AssetView = ([^\n]+)/.exec(ASSET_GRID)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
         defaultView: [...(/export type AssetView = ([^\n]+)/.exec(ASSET_GRID)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'md') return undefined
+        const pieces = assetGridPieces()
+        return pieceWhere(key === 'text' ? pieces.name : pieces.tile)
+    },
+    paint: (_, name, state) => {
+        const pieces = assetGridPieces()
+        const on = state.endsWith('hover') ? ['hover'] : []
+        if (name === 'thumb') return pieceWhere(pieces.thumb)
+        if (name === 'tile') return pieceWhere(state.startsWith('selected') ? pieces.chosen : pieces.tile, on)
+        return undefined
+    },
+    effect: (state) => {
+        const pieces = assetGridPieces()
+        if (state === 'focus') return pieceWhere(pieces.tile, ['focus-visible'])
+        if (state === 'dragging')
+            return pieces.tile === undefined
+                ? undefined
+                : { layers: [classesOf(pieces.tile), literalAfter(ASSET_GRID, 'source.dragging && ')], on: [] }
+        return undefined
+    },
+    more: () => {
+        const pieces = assetGridPieces()
+        return layoutChecks('asset-grid', {
+            tileSize: () => String(ASSET_TILE_SIZE),
+            gridGap: () => lengthOn(pieces.grid, READ.gap),
+            barGap: () => {
+                const gap = lengthOn(pieces.bar, READ.gap)
+                return gap === lengthOn(pieces.bar, lengthOf('pb-')) ? gap : undefined
+            },
+            thumbRadius: () => resolve([classesOf(pieces.thumb)], [], READ.radius),
+        })
+    },
     keys: {
         Click: () =>
             assetGridHears((tile) => tileClick(tile('beam')), { defaultSelected: ['planks'] }) === 'beam'
@@ -18048,14 +18488,78 @@ const liveSection = <T>(props: Partial<ComponentSectionProps>, look: (box: HTMLE
     )
 }
 
+/** An open component section with a box, an icon and a menu, and its pieces. */
+function componentSectionPieces(props: Partial<ComponentSectionProps> = {}) {
+    const drawn = draw(ComponentSection, {
+        title: 'Audio source',
+        icon: createElement(Eye),
+        defaultEnabled: true,
+        menu: [{ id: 'reset', label: 'Reset', onSelect: () => undefined }],
+        children: createElement('p', {}, 'foghorn'),
+        ...props,
+    })
+    const section = bySlot(drawn, 'component-section')
+    const chevron = drawn.find((element) => element.tag === 'button' && element.attrs['aria-expanded'] !== undefined)
+    return {
+        drawn,
+        section,
+        header: chevron?.parent,
+        chevron,
+        icon: drawn.find(
+            (element) => element.tag === 'span' && element.attrs['aria-hidden'] === 'true' && element.parent === chevron?.parent,
+        ),
+        title: drawn.find((element) => element.tag === 'span' && element.text === 'Audio source'),
+        body: drawn.find((element) => element.parent === section && element !== chevron?.parent),
+    }
+}
+
 const COMPONENT_SECTION_ADAPTER: Adapter = {
     wordObjects: { COMPONENT_SECTION_WORDS },
     complete: ['COMPONENT_SECTION_WORDS'],
     words: { menu: 'COMPONENT_SECTION_WORDS.menu', enabled: 'COMPONENT_SECTION_WORDS.enabled' },
     options: {},
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        const pieces = componentSectionPieces()
+        switch (size) {
+            case 'header':
+                return pieceWhere(pieces.header)
+            case 'chevron':
+                return pieceWhere(key === 'icon' ? iconOf(pieces.drawn, pieces.chevron) : pieces.chevron)
+            case 'icon':
+                // The app's icon, sized by the span that holds it.
+                return pieceWhere(pieces.icon, ['[&_svg]'])
+            case 'body':
+                if (key === 'padY') return skip('6 over and 8 under: checked under more')
+                return pieceWhere(pieces.body)
+            default:
+                return undefined
+        }
+    },
+    paint: (_, name, state) => {
+        const pieces = state === 'off' ? componentSectionPieces({ defaultEnabled: false }) : componentSectionPieces()
+        const on = state === 'focus' ? ['focus-visible'] : []
+        const element =
+            name === 'header'
+                ? pieces.header
+                : name === 'chevron'
+                  ? pieces.chevron
+                  : name === 'icon'
+                    ? pieces.icon
+                    : name === 'title'
+                      ? pieces.title
+                      : name === 'section'
+                        ? pieces.section
+                        : undefined
+        return pieceWhere(element, on)
+    },
+    effect: () => skip('it states no effects'),
+    more: () => {
+        const { body } = componentSectionPieces()
+        return [
+            check('sizes.body.padY (over)', '6', lengthOn(body, lengthOf('pt-'))),
+            check('sizes.body.padY (under)', '8', lengthOn(body, lengthOf('pb-'))),
+        ]
+    },
     keys: {
         'Click (on the header)': () =>
             liveSection({}, (box, said) => {

@@ -1,0 +1,279 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "heatmap-panel",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "3ff17a4"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b8",
+            "note": "HeatmapPanel (crates/charts/src/panel.rs HeatmapPanel::show) in the chart frame: title, subtitle, info and empty; x, y and cells as (x, y, value); scale (warning by default), unit, decimals and height (192). It paints its own grid, not ChartKind::Heatmap: 10 from the top, the y names before it in muted-foreground, 44 kept at the end, the first of y at the bottom, cells parted 1 in card with corners of the radius times 0.4, each shaded by its figure from 0 to the largest, the x names about one per 80 under it, a scale bar 8 by 100 with its ends written beside it. ChartKind::Heatmap (kinds.rs heatmap_chart) has this spec's oklab ramp (scale_stops), show_scale, label_every, the foreground edge on hover and the tooltip; HeatmapPanel uses none of them (drift)."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f668d06",
+            "note": "No panel type of its own: ChartPanel with ChartKind::Heatmap (crates/core/src/dashboard/chart.rs ChartPanel::draw_heatmap, heat_levels) as the cells here read it: a row a series, its name before it in muted-foreground; a band of columns a category, a column apart where the band is 3 or wider; the category axis under it, as many labels as fit; a one-token scale in shades' four glyphs in that token, lightest lowest; several tokens the first's two light shades, then each a whole block; without color the shades; a missing cell the missing glyph; show_scale a row of the low figure, each level and the high figure. ChartPanel::cell_at and say_cell say 08, Mon  12 in the status line."
+        }
+    },
+    "summary": "A dashboard panel of a heatmap: a value for each pair of x and y categories, such as runs per hour and duration, drawn as a grid of cells each shaded by its figure from the card toward a scale's color, with the scale beside the grid and its ends written. The scale names one color token, shaded from the card to it, or several, stepped through. It stands in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's heatmap kind, whose cells and scale this spec gives for a chart of that kind too. A pair with no figure draws no cell.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/charts/src/dashboard/HeatmapPanel.tsx",
+            "packages/charts/src/kinds/categories.ts",
+            "packages/charts/src/dashboard/series.shared.ts",
+            "packages/charts/src/dashboard/series.ts",
+            "packages/charts/src/theme.ts",
+            "packages/charts/src/look.shared.ts",
+            "packages/charts/src/ChartFrame.tsx",
+            "packages/core/src/components/dashboard/DashboardGrid.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "frame": "The dashboard panel's frame around it (parts/dashboard-panel), spanning span of the dashboard grid's columns, with its data view: each pair's figure as a table under words.category, series and value.",
+        "chart": "The chart (parts/chart's heatmap kind), as tall as bodyClassName (192 by default) and as wide as the frame, its grid keeping parts/chart's room at the start, top and foot and 44 at the end where the scale stands (10 without it).",
+        "cell": "A pair's figure as a cell: x along the category axis (its labels as parts/chart's, labelEvery picking every nth), y down a category axis of its own, the first of y at the bottom (firstRow bottom, as on a value axis) or at the top (top, as in a table, Monday over Tuesday). The cells fill the grid, each edged 1 in card, which parts them, its corners a share of the radius (0.4, parts/chart's markCorner). Its ground is its figure's place on the scale between the scale's colors: the panel's scale runs from 0 (it sets the kind's min) to the largest figure; a chart of kind heatmap runs from min, else the smallest figure, to max, else the largest.",
+        "scale": "With showScale (the default): ECharts' continuous visual map at the chart's end (right 0), from 4 under the top to 20 over the foot: the high figure, then 4 under it the bar, 8 wide and 100 tall in the scale's colors, low at its foot, then 4 under it the low figure. The figures are written by format short with the unit (tickWriter), at chart-text-size in muted-foreground.",
+        "tooltip": "parts/chart's tooltip: the cell's category and its row joined by a comma as the title (08:00, 20-30s), then the measure's name (words.value) with the figure, no swatch.",
+        "missing": "A pair with no figure draws no cell: the card shows through."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "x": {"type": "rows", "does": "The categories along, written for a reader (hours)."},
+        "y": {"type": "rows", "does": "The categories down (duration buckets, weekdays)."},
+        "firstRow": {
+            "values": ["bottom", "top"],
+            "default": "bottom",
+            "does": "Where the first of y is drawn: at the bottom, as on a value axis, or at the top, as in a table.",
+            "sokkel-ui": "HeatmapPanelProps firstRow"
+        },
+        "cells": {
+            "type": "rows",
+            "does": "The figures, [x index, y index, value] each; several for one pair are summed. Kept stable between renders."
+        },
+        "unit": {"type": "text", "does": "Written after each figure, where format does not write it."},
+        "decimals": {
+            "type": "number",
+            "does": "Places each figure is written with (formatValue, en-US); format writes them instead."
+        },
+        "format": {
+            "type": "callback",
+            "does": "Writes each figure, unit and all, in the tooltip, the scale's ends and the data view."
+        },
+        "scale": {
+            "type": "text",
+            "default": "warning",
+            "does": "The scale's color token, or a list of them: one, shaded from the card to it in seven steps (the token mixed into card at 12, 27, 41, 56, 71, 85 and 100 percent, look.ramp); or several, stepped through (the first at 10 and 45 percent into card, then the first and each after it, scaleColors). A cell's ground runs between them by its figure, as ECharts' continuous visual map does.",
+            "sokkel-ui": "HeatmapPanelProps scale; ChartSpec scale (the kind's own default is colors.value, else the palette's first, chart-2)"
+        },
+        "labelEvery": {"type": "number", "does": "Labels every nth of x on the axis; ECharts picks when left out."},
+        "showScale": {"type": "boolean", "default": true, "does": "The scale beside the grid, its ends written."},
+        "span": {
+            "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
+            "default": "half",
+            "does": "How many of the dashboard grid's columns the panel spans (SPAN in DashboardGrid).",
+            "sokkel-ui": "HeatmapPanelProps span (PanelSpan)"
+        },
+        "bodyClassName": {
+            "type": "text",
+            "does": "The chart's box, 192 tall (h-48) by default; the app may give another height."
+        },
+        "frame": {
+            "type": "node",
+            "does": "The frame's options, passed through: title, subtitle, figure, info, actions, menu, loading, empty, error with technical and onRetry, stale, file, fullscreen, expanded with onExpandedChange, the data view's data, defaultView, view and onViewChange, and words (parts/dashboard-panel). The file (the export as SVG or PNG) and fullscreen are the web's: a renderer that writes no files leaves exporting to the app, and whether an expanded panel's window takes the screen is the app's window's (sokkel-egui's proposal f77)."
+        }
+    },
+    "sizes": {"chart": {"height": 192, "note": "bodyClassName h-48 by default; the app may give another height."}},
+    "layout": {
+        "cellEdge": {
+            "value": 1,
+            "note": "Each cell's edge in card, which parts the cells (kinds/categories.ts heatmap itemStyle)."
+        },
+        "scaleWidth": {"value": 8, "note": "The scale's bar across (visualMap itemWidth)."},
+        "scaleHeight": {"value": 100, "note": "The scale's bar down (visualMap itemHeight)."},
+        "scaleTop": {"value": 4, "note": "The scale's room over it; 20 under it, and none at the end."},
+        "scaleGap": {"value": 4, "note": "Between the bar and its ends' figures (visualMap textGap)."},
+        "gridEnd": {
+            "value": 44,
+            "note": "The grid's room at the end where the scale stands; parts/chart's 10 without it."
+        },
+        "rampSteps": {"value": 7, "note": "A one-token scale's colors (look.ramp(scale, 7))."},
+        "rampFrom": {
+            "value": 12,
+            "note": "The first of them, the token at this percent into card; the rest evenly to 100, rounded."
+        }
+    },
+    "cells": {
+        "width": "parts/dashboard-panel's body: the grid fills it.",
+        "density": "As parts/dashboard-panel's.",
+        "pieces": {
+            "chart": {
+                "note": "A row a series (a y category), its name before it in muted-foreground; a band of columns a category of x, a column apart where the band is 3 or wider (the web's 1 px edge in card); the category axis under it, as many labels as fit. The rows follow firstRow. It takes a row a series and the axis, and the scale's row. From sokkel-tui's proposal c36 (open questions, C36, 8)."
+            },
+            "cell": {
+                "note": "A one-token scale draws its levels in shades' four glyphs in that token, lightest lowest, the glyph's coverage standing for the web's mix into the card; a scale of several tokens draws the first token's two mixes as its first two shades (░ and ▒) and each token after as a whole block in its color. Without color, the four shades."
+            },
+            "scale": {
+                "rows": 1,
+                "note": "With showScale: a row under the axis, the low figure, each level, the high figure."
+            },
+            "missing": {"note": "The missing glyph."},
+            "tooltip": {
+                "note": "No floating box: the cell under the pointer, where the terminal reports it, is said in the status line, its category and series, then its figure (08, Mon  12)."
+            }
+        },
+        "glyphs": ["shades", "missing"]
+    },
+    "states": {
+        "rest": {"means": "Each cell in its figure's color on the scale, the scale beside the grid."},
+        "highest": {
+            "means": "A cell at the scale's top: the scale's last color.",
+            "reached": "the largest figure, or max"
+        },
+        "hover": {
+            "means": "The pointer over a cell: its edge in foreground and the tooltip with its figure.",
+            "reached": "the pointer"
+        }
+    },
+    "pieces": {
+        "cell": {
+            "rest": {
+                "ground": "mix-oklab(warning 12%, card)",
+                "edge": "card",
+                "note": "Shown for the default scale, warning: the lowest of its seven colors. A cell's ground runs between the scale's colors by its figure, set at run time from the tokens the app gives (look.ramp, scaleColors)."
+            },
+            "highest": {"ground": "warning", "note": "The last of the scale's colors: its token itself."},
+            "hover": {"edge": "foreground", "note": "ECharts' emphasis itemStyle."}
+        },
+        "scale": {
+            "rest": {
+                "ink": "muted-foreground",
+                "note": "The ends' figures (the theme's visualMap textStyle, look.muted); the bar in the scale's colors."
+            }
+        }
+    },
+    "keyboard": [],
+    "words": {"chart": "Heatmap", "category": "Category", "series": "Series", "value": "Value"},
+    "messages": {
+        "chart": {"id": "panelChart.heatmap", "en": "Heatmap"},
+        "category": {"id": "panel.category", "en": "Category"},
+        "series": {"id": "panel.series", "en": "Series"},
+        "value": {"id": "panel.value", "en": "Value"}
+    },
+    "appText": {
+        "title": "The panel's title, subtitle and info (parts/dashboard-panel); a title that is not text names the chart words.chart.",
+        "x": "The categories along and down, in the axis, the tooltip and the data view.",
+        "unit": "The unit after each figure."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The panel shapes its cells into rows (heatmapRows) and draws them with Chart and the heatmap kind, so it looks as the kind does; the frame is ChartFrame.",
+            "The scale is ECharts' continuous visual map, its colors resolved to hex by the chart's look (look.ramp, look.mix) and interpolated by ECharts between them, so a cell's ground is not a resolved paint.",
+            "category, series and value name the data view's columns and the tooltip's measure (usePanelFields in series.ts); the chart is named by the title where it is text, else by words.chart (panelChart.heatmap)."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "one-token ramp",
+            "spec": "Seven colors: the token mixed into card at 12, 27, 41, 56, 71, 85 and 100 percent in oklab.",
+            "today": "As of ec8e76b8, HeatmapPanel::show mixes at i/6 (0 to 100 percent) in sRGB, its lowest stop the card itself; kinds.rs scale_stops does it as the spec says."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "mixing space",
+            "spec": "Several tokens: the first at 10 and 45 percent into card in oklab, a cell running between the colors.",
+            "today": "HeatmapPanel::show mixes and interpolates in sRGB."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "hover and tooltip",
+            "spec": "Hover: the cell's edge in foreground and the tooltip, the category and row, then words.value with the figure.",
+            "today": "No hover edge and no tooltip."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "firstRow",
+            "spec": "firstRow: bottom (the default) or top.",
+            "today": "No firstRow; the first of y is always at the bottom."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "labelEvery",
+            "spec": "labelEvery: every nth of x; ECharts picks when left out.",
+            "today": "No labelEvery; a label about every 80 px."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "showScale",
+            "spec": "showScale, true by default; without it the grid keeps 10 at the end.",
+            "today": "No showScale; the scale and its 44 are always drawn."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "scale's place",
+            "spec": "The visual map at the chart's end, 4 under the top, its figures 4 off the bar.",
+            "today": "The bar's left is 40 in from the end, its top 18 down, its ends written 2 off it."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "writing figures",
+            "spec": "The ends by format short with the unit; format and decimals for every figure.",
+            "today": "No format; decimals is never read; the ends are written to one place, trailing zeros cut, with the unit."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "summed cells",
+            "spec": "Several figures for one pair are summed.",
+            "today": "Each cell is drawn in turn, a later one painting over an earlier."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "data view",
+            "spec": "The frame's data view, each pair's figure under words.category, series and value.",
+            "today": "No data view; PanelWords is held but unused."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "frame options",
+            "spec": "The frame's figure, actions, menu, loading, error with technical and onRetry, stale, expanded and words.",
+            "today": "subtitle, info and empty only."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "accessible name",
+            "spec": "The chart named by the title, else words.chart.",
+            "today": "No widget_info: no AccessKit node."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "firstRow",
+            "spec": "firstRow bottom by default: the first of y at the bottom.",
+            "today": "As of f668d06, draw_heatmap draws the series in order from the top, with no option."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "showScale default",
+            "spec": "showScale true by default.",
+            "today": "ChartPanel::new sets show_scale false."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "scale default",
+            "spec": "The panel's scale is warning by default.",
+            "today": "heat_levels falls back to the first series' color, else chart-2 (the kind's default)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "scale from 0",
+            "spec": "The panel's scale runs from 0 to the largest figure.",
+            "today": "heat_bounds starts at the smallest figure unless range gives a min (the kind's default)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "decimals and format",
+            "spec": "formatValue's places when decimals is omitted; format writes each figure.",
+            "today": "decimals 0 by default, no format."
+        }
+    ]
+}

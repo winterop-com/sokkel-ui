@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "dock-layout",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "e53881b"},
         "sokkel-egui": {

@@ -42,9 +42,9 @@
         "progress": "The bar, named words.checklist.progress: a track 4 tall in muted, fully round, filled in primary as far as the share of steps done; its value said as a percent.",
         "fill": "The progress bar's fill, as far along as the steps done of the steps in all.",
         "steps": "The steps in a list, reaching 4 into the section's padding on each side so the boxes line up with the heading.",
-        "step": "One step: a checkbox field, the whole row its label, so a press anywhere on it ticks the box.",
-        "box": "The step's checkbox: 16 square, 2 under the row's top, its check 14 in it.",
-        "stepLabel": "The step's words beside the box; while done, in muted-foreground and struck through (CheckboxField quiet checked).",
+        "step": "One step: parts/checkbox-field's row with quiet checked, the whole row its label, so a press anywhere on it ticks the box.",
+        "box": "The step's checkbox, parts/checkbox-field's box: 16 square, 2 under the row's top, its check 14 in it.",
+        "stepLabel": "The step's words beside the box; while done, in muted-foreground and struck through (parts/checkbox-field's label, quiet checked).",
         "activity": "The Activity section: what happened to the item, oldest first, as a timeline."
     },
     "standsOn": {"default": "sidebar"},

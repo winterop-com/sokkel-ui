@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "transform-space",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "38cca37"},
         "sokkel-egui": {
@@ -69,7 +69,13 @@
     },
     "pieces": {
         "button": {
-            "rest": {"ground": "none", "ink": "foreground", "weight": 500, "radius": "radius-control"},
+            "rest": {
+                "ground": "none",
+                "ink": "inherit",
+                "weight": 450,
+                "radius": "radius-control",
+                "note": "The bar's ink, popover-foreground in a viewport-overlay's bar."
+            },
             "hover": {"ground": "hover"},
             "pressed": {"ground": "muted"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
@@ -98,7 +104,7 @@
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row at sm and md: a column of padding each side, the icon (globe for world, box for local), a column (4 px), the word in the help role at sm and the body role at md (500 is not bold in a cell). Pressed (local) on its flat muted, bold without color. Focus as parts/transform-tools' tool: focus-ring-start and focus-ring-end in ring beside each end; without color in reverse video."
+                "note": "One row at sm and md: a column of padding each side, the icon (globe for world, box for local), a column (4 px), the word in the help role at sm and the body role at md (450 is not bold in a cell). Pressed (local) on its flat muted, bold without color. Focus as parts/transform-tools' tool: focus-ring-start and focus-ring-end in ring beside each end; without color in reverse video."
             },
             "tooltip": {
                 "note": "No floating box: the status line says the label and the space's word (Space: World), as a tooltip would (principle 23)."

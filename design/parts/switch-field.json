@@ -1,0 +1,245 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "switch-field",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "eb1edd1"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b",
+            "note": "SwitchField: the label in the body role and the switch at the row's end, density.control tall, the row across in a column and its own width in a row; a press anywhere on the row turns it; explain as a help mark 6 after the label (a 14 circle-question-mark in faint, muted-foreground under the pointer) with its words in a tooltip on hover; enabled(false) dimming the switch. Switch: spacing-switch-width by spacing-switch-height (the -sm ones with small), input (input/80 in dark) off and primary on, the thumb in background (primary-foreground on and foreground off in dark), radius-control and radius-thumb, moved its width less 2 when on, the focus ring from the keys only. What is left is in drift."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f668d06",
+            "note": "Switch and SwitchField as this spec's cells read them (proposal c46): the track in columns with the thumb a status-dot at its end, without color the dot and rule, focus-ring glyphs beside it, shut on muted and faint; the row's label, the note a column on in faint, the switch at the row's end, a press anywhere on the row turning it, explain said in the status line while it has focus, a reason on a row under the label in muted-foreground; an issue's mark after the switch for a schema form's boolean. What is left is in drift."
+        }
+    },
+    "summary": "An on/off setting: its label and the switch at the row's end. The whole row is the label, so a press anywhere on it turns the switch. What it does, where the label alone does not say, is a help mark beside the label whose words show on hover or focus, rather than a line under it; a short note such as default can follow the label. A reason turns the switch off and says why in a line under the label, where it is read without hovering. The switch itself is the one every part draws, bare where a row of properties or a toolbar names it, at md or sm.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/SwitchField.tsx",
+            "packages/core/src/components/ui/switch.tsx",
+            "packages/core/src/lib/issue-edge.ts",
+            "src/stories/primitives/SwitchField.stories.tsx",
+            "src/stories/primitives/Switch.stories.tsx"
+        ],
+        "sokkel-egui": ["crates/core/src/widgets/fields.rs", "crates/core/src/widgets/switch.rs"],
+        "sokkel-tui": ["crates/core/src/switch.rs"]
+    },
+    "anatomy": {
+        "row": "The field, the whole of it its label, so a press anywhere on it turns the switch: the words at its start and the switch at its end, 16 apart at least, centered down the row; at least density.control tall, as wide as its room.",
+        "words": "The label line, then the reason under it, in a column that takes the room the switch leaves.",
+        "labelLine": "The label, then the note and the help mark after it, 6 apart; a long label breaks within its room, and the note and the help mark wrap under it, never running under the switch.",
+        "label": "The setting's name, text.sm in the ink of what it stands on; the switch's accessible name.",
+        "note": "With note: a short word after the label, such as default for a setting left at its default, text.xs in faint.",
+        "help": "With explain and no reason: a help mark after the label, a button 16 square and round with a circle-help icon 14 across in faint, muted-foreground under the pointer; parts/tooltip says the explain words on hover and on keyboard focus, and they are its accessible name.",
+        "reason": "With reason: the reason on a line under the label, text.help in muted-foreground, in place of the help mark; the switch's description to a screen reader.",
+        "switch": "The switch's track: spacing-switch-width by spacing-switch-height (the -sm lengths at sm), rounded by radius-control, a 1px edge that is clear; on primary while on, input while off. Its hit area reaches 12 past it across and 8 down and up, so a switch drawn bare takes a press near it.",
+        "thumb": "The switch's thumb: 16 square (12 at sm), radius-thumb, inside the track's edge at its start while off and moved its own width less 2 while on."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
+    "options": {
+        "label": {"type": "text", "does": "The setting's name, beside the switch; the switch's accessible name."},
+        "explain": {
+            "type": "text",
+            "does": "What turning it on does, where the label does not say: a help mark beside the label, its words shown on hover or focus."
+        },
+        "note": {
+            "type": "node",
+            "does": "A short word after the label, quiet, such as default for a setting left at its default."
+        },
+        "reason": {
+            "type": "node",
+            "does": "Why the setting cannot be changed now: given, the switch is disabled and the reason shows on a line under the label in place of the help mark, read without hovering, and is the switch's description."
+        },
+        "checked": {
+            "type": "boolean",
+            "default": false,
+            "does": "Whether it is on; held from outside with onCheckedChange, or from where defaultChecked starts it.",
+            "sokkel-ui": "checked, defaultChecked, onCheckedChange"
+        },
+        "onCheckedChange": {"type": "callback", "does": "Hears the switch turned, with its new state."},
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "Cannot be turned: the switch at disabled-opacity and out of the tab order, the row's cursor not-allowed; the label keeps its ink."
+        },
+        "size": {
+            "values": ["sm", "md"],
+            "default": "md",
+            "does": "The bare switch's size: md the field's, sm a toolbar's or a compact row's (the -sm lengths, a 12 thumb). The field draws md.",
+            "sokkel-ui": "Switch size"
+        }
+    },
+    "sizes": {
+        "row": {"height": "density.control", "gap": 16, "text": "text.sm"},
+        "labelLine": {"gap": 6},
+        "note": {"text": "text.xs"},
+        "help": {"height": 16, "width": 16, "icon": 14},
+        "reason": {"text": "text.help"},
+        "switch": {"height": "spacing-switch-height", "width": "spacing-switch-width", "radius": "radius-control"},
+        "sm": {"height": "spacing-switch-height-sm", "width": "spacing-switch-width-sm", "note": "The track at sm."},
+        "thumb": {"height": 16, "width": 16, "radius": "radius-thumb"},
+        "thumbSm": {"height": 12, "width": 12, "note": "The thumb at sm."}
+    },
+    "layout": {
+        "thumbTravel": {"value": 14, "note": "How far the thumb moves while on: its width less 2 (10 at sm)."},
+        "switchHitX": {"value": 12, "note": "How far the switch's hit area reaches past it on each side across."},
+        "switchHitY": {"value": 8, "note": "How far the switch's hit area reaches past it above and below."}
+    },
+    "states": {
+        "rest": {"means": "Off: the track on input, the thumb at its start."},
+        "hover": {"means": "The pointer over the help mark: its icon in muted-foreground.", "reached": "the pointer"},
+        "focus": {
+            "means": "Keyboard focus on the switch, or on the help mark: the focus outline in ring, focus-ring-width wide, focus-ring-offset off.",
+            "on": "keyboard",
+            "reached": "Tab"
+        },
+        "checked": {
+            "means": "On: the track on primary, the thumb at its end.",
+            "reached": "checked, or a press on the row, Space or Enter"
+        },
+        "disabled": {
+            "means": "Cannot be turned, by disabled or a reason: the switch at disabled-opacity and out of the tab order, the cursor not-allowed over the row.",
+            "reached": "disabled, or reason",
+            "effect": {"piece": "switch", "opacity": "disabled-opacity", "cursor": "not-allowed", "focusable": false}
+        },
+        "invalid": {
+            "means": "A bare switch a form marks invalid (aria-invalid on the web): its edge critical/80 at rest, and with keyboard focus the critical edge and the invalid ring, as parts/text-field's control. A switch field itself takes no issues; a schema form says a boolean's with an issue mark after it (parts/schema-form).",
+            "reached": "the app marking the switch invalid"
+        }
+    },
+    "pieces": {
+        "row": {"rest": {"text": "text.sm"}},
+        "note": {"rest": {"ink": "faint", "text": "text.xs"}},
+        "help": {
+            "rest": {"ink": "faint", "note": "Fully round."},
+            "hover": {"ink": "muted-foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        },
+        "reason": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "switch": {
+            "rest": {"ground": "input", "radius": "radius-control", "dark": {"ground": "input/80"}},
+            "checked": {"ground": "primary", "dark": {"ground": "primary"}},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
+            "disabled": {"opacity": "disabled-opacity"},
+            "invalid": {"edge": "critical/80"},
+            "invalid+focus": {"edge": "critical", "ring": {"color": "invalid-ring", "width": "invalid-ring-width"}}
+        },
+        "thumb": {
+            "rest": {"ground": "background", "radius": "radius-thumb", "dark": {"ground": "foreground"}},
+            "checked": {"ground": "background", "dark": {"ground": "primary-foreground"}}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the help mark when there is one, then the switch; a disabled switch is passed over."
+        },
+        {"keys": ["Space", "Enter"], "does": "Turns the switch.", "when": "the switch has focus"},
+        {"keys": ["Click"], "does": "Turns the switch: a press anywhere on the row, unless disabled."}
+    ],
+    "words": {},
+    "messages": {},
+    "appText": {
+        "label": "The setting's name.",
+        "explain": "What turning it on does.",
+        "note": "The short word after the label.",
+        "reason": "Why it cannot be changed now."
+    },
+    "cells": {
+        "rows": 1,
+        "width": "The width its container gives it: the words at its start, the switch at its end.",
+        "density": "Nothing changes: the row is one row, a reason one more.",
+        "pieces": {
+            "row": {"rows": 1, "note": "A press anywhere on the row turns the switch."},
+            "label": {
+                "note": "In the body role, wrapping onto the rows under it where it does not fit before the switch."
+            },
+            "note": {"note": "A column after the label, in faint in the help role."},
+            "help": {
+                "note": "No mark of its own: the status line says explain while the switch has focus, the cells form of the tooltip (principle 23)."
+            },
+            "reason": {
+                "note": "On the rows under the label, in muted-foreground in the help role, wrapping; the status line says it too while the switch has focus."
+            },
+            "switch": {
+                "rows": 1,
+                "width": "spacing-switch-width in columns: 4 (32 px), 3 at sm (24 px).",
+                "note": "Every cell on primary while on and input while off; the dark scheme's input at 80 percent is a mix a cell cannot draw, so the token is drawn whole. Without color the track's cells are rule but the thumb's, in reverse video while on. Focus is focus-ring-start and focus-ring-end in ring in the columns either side, without color too, since reverse video is the on track's. Disabled: the track on muted and the thumb in faint, its place still saying on or off, as a cell has no opacity; where muted falls to the page's ground (sixteen colors) the track is drawn as without color, the dot and rule, in faint."
+            },
+            "thumb": {
+                "width": "1 column: status-dot in the thumb's ink (background in light; primary-foreground on and foreground off in dark) on the track's ground, in its first column while off and its last while on.",
+                "note": "A thumb drawn as a ground of its own loses its edge where it meets the page in its own color (the light scheme's white thumb on the page): the dot keeps the whole track drawn and says where the thumb is."
+            }
+        },
+        "glyphs": ["status-dot", "rule", "focus-ring-start", "focus-ring-end"],
+        "note": "From sokkel-tui's proposal, section c46, as parts/schema-form's cells first read the switch. Enter or Space turns it, as a button is pressed, and so does a press on it."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "SwitchField takes an id, which its label's htmlFor, the switch's aria-labelledby and the reason's id are made from.",
+            "The switch is Base UI's Switch (primitives/switch), a span with role switch and a hidden input; it takes aria-invalid for the invalid state, and readOnly, which keeps a press from turning it and has no look of its own.",
+            "The help mark is a button inside the label, so a press on it does not turn the switch."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "note",
+            "spec": "note: a short word after the label in text.xs, faint.",
+            "today": "As of ec8e76b, SwitchField takes no note."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "reason",
+            "spec": "reason: the switch disabled and the reason on a line under the label in text.help, muted-foreground, in place of the help mark, and the switch's description.",
+            "today": "As of ec8e76b, SwitchField takes no reason; enabled(false) dims the switch and says nothing."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the help mark",
+            "spec": "help: a button, a Tab stop whose tooltip shows on hover and on keyboard focus, its words its accessible name.",
+            "today": "As of ec8e76b, the help mark senses the pointer only: no Tab stop, its words shown on hover alone and not said to a screen reader."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "a long label",
+            "spec": "labelLine: a long label breaks within its room, the note and the help mark wrapping under it, never running under the switch.",
+            "today": "As of ec8e76b, the label is one line that does not wrap, and the row grows to hold it."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "disabled label",
+            "spec": "disabled: the switch at disabled-opacity; the label keeps its ink.",
+            "today": "As of ec8e76b, enabled(false) dims the label with the switch."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "said as a switch",
+            "spec": "switch: said to assistive technology as a switch, on or off (role switch).",
+            "today": "As of ec8e76b, Switch says itself a checkbox (Role::CheckBox), where AccessKit has Role::Switch."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the switch's hit area",
+            "spec": "switch: its hit area reaches 12 past it across and 8 down and up.",
+            "today": "As of ec8e76b, a bare Switch senses its own track alone."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "a long label and reason",
+            "spec": "cells: the label wraps onto the rows under it where it does not fit before the switch, and the reason wraps on the rows under the label.",
+            "today": "As of f668d06, the label and the reason are each one row, cut with an ellipsis, and the note is left out where it does not fit."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "shut label",
+            "spec": "disabled: the label keeps its ink; the track alone says the switch cannot be turned.",
+            "today": "As of f668d06, a shut field's label is in muted-foreground."
+        }
+    ]
+}

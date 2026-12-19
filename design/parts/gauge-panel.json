@@ -1,0 +1,321 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "gauge-panel",
+    "kind": "part",
+    "status": "stable",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "3ff17a4"},
+        "sokkel-egui": {
+            "state": "partial",
+            "as_of": "ec8e76b8",
+            "note": "GaugePanel (crates/charts/src/panel.rs) in the chart frame with the title alone: value, range (min and max, 0 and 100 by default), thresholds, color (chart-2), unit, decimals (formatValue's places when not given) and height (128; fill_height in an expanded panel's window), drawn with the Gauge widget (lib.rs Gauge::ui), the arc only: 215 to -35 degrees about a center 60 percent down, the track 14 wide at 88 percent, the reading filled in its step's color (threshold_color, the first step for a missing reading) else color, the thresholds a band 3 wide at 98 percent, the figure in the middle in the reading's color. The five dial shapes are ChartKind::Gauge's (radial.rs gauge_chart, GaugeDial) with this spec's angles, centers, radii, widths, places, the bands' pointer, the needle's ticks, round figures (dial_splits), needle and anchor, ChartSpec::small and ChartSpec::total as the label; GaugePanel does not draw with it (drift)."
+        },
+        "sokkel-tui": {
+            "state": "partial",
+            "as_of": "f668d06",
+            "note": "No panel type of its own: ChartPanel with ChartKind::Gauge in the dashboard panel's frame (crates/core/src/dashboard/chart.rs ChartPanel::draw_gauge), for every dial shape, as the cells here read it: the figure in the statistic role in its step's color (threshold_color) with the unit a column after it, the first series' name in muted-foreground, a blank row, a track of rule-heavy filled to the figure and in the meter's track paint past it, the steps' colors as a row of rule and the scale's ends; where the body is short the blank row goes first, then the name, the band and the ends. The figure is the first series' values summed (gauge_value), the range ChartPanel::range (0 and 100 by default); a missing figure is the missing glyph over an empty track; ChartPanel::say says the name and figure in the status line."
+        }
+    },
+    "summary": "A dashboard panel of one reading on a dial from min to max: a thick arc filled to the reading in the color of the threshold step it reaches, the steps' colors as a thin band outside it, and the figure written in the middle in that color with an optional word under it. It stands in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's gauge kind, whose dial shapes (arc, ring, half, bands and needle) this spec gives for a chart of that kind too. A null reading writes the dash over an empty arc. On a phone a gauge's figure is written smaller in a shorter body, and gauges stand two to a row of a narrow grid.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/charts/src/dashboard/GaugePanel.tsx",
+            "packages/charts/src/kinds/gauge.ts",
+            "packages/charts/src/dashboard/series.shared.ts",
+            "packages/charts/src/theme.ts",
+            "packages/charts/src/look.shared.ts",
+            "packages/charts/src/ChartFrame.tsx",
+            "packages/core/src/components/dashboard/thresholds.ts",
+            "packages/core/src/components/dashboard/DashboardGrid.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "frame": "The dashboard panel's frame around it (parts/dashboard-panel), spanning span of the dashboard grid's columns; where the grid is under 672 px wide (its @2xl container, 42rem) any span short of full takes half the row, so a group of gauges is still seen at once. No data view, a single figure having no rows to show; the frame's export, expand, menu, loading, failed and stale are its own.",
+        "dial": "The chart (parts/chart's gauge kind) in the body, 128 tall (112 below md) by default and as wide as the frame: an open arc from 215 degrees round to -35 (250 degrees, clockwise), its center at the middle across and 60 percent down the box. Its radius is ECharts' percentage of half the box's shorter side: the band's 98 percent, the arc's 88.",
+        "band": "The thresholds as a thin band 3 wide just outside the arc (radius 98 percent), each step in its color token from its value to the next step's, the last to max; without thresholds one band in the dial's color. It takes no pointer.",
+        "track": "The arc itself, 14 wide (radius 88 percent), its whole sweep in the chart's grid color (mix-oklab(border 65%, card), look.grid).",
+        "progress": "The arc filled from min to the reading in the reading's color: the color token of the threshold step it reaches (stepAt), else color (chart-2). A reading under min fills nothing, one over max the whole arc.",
+        "figure": "The reading in the middle, 2 percent of the radius under the center: written by format, else with decimals and grouped thousands (en-US) and the unit after it, at chart-stat-size (chart-stat-size-small for a small dial) at the semibold weight, in the reading's color. A null reading writes the dash and leaves the arc empty.",
+        "label": "With label: a word under the figure, 46 percent of the radius under the center, at chart-text-size in muted-foreground."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "value": {"type": "number", "does": "The reading; null writes the dash over an empty arc."},
+        "min": {"type": "number", "default": 0, "does": "Where the dial starts."},
+        "max": {"type": "number", "default": 100, "does": "Where the dial ends."},
+        "thresholds": {
+            "type": "rows",
+            "does": "A threshold scale ([{ value?, color }], a color token each): the reading takes the color of the step it reaches, and the steps are the band round the arc. The same scale colors a stat tile, a bar gauge or a time series' threshold lines (parts/stat-panel)."
+        },
+        "color": {
+            "type": "text",
+            "default": "chart-2",
+            "does": "The arc's and the figure's color token where there are no thresholds."
+        },
+        "unit": {"type": "text", "does": "Written after the figure, where format does not write it."},
+        "decimals": {
+            "type": "number",
+            "does": "Places the figure is written with (formatValue, en-US): when omitted, none for a whole figure or one of 100 or more, else one."
+        },
+        "format": {"type": "callback", "does": "Writes the figure, unit and all, in place of decimals and unit."},
+        "label": {
+            "type": "text",
+            "does": "A word under the figure, such as what it measures or for whom (today, worker-3)."
+        },
+        "dial": {
+            "values": ["arc", "ring", "half", "bands", "needle"],
+            "default": "arc",
+            "does": "The gauge kind's shape, set on a chart of kind gauge (Chart, ChartPanel); GaugePanel draws the arc. arc: the open arc above. ring: the same as a full circle from the top, clockwise. half: a half circle from 180 to 0 degrees, low in its box for a row of stat tiles, its arc 12 wide. bands: the steps' colors as the thick arc itself, a triangle inside it pointing at the reading. needle: a speedometer, the steps as the thin band over ticks and round figures, a needle at the reading.",
+            "sokkel-ui": "ChartSpec dial (GaugeDial in kinds/spec.ts)"
+        },
+        "small": {
+            "type": "boolean",
+            "default": false,
+            "does": "Writes the figure at chart-stat-size-small, for a dial in a small box. GaugePanel sets it on a phone (below md).",
+            "sokkel-ui": "ChartSpec small"
+        },
+        "span": {
+            "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
+            "default": "sixth",
+            "does": "How many of the dashboard grid's columns the panel spans (SPAN in DashboardGrid); below the grid's 672 px, half the row unless full.",
+            "sokkel-ui": "GaugePanelProps span (PanelSpan)"
+        },
+        "bodyClassName": {
+            "type": "text",
+            "does": "The dial's box, 128 tall (h-32) by default and 112 (h-28) below md; the app may give another height."
+        },
+        "frame": {
+            "type": "node",
+            "does": "The frame's options, passed through: title, info, actions, menu, loading, error with technical and onRetry, stale, file, fullscreen, expanded with onExpandedChange, and words (parts/dashboard-panel). No subtitle, figure, empty or data view. The file (the export as SVG or PNG) and fullscreen are the web's: a renderer that writes no files leaves exporting to the app, and whether an expanded panel's window takes the screen is the app's window's (sokkel-egui's proposal f77)."
+        }
+    },
+    "sizes": {"dial": {"height": 128, "note": "bodyClassName h-32; 112 (h-28) below md (layout.phoneHeight)."}},
+    "layout": {
+        "phoneHeight": {"value": 112, "note": "The dial's box below md (h-28), where its figure is written small."},
+        "startAngle": {
+            "value": 215,
+            "note": "Where the arc starts, in degrees counterclockwise from three o'clock (GEOMETRY in kinds/gauge.ts): arc, bands and needle; ring 90, half 180."
+        },
+        "endAngle": {
+            "value": -35,
+            "note": "Where it ends, clockwise from the start: arc, bands and needle; ring -270, half 0."
+        },
+        "centerY": {
+            "value": 0.6,
+            "note": "The dial's center down its box, a share of its height: arc, bands and needle; ring 0.5, half 0.92. Across, the middle."
+        },
+        "bandRadius": {
+            "value": 0.98,
+            "note": "The band's radius, a share of half the box's shorter side: arc and ring; half 1.76, needle 0.88 (on the arc)."
+        },
+        "arcRadius": {"value": 0.88, "note": "The arc's radius: arc, ring, bands and needle; half 1.6."},
+        "bandWidth": {"value": 3, "note": "The band's line: arc, ring, half and needle."},
+        "arcWidth": {"value": 14, "note": "The arc's line: arc, ring and bands (whose arc is the steps' colors)."},
+        "halfWidth": {"value": 12, "note": "The half dial's arc, 12 wide in place of 14."},
+        "figureOffset": {
+            "value": 0.02,
+            "note": "The figure's place under the center, a share of the radius (PLACES): arc 0.02 with or without a label; ring 0, -0.08 with a label (over the center); half -0.22, -0.3 with a label; bands 0.04; needle 0.58."
+        },
+        "labelOffset": {
+            "value": 0.46,
+            "note": "The label's place under the center: arc 0.46, ring 0.3, half -0.04, bands 0.4, needle 0.84."
+        },
+        "statText": {
+            "value": "chart-stat-size",
+            "note": "The figure, at the semibold weight (look.size.stat, look.weight.semibold); chart-stat-size-small with small."
+        },
+        "labelText": {"value": "chart-text-size", "note": "The label (look.size.label)."},
+        "pointerLength": {
+            "value": 0.16,
+            "note": "bands: the triangle pointing at the reading, this share of the radius long and 14 wide, from 58 percent of the radius out from the center to 74 (ECharts' offsetCenter -58% less its length), in the reading's color."
+        },
+        "needleLength": {
+            "value": 0.66,
+            "note": "needle: the needle, this share of the radius long and 5 wide, in foreground, under an anchor 12 across in card with a 2 wide foreground edge."
+        },
+        "majorTick": {
+            "value": 10,
+            "note": "needle: a tick at each split, 10 long and 2 wide in muted-foreground, 4 inside the band; the scale split into 5, 4, 6, 8, 3 or 10 parts, the first whose step is 1, 2, 2.5 or 5 times a power of ten (dialSplits)."
+        },
+        "minorTick": {"value": 5, "note": "needle: 4 ticks to a split, 5 long and 1 wide in faint, 4 inside the band."},
+        "tickLabelInset": {
+            "value": 20,
+            "note": "needle: each split's figure 20 inside the band, at chart-text-size-small in muted-foreground, written by format short (tickWriter)."
+        }
+    },
+    "cells": {
+        "width": "parts/dashboard-panel's body: the reading fills it.",
+        "density": "As parts/dashboard-panel's; the blank row between the name and the meter goes first where the body is short.",
+        "pieces": {
+            "dial": {
+                "rows": 6,
+                "note": "No dial, for every shape (arc, ring, half, bands, needle): an arc a few dots wide has no room for its figure at a panel's size. In its place, in this order down the body: the figure, the label, a blank row, then the stat tile's meter (parts/stat-panel's cells): its track, the band, the scale's ends. Where the body is short the blank row goes first, then the label, the band and the ends. From sokkel-tui's proposal c36 (open questions, C36, 6)."
+            },
+            "figure": {
+                "rows": 1,
+                "note": "In the statistic role in its step's color, the unit a column after it; no figure is the missing glyph."
+            },
+            "label": {"rows": 1, "note": "The label, or the series' name, in muted-foreground."},
+            "track": {
+                "rows": 1,
+                "note": "rule-heavy filled to the figure in its step's color and in the meter's track paint past it, as the stat tile's meter; with no figure an empty track."
+            },
+            "band": {
+                "rows": 2,
+                "note": "The steps' colors as a row of rule under the track, each step from its value to the next (one band in color without thresholds, as the web's); the scale's ends on the row under it, min at the start and max at the end, in muted-foreground."
+            }
+        },
+        "glyphs": ["rule", "rule-heavy", "missing"]
+    },
+    "states": {
+        "rest": {
+            "means": "The arc filled to the reading in its step's color, the band round it, the figure in the middle."
+        },
+        "noData": {"means": "A null reading: the dash in the figure's place, the arc empty.", "reached": "value null"}
+    },
+    "pieces": {
+        "track": {
+            "rest": {
+                "rule": "mix-oklab(border 65%, card)",
+                "note": "look.grid, the chart's grid lines' color (theme.ts gauge.axisLine, kinds/gauge.ts axisLine)."
+            }
+        },
+        "progress": {
+            "rest": {
+                "rule": "chart-2",
+                "note": "Shown for the default color, chart-2. The reading's own color token at run time: the step it reaches, else color."
+            }
+        },
+        "figure": {
+            "rest": {"ink": "chart-2", "note": "As progress: the reading's color, set at run time. Tabular figures."},
+            "noData": {"note": "The dash, in the first step's color (stepAt gives a null reading the first step)."}
+        },
+        "label": {"rest": {"ink": "muted-foreground"}},
+        "band": {
+            "rest": {
+                "rule": "chart-2",
+                "note": "Each step in its color token, which the app gives; one band in color without thresholds."
+            }
+        }
+    },
+    "keyboard": [],
+    "words": {"chart": "Gauge"},
+    "messages": {"chart": {"id": "panelChart.gauge", "en": "Gauge"}},
+    "appText": {
+        "title": "The panel's title, and its info (parts/dashboard-panel); a title that is not text names the chart words.chart.",
+        "label": "The word under the figure.",
+        "unit": "The unit after the figure."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "The panel shapes its props into one row and draws it with Chart and the gauge kind (kinds/gauge.ts dial), the steps from thresholds and the color from color, so a dashboard's gauges match the charts'.",
+            "ECharts lays the dial out by percentages of the box: the radius of a gauge series is a share of half the box's shorter side, offsets are shares of the radius.",
+            "The chart is named by the title where it is text, else by words.chart (panelChart.gauge), read from the catalog (PANEL_CHART_PART).",
+            "useIsMobile picks the small figure and the shorter body below md; the half row below the grid's 672 px is a container query (@max-2xl/dashboard:col-span-6)."
+        ]
+    },
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the dial drawn apart from the gauge kind",
+            "spec": "GaugePanel draws parts/chart's gauge kind, so a dashboard's gauges match the charts'.",
+            "today": "As of ec8e76b8, GaugePanel::show draws lib.rs Gauge, a widget of its own, not radial.rs gauge_chart, which matches this spec; the entries below are the panel's alone."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "track color",
+            "spec": "track: mix-oklab(border 65%, card), the chart's grid color.",
+            "today": "lib.rs Gauge::ui paints the track in border (gauge_chart uses grid_color)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "figure size and weight",
+            "spec": "The figure at chart-stat-size, chart-stat-size-small when small, semibold.",
+            "today": "Gauge::ui writes it in TextRole::Statistic (32) at the semibold weight."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "no reading",
+            "spec": "A null reading writes the dash (U+2014).",
+            "today": "Gauge::ui writes a hyphen-minus."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "band without thresholds",
+            "spec": "Without thresholds one band in the dial's color.",
+            "today": "GaugePanel::show passes no steps when thresholds is empty, so no band is drawn."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "figure place",
+            "spec": "figureOffset 0.02 of the arc's radius under the center.",
+            "today": "Gauge::ui offsets by 0.02 of the stroke's middle radius (half * 0.88 - 7)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "label",
+            "spec": "label: a word under the figure at 46 percent of the radius, chart-text-size, muted-foreground.",
+            "today": "GaugePanel has no label."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "format",
+            "spec": "format writes the figure, unit and all.",
+            "today": "GaugePanel has no format; decimals and unit only."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "phone",
+            "spec": "Below md the body is 112 and the figure small.",
+            "today": "GaugePanel is 128 unless set, at every width, its figure never small."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "half a row under 672",
+            "spec": "Under the grid's 672 px any span short of full takes half the row.",
+            "today": "The grid's PanelSpan::columns (crates/core/src/widgets/dashboard.rs) gives sixth and quarter half the row under 672, third, half and two-thirds the whole; GaugePanel has no span of its own."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "frame options",
+            "spec": "The frame's info, actions, menu, loading, error with technical and onRetry, stale, expanded and words.",
+            "today": "GaugePanel takes a title only (Head::new)."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "accessible name",
+            "spec": "The chart named by the title, else words.chart.",
+            "today": "Gauge::ui senses hover with no widget_info: no AccessKit node."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "decimals when omitted",
+            "spec": "When decimals is omitted: none for a whole figure or one of 100 or more, else one.",
+            "today": "As of f668d06, ChartPanel's decimals is 0 by default."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "no figure's ink",
+            "spec": "noData: the dash in the first step's color.",
+            "today": "draw_gauge writes the missing glyph in muted-foreground (inks.quiet)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "band without thresholds",
+            "spec": "Without thresholds one band in the dial's color.",
+            "today": "draw_gauge leaves the band's row out when there are no thresholds."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "format",
+            "spec": "format writes the figure.",
+            "today": "ChartPanel has no format; unit and decimals only."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "label",
+            "spec": "label: a word under the figure.",
+            "today": "No label option; the first series' name stands in its row."
+        }
+    ]
+}
