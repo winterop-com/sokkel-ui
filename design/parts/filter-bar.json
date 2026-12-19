@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "2035b63"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "c1d312d",
-            "note": "FilterBar with FilterField (text, set, number with its unit, date) and Filter, each filter a FilterChip whose editor is the field's operators as a segmented Compare over the value; Filter with list-filter or plus alone, and Clear all, one piece wrapping together, in filter-bar.base.<state>.add and .clear; the fields menu and a set's values with a search past eight rows (words.noField, words.empty); Enter in a value's field closes the editor, an editor closed empty takes its filter away; words from filterBar.* in the app's Catalog (remove, label and operator said); keyboard focus rings each chip's face and remove, Add and Clear all. The track roster's bar holds it."
+            "as_of": "47cc88d",
+            "note": "FilterBar with FilterField (text, set, number with its unit, date) and Filter, each filter a FilterChip whose editor is the field's operators as a segmented Compare over the value; Filter with list-filter or plus alone, and Clear all, one piece wrapping together, in filter-bar.base.<state>.add and .clear; the fields menu and a set's values always with their search, the ticked values leading (words.noField, words.empty); a date's value, and a between's From and To, each a bare DateField with its calendar (Alt and the down arrow open it), the filter's text read as a day and written back as YYYY-MM-DD, today from FilterBar::today or the system clock; Enter in a value's field closes the editor, a day picked leaves it open, an editor closed empty takes its filter away; words from filterBar.* in the app's Catalog (remove, label and operator said); keyboard focus rings each chip's face and remove, Add and Clear all. The track roster's bar holds it. Built since (to 82ee4f5): the search over every list, and a chip removed by its keys gives the focus to the next chip's face, or to Add after the last. Built since (to 47cc88d): a date's value and range drawn with DateField and its calendar."
         },
         "sokkel-tui": {
             "state": "built",
@@ -282,25 +282,5 @@
             "focus-ring-end"
         ],
         "note": "No rule of its own: a container's (the track roster's bar) stands under its last row. Its first piece's focus ring takes the column before the bar, which its container's padding gives. Tab goes through each chip's face and its remove, then Add, then Clear all, the web's order, the container's Tab going on past either end; on the web ArrowDown does not open the editor, but in cells, where the editor and the fields are read as menus, ArrowDown on a chip's face or on Add opens it as a dropdown menu's trigger does. Removing a filter puts focus on the chip that takes its place, else on Add; Clear all puts it on Add. Keyboard focus on a chip or a button is focus-ring-start and focus-ring-end in ring in the column beside its ends (T4); on a remove, inside the chip (parts/filter-chip's cells). From sokkel-tui's proposal, section c31 (open questions, C31)."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "search past eight rows only",
-            "spec": "anatomy.fieldsMenu, anatomy.editor: a search over the fields and a set's values.",
-            "today": "As of c1d312d, the fields menu and a set's values hold a search only past eight rows, as cells reads them (FilterChip's searchPast); the web's always hold one. With eight or fewer the arrows and Enter still move and pick."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "a date is typed as text",
-            "spec": "anatomy.editor: a date's is a date field.",
-            "today": "As of c1d312d, a date field's value is a text input taking YYYY-MM-DD, not a date picker."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "focus after a keyboard remove",
-            "spec": "After a chip is removed by its keys, focus goes to the next chip, or Add when it was the last.",
-            "today": "Focus goes to Add."
-        }
-    ]
+    }
 }

@@ -7,8 +7,8 @@
         "sokkel-ui": {"state": "built", "as_of": "2035b63"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "97bfeb9",
-            "note": "FilterChip as the spec draws it: unset on the field's ground with a chevron, set saying its operator and value (192 at most, an ellipsis, the whole on hover) on accent with the remove button, an icon before the facet; options with a single choice headed by Any (radio rows, a pick closing it) or multiple (check rows), a popover with a search past eight values (the ticked leading, the arrows and Enter moving and picking, words.empty when none is left), an editor in a 320 popover, or a press reported for the app (onOpen); open held by the app or at first. Colors from filter-chip.<unset|set>.<state>.<piece>, words from filterChip.* in the app's Catalog; Tab reaches the face and the remove; keyboard focus on the face rings the chip outside its edge from filter-chip.<unset|set>.focus.container and takes the focus, focus+hover and focus+open faces, and on the remove rings it inside itself from filter-chip.base.focus.remove (c31); ArrowDown opens a menu, Escape closes it onto the face. The filter bar draws its chips with it."
+            "as_of": "82ee4f5",
+            "note": "FilterChip as the spec draws it: unset on the field's ground with a chevron, set saying its operator and value (192 at most, an ellipsis, the whole on hover) on accent with the remove button, an icon before the facet; options with a single choice headed by Any (radio rows, a pick closing it) or multiple (check rows), a popover with a search past eight values (the ticked leading, the arrows and Enter moving and picking, words.empty when none is left), an editor in a 320 popover, or a press reported for the app (onOpen); open held by the app or at first. Colors from filter-chip.<unset|set>.<state>.<piece>, words from filterChip.* in the app's Catalog; Tab reaches the face and the remove; keyboard focus on the face rings the chip outside its edge from filter-chip.<unset|set>.focus.container and takes the focus, focus+hover and focus+open faces, and on the remove rings it inside itself from filter-chip.base.focus.remove (c31); ArrowDown opens a menu, Escape closes it onto the face. The filter bar draws its chips with it. Built since (to 82ee4f5): order picked (FilterChip::order(FilterChipOrder::Picked)), the values kept and said in the order they were ticked, and an option's row (FilterChip::option_row), the app drawing a row in place of its icon and label."
         },
         "sokkel-tui": {
             "state": "built",
@@ -255,13 +255,5 @@
             "status-dot"
         ],
         "note": "A one-row control (T3): edge-start and edge-end in the chip's end columns in the variant's flat edge, unset filter-chip.unset.rest.container (field, input, foreground: the text field's rest control), set filter-chip.set.rest.container, accent with primary/40 laid over it as its flat edge, so no renderer mixes it (open questions, C31). The facet set, the operator and the chevron in muted-foreground, the value in foreground in the label role. Keyboard focus on the face is focus-ring-start and focus-ring-end in ring in the column beside the chip's ends, outside it, in the gap the filter bar keeps (T4); without color, the face or the X in reverse video. On card, the sidebar or a popover read flatOn for that surface. Its menu is parts/dropdown-menu's cells; its search, a search row leading the menu (parts/filter-bar's cells say how it is read). The chip on its own (options, multiple, search, editor, onOpen) from sokkel-tui's proposal, section c61."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "no order picked, no option row",
-            "spec": "options: order, options (row).",
-            "today": "As of c1d312d, the chosen values are always in the options' order (no order: picked), and an option is a value and its label with an optional mark painted before it, not a row the app draws in its place."
-        }
-    ]
+    }
 }

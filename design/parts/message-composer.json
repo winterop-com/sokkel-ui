@@ -5,7 +5,11 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "b9f9db6"},
-        "sokkel-egui": {"state": "built", "as_of": "52bb81b"},
+        "sokkel-egui": {
+            "state": "built",
+            "as_of": "8aa9603",
+            "note": "Built as of 52bb81b; since (to 8aa9603) the empty Send and its chevron are in muted-foreground."
+        },
         "sokkel-tui": {
             "state": "built",
             "as_of": "50f5be4",
@@ -350,20 +354,6 @@
             "The text's selection is kept across Preview and restored on Write; an emoji goes in where the selection was when the picker opened."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 1a87987 there is no message composer."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "an empty send and chevron (the contrast round)",
-            "spec": "In muted-foreground.",
-            "today": "As of 52bb81b, in faint."
-        }
-    ],
     "cells": {
         "pieces": {"mentionList": {"note": "As parts/composer's cells draw it."}},
         "note": "A terminal has no file picker: add asks the app for files, which may offer a path prompt or a file tree. Files dragged onto a terminal arrive as a paste of their paths (escaped, quoted, or file://); a paste of nothing but paths to files that exist is the drop, held as files. A terminal reports no drag over, so over is not drawn. A held file is a row: its name, its type and size in muted-foreground at text.help, and its remove; no mark or picture."

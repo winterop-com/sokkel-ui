@@ -12,7 +12,7 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "fb4d3f3",
+            "as_of": "e996bdf",
             "note": "ComponentSection: chevron, enabled box, icon, title, more menu, folding, body and rule, off state dimmed to faint."
         }
     },
@@ -147,13 +147,5 @@
             "focus-ring-end"
         ],
         "note": "From sokkel-tui's proposal, section c45."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 248f24e: no such part."
-        }
-    ]
+    }
 }

@@ -7,13 +7,13 @@
         "sokkel-ui": {"state": "built", "as_of": "a80f717"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "a917ce2",
-            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is off. A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link. fill and columns as status_wall_columns (sokkel-ui's statusWallColumns)."
+            "as_of": "4b5ff68",
+            "note": "StatusWall with StatusTile, as sokkel-ui draws them. The down dot and glow breathe with the shared live pulse and are held still when motion is reduced (the app's or the system's). A tile is a button with selectable/selected or a link with href; Enter and Space press a button, Enter alone follows a link. fill and columns as status_wall_columns (sokkel-ui's statusWallColumns). Built since (to 8aa9603): StatusTile::detail_lines, the web's detailLines: the detail takes that many lines before it is cut with an ellipsis, the row as tall as its tallest tile."
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "1ede106",
-            "note": "As proposal c15 reads it: the glow under the head's rows, the series one row of spark-levels, unknown a plain box in border-strong (no dashed side), the flag an outline chip; the down pulse drawn still (principle 21). A short row keeps its empty places; fill shares the row among the tiles given; columns caps a row, fewer where narrow."
+            "as_of": "e996bdf",
+            "note": "As proposal c15 reads it: the glow under the head's rows, the series one row of spark-levels, unknown a plain box in border-strong (no dashed side), the flag an outline chip; the down pulse drawn still (principle 21). A short row keeps its empty places; fill shares the row among the tiles given; columns caps a row, fewer where narrow. detailLines: the detail on up to that many rows, the last cut with the ellipsis (StatusTile::detail_lines, height_at)."
         }
     },
     "summary": "A wall of data sources for a screen across a room. Each tile is one source: its name under a quiet caption, its status as a word with a dot, one large figure with its unit, a line of detail (more with detailLines), its freshness, and its readings over time faint along the foot. The status colors the tile's edge and a glow under it: good while up, warning while degraded, critical and slowly pulsing while down, no color and a hollow dot while unknown. The wall fills each row with as many tiles as fit and wraps, never scrolling sideways.",
@@ -185,31 +185,5 @@
             "The status color reaches the edge, the rule, the glow and the series as the tile's --wall-tone.",
             "The pulse is the animate-live utility, stilled where motion is reduced or turned off."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "fill and columns",
-            "spec": "fill lets the tiles given share the row; columns caps a row at that many.",
-            "today": "No fill or columns: a row keeps its empty places."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "fill and columns",
-            "spec": "fill lets the tiles given share the row; columns caps a row at that many.",
-            "today": "No fill or columns: a row keeps its empty places."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "detailLines",
-            "spec": "detailLines lets the detail take that many lines before it is cut.",
-            "today": "As of a917ce2: the detail is always one line."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "detailLines",
-            "spec": "detailLines lets the detail take that many lines before it is cut.",
-            "today": "As of 1ede106: the detail is always one line."
-        }
-    ]
+    }
 }

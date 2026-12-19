@@ -1648,6 +1648,7 @@
     "timeRange.end",
     "timeRange.lastDays",
     "timeRange.lastHours",
+    "timeRange.longest",
     "timeRange.start",
     "toast.close",
     "toast.region",

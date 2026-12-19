@@ -12,7 +12,7 @@
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "edede76",
+            "as_of": "e996bdf",
             "note": "Tiles, a chosen tile's heavy ring, keys, press, disabled; a swatch's picture is the app's to draw in its cells."
         }
     },
@@ -131,13 +131,5 @@
         },
         "glyphs": ["box", "ellipsis", "focus-ring-start", "focus-ring-end"],
         "note": "Right and Down choose the next picture, Left and Up the one before, wrapping; Space chooses the focused one while none is chosen. The status line says the group's label and the focused picture's (Sky: Larkspur dusk), as a screen reader would. From sokkel-tui's proposal, section c50."
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-tui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 248f24e: no such part."
-        }
-    ]
+    }
 }

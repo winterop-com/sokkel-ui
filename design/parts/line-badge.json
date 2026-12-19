@@ -5,7 +5,7 @@
     "status": "preview",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5642edf"},
-        "sokkel-egui": {"state": "built", "as_of": "44257e1"},
+        "sokkel-egui": {"state": "built", "as_of": "cc609fb"},
         "sokkel-tui": {
             "state": "built",
             "as_of": "c927669",
@@ -65,20 +65,6 @@
     "keyboard": [],
     "words": {},
     "appText": {"code": "The line's code.", "name": "Where the line runs."},
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "not built yet",
-            "spec": "This spec.",
-            "today": "As of 5532f68: no such part."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the kind hues' ground (the contrast round)",
-            "spec": "kind-<hue>-ink, its code in background.",
-            "today": "As of 44257e1, kind-<hue>, below 4.5:1 for some hues."
-        }
-    ],
     "cells": {
         "rows": 1,
         "padX": 1,

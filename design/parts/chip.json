@@ -7,17 +7,23 @@
         "sokkel-ui": {"state": "built", "as_of": "a59a263"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "237b5f8",
-            "note": "Drawn from the resolved chip paints: tones, hues, both sizes (ChipSize::Sm, the default, and Md), the faces, the remove button and the keys. Its dash is 3 on 3, and words.remove a string (a function of the words is sokkel-ui's)."
+            "as_of": "43beebd",
+            "note": "Drawn from the resolved chip paints: tones, hues, the status variants (ChipTone::Status, a state no map knows in neutral's), both sizes (ChipSize::Sm, the default, and Md), the faces, the remove button and the keys. Its dash is 3 on 3, and words.remove a string (a function of the words is sokkel-ui's)."
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "c350c86",
-            "note": "As proposal c11 reads it, with the remove and the selected chip, at sm and md; absent's dashed edge drawn whole in border-strong. Its own dropdown menu under the chip (c61)."
+            "as_of": "ebfa6e0",
+            "note": "As proposal c11 reads it, with the remove and the selected chip, at sm and md; absent's dashed edge drawn whole in border-strong. Its own dropdown menu under the chip (c61). A status chip (Chip::status) wears the variant index.json's statuses name, with no selected paint and no remove button."
         }
     },
-    "summary": "A short value as a chip: a tag on a job, a state that has no run color, a value that is absent. Its tone says how it reads: neutral, a semantic color's wash with its own ink, outline (a hairline edge) or absent (dashed, muted). hue gives it a category's color instead, from the chart palette or a kind color. It may be a button (onSelect, a toggle with selected), a link (href), a menu's trigger (menu), and may end in a remove button (onRemove). No press on it reaches a row or a card around it. A badge says how loud a value is; a chip is a value that can be pressed, chosen, removed or opened.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/Chip.tsx", "packages/core/src/lib/kind.ts (KIND_CHIP)"]},
+    "summary": "A short value as a chip: a tag on a job, a state that has no run color, a value that is absent. Its tone says how it reads: neutral, a semantic color's wash with its own ink, outline (a hairline edge) or absent (dashed, muted). hue gives it a category's color instead, from the chart palette or a kind color. It may be a button (onSelect, a toggle with selected), a link (href), a menu's trigger (menu), and may end in a remove button (onRemove). No press on it reaches a row or a card around it. A badge says how loud a value is; a chip is a value that can be pressed, chosen, removed or opened. A status chip (sokkel-ui's StatusChip) is a chip that says a state: its status's paint is the chip variant index.json's `statuses` name for its color (`chip`), a tone for good, critical, warning, info and neutral, else the run color's own `status-*` variant, its wash at 15 percent behind its ink (skipped a dashed edge at 50).",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Chip.tsx",
+            "packages/core/src/lib/kind.ts (KIND_CHIP)",
+            "packages/core/src/components/StatusChip.tsx (CHIP)"
+        ]
+    },
     "anatomy": {
         "container": "The chip: rounded by radius-chip with a 1px edge (transparent but where a tone, hue or selection draws it), on one line, as wide as its words and never wider than its room, the words ending in an ellipsis.",
         "face": "What the chip says: its icon, then its words, 4 apart, padded across; the press when the chip is a button, a link or a menu's trigger, reaching over the chip's edge so it is as tall as the chip.",
@@ -201,11 +207,37 @@
         "hue-violet": {
             "rest": {"ground": "kind-violet/12", "edge": "kind-violet/30", "ink": "kind-violet-ink"},
             "selected": {"ground": "kind-violet-ink/20", "edge": "kind-violet-ink", "ink": "kind-violet-ink"}
+        },
+        "status-succeeded": {"rest": {"ground": "status-succeeded/15", "ink": "status-succeeded-ink"}},
+        "status-failed": {"rest": {"ground": "status-failed/15", "ink": "status-failed-ink"}},
+        "status-running": {"rest": {"ground": "status-running/15", "ink": "status-running-ink"}},
+        "status-queued": {"rest": {"ground": "status-queued/15", "ink": "status-queued-ink"}},
+        "status-pending": {"rest": {"ground": "status-pending/15", "ink": "status-pending-ink"}},
+        "status-waiting": {"rest": {"ground": "status-waiting/15", "ink": "status-waiting-ink"}},
+        "status-cancelled": {"rest": {"ground": "status-cancelled/15", "ink": "status-cancelled-ink"}},
+        "status-skipped": {
+            "rest": {"edge": "status-skipped/50", "ink": "status-skipped-ink", "note": "The edge is dashed."}
+        },
+        "status-completed-with-errors": {
+            "rest": {"ground": "status-completed-with-errors/15", "ink": "status-completed-with-errors-ink"}
         }
     },
     "pieces": {
         "face": {"rest": {"underline": false}, "hover": {"underline": true}},
         "remove": {"rest": {"ink": "inherit", "opacity": 0.7}, "hover": {"ground": "hover", "opacity": 1}}
+    },
+    "variantsWithout": {
+        "remove": [
+            "status-succeeded",
+            "status-failed",
+            "status-running",
+            "status-queued",
+            "status-pending",
+            "status-waiting",
+            "status-cancelled",
+            "status-skipped",
+            "status-completed-with-errors"
+        ]
     },
     "keyboard": [
         {

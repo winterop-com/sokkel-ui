@@ -4,16 +4,16 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "0c39160"},
+        "sokkel-ui": {"state": "built", "as_of": "5cfbc94"},
         "sokkel-egui": {
             "state": "built",
-            "as_of": "250cd26",
-            "note": "TimeSeriesPanel in the chart frame: title, subtitle, info and actions; figure (a PanelFigure 4 after the title, on its own line under it when the two do not fit); stale and stale_since (the clock and since when in warning ink after the title, none once failed); failed or error with technical and retry (the failure with its technical details and Retry centered in the chart's height, the legend left out; show_response answers ChartPanelResponse::retry); empty; loading (after 300 ms the chart dims under the sliding bar and takes no presses). The data view: data (on by default), default_data, and view held by the app with ChartPanelResponse::view; Data in the head, seen while the pointer is over the frame or it holds focus and keeping its room as the web's opacity-0 button does, shows each series' figure at each time as a table in the chart's place under words.category, series and value, and Chart brings the chart back. The chart is one image node named by the title. Lines over gradient or solid fills, step, stacking, dashed references; min and max fix the value axis; thresholds dashed with their figures at their ends; a target with its label and value, the axis reaching it. The legend as ChartLegend (a press hides a series, hover or focus emphasizes it), a table with legend_table whose names are buttons that hide and emphasize their series (the name struck through in muted ink, its swatch hollow, its figures muted, a missing figure the dash), or none. ThresholdLegend stands in the core, drawn by the app beside the panel; the frame's menu and expanded come from PanelMenu (expandable, expanded). file and fullscreen are the app's, as options.frame allows (proposal f77)."
+            "as_of": "d355ad9",
+            "note": "TimeSeriesPanel in the chart frame: title, subtitle, info and actions; figure (a PanelFigure 4 after the title, on its own line under it when the two do not fit); stale and stale_since (the clock and since when in warning ink after the title, none once failed); failed or error with technical and retry (the failure with its technical details and Retry centered in the chart's height, the legend left out; show_response answers ChartPanelResponse::retry); empty; loading (after 300 ms the chart dims under the sliding bar and takes no presses). The data view: data (on by default), default_data, and view held by the app with ChartPanelResponse::view; Data in the head, seen while the pointer is over the frame or it holds focus and keeping its room as the web's opacity-0 button does, shows each series' figure at each time as a table in the chart's place under words.category, series and value, and Chart brings the chart back. The chart is one image node named by the title. Lines over gradient or solid fills, step, stacking, dashed references; min and max fix the value axis; decimals also sets its least step to one step of the last place written, with or without format (min_step_of: 1 for 0 places, 0.1 for 1, d355ad9); thresholds dashed with their figures at their ends; a target with its label and value, the axis reaching it. The legend as ChartLegend (a press hides a series, hover or focus emphasizes it), a table with legend_table whose names are buttons that hide and emphasize their series (the name struck through in muted ink, its swatch hollow, its figures muted, a missing figure the dash), or none. ThresholdLegend stands in the core, drawn by the app beside the panel; the frame's menu and expanded come from PanelMenu (expandable, expanded). file and fullscreen are the app's, as options.frame allows (proposal f77)."
         },
         "sokkel-tui": {
             "state": "built",
-            "as_of": "64f4b19",
-            "note": "Lines in braille, one series' area in blocks, stacked and stepped series, dashed references, the legend row or table; as the cells notes here say."
+            "as_of": "e0a6987",
+            "note": "Lines in braille, one series' area in blocks, stacked and stepped series, dashed references, the legend row or table; as the cells notes here say. decimals also sets the value axis' least step, one step of the last place written (1 for 0 places, 0.1 for 1), so a panel of counts writes its axis at whole figures (e0a6987)."
         }
     },
     "summary": "A dashboard panel of values over time: each series a line, over a fading or solid area or alone, side by side or stacked, or in steps; a reference series dashed; a threshold scale's steps as dashed lines across, each in its color with its figure; and a legend under the chart as a row of entries or a table of each series' min, max, mean and current value. It stands in the dashboard panel's frame (parts/dashboard-panel: title, info, menu, export, expand, data view, loading, empty and failed) and draws parts/chart's line, area or step kind. The key to a threshold scale, ThresholdLegend, is drawn by the app beside it, as a list of bands or one strip.",
@@ -66,7 +66,11 @@
             "sokkel-ui": "TimeSeriesPanelProps marks (ChartTarget)"
         },
         "unit": {"type": "text", "does": "Written after each figure."},
-        "decimals": {"type": "number", "does": "Places each figure is written with; format writes them instead."},
+        "decimals": {
+            "type": "number",
+            "does": "Places each figure is written with; format writes them instead. The value axis never ticks closer than one step of the last place, with or without format (parts/chart's minStep: 1 for 0 places, 0.1 for 1), so a panel of counts with 0 ticks at whole figures.",
+            "sokkel-ui": "TimeSeriesPanelProps decimals; panelFormat sets the chart's minStep from it (minStepOf in dashboard/series.shared.ts)"
+        },
         "min": {"type": "number", "does": "Where the value axis starts; max where it ends."},
         "labelEvery": {"type": "number", "does": "Labels every nth time on the axis; ECharts picks when left out."},
         "legend": {
