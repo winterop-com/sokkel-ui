@@ -29,7 +29,7 @@ import { BOARD_COLUMN_WORDS, BoardColumn, BoardColumnHead } from '@winterop-com/
 import { BOARD_CHECKLIST_WORDS, BOARD_ITEM_PANEL_WORDS, BoardChecklist, BoardItemPanel } from '@winterop-com/sokkel-ui/board/BoardItemPanel'
 import { Banner, BANNER_WORDS, type BannerTone } from '@winterop-com/sokkel-ui/Banner'
 import { CALL_BAR_SHORTCUTS, CALL_BAR_WORDS, CallBar, type CallBarProps } from '@winterop-com/sokkel-ui/CallBar'
-import { CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
+import { CallStage, CALL_STAGE_WORDS } from '@winterop-com/sokkel-ui/CallStage'
 import { Agenda, AGENDA_WORDS } from '@winterop-com/sokkel-ui/calendar/Agenda'
 import {
     RepeatField,
@@ -69,7 +69,7 @@ import {
     type TimelineClip,
     type TimelineTrack,
 } from '@winterop-com/sokkel-ui/ClipTimeline'
-import { SCHEMA_FORM_WORDS } from '@winterop-com/sokkel-ui/schema/SchemaForm'
+import { SCHEMA_FORM_WORDS, SchemaForm, useSchemaForm } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
 import {
     DASHBOARD_PANEL_WORDS,
@@ -184,12 +184,13 @@ import { MoneyChoiceField } from '@winterop-com/sokkel-ui/MoneyChoiceField'
 import { MONEY_CHOICE_FIELD_WORDS } from '@winterop-com/sokkel-ui/MoneyChoiceField.shared'
 import { MoneyField } from '@winterop-com/sokkel-ui/MoneyField'
 import { SliderField } from '@winterop-com/sokkel-ui/SliderField'
-import { PROPERTY_LABEL_WIDTH, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
+import { PROPERTY_LABEL_WIDTH, PropertyGroup, PropertyRow } from '@winterop-com/sokkel-ui/PropertyRow'
 import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorField'
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
 import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
-import { DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
+import { DepartureBoard, DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
+import { LineBadge, type LineHue } from '@winterop-com/sokkel-ui/LineBadge'
 import { ServiceNotice, SERVICE_NOTICE_WORDS } from '@winterop-com/sokkel-ui/ServiceNotice'
 import { AssetGrid, ASSET_GRID_WORDS, gridStep, type AssetGridProps } from '@winterop-com/sokkel-ui/AssetGrid'
 import { TOUR_WORDS, Tour } from '@winterop-com/sokkel-ui/Tour'
@@ -259,8 +260,8 @@ import { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'
 import { MAP_COORDINATES_WORDS, MapCoordinates, scaleBar } from '@winterop-com/sokkel-ui-maps/MapCoordinates'
 import { MAP_FOLLOW_WORDS, MapFollow } from '@winterop-com/sokkel-ui-maps/MapFollow'
 import { MAP_GO_TO_WORDS, MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
-import { MAP_AREA_WORDS } from '@winterop-com/sokkel-ui-maps/MapArea'
-import { MAP_SEARCH_WORDS } from '@winterop-com/sokkel-ui-maps/MapSearch'
+import { boxArea, MapArea, MAP_AREA_WORDS } from '@winterop-com/sokkel-ui-maps/MapArea'
+import { MapSearch, MAP_SEARCH_WORDS } from '@winterop-com/sokkel-ui-maps/MapSearch'
 import { MAP_RULER_WORDS, MapRuler } from '@winterop-com/sokkel-ui-maps/MapRuler'
 import { TRACK_WORDS, TrackLayer, type Track, type TrackLayerProps } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { MapContext, type MapContextValue } from '../packages/maps/src/context'
@@ -9245,6 +9246,37 @@ function segmentedTold(): string {
     )
 }
 
+type SegmentedLook = 'track' | 'tint' | 'outline' | 'solid'
+/** A segmented control in a look and a size, List chosen, Grid off (with its hint), Board free, Board counted and Files an icon. */
+const segmented = (props: { variant?: SegmentedLook; size?: 'sm' | 'md'; disabled?: boolean; icons?: boolean } = {}) =>
+    draw(
+        TooltipProvider,
+        {},
+        createElement(Segmented, {
+            label: 'View',
+            value: 'list',
+            variant: props.variant,
+            size: props.size,
+            disabled: props.disabled,
+            options: [
+                ...SEGMENTED_OPTIONS,
+                { value: 'files', label: 'Files', icon: Files, count: 3 },
+                ...(props.icons === true ? [{ value: 'folder', label: 'Folder', icon: Folder, iconOnly: true }] : []),
+            ],
+            onValueChange: () => {},
+        }),
+    )
+const segmentedFrame = (elements: El[]) => elements.find((element) => element.attrs.role === 'group')
+/** An option by its place: List, Grid, Board, Files, then Folder (at sm each option holds every label, the others unseen). */
+const SEGMENTED_PLACES = ['List', 'Grid', 'Board', 'Files', 'Folder']
+const segmentedOption = (elements: El[], text: string) =>
+    elements.filter((element) => element.tag === 'button')[SEGMENTED_PLACES.indexOf(text)]
+const SEGMENTED_LOOKS = ['track', 'tint', 'outline', 'solid'] as const
+const isLook = (name: string): name is SegmentedLook => (SEGMENTED_LOOKS as readonly string[]).includes(name)
+/** The classes each look lays on its options, read from the source: its least height by size. */
+const segmentedLine = (look: SegmentedLook) =>
+    new RegExp(`\\n\\s+${look}: '([^']*)'`).exec(SEGMENTED.slice(SEGMENTED.indexOf('const LINE')))?.[1] ?? ''
+
 const SEGMENTED_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -9261,10 +9293,72 @@ const SEGMENTED_ADAPTER: Adapter = {
         check('options.variant.default', 'track', /variant = '(\w+)'/.exec(SEGMENTED)?.[1]),
         check('options.optionWidth.default', 'equal', /optionWidth = '(\w+)'/.exec(SEGMENTED)?.[1]),
         check('anatomy.iconOnly (a finger wide below md)', 'true', String(/bare \? '[^']*max-md:min-w-finger/.test(SEGMENTED))),
+        // At sm the frame has no height of its own: its options' least height from md, control-sm less the track's edge and inset.
+        check(
+            'sizes.sm.height (the track look: its options control-sm less its 1 edge and 1 inset, from md)',
+            'density.control-sm',
+            /md:min-h-\[calc\(var\(--density-control-sm\)-4px\)\]/.test(segmentedLine('track')) &&
+                /\bp-px\b/.test(classesOf(segmentedFrame(segmented()))) &&
+                /(?:^|\s)border(?:\s|$)/.test(classesOf(segmentedFrame(segmented())))
+                ? 'density.control-sm'
+                : segmentedLine('track'),
+        ),
+        // Below md an option's least height is its plain min-h, which md: overrides.
+        ...(['sm', 'md'] as const).map((size) =>
+            check(
+                `sizes.${size}.phoneMinHeight (an option's, below md)`,
+                String(SPECS.get('segmented')?.sizes?.[size]?.phoneMinHeight),
+                lengthOn(segmentedOption(segmented({ size }), 'Board'), READ.minHeight),
+            ),
+        ),
+        ...layoutChecks('segmented', {
+            tintGap: () => lengthOn(segmentedFrame(segmented({ variant: 'tint' })), READ.gap),
+            frameInset: () => lengthOn(segmentedFrame(segmented()), READ.pad),
+            dot: () => numberIn(source('components/Dot.tsx'), /sm: 'size-(\d+(?:\.\d+)?)'/, 'step'),
+            iconOnlyPadX: () => lengthOn(segmentedOption(segmented({ icons: true }), 'Folder'), READ.padX),
+            iconOnlyPhoneWidth: () =>
+                resolve(under([classesOf(segmentedOption(segmented({ icons: true }), 'Folder'))], 'max-md'), ['max-md'], READ.minWidth),
+        }),
     ],
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'sm' && size !== 'md') return undefined
+        const drawn = segmented({ size })
+        const board = segmentedOption(drawn, 'Board')
+        if (key === 'height')
+            return size === 'md' ? pieceWhere(segmentedFrame(drawn), ['md']) : skip('the options give it: checked under more')
+        if (key === 'phoneMinHeight') return skip("an option's plain min-h below md: checked under more")
+        if (key === 'icon') return pieceWhere(iconOf(drawn, segmentedOption(drawn, 'Files')))
+        if (key === 'gap') {
+            const files = segmentedOption(drawn, 'Files')
+            return pieceWhere(drawn.find((element) => files !== undefined && within(element, files) && classesOf(element).includes('gap-')))
+        }
+        return pieceWhere(board)
+    },
+    paint: (group, name, state) => {
+        if (group === 'variants') {
+            if (!isLook(name)) return undefined
+            const drawn = segmented({ variant: name })
+            const option = segmentedOption(drawn, state === 'chosen' ? 'List' : state === 'off' ? 'Grid' : 'Board')
+            return pieceWhere(option, state === 'hover' ? ['hover'] : [])
+        }
+        if (name === 'frame') return pieceWhere(segmentedFrame(segmented({ disabled: state === 'disabled' })))
+        if (name === 'count' && state === 'rest') {
+            const drawn = segmented({ size: 'md' })
+            const count = drawn.find((element) => element.tag === 'span' && element.text === '3')
+            // Its own classes alone: it sets no ink, so it wears the option's, whichever state that is in.
+            return count === undefined ? undefined : { layers: [classesOf(count)], on: [] }
+        }
+        return undefined
+    },
+    effect: (state) => {
+        if (state === 'disabled') {
+            const drawn = segmented({ disabled: true })
+            const where = pieceWhere(segmentedFrame(drawn))
+            return where === undefined ? undefined : { ...where, focusable: focusable(segmentedOption(drawn, 'Board')) }
+        }
+        if (state === 'keyFocus') return pieceWhere(segmentedOption(segmented(), 'Board'), ['focus-visible'])
+        return undefined
+    },
     keys: {
         Tab: () => {
             const buttons = draw(
@@ -12228,6 +12322,8 @@ function fakeMap(): FakeMap {
     const images: FakeMap['images'] = new Map()
     const calls: FakeMap['calls'] = []
     const container = document.createElement('div')
+    const canvas = document.createElement('canvas')
+    container.append(canvas)
     let bearing = 0
     const matches = (filter: unknown, properties: Record<string, unknown>): boolean => {
         if (!Array.isArray(filter)) return true
@@ -12246,6 +12342,8 @@ function fakeMap(): FakeMap {
         getZoom: () => 6,
         getCenter: () => ({ lng: 0, lat: 0 }),
         getContainer: () => container,
+        getCanvas: () => canvas,
+        getCanvasContainer: () => container,
         project: ([lng, lat]: [number, number]) => ({ x: lng * 100, y: -lat * 100 }),
         unproject: ([x, y]: [number, number]) => ({ lng: x / 100, lat: -y / 100 }),
         easeTo: (options: Record<string, unknown>) => {
@@ -12802,19 +12900,42 @@ const MAP_GO_TO_ADAPTER: Adapter = {
     ],
 }
 
-// Map area (preview)
+// Map area
 
 const MAP_AREA = MAPS_SOURCE('MapArea.tsx')
-/** Whether the map area's source handles a key: preview, so its keys are read in the source rather than pressed. */
+/** Whether the map area's source handles a key: its keys are read in the source rather than pressed. */
 const areaHandles = (pattern: RegExp, missing: string) => (pattern.test(MAP_AREA) ? true : missing)
+/** A box drawn about the middle of the fake map, whose handles stand over it. */
+const HARBOR_BOX = boxArea([5.3, 60.4], [5.4, 60.35])
+const AREAS = once(() => ({
+    rest: drawLayer(createElement(MapArea, {})),
+    drawing: drawLayer(createElement(MapArea, { defaultActive: true })),
+    drawn: drawLayer(createElement(MapArea, { defaultArea: HARBOR_BOX })),
+}))
+/** An area's layer on the fake map, by the end of its id: `-fill`, `-casing` or `-edge`. */
+const areaLayer = (fake: FakeMap, suffix: string) => [...fake.layers.values()].find((layer) => layer.id.endsWith(suffix))
+const areaHandle = (elements: El[], key: string) => elements.find((element) => element.attrs['data-area-handle'] === key)
 const MAP_AREA_ADAPTER: Adapter = {
     wordObjects: { MAP_AREA_WORDS },
     complete: ['MAP_AREA_WORDS'],
     words: Object.fromEntries(Object.keys(MAP_AREA_WORDS).map((key) => [key, `MAP_AREA_WORDS.${key}`])),
     options: { shape: mapUnion('MapArea.tsx', 'MapAreaShape'), corner: MAP_CORNERS },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size) =>
+        size === 'button'
+            ? pieceWhere(mapButton(AREAS().rest.elements))
+            : size === 'handle'
+              ? pieceWhere(areaHandle(AREAS().drawn.elements, 'northwest'))
+              : undefined,
+    paint: (_, name, state) => {
+        if (name === 'button')
+            return pieceWhere(
+                mapButton((state === 'drawing' ? AREAS().drawing : AREAS().rest).elements),
+                state === 'hover' ? ['hover'] : [],
+            )
+        if (name === 'handle') return pieceWhere(areaHandle(AREAS().drawn.elements, 'northwest'))
+        return skip('maplibre paints the area on its canvas: read from its style layers in more')
+    },
+    effect: () => skip('a map area states no effects'),
     keys: {
         "Enter (drawing, and the map has focus, or nothing has where the map takes none (sokkel-egui's proposal f10))": () =>
             areaHandles(/event\.key !== 'Enter'/, 'no Enter handled while drawing'),
@@ -12824,26 +12945,66 @@ const MAP_AREA_ADAPTER: Adapter = {
         'Delete, Backspace (a handle has focus)': () =>
             areaHandles(/event\.key === 'Delete' \|\| event\.key === 'Backspace'/, 'no Delete or Backspace handled on a handle'),
     },
+    more: () => {
+        const { fake, elements } = AREAS().drawn
+        const fill = areaLayer(fake, '-fill')
+        const casing = areaLayer(fake, '-casing')
+        const edge = areaLayer(fake, '-edge')
+        const handles = elements.filter((element) => element.attrs['data-area-handle'] !== undefined)
+        return [
+            ...mapPaintChecks('map-area', 'area', 'rest', {
+                ground: mapColor(fill?.paint?.['fill-color'], fill?.paint?.['fill-opacity']),
+                edge: mapColor(edge?.paint?.['line-color']),
+            }),
+            check(
+                'anatomy.area (its edge 2 wide over a 4 wide casing in card at 80 percent)',
+                '2 4 card/80',
+                `${String(edge?.paint?.['line-width'])} ${String(casing?.paint?.['line-width'])} ${mapColor(casing?.paint?.['line-color'], casing?.paint?.['line-opacity'])}`,
+            ),
+            check(
+                "anatomy.handle (a box's four corners on radius-mini, its middle round)",
+                'northwest:radius-mini northeast:radius-mini southeast:radius-mini southwest:radius-mini move:radius-full',
+                handles
+                    .map((handle) => `${handle.attrs['data-area-handle']}:${String(resolve([classesOf(handle)], [], READ.radius))}`)
+                    .join(' '),
+            ),
+            check(
+                "anatomy.handle (the surface's elevation)",
+                'elevation-surface',
+                /\bshadow-surface\b/.test(classesOf(handles[0])) ? 'elevation-surface' : classesOf(handles[0]),
+            ),
+        ]
+    },
 }
 
-// Map search (preview)
+// Map search
 
 const MAP_SEARCH = MAPS_SOURCE('MapSearch.tsx')
 /** The map search stands on the page search, whose own checks press these keys. */
 const onSearch = () => (/<Search\b/.test(MAP_SEARCH) ? true : 'it no longer stands on Search, which handles these keys')
+const MAP_SEARCHES = once(() => drawMap(createElement(MapSearch, { search: () => [] })))
+/** The map search's card: the box the page search stands in. */
+const mapSearchCard = () => MAP_SEARCHES().find((element) => /\bw-56\b/.test(classesOf(element)))
 const MAP_SEARCH_ADAPTER: Adapter = {
     wordObjects: { MAP_SEARCH_WORDS },
     complete: ['MAP_SEARCH_WORDS'],
     words: Object.fromEntries(Object.keys(MAP_SEARCH_WORDS).map((key) => [key, `MAP_SEARCH_WORDS.${key}`])),
     options: { corner: MAP_CORNERS },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: () => pieceWhere(mapSearchCard()),
+    paint: (_, name) => (name === 'container' ? pieceWhere(mapSearchCard()) : undefined),
+    effect: () => skip('a map search states no effects'),
     keys: {
         'ArrowDown, ArrowUp (the field has focus)': onSearch,
         'Enter (the field has focus and places are listed)': onSearch,
         'Escape (the field has focus)': onSearch,
     },
+    more: () => [
+        check(
+            "anatomy.container (the surface's elevation)",
+            'elevation-surface',
+            /\bshadow-surface\b/.test(classesOf(mapSearchCard())) ? 'elevation-surface' : classesOf(mapSearchCard()),
+        ),
+    ],
 }
 
 // Map follow
@@ -14888,14 +15049,31 @@ const COLOR_FIELD_ADAPTER: Adapter = {
 // Property row
 
 const PROPERTY_ROW = source('components/PropertyRow.tsx')
+const propertyRow = (size?: 'xs' | 'sm') => draw(PropertyRow, { label: 'Range', htmlFor: 'range', size, children: 'x' })
+/** A property row's label classes once a bare field with scrub has handed it its handle, read from the page. */
+const scrubbedLabel = once(() =>
+    live(
+        createElement(PropertyRow, {
+            label: 'Range',
+            htmlFor: 'range',
+            children: createElement(NumberField, { id: 'range', label: 'Range', bare: true, scrub: true, defaultValue: 140 }),
+        }),
+        (box) => box.querySelector('[data-slot="property-row"] > label')?.getAttribute('class') ?? '',
+    ),
+)
 
 const PROPERTY_ROW_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
     options: { size: propValues(PROPERTY_ROW, 'PropertyRowProps', 'size') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size) => (size === 'xs' || size === 'sm' ? pieceWhere(propertyRow(size)[0]) : undefined),
+    paint: (_, name, state) => {
+        if (name !== 'label') return undefined
+        if (state === 'rest') return pieceWhere(propertyRow().find((element) => element.tag === 'label'))
+        if (state === 'scrub+hover') return { layers: [scrubbedLabel()], on: ['hover'] }
+        return undefined
+    },
     effect: () => skip('the property row states no effects'),
     keys: {},
     more: () => {
@@ -14911,6 +15089,14 @@ const PROPERTY_ROW_ADAPTER: Adapter = {
             check('options.labelWidth.default', '24', String(PROPERTY_LABEL_WIDTH)),
             check('options.size.default', 'sm', /size = '(\w+)'/.exec(PROPERTY_ROW)?.[1]),
             check("options.scrub (the label is the bare field's handle)", 'true', String(scrubbing)),
+            ...layoutChecks('property-row', {
+                labelWidth: () =>
+                    /calc\(var\(--spacing\)\*(\d+)\)/.exec(classesOf(propertyRow()[0]))?.[1] === String(PROPERTY_LABEL_WIDTH)
+                        ? String(PROPERTY_LABEL_WIDTH * 4)
+                        : classesOf(propertyRow()[0]),
+                groupGap: () => lengthOn(draw(PropertyGroup, { children: 'x' })[0], READ.gap),
+                scrubSlop: () => /SCRUB_SLOP = (\d+)/.exec(source('hooks/use-scrub.shared.ts'))?.[1],
+            }),
         ]
     },
 }
@@ -14932,6 +15118,40 @@ const numberAfter = (key: string, shiftKey = false): number | null | undefined =
         },
     )
     return told
+}
+
+/** A typed field's frame: the box around its input that sets its height. */
+const typedFrame = (elements: El[]) =>
+    elements.find((element) => element.tag === 'div' && /(?:^|\s)h-\(--density-control(?:-sm|-xs)?\)/.test(classesOf(element)))
+const numberField = (props: Partial<Parameters<typeof NumberField>[0]> = {}) =>
+    draw(NumberField, { id: 'n', label: 'Count', defaultValue: 5, ...props })
+
+/**
+ * Where a typed field's frame is drawn in a state: the drawing that reaches it (refused, disabled
+ * or plain) and the variants it turns on; focus anywhere in the frame is `focus-within`.
+ */
+function typedFrameWhere(drawn: (props: { error?: string; disabled?: boolean }) => El[], state: string): Where | undefined {
+    const elements = state.startsWith('invalid')
+        ? drawn({ error: 'Too many' })
+        : state === 'disabled'
+          ? drawn({ disabled: true })
+          : drawn({})
+    const frame = typedFrame(elements)
+    if (frame === undefined) return undefined
+    const input = elements.find((element) => element.tag === 'input')
+    return {
+        layers: [classesOf(frame)],
+        on: state.endsWith('focus') ? ['focus-within'] : [],
+        around: ancestors(frame),
+        focusable: focusable(input),
+    }
+}
+
+/** A typed field's frame at a size; its text from md up, where the phone's 16 gives way to the size's own. */
+function typedSizeWhere(drawn: (props: { size?: 'xs' | 'sm' | 'md' }) => El[], size: string, key: string): Where | undefined {
+    if (!FIELD_SIZES.includes(size)) return undefined
+    const frame = typedFrame(drawn({ size: size as 'xs' | 'sm' | 'md' }))
+    return frame === undefined ? undefined : { layers: [classesOf(frame)], on: key === 'text' ? ['md'] : [], around: ancestors(frame) }
 }
 
 const NUMBER_FIELD_ADAPTER: Adapter = {
@@ -14963,9 +15183,23 @@ const NUMBER_FIELD_ADAPTER: Adapter = {
         size: FIELD_SIZES,
         issuePlacement: propValues(source('components/Field.tsx'), 'FieldProps', 'issuePlacement'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size === 'frameButton') {
+            const drawn = numberField({ stepper: true })
+            const plus = byLabel(drawn, NUMBER_FIELD_WORDS.increase)
+            return key === 'icon' ? pieceWhere(iconOf(drawn, plus)) : pieceWhere(plus)
+        }
+        return typedSizeWhere(numberField, size, key)
+    },
+    paint: (_, name, state) => {
+        if (name === 'control') return typedFrameWhere(numberField, state)
+        const drawn = numberField({ stepper: true, prefix: '$', suffix: 'ms' })
+        if (name === 'prefix' && state === 'rest') return pieceWhere(byText(drawn, 'span', '$'))
+        if (name === 'suffix' && state === 'rest') return pieceWhere(byText(drawn, 'span', 'ms'))
+        if (name === 'stepper') return pieceWhere(byLabel(drawn, NUMBER_FIELD_WORDS.increase), state === 'hover' ? ['hover'] : [])
+        return undefined
+    },
+    effect: (state) => typedFrameWhere(numberField, state),
     keys: {
         'ArrowUp, ArrowDown (the input has focus)': () => {
             const up = numberAfter('ArrowUp', true)
@@ -15019,9 +15253,19 @@ const moneyAfter = (key: string, shiftKey = false): number | null | undefined =>
     return told
 }
 
+const moneyField = (props: Partial<Parameters<typeof MoneyField>[0]> = {}) =>
+    draw(MoneyField, { id: 'm', label: 'Cap', currency: 'USD', defaultValue: 500, ...props })
+
 const MONEY_FIELD_ADAPTER: Adapter = {
     ...NUMBER_FIELD_ADAPTER,
     options: { size: FIELD_SIZES, display: fieldDisplays(MONEY_FIELD) },
+    size: (size, key) => typedSizeWhere(moneyField, size, key),
+    paint: (_, name, state) => {
+        if (name === 'control') return typedFrameWhere(moneyField, state)
+        if (name === 'mark' && state === 'rest') return pieceWhere(byText(moneyField(), 'span', '$'))
+        return undefined
+    },
+    effect: (state) => typedFrameWhere(moneyField, state),
     keys: {
         'ArrowUp, ArrowDown (the input has focus)': () => {
             const up = moneyAfter('ArrowUp', true)
@@ -15059,8 +15303,14 @@ const MONEY_ADAPTER: Adapter = {
     complete: ['MONEY_WORDS'],
     words: { was: ['MONEY_WORDS.was', (said: (was: string, now: string) => string, fill) => said(String(fill.was), String(fill.now))] },
     options: { display: moneyUnion('MoneyDisplay'), sign: moneyUnion('MoneySign') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size) => (size === 'former' ? pieceWhere(draw(Money, { value: 7200, was: 9000, currency: 'USD' })[0]) : undefined),
+    paint: (_, name, state) => {
+        const lowered = draw(Money, { value: 7200, was: 9000, currency: 'USD' })
+        if (name === 'sum' && state === 'rest') return pieceWhere(draw(Money, { value: 7200, currency: 'USD' })[0])
+        if (name === 'sum' && state === 'former') return pieceWhere(byText(lowered, 'span', '$72.00'))
+        if (name === 'former' && state === 'rest') return pieceWhere(lowered.find((element) => element.tag === 's'))
+        return undefined
+    },
     effect: () => skip('money states no effects'),
     keys: {},
     more: () => {
@@ -15087,13 +15337,57 @@ const MONEY_ADAPTER: Adapter = {
     },
 }
 
+/** Line items with a detail, a credit and a note, and their pieces. */
+const lineItemsPieces = once(() => {
+    const drawn = draw(LineItems, {
+        items: [
+            { label: 'Worker hours', amount: 5040, detail: '12 h at $4.20' },
+            { label: 'Credit', amount: -1000 },
+        ],
+        currency: 'USD',
+        note: 'Billed monthly',
+    })
+    const rows = drawn.filter((element) => element.tag === 'div' && classesOf(element).includes('grid-cols-subgrid'))
+    const sums = drawn.filter((element) => element.tag === 'dd')
+    return {
+        rows,
+        label: byText(drawn, 'span', 'Worker hours'),
+        detail: byText(drawn, 'span', '12 h at $4.20'),
+        amount: sums[0],
+        credit: sums[1],
+        total: rows.at(-1),
+        note: byText(drawn, 'p', 'Billed monthly'),
+    }
+})
+
 const LINE_ITEMS_ADAPTER: Adapter = {
     wordObjects: { LINE_ITEMS_WORDS },
     complete: ['LINE_ITEMS_WORDS'],
     words: { total: 'LINE_ITEMS_WORDS.total' },
     options: { display: moneyUnion('MoneyDisplay') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        const { rows } = lineItemsPieces()
+        if (size === 'list') return pieceWhere(rows[0])
+        // The total's 10 is its padding below the rule alone (pt-), which the size readers do not take: read under more.
+        if (size === 'total' && key === 'padY') return skip('the padding below the rule alone: checked under more')
+        return undefined
+    },
+    paint: (_, name, state) => {
+        const pieces = lineItemsPieces()
+        if (name === 'amount') return pieceWhere(state === 'credit' ? pieces.credit : pieces.amount)
+        if (state !== 'rest') return undefined
+        return pieceWhere(
+            name === 'label'
+                ? pieces.label
+                : name === 'detail'
+                  ? pieces.detail
+                  : name === 'total'
+                    ? pieces.total
+                    : name === 'note'
+                      ? pieces.note
+                      : undefined,
+        )
+    },
     effect: () => skip('line items state no effects'),
     keys: {},
     more: () => {
@@ -15108,6 +15402,11 @@ const LINE_ITEMS_ADAPTER: Adapter = {
         return [
             check('options.items (a credit in good-ink)', 'true', String(/\btext-good-ink\b/.test(classesOf(sums[1])))),
             check('options.total (the lines’ sum by default)', '$40.40', sums[2]?.text),
+            check(
+                'sizes.total.padY (below the rule)',
+                String(SPECS.get('line-items')?.sizes?.total?.padY),
+                lengthOn(lineItemsPieces().total, lengthOf('pt-')),
+            ),
         ]
     },
 }
@@ -15115,6 +15414,26 @@ const LINE_ITEMS_ADAPTER: Adapter = {
 // One-time code field
 
 const ONE_TIME_CODE_FIELD = source('components/OneTimeCodeField.tsx')
+
+/** A one-time code field in two groups of three, and its pieces: the row, a group, its first place, the separator and the input. */
+function oneTimeCodePieces(props: Partial<Parameters<typeof OneTimeCodeField>[0]> = {}) {
+    const drawn = draw(OneTimeCodeField, { id: 'code', label: 'Code', groups: [3, 3], ...props })
+    return {
+        row: drawn.find((element) => classesOf(element).includes('cn-input-otp')),
+        group: drawn.find((element) => element.attrs['data-slot'] === 'input-otp-group'),
+        place: drawn.find((element) => element.attrs['data-slot'] === 'input-otp-slot'),
+        separator: drawn.find((element) => element.attrs['data-slot'] === 'input-otp-separator'),
+        input: drawn.find((element) => element.tag === 'input'),
+    }
+}
+
+/** The variants each of the places' states turns on. */
+const ONE_TIME_CODE_ON: Record<string, string[]> = {
+    rest: [],
+    active: ['data-[active=true]'],
+    invalid: ['aria-invalid'],
+    'invalid+active': ['aria-invalid', 'data-[active=true]'],
+}
 
 const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
     wordObjects: { FIELD_WORDS },
@@ -15137,9 +15456,34 @@ const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
         requiredMark: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'requiredMark'),
         issuePlacement: propValues(ONE_TIME_CODE_FIELD, 'OneTimeCodeFieldProps', 'issuePlacement'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        const pieces = oneTimeCodePieces()
+        if (size === 'place')
+            // A group is rounded as one box: its first and last places take its corners (checked under more).
+            return pieceWhere(key === 'radius' ? pieces.group : pieces.place)
+        if (size === 'row') return key === 'icon' ? pieceWhere(pieces.separator, SIZE_ON.icon) : pieceWhere(pieces.row)
+        return undefined
+    },
+    paint: (_, name, state) => {
+        if (name === 'separator') return state === 'rest' ? pieceWhere(oneTimeCodePieces().separator) : undefined
+        if (name !== 'places') return undefined
+        if (state === 'disabled') {
+            const { row } = oneTimeCodePieces({ disabled: true })
+            return row === undefined ? undefined : { layers: [classesOf(row)], on: ['has-disabled'], around: ancestors(row) }
+        }
+        const on = ONE_TIME_CODE_ON[state]
+        if (on === undefined) return undefined
+        const { group, place } = oneTimeCodePieces(state.startsWith('invalid') ? { error: 'That code is wrong' } : {})
+        // The group's corners, under the place's own edge and ring.
+        return place === undefined ? undefined : { layers: [classesOf(group), classesOf(place)], on, around: ancestors(place) }
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        const { row, input } = oneTimeCodePieces({ disabled: true })
+        return row === undefined || input === undefined
+            ? undefined
+            : { layers: [classesOf(row), classesOf(input)], on: ['has-disabled', 'disabled'], around: ancestors(row) }
+    },
     keys: {
         Tab: () =>
             live(createElement(OneTimeCodeField, { id: 'code', label: 'Code' }), (box) => {
@@ -15172,20 +15516,60 @@ const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
                     'true',
                     String((box.textContent ?? '').includes('That code is wrong')),
                 ),
+                check(
+                    "sizes.place.radius (a group's first and last places rounded at their outer corners)",
+                    'true',
+                    String(
+                        /\bfirst:rounded-l-control\b/.test(classesOf(oneTimeCodePieces().place)) &&
+                            /\blast:rounded-r-control\b/.test(classesOf(oneTimeCodePieces().place)),
+                    ),
+                ),
             ]
         }),
 }
 
 // Phone number
 
+/** A link's underline (`decoration-*`) read as the rule the paint check reads: its color as a border's. */
+const underlineAsRule = (classes: string) =>
+    classes
+        .split(/\s+/)
+        .map((token) => {
+            const { mods, name } = utility(token)
+            const color = /^decoration-(.+)$/.exec(name)?.[1]
+            return color === undefined || ['dotted', 'solid', 'dashed', 'wavy', 'double'].includes(color)
+                ? token
+                : [...mods, `border-${color}`].join(':')
+        })
+        .join(' ')
+
+/** A linked phone number's pieces: the link and its glyph. */
+function phoneNumberPieces() {
+    const drawn = draw(PhoneNumber, { value: '+47 22 33 44 55' })
+    return { link: drawn.find((element) => element.tag === 'a'), glyph: drawn.find((element) => element.tag === 'svg') }
+}
+
+const PHONE_NUMBER_ON: Record<string, string[]> = { rest: [], hover: ['hover'], focus: ['focus-visible'] }
+
 const PHONE_NUMBER_ADAPTER: Adapter = {
     wordObjects: { PHONE_NUMBER_WORDS },
     complete: ['PHONE_NUMBER_WORDS'],
     words: { call: ['PHONE_NUMBER_WORDS.call', (said: (phone: string) => string, fill) => said(String(fill.phone))] },
     options: {},
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'link') return undefined
+        const { link, glyph } = phoneNumberPieces()
+        if (key === 'icon') return pieceWhere(glyph)
+        return pieceWhere(link, key === 'phoneHitHeight' ? SIZE_ON.phoneHitHeight : [])
+    },
+    paint: (_, name, state) => {
+        const { link, glyph } = phoneNumberPieces()
+        if (name === 'glyph') return state === 'rest' ? pieceWhere(glyph) : undefined
+        const on = PHONE_NUMBER_ON[state]
+        if (name !== 'link' || on === undefined || link === undefined) return undefined
+        return { layers: [underlineAsRule(classesOf(link))], on, around: ancestors(link) }
+    },
+    effect: () => skip('the phone number states no effects'),
     keys: {
         // A native link: a browser follows it on Enter.
         'Enter (the link has focus)': () => {
@@ -15201,6 +15585,12 @@ const PHONE_NUMBER_ADAPTER: Adapter = {
             check('options.href (the tel: address, its separators taken out)', 'tel:+4722334455', link?.attrs.href),
             check('words.call (the link named for a screen reader)', 'Call +47 (22) 33-44.55', link?.attrs['aria-label']),
             check('options.plain (no link)', '0', String(plain.filter((element) => element.tag === 'a').length)),
+            check(
+                'pieces.link.rest.rule (dotted, 2 under the baseline)',
+                'dotted 2',
+                `${/\bdecoration-dotted\b/.test(classesOf(link)) ? 'dotted' : 'not dotted'} ${String(/\bunderline-offset-(\d+)\b/.exec(classesOf(link))?.[1])}`,
+            ),
+            check('pieces.link.hover.rule (solid)', 'true', String(/\bhover:decoration-solid\b/.test(classesOf(link)))),
         ]
     },
 }
@@ -15208,6 +15598,20 @@ const PHONE_NUMBER_ADAPTER: Adapter = {
 // Code readout
 
 const CODE_READOUT = source('components/CodeReadout.tsx')
+
+/** A code readout and its pieces: the container, the label's line, the expired word, the code and the note. */
+function codeReadoutPieces(props: Partial<Parameters<typeof CodeReadout>[0]> = {}) {
+    const drawn = draw(CodeReadout, { value: '481226', label: 'Pairing code', note: 'Type it on the other screen', ...props })
+    const container = drawn[0]
+    const row = drawn.find((element) => element.parent === container)
+    return {
+        container,
+        label: drawn.find((element) => element.parent === row && element.tag === 'span'),
+        expired: byText(drawn, 'span', CODE_READOUT_WORDS.expired),
+        code: drawn.find((element) => element.attrs['aria-hidden'] !== undefined && /\bfont-mono\b/.test(classesOf(element))),
+        note: byText(drawn, 'span', 'Type it on the other screen'),
+    }
+}
 
 const CODE_READOUT_ADAPTER: Adapter = {
     wordObjects: { CODE_READOUT_WORDS },
@@ -15217,9 +15621,21 @@ const CODE_READOUT_ADAPTER: Adapter = {
         size: propValues(CODE_READOUT, 'CodeReadoutProps', 'size'),
         variant: propValues(CODE_READOUT, 'CodeReadoutProps', 'variant'),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size === 'tile') return pieceWhere(codeReadoutPieces({ variant: 'tile' }).container)
+        if (size !== 'md' && size !== 'lg') return undefined
+        const pieces = codeReadoutPieces({ size })
+        return pieceWhere(key === 'text' ? pieces.code : pieces.container)
+    },
+    paint: (_, name, state) => {
+        if (name === 'tile') return state === 'rest' ? pieceWhere(codeReadoutPieces({ variant: 'tile' }).container) : undefined
+        if (name === 'code' && state === 'expired') return pieceWhere(codeReadoutPieces({ expired: true }).code)
+        if (state !== 'rest') return undefined
+        if (name === 'expired') return pieceWhere(codeReadoutPieces({ expired: true }).expired)
+        const pieces = codeReadoutPieces()
+        return pieceWhere(name === 'label' ? pieces.label : name === 'code' ? pieces.code : name === 'note' ? pieces.note : undefined)
+    },
+    effect: () => skip('the code readout states no effects'),
     keys: {
         // CopyButton's native button: a browser presses it on Enter and Space.
         'Enter, Space (the copy button has focus)': () => {
@@ -15247,6 +15663,22 @@ const CODE_READOUT_ADAPTER: Adapter = {
             ),
             check('options.expired (no copy button)', '0', String(expired.filter((element) => element.tag === 'button').length)),
             check('options.expired (the word beside the label)', 'Expired', byText(expired, 'span', CODE_READOUT_WORDS.expired)?.text),
+            ...((tile) => [
+                check(
+                    'pieces.label.rest (foreground at text.label in a tile)',
+                    'foreground text.label',
+                    `${String(resolve([classesOf(tile.label)], [], READ.ink))} text.${String(resolve([classesOf(tile.label)], [], READ.size))}`,
+                ),
+                check('anatomy.code (4 more above it in a tile)', '4', lengthOn(tile.code, lengthOf('mt-'))),
+            ])(codeReadoutPieces({ variant: 'tile' })),
+            check(
+                'anatomy.expired (text.xs at 450)',
+                'text.xs 450',
+                ((word) =>
+                    `text.${String(resolve([classesOf(word)], [], READ.size))} ${String(resolve([classesOf(word)], [], READ.weight))}`)(
+                    codeReadoutPieces({ expired: true }).expired,
+                ),
+            ),
         ]
     },
 }
@@ -15254,6 +15686,27 @@ const CODE_READOUT_ADAPTER: Adapter = {
 // Countdown
 
 const COUNTDOWN = source('components/Countdown.tsx')
+
+/** A two-minute countdown drawn at a moment in a shape, and its pieces: the container, the label, the time, the track and the fill. */
+function countdownPieces(now: string, shape: 'bar' | 'ring' = 'bar') {
+    const drawn = draw(Countdown, { start: '2026-11-02T09:00:00Z', end: '2026-11-02T09:02:00Z', now, label: 'Code works for', shape })
+    const track = drawn.find((element) => element.attrs.role === 'progressbar')
+    return {
+        container: drawn[0],
+        label: byText(drawn, 'span', 'Code works for'),
+        time: drawn.find((element) => /\btabular-nums\b/.test(classesOf(element))),
+        track,
+        fill: drawn.find((element) => element.parent === track),
+        circles: drawn.filter((element) => element.tag === 'circle'),
+    }
+}
+
+/** A moment in each of the countdown's states. */
+const COUNTDOWN_AT: Record<string, string> = {
+    rest: '2026-11-02T09:01:18Z',
+    critical: '2026-11-02T09:01:55Z',
+    ended: '2026-11-02T09:03:00Z',
+}
 
 const COUNTDOWN_ADAPTER: Adapter = {
     wordObjects: { COUNTDOWN_WORDS },
@@ -15263,9 +15716,30 @@ const COUNTDOWN_ADAPTER: Adapter = {
         ended: 'COUNTDOWN_WORDS.ended',
     },
     options: { shape: propValues(COUNTDOWN, 'CountdownProps', 'shape') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'bar' && size !== 'ring') return undefined
+        const pieces = countdownPieces(COUNTDOWN_AT.rest, size)
+        if (key === 'text') return pieceWhere(pieces.label)
+        if (key === 'height' || key === 'icon') return pieceWhere(pieces.track)
+        return pieceWhere(pieces.container)
+    },
+    paint: (_, name, state) => {
+        const at = COUNTDOWN_AT[state]
+        if (at === undefined) return undefined
+        const pieces = countdownPieces(at)
+        return pieceWhere(
+            name === 'time'
+                ? pieces.time
+                : name === 'label'
+                  ? pieces.label
+                  : name === 'track'
+                    ? pieces.track
+                    : name === 'fill'
+                      ? pieces.fill
+                      : undefined,
+        )
+    },
+    effect: () => skip('the countdown states no effects'),
     keys: {},
     more: () => {
         const at = (now: string) =>
@@ -15284,6 +15758,22 @@ const COUNTDOWN_ADAPTER: Adapter = {
                 `${String(tone(running))} ${String(tone(critical))}`,
             ),
             check('words.ended (in place of the time)', 'Time is up', meter(ended)?.attrs['aria-valuetext']),
+            ...((pieces) => [
+                check('anatomy.container (the label and the time 12 apart)', '12', lengthOn(pieces.label?.parent, READ.gap)),
+                check(
+                    'anatomy.time (text.sm at 450)',
+                    'text.sm 450',
+                    `text.${String(resolve([classesOf(pieces.time)], [], READ.size))} ${String(resolve([classesOf(pieces.time)], [], READ.weight))}`,
+                ),
+                check('anatomy.track (fully rounded)', 'radius-full', resolve([classesOf(pieces.track)], [], READ.radius)),
+            ])(countdownPieces(COUNTDOWN_AT.rest)),
+            ...((rest, urgent) => [
+                check(
+                    'anatomy.track (ring: its stroke 2 in muted, the fill in primary, critical in the last seconds)',
+                    '2 stroke-muted stroke-primary stroke-critical',
+                    `${String(rest.circles[0]?.attrs['stroke-width'])} ${classesOf(rest.circles[0])} ${classesOf(rest.circles[1])} ${classesOf(urgent.circles[1])}`,
+                ),
+            ])(countdownPieces(COUNTDOWN_AT.rest, 'ring'), countdownPieces(COUNTDOWN_AT.critical, 'ring')),
         ]
     },
 }
@@ -15912,8 +16402,8 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
         display: fieldDisplays(MONEY_CHOICE_FIELD),
         variant: [...(/export type SegmentedVariant = ([^\n]+)/.exec(SEGMENTED)?.[1].matchAll(/'(\w+)'/g) ?? [])].map((match) => match[1]),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('it has no sizes of its own: its options are parts/segmented at md'),
+    paint: () => skip('it paints nothing of its own: its options are parts/segmented'),
     effect: () => skip('the money choice field states no effects'),
     keys: {
         // The options are Segmented's native buttons, each in the tab order, then the typed field's input.
@@ -15937,6 +16427,9 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
                 '0',
                 String(chosen.filter((element) => element.attrs['aria-pressed'] === 'true').length),
             ),
+            ...layoutChecks('money-choice-field', {
+                otherGap: () => numberIn(MONEY_CHOICE_FIELD, /<MoneyField[\s\S]*?className="mt-(\d+(?:\.\d+)?)"/, 'step'),
+            }),
         ]
     },
 }
@@ -15945,13 +16438,35 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
 
 const SLIDER_FIELD = source('components/SliderField.tsx')
 
+const sliderField = (props: { size?: 'xs' | 'sm' | 'md'; inline?: boolean; editable?: boolean } = {}) =>
+    draw(SliderField, { id: 's', label: 'Gain', value: 40, max: 100, onValueChange: noop, ...props })
+const sliderRoot = (elements: El[]) => elements.find((element) => element.attrs['data-slot'] === 'slider-field')
+
 const SLIDER_FIELD_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
     words: {},
     options: { size: FIELD_SIZES },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        const drawn = sliderField()
+        if (size === 'track')
+            return pieceWhere(
+                drawn.find((element) => element.attrs['data-slot'] === 'slider-track'),
+                ['data-horizontal'],
+            )
+        if (size === 'thumb') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'slider-thumb'))
+        const box = /^box-(xs|sm|md)$/.exec(size)?.[1] as 'xs' | 'sm' | 'md' | undefined
+        if (box === undefined) return undefined
+        const frame = typedFrame(sliderField({ size: box, editable: true }))
+        return frame === undefined ? undefined : { layers: [classesOf(frame)], on: key === 'text' ? ['md'] : [] }
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const drawn = sliderField()
+        if (name === 'slider') return pieceWhere(drawn.find((element) => element.attrs['data-slot'] === 'slider-track'))
+        if (name === 'value') return pieceWhere(byText(drawn, 'span', '40'))
+        return undefined
+    },
     effect: () => skip('the slider field states no effects'),
     keys: {
         // Base UI's slider takes these on its thumb.
@@ -15969,7 +16484,21 @@ const SLIDER_FIELD_ADAPTER: Adapter = {
     },
     more: () => [
         check('options.size.default', 'md', /size = '(\w+)'/.exec(SLIDER_FIELD)?.[1]),
-        check('layout.sliderMinWidth (min-w-20)', 'true', String(SLIDER_FIELD.includes('min-w-20'))),
+        ...layoutChecks('slider-field', {
+            stackGap: () => lengthOn(sliderRoot(sliderField()), READ.gap),
+            inlineGap: () => lengthOn(sliderRoot(sliderField({ inline: true })), READ.gap),
+            editableGap: () => lengthOn(sliderRoot(sliderField({ inline: true, editable: true })), READ.gap),
+            valueWidth: () =>
+                lengthOn(
+                    sliderField({ inline: true }).find((element) => element.tag === 'span' && element.text === '40'),
+                    READ.width,
+                ),
+            sliderMinWidth: () =>
+                lengthOn(
+                    sliderField({ inline: true }).find((element) => classesOf(element).includes('flex-1')),
+                    READ.minWidth,
+                ),
+        }),
     ],
 }
 
@@ -15998,6 +16527,8 @@ const vectorAfter = (key: string, shiftKey = false): number[][] => {
     return told
 }
 
+const vectorTag = () => draw(VectorField, { id: 'v', label: 'Position' }).find((element) => element.attrs['data-axis'] === 'x')
+
 const VECTOR_FIELD_ADAPTER: Adapter = {
     wordObjects: { VECTOR_FIELD_WORDS },
     complete: ['VECTOR_FIELD_WORDS'],
@@ -16006,9 +16537,17 @@ const VECTOR_FIELD_ADAPTER: Adapter = {
         axes: [...(/export type VectorAxes = ([^\n]+)/.exec(VECTOR_FIELD)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
         size: FIELD_SIZES,
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) =>
+        typedSizeWhere((props) => draw(VectorField, { id: 'v', label: 'Position', defaultValue: [1, 2, 3], ...props }), size, key),
+    paint: (group, name, state) => {
+        if (group !== 'variants' || state !== 'rest') return undefined
+        const drawn = draw(VectorField, { id: 'v', label: 'Position', axes: 'xyzw', defaultValue: [1, 2, 3, 4] })
+        return pieceWhere(drawn.find((element) => element.attrs['data-axis'] === name))
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        return typedFrameWhere(() => draw(VectorField, { id: 'v', label: 'Position', defaultValue: [1, 2, 3], disabled: true }), state)
+    },
     keys: {
         "ArrowUp, ArrowDown (an axis's field has focus)": () => {
             const up = vectorAfter('ArrowUp', true).at(-1)?.join(' ')
@@ -16028,6 +16567,12 @@ const VECTOR_FIELD_ADAPTER: Adapter = {
         check('options.axes.default', 'xyz', /axes = '(\w+)'/.exec(VECTOR_FIELD)?.[1]),
         check('options.step.default', '0.1', /step = ([\d.]+)/.exec(VECTOR_FIELD)?.[1]),
         check('options.size.default', 'md', /size = '(\w+)'/.exec(VECTOR_FIELD)?.[1]),
+        ...layoutChecks('vector-field', {
+            gap: () => lengthOn(draw(VectorField, { id: 'v', label: 'Position' })[0], READ.gap),
+            tagWidth: () => lengthOn(vectorTag(), READ.width),
+            scrubSlop: () => /SCRUB_SLOP = (\d+)/.exec(source('hooks/use-scrub.shared.ts'))?.[1],
+            phoneTagWidth: () => resolve(under([classesOf(vectorTag())], 'max-md'), ['max-md'], READ.width),
+        }),
     ],
 }
 
@@ -17482,22 +18027,67 @@ const callStageScrolls = (): true | string =>
         ? true
         : 'the filled stage does not take focus to scroll'
 
+/** A stage of two people and a bar, held or filled, and its pieces: the stage, its scrolling box, the tiles' grid and the bar's room. */
+function callStagePieces(fill = false) {
+    const drawn = draw(CallStage, {
+        fill,
+        bar: createElement('span', {}, 'bar'),
+        children: [createElement('span', { key: 'ada' }, 'ada'), createElement('span', { key: 'grace' }, 'grace')],
+    })
+    const scroll = drawn.find((element) => element.attrs['data-slot'] === 'call-stage-scroll')
+    return {
+        stage: drawn.find((element) => element.attrs['data-slot'] === 'call-stage'),
+        scroll,
+        tiles: drawn.find((element) => element.parent === scroll && /\bgrid\b/.test(classesOf(element))),
+        bar: drawn.find((element) => element.attrs['data-slot'] === 'call-stage-bar'),
+    }
+}
+
 const CALL_STAGE_ADAPTER: Adapter = {
     wordObjects: { CALL_STAGE_WORDS },
     complete: ['CALL_STAGE_WORDS'],
     words: { label: 'CALL_STAGE_WORDS.label' },
     options: {},
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        const pieces = callStagePieces()
+        if (size === 'column') return skip("the least width is in the grid's track, a style: read in more")
+        // The bar stands in the stage's padding, so its distance from the sides and the foot is the stage's own.
+        if (size === 'bar') return pieceWhere(pieces.scroll)
+        if (key === 'radius') return pieceWhere(pieces.stage)
+        return pieceWhere(key === 'gap' ? pieces.tiles : pieces.scroll)
+    },
+    paint: (_, name, state) => {
+        if (name !== 'container') return undefined
+        if (state === 'focus') return pieceWhere(callStagePieces(true).scroll, ['focus-visible'])
+        return pieceWhere(callStagePieces().stage)
+    },
+    effect: () => skip('the call stage states no effects'),
     keys: {
         'Tab (fill)': callStageScrolls,
         'ArrowUp, ArrowDown (the filled stage has focus)': callStageScrolls,
         'PageUp, PageDown, Space (the filled stage has focus)': callStageScrolls,
         'Home, End (the filled stage has focus)': callStageScrolls,
     },
+    more: () => {
+        const held = callStagePieces()
+        const filled = callStagePieces(true)
+        return [
+            check(
+                'sizes.column.width (the least width of a column, in the grid track)',
+                '160',
+                numberIn(held.tiles?.attrs.style ?? '', /minmax\(max\(min\(([\d.]+)rem/, 'rem'),
+            ),
+            check('sizes.bar.padY (12 between the last row and the bar)', '12', lengthOn(held.bar, lengthOf('pt-'))),
+            check('sizes.bar.padY (12 above the foot while the tiles scroll)', '12', lengthOn(held.bar, lengthOf('bottom-'))),
+            check('sizes.stage.radius (none with fill)', 'none', resolve([classesOf(filled.stage)], [], READ.radius) ?? 'none'),
+            check('anatomy.container (the dark scheme in either scheme)', 'true', String(/(^|\s)dark(\s|$)/.test(classesOf(held.stage)))),
+        ]
+    },
 }
 
+/** A badge for line R10, drawn with the props given. */
+const lineBadge = (props: Partial<Parameters<typeof LineBadge>[0]> = {}) => draw(LineBadge, { code: 'R10', ...props })[0]
+const isLineSize = (size: string): size is 'sm' | 'md' | 'lg' => size === 'sm' || size === 'md' || size === 'lg'
 const LINE_BADGE_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -17511,10 +18101,67 @@ const LINE_BADGE_ADAPTER: Adapter = {
         ],
         size: [...(/export type LineBadgeSize = ([^\n]+)/.exec(LINE_BADGE)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        if (!isLineSize(size)) return undefined
+        if (key === 'text') return skip('the code at 500, a plain size at a weight of its own: checked under more')
+        return pieceWhere(lineBadge({ size }))
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        if (name === 'none') return pieceWhere(lineBadge())
+        const hue = /^hue-(.+)$/.exec(name)?.[1]
+        if (hue === undefined) return undefined
+        return pieceWhere(lineBadge({ hue: (/^\d$/.test(hue) ? Number(hue) : hue) as LineHue }))
+    },
     effect: () => skip('the line badge states no effects'),
     keys: {},
+    more: () => [
+        ...(['sm', 'md', 'lg'] as const).map((size) => {
+            const badge = lineBadge({ size })
+            const where = pieceWhere(badge)
+            const wanted = String(SPECS.get('line-badge')?.sizes?.[size]?.text)
+            return check(`sizes.${size}.text (at 500)`, wanted, where === undefined ? undefined : roleOf(where, [], wanted, '500'))
+        }),
+        check('anatomy.container (its code at 500)', '500', resolve([classesOf(lineBadge())], [], READ.weight)),
+    ],
+}
+
+/** A board of a departure on time, one cancelled, one in the critical tone and more left out, and its pieces. */
+function departureBoardPieces(size: 'md' | 'lg' = 'md') {
+    const drawn = draw(DepartureBoard, {
+        size,
+        clock: '12:04',
+        more: 3,
+        departures: [
+            { id: 'one', time: '12:05', line: { code: 'R10', hue: 1 }, destination: 'Harbor', via: ['Juniper', 'Larkspur'], track: '2' },
+            { id: 'two', time: '12:10', line: { code: 'R11', hue: 2 }, destination: 'Juniper', status: 'cancelled', note: 'Bus instead' },
+            { id: 'three', time: '12:15', destination: 'Larkspur', status: 'changed', tone: 'critical', track: '4' },
+        ],
+    })
+    const row = (id: number) => drawn.filter((element) => element.attrs['data-slot'] === 'departure')[id]
+    const inRow = (index: number, found: (element: El) => boolean) => {
+        const at = row(index)
+        return at === undefined ? undefined : drawn.find((element) => within(element, at) && found(element))
+    }
+    const rows = drawn.find((element) => element.attrs['data-slot'] === 'departure-board-rows')
+    return {
+        board: drawn.find((element) => element.attrs['data-slot'] === 'departure-board'),
+        grid: drawn.find((element) => element.parent?.attrs['data-slot'] === 'departure-board'),
+        head: drawn.find((element) => element.attrs['data-slot'] === 'departure-board-head'),
+        rows,
+        row: row(0),
+        time: inRow(0, (element) => element.parent === row(0) && element.tag === 'span'),
+        via: inRow(
+            0,
+            (element) => element.text.startsWith(DEPARTURE_BOARD_WORDS.via) && /\btext-muted-foreground\b/.test(classesOf(element)),
+        ),
+        status: inRow(1, (element) => element.attrs['aria-hidden'] !== undefined && element.text === DEPARTURE_BOARD_WORDS.cancelled),
+        statusCritical: inRow(2, (element) => element.attrs['aria-hidden'] !== undefined && element.text === DEPARTURE_BOARD_WORDS.changed),
+        mark: inRow(1, (element) => element.attrs['data-slot'] === 'departure-mark'),
+        markCritical: inRow(2, (element) => element.attrs['data-slot'] === 'departure-mark'),
+        more: drawn.find((element) => element.attrs['data-slot'] === 'departure-board-more'),
+        empty: draw(DepartureBoard, { departures: [] }).find((element) => element.tag === 'p'),
+    }
 }
 
 const DEPARTURE_BOARD_ADAPTER: Adapter = {
@@ -17536,10 +18183,60 @@ const DEPARTURE_BOARD_ADAPTER: Adapter = {
             (match) => match[1],
         ),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'md' && size !== 'lg') return undefined
+        const pieces = departureBoardPieces(size)
+        return pieceWhere(key === 'gap' ? pieces.grid : key === 'text' ? pieces.time : pieces.row)
+    },
+    paint: (_, name, state) => {
+        const pieces = departureBoardPieces()
+        const critical = state === 'critical'
+        switch (name) {
+            case 'container':
+                return pieceWhere(pieces.board)
+            case 'head':
+                return pieceWhere(pieces.head)
+            case 'row':
+                return pieceWhere(pieces.rows)
+            case 'status':
+                return pieceWhere(critical ? pieces.statusCritical : pieces.status)
+            case 'mark':
+                return pieceWhere(critical ? pieces.markCritical : pieces.mark)
+            case 'via':
+                return pieceWhere(pieces.via)
+            case 'empty':
+                return pieceWhere(pieces.empty)
+            case 'more':
+                return pieceWhere(pieces.more)
+            default:
+                return undefined
+        }
+    },
     effect: () => skip('the departure board states no effects'),
     keys: {},
+    more: () => {
+        const pieces = departureBoardPieces()
+        return [check('states.critical (its mark pulsing)', 'true', String(/\banimate-live\b/.test(classesOf(pieces.markCritical))))]
+    },
+}
+
+/** A notice of each kind, and its pieces: the mark, the folded times, a section's head and a link out. */
+function serviceNoticePieces(kind: 'incident' | 'work' | 'planned' = 'planned') {
+    const base = { title: 'Harbor – Juniper', kind, from: '12:00', to: '18:00', children: 'Closed.' }
+    const folded = draw(ServiceNotice, base)
+    const open = draw(ServiceNotice, {
+        ...base,
+        defaultOpen: true,
+        stations: ['Harbor', 'Juniper'],
+        links: [{ label: 'Trains', href: 'https://example.org/trains' }],
+    })
+    const notice = folded.find((element) => element.attrs['data-slot'] === 'service-notice')
+    return {
+        mark: folded.find((element) => element.parent === notice && element.attrs['aria-hidden'] !== undefined),
+        times: folded.find((element) => element.attrs['data-slot'] === 'unfoldable-summary'),
+        head: open.find((element) => element.tag === 'h3'),
+        link: open.find((element) => element.tag === 'a'),
+    }
 }
 
 const SERVICE_NOTICE_ADAPTER: Adapter = {
@@ -17547,8 +18244,17 @@ const SERVICE_NOTICE_ADAPTER: Adapter = {
     complete: ['SERVICE_NOTICE_WORDS'],
     words: Object.fromEntries(Object.keys(SERVICE_NOTICE_WORDS).map((key) => [key, `SERVICE_NOTICE_WORDS.${key}`])),
     options: { kind: ['incident', 'work', 'planned'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the service notice has no sizes'),
+    paint: (_, name, state) => {
+        if (name === 'mark') {
+            const pieces = serviceNoticePieces(state === 'incident' ? 'incident' : state === 'work' ? 'work' : 'planned')
+            const where = pieceWhere(pieces.mark)
+            return where === undefined ? undefined : { ...where, mark: markOf(pieces.mark) }
+        }
+        const pieces = serviceNoticePieces()
+        if (name === 'link') return pieceWhere(pieces.link, state === 'hover' ? ['hover'] : [])
+        return pieceWhere(name === 'times' ? pieces.times : name === 'head' ? pieces.head : undefined)
+    },
     effect: () => skip('the service notice states no effects'),
     keys: {
         'Enter, Space (its row has focus)': () => {
@@ -17678,6 +18384,24 @@ const ASSET_GRID_ADAPTER: Adapter = {
 /** A sample's `YYYY-MM-DD` as that day's local midnight; the spec's own words are said of Thursday 3 December 2026. */
 const sampleDay = (fill: Record<string, string | number>) => new Date(`${String(fill.date ?? '2026-12-03')}T00:00`)
 
+/** An agenda of today and tomorrow, and its pieces: a day's head, today's date, and the empty line. */
+function agendaPieces() {
+    const today = new Date(2026, 10, 16)
+    const drawn = draw(Agenda, {
+        days: [today, new Date(2026, 10, 17)],
+        now: new Date(2026, 10, 16, 9),
+        emptyDays: 'show',
+        events: [{ id: 'export', title: 'nightly-export', start: new Date(2026, 10, 16, 2), end: new Date(2026, 10, 16, 3) }],
+    })
+    const heads = drawn.filter((element) => element.tag === 'h3')
+    return {
+        head: heads[1],
+        todayHead: heads[0],
+        todayDate: drawn.find((element) => element.parent === heads[0] && element.tag === 'span'),
+        empty: draw(Agenda, { days: [today], events: [] }).find((element) => element.tag === 'p'),
+    }
+}
+
 const AGENDA_ADAPTER: Adapter = {
     wordObjects: { AGENDA_WORDS },
     complete: ['AGENDA_WORDS'],
@@ -17688,8 +18412,17 @@ const AGENDA_ADAPTER: Adapter = {
         empty: 'AGENDA_WORDS.empty',
     },
     options: { emptyDays: ['hide', 'show'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the agenda has no sizes'),
+    paint: (_, name, state) => {
+        const pieces = agendaPieces()
+        if (name === 'empty') return pieceWhere(pieces.empty)
+        if (name !== 'head') return undefined
+        if (state !== 'today') return pieceWhere(pieces.head)
+        // Today's date wears the primary ink, in the head's own classes.
+        return pieces.todayHead === undefined || pieces.todayDate === undefined
+            ? undefined
+            : { layers: [classesOf(pieces.todayHead), classesOf(pieces.todayDate)], on: [], around: ancestors(pieces.todayDate) }
+    },
     effect: () => skip('the agenda states no effects'),
     keys: {
         Tab: () => {
@@ -17754,8 +18487,15 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
         ],
     },
     options: { weekStartsOn: ['0', '1'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the repeat field has no sizes'),
+    paint: (_, name, state) => {
+        const drawn = draw(RepeatField, { id: 'repeat', value: CUSTOM_RULE, onValueChange: () => undefined, first: new Date(2026, 11, 3) })
+        if (name === 'summary') return pieceWhere(drawn.find((element) => element.tag === 'p' && element.attrs['aria-live'] === 'polite'))
+        if (name !== 'weekdays') return undefined
+        return pieceWhere(
+            drawn.find((element) => element.tag === 'button' && element.attrs['aria-pressed'] === (state === 'pressed' ? 'true' : 'false')),
+        )
+    },
     effect: () => skip('the repeat field states no effects'),
     keys: {
         Tab: () => {
@@ -17781,6 +18521,17 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
                 : 'no weekday toggle is a pressed button'
         },
     },
+    more: () => {
+        const drawn = draw(RepeatField, { id: 'repeat', value: CUSTOM_RULE, onValueChange: () => undefined, first: new Date(2026, 11, 3) })
+        const field = drawn.find((element) => element.attrs['data-slot'] === 'repeat-field')
+        const toggle = drawn.find((element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined)
+        const group = drawn.find((element) => element.attrs.role === 'group')
+        return layoutChecks('repeat-field', {
+            gap: () => lengthOn(field, READ.gap),
+            toggle: () => lengthOn(toggle, READ.square),
+            toggleGap: () => lengthOn(group, READ.gap),
+        })
+    },
 }
 
 const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
@@ -17798,8 +18549,8 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
         ],
     },
     options: { action: ['change', 'delete'], defaultScope: ['this', 'following', 'all'] },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
+    size: () => skip('the series scope dialog has no sizes'),
+    paint: () => skip('the series scope dialog paints nothing of its own'),
     effect: () => skip('the series scope dialog states no effects'),
     keys: {
         'ArrowDown, ArrowUp (the choices have focus)': skip(
@@ -17887,6 +18638,24 @@ const liveSwatches = <T>(look: (radios: HTMLElement[], said: string[]) => T) => 
     )
 }
 
+/** A swatch picker at a size with dusk chosen, and its pieces: the grid, a tile not chosen, the chosen tile, and each tile's image. */
+function swatchPieces(size: 'sm' | 'md' | 'lg' = 'md', disabled = false) {
+    const drawn = draw(SwatchPicker, { label: 'Sky', options: SWATCHES, defaultValue: 'dusk', size, disabled })
+    const tiles = drawn.filter((element) => element.attrs['data-slot'] === 'swatch')
+    const chosen = tiles.find((tile) => tile.attrs['aria-checked'] === 'true')
+    const other = tiles.find((tile) => tile.attrs['aria-checked'] !== 'true')
+    const imageOf = (tile: El | undefined) => drawn.find((element) => element.parent === tile && element.tag === 'span')
+    return {
+        grid: drawn.find((element) => element.attrs['data-slot'] === 'swatch-picker'),
+        tile: other,
+        chosen,
+        image: imageOf(other),
+        chosenImage: imageOf(chosen),
+    }
+}
+
+const SWATCH_ON: Record<string, string[]> = { rest: [], hover: ['hover'], focus: ['focus-visible'], chosen: [] }
+
 const SWATCH_PICKER_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -17896,9 +18665,46 @@ const SWATCH_PICKER_ADAPTER: Adapter = {
             (match) => match[1],
         ),
     },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'sm' && size !== 'md' && size !== 'lg') return undefined
+        // The least width is the grid's column (checked under more).
+        if (key === 'width') return skip("a grid column's least width, read from its template under more")
+        return pieceWhere(swatchPieces(size).tile)
+    },
+    paint: (_, name, state) => {
+        const on = SWATCH_ON[state]
+        if (on === undefined) return undefined
+        const pieces = swatchPieces()
+        const chosen = state === 'chosen'
+        if (name === 'tile') return pieceWhere(chosen ? pieces.chosen : pieces.tile, on)
+        if (name === 'image') return pieceWhere(chosen ? pieces.chosenImage : pieces.image, on)
+        return undefined
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        // The grid fades every tile; each tile takes the cursor.
+        const { grid, tile } = swatchPieces('md', true)
+        return tile === undefined
+            ? undefined
+            : { layers: [classesOf(grid), classesOf(tile)], on: ['data-disabled'], around: ancestors(tile) }
+    },
+    more: () => {
+        const pieces = swatchPieces()
+        return [
+            ...(['sm', 'md', 'lg'] as const).map((size) =>
+                check(
+                    `sizes.${size}.width (the grid's least column)`,
+                    String(SPECS.get('swatch-picker')?.sizes?.[size]?.width),
+                    numberIn(classesOf(swatchPieces(size).grid), /minmax\(--spacing\((\d+(?:\.\d+)?)\),1fr\)/, 'step'),
+                ),
+            ),
+            ...layoutChecks('swatch-picker', {
+                gridGap: () => lengthOn(pieces.grid, READ.gap),
+                imageRadius: () => resolve([classesOf(pieces.image)], [], READ.radius),
+            }),
+            check('pieces.tile.chosen.weight (the name at 450)', '450', resolve([classesOf(pieces.chosen)], [], READ.weight)),
+        ]
+    },
     keys: {
         Tab: () =>
             liveSwatches((radios) =>
@@ -17925,6 +18731,26 @@ const COOKIE = { id: 'beam-cookie', label: 'beam_cookie', kind: 'texture' }
 
 const REFERENCE_FIELD = source('components/ReferenceField.tsx')
 
+/** A reference field at a size pointing at the cookie, with its kind's icon, and its pieces: the field, the icon, the clear and pick buttons. */
+function referencePieces(size: 'xs' | 'sm' | 'md' = 'md', disabled = false) {
+    const drawn = draw(ReferenceField, { defaultValue: COOKIE, size, disabled, renderIcon: () => createElement('svg') })
+    const field = drawn.find((element) => element.attrs['data-slot'] === 'reference-field')
+    return {
+        field,
+        icon: drawn.find((element) => element.parent === field && element.attrs['aria-hidden'] !== undefined && element.tag === 'span'),
+        clear: byLabel(drawn, REFERENCE_FIELD_WORDS.clear),
+        pick: byLabel(drawn, REFERENCE_FIELD_WORDS.pick),
+    }
+}
+
+/** The start's inset of a field's classes read as the padX the spec gives (8 in at the start); its end is checked under more. */
+const startPad = (classes: string) =>
+    classes
+        .split(/\s+/)
+        .filter((token) => utility(token).name.startsWith('pl-'))
+        .map((token) => token.replace(/\bpl-/, 'px-'))
+        .join(' ')
+
 const REFERENCE_FIELD_ADAPTER: Adapter = {
     wordObjects: { REFERENCE_FIELD_WORDS, ASYNC_SELECT_WORDS },
     complete: ['REFERENCE_FIELD_WORDS'],
@@ -17941,10 +18767,53 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
         retry: 'ASYNC_SELECT_WORDS.retry',
     },
     options: { size: FIELD_SIZES },
-    more: () => [check('options.size.default', 'md', /size = '(\w+)'/.exec(REFERENCE_FIELD)?.[1])],
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    more: () => [
+        check('options.size.default', 'md', /size = '(\w+)'/.exec(REFERENCE_FIELD)?.[1]),
+        ...(['xs', 'sm', 'md'] as const).map((size) =>
+            check(`sizes.${size}.padX (at the end)`, size === 'xs' ? '1' : '2', lengthOn(referencePieces(size).field, lengthOf('pr-'))),
+        ),
+        check(
+            'sizes.pick (the clear and pick buttons 16 square at xs)',
+            '16',
+            resolve([classesOf(referencePieces('xs').field)], ['[&>button]'], READ.square),
+        ),
+        check('sizes.pick (the clear button as the pick button)', 'density.control-xs', lengthOn(referencePieces().clear, READ.square)),
+        check(
+            'pieces.field.dropOver (the edge dashed)',
+            'true',
+            String(/\bborder-dashed\b/.test(literalAfter(REFERENCE_FIELD, 'coming !== null && '))),
+        ),
+    ],
+    size: (size, key) => {
+        if (size === 'pick') {
+            const { pick } = referencePieces()
+            return pieceWhere(pick, key === 'icon' ? ['[&_svg]'] : [])
+        }
+        if (size !== 'xs' && size !== 'sm' && size !== 'md') return undefined
+        const { field, icon } = referencePieces(size)
+        if (key === 'icon') return pieceWhere(icon, ['[&_svg]'])
+        if (field === undefined) return undefined
+        return { layers: [key === 'padX' ? startPad(classesOf(field)) : classesOf(field)], on: [], around: ancestors(field) }
+    },
+    paint: (_, name, state) => {
+        const pieces = referencePieces()
+        if (name === 'field') {
+            if (pieces.field === undefined) return undefined
+            if (state === 'rest') return pieceWhere(pieces.field)
+            if (state === 'disabled') return pieceWhere(referencePieces('md', true).field)
+            // The drop's look is drawn only while a drag is over the field, inside a drag area.
+            if (state === 'dropOver')
+                return { layers: [classesOf(pieces.field), literalAfter(REFERENCE_FIELD, 'coming !== null && ')], on: [], around: [] }
+            return undefined
+        }
+        if (name === 'icon') return state === 'rest' ? pieceWhere(pieces.icon) : undefined
+        const button = name === 'clear' ? pieces.clear : name === 'pick' ? pieces.pick : undefined
+        if (state === 'rest') return pieceWhere(button)
+        if (state === 'hover') return pieceWhere(button, ['hover'])
+        if (state === 'focus') return pieceWhere(button, ['focus-visible'])
+        return undefined
+    },
+    effect: (state) => (state === 'disabled' ? pieceWhere(referencePieces('md', true).field) : undefined),
     keys: {
         'Enter, Space (the pick button has focus)': () => {
             const pick = draw(ReferenceField, { defaultValue: COOKIE }).find(
@@ -17970,6 +18839,36 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
 
 const SCHEMA_FORM = source('components/schema/SchemaForm.tsx')
 const FIELD_SOURCE = source('components/Field.tsx')
+
+/** A schema form over a job's name (with a description), its retries and its owner, an object, in a layout. */
+function SchemaFormDrawn({ layout }: { layout: 'grid' | 'inline' }) {
+    const form = useSchemaForm(
+        {
+            type: 'object',
+            properties: {
+                name: { type: 'string', title: 'Name', description: 'What the job is called' },
+                retries: { type: 'integer' },
+                owner: { type: 'object', title: 'Owner', properties: { email: { type: 'string' } } },
+            },
+            required: ['name'],
+        },
+        { initial: { name: 'nightly-export', retries: 2, owner: { email: 'ada@example.org' } } },
+    )
+    return createElement(SchemaForm, { form, marks: false, layout })
+}
+
+/** A schema form's pieces in a layout: the form, the grid, the object's box, the name's label, its help and its input. */
+function schemaFormPieces(layout: 'grid' | 'inline' = 'grid') {
+    const drawn = draw(SchemaFormDrawn, { layout })
+    return {
+        form: drawn[0],
+        grid: drawn.find((element) => /\bgrid\b/.test(classesOf(element)) && /@lg:grid-cols-2/.test(classesOf(element))),
+        section: drawn.find((element) => element.tag === 'fieldset'),
+        label: drawn.find((element) => element.tag === 'label' && element.text.startsWith('Name')),
+        help: drawn.find((element) => element.tag === 'p' && element.text === 'What the job is called')?.parent,
+        input: drawn.find((element) => element.tag === 'input' && element.attrs.value === 'nightly-export'),
+    }
+}
 
 const SCHEMA_FORM_ADAPTER: Adapter = {
     wordObjects: { SCHEMA_FORM_WORDS },
@@ -18018,10 +18917,31 @@ const SCHEMA_FORM_ADAPTER: Adapter = {
         marks: 'SCHEMA_FORM_WORDS.marks',
     },
     options: { layout: unionOf(SCHEMA_FORM, 'SchemaFormLayout'), requiredMark: unionOf(FIELD_SOURCE, 'RequiredMark') },
-    size: () => skip('preview'),
-    paint: () => skip('preview'),
-    effect: () => skip('preview'),
+    size: (size, key) => {
+        if (size !== 'row') return undefined
+        // Its text from md up: below it every input's is 16, as a phone needs.
+        return pieceWhere(schemaFormPieces('inline').input, key === 'text' ? ['md'] : [])
+    },
+    paint: (_, name, state) => {
+        if (state !== 'rest') return undefined
+        const pieces = schemaFormPieces()
+        return pieceWhere(name === 'section' ? pieces.section : name === 'label' ? pieces.label : name === 'help' ? pieces.help : undefined)
+    },
+    effect: () => skip('the schema form states no effects'),
     keys: {},
+    more: () => {
+        const grid = schemaFormPieces()
+        const inline = schemaFormPieces('inline')
+        return layoutChecks('schema-form', {
+            gridRowGap: () => lengthOn(grid.grid, lengthOf('gap-y-')),
+            gridColumnGap: () => lengthOn(grid.grid, READ.gapX),
+            // Tailwind's @lg container is 32rem.
+            twoColumnsFrom: () => (/(?:^|\s)@lg:grid-cols-2(?:\s|$)/.test(classesOf(grid.grid)) ? '512' : classesOf(grid.grid)),
+            formGap: () => lengthOn(grid.form, READ.gap),
+            inlineFormGap: () => lengthOn(inline.form, READ.gap),
+            objectPad: () => lengthOn(grid.section, READ.pad),
+        })
+    },
 }
 
 const ADAPTERS: Record<string, Adapter> = {

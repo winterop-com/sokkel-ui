@@ -87,15 +87,15 @@ export function plotVariables(hex: (name: string) => string): PlotVariables {
 
 /**
  * What `MermaidDiagram` hands `mermaid.initialize`: the base theme painted with these variables,
- * corners of this radius, strict security, and `MERMAID_SECURE` so the diagram's text cannot
- * restyle it.
+ * strict security, and `MERMAID_SECURE` so the diagram's text cannot restyle it. The corners and the
+ * shadows are set by `MermaidDiagram`'s own CSS around the drawing, which reaches mermaid 12 and 13
+ * alike.
  */
-export function mermaidConfig(themeVariables: Record<string, unknown>, radius: string): MermaidConfig {
+export function mermaidConfig(themeVariables: Record<string, unknown>): MermaidConfig {
     return {
         startOnLoad: false,
         theme: 'base',
         themeVariables,
-        themeCSS: `.node rect, .node polygon, .node circle, .cluster rect { filter: none !important; } .node rect, .cluster rect { rx: ${radius}; ry: ${radius}; }`,
         securityLevel: 'strict',
         suppressErrorRendering: true,
         secure: [...MERMAID_SECURE],

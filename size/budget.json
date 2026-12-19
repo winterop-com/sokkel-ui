@@ -3,7 +3,7 @@
         "engines": ["dnd-kit"],
         "start": 208.0,
         "lazy": 115.4,
-        "css": 49.2
+        "css": 49.3
     },
     "forms-lean": {
         "engines": ["dnd-kit"],
@@ -15,7 +15,7 @@
         "engines": ["echarts", "dnd-kit"],
         "start": 215.4,
         "lazy": 471.1,
-        "css": 49.3,
+        "css": 49.4,
         "first": {
             "budget": 412.2,
             "fetches": [
@@ -36,6 +36,6 @@
         "engines": [],
         "start": 177.6,
         "lazy": 36.9,
-        "css": 50.3
+        "css": 50.4
     }
 }

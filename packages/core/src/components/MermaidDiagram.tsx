@@ -62,6 +62,7 @@ function themeVariables(host: HTMLElement): Record<string, unknown> {
             background: hex('card'),
             primaryColor: hex('secondary'),
             primaryTextColor: hex('foreground'),
+            nodeTextColor: hex('foreground'),
             primaryBorderColor: hex('border-strong'),
             secondaryColor: hex('muted'),
             secondaryTextColor: hex('foreground'),
@@ -104,8 +105,7 @@ interface Drawn {
  */
 async function render(code: string, host: HTMLElement): Promise<Drawn> {
     const mermaid = (await import('mermaid')).default
-    const radius = getComputedStyle(host).getPropertyValue('--radius').trim() || '4px'
-    mermaid.initialize(mermaidConfig(themeVariables(host), radius))
+    mermaid.initialize(mermaidConfig(themeVariables(host)))
     // Parsing first refuses bad source before mermaid draws its own error graphic into the page.
     await mermaid.parse(code)
     count += 1
@@ -258,6 +258,7 @@ function Diagram({
                     data-slot="mermaid-diagram"
                     className={cn(
                         'flex p-4',
+                        '[&_:is(.node,.cluster)_:is(rect,polygon,circle)]:filter-none! [&_:is(.node,.cluster)_rect]:[rx:var(--radius)] [&_:is(.node,.cluster)_rect]:[ry:var(--radius)]',
                         windowed
                             ? 'min-h-0 flex-1 items-center-safe justify-center-safe overflow-auto [&_svg]:size-full [&_svg]:max-w-none! [&_svg]:min-w-(--diagram-least)'
                             : 'justify-center [&_svg]:h-auto [&_svg]:max-w-full',
