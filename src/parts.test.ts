@@ -15,6 +15,7 @@ import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { ITEM_CARD_WORDS, ItemCard } from '@winterop-com/sokkel-ui/ItemCard'
 import { Badge, type BadgeProps } from '@winterop-com/sokkel-ui/primitives/badge'
 import { CHIP_WORDS, Chip, type ChipProps } from '@winterop-com/sokkel-ui/Chip'
+import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { FILTER_BAR_WORDS, FilterBar, type Filter, type FilterField } from '@winterop-com/sokkel-ui/FilterBar'
 import { FILTER_CHIP_WORDS, FilterChip, type FilterChipProps } from '@winterop-com/sokkel-ui/FilterChip'
 import { SERVER_MENU_WORDS, ServerMenu } from '@winterop-com/sokkel-ui/ServerMenu'
@@ -10377,6 +10378,12 @@ const CHIP_ADAPTER: Adapter = {
                 return where === undefined ? undefined : { ...where, around: [] }
             }
             return pieceWhere(pieces.face, on)
+        }
+        // A status chip's variant (`status-pending`) is StatusChip's paint for that run state.
+        const status = /^status-([\w-]+)$/.exec(name)?.[1]
+        if (status !== undefined) {
+            const drawn = draw(StatusChip, { status: status.replaceAll('-', '_') })
+            return pieceWhere(drawn.find((element) => element.attrs['data-status'] !== undefined))
         }
         const hue = /^hue-(\w+)$/.exec(name)?.[1]
         const props: Partial<ChipProps> =
