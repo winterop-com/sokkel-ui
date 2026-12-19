@@ -122,6 +122,19 @@ export function Site({ frame }: { frame: Frame }) {
                 keywords: ['channel', channel.handle],
             })),
         },
+        {
+            id: 'system',
+            entries: [
+                {
+                    id: 'settings',
+                    label: 'Settings',
+                    icon: SettingsIcon,
+                    description: 'Playback, captions, look',
+                    href: '#/settings',
+                    keywords: ['preferences', 'captions', 'quality'],
+                },
+            ],
+        },
     ]
 
     const toggleTheater = () => setPrefs({ theater: !prefs.theater })
@@ -161,13 +174,6 @@ export function Site({ frame }: { frame: Frame }) {
                     label: prefs.stats ? 'Hide the stats' : 'Show the stats',
                     icon: Activity,
                     onSelect: () => setPrefs({ stats: !prefs.stats }),
-                },
-                {
-                    id: 'settings',
-                    label: 'Settings',
-                    icon: SettingsIcon,
-                    keywords: ['preferences', 'captions', 'quality'],
-                    onSelect: () => navigate('/settings'),
                 },
                 {
                     id: 'clear-history',

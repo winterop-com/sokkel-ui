@@ -57,7 +57,6 @@ function Foot({ zone, firing, paused, refresh }: { zone: 'local' | 'utc'; firing
     return (
         <StatusLine note={`Scraped ${clockOf(second, zone)}${zone === 'utc' ? ' UTC' : ''}, ${mode}`}>
             <StatusItem label="firing">{firing}</StatusItem>
-            <StatusItem label="source">1s</StatusItem>
         </StatusLine>
     )
 }

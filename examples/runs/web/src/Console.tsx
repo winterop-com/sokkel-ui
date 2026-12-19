@@ -157,18 +157,7 @@ export function Console({ frame }: { frame: Frame }) {
                     }
                 />
             }
-            top={
-                <TopBar
-                    trail={trail}
-                    actions={
-                        <>
-                            <Button variant="ghost" size="sm" square aria-label="Settings" onClick={() => navigate('/settings')}>
-                                <Settings aria-hidden />
-                            </Button>
-                        </>
-                    }
-                />
-            }
+            top={<TopBar trail={trail} />}
             foot={
                 <StatusLine
                     live={live.some((run) => run.at.state === 'running')}

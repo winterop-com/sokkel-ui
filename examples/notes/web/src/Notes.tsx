@@ -322,6 +322,7 @@ export function Notes({ frame }: { frame: Frame }) {
                         groups={groups}
                         body={{
                             title: 'Vault',
+                            places: 'above',
                             search: (
                                 <Row gap="2xs">
                                     <SearchField value={filter} onValueChange={setFilter} placeholder="Filter" className="min-w-0 flex-1" />
@@ -409,7 +410,6 @@ export function Notes({ frame }: { frame: Frame }) {
                     <StatusLine note={saying} tone={save.state === 'failed' ? 'warn' : undefined} live={save.state === 'saving'}>
                         {words !== undefined && <StatusItem label="words">{words}</StatusItem>}
                         {note !== undefined && <StatusItem label="links in">{vault.backlinks.get(note.id)?.length ?? 0}</StatusItem>}
-                        <StatusItem label="notes">{vault.notes.length}</StatusItem>
                     </StatusLine>
                 }
                 panel={note === undefined ? undefined : <NotePanel note={note} />}
