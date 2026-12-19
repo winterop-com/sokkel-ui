@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "segmented",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a80f717"},
         "sokkel-egui": {

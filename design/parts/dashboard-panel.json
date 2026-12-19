@@ -130,7 +130,7 @@
     "cells": {
         "padX": {"regular": 2, "compact": 1},
         "padY": {"regular": 1, "compact": 0},
-        "width": "Its span of the dashboard grid: twelve columns of the grid's own width, panels one column apart and rows one blank row apart (none at compact). The spans read the grid's width in columns as they read px: wide from 122 columns (1024 px), tablet-wide from 76 (640 px), phone-wide below.",
+        "width": "Its span of the dashboard grid (parts/dashboard-grid's cells): twelve columns of the grid's own width, panels one column apart and rows one blank row apart (none at compact), the spans read as parts/dashboard-grid gives them.",
         "density": "The body's blank row at the top and bottom and the grid's blank row between rows of panels are there at regular and gone at compact; the body's side padding drops from 2 to 1.",
         "pieces": {
             "panel": {"note": "A box in border-strong, its corners by radius-surface, on card."},

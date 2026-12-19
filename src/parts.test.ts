@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { CalendarClock, Eye, Files, Folder, FolderOpen, Play, Server, Workflow } from 'lucide-react'
+import { CalendarClock, Eye, Files, Folder, FolderOpen, Gauge, Play, Server, Workflow } from 'lucide-react'
 import { act, createElement, Fragment, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -69,8 +69,27 @@ import {
 } from '@winterop-com/sokkel-ui/ClipTimeline'
 import { SCHEMA_FORM_WORDS } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
-import { DASHBOARD_PANEL_WORDS, DashboardPanel, SPAN, type DashboardPanelProps } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
-import { DASHBOARD_ARRANGE_WORDS, DashboardArrange } from '@winterop-com/sokkel-ui/dashboard/DashboardArrange'
+import {
+    DASHBOARD_PANEL_WORDS,
+    DashboardGrid,
+    DashboardPanel,
+    SPAN,
+    type DashboardPanelProps,
+    type PanelSpan,
+} from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
+import { DASHBOARD_ARRANGE_WORDS, DashboardArrange, type DashboardArrangeWords } from '@winterop-com/sokkel-ui/dashboard/DashboardArrange'
+import { DASHBOARD_EDIT_WORDS } from '@winterop-com/sokkel-ui/dashboard/DashboardEdit'
+import { DASHBOARD_ROW_WORDS, DashboardRow, type DashboardRowWords } from '@winterop-com/sokkel-ui/dashboard/DashboardRow'
+import {
+    REFRESH_WORDS,
+    RefreshControl,
+    TIME_RANGE_WORDS,
+    TimeRangePicker,
+    type RefreshControlProps,
+    type RefreshWords,
+    type TimeRangeWords,
+} from '@winterop-com/sokkel-ui/dashboard/TimeRange'
+import { VariablesBar } from '@winterop-com/sokkel-ui/dashboard/VariablesBar'
 import { STAT_PANEL_WORDS, StatPanel, type StatPanelProps } from '@winterop-com/sokkel-ui/dashboard/StatPanel'
 import { THRESHOLD_LEGEND_WORDS, ThresholdLegend } from '@winterop-com/sokkel-ui/dashboard/ThresholdLegend'
 import { CODE_EDITOR_WORDS, CodeEditor, SCHEMA_WORDS, sayIssue, type CodeEditorProps } from '@winterop-com/sokkel-ui/CodeEditor'
@@ -1004,6 +1023,8 @@ const FILL: Record<string, string | number> = {
     down: 37,
     number: 3,
     title: 'The harbor at dawn',
+    panel: 'Runs',
+    widget: 'Success rate',
 }
 const filled = (template: string, values: Record<string, string | number>) =>
     template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? FILL[name]))
@@ -7209,6 +7230,459 @@ const TIME_SERIES_PANEL_ADAPTER: Adapter = {
             thresholdLineWidth: () => literalIn(CHART_AXES, /lineStyle: \{ color, type: 'dashed', width: ([\d.]+) \}/),
             referenceWidth: () => literalIn(CHART_CATEGORIES, /dashed \? \{ color, width: ([\d.]+), type: 'dashed' \}/),
             solidFill: () => literalIn(CHART_CATEGORIES, /opacity: stack === undefined \? ([\d.]+) :/),
+        }),
+}
+
+// The dashboard around the panels: its grid, rows, arranging and editing, variables, range and refresh
+
+/** The width a Tailwind breakpoint or container size starts at, in px. */
+const TAILWIND_WIDTHS: Record<string, number> = { sm: 640, md: 768, lg: 1024, '2xl': 672, '4xl': 896 }
+
+const dashboardGrid = (dense: boolean) => draw(DashboardGrid, { dense, children: createElement('p', {}, 'nightly-export') })
+const DASHBOARD_GRID_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {},
+    size: (size) => pieceWhere(dashboardGrid(size === 'dense')[0]),
+    paint: () => skip('the grid paints nothing of its own'),
+    effect: () => skip('the grid states no effects'),
+    keys: {
+        Tab: () => (dashboardGrid(false)[0]?.attrs.tabindex === undefined ? true : 'the grid takes focus of its own'),
+    },
+    more: () =>
+        layoutChecks('dashboard-grid', {
+            columns: () => numberIn(DASHBOARD_GRID, /grid-cols-(\d+)/),
+            wide: () => {
+                const size = /sixth: 'col-span-6 @2xl\/dashboard:col-span-4 @(\w+)\/dashboard:col-span-2'/.exec(DASHBOARD_GRID)?.[1]
+                return size === undefined ? undefined : String(TAILWIND_WIDTHS[size])
+            },
+            tabletWide: () => {
+                const size = /sixth: 'col-span-6 @(\w+)\/dashboard:col-span-4/.exec(DASHBOARD_GRID)?.[1]
+                return size === undefined ? undefined : String(TAILWIND_WIDTHS[size])
+            },
+        }),
+}
+
+const DASHBOARD_ROW = source('components/dashboard/DashboardRow.tsx')
+const dashboardRow = () =>
+    draw(DashboardRow, { title: 'Overview', count: 3, children: createElement(DashboardPanel, { title: 'Runs' }, 'harbor') })
+/** Each piece of a dashboard row, by its name in the spec. */
+const rowPieces = (row: El[]): Record<string, El | undefined> => {
+    const toggle = byTag(row, 'button')
+    return {
+        row: row[0],
+        head: toggle?.parent,
+        toggle,
+        chevron: row.find((element) => element.tag === 'svg' && element.parent === toggle),
+        count: row.find((element) => element.tag === 'span' && element.text === DASHBOARD_ROW_WORDS.panels(3)),
+        rule: startingWith(row, 'h-px flex-1'),
+    }
+}
+const DASHBOARD_ROW_ON: Record<string, string[]> = { hover: ['hover'], focus: ['focus-visible'], collapsed: ['group-data-closed/row'] }
+const DASHBOARD_ROW_ADAPTER: Adapter = {
+    wordObjects: { DASHBOARD_ROW_WORDS },
+    complete: ['DASHBOARD_ROW_WORDS'],
+    words: { panels: ['DASHBOARD_ROW_WORDS.panels', (panels: DashboardRowWords['panels'], fill) => panels(Number(fill.count))] },
+    options: {},
+    size: (size) => pieceWhere(rowPieces(dashboardRow())[size]),
+    paint: (_, name, state) => pieceWhere(rowPieces(dashboardRow())[name], DASHBOARD_ROW_ON[state] ?? []),
+    effect: () => skip('the row states no effects'),
+    keys: {
+        Tab: () => (focusable(rowPieces(dashboardRow()).toggle) ? true : 'the toggle takes no focus'),
+        'Enter, Space (the toggle has focus)': () =>
+            rowPieces(dashboardRow()).toggle?.attrs['aria-expanded'] === 'true' ? true : 'the toggle is no expanding button',
+    },
+    more: () =>
+        layoutChecks('dashboard-row', {
+            headGap: () => numberIn(DASHBOARD_ROW, /group\/row flex flex-col gap-(\d+(?:\.\d+)?)/, 'step'),
+            toggleEnd: () => numberIn(DASHBOARD_ROW, /rounded-md pr-(\d+(?:\.\d+)?)/, 'step'),
+            countGap: () => numberIn(DASHBOARD_ROW, /className="ml-(\d+(?:\.\d+)?) hidden text-xs/, 'step'),
+            ruleHeight: () => (/className="h-px flex-1 bg-border"/.test(DASHBOARD_ROW) ? '1' : undefined),
+        }),
+}
+
+const DASHBOARD_EDIT = source('components/dashboard/DashboardEdit.tsx')
+const ARRANGE_TITLES: Record<string, string> = { runs: 'Runs', failures: 'Failures' }
+const ARRANGED = once(() =>
+    draw(
+        TooltipProvider,
+        {},
+        createElement(DashboardArrange<{ id: string; span?: PanelSpan }>, {
+            layout: [{ id: 'runs', span: 'third' }, { id: 'failures' }],
+            onLayoutChange: noop,
+            label: (item) => ARRANGE_TITLES[item.id],
+            renderPanel: (item) => createElement(DashboardPanel, { title: ARRANGE_TITLES[item.id] }, 'harbor'),
+            palette: [{ id: 'success', label: 'Success rate', icon: createElement(Gauge, { 'aria-hidden': true }) }],
+            onAdd: noop,
+            onConfigure: noop,
+        }),
+    ),
+)
+/** The classes the source gives a piece drawn only while a drag is under way. */
+const ARRANGE_AIMED = {
+    aim: literalAfter(DASHBOARD_ARRANGE, '{aim !== undefined && (', 'className={cn('),
+    end: literalAfter(DASHBOARD_ARRANGE, 'aim?.id === null && '),
+    dragged: literalAfter(DASHBOARD_ARRANGE, 'drag.dragging && '),
+    preview: literalAfter(DASHBOARD_ARRANGE, 'function PanelPreview', 'className='),
+    overlay: literalAfter(DRAG_DROP, '<DragOverlay', 'className={cn('),
+}
+/** Each piece of an arranged dashboard of two panels and a palette of one widget, by its name in the spec. */
+const arrangePieces = (arranged: El[]): Record<string, El | undefined> => {
+    const grip = byLabel(arranged, DASHBOARD_ARRANGE_WORDS.move('Runs'))
+    const widget = arranged.find(
+        (element) => element.tag === 'button' && element.attrs.title === DASHBOARD_ARRANGE_WORDS.add('Success rate'),
+    )
+    const end = startingWith(arranged, 'col-span-full flex min-h-14')
+    return {
+        arrange: startingWith(arranged, 'flex min-w-0 flex-col gap-3'),
+        palette: arranged.find((element) => element.tag === 'ul' && element.attrs['aria-label'] === DASHBOARD_ARRANGE_WORDS.palette),
+        widget,
+        place: startingWith(arranged, 'relative flex min-w-0 flex-col'),
+        tools: byData(arranged, 'data-panel-tools'),
+        tool: grip,
+        grip,
+        end,
+        endIcon: arranged.find((element) => element.tag === 'svg' && element.parent === end),
+    }
+}
+const ARRANGE_ON: Record<string, string[]> = { hover: ['hover'], focus: ['focus-visible'], arranging: [] }
+
+/** Whether a widget pressed with Enter adds a panel at the end, as the arranged grid hears it. */
+function widgetEnterAdds(): true | string {
+    const added: string[] = []
+    return live(
+        createElement(
+            TooltipProvider,
+            {},
+            createElement(DashboardArrange<{ id: string }>, {
+                layout: [{ id: 'runs' }, { id: 'failures' }],
+                onLayoutChange: noop,
+                label: (item) => ARRANGE_TITLES[item.id],
+                renderPanel: (item) => createElement(DashboardPanel, { title: ARRANGE_TITLES[item.id] }, 'harbor'),
+                palette: [{ id: 'success', label: 'Success rate' }],
+                onAdd: (widget, index) => added.push(`${widget.id} at ${String(index)}`),
+            }),
+        ),
+        (box) => {
+            const widget = box.querySelector<HTMLElement>(`[title="${DASHBOARD_ARRANGE_WORDS.add('Success rate')}"]`)
+            if (widget === null) return 'no widget'
+            act(() => widget.focus())
+            press(widget, 'Enter')
+            return added.join(', ') === 'success at 2' ? true : `Enter on a widget did ${added.join(', ') || 'nothing'}`
+        },
+    )
+}
+
+const DASHBOARD_ARRANGE_ADAPTER: Adapter = {
+    wordObjects: { DASHBOARD_ARRANGE_WORDS, DASHBOARD_EDIT_WORDS },
+    complete: ['DASHBOARD_ARRANGE_WORDS', 'DASHBOARD_EDIT_WORDS'],
+    words: {
+        move: ['DASHBOARD_ARRANGE_WORDS.move', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        size: ['DASHBOARD_ARRANGE_WORDS.size', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        remove: ['DASHBOARD_ARRANGE_WORDS.remove', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        configure: ['DASHBOARD_ARRANGE_WORDS.configure', (said: (panel: string) => string, fill) => said(String(fill.panel))],
+        ...Object.fromEntries(
+            Object.keys(DASHBOARD_ARRANGE_WORDS.spans).map((span) => [
+                `spans.${span}`,
+                ['DASHBOARD_ARRANGE_WORDS.spans', (spans: Record<string, string>) => spans[span]] as WordSource,
+            ]),
+        ),
+        palette: 'DASHBOARD_ARRANGE_WORDS.palette',
+        add: ['DASHBOARD_ARRANGE_WORDS.add', (said: (widget: string) => string, fill) => said(String(fill.widget))],
+        end: 'DASHBOARD_ARRANGE_WORDS.end',
+        moved: [
+            'DASHBOARD_ARRANGE_WORDS.moved',
+            (said: DashboardArrangeWords['moved'], fill) => said(String(fill.panel), Number(fill.place), Number(fill.count)),
+        ],
+        ...Object.fromEntries(Object.keys(DASHBOARD_EDIT_WORDS).map((key) => [key, `DASHBOARD_EDIT_WORDS.${key}`])),
+    },
+    options: {
+        spans: [
+            ...(/const ALL_SPANS: readonly PanelSpan\[\] = \[([^\]]+)\]/.exec(DASHBOARD_ARRANGE)?.[1] ?? '').matchAll(/'([^']+)'/g),
+        ].map((match) => match[1]),
+        editSize: propValues(DASHBOARD_EDIT, 'DashboardEditActionsProps', 'size'),
+    },
+    size: (size, key) => {
+        const pieces = arrangePieces(ARRANGED())
+        if (size === 'preview') return drawnAs(ARRANGE_AIMED.overlay, ARRANGE_AIMED.preview)
+        if (size === 'widget' && key === 'icon') return { layers: [classesOf(pieces.widget)], on: ['[&_svg]'] }
+        if (size === 'end' && key === 'icon') return pieceWhere(pieces.endIcon)
+        return pieceWhere(pieces[size])
+    },
+    paint: (_, name, state) => {
+        const pieces = arrangePieces(ARRANGED())
+        if (name === 'aim') return drawnAs(ARRANGE_AIMED.aim)
+        if (name === 'preview') return drawnAs(ARRANGE_AIMED.overlay, ARRANGE_AIMED.preview)
+        if (name === 'end' && state === 'aimed') return drawnAs(classesOf(pieces.end), ARRANGE_AIMED.end)
+        return pieceWhere(pieces[name], ARRANGE_ON[state] ?? [])
+    },
+    effect: (state) => (state === 'dragging' ? drawnAs(classesOf(arrangePieces(ARRANGED()).place), ARRANGE_AIMED.dragged) : undefined),
+    keys: {
+        Tab: () => {
+            const pieces = arrangePieces(ARRANGED())
+            return focusable(pieces.widget) && focusable(pieces.grip) ? true : 'a widget or a grip takes no focus'
+        },
+        'ArrowLeft, ArrowUp, ArrowRight, ArrowDown (a grip has focus)': () => {
+            const heard = arrangedGripHears(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'])
+            return heard === 'failures,runs failures,runs kept kept' ? true : `the arrows on the grip did ${heard}`
+        },
+        'Enter, Space (a grip has focus)': () =>
+            /useSensor\(KeyboardSensor/.test(DRAG_DROP) && /<DragGrip\b/.test(DASHBOARD_ARRANGE)
+                ? true
+                : 'no keyboard sensor picks a panel up by its grip',
+        'Escape (a panel or a widget is carried)': () =>
+            /useSensor\(KeyboardSensor/.test(DRAG_DROP) && /onDragCancel=\{done\}/.test(DASHBOARD_ARRANGE)
+                ? true
+                : 'nothing puts a carried panel back',
+        'Enter (a widget has focus)': widgetEnterAdds,
+        'Space (a widget has focus)': () =>
+            /if \(event\.key !== 'Enter'\) return/.test(DASHBOARD_ARRANGE) && /useSensor\(KeyboardSensor/.test(DRAG_DROP)
+                ? true
+                : 'Space on a widget does not reach the keyboard sensor',
+        'Enter, Space, ArrowDown (the size tool has focus)': BASE_UI('Menu', 'opens from its trigger on these keys'),
+    },
+    more: () =>
+        layoutChecks('dashboard-arrange', {
+            aimWidth: () => numberIn(ARRANGE_AIMED.aim, /\bw-(\d+(?:\.\d+)?)/, 'step'),
+            aimOffset: () => numberIn(DASHBOARD_ARRANGE, /aim === 'before' \? '-left-(\d+(?:\.\d+)?)'/, 'step'),
+            endHeight: () => numberIn(classesOf(arrangePieces(ARRANGED()).end), /\bmin-h-(\d+)/, 'step'),
+            previewHeight: () => numberIn(ARRANGE_AIMED.preview, /\bmin-h-(\d+)/, 'step'),
+            hold: () => numberIn(DRAG_DROP, /const HOLD = (\d+)/),
+        }),
+}
+
+const variablesBar = () =>
+    draw(VariablesBar, {
+        variables: [
+            {
+                kind: 'select',
+                id: 'project',
+                label: 'project',
+                value: 'harbor',
+                options: [{ value: 'harbor', label: 'harbor' }],
+                onValueChange: noop,
+            },
+            { kind: 'toggle', id: 'live', label: 'live', checked: true, onCheckedChange: noop },
+        ],
+        end: createElement('span', {}, 'Last 24 hours'),
+    })
+const VARIABLES_BAR = source('components/dashboard/VariablesBar.tsx')
+/** Each piece of a variables bar, by its name in the spec. */
+const variablePieces = (bar: El[]): Record<string, El | undefined> => {
+    const variable = startingWith(bar, 'flex h-(--density-control-sm)')
+    return {
+        bar: bar[0],
+        variable,
+        label: bar.find((element) => element.tag === 'label' && element.parent === variable),
+        select: byData(bar, 'data-slot', 'select-trigger'),
+        toggle: startingWith(bar, 'flex items-center px-'),
+        end: startingWith(bar, 'ml-auto flex'),
+    }
+}
+const VARIABLES_BAR_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {},
+    size: (size) => pieceWhere(variablePieces(variablesBar())[size]),
+    paint: (_, name, state) => {
+        const pieces = variablePieces(variablesBar())
+        // The label's text is the chip's, laid under its own classes.
+        if (name === 'label') return { ...drawnAs(classesOf(pieces.variable), classesOf(pieces.label)), on: [] }
+        return pieceWhere(pieces[name], state === 'focus' ? ['focus-visible'] : [])
+    },
+    effect: () => skip('the bar states no effects'),
+    keys: {
+        Tab: () => {
+            const pieces = variablePieces(variablesBar())
+            const toggle = variablesBar().find((element) => element.attrs.role === 'switch')
+            return focusable(pieces.select) && focusable(toggle) ? true : 'a select or a switch takes no focus'
+        },
+        'Enter, Space, ArrowDown (a select has focus)': BASE_UI('Select', 'opens from its trigger on these keys'),
+        'Space (a switch has focus)': BASE_UI('Switch', 'turns on Space'),
+    },
+    more: () =>
+        layoutChecks('variables-bar', {
+            selectStart: () =>
+                numberIn(VARIABLES_BAR, /min-w-24 rounded-none border-0 bg-transparent py-0 pr-[\d.]+ pl-(\d+(?:\.\d+)?)/, 'step'),
+            selectEnd: () => numberIn(VARIABLES_BAR, /min-w-24 rounded-none border-0 bg-transparent py-0 pr-(\d+(?:\.\d+)?)/, 'step'),
+        }),
+}
+
+const TIME_RANGE = source('components/dashboard/TimeRange.tsx')
+const RANGE_TIMES = source('components/dashboard/range-times.tsx')
+/** A range picker drawn open in the page, as two weeks back from Oct 20: the calendar loading in its place. */
+const TIME_RANGES = once(() =>
+    live(
+        createElement(TimeRangePicker, {
+            value: { preset: '24h' },
+            onValueChange: noop,
+            today: new Date(2026, 9, 20),
+            max: new Date(2026, 9, 20),
+            maxDays: 14,
+            defaultOpen: true,
+        }),
+        () => parse(document.body.innerHTML),
+    ),
+)
+/** Each piece of an open range picker, by its name in the spec. */
+const rangePieces = (picker: El[]): Record<string, El | undefined> => {
+    const presets = startingWith(picker, 'flex w-40 flex-col')
+    const preset = (name: string) =>
+        picker.find((element) => element.tag === 'button' && element.parent?.parent === presets && element.text === name)
+    const apply = picker.find((element) => element.tag === 'button' && element.text === TIME_RANGE_WORDS.apply)
+    const spinner = startingWith(picker, 'flex h-72')
+    return {
+        trigger: picker.find((element) => element.tag === 'button' && element.attrs['aria-haspopup'] === 'dialog'),
+        popover: byData(picker, 'data-slot', 'popover-content'),
+        presets,
+        preset: preset(TIME_RANGE_WORDS.lastDays(7)),
+        chosen: preset(TIME_RANGE_WORDS.lastHours(24)),
+        off: preset(TIME_RANGE_WORDS.lastDays(30)),
+        heading: picker.find((element) => element.tag === 'p' && element.text.startsWith(TIME_RANGE_WORDS.custom)),
+        foot: apply?.parent,
+        apply,
+        spinner,
+        spinnerMark: picker.find((element) => element.parent === spinner),
+    }
+}
+const TIME_RANGE_ON: Record<string, string[]> = { hover: ['hover'], focus: ['focus-visible'] }
+const TIME_RANGE_PICKER_ADAPTER: Adapter = {
+    wordObjects: { TIME_RANGE_WORDS },
+    complete: ['TIME_RANGE_WORDS'],
+    words: {
+        custom: 'TIME_RANGE_WORDS.custom',
+        apply: 'TIME_RANGE_WORDS.apply',
+        start: 'TIME_RANGE_WORDS.start',
+        end: 'TIME_RANGE_WORDS.end',
+        between: ['TIME_RANGE_WORDS.between', (said: TimeRangeWords['between'], fill) => said(String(fill.from), String(fill.to))],
+        lastHours: ['TIME_RANGE_WORDS.lastHours', (said: TimeRangeWords['lastHours'], fill) => said(Number(fill.count))],
+        lastDays: ['TIME_RANGE_WORDS.lastDays', (said: TimeRangeWords['lastDays'], fill) => said(Number(fill.count))],
+        longest: ['TIME_RANGE_WORDS.longest', (said: TimeRangeWords['longest'], fill) => said(Number(fill.count))],
+    },
+    options: {},
+    size: (size) => {
+        const pieces = rangePieces(TIME_RANGES())
+        if (size === 'times') return drawnAs(literalAfter(RANGE_TIMES, '<div className='))
+        return pieceWhere(pieces[size])
+    },
+    paint: (_, name, state) => {
+        const pieces = rangePieces(TIME_RANGES())
+        if (name === 'times') return drawnAs(literalAfter(RANGE_TIMES, '<div className='))
+        if (name === 'calendar')
+            return {
+                layers: [literalAfter(CALENDAR, 'data-range-middle={modifiers.range_middle}', 'className={cn(')],
+                on: ['data-[range-start=true]'],
+            }
+        if (name === 'spinner') return pieceWhere(pieces.spinnerMark)
+        if (name === 'preset')
+            return pieceWhere(state === 'chosen' ? pieces.chosen : state === 'off' ? pieces.off : pieces.preset, TIME_RANGE_ON[state] ?? [])
+        return pieceWhere(pieces[name], TIME_RANGE_ON[state] ?? [])
+    },
+    effect: (state) => {
+        const pieces = rangePieces(TIME_RANGES())
+        if (state === 'off') return pieceWhere(pieces.off)
+        if (state === 'waiting') return pieceWhere(pieces.apply)
+        return undefined
+    },
+    keys: {
+        'Enter, Space (the trigger has focus)': BASE_UI('Popover', 'opens from its trigger on Enter and Space'),
+        Tab: () => {
+            const pieces = rangePieces(TIME_RANGES())
+            return focusable(pieces.preset) && focusable(pieces.off) && focusable(pieces.apply)
+                ? true
+                : 'a preset, one turned off, or Apply takes no focus'
+        },
+        'Enter, Space (a preset has focus)': () =>
+            rangePieces(TIME_RANGES()).preset?.attrs.type === 'button' &&
+            /if \(off\) return\s+onValueChange\(\{ preset: preset\.id \}\)\s+setOpen\(false\)/.test(TIME_RANGE)
+                ? true
+                : 'a preset is no button that applies and closes',
+        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a day has focus)': skip(
+            'react-day-picker moves its focused day in a browser, and the calendar loads only there',
+        ),
+        'Enter, Space (Apply has focus)': () =>
+            rangePieces(TIME_RANGES()).apply?.attrs.type === 'button' && /if \(picked === null \|\| !ready\) return/.test(TIME_RANGE)
+                ? true
+                : 'Apply is no button that waits for a ready span',
+        'Escape (the popover is open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+    },
+    more: () =>
+        layoutChecks('time-range-picker', {
+            headingTop: () => numberIn(classesOf(rangePieces(TIME_RANGES()).heading), /\bpt-(\d+(?:\.\d+)?)/, 'step'),
+            customFrom: () => {
+                const at = /<div className="flex flex-col max-(\w+):hidden">/.exec(TIME_RANGE)?.[1]
+                return at === undefined ? undefined : String(TAILWIND_WIDTHS[at])
+            },
+            monthsSideBySide: () => {
+                const at = /months: cn\('relative flex flex-col gap-4 (\w+):flex-row'/.exec(CALENDAR)?.[1]
+                return at === undefined ? undefined : String(TAILWIND_WIDTHS[at])
+            },
+        }),
+}
+
+const refreshControl = (props: Partial<RefreshControlProps> = {}) =>
+    draw(RefreshControl, {
+        onRefresh: noop,
+        interval: 30,
+        onIntervalChange: noop,
+        onPausedChange: noop,
+        updated: 'updated 2 min ago',
+        ...props,
+    })
+const REFRESH_CONTROLS = once(() => ({ running: refreshControl(), paused: refreshControl({ paused: true }) }))
+/** Each piece of a refresh control, by its name in the spec. */
+const refreshPieces = (control: El[]): Record<string, El | undefined> => {
+    const refresh = byLabel(control, REFRESH_WORDS.refresh)
+    const interval = byLabel(control, REFRESH_WORDS.every)
+    return {
+        control: control[0],
+        updated: control.find((element) => element.tag === 'span' && element.text === 'updated 2 min ago'),
+        group: refresh?.parent,
+        button: refresh,
+        pause: byLabel(control, REFRESH_WORDS.pause) ?? byLabel(control, REFRESH_WORDS.resume),
+        interval,
+        chevron: control.find((element) => element.tag === 'svg' && element.parent === interval && classesOf(element).includes('text-')),
+    }
+}
+const REFRESH_ADAPTER: Adapter = {
+    wordObjects: { REFRESH_WORDS },
+    complete: ['REFRESH_WORDS'],
+    words: {
+        refresh: 'REFRESH_WORDS.refresh',
+        every: 'REFRESH_WORDS.every',
+        off: 'REFRESH_WORDS.off',
+        pause: 'REFRESH_WORDS.pause',
+        resume: 'REFRESH_WORDS.resume',
+        seconds: ['REFRESH_WORDS.seconds', (said: RefreshWords['seconds'], fill) => said(fill.value as number, 'second')],
+        minutes: ['REFRESH_WORDS.seconds', (said: RefreshWords['seconds'], fill) => said(fill.value as number, 'minute')],
+    },
+    options: {},
+    size: (size) => pieceWhere(refreshPieces(REFRESH_CONTROLS().running)[size]),
+    paint: (_, name, state) => {
+        const { running, paused } = REFRESH_CONTROLS()
+        return pieceWhere(refreshPieces(state === 'paused' ? paused : running)[name])
+    },
+    effect: () => skip('the refresh control states no effects'),
+    keys: {
+        Tab: () => {
+            const pieces = refreshPieces(REFRESH_CONTROLS().running)
+            return focusable(pieces.button) && focusable(pieces.pause) && focusable(pieces.interval) ? true : 'a button takes no focus'
+        },
+        'Enter, Space (refresh has focus)': () =>
+            refreshPieces(REFRESH_CONTROLS().running).button?.tag === 'button' ? true : 'refresh is not a native button',
+        'Enter, Space (the pause has focus)': () =>
+            refreshPieces(REFRESH_CONTROLS().paused).pause?.attrs['aria-pressed'] === 'true' ? true : 'the pause is no toggle button',
+        'Enter, Space, ArrowDown (the interval has focus)': BASE_UI('Menu', 'opens from its trigger on these keys'),
+    },
+    more: () =>
+        layoutChecks('refresh-control', {
+            menuWidth: () => numberIn(TIME_RANGE, /<DropdownMenuContent align="end" className="w-(\d+)">/, 'step'),
+            updatedFrom: () => {
+                const at = /text-xs text-muted-foreground max-(\w+):hidden/.exec(TIME_RANGE)?.[1]
+                return at === undefined ? undefined : String(TAILWIND_WIDTHS[at])
+            },
         }),
 }
 
@@ -17141,6 +17615,12 @@ const ADAPTERS: Record<string, Adapter> = {
     'dashboard-panel': DASHBOARD_PANEL_ADAPTER,
     'stat-panel': STAT_PANEL_ADAPTER,
     'time-series-panel': TIME_SERIES_PANEL_ADAPTER,
+    'dashboard-grid': DASHBOARD_GRID_ADAPTER,
+    'dashboard-row': DASHBOARD_ROW_ADAPTER,
+    'dashboard-arrange': DASHBOARD_ARRANGE_ADAPTER,
+    'variables-bar': VARIABLES_BAR_ADAPTER,
+    'time-range-picker': TIME_RANGE_PICKER_ADAPTER,
+    'refresh-control': REFRESH_ADAPTER,
     'code-editor': CODE_EDITOR_ADAPTER,
     'date-field': DATE_FIELD_ADAPTER,
     banner: BANNER_ADAPTER,
