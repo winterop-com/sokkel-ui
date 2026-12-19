@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { API_LINK_WORDS, ApiLink } from '@winterop-com/sokkel-ui/ApiLink'
+import { CheckboxField, CheckboxList } from '@winterop-com/sokkel-ui/CheckboxField'
 import { ChoiceList } from '@winterop-com/sokkel-ui/ChoiceList'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
@@ -129,6 +130,8 @@ import {
     type RunTimelineProps,
 } from '@winterop-com/sokkel-ui/RunTimeline'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
+import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
+import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
 import { SECRET_FIELD_WORDS, SecretField, type SecretFieldProps } from '@winterop-com/sokkel-ui/SecretField'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { Section, type SectionProps } from '@winterop-com/sokkel-ui/Section'
@@ -754,7 +757,7 @@ const READ = {
     underline: (name: string) => (name === 'underline' ? 'true' : name === 'no-underline' ? 'false' : undefined),
     radius: (name: string) => {
         if (name.startsWith('rounded-[min(var(--control-radius),')) return 'radius-control'
-        const match = /^rounded-(control|surface|composer|chip|mini|xs|sm|md|lg|xl|none|full)$/.exec(name)
+        const match = /^rounded-(control|surface|composer|chip|mini|thumb|xs|sm|md|lg|xl|none|full)$/.exec(name)
         return match === null ? undefined : `radius-${match[1]}`
     },
     radiusMax: (name: string) => /^rounded-\[min\(var\(--control-radius\),(\d+)px\)\]$/.exec(name)?.[1],
@@ -10295,6 +10298,253 @@ const CHOICE_LIST_ADAPTER: Adapter = {
     },
 }
 
+// Checkbox field: the field, the list, and the box every part draws
+
+const CHECKBOX_LOOK = source('components/ui/checkbox-look.tsx')
+const KIND_SOURCE_FOR_DOT = source('lib/kind.ts')
+const CHECKS = once(() => ({
+    plain: draw(CheckboxField, {
+        label: 'Runs',
+        description: 'Every run in the period',
+        dot: 'blue',
+        checked: false,
+        onCheckedChange: noop,
+    }),
+    ticked: draw(CheckboxField, { label: 'fetch', quiet: 'checked', checked: true, onCheckedChange: noop }),
+    mixed: draw(CheckboxField, { label: 'All runs', indeterminate: true, checked: false, onCheckedChange: noop }),
+    critical: draw(CheckboxField, { label: 'I understand', tone: 'critical', checked: false, onCheckedChange: noop }),
+    disabled: draw(CheckboxField, { label: 'Skip the notify step', disabled: true }),
+    shut: draw(CheckboxField, { label: 'Keep the logs', reason: 'Logs are kept on this plan.' }),
+    list: draw(CheckboxList, { label: 'Include', children: createElement(CheckboxField, { label: 'Logs' }) }),
+}))
+/** Each piece of a drawn checkbox field, by its name in the spec. */
+const checkPieces = (elements: El[]): Record<string, El | undefined> => {
+    const row = elements.find((element) => element.tag === 'label')
+    const inRow = (test: (element: El) => boolean) =>
+        row === undefined ? undefined : elements.find((element) => within(element, row) && test(element))
+    return {
+        list: elements.find((element) => element.tag === 'fieldset'),
+        title: elements.find((element) => element.tag === 'legend'),
+        row,
+        box: inRow((element) => element.attrs.role === 'checkbox'),
+        mark: inRow((element) => element.attrs['data-slot'] === 'checkbox-indicator'),
+        label: inRow((element) => /\bleading-5\b/.test(classesOf(element))),
+        dot: inRow((element) => /\bsize-2\.5\b/.test(classesOf(element))),
+        description: inRow((element) => /\btext-xs\b/.test(classesOf(element))),
+    }
+}
+const CHECK_ON: Record<string, string[]> = {
+    rest: [],
+    hover: ['hover'],
+    focus: ['focus-visible'],
+    checked: ['data-checked'],
+    indeterminate: ['data-indeterminate'],
+    invalid: ['aria-invalid'],
+    'invalid+focus': ['aria-invalid', 'focus-visible'],
+}
+const CHECK_DRAWN: Record<string, keyof ReturnType<typeof CHECKS>> = {
+    checked: 'ticked',
+    quiet: 'ticked',
+    indeterminate: 'mixed',
+}
+/** Whether a press on a checkbox field's row reaches its box, and whether a shut one stays as it is. */
+const checkRowPress = (reason?: string) => {
+    const heard: boolean[] = []
+    return live(createElement(CheckboxField, { label: 'Runs', reason, onCheckedChange: (next) => heard.push(next) }), (box) => {
+        act(() => box.querySelector('label')?.click())
+        return heard.join(' ')
+    })
+}
+
+const CHECKBOX_FIELD_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        tone: propValues(CHECKBOX_FIELD, 'CheckboxFieldProps', 'tone'),
+        dot: [...(/export type KindColor = ([^\n]+)/.exec(KIND_SOURCE_FOR_DOT)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+        quiet: propValues(CHECKBOX_FIELD, 'CheckboxFieldProps', 'quiet'),
+    },
+    size: (size, key) => {
+        if (size === 'critical') return pieceWhere(checkPieces(CHECKS().critical).row)
+        // The check inside a ticked box's indicator.
+        if (size === 'box' && key === 'icon') return pieceWhere(checkPieces(CHECKS().ticked).mark, ['[&>svg]'])
+        const elements = size === 'list' || size === 'title' ? CHECKS().list : CHECKS().plain
+        return pieceWhere(checkPieces(elements)[size])
+    },
+    paint: (group, name, state) => {
+        if (group === 'variants')
+            return pieceWhere(checkPieces(name === 'critical' ? CHECKS().critical : CHECKS().plain).row, CHECK_ON[state])
+        const pieces = checkPieces(name === 'title' ? CHECKS().list : CHECKS()[CHECK_DRAWN[state] ?? 'plain'])
+        if (name === 'label') return inside(pieces.row, pieces.label)
+        return pieceWhere(pieces[name], CHECK_ON[state] ?? [])
+    },
+    effect: (state) => {
+        const drawn = state === 'disabled' ? CHECKS().disabled : state === 'shut' ? CHECKS().shut : undefined
+        if (drawn === undefined) return undefined
+        const pieces = checkPieces(drawn)
+        const where = pieceWhere(pieces.row, state === 'disabled' ? ['has-disabled'] : [])
+        return where === undefined ? undefined : { ...where, focusable: focusable(pieces.box) }
+    },
+    keys: {
+        Tab: () =>
+            !focusable(checkPieces(CHECKS().plain).box)
+                ? 'the box takes no focus'
+                : !focusable(checkPieces(CHECKS().shut).box)
+                  ? 'a shut box leaves the tab order'
+                  : focusable(checkPieces(CHECKS().disabled).box)
+                    ? 'a disabled box stays in the tab order'
+                    : true,
+        'Space, Enter (the box has focus)': () => {
+            const box = checkPieces(CHECKS().plain).box
+            if (box?.tag !== 'button' || box.attrs.role !== 'checkbox')
+                return 'the box is not a button with role checkbox, which Space and Enter press'
+            return /if \(!shut\) onCheckedChange/.test(CHECKBOX_LOOK) ? true : 'a press on a shut box is not let go'
+        },
+        Click: () => {
+            const ticks = checkRowPress()
+            if (ticks !== 'true') return `a press on the row says ${ticks || 'nothing'}`
+            const shut = checkRowPress('Logs are kept on this plan.')
+            return shut === '' ? true : `a press on a shut row says ${shut}`
+        },
+    },
+    more: () =>
+        layoutChecks('checkbox-field', {
+            boxTop: () => numberIn(CHECKBOX_FIELD, /className="mt-(\d+(?:\.\d+)?)\b/, 'step'),
+            dotGap: () => numberIn(CHECKBOX_FIELD, /\bme-(\d+(?:\.\d+)?)\b/, 'step'),
+            titleGap: () => numberIn(CHECKBOX_FIELD, /<legend className="mb-(\d+(?:\.\d+)?)\b/, 'step'),
+            boxHitX: () => numberIn(CHECKBOX_LOOK, /after:-inset-x-(\d+(?:\.\d+)?)\b/, 'step'),
+            boxHitY: () => numberIn(CHECKBOX_LOOK, /after:-inset-y-(\d+(?:\.\d+)?)\b/, 'step'),
+        }),
+}
+
+// Switch field: the field, and the switch every part draws
+
+const SWITCH = source('components/ui/switch.tsx')
+const SWITCHES = once(() => ({
+    off: draw(SwitchField, {
+        id: 'sf-retry',
+        label: 'Retry a failed step once',
+        explain: 'One retry a run.',
+        note: 'default',
+        onCheckedChange: noop,
+    }),
+    on: draw(SwitchField, { id: 'sf-schedule', label: 'Run on its schedule', checked: true, onCheckedChange: noop }),
+    held: draw(SwitchField, { id: 'sf-delete', label: 'Delete runs after 30 days', reason: 'Only an owner can change this.' }),
+    sm: draw(Switch, { size: 'sm', 'aria-label': 'Paused' }),
+}))
+/** Each piece of a drawn switch field, by its name in the spec. */
+const switchPieces = (elements: El[]): Record<string, El | undefined> => {
+    const help = elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] !== undefined)
+    return {
+        row: elements.find((element) => element.tag === 'label'),
+        labelLine: elements.find((element) => /\bflex-wrap\b/.test(classesOf(element))),
+        label: elements.find((element) => element.attrs.id?.endsWith('-label') === true),
+        note: elements.find((element) => element.tag === 'span' && /\btext-xs\b/.test(classesOf(element))),
+        help,
+        helpIcon: help === undefined ? undefined : elements.find((element) => element.tag === 'svg' && within(element, help)),
+        reason: elements.find((element) => element.attrs.id?.endsWith('-reason') === true),
+        switch: elements.find((element) => element.attrs['data-slot'] === 'switch'),
+        thumb: elements.find((element) => element.attrs['data-slot'] === 'switch-thumb'),
+    }
+}
+const SWITCH_ON: Record<string, string[]> = {
+    rest: ['data-unchecked'],
+    hover: ['hover'],
+    focus: ['data-unchecked', 'focus-visible'],
+    checked: ['data-checked'],
+    disabled: ['data-unchecked', 'data-disabled'],
+    invalid: ['data-unchecked', 'aria-invalid'],
+    'invalid+focus': ['data-unchecked', 'aria-invalid', 'focus-visible'],
+}
+/** What a switch field hears when its row is pressed. */
+const switchRowPress = (reason?: string) => {
+    const heard: boolean[] = []
+    return live(
+        createElement(SwitchField, { id: 'sf-press', label: 'Retry', reason, onCheckedChange: (next) => heard.push(next) }),
+        (box) => {
+            act(() => box.querySelector('label')?.click())
+            return heard.join(' ')
+        },
+    )
+}
+/** What a switch hears when a key is pressed on it. */
+const switchKeyed = (key: string) => {
+    const heard: boolean[] = []
+    return live(createElement(Switch, { 'aria-label': 'Paused', onCheckedChange: (next: boolean) => heard.push(next) }), (box) => {
+        const target = box.querySelector('[role=switch]')
+        press(target, key)
+        act(() => {
+            target?.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }))
+        })
+        return heard.join(' ')
+    })
+}
+
+const SWITCH_FIELD_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        size: [...(/size\?: ([^\n]+)/.exec(SWITCH)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]),
+    },
+    size: (size, key) => {
+        const off = switchPieces(SWITCHES().off)
+        if (size === 'sm') return pieceWhere(switchPieces(SWITCHES().sm).switch, ['data-[size=sm]'])
+        if (size === 'thumbSm') return pieceWhere(switchPieces(SWITCHES().sm).thumb, ['group-data-[size=sm]/switch'])
+        if (size === 'switch') return pieceWhere(off.switch, ['data-[size=md]'])
+        if (size === 'thumb') return pieceWhere(off.thumb, ['group-data-[size=md]/switch'])
+        if (size === 'reason') return pieceWhere(switchPieces(SWITCHES().held).reason)
+        // The icon's own size is on the svg inside the mark.
+        if (size === 'help' && key === 'icon') return pieceWhere(off.helpIcon)
+        return pieceWhere(off[size])
+    },
+    paint: (_, name, state) => {
+        const pieces = switchPieces(state === 'checked' ? SWITCHES().on : state === 'disabled' ? SWITCHES().held : SWITCHES().off)
+        if (name === 'reason') return pieceWhere(switchPieces(SWITCHES().held).reason)
+        const on = name === 'help' ? (state === 'rest' ? [] : (CHECK_ON[state] ?? [])) : (SWITCH_ON[state] ?? [])
+        return pieceWhere(pieces[name], on)
+    },
+    effect: (state) => {
+        if (state !== 'disabled') return undefined
+        const held = switchPieces(SWITCHES().held).switch
+        const where = pieceWhere(held, SWITCH_ON.disabled)
+        return where === undefined ? undefined : { ...where, focusable: focusable(held) }
+    },
+    keys: {
+        Tab: () =>
+            !focusable(switchPieces(SWITCHES().off).help)
+                ? 'the help mark takes no focus'
+                : !focusable(switchPieces(SWITCHES().off).switch)
+                  ? 'the switch takes no focus'
+                  : focusable(switchPieces(SWITCHES().held).switch)
+                    ? 'a disabled switch stays in the tab order'
+                    : true,
+        'Space, Enter (the switch has focus)': () => {
+            const space = switchKeyed(' ')
+            const enter = switchKeyed('Enter')
+            return space === 'true' && enter === 'true' ? true : `Space says ${space || 'nothing'}, Enter ${enter || 'nothing'}`
+        },
+        Click: () => {
+            const turns = switchRowPress()
+            if (turns !== 'true') return `a press on the row says ${turns || 'nothing'}`
+            const held = switchRowPress('Only an owner can change this.')
+            return held === '' ? true : `a press on a disabled row says ${held}`
+        },
+    },
+    more: () =>
+        layoutChecks('switch-field', {
+            thumbTravel: () => {
+                const thumb = numberIn(SWITCH, /group-data-\[size=md\]\/switch:size-(\d+(?:\.\d+)?)\b/, 'step')
+                return /group-data-\[size=md\]\/switch:data-checked:translate-x-\[calc\(100%-2px\)\]/.test(SWITCH) && thumb !== undefined
+                    ? String(Number(thumb) - 2)
+                    : undefined
+            },
+            switchHitX: () => numberIn(SWITCH, /after:-inset-x-(\d+(?:\.\d+)?)\b/, 'step'),
+            switchHitY: () => numberIn(SWITCH, /after:-inset-y-(\d+(?:\.\d+)?)\b/, 'step'),
+        }),
+}
+
 // Badge
 
 const BADGE = source('components/ui/badge.tsx')
@@ -17168,6 +17418,8 @@ const ADAPTERS: Record<string, Adapter> = {
     'group-label': GROUP_LABEL_ADAPTER,
     unfoldable: UNFOLDABLE_ADAPTER,
     'choice-list': CHOICE_LIST_ADAPTER,
+    'checkbox-field': CHECKBOX_FIELD_ADAPTER,
+    'switch-field': SWITCH_FIELD_ADAPTER,
     badge: BADGE_ADAPTER,
     chip: CHIP_ADAPTER,
     'filter-chip': FILTER_CHIP_ADAPTER,
