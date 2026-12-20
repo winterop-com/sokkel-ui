@@ -171,7 +171,7 @@ function States({ layout }: { layout: AssistantReplyLayout }) {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Assistant reply' }
+const meta: Meta = { title: 'Patterns/Conversation/Assistant reply' }
 export default meta
 
 /** The whole turn in one quiet card: the mark, the folded tools, the answer, the held change as a section, and the actions. */

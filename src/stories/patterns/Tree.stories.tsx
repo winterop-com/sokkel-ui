@@ -540,7 +540,7 @@ function Notes() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Tree', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Tree', parameters: { frame: 'padded' } }
 export default meta
 
 /** A tree of places choosing one, choosing several, and filtered by a search. */

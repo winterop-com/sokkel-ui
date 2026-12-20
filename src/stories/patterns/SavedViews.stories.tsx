@@ -11,7 +11,7 @@ import { RUN_COLUMN_IDS, RUN_VIEWS, RunsListing } from '../RunsListing'
  * listing as a new view, renames the chosen one or deletes it. The app keeps the views; each story
  * holds them in its own state.
  */
-const meta: Meta = { title: 'Patterns/Saved views', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Saved views', parameters: { frame: 'padded' } }
 export default meta
 
 function Views({ view, current, open = false }: { view: string; current?: Partial<ListViewState>; open?: boolean }) {

@@ -7,7 +7,7 @@ import { DEPARTURES } from '../fixtures/departures'
  * A station's departures as its board shows them: the time, the line, where it goes, how it runs,
  * the track and where it calls, under a head with the clock.
  */
-const meta: Meta = { title: 'Patterns/Departure board', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Departure board', parameters: { frame: 'padded' } }
 export default meta
 
 /** Nothing leaves: the board says so under its head. */

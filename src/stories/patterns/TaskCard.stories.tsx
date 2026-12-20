@@ -7,7 +7,7 @@ import { TaskCard, type TaskState } from '@winterop-com/sokkel-ui/TaskCard'
 import { TrackGlyph } from '@winterop-com/sokkel-ui/TrackGlyph'
 import { WATCH_NOW, WATCH_TASKS, WATCH_TRACKS, type WatchTask } from '../fixtures/watch'
 
-const meta: Meta = { title: 'Patterns/Task card', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Task card', parameters: { frame: 'padded' } }
 export default meta
 
 const MINUTE = 60_000

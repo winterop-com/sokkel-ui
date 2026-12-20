@@ -686,7 +686,7 @@ function FormOutline() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Docs' }
+const meta: Meta = { title: 'Patterns/Code/Docs' }
 export default meta
 
 /** Each kind of callout a quote becomes from its first line, and a plain quote. */

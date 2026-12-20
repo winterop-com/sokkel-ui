@@ -19,7 +19,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * `Shell` without a ref it is the shell's content. Scroll a list, switch to the other and back, and
  * it is where it was left; a list never left starts at the top.
  */
-const meta: Meta = { title: 'Patterns/Scroll memory' }
+const meta: Meta = { title: 'Patterns/Frame/Scroll memory' }
 export default meta
 
 type View = 'failed' | 'all'

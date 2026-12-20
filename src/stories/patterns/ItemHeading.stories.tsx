@@ -6,7 +6,7 @@ import { ItemHeading } from '@winterop-com/sokkel-ui/ItemHeading'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 
-const meta: Meta = { title: 'Patterns/Item heading', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Item heading', parameters: { frame: 'padded' } }
 export default meta
 
 /** A job's name with its code under it, and a job with no name, whose code is its heading, drawn once in the code face. */

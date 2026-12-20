@@ -11,7 +11,7 @@ import { PeriodPicker } from '@winterop-com/sokkel-ui/PeriodPicker'
  * periods of the form's type, newest first, each with its id in the code face, and Other period
  * last for any id typed in. Every story counts back from November 8, 2026.
  */
-const meta: Meta = { title: 'Patterns/Period picker', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Period picker', parameters: { frame: 'padded' } }
 export default meta
 
 const TODAY = '2026-11-08'

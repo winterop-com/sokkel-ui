@@ -13,7 +13,7 @@ import street from '../media/fixtures/street.webm?url'
  * The parts of a camera's picture a finder watches, drawn over the video: regions as tinted shapes
  * and tripwires as lines, which a viewer picks, reshapes by their corners, or draws anew.
  */
-const meta: Meta = { title: 'Patterns/Picture zones' }
+const meta: Meta = { title: 'Patterns/Video/Picture zones' }
 export default meta
 
 const ZONES: PictureZone[] = [

@@ -15,7 +15,7 @@ import { QUERY_TABS } from '../fixtures/examples'
  * name written down it. In a container too narrow for both, the rail goes under the content.
  */
 const meta: Meta = {
-    title: 'Patterns/Folding rail',
+    title: 'Patterns/Layout/Folding rail',
     decorators: [
         (Story) => (
             <Stack gap="none" className="h-svh bg-background p-4 text-foreground">

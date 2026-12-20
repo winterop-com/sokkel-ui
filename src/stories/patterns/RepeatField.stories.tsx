@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { RepeatField, type RepeatRule } from '@winterop-com/sokkel-ui/calendar/RepeatField'
 
 /** How an event repeats, as an event's form asks it, the rule said in a line under it. */
-const meta: Meta = { title: 'Patterns/Repeat field', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Repeat field', parameters: { frame: 'padded' } }
 export default meta
 
 /** The event's first start: Thursday 3 December 2026, 10:00. */

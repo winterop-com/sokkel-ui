@@ -12,7 +12,7 @@ import { YesNoField } from '@winterop-com/sokkel-ui/YesNoField'
  * with why it is what it is, and a yes or no question that may be left unanswered, with Clear to
  * take an answer back.
  */
-const meta: Meta = { title: 'Patterns/Answers', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Answers', parameters: { frame: 'padded' } }
 export default meta
 
 const WHY = 'The bank height at this site less the water level read off the gauge.'

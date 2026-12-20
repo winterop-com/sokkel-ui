@@ -8,7 +8,7 @@ import { PhoneNumber } from '@winterop-com/sokkel-ui/PhoneNumber'
  * A phone number as a value: written as given after a phone glyph, and a `tel:` link that calls it
  * on a phone, its target a finger tall there.
  */
-const meta: Meta = { title: 'Patterns/Phone number', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Phone number', parameters: { frame: 'padded' } }
 export default meta
 
 /** Numbers written as countries write them, each dialed with its separators taken out, and one drawn `plain`. */

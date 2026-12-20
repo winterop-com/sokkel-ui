@@ -12,7 +12,7 @@ import { pictureOf } from '../fixtures/portraits'
  * paperclip when files came along, the recipients while open or the first words while folded, and
  * the body under it. The head folds and unfolds the letter.
  */
-const meta: Meta = { title: 'Patterns/Letter', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Letter', parameters: { frame: 'padded' } }
 export default meta
 
 const GRACE = { name: 'grace', address: 'grace@example.org', image: pictureOf('grace') }

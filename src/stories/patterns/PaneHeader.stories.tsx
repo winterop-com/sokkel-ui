@@ -12,7 +12,7 @@ import { Badge } from '@winterop-com/sokkel-ui/primitives/badge'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 
-const meta: Meta = { title: 'Patterns/Pane header', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Layout/Pane header', parameters: { frame: 'column' } }
 export default meta
 
 const STEPS = [

@@ -25,7 +25,7 @@ import { fromHsv } from '@winterop-com/sokkel-ui/lib/color-value'
  * pressing the mark says what is wrong and offers the fix when one is plain. The footer counts
  * what stops Create. Nothing is inserted between the fields, so the dialog never changes height.
  */
-const meta: Meta = { title: 'Patterns/Schema form', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Schema form', parameters: { frame: 'padded' } }
 export default meta
 
 const JOB: JsonSchema = {

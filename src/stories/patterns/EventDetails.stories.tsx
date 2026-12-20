@@ -12,7 +12,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { pictureOf } from '../fixtures/portraits'
 
 /** What an event is, as a calendar's popover or a dialog shows it. */
-const meta: Meta = { title: 'Patterns/Event details' }
+const meta: Meta = { title: 'Patterns/Data/Event details' }
 export default meta
 
 const NOW = new Date(2026, 10, 5, 9, 30)

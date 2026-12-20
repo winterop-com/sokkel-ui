@@ -23,7 +23,7 @@ import { SplitPane } from '@winterop-com/sokkel-ui/SplitPane'
  * The multi-track timeline of a video editor: a row a track with its header at the start, clips as
  * blocks in their color under a ruler of timecode, and the playhead across every track.
  */
-const meta: Meta = { title: 'Patterns/Clip timeline', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Video/Clip timeline', parameters: { frame: 'padded' } }
 export default meta
 
 /** A source's loudness, the same every time: a few slow swells over a quick flutter. */

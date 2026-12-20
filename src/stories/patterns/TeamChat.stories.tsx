@@ -25,7 +25,7 @@ import { waveformOf } from '../media/fixtures/waveform'
  * stay in view, the channel's header with its members, actions and views, how a conversation
  * starts, a thread with its replies, and the conversation's column that holds them all.
  */
-const meta: Meta = { title: 'Patterns/Team chat' }
+const meta: Meta = { title: 'Patterns/Conversation/Team chat' }
 export default meta
 
 function Ground({ children }: { children: ReactNode }) {

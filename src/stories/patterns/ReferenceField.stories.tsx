@@ -18,7 +18,7 @@ import { ReferenceField, type Reference } from '@winterop-com/sokkel-ui/Referenc
  * it, a pick button that opens a search list, and a drop of an asset dragged onto it. Each story
  * answers from a fixed list, so it renders the same every time.
  */
-const meta: Meta = { title: 'Patterns/Reference field', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Forms/Reference field', parameters: { frame: 'column' } }
 export default meta
 
 const ASSETS: Reference[] = [

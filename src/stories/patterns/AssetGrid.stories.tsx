@@ -189,7 +189,7 @@ function Project() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Asset grid', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Asset grid', parameters: { frame: 'padded' } }
 export default meta
 
 /**

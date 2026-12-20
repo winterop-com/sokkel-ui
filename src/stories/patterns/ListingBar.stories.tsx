@@ -11,7 +11,7 @@ import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { STATUS_OPTIONS } from '../fixtures/filters'
 import { makeRuns, type TableRun } from '../fixtures/tableRuns'
 
-const meta: Meta = { title: 'Patterns/Listing bar', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Listing bar', parameters: { frame: 'padded' } }
 export default meta
 
 const RUNS = makeRuns(24)

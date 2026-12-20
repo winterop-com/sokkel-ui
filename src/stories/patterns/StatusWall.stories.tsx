@@ -5,7 +5,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { StatusTile, StatusWall, WALL_STATUSES, type StatusTileProps } from '@winterop-com/sokkel-ui/StatusWall'
 import { WALL_NOW, WALL_SOURCES, type WallSource } from '../fixtures/wall'
 
-const meta: Meta = { title: 'Patterns/Status wall', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Status wall', parameters: { frame: 'padded' } }
 export default meta
 
 const source = (id: string) => {

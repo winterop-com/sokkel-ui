@@ -12,7 +12,7 @@ import { Tour, type TourStep } from '@winterop-com/sokkel-ui/Tour'
  * of a dimmed page and ringed. The tour holds the page: a press outside the card does nothing,
  * focus stays in the card, and it goes back where it was when the tour ends.
  */
-const meta: Meta = { title: 'Patterns/Tour' }
+const meta: Meta = { title: 'Patterns/Overlays/Tour' }
 export default meta
 
 const STEPS: TourStep[] = [

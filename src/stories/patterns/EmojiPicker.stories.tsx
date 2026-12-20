@@ -13,7 +13,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
  * kind with Recent first, and a tab per group along the bottom. The data set loads the first time
  * a picker is drawn. Each story gives its recent emoji as data, so it draws the same every time.
  */
-const meta: Meta = { title: 'Patterns/Emoji picker', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Emoji picker', parameters: { frame: 'padded' } }
 export default meta
 
 const RECENT = ['\u{1F44D}', '❤️', '\u{1F389}', '\u{1F680}', '✅', '\u{1F440}', '\u{1F64F}', '\u{1F525}', '\u{1F602}', '\u{1F914}']

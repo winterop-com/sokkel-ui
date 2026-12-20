@@ -5,7 +5,7 @@ import { LineBadge } from '@winterop-com/sokkel-ui/LineBadge'
 import { LINES } from '../fixtures/departures'
 
 /** A transit line's code in its color, as a departure board, a timetable or a notice names it. */
-const meta: Meta = { title: 'Patterns/Line badge', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Line badge', parameters: { frame: 'padded' } }
 export default meta
 
 /** One line, its name said after the code and shown on hover. */

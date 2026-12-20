@@ -37,7 +37,7 @@ import { FAILURES, QUEUE, RUNS, TIMES } from '../fixtures/runs'
  * dashboard whose panels are arranged and added by drag. A mouse drags after a few pixels, a finger
  * after holding still a moment, and the keyboard from a grip; Escape puts a thing back.
  */
-const meta: Meta = { title: 'Patterns/Drag and drop', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Drag and drop', parameters: { frame: 'padded' } }
 export default meta
 
 interface Step {

@@ -239,7 +239,7 @@ function Prose() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/States', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Feedback/States', parameters: { frame: 'padded' } }
 export default meta
 
 /** Every state a page's read lands in: loading, refused with the server's words, refused with a retry, missing, unreachable and empty. */

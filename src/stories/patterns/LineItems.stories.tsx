@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@wint
  * Lines of money with their total: each sum at the right in tabular figures, a credit in the good
  * ink with the minus sign, a rule before the total in the strong weight, and a note under it.
  */
-const meta: Meta = { title: 'Patterns/Line items', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Line items', parameters: { frame: 'padded' } }
 export default meta
 
 const MONTH: LineItem[] = [

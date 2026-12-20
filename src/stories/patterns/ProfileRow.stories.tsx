@@ -6,7 +6,7 @@ import { ProfileRow } from '@winterop-com/sokkel-ui/ProfileRow'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { pictureOf } from '../fixtures/portraits'
 
-const meta: Meta = { title: 'Patterns/Profile row', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Data/Profile row', parameters: { frame: 'column' } }
 export default meta
 
 /** A person with a fact under their name and an action beside them, on one center line. */

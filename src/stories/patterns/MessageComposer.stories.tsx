@@ -75,7 +75,7 @@ const SCHEDULE: MessageSchedule[] = [
     { id: 'monday', label: 'Next Monday', detail: 'Mon 09:00' },
 ]
 
-const meta: Meta = { title: 'Patterns/Message composer' }
+const meta: Meta = { title: 'Patterns/Conversation/Message composer' }
 export default meta
 
 /** An empty draft with the format bar hidden: add, text style, emoji and mention, and Send muted until there is text. */

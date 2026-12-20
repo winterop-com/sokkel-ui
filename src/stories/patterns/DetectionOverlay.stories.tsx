@@ -12,7 +12,7 @@ import street from '../media/fixtures/street.webm?url'
  * how sure the finder was, in its affiliation's color, moving with the video frame by frame. The
  * clip is a drawn street; the detections are the app's, handed in as samples.
  */
-const meta: Meta = { title: 'Patterns/Detection overlay' }
+const meta: Meta = { title: 'Patterns/Video/Detection overlay' }
 export default meta
 
 const LOOKS: { look: DetectionLook; caption: string }[] = [

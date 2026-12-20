@@ -73,7 +73,7 @@ function Rows({ highlight, density }: { highlight?: string; density?: MessageRow
     )
 }
 
-const meta: Meta = { title: 'Patterns/Message row', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Message row', parameters: { frame: 'padded' } }
 export default meta
 
 /** One read row with no controls, as a list that cannot select or star draws it. */

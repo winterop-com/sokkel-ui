@@ -235,7 +235,7 @@ function Console() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Tracking console', globals: { theme: 'dark' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Tracking console', globals: { theme: 'dark' } }
 export default meta
 
 /**

@@ -9,7 +9,7 @@ import { Markdown } from '@winterop-com/sokkel-ui/Markdown'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 
 /** The notes open in a work area, a tab each, over the note shown. */
-const meta: Meta = { title: 'Patterns/Document tabs', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Layout/Document tabs', parameters: { layout: 'fullscreen' } }
 export default meta
 
 const FEW: DocumentTab[] = [

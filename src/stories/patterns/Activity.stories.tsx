@@ -14,7 +14,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * what is unread; the list keeps items until they are read, newest first, and each one carries its
  * own way to act. A toast for something just done never stands alone: the same event is here too.
  */
-const meta: Meta = { title: 'Patterns/Activity' }
+const meta: Meta = { title: 'Patterns/Feedback/Activity' }
 export default meta
 
 const job = (code: string) => <span className="font-mono">{code}</span>

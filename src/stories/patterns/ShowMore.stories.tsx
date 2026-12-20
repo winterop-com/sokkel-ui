@@ -7,7 +7,7 @@ import { ShowMore } from '@winterop-com/sokkel-ui/ShowMore'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 
 /** A block of text held to a few lines, with Show more to read the rest. */
-const meta: Meta = { title: 'Patterns/Show more', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Show more', parameters: { frame: 'column' } }
 export default meta
 
 const NOTE =

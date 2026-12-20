@@ -7,7 +7,7 @@ import { Surface } from '@winterop-com/sokkel-ui/Section'
 import { TagChips } from '@winterop-com/sokkel-ui/TagChips'
 
 /** A row of tags as mono chips that shows as many as fit the room left and a +N for the rest, named by the tags it stands for. */
-const meta: Meta = { title: 'Patterns/Tag chips', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Tag chips', parameters: { frame: 'column' } }
 export default meta
 
 const TAGS = ['nightly', 'export', 'harbor', 'warehouse', 'csv', 'retry-on-failure', 'owner: grace', 'europe', 'archived-input']

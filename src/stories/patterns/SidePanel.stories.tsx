@@ -13,7 +13,7 @@ import { runPanelTabs } from '../fixtures/runPanel'
  * phone in a `Shell` with `panelStrip` the tabs move to a strip at the foot of the screen (see the
  * Shell's Panel tabs stories).
  */
-const meta: Meta = { title: 'Patterns/Side panel' }
+const meta: Meta = { title: 'Patterns/Layout/Side panel' }
 export default meta
 
 /** The panel at the page's right edge, the full height of the canvas. */

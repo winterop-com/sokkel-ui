@@ -7,7 +7,7 @@ import { TrackGlyph } from '@winterop-com/sokkel-ui/TrackGlyph'
 import { TRACK_AFFILIATIONS, TRACK_KINDS } from '@winterop-com/sokkel-ui/lib/tracks'
 import { WATCH_NOW, WATCH_TRACKS, motionOf } from '../fixtures/watch'
 
-const meta: Meta = { title: 'Patterns/Track card', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Track card', parameters: { frame: 'padded' } }
 export default meta
 
 const track = (id: string) => {

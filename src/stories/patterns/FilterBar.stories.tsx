@@ -13,7 +13,7 @@ import { RUN_FIELDS, TODAY, WEEK_RUNS, WEEK_START } from '../fixtures/weekRuns'
  * Filters on a listing as chips: Filter adds one from a menu of the fields, each chip opens its
  * operator and value, and Clear all takes them away. Tidevann's runs of one week, the same every time.
  */
-const meta: Meta = { title: 'Patterns/Filter bar', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Filter bar', parameters: { frame: 'padded' } }
 export default meta
 
 /** One filter of each kind: a set, a date range, a number bound and text. */

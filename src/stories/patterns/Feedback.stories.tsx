@@ -166,7 +166,7 @@ function Problems() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Feedback' }
+const meta: Meta = { title: 'Patterns/Feedback/Notices' }
 export default meta
 
 /**

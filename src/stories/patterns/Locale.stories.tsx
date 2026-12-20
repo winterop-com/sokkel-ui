@@ -34,7 +34,7 @@ import { makeRuns, type TableRun } from '../fixtures/tableRuns'
  * translates a few parts, while every number, date and sort follows `nb-NO`, even in words it does
  * not translate. A part's own `words` would still win over both.
  */
-const meta: Meta = { title: 'Patterns/Locale', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Frame/Locale', parameters: { frame: 'padded' } }
 export default meta
 
 type Language = 'en-US' | 'nb-NO'

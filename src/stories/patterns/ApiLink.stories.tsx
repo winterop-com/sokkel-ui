@@ -5,7 +5,7 @@ import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 
 /** A small chip naming the request behind a screen, copyable. */
-const meta: Meta = { title: 'Patterns/API link', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Code/API link', parameters: { frame: 'column' } }
 export default meta
 
 /** The methods, each in its ink: reads quiet, writes in the warning ink, deletes in the critical. */

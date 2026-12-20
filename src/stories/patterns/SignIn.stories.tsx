@@ -8,7 +8,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TidevannMark } from '../fixtures/TidevannMark'
 
 /** A sign-in screen: the brand pane with its art, mark and facts beside the form. */
-const meta: Meta = { title: 'Patterns/Sign in' }
+const meta: Meta = { title: 'Patterns/Frame/Sign in' }
 export default meta
 
 const FACTS = [

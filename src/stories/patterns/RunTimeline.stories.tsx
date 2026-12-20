@@ -10,7 +10,7 @@ import { DAY, HOUR, lanesFrom, NOW } from '../fixtures/schedules'
  * Jobs and their runs along one time axis: a lane a job, each run a mark in its state's color where
  * it fell, runs still to come hollow, and a line at the current time.
  */
-const meta: Meta = { title: 'Patterns/Run timeline', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Run timeline', parameters: { frame: 'padded' } }
 export default meta
 
 /** Thirty days around today: sixteen behind and fourteen ahead. */

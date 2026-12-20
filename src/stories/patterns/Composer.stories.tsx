@@ -112,7 +112,7 @@ function States() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Composer' }
+const meta: Meta = { title: 'Patterns/Conversation/Composer' }
 export default meta
 
 /** Empty, holding text with files and a picture attached, busy, and disabled. */

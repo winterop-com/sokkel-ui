@@ -5,7 +5,7 @@ import { pictureOf } from '../fixtures/portraits'
 import { PersonRow } from '@winterop-com/sokkel-ui/PersonRow'
 import { NativeSelect, NativeSelectOption } from '@winterop-com/sokkel-ui/primitives/native-select'
 
-const meta: Meta = { title: 'Patterns/Person row', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Data/Person row', parameters: { frame: 'column' } }
 export default meta
 
 /** A person by their username and email, with their role at the end. */

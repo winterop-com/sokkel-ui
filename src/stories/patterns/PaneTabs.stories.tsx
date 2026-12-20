@@ -31,7 +31,7 @@ import {
  * End move between the tabs and Enter or Space shows one; a closable tab closes on its button, a
  * middle click, Delete or Backspace.
  */
-const meta: Meta = { title: 'Patterns/Pane tabs', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Layout/Pane tabs', parameters: { layout: 'fullscreen' } }
 export default meta
 
 /** The scene editor's left pane: Chat, Hierarchy and Tweaks, each with the content it shows. */

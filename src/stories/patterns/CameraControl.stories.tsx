@@ -10,7 +10,7 @@ import street from '../media/fixtures/street.webm?url'
  * The controls of a camera that turns and zooms: a pad of eight directions held while pressed, a
  * home button, a zoom in and out, and the places the camera keeps.
  */
-const meta: Meta = { title: 'Patterns/Camera control' }
+const meta: Meta = { title: 'Patterns/Video/Camera control' }
 export default meta
 
 const PRESETS = [

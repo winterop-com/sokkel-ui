@@ -14,7 +14,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * in Settings and the command palette, never in the menu. On a phone its rows are a
  * finger's height and Keyboard shortcuts is left out.
  */
-const meta: Meta = { title: 'Patterns/Account menu' }
+const meta: Meta = { title: 'Patterns/Frame/Account menu' }
 export default meta
 
 const PLACES: RailGroup[] = [

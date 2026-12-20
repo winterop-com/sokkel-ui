@@ -10,7 +10,7 @@ import { Toolbar } from '@winterop-com/sokkel-ui/Toolbar'
  * The one search box, in the toolbar that sizes it: the glyph, the words typed, a clear button once
  * there are any, and `/` to focus it from anywhere on the page.
  */
-const meta: Meta = { title: 'Patterns/Search field', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Data/Search field', parameters: { frame: 'column' } }
 export default meta
 
 function Field({ initial = '', ...props }: { initial?: string } & Omit<Parameters<typeof SearchField>[0], 'value' | 'onValueChange'>) {

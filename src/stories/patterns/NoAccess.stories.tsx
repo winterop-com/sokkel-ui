@@ -7,7 +7,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TidevannMark } from '../fixtures/TidevannMark'
 
 /** The screen for an account that is signed in but cannot use the app, outside the shell. */
-const meta: Meta = { title: 'Patterns/No access' }
+const meta: Meta = { title: 'Patterns/Feedback/No access' }
 export default meta
 
 /** The general reason, who is signed in and Sign out. */

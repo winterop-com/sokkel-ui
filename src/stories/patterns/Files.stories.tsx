@@ -305,7 +305,7 @@ function Drop() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Files' }
+const meta: Meta = { title: 'Patterns/Data/Files' }
 export default meta
 
 /** Every kind of file, documents first and then a project's asset kinds. */

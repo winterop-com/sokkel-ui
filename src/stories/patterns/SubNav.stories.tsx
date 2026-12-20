@@ -11,7 +11,7 @@ import { SubNav } from '@winterop-com/sokkel-ui/SubNav'
 import { Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 
-const meta: Meta = { title: 'Patterns/Sub nav' }
+const meta: Meta = { title: 'Patterns/Frame/Sub nav' }
 export default meta
 
 const FOLDERS: TreeNode[] = [

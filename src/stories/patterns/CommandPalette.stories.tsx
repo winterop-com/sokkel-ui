@@ -181,7 +181,7 @@ function Palette({
     )
 }
 
-const meta: Meta = { title: 'Patterns/Command palette' }
+const meta: Meta = { title: 'Patterns/Overlays/Command palette' }
 export default meta
 
 /** The palette closed, with the button that opens it; Cmd+K or Ctrl+K opens it too. */

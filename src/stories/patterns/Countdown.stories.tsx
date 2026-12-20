@@ -7,7 +7,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
  * The time left before a deadline, emptying by itself from a start to an end. Each story holds the
  * clock still with `now`, so it draws the same every time; without `now` it keeps time itself.
  */
-const meta: Meta = { title: 'Patterns/Countdown', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Countdown', parameters: { frame: 'column' } }
 export default meta
 
 const START = '2026-11-02T09:00:00Z'

@@ -7,7 +7,7 @@ import { Specimen } from '../fixtures/Specimen'
 import { JOB_OPTIONS, PEOPLE_OPTIONS, PERIOD_OPTIONS, STATUS_OPTIONS } from '../fixtures/filters'
 import { REGION_OPTIONS } from '../fixtures/weekRuns'
 
-const meta: Meta = { title: 'Patterns/Filter chip', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Filter chip', parameters: { frame: 'padded' } }
 export default meta
 
 /** Chips not yet set: each offers its facet with a chevron, and opens the facet's values. */

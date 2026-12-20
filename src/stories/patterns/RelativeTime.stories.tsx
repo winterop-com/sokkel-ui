@@ -6,7 +6,7 @@ import { RelativeTime } from '@winterop-com/sokkel-ui/RelativeTime'
 import { Specimen } from '../fixtures/Specimen'
 
 /** A time said relative to now, the exact instant on hover and focus. */
-const meta: Meta = { title: 'Patterns/Relative time', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Relative time', parameters: { frame: 'column' } }
 export default meta
 
 const NOW = new Date('2026-11-04T14:02:00Z')

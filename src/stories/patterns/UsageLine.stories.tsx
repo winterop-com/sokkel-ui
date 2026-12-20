@@ -11,7 +11,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * What a model's answer cost and how fast it came, in one quiet line under it: the tokens in and
  * out, the time to the first token, the rate and how long it took.
  */
-const meta: Meta = { title: 'Patterns/Usage line', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Usage line', parameters: { frame: 'padded' } }
 export default meta
 
 /** A finished answer: every figure, a quick one in milliseconds and a slow one in seconds. */

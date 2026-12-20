@@ -5,7 +5,7 @@ import { SeriesScopeDialog, type SeriesAction, type SeriesScope } from '@wintero
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 
 /** The question a change to a repeating event asks: this event, this and the following ones, or all of them. */
-const meta: Meta = { title: 'Patterns/Series scope dialog', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Overlays/Series scope dialog', parameters: { frame: 'padded' } }
 export default meta
 
 function Ask({ action, scopes }: { action: SeriesAction; scopes?: readonly SeriesScope[] }) {

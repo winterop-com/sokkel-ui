@@ -5,7 +5,7 @@ import { Surface } from '@winterop-com/sokkel-ui/Section'
 import { Contours, FlowLines, LevelBars, StreetRoute } from '@winterop-com/sokkel-ui/SignInArt'
 
 /** The art a sign-in screen's brand pane can carry, inked from the theme and moving slowly. */
-const meta: Meta = { title: 'Patterns/Sign in/Art', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Frame/Sign in/Art', parameters: { frame: 'padded' } }
 export default meta
 
 /** Level bars, the run around the tallest peak lit, at three seeds. */

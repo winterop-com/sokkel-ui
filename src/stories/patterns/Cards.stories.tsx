@@ -188,7 +188,7 @@ function Media() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Cards', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Cards', parameters: { frame: 'padded' } }
 export default meta
 
 /**

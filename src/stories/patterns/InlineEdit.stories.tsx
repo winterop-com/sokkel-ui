@@ -19,7 +19,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
  * jobs edit their name, schedule, retries, owner and description in place.
  */
 const meta: Meta = {
-    title: 'Patterns/Inline edit',
+    title: 'Patterns/Forms/Inline edit',
     parameters: { frame: 'padded' },
     decorators: [
         (Story) => (

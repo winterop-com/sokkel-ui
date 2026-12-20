@@ -6,7 +6,7 @@ import { LevelBars } from '@winterop-com/sokkel-ui/SignInArt'
 import { TidevannMark } from '../fixtures/TidevannMark'
 
 /** A sign-up screen, the sign-in screen's twin: the brand pane beside a form that makes an account. */
-const meta: Meta = { title: 'Patterns/Sign up' }
+const meta: Meta = { title: 'Patterns/Frame/Sign up' }
 export default meta
 
 const BRAND = {

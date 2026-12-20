@@ -330,7 +330,7 @@ function ServiceForm() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Pages' }
+const meta: Meta = { title: 'Patterns/Frame/Pages' }
 export default meta
 
 /** A list of runs with search and filters, and the chosen run in a side panel. */

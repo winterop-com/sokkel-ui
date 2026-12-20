@@ -5,7 +5,7 @@ import { Row } from '@winterop-com/sokkel-ui/Layout'
 import { NotificationInbox, type Notice } from '@winterop-com/sokkel-ui/NotificationInbox'
 
 /** What the app has told the viewer, behind a bell that counts the unread: a list of notices, newest first, with Mark all as read. */
-const meta: Meta = { title: 'Patterns/Notification inbox' }
+const meta: Meta = { title: 'Patterns/Feedback/Notification inbox' }
 export default meta
 
 const NOTICES: Notice[] = [

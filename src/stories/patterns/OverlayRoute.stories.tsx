@@ -22,7 +22,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * it. Here the app's router is held in memory, handed to the hook as `back` and `replace`, so the
  * story never moves the page's own address; an app on the hash passes neither.
  */
-const meta: Meta = { title: 'Patterns/Overlay route', parameters: { frame: 'none' } }
+const meta: Meta = { title: 'Patterns/Frame/Overlay route', parameters: { frame: 'none' } }
 export default meta
 
 const RUNS = [

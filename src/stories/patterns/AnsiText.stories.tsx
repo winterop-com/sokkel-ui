@@ -8,7 +8,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
  * the theme's inks: the sixteen colors in the kind and status inks, the 256-color palette and
  * 24-bit color as they are, with bold, dim, italic, underline and strike-through.
  */
-const meta: Meta = { title: 'Patterns/ANSI text', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Code/ANSI text', parameters: { frame: 'padded' } }
 export default meta
 
 const E = '\u001b['

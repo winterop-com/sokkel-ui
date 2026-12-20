@@ -10,13 +10,13 @@ const open = async (page: Page, id: string) => {
 }
 
 test('a bad submit focuses the first field that stops it', async ({ page }) => {
-    await open(page, 'patterns-schema-form--empty')
+    await open(page, 'patterns-forms-schema-form--empty')
     await page.getByRole('button', { name: 'Create' }).click()
     await expect(page.locator(':focus')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test("a submit sends once and puts the server's refusal at its field", async ({ page }) => {
-    await open(page, 'patterns-schema-form--sending')
+    await open(page, 'patterns-forms-schema-form--sending')
     const create = page.getByRole('button', { name: 'Create' })
     await create.click()
     await create.click()
@@ -25,7 +25,7 @@ test("a submit sends once and puts the server's refusal at its field", async ({ 
 })
 
 test('Escape in a picker that matches nothing closes its list and leaves the dialog around it open', async ({ page }) => {
-    await open(page, 'patterns-async-select--in-dialog')
+    await open(page, 'patterns-forms-async-select--in-dialog')
     const dialog = page.getByRole('dialog', { name: 'New schedule' })
     const search = page.getByRole('combobox', { name: 'Search' })
     await expect(page.getByText('Nothing matches.')).toBeVisible()
@@ -54,7 +54,7 @@ test("a field's stored files are taken out and new ones go up before saving", as
 })
 
 test("a repeated group's rows keep their fields as they move and go", async ({ page }) => {
-    await open(page, 'patterns-repeated-group--editable')
+    await open(page, 'patterns-forms-repeated-group--editable')
     const codes = page.getByRole('textbox', { name: 'Code' })
     await expect(codes).toHaveCount(3)
     await page.getByRole('button', { name: 'Move up: Step 3' }).click()

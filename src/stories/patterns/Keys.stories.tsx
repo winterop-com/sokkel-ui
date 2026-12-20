@@ -27,7 +27,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * (⌘K or Ctrl+K for the palette, `?` for the dialog) and those the app answers on its own. Two-key
  * sequences (G then R) take the app to its places.
  */
-const meta: Meta = { title: 'Patterns/Keys' }
+const meta: Meta = { title: 'Patterns/Frame/Keys' }
 export default meta
 
 const ENTRIES = [

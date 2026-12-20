@@ -19,7 +19,7 @@ import { Page } from '@winterop-com/sokkel-ui/Shell'
  * builder, the answer with its status and time, the requests sent before, and the server's own
  * requests beside them as presets. Here a small table of answers stands in for the server.
  */
-const meta: Meta = { title: 'Patterns/API playground', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Code/API playground', parameters: { layout: 'fullscreen' } }
 export default meta
 
 const BASE = 'https://records.example.org/api'

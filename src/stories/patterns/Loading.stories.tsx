@@ -148,7 +148,7 @@ function ElementReload({ interactive = false }: { interactive?: boolean }) {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Loading', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Feedback/Loading', parameters: { frame: 'padded' } }
 export default meta
 
 /** Loading bars: unknown progress, known progress at 35% and 80%, and quiet on a muted track. */

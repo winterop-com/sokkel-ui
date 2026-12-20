@@ -5,7 +5,7 @@ import { CallStage } from '@winterop-com/sokkel-ui/CallStage'
 import { CallTile } from '@winterop-com/sokkel-ui/CallTile'
 import { pictureOf } from '../fixtures/portraits'
 
-const meta: Meta = { title: 'Patterns/Call stage', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Call stage', parameters: { frame: 'padded' } }
 export default meta
 
 /** Two on a call: their tiles on the call's dark ground in either scheme. */

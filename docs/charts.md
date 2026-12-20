@@ -114,21 +114,21 @@ bullet chart's scale end where the furthest chart reaches.
 the panel's title, span in a `DashboardGrid`, legend and loading and empty states. Beside it, the
 dashboard panels draw what dashboards draw most, each with its own props:
 
-| Panel                                               | What it draws                                                                    | Story                                      |
-| --------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------ |
-| `ChartPanel`                                        | A `Chart` of any kind, drawn from rows                                           | Patterns/Dashboard panels, Charts/Gauges   |
-| `StatPanel`                                         | One reading as a tile: the value large, a trend behind it, a change and a target | Charts/Tiles                               |
-| `GaugePanel`                                        | One reading on a dial, colored by its thresholds                                 | Patterns/Dashboard panels                  |
-| `BarGauge`                                          | Readings as bars against one scale, each colored by its thresholds               | Patterns/Dashboard panels                  |
-| `TimeSeriesPanel`                                   | Values over time as lines or areas, with threshold lines and a legend table      | Patterns/Dashboard panels                  |
-| `BarPanel`                                          | Bars per category, side by side, stacked or as shares                            | Patterns/Dashboard panels                  |
-| `ComboPanel`                                        | Bars and lines over the same categories, a second axis on the right              | Charts/Combined                            |
-| `HeatmapPanel`                                      | A value for each pair of categories, shaded on a scale                           | Patterns/Dashboard panels                  |
-| `RadarPanel`                                        | A few items on several measures, one polygon each                                | Charts/Radar                               |
-| `ScoreTable`                                        | A scorecard: rows against periods or measures, each value colored by its band    | Charts/Scorecard                           |
-| `ThresholdLegend`                                   | The key to a threshold scale, as a list or a bar                                 | Charts/Scorecard                           |
-| `DashboardGrid`, `DashboardRow`                     | The grid panels sit in, and a collapsible group of them under a heading          | Patterns/Dashboard panels, Apps/Dashboards |
-| `VariablesBar`, `TimeRangePicker`, `RefreshControl` | The bar of variables, the range and the refresh across a dashboard's top         | Patterns/Dashboard panels, Apps/Dashboards |
+| Panel                                               | What it draws                                                                    | Story                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `ChartPanel`                                        | A `Chart` of any kind, drawn from rows                                           | Patterns/Monitoring/Dashboard panels, Charts/Gauges   |
+| `StatPanel`                                         | One reading as a tile: the value large, a trend behind it, a change and a target | Charts/Tiles                                          |
+| `GaugePanel`                                        | One reading on a dial, colored by its thresholds                                 | Patterns/Monitoring/Dashboard panels                  |
+| `BarGauge`                                          | Readings as bars against one scale, each colored by its thresholds               | Patterns/Monitoring/Dashboard panels                  |
+| `TimeSeriesPanel`                                   | Values over time as lines or areas, with threshold lines and a legend table      | Patterns/Monitoring/Dashboard panels                  |
+| `BarPanel`                                          | Bars per category, side by side, stacked or as shares                            | Patterns/Monitoring/Dashboard panels                  |
+| `ComboPanel`                                        | Bars and lines over the same categories, a second axis on the right              | Charts/Combined                                       |
+| `HeatmapPanel`                                      | A value for each pair of categories, shaded on a scale                           | Patterns/Monitoring/Dashboard panels                  |
+| `RadarPanel`                                        | A few items on several measures, one polygon each                                | Charts/Radar                                          |
+| `ScoreTable`                                        | A scorecard: rows against periods or measures, each value colored by its band    | Charts/Scorecard                                      |
+| `ThresholdLegend`                                   | The key to a threshold scale, as a list or a bar                                 | Charts/Scorecard                                      |
+| `DashboardGrid`, `DashboardRow`                     | The grid panels sit in, and a collapsible group of them under a heading          | Patterns/Monitoring/Dashboard panels, Apps/Dashboards |
+| `VariablesBar`, `TimeRangePicker`, `RefreshControl` | The bar of variables, the range and the refresh across a dashboard's top         | Patterns/Monitoring/Dashboard panels, Apps/Dashboards |
 
 The panels are thin: each shapes its props into rows and draws them with `Chart` and a kind, so a
 panel looks as its kind does and a chart a panel needs is a field of the kind. `BarPanel` draws
@@ -137,8 +137,9 @@ panel looks as its kind does and a chart a panel needs is a field of the kind. `
 
 Every panel takes a `menu` of dropdown items behind a more button in its head, and the panels that
 open in a window take `expanded` with `onExpandedChange`, so the app's own menu can open one as
-its expand button does (Patterns/Dashboard panels, Panel menus). `RefreshControl` offers the app's
-own `intervals` and, with `onPausedChange`, a pause that keeps the interval for when it resumes.
+its expand button does (Patterns/Monitoring/Dashboard panels, Panel menus). `RefreshControl`
+offers the app's own `intervals` and, with `onPausedChange`, a pause that keeps the interval for
+when it resumes.
 
 ## The spec
 

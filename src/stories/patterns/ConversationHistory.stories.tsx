@@ -9,7 +9,7 @@ import { Row } from '@winterop-com/sokkel-ui/Layout'
  * marked. Each conversation's menu, on its button or a right-click, renames it in place, pins it
  * and deletes it after asking; the pin is also a button on the row.
  */
-const meta: Meta = { title: 'Patterns/Conversation history', parameters: { frame: 'none' } }
+const meta: Meta = { title: 'Patterns/Conversation/Conversation history', parameters: { frame: 'none' } }
 export default meta
 
 /** The instant the story reads its times against: an afternoon, fixed so the story never changes. */

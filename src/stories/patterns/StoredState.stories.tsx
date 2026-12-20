@@ -12,7 +12,7 @@ import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
  * storage is refused, and followed by every `useStored` of the same key, in this tab or another.
  * An app sets its prefix once with `setStoredPrefix`; these stories pass their own.
  */
-const meta: Meta = { title: 'Patterns/Stored state', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Frame/Stored state', parameters: { frame: 'column' } }
 export default meta
 
 const PREFIX = 'tidevann-stories.'

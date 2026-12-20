@@ -30,7 +30,7 @@ import { Row } from '@winterop-com/sokkel-ui/Layout'
  * entries stand in the foreground weight, mentions carry a count, muted channels are faint, and the
  * open conversation sits on a subtle wash. A field at the top finds a conversation by name.
  */
-const meta: Meta = { title: 'Patterns/Channel list' }
+const meta: Meta = { title: 'Patterns/Conversation/Channel list' }
 export default meta
 
 /** The list as a team chat holds it: a column of its own width at the full height of the window. */

@@ -16,7 +16,7 @@ import { SCENE_ASSETS, SCENE_CONSOLE, SCENE_SETTINGS } from '../fixtures/editorS
  * A panel along the bottom of the content, for a log, a terminal or a result: a head bar with its
  * title or its tabs, and the fold control at its end. Its top edge drags to resize it.
  */
-const meta: Meta = { title: 'Patterns/Dock', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Layout/Dock', parameters: { layout: 'fullscreen' } }
 export default meta
 
 /** The content above the dock, and the dock at the bottom of it. */

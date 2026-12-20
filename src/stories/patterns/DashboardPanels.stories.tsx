@@ -59,7 +59,7 @@ import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
  * gauges, time series, bars, a heatmap, the variables bar and collapsible rows, on Tidevann's job
  * runs over one day.
  */
-const meta: Meta = { title: 'Patterns/Dashboard panels' }
+const meta: Meta = { title: 'Patterns/Monitoring/Dashboard panels' }
 export default meta
 
 function Ground({ title, children }: { title: string; children: ReactNode }) {

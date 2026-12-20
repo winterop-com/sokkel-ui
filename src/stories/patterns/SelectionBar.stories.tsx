@@ -6,7 +6,7 @@ import { Row } from '@winterop-com/sokkel-ui/Layout'
 import { SelectionBar } from '@winterop-com/sokkel-ui/SelectionBar'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 
-const meta: Meta = { title: 'Patterns/Selection bar', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Data/Selection bar', parameters: { frame: 'column' } }
 export default meta
 
 const clear = () => undefined

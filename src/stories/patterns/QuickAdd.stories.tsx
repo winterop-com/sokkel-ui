@@ -14,7 +14,7 @@ import { addTask, taskDate, type TaskRow, TASKS, TASKS_TODAY } from '../fixtures
  * one. While the app adds, the text stays with a spinner; a refusal keeps it, with the reason in
  * the mark at the field's end. Tidevann's tasks are added here, a title the api already has refused.
  */
-const meta: Meta = { title: 'Patterns/Quick add', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Quick add', parameters: { frame: 'padded' } }
 export default meta
 
 const TITLES = TASKS.map((task) => task.title)

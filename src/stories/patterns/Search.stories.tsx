@@ -22,7 +22,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * One search for any page, built on the search field: results open under it as words are typed,
  * grouped by kind and moved through by the keyboard, and a results page with facets and counts.
  */
-const meta: Meta = { title: 'Patterns/Search' }
+const meta: Meta = { title: 'Patterns/Data/Search' }
 export default meta
 
 /** The popover's search: at most four of a kind, with how many match in all. */

@@ -12,7 +12,7 @@ import { UptimeBar, type UptimeDay } from '@winterop-com/sokkel-ui/UptimeBar'
  * was up all day, a warning when a little was lost, critical past that, and quiet where nothing was
  * measured. Pointing at a day says its date, its uptime and what happened.
  */
-const meta: Meta = { title: 'Patterns/Uptime bar', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Uptime bar', parameters: { frame: 'padded' } }
 export default meta
 
 /** The day `offset` days before 2026-11-08, as `YYYY-MM-DD`. */

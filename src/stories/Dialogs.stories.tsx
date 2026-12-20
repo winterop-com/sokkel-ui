@@ -11,7 +11,7 @@ import * as small from './dialogs/small'
  * and working when pressed. On a phone each is a full-screen sheet with its verbs at the bottom.
  * A field's problem is a mark inside it and a count beside the verb, so no dialog changes height.
  */
-const meta: Meta = { title: 'Patterns/Dialogs' }
+const meta: Meta = { title: 'Patterns/Overlays/Dialogs' }
 export default meta
 
 /** A question with one answer, and no body. */

@@ -7,7 +7,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /** Small marks: a count of what is waiting, and a dot for a label, a calendar or a step not started. */
-const meta: Meta = { title: 'Patterns/Marks' }
+const meta: Meta = { title: 'Patterns/Values/Marks' }
 export default meta
 
 /** Counts alone, over an icon, past their limit, small and round as a strip of icons shows them, and quiet as a group's count. */

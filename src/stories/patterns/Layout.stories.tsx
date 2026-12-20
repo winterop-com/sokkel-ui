@@ -17,7 +17,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
  * and `Fill` the cell that takes the room left. Their cells always shrink, so a long label
  * truncates or wraps inside its cell instead of widening the page.
  */
-const meta: Meta = { title: 'Patterns/Layout', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Layout/Rows and columns', parameters: { frame: 'padded' } }
 export default meta
 
 const RUNS: { job: string; status: Status; when: string }[] = [

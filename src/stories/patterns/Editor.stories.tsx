@@ -554,7 +554,7 @@ function InDialog() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Editor', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Code/Editor', parameters: { frame: 'padded' } }
 export default meta
 
 /** Code editors in fields: YAML with a line that fails the check, a read-only JSON record, and plain text with no line numbers. */

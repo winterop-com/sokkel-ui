@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { PlaybackTimeline } from '@winterop-com/sokkel-ui/PlaybackTimeline'
 import { WATCH_ACTIVITY, WATCH_NOW } from '../fixtures/watch'
 
-const meta: Meta = { title: 'Patterns/Playback timeline', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Video/Playback timeline', parameters: { frame: 'padded' } }
 export default meta
 
 const HOUR = 3_600_000
