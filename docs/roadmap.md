@@ -6,7 +6,11 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.46.0** is the latest release (2026-12-19), on the 0.46 train with the contract and the other
+- **0.46.1** is the latest release (2026-12-20), a patch on the 0.46 train: `primitives/popover`
+  loads Base UI's popover after the page is drawn, as the menus already do, so the start bundles in
+  the size budget's apps are 2.5 to 7.6 kB gzipped smaller and their start budgets come down. No
+  change to the API. Contract 0.46.0.
+- **0.46.0** (2026-12-19), on the 0.46 train with the contract and the other
   renderers: `Rail` takes `ribbon` for an editor's strip whose presses switch a sidebar, `SubNav`
   takes `open`, `defaultOpen` and `onOpenChange` and folds when its edge is dragged below half its
   `minSize`, `ResizeHandle` takes `onFold`, the optional peers accept KaTeX 0.19 and Mermaid 13, and
