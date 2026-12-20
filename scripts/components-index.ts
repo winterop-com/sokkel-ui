@@ -443,6 +443,7 @@ const CORE_AREAS: Record<string, string> = {
     DescriptionList: 'Data display',
     Money: 'Data display',
     Countdown: 'Data display',
+    ProgressCell: 'Data display',
     CodeReadout: 'Data display',
     LineItems: 'Data display',
     Dot: 'Data display',
