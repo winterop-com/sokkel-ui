@@ -5,9 +5,9 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {
-            "state": "partial",
-            "as_of": "060a176",
-            "note": "allowHtml drops a script and a style with their content (rehype-sanitize with GitHub's schema and strip: ['script', 'style'], its PR 1152). Not yet: links' label, the words a [[link]] or a framed embed's link with no label of its own shows. It lands in sokkel-ui's next round, and this record moves to built at that commit."
+            "state": "built",
+            "as_of": "6cc9f2e",
+            "note": "allowHtml drops a script and a style with their content (rehype-sanitize with GitHub's schema and strip: ['script', 'style'], its PR 1152). links' label (its PR 1189): a [[link]] with no label of its own, and a note embed drawn as its framed link, shows the words label(target, heading) gives as a text node, set where the tree is drawn as HTML, so live={false} and highlight see them too; an embed's words are its own where they are not the target's (with the heading after a chevron)."
         },
         "sokkel-egui": {
             "state": "partial",

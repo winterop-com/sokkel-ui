@@ -190,6 +190,9 @@ import { PROPERTY_LABEL_WIDTH, PropertyGroup, PropertyRow } from '@winterop-com/
 import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorField'
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
+import { ProgressCell, progressShare, type ProgressCellProps } from '@winterop-com/sokkel-ui/ProgressCell'
+import { DOWNLOAD_BUTTON_WORDS } from '@winterop-com/sokkel-ui/DownloadButton.shared'
+import { PROGRESS_RING_WORDS } from '@winterop-com/sokkel-ui/primitives/progress-ring.shared'
 import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
 import { DepartureBoard, DEPARTURE_BOARD_WORDS } from '@winterop-com/sokkel-ui/DepartureBoard'
 import { LineBadge, type LineHue } from '@winterop-com/sokkel-ui/LineBadge'
@@ -17322,6 +17325,66 @@ const METER_ADAPTER: Adapter = {
     ],
 }
 
+// Progress cell
+
+const PROGRESS_CELL = source('components/ProgressCell.shared.ts')
+const progressCellDrawn = (props: Partial<ProgressCellProps> = {}) => draw(ProgressCell, { value: 2, max: 3, ...props })
+const progressCellSlot = (elements: El[], slot: string) => elements.find((element) => element.attrs['data-slot'] === slot)
+
+/** The props that draw a progress cell in each state. */
+const PROGRESS_CELL_STATES: Record<string, Partial<ProgressCellProps>> = {
+    rest: {},
+    good: { tone: 'good' },
+    done: { value: 3 },
+    zero: { value: 0, max: 5 },
+    failed: { failed: true },
+    quiet: { quiet: true },
+}
+const progressCellPiece = (piece: string, state = 'rest') => {
+    const drawn = progressCellDrawn(PROGRESS_CELL_STATES[state])
+    return pieceWhere(progressCellSlot(drawn, piece === 'container' ? 'progress-cell' : `progress-cell-${piece}`))
+}
+
+const PROGRESS_CELL_ADAPTER: Adapter = {
+    wordObjects: { PROGRESS_RING_WORDS, DOWNLOAD_BUTTON_WORDS },
+    complete: [],
+    words: {
+        label: 'PROGRESS_RING_WORDS.label',
+        value: [
+            'DOWNLOAD_BUTTON_WORDS.progress',
+            (said: (count: number, total: number) => string, fill) => said(Number(fill.count), Number(fill.total)),
+        ],
+    },
+    options: { tone: unionIn(PROGRESS_CELL, 'ProgressCellTone') },
+    size: (size) => progressCellPiece(size),
+    paint: (_, name, state) => (state in PROGRESS_CELL_STATES ? progressCellPiece(name, state) : undefined),
+    effect: (state) => (state === 'quiet' ? progressCellPiece('container', 'quiet') : skip('only quiet has an effect')),
+    keys: {},
+    more: () => {
+        const bar = (props: Partial<ProgressCellProps>) => progressCellSlot(progressCellDrawn(props), 'progress-cell')
+        return [
+            check('anatomy.container (a progressbar)', 'progressbar', bar({})?.attrs.role),
+            check('words.value (the value said)', '2 of 3', bar({})?.attrs['aria-valuetext']),
+            check('anatomy.count (done/total)', '2/3', progressCellSlot(progressCellDrawn(), 'progress-cell-count')?.text),
+            check(
+                'anatomy.count (past the total reads as the total)',
+                '4/4',
+                progressCellSlot(progressCellDrawn({ value: 9, max: 4 }), 'progress-cell-count')?.text,
+            ),
+            check(
+                'states (rest, good, done, zero, failed)',
+                'rest good done zero failed',
+                ['rest', 'good', 'done', 'zero', 'failed'].map((state) => bar(PROGRESS_CELL_STATES[state])?.attrs['data-state']).join(' '),
+            ),
+            check(
+                'layout.sort (by the share done, no steps as 0)',
+                '0.5 0.25 0',
+                [progressShare(1, 2), progressShare(2, 8), progressShare(1, 0)].join(' '),
+            ),
+        ]
+    },
+}
+
 // Rating
 
 const RATING = source('components/Rating.tsx')
@@ -19751,6 +19814,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'color-field': COLOR_FIELD_ADAPTER,
     'tags-field': TAGS_FIELD_ADAPTER,
     meter: METER_ADAPTER,
+    'progress-cell': PROGRESS_CELL_ADAPTER,
     rating: RATING_ADAPTER,
     'line-badge': LINE_BADGE_ADAPTER,
     'departure-board': DEPARTURE_BOARD_ADAPTER,
