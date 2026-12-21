@@ -25,6 +25,7 @@
             "packages/core/src/components/SearchField.tsx",
             "packages/core/src/components/Loading.tsx",
             "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/hooks/use-stored.ts"
         ]
     },

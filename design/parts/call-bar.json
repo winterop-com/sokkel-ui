@@ -23,6 +23,7 @@
             "packages/core/src/components/ui/button.tsx",
             "packages/core/src/components/ui/dropdown-menu.tsx",
             "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/components/ui/tooltip.tsx",
             "packages/core/src/components/ReactionBar.tsx",
             "packages/core/src/hooks/use-shortcuts.ts"

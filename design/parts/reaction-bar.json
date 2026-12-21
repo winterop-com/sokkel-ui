@@ -23,6 +23,7 @@
             "packages/core/src/components/EmojiPicker.tsx",
             "packages/core/src/lib/popup.ts",
             "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/components/ui/tooltip.tsx"
         ]
     },

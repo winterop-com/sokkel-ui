@@ -129,6 +129,20 @@ export interface MarkdownLinks {
     href?: (target: string, heading?: string) => string | undefined
     /** Whether the note a link names exists; a link to one that does not is drawn faint, so a press can offer to make it. */
     exists?: (target: string) => boolean
+    /**
+     * The words a `[[link]]` with no label of its own shows, such as the note's title in place of
+     * its path: `[[notes/git-rebase]]` read as "Rebasing with git". `target` is what stands before
+     * the link's first `#`, trimmed, as written, so a vault's prefix stays in it
+     * (`tools:notes/x` in `[[tools:notes/x#Usage]]`), and `heading` what stands after that `#`,
+     * trimmed (`Usage`), or `undefined` when there is none. It is asked only for a link without a
+     * label: `[[notes/x|the steps]]` keeps its words. `undefined` or empty words keep the link's own,
+     * the target with the heading after a chevron. It changes only what is drawn: `onOpen`, `href`,
+     * `exists` and `embed` still get the target. The words are drawn as text, never read as
+     * markdown or HTML. An embed drawn as its framed link takes them too, and so does a link drawn as
+     * its words with `live={false}`. A new function draws the text again, so an app keeps one
+     * across renders.
+     */
+    label?: (target: string, heading?: string) => string | undefined
     /** Follows a `#tag`, named without its `#`; without it a tag stays text. */
     onTag?: (tag: string) => void
     /**
@@ -213,11 +227,22 @@ const KINDS: ReadonlySet<string> = new Set(['note', 'tip', 'important', 'warning
  * How the nodes linked notes add to mdast are drawn as HTML, by what the view follows: `[[links]]`
  * as links with `linked` (else their words), `#tags` as links with `tagged` (else their text), and
  * math for KaTeX with `math` (else as written, with its dollars). Each heading carries the words its
- * id is made of, which `rehypeDocument` reads and takes off.
+ * id is made of, which `rehypeDocument` reads and takes off. `label` gives the words a link or a
+ * note embed without a label of its own shows, as text.
  */
-function treeHandlers(linked: boolean, tagged: boolean, math: boolean): Record<string, TreeHandler> {
+function treeHandlers(linked: boolean, tagged: boolean, math: boolean, label?: MarkdownLinks['label']): Record<string, TreeHandler> {
+    // A wikiLink keeps its label; an embed holds none, so its words other than the target's (and heading's) are its own.
+    const ownLabel = (node: MarkdownNode) =>
+        node.type === 'wikiLink'
+            ? node.label !== undefined
+            : treeText(node) !== (node.heading === undefined ? String(node.target) : `${String(node.target)} › ${String(node.heading)}`)
+    const shown = (state: ToHast, node: MarkdownNode): HastNode[] => {
+        if (label === undefined || ownLabel(node)) return state.all(node)
+        const words = label(String(node.target), typeof node.heading === 'string' ? node.heading : undefined)
+        return typeof words === 'string' && words !== '' ? [{ type: 'text', value: words }] : state.all(node)
+    }
     const noteLink = (state: ToHast, node: MarkdownNode) =>
-        element('a', { href: '#', dataWikiLink: node.target, dataHeading: node.heading }, state.all(node))
+        element('a', { href: '#', dataWikiLink: node.target, dataHeading: node.heading }, shown(state, node))
     return {
         part: (_, node, parent) => element(standsAlone(parent) ? 'div' : 'span', { dataPart: node.id }, []),
         highlight: (state, node) => element('mark', { dataMarked: '' }, state.all(node)),
@@ -797,7 +822,8 @@ export interface MarkdownProps {
  *
  * `links` draws the links of linked notes: `[[Note]]` as a link to the note of that name,
  * `[[Note|words]]` showing the words, `[[Note#Heading]]` naming the heading too, each followed by
- * `onOpen`, and a link to a note `exists` says is not there drawn faint. With `onTag` each `#tag` is
+ * `onOpen`, and a link to a note `exists` says is not there drawn faint. `label` gives the words a
+ * link without its own shows, such as a note's title for its path. With `onTag` each `#tag` is
  * a chip that follows the tag. Neither is read in code. `wikiLinksIn` and `tagsIn` in
  * `lib/wiki-links` read the same links and tags from the text, for backlinks and a list of tags.
  *
@@ -1193,9 +1219,10 @@ export const MarkdownView = memo(function MarkdownView({
     // A copy for each draw, with no node's `data` kept: a given tree names what is drawn only through its nodes.
     const remark: Options['remarkPlugins'] = useMemo(() => [() => () => structuredClone(safe)], [safe])
     const mathDrawn = math && useMath !== undefined
+    const label = links?.label
     const toHast = useMemo(
-        () => ({ handlers: treeHandlers(linked, tagged, mathDrawn) }) as Options['remarkRehypeOptions'],
-        [linked, tagged, mathDrawn],
+        () => ({ handlers: treeHandlers(linked, tagged, mathDrawn, label) }) as Options['remarkRehypeOptions'],
+        [linked, tagged, mathDrawn, label],
     )
     const htmlEngine = useHtmlEngine(allowHtml)
     // The schemes are held by their text, so a list made anew each render keeps the plugins.
