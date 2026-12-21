@@ -383,7 +383,13 @@ function readYaml(
             return anchors.get(text(state, node).slice(1)) ?? null
         case 'Item':
             return null
+        // A plain scalar, typed here by the reading's YAML version: the parser's core-schema node
+        // names (`IntLiteral` and the rest) follow YAML 1.2 alone.
         case 'Literal':
+        case 'BoolLiteral':
+        case 'IntLiteral':
+        case 'FloatLiteral':
+        case 'NullLiteral':
             return yamlScalar(text(state, node), version)
         case 'QuotedLiteral':
             return yamlQuoted(text(state, node))
