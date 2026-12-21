@@ -240,8 +240,10 @@ and ask before acting.
 - Work on a branch with a draft PR. Stage named paths, never everything.
 - Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`), with no attribution lines.
 - Never wait on CI. A PR is merged as soon as the fast gates pass locally; neither its own CI run nor
-  main's is waited for, and a failure on main is fixed forward. A release does not wait for main's
-  CI either: `release.yaml` runs the gates itself before it publishes.
+  main's is waited for, and a failure on main is fixed forward.
+- A release is the exception: tag only when main's `ci` is green on the release commit. The layout
+  e2e shards (Playwright over the built Storybook) run only there, not in the local gates or in
+  `release.yaml`, and 0.43.0 shipped while they were red on a real failure.
 - A change that breaks or adds something an app uses notes it in `docs/unreleased.md`, in the same
   PR. A release copies that file into its notes and empties it.
 - A word added or reworded in English is translated in the same change, in every catalog the
