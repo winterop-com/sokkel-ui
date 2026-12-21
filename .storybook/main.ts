@@ -10,7 +10,8 @@ const config: StorybookConfig = {
     typescript: { reactDocgen: false },
     staticDirs: [{ from: '../src/stories/media/fixtures/stream', to: '/media/stream' }],
     // What the library builds first: whole apps and the editor apps, then the patterns and the engine packages, then
-    // the building blocks (themes, primitives, foundations), and research last.
+    // the building blocks (themes, primitives, foundations), and research last. The patterns run from the app's frame
+    // and layout through data, values and forms to feedback and overlays, then the parts of particular kinds of app.
     storySorts: [
         {
             order: [
@@ -19,6 +20,7 @@ const config: StorybookConfig = {
                 'Editors',
                 ['Pipeline', 'Schema', 'Query', 'Run log', 'Shared buffer', 'Scene', '*'],
                 'Patterns',
+                ['Frame', 'Layout', 'Data', 'Values', 'Forms', 'Feedback', 'Overlays', 'Conversation', 'Code', 'Monitoring', 'Video', '*'],
                 'Charts',
                 'Maps',
                 'Graphs',

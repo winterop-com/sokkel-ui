@@ -13,7 +13,7 @@ import { TextLink } from '@winterop-com/sokkel-ui/TextLink'
  * Rows of a list that is not a table: a title over a muted second line, with an icon before and an
  * aside after. Pressable, each row is a full-width button or link that opens its own detail.
  */
-const meta: Meta = { title: 'Patterns/List row', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/List row', parameters: { frame: 'padded' } }
 export default meta
 
 interface Failure {

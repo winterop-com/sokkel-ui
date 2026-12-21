@@ -20,7 +20,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * again, and the app's own items. An app may name states of its own, keep the face quiet until
  * something is wrong, list the checks behind the state, or open its own pane in place of the menu.
  */
-const meta: Meta = { title: 'Patterns/Server menu', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Frame/Server menu', parameters: { layout: 'fullscreen' } }
 export default meta
 
 const GROUPS: RailGroup[] = [

@@ -14,7 +14,7 @@ import street from '../media/fixtures/street.webm?url'
  * Cameras side by side, as a watch room shows them: each feed with its name, its state and how many
  * things the finder sees in it, one taken large to watch closely with the rest still in view.
  */
-const meta: Meta = { title: 'Patterns/Camera wall' }
+const meta: Meta = { title: 'Patterns/Video/Camera wall' }
 export default meta
 
 const CAMERAS: Camera[] = [

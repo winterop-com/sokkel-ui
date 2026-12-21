@@ -13,7 +13,7 @@ import clip from '../media/fixtures/clip.webm?url'
 import { tuneUrl } from '../media/fixtures/tune'
 import { waveformOf } from '../media/fixtures/waveform'
 
-const meta: Meta = { title: 'Patterns/Attachment list', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Conversation/Attachment list', parameters: { frame: 'column' } }
 export default meta
 
 const FILES: AttachmentFile[] = [

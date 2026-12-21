@@ -16,7 +16,7 @@ import { SKIES } from '../fixtures/photos'
  * audio source: a chevron that folds it, a box that turns the component on and off, its icon and
  * title, and its menu. Folded, open and turned off, then an inspector of a lighthouse built from them.
  */
-const meta: Meta = { title: 'Patterns/Component section', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Forms/Component section', parameters: { frame: 'column' } }
 export default meta
 
 const noop = () => undefined

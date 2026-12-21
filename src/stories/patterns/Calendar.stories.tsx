@@ -11,7 +11,7 @@ import { MonthGrid as MonthGridPart } from '@winterop-com/sokkel-ui/calendar/Mon
 import { WeekGrid as WeekGridPart } from '@winterop-com/sokkel-ui/calendar/WeekGrid'
 
 /** The parts of a calendar: a mini month, the week's grid, the month's grid, and a day as a list. */
-const meta: Meta = { title: 'Patterns/Calendar' }
+const meta: Meta = { title: 'Patterns/Data/Calendar' }
 export default meta
 
 const NOW = new Date(2026, 10, 5, 9, 30)

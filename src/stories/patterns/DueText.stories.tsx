@@ -5,7 +5,7 @@ import { CalendarDays } from 'lucide-react'
 import { DueText } from '@winterop-com/sokkel-ui/DueText'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 
-const meta: Meta = { title: 'Patterns/Due text', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Due text', parameters: { frame: 'column' } }
 export default meta
 
 /** Today, for every story: the tone follows from it, never from the clock. */

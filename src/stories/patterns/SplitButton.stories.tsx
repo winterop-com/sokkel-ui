@@ -6,7 +6,7 @@ import { SplitButton, type SplitButtonItem } from '@winterop-com/sokkel-ui/Split
 import { Specimen } from '../fixtures/Specimen'
 
 /** The main action and a menu of other ways to do it. */
-const meta: Meta = { title: 'Patterns/Split button', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Forms/Split button', parameters: { frame: 'column' } }
 export default meta
 
 const WAYS: SplitButtonItem[] = [

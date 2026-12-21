@@ -13,7 +13,7 @@ import street from '../media/fixtures/street.webm?url'
  * Each time something was seen, as a tile cropped from its frame around what was found, with how
  * sure the finder was, what it is, where and when; a press takes the player there.
  */
-const meta: Meta = { title: 'Patterns/Detection gallery' }
+const meta: Meta = { title: 'Patterns/Video/Detection gallery' }
 export default meta
 
 const FRAMES: Record<number, string> = { 2: frame2, 4: frame4, 6: frame6, 9: frame9 }

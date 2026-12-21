@@ -14,7 +14,7 @@ import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
  * A short value as a chip: a tag on a job, a value with a meaning of its own, or one that is
  * absent. A run's state is a `StatusChip`; a chip says anything else.
  */
-const meta: Meta = { title: 'Patterns/Chip', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Chip', parameters: { frame: 'padded' } }
 export default meta
 
 const TONES: ChipTone[] = ['neutral', 'good', 'critical', 'warning', 'info', 'outline', 'absent']

@@ -13,7 +13,7 @@ import { RECENT_EMOJI } from '../fixtures/reactions'
  * The comments under a post or a video: who wrote each and when, likes, a menu, a pinned comment
  * and the owner's mark, replies folded under their comment, and the field to write a new one.
  */
-const meta: Meta = { title: 'Patterns/Comment thread', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Conversation/Comment thread', parameters: { frame: 'column' } }
 export default meta
 
 const COMMENTS: ThreadComment[] = [

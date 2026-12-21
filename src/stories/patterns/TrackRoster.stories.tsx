@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { TrackRoster, type TrackAffiliation } from '@winterop-com/sokkel-ui/TrackRoster'
 import { WATCH_NOW, watchRoster } from '../fixtures/watch'
 
-const meta: Meta = { title: 'Patterns/Track roster' }
+const meta: Meta = { title: 'Patterns/Monitoring/Track roster' }
 export default meta
 
 function Roster({ defaultSelected = null, filtered = false }: { defaultSelected?: string | null; filtered?: boolean }) {

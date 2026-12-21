@@ -5,7 +5,7 @@ import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PORTRAITS } from '../fixtures/portraits'
 
 /** A person as their picture or their initials on a wash of the color their name picks, round or a rounded square, with a dot for whether they are around. */
-const meta: Meta = { title: 'Patterns/Person avatar' }
+const meta: Meta = { title: 'Patterns/Values/Person avatar' }
 export default meta
 
 const PEOPLE = ['ada', 'grace', 'linus', 'margaret', 'Ada Lovelace', 'Grace Hopper']

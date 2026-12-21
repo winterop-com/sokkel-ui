@@ -9,7 +9,7 @@ import { Surface } from '@winterop-com/sokkel-ui/Section'
  * toolbar, `motion` in `useAppearance`) and else the system's, following both as they change. For
  * motion a script draws, which the stylesheet cannot stop.
  */
-const meta: Meta = { title: 'Patterns/Motion', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Frame/Motion', parameters: { frame: 'padded' } }
 export default meta
 
 function Answer() {

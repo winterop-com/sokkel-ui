@@ -10,7 +10,7 @@ import { HARBOR_DUSK } from '../fixtures/photos'
  * An image with boxes over it, each given in shares of the image's size, so the boxes hold at any
  * size the image is drawn. A box's tag carries its number, label and confidence.
  */
-const meta: Meta = { title: 'Patterns/Image annotations', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Video/Image annotations', parameters: { frame: 'padded' } }
 export default meta
 
 const BOXES: ImageBox[] = [

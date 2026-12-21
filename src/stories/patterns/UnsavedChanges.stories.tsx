@@ -15,7 +15,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
  * own warning, and a move inside the app, here to another tab, asks first through
  * `confirmLeave`, as an app's router blocker would.
  */
-const meta: Meta = { title: 'Patterns/Unsaved changes' }
+const meta: Meta = { title: 'Patterns/Frame/Unsaved changes' }
 export default meta
 
 interface Settings {

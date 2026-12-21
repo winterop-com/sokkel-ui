@@ -1305,7 +1305,7 @@ shows it in panes. Two editors edit one document as Monaco's views share a model
 `SharedDocument` (`useSharedDocument`) in place of `value`, which holds the text and one undo history
 in a CodeMirror state no view draws, hands each edit to every other editor, and keeps each editor's
 caret and selection its own; a new editor opens at the caret the last one left, so a pane opened
-again in its `WindowedPane` window goes on where it was (Patterns/Windowed pane).
+again in its `WindowedPane` window goes on where it was (Patterns/Layout/Windowed pane).
 `useControlledDocument(value, onChange)` holds a shared document by a controlled value: a `value`
 that differs from the text replaces it without calling `onChange`, and an edit in any of its
 editors calls `onChange` once.
@@ -2104,6 +2104,6 @@ cells.
 
 For what happens outside a form, the activity list holds what
 happened while a person was away, newest first, unread drawn stronger, each item with its own way to
-act. `ActivityList`, `ActivityButton` and `ActivityMenu` carry it (Patterns/Activity).
+act. `ActivityList`, `ActivityButton` and `ActivityMenu` carry it (Patterns/Feedback/Activity).
 
 What comes next is in `docs/roadmap.md`.

@@ -10,7 +10,7 @@ import { Stat } from '@winterop-com/sokkel-ui/Stat'
  * A sum of money given in minor units, written in the locale with its currency's decimals and mark,
  * a negative one with the minus sign, in tabular figures so a column of sums lines up.
  */
-const meta: Meta = { title: 'Patterns/Money', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Money', parameters: { frame: 'padded' } }
 export default meta
 
 /** One sum, a negative one and a change written with its sign. */

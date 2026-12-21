@@ -74,7 +74,7 @@ const ORDER: JsonSchema = {
     },
 }
 
-const meta: Meta = { title: 'Patterns/Schema', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Code/Schema', parameters: { frame: 'padded' } }
 export default meta
 
 /** A job's settings read from its JSON Schema as a list of fields, each with its default and rules. */

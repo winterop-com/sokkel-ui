@@ -13,7 +13,7 @@ import { Tree } from '@winterop-com/sokkel-ui/Tree'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 
-const meta: Meta = { title: 'Patterns/Toolbar', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Frame/Toolbar', parameters: { frame: 'column' } }
 export default meta
 
 /** A page's tools over its list: the search, two filters, and the view and a count at the end. On a phone the search takes its own line. */

@@ -17,7 +17,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
  * beside it.
  */
 const meta: Meta = {
-    title: 'Patterns/Page header',
+    title: 'Patterns/Frame/Page header',
     parameters: { frame: 'padded' },
     decorators: [
         (Story) => (

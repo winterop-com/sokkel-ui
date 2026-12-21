@@ -19,7 +19,7 @@ import { Surface } from '@winterop-com/sokkel-ui/Section'
  * it lists them, and choosing one goes to its field. A long form that scrolls gets a strip along its
  * scroll area's edge with a mark at each issue's place.
  */
-const meta: Meta = { title: 'Patterns/Validation' }
+const meta: Meta = { title: 'Patterns/Forms/Validation' }
 export default meta
 
 const SCHEDULE: Issue = { tone: 'critical', text: 'Write the schedule as a cron expression.', detail: 'For every night at 2: 0 2 * * *' }

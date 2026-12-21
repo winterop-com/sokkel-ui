@@ -10,7 +10,7 @@ import { Surface } from '@winterop-com/sokkel-ui/Section'
  * Picking one block for a pipeline step from a catalog, by searching and by what each block can
  * do: read, write, reach the network, use a secret, stream.
  */
-const meta: Meta = { title: 'Patterns/Capability picker', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Capability picker', parameters: { frame: 'padded' } }
 export default meta
 
 const CAPABILITIES: Capability[] = [

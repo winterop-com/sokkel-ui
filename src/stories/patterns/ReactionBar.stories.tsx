@@ -12,7 +12,7 @@ import clip from '../media/fixtures/clip.webm?url'
  * that opens the full emoji picker, its choice going the same way. It floats over a video call or
  * a message on a popup's ground, or sits in a toolbar, and scrolls inside itself in a narrow room.
  */
-const meta: Meta = { title: 'Patterns/Reaction bar', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Reaction bar', parameters: { frame: 'padded' } }
 export default meta
 
 const RECENT = ['\u{1F680}', '✅', '\u{1F440}', '\u{1F64F}', '\u{1F525}']

@@ -9,7 +9,7 @@ import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 
 /** Fields asked again for each of several things in a hand-composed form, each row keeping its fields as rows move. */
-const meta: Meta = { title: 'Patterns/Repeated group', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Forms/Repeated group', parameters: { frame: 'column' } }
 export default meta
 
 interface Step {

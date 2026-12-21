@@ -11,7 +11,7 @@ import { CallScene, useCall, type CallState } from '../fixtures/call'
  * over the call's picture or docks at its foot, and moves its less needed controls into more as its
  * room narrows.
  */
-const meta: Meta = { title: 'Patterns/Call bar', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Call bar', parameters: { frame: 'padded' } }
 export default meta
 
 /** A bar whose every control changes the call it shows, with room above it for a menu it opens. */

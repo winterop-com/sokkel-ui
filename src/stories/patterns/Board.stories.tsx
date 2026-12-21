@@ -12,7 +12,7 @@ import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { pictureOf } from '../fixtures/portraits'
 
 /** The parts of a board: its cards, and its columns with their counts and limits. */
-const meta: Meta = { title: 'Patterns/Board' }
+const meta: Meta = { title: 'Patterns/Data/Board' }
 export default meta
 
 const NOW = new Date(2026, 10, 5, 9, 30)

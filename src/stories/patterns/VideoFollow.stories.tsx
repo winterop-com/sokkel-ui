@@ -12,7 +12,7 @@ import street from '../media/fixtures/street.webm?url'
  * part of the picture around it and moves with it, the boxes moving with the picture, and a banner
  * in the corner says what is followed, with a button that lets it go.
  */
-const meta: Meta = { title: 'Patterns/Video follow' }
+const meta: Meta = { title: 'Patterns/Video/Video follow' }
 export default meta
 
 function FollowStory({ start }: { start: number }) {

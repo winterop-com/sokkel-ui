@@ -39,7 +39,7 @@ function Live({
     return <AddressInput value={value} onValueChange={setValue} label={label} bare={bare} contacts={contacts} defaultText={defaultText} />
 }
 
-const meta: Meta = { title: 'Patterns/Address input', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Address input', parameters: { frame: 'padded' } }
 export default meta
 
 /** No recipients yet. */

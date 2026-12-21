@@ -11,7 +11,7 @@ import { SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
  * One work item of a board in the side panel: its code over its title, its column and labels, its
  * description, fields, checklist and activity.
  */
-const meta: Meta = { title: 'Patterns/Board item panel' }
+const meta: Meta = { title: 'Patterns/Data/Board item panel' }
 export default meta
 
 /** The panel at the page's right edge, the full height of the canvas. */

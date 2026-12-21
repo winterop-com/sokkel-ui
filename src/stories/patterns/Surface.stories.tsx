@@ -9,7 +9,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Input } from '@winterop-com/sokkel-ui/primitives/input'
 
 /** A bordered surface with no heading of its own, in its three grounds. */
-const meta: Meta = { title: 'Patterns/Surface' }
+const meta: Meta = { title: 'Patterns/Layout/Surface' }
 export default meta
 
 const FACTS = [

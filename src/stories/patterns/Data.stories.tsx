@@ -451,7 +451,7 @@ function LongJson() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Data', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Data views', parameters: { frame: 'padded' } }
 export default meta
 
 /** A run's facts as a description list in two columns, with a missing value and a wide code, and the same kind of facts in a line. */

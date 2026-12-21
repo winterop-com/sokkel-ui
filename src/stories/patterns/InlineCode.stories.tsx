@@ -9,7 +9,7 @@ import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
  * wider than its room is cut short, and its title holds the whole of it. A tone colors a value that
  * is itself a state.
  */
-const meta: Meta = { title: 'Patterns/Inline code', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Inline code', parameters: { frame: 'padded' } }
 export default meta
 
 /** A value inside a sentence. */

@@ -17,7 +17,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
  * head with the code, the title, the chips and the actions on one line, and the same parts the
  * thing's own page draws in the body.
  */
-const meta: Meta = { title: 'Patterns/Detail sheet' }
+const meta: Meta = { title: 'Patterns/Layout/Detail sheet' }
 export default meta
 
 interface Step {

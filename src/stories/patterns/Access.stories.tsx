@@ -85,7 +85,7 @@ function Saving() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Access', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Access', parameters: { frame: 'padded' } }
 export default meta
 
 /** A token shown once, with its copy button and the warning that it will not be shown again. */

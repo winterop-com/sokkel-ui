@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@wint
  * the value written beside each bar as a percent unless a format says otherwise; given a `max`,
  * values in any unit.
  */
-const meta: Meta = { title: 'Patterns/Bar list', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Bar list', parameters: { frame: 'padded' } }
 export default meta
 
 const STATES: BarListItem[] = [

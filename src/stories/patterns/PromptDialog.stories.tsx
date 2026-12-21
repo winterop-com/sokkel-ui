@@ -9,7 +9,7 @@ import { Behind, wait } from '../dialogs/parts'
  * project, or a token for the api service. Enter in the field submits; each story's button opens it
  * again once it is closed.
  */
-const meta: Meta = { title: 'Patterns/Prompt dialog' }
+const meta: Meta = { title: 'Patterns/Overlays/Prompt dialog' }
 export default meta
 
 const PROJECTS = ['harbor', 'juniper', 'larkspur']

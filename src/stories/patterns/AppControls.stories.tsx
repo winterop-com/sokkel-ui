@@ -140,7 +140,7 @@ function Gallery({ open }: { open?: number }) {
     )
 }
 
-const meta: Meta = { title: 'Patterns/App controls', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Frame/App controls', parameters: { frame: 'padded' } }
 export default meta
 
 /** The light and dark toggle at the end of a top bar. */

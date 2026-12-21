@@ -21,7 +21,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
  * `narrowBelow` stacks its panes or shows only one; the viewport toolbar shows it at a phone's width.
  */
 const meta: Meta = {
-    title: 'Patterns/Split pane',
+    title: 'Patterns/Layout/Split pane',
     decorators: [
         (Story) => (
             <Stack gap="none" className="h-svh bg-background text-foreground">

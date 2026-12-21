@@ -11,7 +11,7 @@ import { StatusTile, StatusWall } from '@winterop-com/sokkel-ui/StatusWall'
 import { TidevannMark } from '../fixtures/TidevannMark'
 import { WALL_ALERTS, WALL_NOW, WALL_SOURCES } from '../fixtures/wall'
 
-const meta: Meta = { title: 'Patterns/Kiosk', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Frame/Kiosk', parameters: { layout: 'fullscreen' } }
 export default meta
 
 /** What stands on the stage in these stories, where an app puts its map. */

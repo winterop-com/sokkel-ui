@@ -19,7 +19,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * app's router, while each stays a real anchor for a middle click or "Copy link address". Links
  * opening a new tab, downloading or leaving for another origin stay plain anchors.
  */
-const meta: Meta = { title: 'Patterns/Link provider', parameters: { frame: 'none' } }
+const meta: Meta = { title: 'Patterns/Frame/Link provider', parameters: { frame: 'none' } }
 export default meta
 
 const PLACES = [

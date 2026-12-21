@@ -17,7 +17,7 @@ import { WindowedPane, WindowedPaneButton } from '@winterop-com/sokkel-ui/Window
  * margin all round, a title and a close button, closed by Escape too. The pane keeps its height in
  * place meanwhile, and the content comes back when the window closes.
  */
-const meta: Meta = { title: 'Patterns/Windowed pane', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Layout/Windowed pane', parameters: { frame: 'column' } }
 export default meta
 
 const CONFIG = `job: import-orders

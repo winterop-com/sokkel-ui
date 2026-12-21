@@ -4,7 +4,7 @@ import { Highlight } from '@winterop-com/sokkel-ui/Highlight'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /** A text with spans of it marked by their character offsets, in the accent's tint and ink. */
-const meta: Meta = { title: 'Patterns/Highlight', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Highlight', parameters: { frame: 'padded' } }
 export default meta
 
 const FAILED = 'nightly-export failed at the upload step: the bucket on files.example.org refused the token.'

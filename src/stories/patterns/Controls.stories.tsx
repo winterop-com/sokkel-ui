@@ -383,7 +383,7 @@ function CopyLines() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Controls', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Controls', parameters: { frame: 'padded' } }
 export default meta
 
 /** Every prop of a segmented control, to try live. */

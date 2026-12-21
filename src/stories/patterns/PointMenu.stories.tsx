@@ -6,7 +6,7 @@ import { Center, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { PointMenu, menuPoint, type MenuPoint, type PointMenuItem } from '@winterop-com/sokkel-ui/PointMenu'
 import { Surface } from '@winterop-com/sokkel-ui/Section'
 
-const meta: Meta = { title: 'Patterns/Point menu', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Overlays/Point menu', parameters: { frame: 'padded' } }
 export default meta
 
 /** Where the menu stands open when the story is drawn, inside the ground at every width. */

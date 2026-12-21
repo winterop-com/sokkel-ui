@@ -206,7 +206,7 @@ function Overview({ layout }: { layout: 'flat' | 'boxed' | 'hybrid' }) {
 }
 
 const meta: Meta<typeof Overview> = {
-    title: 'Patterns/Sections',
+    title: 'Patterns/Layout/Sections',
     component: Overview,
 }
 export default meta

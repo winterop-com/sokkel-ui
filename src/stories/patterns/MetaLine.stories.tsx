@@ -5,7 +5,7 @@ import { MediaCard } from '@winterop-com/sokkel-ui-media/MediaCard'
 import { MetaLine } from '@winterop-com/sokkel-ui/MetaLine'
 import { Artwork } from '@winterop-com/sokkel-ui-media/Artwork'
 
-const meta: Meta = { title: 'Patterns/Meta line', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Meta line', parameters: { frame: 'column' } }
 export default meta
 
 /** Facts under a title, small and quiet, joined by a middle dot. */

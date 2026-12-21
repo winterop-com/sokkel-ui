@@ -13,7 +13,7 @@ import street from '../media/fixtures/street.webm?url'
  * Where things were seen over a video, as a playback bar marked with them: alerts on a lane of their
  * own, a lane per kind of thing, a playhead, and presses that seek the player.
  */
-const meta: Meta = { title: 'Patterns/Detection timeline' }
+const meta: Meta = { title: 'Patterns/Video/Detection timeline' }
 export default meta
 
 /** The street's walkers and vehicle as spans, the unknown walker's raised as an alert. */

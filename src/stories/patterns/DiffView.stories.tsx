@@ -149,7 +149,7 @@ function LongDiff() {
     )
 }
 
-const meta: Meta = { title: 'Patterns/Diff view', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Code/Diff view', parameters: { frame: 'padded' } }
 export default meta
 
 /** A job definition before and after an edit: a changed schedule, a new step and a changed rule. */

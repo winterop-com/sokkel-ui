@@ -8,7 +8,7 @@ import { TextField } from '@winterop-com/sokkel-ui/TextField'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 
-const meta: Meta = { title: 'Patterns/Form bar' }
+const meta: Meta = { title: 'Patterns/Forms/Form bar' }
 export default meta
 
 /** A short form closed by its actions, Create last. */

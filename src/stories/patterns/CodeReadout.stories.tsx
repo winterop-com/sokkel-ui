@@ -7,7 +7,7 @@ import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
  * A short code shown to be read out or typed by hand elsewhere: large in the code face, spaced,
  * with a button that copies it, heard one character at a time by a screen reader.
  */
-const meta: Meta = { title: 'Patterns/Code readout', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Code readout', parameters: { frame: 'padded' } }
 export default meta
 
 /** A code with its label and a line under it. */

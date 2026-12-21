@@ -15,7 +15,7 @@ import { TextLink } from '@winterop-com/sokkel-ui/TextLink'
  * ink, underlined on hover; `quiet` keeps the ink around it, for a row's title or a heading. With
  * `onPress` it is a button that opens something in place.
  */
-const meta: Meta = { title: 'Patterns/Text link', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Text link', parameters: { frame: 'padded' } }
 export default meta
 
 /** Inside running text, underlined in the body ink so it reads as a link without a color of its own. */

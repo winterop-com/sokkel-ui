@@ -6,7 +6,7 @@ import { Row } from '@winterop-com/sokkel-ui/Layout'
 import { Specimen } from '../fixtures/Specimen'
 
 /** A button that downloads something for keeping: idle, n of m or a share with a cancel and a pause, paused, and kept. */
-const meta: Meta = { title: 'Patterns/Download button', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Forms/Download button', parameters: { frame: 'column' } }
 export default meta
 
 /** The states, held by the story. */

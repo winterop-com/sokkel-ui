@@ -193,7 +193,7 @@ steps:
     )
 }
 
-const meta: Meta = { title: 'Patterns/Chat', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Chat', parameters: { frame: 'padded' } }
 export default meta
 
 /** An answer drawn as Markdown: strong words, inline code, lists, a table and a code block. */

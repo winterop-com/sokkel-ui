@@ -7,12 +7,12 @@ const open = async (page: Page, id: string) => {
 }
 
 test("a palette row draws its sequence's two presses with the word between", async ({ page }) => {
-    await open(page, 'patterns-keys--from-palette')
+    await open(page, 'patterns-frame-keys--from-palette')
     await expect(page.getByRole('option', { name: /^Runs/ })).toContainText(/G\s*then\s*R/)
 })
 
 test("the search's results stay closed when the palette gives focus back to the search", async ({ page }) => {
-    await open(page, 'patterns-shell--search-results-story')
+    await open(page, 'patterns-frame-shell--search-results-story')
     const search = page.getByRole('combobox', { name: 'Search' })
     const results = page.locator('[data-slot="search-results"]')
     await search.click()
@@ -37,7 +37,7 @@ const press = async (page: Page, key: string) => {
 test('a table row is picked up from its grip with Space, carried by the arrows and dropped with Space, or put back with Escape', async ({
     page,
 }) => {
-    await open(page, 'patterns-drag-and-drop--table-rows')
+    await open(page, 'patterns-data-drag-and-drop--table-rows')
     const grips = page.locator('[data-row-grip]')
     const order = () => grips.evaluateAll((all) => all.map((grip) => grip.getAttribute('aria-label')))
     await expect(grips).toHaveCount(5)

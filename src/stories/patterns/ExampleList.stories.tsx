@@ -9,7 +9,7 @@ import { QUERY_TABS } from '../fixtures/examples'
  * Runnable examples under headings, each a row that fills an editor or a builder when chosen: its
  * name, its source in the code face and what it shows. In tabs, one per language.
  */
-const meta: Meta = { title: 'Patterns/Example list', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Code/Example list', parameters: { frame: 'padded' } }
 export default meta
 
 function List({ tabs }: { tabs: boolean }) {

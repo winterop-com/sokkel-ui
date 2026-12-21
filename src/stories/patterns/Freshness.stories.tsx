@@ -4,7 +4,7 @@ import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { Freshness } from '@winterop-com/sokkel-ui/Freshness'
 import { WATCH_NOW } from '../fixtures/watch'
 
-const meta: Meta = { title: 'Patterns/Freshness', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Freshness', parameters: { frame: 'padded' } }
 export default meta
 
 const SECOND = 1000

@@ -11,7 +11,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { TidevannMark } from '../fixtures/TidevannMark'
 
-const meta: Meta = { title: 'Patterns/App bar' }
+const meta: Meta = { title: 'Patterns/Frame/App bar' }
 export default meta
 
 const TRAIL = [

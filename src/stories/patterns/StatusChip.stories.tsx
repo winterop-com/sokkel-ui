@@ -12,7 +12,7 @@ import { StatusProvider } from '@winterop-com/sokkel-ui/StatusProvider'
  * words and a color from a map, given to one chip or set once for the app by a `StatusProvider`,
  * which a dot and a timeline read too.
  */
-const meta: Meta = { title: 'Patterns/Status chip', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Values/Status chip', parameters: { frame: 'padded' } }
 export default meta
 
 const RUN_STATES: Status[] = [

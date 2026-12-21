@@ -9,7 +9,7 @@ import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /** A run of entries under a small title, with a count of what it holds and small actions. */
-const meta: Meta = { title: 'Patterns/Group', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Layout/Group', parameters: { frame: 'padded' } }
 export default meta
 
 /** A title over its entries, nothing more. */

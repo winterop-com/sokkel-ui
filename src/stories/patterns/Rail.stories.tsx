@@ -56,7 +56,7 @@ import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
  * navigation every other app uses. An entry carries a count of what waits there, or a dot for
  * something new without a number.
  */
-const meta: Meta = { title: 'Patterns/Rail' }
+const meta: Meta = { title: 'Patterns/Frame/Rail' }
 export default meta
 
 /** The rail at the full height of the window, as an app's shell holds it. */

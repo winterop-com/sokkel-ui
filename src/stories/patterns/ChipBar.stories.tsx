@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { ChipBar } from '@winterop-com/sokkel-ui/ChipBar'
 
-const meta: Meta = { title: 'Patterns/Chip bar', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Values/Chip bar', parameters: { frame: 'column' } }
 export default meta
 
 const FEW = ['All', 'harbor', 'juniper', 'larkspur'].map((name) => ({ value: name, label: name }))

@@ -18,7 +18,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * end. The trail ends at the current screen by default; an app whose page heading names the screen
  * ends it at the screen above, every crumb a link.
  */
-const meta: Meta = { title: 'Patterns/Top bar', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Frame/Top bar', parameters: { layout: 'fullscreen' } }
 export default meta
 
 const PLACES: RailGroup[] = [

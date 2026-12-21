@@ -50,7 +50,7 @@ import { TidevannMark } from '../fixtures/TidevannMark'
  * edges and open over the documents.
  */
 const meta: Meta = {
-    title: 'Patterns/Dock layout',
+    title: 'Patterns/Layout/Dock layout',
     decorators: [
         (Story) => (
             <TooltipProvider>

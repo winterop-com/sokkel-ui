@@ -13,7 +13,7 @@ import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
  * Edit and Preview switch where it is narrow. Each story fills the canvas; the viewport toolbar
  * shows the switch at a phone's width.
  */
-const meta: Meta = { title: 'Patterns/Edit preview', parameters: { layout: 'fullscreen' } }
+const meta: Meta = { title: 'Patterns/Code/Edit preview', parameters: { layout: 'fullscreen' } }
 export default meta
 
 const PAGE = `# Send digest

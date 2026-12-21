@@ -5,7 +5,7 @@ import { Columns } from '@winterop-com/sokkel-ui/Layout'
 import { HARBOR_DUSK } from '../fixtures/photos'
 import { pictureOf } from '../fixtures/portraits'
 
-const meta: Meta = { title: 'Patterns/Call tile', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Call tile', parameters: { frame: 'padded' } }
 export default meta
 
 /** One person's tile: their picture centered and sized to the tile, their name at its foot. */

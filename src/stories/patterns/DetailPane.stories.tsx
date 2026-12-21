@@ -15,7 +15,7 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
  * else the thing shows, then its verbs. The run, the file and the event of the app stories all draw
  * their panes with it.
  */
-const meta: Meta = { title: 'Patterns/Detail pane' }
+const meta: Meta = { title: 'Patterns/Layout/Detail pane' }
 export default meta
 
 /** The panel at the page's right edge, the full height of the canvas. */

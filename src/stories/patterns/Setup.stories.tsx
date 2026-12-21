@@ -8,7 +8,7 @@ import { FlowLines } from '@winterop-com/sokkel-ui/SignInArt'
 import { TidevannMark } from '../fixtures/TidevannMark'
 
 /** The screen a fresh installation opens on: its own settings first, then the first account. */
-const meta: Meta = { title: 'Patterns/Setup' }
+const meta: Meta = { title: 'Patterns/Frame/Setup' }
 export default meta
 
 const BRAND = {

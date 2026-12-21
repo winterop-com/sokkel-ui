@@ -6,7 +6,7 @@ import { AlertTicker } from '@winterop-com/sokkel-ui/AlertTicker'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { WALL_ALERTS } from '../fixtures/wall'
 
-const meta: Meta = { title: 'Patterns/Alert ticker', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Alert ticker', parameters: { frame: 'padded' } }
 export default meta
 
 /** One alert: its dot in its tone, its words and when it happened. With one alert the ticker never moves and says no place. */

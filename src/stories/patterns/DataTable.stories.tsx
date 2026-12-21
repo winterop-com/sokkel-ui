@@ -73,7 +73,7 @@ import { formatMessage } from '@winterop-com/sokkel-ui/lib/message-format'
  * tree's rows open to their children, at any depth or loaded as a branch opens, and choosing a
  * project chooses every run in it. A short listing drops the bar above its head.
  */
-const meta: Meta = { title: 'Patterns/Data table', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Data/Data table', parameters: { frame: 'padded' } }
 export default meta
 
 const COLUMNS: DataColumn<TableRun>[] = [

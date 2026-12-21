@@ -7,7 +7,7 @@ import { ErrorBoundary } from '@winterop-com/sokkel-ui/ErrorBoundary'
  * content's place, with its message and Try again, and the rest of the app stays. `Shell` wraps its
  * page in one, which lets the failure go when the route changes.
  */
-const meta: Meta = { title: 'Patterns/Error boundary', parameters: { frame: 'column' } }
+const meta: Meta = { title: 'Patterns/Feedback/Error boundary', parameters: { frame: 'column' } }
 export default meta
 
 /** A run's page that reads its address part as a run id, and throws on one it cannot read. */

@@ -8,7 +8,7 @@ import { LINES } from '../fixtures/departures'
  * A notice of trouble on a line, as a traffic page lists them: an incident, work under way or work
  * planned, its stretch and its times, unfolding into what happens and what it may touch.
  */
-const meta: Meta = { title: 'Patterns/Service notice', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Monitoring/Service notice', parameters: { frame: 'padded' } }
 export default meta
 
 const OPERATORS = [

@@ -16,7 +16,7 @@ import { REGIONS } from '../fixtures/weekRuns'
  * made into a new option, and a long answer comes a page at a time. Each story answers from a
  * fixed list, so it renders the same every time.
  */
-const meta: Meta = { title: 'Patterns/Async select', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Async select', parameters: { frame: 'padded' } }
 export default meta
 
 interface Dataset {

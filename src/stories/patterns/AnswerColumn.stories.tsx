@@ -12,7 +12,7 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
  * short fact about it, the answer's state, the answer streaming in with a caret, and its usage line
  * pinned under it.
  */
-const meta: Meta = { title: 'Patterns/Answer column', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Conversation/Answer column', parameters: { frame: 'padded' } }
 export default meta
 
 const ANSWERS = {

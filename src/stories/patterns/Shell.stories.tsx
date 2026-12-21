@@ -53,7 +53,7 @@ import clip from '../media/fixtures/clip.webm?url'
  * banner between the top bar and the content, the rail's drawer on a phone, a work page that
  * narrows or hides the rail, and the frame in a desktop window whose native title bar is hidden.
  */
-const meta: Meta = { title: 'Patterns/Shell' }
+const meta: Meta = { title: 'Patterns/Frame/Shell' }
 export default meta
 
 const GROUPS: RailGroup[] = [

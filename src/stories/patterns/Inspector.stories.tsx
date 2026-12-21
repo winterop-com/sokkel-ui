@@ -33,7 +33,7 @@ import { SKIES } from '../fixtures/photos'
  * foldable section of property rows. The lighthouse drawn twice, once row by row and once from a
  * schema by `SchemaForm`'s inline layout.
  */
-const meta: Meta = { title: 'Patterns/Inspector', parameters: { frame: 'padded' } }
+const meta: Meta = { title: 'Patterns/Forms/Inspector', parameters: { frame: 'padded' } }
 export default meta
 
 const noop = () => undefined
