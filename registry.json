@@ -7252,7 +7252,7 @@
             "title": "ProgressCell",
             "description": "How far a thing with counted steps has come, small enough for a table's cell: a thin bar on its track and the count after it (`2/3`) in the code face.",
             "dependencies": [
-                "@winterop-com/sokkel-ui@0.46.1"
+                "@winterop-com/sokkel-ui@0.46.2"
             ],
             "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { ProgressCell } from '@winterop-com/sokkel-ui/ProgressCell'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
             "categories": [
