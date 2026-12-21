@@ -16,3 +16,10 @@ release and empties it.
   ("2 of 3"), so it adds no message ids. As specified in sokkel-design's `progress-cell` (preview).
 - The runs example's Runs table has a Progress column: each run's steps done of its steps, sorted by
   the share done, failed runs critical and cancelled or skipped ones quiet.
+
+## Fixed
+
+- `CodeEditor`'s schema checks read a YAML document's plain numbers, booleans and nulls again with
+  `@codemirror/lang-yaml` 6.1.4, whose parser names them `IntLiteral`, `FloatLiteral`, `BoolLiteral`
+  and `NullLiteral`: they were read as null. They are still typed by the document's YAML version
+  (1.1 or 1.2).
