@@ -1064,6 +1064,14 @@
             "types": "./dist/components/ProfileRow.d.ts",
             "import": "./dist/components/ProfileRow.js"
         },
+        "./ProgressCell": {
+            "types": "./dist/components/ProgressCell.d.ts",
+            "import": "./dist/components/ProgressCell.js"
+        },
+        "./ProgressCell.shared": {
+            "types": "./dist/components/ProgressCell.shared.d.ts",
+            "import": "./dist/components/ProgressCell.shared.js"
+        },
         "./PromptDialog": {
             "types": "./dist/components/PromptDialog.d.ts",
             "import": "./dist/components/PromptDialog.js"

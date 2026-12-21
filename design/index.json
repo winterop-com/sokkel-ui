@@ -447,6 +447,7 @@
         {"id": "color-field", "file": "parts/color-field.json", "status": "stable"},
         {"id": "tags-field", "file": "parts/tags-field.json", "status": "stable"},
         {"id": "meter", "file": "parts/meter.json", "status": "stable"},
+        {"id": "progress-cell", "file": "parts/progress-cell.json", "status": "preview"},
         {"id": "rating", "file": "parts/rating.json", "status": "stable"},
         {"id": "tour", "file": "parts/tour.json", "status": "stable"},
         {"id": "notification-inbox", "file": "parts/notification-inbox.json", "status": "stable"},
