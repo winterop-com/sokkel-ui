@@ -77,7 +77,8 @@ function useMathEngine(needed: boolean): MathEngine | undefined {
  *
  * `links` draws the links of linked notes: `[[Note]]` as a link to the note of that name,
  * `[[Note|words]]` showing the words, `[[Note#Heading]]` naming the heading too, each followed by
- * `onOpen`, and a link to a note `exists` says is not there drawn faint. With `onTag` each `#tag` is
+ * `onOpen`, and a link to a note `exists` says is not there drawn faint. `label` gives the words a
+ * link without its own shows, such as a note's title for its path. With `onTag` each `#tag` is
  * a chip that follows the tag. Neither is read in code. `wikiLinksIn` and `tagsIn` in
  * `lib/wiki-links` read the same links and tags from the text, for backlinks and a list of tags.
  *

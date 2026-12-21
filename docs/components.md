@@ -52,7 +52,7 @@ disaster and weather warning feeds into incidents (`events`) and the answers of 
 checks into statuses (`checks`), and gives the geodesy and grid references a map console works
 in (`geo`).
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 322 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 323 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 24 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -337,6 +337,7 @@ in (`geo`).
 | **PictureZones** | `@winterop-com/sokkel-ui/PictureZones` | The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as lines, each in its tone with its name at its first point. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-video-picture-zones--zones) |
 | **PlaybackTimeline** | `@winterop-com/sokkel-ui/PlaybackTimeline` | A time to look back at what happened, such as the tracks on a map an hour ago: an axis with day and hour ticks on the zone's clock, the live edge marked, a strip of activity over it (counts in plain SVG bars), and a playhead to drag or move with the keys. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-video-playback-timeline--live) |
 | **ProfileRow** | `@winterop-com/sokkel-ui/ProfileRow` | Someone a page is about, in one line: their picture, their name over a short fact (followers, a team, a role) and an action beside them, such as Follow. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-profile-row--person) |
+| **ProgressCell** | `@winterop-com/sokkel-ui/ProgressCell` | How far a thing with counted steps has come, small enough for a table's cell: a thin bar on its track and the count after it (`2/3`) in the code face. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-progress-cell--states) |
 | **RelativeTime** | `@winterop-com/sokkel-ui/RelativeTime` | A time said relative to now, "3 minutes ago", with the exact instant on hover and on focus. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-values-relative-time--distances) |
 | **RunTimeline** | `@winterop-com/sokkel-ui/RunTimeline` | Jobs and their runs along one time axis: a lane per job, its name and state at the start, its runs as marks colored by their state where they fell, those still to come hollow, and a line at the current time. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-monitoring-run-timeline--month) |
 | **SelectionBar** | `@winterop-com/sokkel-ui/SelectionBar` | What is selected and what can be done with it: the count, an optional `offer` after it (such as selecting every row on every page), a Clear button when `onClear` is given, and the actions as `children`. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-selection-bar--count) |

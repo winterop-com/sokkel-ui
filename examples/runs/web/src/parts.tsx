@@ -1,6 +1,7 @@
 /** The pieces several pages draw a run with: its time, its columns, its menu and its steps. */
 
 import type { DataAction, DataColumn } from '@winterop-com/sokkel-ui/DataTable'
+import { ProgressCell, progressShare } from '@winterop-com/sokkel-ui/ProgressCell'
 import { RelativeTime } from '@winterop-com/sokkel-ui/RelativeTime'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import type { TimelineEvent } from '@winterop-com/sokkel-ui/Timeline'
@@ -18,6 +19,9 @@ export function When({ at, now, times }: { at: number; now: number; times: 'rela
     if (times === 'clock') return <span className="tabular-nums">{stamp(at)}</span>
     return <RelativeTime date={at} now={new Date(now)} length="short" />
 }
+
+/** The steps a run has finished. */
+const stepsDone = (run: LiveRun) => run.at.steps.filter((step) => step.status === 'succeeded').length
 
 /** The columns of a listing of runs; `job` leaves out the job's own column on its page. */
 export function runColumns(now: number, times: 'relative' | 'clock', { job = true } = {}): DataColumn<LiveRun>[] {
@@ -50,6 +54,20 @@ export function runColumns(now: number, times: 'relative' | 'clock', { job = tru
             width: '8rem',
             cell: (run) => <span className="font-mono text-muted-foreground">{run.at.step ?? '-'}</span>,
             sortValue: (run) => run.at.step ?? '',
+        },
+        {
+            id: 'progress',
+            header: 'Progress',
+            width: '9rem',
+            cell: (run) => (
+                <ProgressCell
+                    value={stepsDone(run)}
+                    max={run.at.steps.length}
+                    failed={run.at.state === 'failed'}
+                    quiet={run.at.state === 'cancelled' || run.at.state === 'skipped'}
+                />
+            ),
+            sortValue: (run) => progressShare(stepsDone(run), run.at.steps.length),
         },
         {
             id: 'by',

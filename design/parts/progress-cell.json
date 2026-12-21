@@ -1,0 +1,139 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "progress-cell",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "5c66397"},
+        "sokkel-egui": {
+            "state": "missing",
+            "as_of": "9938192",
+            "note": "No progress cell; a table draws its own value in the cell."
+        },
+        "sokkel-tui": {
+            "state": "missing",
+            "as_of": "042d86b",
+            "note": "No progress cell; a table draws its own value in the cell."
+        }
+    },
+    "summary": "How far a thing with counted steps has come, small enough for a table's cell: a thin bar on its track and the count after it (2/3). Partial in primary, good once every step is done, critical when it failed; the count fainter with nothing done; faded for a row that is no longer going. A column of them sorts by the share done.",
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/ProgressCell.tsx",
+            "packages/core/src/components/ProgressCell.shared.ts"
+        ]
+    },
+    "anatomy": {
+        "container": "One line across the width it is given, the track then the count, 8 apart, centered on the line. A progressbar to a screen reader from 0 to the total, named words.label, its value text words.value with the steps done and the total; the count is not read on its own. A column of them sorts by the share done, done over the total, a thing with no steps as 0: 7 of 12 sorts between 1 of 2 and 2 of 3.",
+        "track": "4 tall, fully rounded, on muted, growing to fill what the count leaves and at least 48 wide: the track of Progress.",
+        "indicator": "The track filled from its start over the share done, fully rounded: primary while partial (good with tone good), good once every step is done, critical when failed. Nothing of it is drawn with nothing done.",
+        "count": "done/total in the code face at text.xs, tabular, on one line: the steps done (never past the total) and the total with a slash and no word. muted-foreground; faint with nothing done; critical-ink when failed. Its least width is countChars figures, the room max/max takes by default, so the bars in a column line up when the counts differ."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "value": {"type": "number", "does": "The steps done, whole; past max it reads as max, under 0 as 0."},
+        "max": {
+            "type": "number",
+            "does": "The steps in all. A total under 1 has no steps: the track empty and the count 0/0."
+        },
+        "tone": {
+            "values": ["primary", "good"],
+            "default": "primary",
+            "does": "The indicator's paint while partial: primary, as Progress fills, or good, for a table where every step done is a good thing. A done bar is good and a failed one critical either way."
+        },
+        "failed": {
+            "type": "boolean",
+            "default": false,
+            "does": "It stopped where it failed: the indicator in critical and the count in critical-ink, at any count, done included."
+        },
+        "quiet": {
+            "type": "boolean",
+            "default": false,
+            "does": "A row no longer going (cancelled, skipped, older): the whole cell at disabled-opacity, so a quiet done bar still reads as done."
+        },
+        "countChars": {
+            "type": "number",
+            "does": "The count's least width in figures: the widest count the column holds (12/12 is 5), so every bar in it starts and ends in line. By default the room max/max takes.",
+            "sokkel-ui": "ProgressCellProps countChars; progressCountChars(max) gives a total's room"
+        },
+        "words": {"type": "node", "does": "The cell's words over the catalog's."}
+    },
+    "sizes": {"track": {"height": 4}, "count": {"text": "text.xs"}},
+    "layout": {
+        "gap": {"value": 8, "note": "Between the track and the count, at both densities."},
+        "trackMinWidth": {"value": 48, "note": "The track's least width, so a content column measures room for it."}
+    },
+    "states": {
+        "rest": {"means": "Partial: some steps done, not all. The indicator in primary.", "reached": "0 < value < max"},
+        "good": {"means": "Partial with tone good: the indicator in good.", "reached": "0 < value < max, tone good"},
+        "done": {"means": "Every step done: the indicator full, in good.", "reached": "value at max, max at least 1"},
+        "zero": {
+            "means": "Nothing done yet: the track empty and the count in faint.",
+            "reached": "value 0, or no steps"
+        },
+        "failed": {
+            "means": "It failed at the step it reached: the indicator in critical and the count in critical-ink.",
+            "reached": "failed, at any count"
+        },
+        "quiet": {
+            "means": "A row no longer going: the whole cell faded, each piece in the paint of the state its count gives.",
+            "reached": "quiet, with any other state",
+            "effect": {"opacity": "disabled-opacity"}
+        }
+    },
+    "pieces": {
+        "track": {"rest": {"ground": "muted"}},
+        "indicator": {
+            "rest": {"ground": "primary"},
+            "good": {"ground": "good"},
+            "done": {"ground": "good"},
+            "zero": {"ground": "primary", "note": "Empty: nothing of it is drawn."},
+            "failed": {"ground": "critical"}
+        },
+        "count": {
+            "rest": {"ink": "muted-foreground", "text": "text.xs"},
+            "zero": {"ink": "faint"},
+            "failed": {"ink": "critical-ink"}
+        }
+    },
+    "keyboard": [],
+    "words": {"label": "Progress", "value": "{count} of {total}"},
+    "messages": {
+        "label": {"id": "progressRing.label", "en": "Progress"},
+        "value": {"id": "downloadButton.progress", "en": "{count} of {total}"}
+    },
+    "samples": {
+        "value": [
+            {"with": {"count": 0, "total": 5}, "says": "0 of 5"},
+            {"with": {"count": 1, "total": 1}, "says": "1 of 1"},
+            {"with": {"count": 2, "total": 3}, "says": "2 of 3"},
+            {"with": {"count": 1200, "total": 1500}, "says": "1,200 of 1,500"}
+        ]
+    },
+    "appText": {},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "Base UI's progress root carries the progressbar role, aria-valuenow and aria-valuemax (1 at least, so a total of 0 still reads), and words.value as aria-valuetext; the count is aria-hidden.",
+            "progressShare(value, max) is the sort value a column gives (DataColumn sortValue); progressState and progressDone are the reading the cell draws from."
+        ]
+    },
+    "drift": [],
+    "cells": {
+        "rows": 1,
+        "gap": 1,
+        "width": "The width it is given: the count's room, a column, and the track in the rest.",
+        "density": "Nothing changes.",
+        "pieces": {
+            "track": {
+                "rows": 1,
+                "note": "rule-heavy across what the count leaves, as the meter's track: the indicator's ground from the start over the share, rounded to whole columns, the track's muted past it; without color the track past the share is the light rule, so the share still reads."
+            },
+            "count": {
+                "rows": 1,
+                "note": "done/total at the row's end in the body role, right-aligned in its room of countChars columns; muted-foreground, faint with nothing done, critical-ink when failed."
+            }
+        },
+        "glyphs": ["rule-heavy", "rule"],
+        "note": "Quiet draws each piece in its faded form. A terminal has no progressbar role: the count is what is read."
+    }
+}

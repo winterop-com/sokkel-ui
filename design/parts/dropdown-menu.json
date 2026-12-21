@@ -21,6 +21,9 @@
         "sokkel-ui": [
             "packages/core/src/components/ui/dropdown-menu.tsx",
             "packages/core/src/components/ui/deferred-menu.tsx",
+            "packages/core/src/components/ui/deferred-menu.shared.ts",
+            "packages/core/src/components/ui/deferred.tsx",
+            "packages/core/src/components/ui/deferred.shared.ts",
             "packages/core/src/components/ui/menu-engine.ts",
             "packages/core/src/lib/popup.ts",
             "packages/core/src/lib/finger.ts",

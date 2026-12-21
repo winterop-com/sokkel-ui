@@ -540,7 +540,8 @@ through its `parts` map or function, so the text stays one document with its hea
 Notes that link to each other are read by one module, `lib/wiki-links`: `[[Note]]`,
 `[[Note|words]]` and `[[Note#Heading]]` link to a note by its name and `#tag` tags it, neither read
 inside code. `Markdown`'s `links` draws them as links the app follows (`onOpen`, a link to a note
-`exists` denies drawn faint, `onTag` for the tags), and `wikiLinksIn`, `tagsIn` and `mentionsOf`
+`exists` denies drawn faint, `label` for the words a link without its own shows, such as a note's
+title for its path, `onTag` for the tags), and `wikiLinksIn`, `tagsIn` and `mentionsOf`
 give an app a note's links, its tags and where a name is written unlinked, for backlinks. A
 backlink's line is drawn as Markdown in the row that opens its note: `live={false}` draws every link
 as its words and `highlight` marks the name where it stands. A note is read as a vault writes it: its

@@ -20,6 +20,7 @@
             "packages/core/src/components/dashboard/range-times.tsx",
             "packages/core/src/components/ui/calendar.tsx",
             "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/components/TimeField.tsx"
         ]
     },

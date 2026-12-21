@@ -20,7 +20,7 @@ import { runColumns, runMenu } from '../parts'
 import { useConsole, type LiveRun } from '../state'
 import { isLive } from '../timeline'
 
-const COLUMN_IDS = ['id', 'job', 'project', 'state', 'step', 'by', 'started', 'duration']
+const COLUMN_IDS = ['id', 'job', 'project', 'state', 'step', 'progress', 'by', 'started', 'duration']
 
 function fieldsOf(jobs: readonly string[]): FilterField<LiveRun>[] {
     return [
