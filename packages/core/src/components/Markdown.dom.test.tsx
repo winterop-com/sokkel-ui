@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Markdown } from './Markdown'
-import type { MarkdownLinks } from './markdown-view'
+import type { MarkdownLinks, MarkdownProps } from './markdown-view'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -24,12 +24,12 @@ afterEach(() => {
     host = undefined
 })
 
-function show(content: string, links: MarkdownLinks): HTMLElement {
+function show(content: string, links: MarkdownLinks, props: Partial<MarkdownProps> = {}): HTMLElement {
     const made = document.createElement('div')
     document.body.append(made)
     host = made
     root = createRoot(made)
-    act(() => root?.render(<Markdown content={content} links={links} />))
+    act(() => root?.render(<Markdown {...props} content={content} links={links} />))
     return made
 }
 
@@ -79,6 +79,104 @@ describe('Markdown links with addresses', () => {
             expect(link.getAttribute('href')).toBe('#')
             expect(press(link, { metaKey: true })).toBe(false)
             expect(onOpen).toHaveBeenCalledWith('harbor', undefined)
+            act(() => root?.unmount())
+            host?.remove()
+        }
+    })
+})
+
+const TITLES: Record<string, string> = {
+    'runbooks/nightly-export': 'Nightly export runbook',
+    'harbor:runbooks/sync-inventory': 'Syncing the inventory',
+}
+
+/** The note's title for a path the app knows, the heading after a colon; nothing for any other. */
+const titled = vi.fn((target: string, heading?: string) => {
+    const title = TITLES[target]
+    if (title === undefined) return undefined
+    return heading === undefined ? title : `${title}: ${heading}`
+})
+
+describe('Markdown links with labels', () => {
+    afterEach(() => titled.mockClear())
+
+    it('draws the words label gives a link without a label of its own', () => {
+        const link = show('See [[runbooks/nightly-export]].', { onOpen: vi.fn(), label: titled }).querySelector('a[data-wiki-link]')!
+        expect(link.textContent).toBe('Nightly export runbook')
+        expect(titled).toHaveBeenCalledWith('runbooks/nightly-export', undefined)
+    })
+
+    it("keeps a link's own label, never asking for words", () => {
+        const link = show('See [[runbooks/nightly-export|the runbook]].', { onOpen: vi.fn(), label: titled }).querySelector(
+            'a[data-wiki-link]',
+        )!
+        expect(link.textContent).toBe('the runbook')
+        expect(titled).not.toHaveBeenCalled()
+    })
+
+    it("keeps the link's own words when label gives none, or empty ones", () => {
+        const page = show('See [[runbooks/send-digest]] and [[runbooks/send-digest#Retries]].', { onOpen: vi.fn(), label: titled })
+        const [plain, headed] = page.querySelectorAll('a[data-wiki-link]')
+        expect(plain.textContent).toBe('runbooks/send-digest')
+        expect(headed.textContent).toBe('runbooks/send-digest › Retries')
+        act(() => root?.unmount())
+        host?.remove()
+        const empty = show('See [[runbooks/send-digest]].', { onOpen: vi.fn(), label: () => '' }).querySelector('a[data-wiki-link]')!
+        expect(empty.textContent).toBe('runbooks/send-digest')
+    })
+
+    it("passes the heading, and a vault's prefix as part of the target", () => {
+        const link = show('See [[harbor:runbooks/sync-inventory#Retries]].', { onOpen: vi.fn(), label: titled }).querySelector(
+            'a[data-wiki-link]',
+        )!
+        expect(titled).toHaveBeenCalledWith('harbor:runbooks/sync-inventory', 'Retries')
+        expect(link.textContent).toBe('Syncing the inventory: Retries')
+    })
+
+    it('gives href, exists and onOpen the raw target and heading', () => {
+        const onOpen = vi.fn()
+        const exists = vi.fn(() => true)
+        const href = vi.fn(address)
+        const link = show('See [[runbooks/nightly-export#Steps]].', { onOpen, href, exists, label: titled }).querySelector(
+            'a[data-wiki-link]',
+        )!
+        expect(link.textContent).toBe('Nightly export runbook: Steps')
+        expect(link.getAttribute('data-wiki-link')).toBe('runbooks/nightly-export')
+        expect(link.getAttribute('href')).toBe('#/page/runbooks%2Fnightly-export/Steps')
+        expect(href).toHaveBeenCalledWith('runbooks/nightly-export', 'Steps')
+        expect(exists).toHaveBeenCalledWith('runbooks/nightly-export')
+        expect(press(link)).toBe(false)
+        expect(onOpen).toHaveBeenCalledWith('runbooks/nightly-export', 'Steps')
+    })
+
+    it("draws the words in an embed's framed link, and an embed's own label over them", () => {
+        const onOpen = vi.fn()
+        const embed = vi.fn(() => null)
+        const framed = show('![[runbooks/nightly-export#Steps]]', { onOpen, embed, label: titled }).querySelector('[data-embed] a')!
+        expect(framed.textContent).toBe('Nightly export runbook: Steps')
+        expect(embed).toHaveBeenCalledWith('runbooks/nightly-export', 'Steps')
+        expect(press(framed)).toBe(false)
+        expect(onOpen).toHaveBeenCalledWith('runbooks/nightly-export', 'Steps')
+        act(() => root?.unmount())
+        host?.remove()
+        const own = show('![[runbooks/nightly-export|the runbook]]', { onOpen, label: titled }).querySelector('[data-embed] a')!
+        expect(own.textContent).toBe('the runbook')
+    })
+
+    it("draws the words as a link's words with live off", () => {
+        const page = show('See [[runbooks/nightly-export]].', { onOpen: vi.fn(), label: titled }, { live: false })
+        expect(page.querySelector('a')).toBeNull()
+        expect(page.textContent).toContain('See Nightly export runbook.')
+    })
+
+    it('draws markup in the words as text, never as markdown or HTML', () => {
+        const words = '<img src=x onerror="alert(1)"> **bold** [away](https://example.org) <b>loud</b>'
+        for (const allowHtml of [false, true]) {
+            const link = show('See [[runbooks/nightly-export]].', { onOpen: vi.fn(), label: () => words }, { allowHtml }).querySelector(
+                'a[data-wiki-link]',
+            )!
+            expect(link.textContent).toBe(words)
+            expect(link.children).toHaveLength(0)
             act(() => root?.unmount())
             host?.remove()
         }

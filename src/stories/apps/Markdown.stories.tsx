@@ -250,6 +250,10 @@ sequenceDiagram
 [[Retry a run#Steps]] names a heading. A link to a note that does not exist yet, such as
 [[Export retention]], is drawn faint. Tags such as #runbook and #on-call are chips.
 
+A link to a note by its path, [[runbooks/sync-inventory]], shows the note's title, which the app
+gives, and [[runbooks/sync-inventory#Retries]] its heading after it. Its own words still win:
+[[runbooks/sync-inventory|the inventory runbook]].
+
 Links are not read in code: \`[[nightly-export]]\`.
 `,
     },
@@ -324,6 +328,9 @@ Intro left out of a section embed.
 Watch the validate step.`,
 }
 
+/** The titles of the notes linked by their paths, which the links show in place of the path. */
+const TITLES: Record<string, string> = { 'runbooks/sync-inventory': 'Syncing the inventory' }
+
 const PARTS: MarkdownParts = { state: <StatusChip status="succeeded" /> }
 
 const VIEWS = [
@@ -363,8 +370,13 @@ function MarkdownApp({
     const links = useMemo<MarkdownLinks>(() => {
         const plain: MarkdownLinks = {
             onOpen: (target, heading) => setFollowed(heading === undefined ? `Opened ${target}` : `Opened ${target} at ${heading}`),
-            exists: (target) => target in NOTES,
+            exists: (target) => target in NOTES || target in TITLES,
             onTag: (tag) => setFollowed(`Tag #${tag}`),
+            label: (target, heading) => {
+                const title = TITLES[target]
+                if (title === undefined) return undefined
+                return heading === undefined ? title : `${title} › ${heading}`
+            },
         }
         return {
             ...plain,
@@ -486,6 +498,8 @@ export default meta
 export const Guide: StoryObj = { render: () => <MarkdownApp /> }
 /** Callouts: the five kinds, titled and folded ones, the further markers and an unknown one. */
 export const Callouts: StoryObj = { render: () => <MarkdownApp start="callouts" view="preview" /> }
+/** Linked notes: a link, its own words, a heading, a missing note, tags, and links by path shown by the note's title. */
+export const Links: StoryObj = { render: () => <MarkdownApp start="links" view="preview" /> }
 /** Embeds: a note, a section of one, an image at a width, a markdown image and a file. */
 export const Embeds: StoryObj = { render: () => <MarkdownApp start="embeds" view="preview" /> }
 /** Code in eight languages, Rust among them. */
