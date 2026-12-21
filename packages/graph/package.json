@@ -176,7 +176,7 @@
         "@xyflow/react": "^13.1.0",
         "d3-force": "^3.0.1",
         "elkjs": "^0.12.2",
-        "lucide-react": "^1.91.0"
+        "lucide-react": "^1.94.0"
     },
     "peerDependencies": {
         "@winterop-com/sokkel-ui": "workspace:*",
