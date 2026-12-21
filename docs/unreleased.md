@@ -1,6 +1,6 @@
 # Unreleased
 
-What changed since 0.46.1, for the next release's notes. A release copies this into its GitHub
+What changed since 0.46.2, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
 ## Added

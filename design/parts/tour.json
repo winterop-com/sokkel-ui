@@ -13,7 +13,13 @@
         }
     },
     "summary": "A guided tour of a page: one step at a time, each a card beside the part of the page it is about, that part cut out of a dimmed page and outlined.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/Tour.tsx", "packages/core/src/components/ui/popover.tsx"]},
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Tour.tsx",
+            "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts"
+        ]
+    },
     "anatomy": {
         "backdrop": "Over the whole page, under the dim: takes every press outside the card, so the page under a tour takes none, and a press on it changes nothing. On an interactive step the spotlight is cut out of it, so the target takes presses; the rest of the page still takes none.",
         "spotlight": "Over the page: the step's target cut out of a dim in scrim, 4 around it, rounded by radius-control and outlined 2 in primary; it moves to each step's target. A step with no target, or one not on the page, dims the whole page. It takes no presses itself: the backdrop under it does.",

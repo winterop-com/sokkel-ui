@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.46.1** is the latest release (2026-12-20), a patch on the 0.46 train: `primitives/popover`
+- **0.46.2** is the latest release (2026-12-21), a patch on the 0.46 train: `MarkdownLinks.label`
+  gives the words a `[[link]]` without a label of its own shows, such as a note's title for its
+  path. Contract 0.46.0.
+- **0.46.1** (2026-12-20), a patch on the 0.46 train: `primitives/popover`
   loads Base UI's popover after the page is drawn, as the menus already do, so the start bundles in
   the size budget's apps are 2.5 to 7.6 kB gzipped smaller and their start budgets come down. No
   change to the API. Contract 0.46.0.

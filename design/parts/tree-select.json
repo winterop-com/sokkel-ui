@@ -22,6 +22,7 @@
             "packages/core/src/components/TreeSelect.tsx",
             "packages/core/src/components/Tree.tsx",
             "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/components/ui/input.tsx",
             "packages/core/src/components/ui/checkbox-look.tsx",
             "packages/core/src/components/Highlight.tsx",

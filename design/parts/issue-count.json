@@ -20,7 +20,8 @@
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/IssueMark.tsx (IssueCount, ISSUE_COUNT_WORDS)",
-            "packages/core/src/components/ui/popover.tsx"
+            "packages/core/src/components/ui/popover.tsx",
+            "packages/core/src/components/ui/popover-engine.ts"
         ]
     },
     "anatomy": {
