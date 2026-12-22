@@ -151,14 +151,34 @@ const THEME: ThemeRegistration = {
 
 let highlighter: Promise<HighlighterCore> | undefined
 
+/**
+ * How many of the grammars' patterns have run. The engine compiles a pattern the first time it runs,
+ * which on JavaScriptCore (Safari) can take tens of milliseconds a pattern, so a first line can
+ * outlast the time limit on compiling alone; `highlight` colors again while a pass ran a new one.
+ */
+let compiled = 0
+
 /** Shiki and its regex engine, fetched with the first code drawn, so a page with no code fetches neither. */
 function getHighlighter() {
     highlighter ??= Promise.all([import('shiki/core'), import('shiki/engine/javascript')]).then(
-        ([{ createHighlighterCore }, { createJavaScriptRegexEngine }]) =>
+        ([{ createHighlighterCore }, { createJavaScriptRegexEngine, defaultJavaScriptRegexConstructor }]) =>
             createHighlighterCore({
                 themes: [THEME],
                 langs: [],
-                engine: createJavaScriptRegexEngine({ forgiving: true }),
+                engine: createJavaScriptRegexEngine({
+                    forgiving: true,
+                    regexConstructor: (pattern) => {
+                        const regex = defaultJavaScriptRegexConstructor(pattern)
+                        // The engine compiles a pattern on its first run, which is counted.
+                        const run = regex.exec
+                        regex.exec = function (this: RegExp, text: string) {
+                            regex.exec = run
+                            compiled += 1
+                            return run.call(this, text)
+                        }
+                        return regex
+                    },
+                }),
             }),
     )
     highlighter.catch(() => {
@@ -218,8 +238,11 @@ const FONT_STYLE = { italic: 1, bold: 2, underline: 4 } as const
 /** The longest line the highlighter colors; a longer one is drawn plain. */
 const MAX_LINE_LENGTH = 20_000
 
-/** How long one line may take to color, in milliseconds; the rest of a slower line is drawn plain. */
+/** How long one line may take to color, in milliseconds, its patterns' compiling left out; the rest of a slower line is drawn plain. */
 const LINE_TIME_LIMIT = 1_000
+
+/** The most times one piece of code is colored while its passes compile patterns, a bound the grammars never reach. */
+const MAX_PASSES = 50
 
 // The languages whose grammar has been run once, so its first patterns are compiled.
 const warmed = new Set<string>()
@@ -259,15 +282,27 @@ export async function loadHighlighter(language: string) {
         // Pass that state back to continue where the code left off. Bracket
         // pairs take code-bracket-1 to 3 by how deeply they nest.
         highlight(code: string, state?: HighlightState) {
-            const tokens = shiki.codeToTokens(code, {
-                lang,
-                theme: THEME_NAME,
-                grammarState: isCode(state) ? state.grammar : undefined,
-                // A grammar chosen by the text being drawn cannot hold the page: a line that takes too
-                // long, or is too long to color (minified code), is drawn plain from there on.
-                tokenizeTimeLimit: LINE_TIME_LIMIT,
-                tokenizeMaxLineLength: MAX_LINE_LENGTH,
-            }).tokens
+            const tokenize = () =>
+                shiki.codeToTokens(code, {
+                    lang,
+                    theme: THEME_NAME,
+                    grammarState: isCode(state) ? state.grammar : undefined,
+                    // A grammar chosen by the text being drawn cannot hold the page: a line that takes too
+                    // long, or is too long to color (minified code), is drawn plain from there on.
+                    tokenizeTimeLimit: LINE_TIME_LIMIT,
+                    tokenizeMaxLineLength: MAX_LINE_LENGTH,
+                }).tokens
+            // The limit is for matching, not for compiling the patterns a line meets first: while a pass
+            // compiled any and took long enough for the limit to have stopped a line, color again with
+            // them compiled. A pass that compiles none is the last, so a line that is slow to match is
+            // still drawn plain from where the limit stopped it.
+            let tokens: ReturnType<typeof tokenize> = []
+            for (let pass = 0; pass < MAX_PASSES; pass++) {
+                const before = compiled
+                const started = performance.now()
+                tokens = tokenize()
+                if (compiled === before || performance.now() - started <= LINE_TIME_LIMIT) break
+            }
             let depth = isCode(state) ? state.depth : 0
             const bracket = (char: string, key: string) => {
                 const closing = CLOSING.includes(char)
