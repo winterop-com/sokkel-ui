@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "19a5a2b"},
+        "sokkel-ui": {"state": "built", "as_of": "85750d2"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "82ee4f5",
@@ -66,6 +66,7 @@
         "back": "With a body whose places are behind it: the row at the top that shows the places again (words.places), under the head. With places above, there is no such row.",
         "body": "App content the expanded rail holds in place of its groups, such as a tree with its search, or under them with places above; kept as it was while the places or the icons show.",
         "strip": "The strip variant's column: the workspace's tile at the top, each entry a tile over its short label, the foot's items stacked at the bottom, the account among them in its compact face (stripAccount). With labels false it is the collapsed rail's size: its tile the head's 32, each entry an iconEntry named in a tooltip, the groups divided by the groupRule, and still its tile as the link home and its foot's items stacked at the bottom, 4 apart.",
+        "scrollFade": "The places' column while it is narrow, collapsed or a strip (with or without labels), when its places are taller than it: it scrolls by wheel, touch and keyboard with no scroll bar taking its width and never sideways, each entry keeping its width; its top edge fades out while more waits above and its bottom edge while more waits below, each fade growing in over the first scrollFadeReveal of travel from that end. A place reached by keyboard scrolls clear of the fades (scrollPadding). The fade is a mask on the column, with no color of its own. The expanded rail keeps the platform's scroll bar.",
         "stripEntry": "One place in the strip: a tile with its icon, a count or dot at the tile's corner, and its short label under it. With labels false, an iconEntry in its place.",
         "stripTile": "A strip entry's tile, washed while its place is shown.",
         "stripAccount": "The account control (sokkel-ui's AccountMenu) in a strip's foot, with or without labels: its compact face, the avatar alone centered on a square tile as large as the strip's other foot controls, named by the account word and showing the person's name in the library's tooltip beside it; a press opens the account's menu beside the strip, level with its foot. It takes this face from the strip it stands in, whatever collapsed says."
@@ -300,6 +301,18 @@
             "note": "Above the first entry of a group without a title at the top of the places: room inside the scroller for the entry's focus look."
         },
         "placesBottom": {"value": 12, "note": "Under the last group, inside the scroller."},
+        "scrollFade": {
+            "value": 40,
+            "note": "The length of each edge's fade on a narrow column that scrolls, at most 12 percent of the column's height (scroll-fade-y's spacing 10)."
+        },
+        "scrollFadeReveal": {
+            "value": 96,
+            "note": "How far the column scrolls from an end before that end's fade stands at its full length."
+        },
+        "scrollPadding": {
+            "value": 40,
+            "note": "The room kept at the top and bottom of a narrow column when a place reached by keyboard scrolls into view, as long as the fade."
+        },
         "entryCornerStart": {
             "value": "radius-sm",
             "note": "An expanded entry's start corners, beside the bar, in every state."
@@ -771,6 +784,18 @@
             "what": "ribbon",
             "spec": "ribbon: a press while active wears its piece's active paints, and no place, parent or flyout row is marked as shown; the place keeps aria-current.",
             "today": "As of f668d06: not built; the rail has no ribbon, so the place shown keeps its wash beside an active press (RailEntry::press), which wears sidebar-primary on its icon alone."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "scrollFade",
+            "spec": "scrollFade: a narrow column (collapsed or a strip) scrolls with no scroll bar taking its width and never sideways, its top and bottom edges fading where more waits, a place reached by keyboard kept clear of the fades.",
+            "today": "As of 06f234b: not built; the places scroll in a vertical egui ScrollArea (never sideways), with the scroll bar the app's egui style draws and no edge fade."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "scrollFade",
+            "spec": "scrollFade: a narrow column (collapsed or a strip) scrolls with no scroll bar taking its width and never sideways, its top and bottom edges fading where more waits, a place reached by keyboard kept clear of the fades.",
+            "today": "As of ce4d82d: not built; the places do not scroll: rows that reach the foot are not drawn, and nothing shows that more waits below."
         }
     ]
 }
