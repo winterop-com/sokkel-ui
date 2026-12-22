@@ -23,7 +23,7 @@ afterEach(() => {
     host = undefined
 })
 
-/** The picker open on October 2026, its calendar loaded. */
+/** The picker open on October 2026, its popover, calendar and times loaded. */
 async function draw(props: Partial<TimeRangePickerProps> = {}) {
     host = document.createElement('div')
     document.body.append(host)
@@ -39,7 +39,7 @@ async function draw(props: Partial<TimeRangePickerProps> = {}) {
                 {...props}
             />,
         )
-        await import('../ui/calendar')
+        await Promise.all([import('../ui/popover-engine'), import('../ui/calendar'), import('./range-times')])
     })
     await act(async () => {
         await new Promise((done) => setTimeout(done, 0))
