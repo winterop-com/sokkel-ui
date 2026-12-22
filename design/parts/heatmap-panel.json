@@ -11,9 +11,9 @@
             "note": "HeatmapPanel (crates/charts/src/panel.rs HeatmapPanel::show) in the chart frame: title, subtitle, info and empty; x, y and cells as (x, y, value); scale (warning by default), unit, decimals and height (192). It paints its own grid, not ChartKind::Heatmap: 10 from the top, the y names before it in muted-foreground, 44 kept at the end, the first of y at the bottom, cells parted 1 in card with corners of the radius times 0.4, each shaded by its figure from 0 to the largest, the x names about one per 80 under it, a scale bar 8 by 100 with its ends written beside it. ChartKind::Heatmap (kinds.rs heatmap_chart) has this spec's oklab ramp (scale_stops), show_scale, label_every, the foreground edge on hover and the tooltip; HeatmapPanel uses none of them (drift)."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f668d06",
-            "note": "No panel type of its own: ChartPanel with ChartKind::Heatmap (crates/core/src/dashboard/chart.rs ChartPanel::draw_heatmap, heat_levels) as the cells here read it: a row a series, its name before it in muted-foreground; a band of columns a category, a column apart where the band is 3 or wider; the category axis under it, as many labels as fit; a one-token scale in shades' four glyphs in that token, lightest lowest; several tokens the first's two light shades, then each a whole block; without color the shades; a missing cell the missing glyph; show_scale a row of the low figure, each level and the high figure. ChartPanel::cell_at and say_cell say 08, Mon  12 in the status line."
+            "state": "built",
+            "as_of": "23c7545",
+            "note": "HeatmapPanel (crates/core/src/dashboard/chart.rs), a panel type of its own over the chart's heatmap kind, as the cells here read it: [x, y, figure] cells summed, a row of y, its name before it in muted-foreground, the first at the bottom by default (FirstRow::Top puts it at the top); a band of columns an x, a column apart where the band is 3 or wider; the x axis under it, as many labels as fit; the scale warning by default, from 0 to the largest figure, in shades' four glyphs in that token, lightest lowest (several tokens the first's two light shades, then each a whole block; without color the shades); a missing cell the missing glyph; the scale's row shown by default (show_scale): the low figure, each level and the high figure. decimals (formatValue's places when left out) and format (FigureFormat). HeatmapPanel::cell_at and say_cell say 08, slow  1.5 in the status line."
         }
     },
     "summary": "A dashboard panel of a heatmap: a value for each pair of x and y categories, such as runs per hour and duration, drawn as a grid of cells each shaded by its figure from the card toward a scale's color, with the scale beside the grid and its ends written. The scale names one color token, shaded from the card to it, or several, stepped through. It stands in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's heatmap kind, whose cells and scale this spec gives for a chart of that kind too. A pair with no figure draws no cell.",
@@ -244,36 +244,6 @@
             "what": "accessible name",
             "spec": "The chart named by the title, else words.chart.",
             "today": "No widget_info: no AccessKit node."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "firstRow",
-            "spec": "firstRow bottom by default: the first of y at the bottom.",
-            "today": "As of f668d06, draw_heatmap draws the series in order from the top, with no option."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "showScale default",
-            "spec": "showScale true by default.",
-            "today": "ChartPanel::new sets show_scale false."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "scale default",
-            "spec": "The panel's scale is warning by default.",
-            "today": "heat_levels falls back to the first series' color, else chart-2 (the kind's default)."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "scale from 0",
-            "spec": "The panel's scale runs from 0 to the largest figure.",
-            "today": "heat_bounds starts at the smallest figure unless range gives a min (the kind's default)."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "decimals and format",
-            "spec": "formatValue's places when decimals is omitted; format writes each figure.",
-            "today": "decimals 0 by default, no format."
         }
     ]
 }
