@@ -191,6 +191,7 @@ import { VECTOR_FIELD_WORDS, VectorField } from '@winterop-com/sokkel-ui/VectorF
 import { TAGS_FIELD_WORDS, TagsField, type TagsFieldProps } from '@winterop-com/sokkel-ui/TagsField'
 import { Meter, MeterLabel, MeterValue, type MeterProps } from '@winterop-com/sokkel-ui/primitives/meter'
 import { ProgressCell, progressShare, type ProgressCellProps } from '@winterop-com/sokkel-ui/ProgressCell'
+import { NO_ACCESS_WORDS, NoAccess, type NoAccessProps } from '@winterop-com/sokkel-ui/NoAccess'
 import { DOWNLOAD_BUTTON_WORDS } from '@winterop-com/sokkel-ui/DownloadButton.shared'
 import { PROGRESS_RING_WORDS } from '@winterop-com/sokkel-ui/primitives/progress-ring.shared'
 import { RATING_WORDS, Rating, type RatingProps } from '@winterop-com/sokkel-ui/Rating'
@@ -17385,6 +17386,90 @@ const PROGRESS_CELL_ADAPTER: Adapter = {
     },
 }
 
+// No access
+
+/** A no-access screen with every piece: the app's name, a detail line, and a button as the app's way on. */
+const noAccessDrawn = (props: Partial<NoAccessProps> = {}) =>
+    draw(NoAccess, {
+        name: 'Tidevann',
+        account: 'grace',
+        detail: 'grace@example.org',
+        onSignOut: noop,
+        action: createElement('button', { type: 'button' }, 'Ask for access'),
+        ...props,
+    })
+/** Each piece of a no-access screen, by its name in the spec. */
+function noAccessPieces(props: Partial<NoAccessProps> = {}) {
+    const drawn = noAccessDrawn(props)
+    const main = byTag(drawn, 'main')
+    const column = drawn.find((element) => element.parent === main)
+    const children = drawn.filter((element) => element.parent === column)
+    const title = byTag(drawn, 'h1')
+    const account = children.find((element) => /\bbg-card\b/.test(classesOf(element)))
+    const lines = account === undefined ? [] : drawn.filter((element) => element.tag === 'span' && within(element, account))
+    const actions = children.at(-1)
+    const buttons = drawn.filter((element) => element.tag === 'button')
+    return {
+        screen: bySlot(drawn, 'no-access'),
+        main,
+        column,
+        icon: children[0],
+        heading: title?.parent,
+        title,
+        reason: drawn.find((element) => element.tag === 'p' && element.parent === title?.parent),
+        account,
+        avatar: drawn.find((element) => /\bbg-primary\b/.test(classesOf(element))),
+        signedInAs: lines.find((element) => /\btext-help\b/.test(classesOf(element))),
+        name: lines.find((element) => /\bfont-medium\b/.test(classesOf(element))),
+        detail: lines.find((element) => /\btext-xs\b/.test(classesOf(element))),
+        actions,
+        action: buttons[0],
+        signOut: buttons.at(-1),
+    }
+}
+type NoAccessPiece = keyof ReturnType<typeof noAccessPieces>
+
+const NO_ACCESS_ADAPTER: Adapter = {
+    wordObjects: { NO_ACCESS_WORDS },
+    complete: ['NO_ACCESS_WORDS'],
+    words: Object.fromEntries(Object.keys(NO_ACCESS_WORDS).map((key) => [key, `NO_ACCESS_WORDS.${key}`])),
+    options: {},
+    size: (size, key) => {
+        if (size === 'signOut') return skip("parts/button at md: its sizes are the button spec's")
+        const where = pieceWhere(noAccessPieces()[size as NoAccessPiece])
+        // The icon tile sizes the icon it holds.
+        return where !== undefined && size === 'icon' && key === 'icon' ? { ...where, on: ['[&_svg]'] } : where
+    },
+    paint: (_, name, state) => {
+        if (name === 'signOut') return skip("parts/button, outline at md: its paints are the button spec's")
+        if (state !== 'rest') return undefined
+        const pieces = noAccessPieces()
+        return pieceWhere(pieces[name as NoAccessPiece])
+    },
+    effect: () => skip('the no-access screen states no effects; Sign out waits as a busy button does'),
+    keys: {
+        Tab: () => {
+            const { action, signOut } = noAccessPieces()
+            return focusable(action) && focusable(signOut) && action !== signOut
+                ? true
+                : 'the action and Sign out are not both in the tab order'
+        },
+        'Enter, Space (Sign out has focus, not busy)': () =>
+            noAccessPieces().signOut?.text === NO_ACCESS_WORDS.signOut ? true : 'Sign out is not a native button, last in the row',
+    },
+    more: () => {
+        const { column, actions, avatar } = noAccessPieces()
+        return [
+            check('anatomy.actions (as wide as the column)', 'true', String(/(^|\s)w-full(\s|$)/.test(classesOf(actions)))),
+            check('anatomy.avatar (the initial)', 'G', avatar?.text),
+            check('states.busy (Sign out waits)', 'true', noAccessPieces({ busy: true }).signOut?.attrs['aria-busy']),
+            ...layoutChecks('no-access', {
+                columnMaxWidth: () => (/\bmax-w-md\b/.test(classesOf(column)) ? '448' : undefined),
+            }),
+        ]
+    },
+}
+
 // Rating
 
 const RATING = source('components/Rating.tsx')
@@ -19815,6 +19900,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'tags-field': TAGS_FIELD_ADAPTER,
     meter: METER_ADAPTER,
     'progress-cell': PROGRESS_CELL_ADAPTER,
+    'no-access': NO_ACCESS_ADAPTER,
     rating: RATING_ADAPTER,
     'line-badge': LINE_BADGE_ADAPTER,
     'departure-board': DEPARTURE_BOARD_ADAPTER,
