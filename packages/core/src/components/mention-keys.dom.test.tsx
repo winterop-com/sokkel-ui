@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { Composer } from './Composer'
 import type { ComposerMentions } from './Mentions'
 import { MessageComposer } from './MessageComposer'
+import { DropdownMenu, DropdownMenuTrigger } from './ui/dropdown-menu'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -14,8 +15,22 @@ declare global {
 let root: Root | undefined
 let host: HTMLElement | undefined
 
-beforeAll(() => {
+beforeAll(async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
+    // Base UI's menu, which MessageComposer's menus fetch after the first paint, is here before a test
+    // draws, so it does not arrive after the file has ended.
+    const warm = document.createElement('div')
+    const warmRoot = createRoot(warm)
+    await act(async () => {
+        warmRoot.render(
+            <DropdownMenu>
+                <DropdownMenuTrigger>harbor</DropdownMenuTrigger>
+            </DropdownMenu>,
+        )
+        await import('./ui/menu-engine')
+        await new Promise((done) => setTimeout(done, 30))
+    })
+    act(() => warmRoot.unmount())
 })
 
 afterEach(() => {
