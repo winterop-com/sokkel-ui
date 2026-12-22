@@ -1,3 +1,4 @@
+import { dateTimeWriter } from '../lib/dates'
 import type { RelativeTimeOptions } from './RelativeTime'
 
 const SECOND = 1000
@@ -20,7 +21,7 @@ const UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
 
 /** A date spelled with Intl options or by the app's own function. */
 function spell(date: Date, format: Intl.DateTimeFormatOptions | ((date: Date) => string), locale?: string, timeZone?: string): string {
-    return typeof format === 'function' ? format(date) : new Intl.DateTimeFormat(locale, { timeZone, ...format }).format(date)
+    return typeof format === 'function' ? format(date) : dateTimeWriter(locale, { timeZone, ...format }).format(date)
 }
 
 /**
