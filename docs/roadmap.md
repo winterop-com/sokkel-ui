@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.46.2** is the latest release (2026-12-21), a patch on the 0.46 train: `MarkdownLinks.label`
+- **0.46.3** is the latest release (2026-12-22), a patch on the 0.46 train: `ProgressCell`, a bar
+  and its count for a table's progress column, and `CodeEditor`'s YAML schema checks read plain
+  numbers, booleans and nulls again with `@codemirror/lang-yaml` 6.1.4. Contract 0.46.1.
+- **0.46.2** (2026-12-21), a patch on the 0.46 train: `MarkdownLinks.label`
   gives the words a `[[link]]` without a label of its own shows, such as a note's title for its
   path. Contract 0.46.0.
 - **0.46.1** (2026-12-20), a patch on the 0.46 train: `primitives/popover`
