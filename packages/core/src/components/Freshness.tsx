@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { useClock } from '../hooks/use-clock'
 import { cn } from '../lib/cn'
+import { dateTimeWriter } from '../lib/dates'
 import { useLocale, useWords } from '../lib/words'
 import { Dot } from './Dot'
 import { DAY, FRESHNESS_PART, FRESHNESS_THRESHOLDS, freshnessOf, freshnessText, freshnessTick } from './Freshness.shared'
@@ -115,7 +116,7 @@ export function Freshness({
         when === null
             ? undefined
             : words.updated(
-                  new Intl.DateTimeFormat(locale ?? providerLocale, {
+                  dateTimeWriter(locale ?? providerLocale, {
                       dateStyle: age !== null && age >= DAY ? 'medium' : undefined,
                       timeStyle: 'medium',
                       timeZone,

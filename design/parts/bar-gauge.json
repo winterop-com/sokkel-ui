@@ -11,9 +11,9 @@
             "note": "BarGauge (crates/charts/src/panel.rs BarGauge::show) in the chart frame with the title alone: bars as (name, Option<f64>), range, thresholds, color (chart-2), unit and decimals. A row a reading, 6 apart with 4 over the first and under the last, each 16 tall; the name in the code face in muted-foreground, cut with an ellipsis at 96; the track 8 after it, 16 tall on muted, its corners 0.4 of the radius; the bar from the track's start to the reading's share of min to max (clamped), a mesh from the tone at 30 percent to the tone; the figure right-aligned at least 40 wide, 8 after the track, in the code face in the row's color (threshold_color, else color)."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f668d06",
-            "note": "BarGauge with GaugeBar (crates/core/src/dashboard/chart.rs) in the dashboard panel's frame: range, thresholds, color (chart-2), unit and decimals. A row a reading, no blank rows: the name in muted-foreground at most 11 columns (and a third of the body) cut with the ellipsis, a column, the track in the meter's track paint (its rule in sixteen colors, without color and in ASCII), the bar in bar-levels' left eighths in the reading's step color (bar_run), a column, the figure right-aligned in that color; gradient and basic both flat. BarGauge::bar_at and BarGauge::say put the reading under the pointer in the status line."
+            "state": "built",
+            "as_of": "23c7545",
+            "note": "BarGauge with GaugeBar (crates/core/src/dashboard/chart.rs) in the dashboard panel's frame: range, thresholds, color (chart-2), unit, decimals and format (FigureFormat). A row a reading, no blank rows: the name in muted-foreground at most 11 columns (and a third of the body) cut with the ellipsis, a column, the track in the meter's track paint (its rule in sixteen colors, without color and in ASCII), the bar in bar-levels' left eighths in the reading's step color (bar_run), a column, the figure right-aligned in that color in a column 5 wide at least; gradient and basic both flat. decimals left out writes formatValue's places (format_figure); a missing reading is the dash in the first step's color. BarGauge::bar_at and BarGauge::say put the reading under the pointer in the status line."
         }
     },
     "summary": "A dashboard panel of readings as bars against one scale from min to max, a row a reading: its name, a track filled as far as the reading, and its figure, the bar and the figure in the color its thresholds give it (workers' load, jobs' failure rates). gradient fades each bar in from the track; basic fills it flat. A missing reading writes the dash over an empty track. It stands in the dashboard panel's frame (parts/dashboard-panel), its rows setting the body's height; it draws no chart, so it has no export and no data view.",
@@ -199,25 +199,6 @@
             "what": "frame options",
             "spec": "The frame's subtitle, info, actions, menu, loading, empty, error with technical and onRetry, stale, expanded and words.",
             "today": "BarGauge takes a title only (Head::new)."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "figure's least width",
-            "spec": "The figure 5 columns at least, right-aligned.",
-            "today": "As of f668d06, the figure column is as wide as the widest figure, with no least width."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "decimals when omitted",
-            "spec": "When decimals is omitted: none for a whole figure or one of 100 or more, else one.",
-            "today": "BarGauge's decimals is 0 by default."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "missing reading's ink",
-            "spec": "noData: the dash in the first step's color.",
-            "today": "The missing glyph in muted-foreground (inks.quiet)."
-        },
-        {"renderer": "sokkel-tui", "what": "format", "spec": "format writes each figure.", "today": "No format."}
+        }
     ]
 }

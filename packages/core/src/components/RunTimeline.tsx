@@ -6,6 +6,7 @@ import { GripVertical } from 'lucide-react'
 
 import { useLocale, useWords } from '../lib/words'
 import { cn } from '../lib/cn'
+import { dateTimeWriter } from '../lib/dates'
 import { axisShare as share, tickLabeler, timelineMs, timelineTicks, type TimelineTime } from '../lib/time-axis'
 import { TimeGrid, TimeTicks } from './time-axis'
 import { Dot } from './Dot'
@@ -173,7 +174,7 @@ export function RunTimeline({
     const tickWords = useMemo(() => tickLabeler(shownLocale, timeZone, step), [shownLocale, timeZone, step])
     const runWords = useMemo(
         () =>
-            new Intl.DateTimeFormat(shownLocale, {
+            dateTimeWriter(shownLocale, {
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',

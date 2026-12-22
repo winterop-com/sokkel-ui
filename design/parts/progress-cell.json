@@ -11,9 +11,9 @@
             "note": "No progress cell; a table draws its own value in the cell."
         },
         "sokkel-tui": {
-            "state": "missing",
-            "as_of": "042d86b",
-            "note": "No progress cell; a table draws its own value in the cell."
+            "state": "built",
+            "as_of": "4ecc77c",
+            "note": "ProgressCell (crates/core/src/progress_cell.rs) as the cells note reads it: one row, the track in rule-heavy across what the count leaves, the indicator's ground from the start over the share done in whole columns, the track's muted past it (the light rule without color and in sixteen colors, where muted draws no dim fill), a column, then done/total right-aligned in its room of countChars columns (progress_count_chars, max/max's by default) in the state's ink: muted-foreground, faint with nothing done, critical-ink when failed. progress_done, progress_share (a column's sort, a thing with no steps as 0) and ProgressState read as sokkel-ui's. Quiet draws each piece in its faded.quiet form; good, done, zero and failed resolve none, so those pieces keep their color with the terminal's dim attribute (sokkel-tui's proposal c118). ProgressCell::say gives words.value (2 of 3, 1,200 of 1,500) for the status line, as a terminal has no progressbar role. On the gallery's checks sheet."
         }
     },
     "summary": "How far a thing with counted steps has come, small enough for a table's cell: a thin bar on its track and the count after it (2/3). Partial in primary, good once every step is done, critical when it failed; the count fainter with nothing done; faded for a row that is no longer going. A column of them sorts by the share done.",
