@@ -400,6 +400,7 @@
         {"id": "page-header", "file": "parts/page-header.json", "status": "stable"},
         {"id": "section", "file": "parts/section.json", "status": "stable"},
         {"id": "page-state", "file": "parts/page-state.json", "status": "stable"},
+        {"id": "no-access", "file": "parts/no-access.json", "status": "preview"},
         {"id": "select", "file": "parts/select.json", "status": "stable"},
         {"id": "dropdown-menu", "file": "parts/dropdown-menu.json", "status": "stable"},
         {"id": "toast", "file": "parts/toast.json", "status": "stable"},
