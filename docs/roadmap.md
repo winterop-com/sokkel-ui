@@ -685,8 +685,9 @@ to `plan.md` when it ships.
   the specs now give those weights. And the speaker has a window of their own: `Deck`'s
   `presenterWindow` opens the presenter view beside the audience's, the same deck in both windows
   with the keys working in either, and the view stays in the page when the browser blocks the
-  window. Next: sokkel-egui opens it in a second viewport; a terminal has one screen and keeps
-  the presenter view in the deck.
+  window. sokkel-egui has opened it in a second viewport since 2026-12-18 (its PR 131,
+  `Deck::presenter_window`, the view staying in the deck where egui opens no second window, as on
+  the web), and sokkel-tui, with one screen, keeps the presenter view in the deck, as planned.
 - **The rail as an app's own list of things.** A chat or notes app's sidebar is the rail with the
   app's things in it: a few places at the top, then groups such as pinned items and projects, each
   project a folder whose items fold out under it. Asked 2026-12-17, the four options it lacked
@@ -695,8 +696,9 @@ to `plan.md` when it ships.
   an entry's `openIcon`, a folder that opens, drawn in place of its chevron; `actions`, an entry's
   menu from a more button on hover or keyboard focus and by a right-click, as `Tree`'s row actions
   are; and `activeStyle="wash"`, the active entry on its wash alone, without the bar at its start
-  (the Rail stories' Chat sidebar shows them together). Next: sokkel-egui and sokkel-tui build them
-  from the spec, whose `renderers` and `drift` say what each has not built yet.
+  (the Rail stories' Chat sidebar shows them together). sokkel-egui and sokkel-tui built all four
+  from the spec the same day (sokkel-egui's PR 108, sokkel-tui's PR 116). Next: both build the
+  rail's `ribbon`, specified since, the one drift the spec's `drift` still lists for them.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial
