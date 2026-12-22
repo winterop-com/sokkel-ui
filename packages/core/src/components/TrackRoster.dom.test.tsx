@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { filterRows } from '../lib/filters'
 import { TrackRoster, trackFilterFields, type TrackRosterItem } from './TrackRoster'
+import { Popover, PopoverTrigger } from './ui/popover'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -22,8 +23,22 @@ const TRACKS: TrackRosterItem[] = [
 let root: Root | undefined
 let host: HTMLElement | undefined
 
-beforeAll(() => {
+beforeAll(async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
+    // Base UI's popover, which a page fetches after its first paint, is here before a test draws, so
+    // it does not arrive after a test has ended.
+    const warm = document.createElement('div')
+    const warmRoot = createRoot(warm)
+    await act(async () => {
+        warmRoot.render(
+            <Popover>
+                <PopoverTrigger>harbor</PopoverTrigger>
+            </Popover>,
+        )
+        await import('./ui/popover-engine')
+        await new Promise((done) => setTimeout(done, 30))
+    })
+    act(() => warmRoot.unmount())
 })
 
 afterEach(() => {

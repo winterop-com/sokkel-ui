@@ -43,6 +43,11 @@ const click = async (element: Element | null) => {
     await act(async () => (element as HTMLElement).click())
     await settle()
 }
+/** Focuses a control; its tooltip opens on focus and moves to the next one through the delay group's timers. */
+const focus = async (element: HTMLElement) => {
+    await act(async () => element.focus())
+    await settle()
+}
 const key = (target: Element, name: string, init: KeyboardEventInit = {}) =>
     act(() => void target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init })))
 
@@ -167,13 +172,13 @@ describe('CallBar', () => {
             'More options',
             'Leave',
         ])
-        controls[0].focus()
+        await focus(controls[0])
         await key(controls[0], 'ArrowLeft')
         expect(document.activeElement).toBe(controls[0])
         await key(controls[0], 'ArrowRight')
         expect(document.activeElement).toBe(controls[1])
         const last = controls.at(-1) as HTMLButtonElement
-        last.focus()
+        await focus(last)
         await key(last, 'ArrowRight')
         expect(document.activeElement).toBe(last)
     })

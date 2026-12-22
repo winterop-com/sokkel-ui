@@ -33,6 +33,10 @@ beforeAll(async () => {
             <PopoverTrigger>harbor</PopoverTrigger>
         </Popover>,
     )
+    await act(async () => {
+        await import('./ui/popover-engine')
+        await new Promise((done) => setTimeout(done, 30))
+    })
     // The real trigger carries the id Base UI gives it; the stand-in has none.
     await vi.waitFor(() => expect(document.querySelector('button')?.id).toBeTruthy())
     act(() => root?.unmount())
@@ -58,17 +62,20 @@ function mount(element: React.ReactElement) {
     act(() => made.render(element))
 }
 
-/** Types into an input the way a person does, through the setter React listens behind. */
-function type(input: HTMLInputElement, text: string) {
+/**
+ * Types into an input the way a person does, through the setter React listens behind. Awaited, so the
+ * list it opens is placed, which floating-ui does in a promise, inside act.
+ */
+async function type(input: HTMLInputElement, text: string) {
     const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value')?.set
-    act(() => {
+    await act(async () => {
         setter?.call(input, text)
         input.dispatchEvent(new Event('input', { bubbles: true }))
     })
 }
 
-function press(input: HTMLElement, key: string) {
-    act(() => {
+async function press(input: HTMLElement, key: string) {
+    await act(async () => {
         input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
     })
 }
@@ -92,90 +99,90 @@ function search(props: Partial<SearchProps> = {}) {
 }
 
 describe('Search', () => {
-    it('asks nothing and lists nothing until something is typed', () => {
+    it('asks nothing and lists nothing until something is typed', async () => {
         const { source } = search()
         expect(source).not.toHaveBeenCalled()
         expect(field().getAttribute('aria-expanded')).toBe('false')
         expect(options()).toHaveLength(0)
     })
 
-    it('asks the app with the trimmed query once typed, and lists its results highlighted from the first', () => {
+    it('asks the app with the trimmed query once typed, and lists its results highlighted from the first', async () => {
         const { source } = search()
-        type(field(), '  export ')
+        await type(field(), '  export ')
         expect(source).toHaveBeenLastCalledWith('export', expect.any(AbortSignal))
         expect(field().getAttribute('aria-expanded')).toBe('true')
         expect(options().map((option) => option.textContent)).toEqual(['nightly-export', 'sync-inventory', 'ada'])
         expect(highlightedText()).toBe('nightly-export')
     })
 
-    it('moves the highlight with the arrows, Home and End, stopping at the ends', () => {
+    it('moves the highlight with the arrows, Home and End, stopping at the ends', async () => {
         search()
-        type(field(), 'a')
-        press(field(), 'ArrowDown')
+        await type(field(), 'a')
+        await press(field(), 'ArrowDown')
         expect(highlightedText()).toBe('sync-inventory')
-        press(field(), 'End')
+        await press(field(), 'End')
         expect(highlightedText()).toBe('ada')
-        press(field(), 'ArrowDown')
+        await press(field(), 'ArrowDown')
         expect(highlightedText()).toBe('ada')
-        press(field(), 'Home')
+        await press(field(), 'Home')
         expect(highlightedText()).toBe('nightly-export')
-        press(field(), 'ArrowUp')
+        await press(field(), 'ArrowUp')
         expect(highlightedText()).toBe('nightly-export')
         expect(field().getAttribute('aria-activedescendant')).toBe(options()[0].id)
     })
 
-    it('opens the highlighted result with Enter, with its group, and closes the list', () => {
+    it('opens the highlighted result with Enter, with its group, and closes the list', async () => {
         const { onOpen } = search()
-        type(field(), 'a')
-        press(field(), 'End')
-        press(field(), 'Enter')
+        await type(field(), 'a')
+        await press(field(), 'End')
+        await press(field(), 'Enter')
         expect(onOpen).toHaveBeenCalledTimes(1)
         expect(onOpen).toHaveBeenCalledWith(PEOPLE.results[0], PEOPLE)
         expect(field().getAttribute('aria-expanded')).toBe('false')
     })
 
-    it('opens a result pressed in the list', () => {
+    it('opens a result pressed in the list', async () => {
         const { onOpen } = search()
-        type(field(), 'a')
+        await type(field(), 'a')
         act(() => options()[1].click())
         expect(onOpen).toHaveBeenCalledWith(JOBS.results[1], JOBS)
     })
 
-    it('closes on Escape keeping the query, and on the down arrow opens again, asking anew as closing let the results go', () => {
+    it('closes on Escape keeping the query, and on the down arrow opens again, asking anew as closing let the results go', async () => {
         const { source } = search()
-        type(field(), 'export')
+        await type(field(), 'export')
         const asked = source.mock.calls.length
-        press(field(), 'Escape')
+        await press(field(), 'Escape')
         expect(field().getAttribute('aria-expanded')).toBe('false')
         expect(field().value).toBe('export')
-        press(field(), 'ArrowDown')
+        await press(field(), 'ArrowDown')
         expect(field().getAttribute('aria-expanded')).toBe('true')
         expect(options()).toHaveLength(3)
         expect(source.mock.calls.length).toBe(asked + 1)
     })
 
-    it('ends the list in the way to the results page, which Enter takes from there', () => {
+    it('ends the list in the way to the results page, which Enter takes from there', async () => {
         const onSeeAll = vi.fn()
         const { onOpen } = search({ onSeeAll })
-        type(field(), 'export ')
-        press(field(), 'End')
-        press(field(), 'Enter')
+        await type(field(), 'export ')
+        await press(field(), 'End')
+        await press(field(), 'Enter')
         expect(onOpen).not.toHaveBeenCalled()
         expect(onSeeAll).toHaveBeenCalledWith('export')
     })
 
-    it('asks nothing below the least query, and says how many characters it needs', () => {
+    it('asks nothing below the least query, and says how many characters it needs', async () => {
         const { source } = search({ minQuery: 3 })
-        type(field(), 'ex')
+        await type(field(), 'ex')
         expect(source).not.toHaveBeenCalled()
         expect(document.querySelector('[role="status"]')?.textContent).toBe('Type 3 characters or more to search.')
-        type(field(), 'exp')
+        await type(field(), 'exp')
         expect(source).toHaveBeenCalledTimes(1)
     })
 
-    it('says nothing matches when the app finds nothing', () => {
+    it('says nothing matches when the app finds nothing', async () => {
         search({ search: () => [] })
-        type(field(), 'larkspur')
+        await type(field(), 'larkspur')
         expect(options()).toHaveLength(0)
         expect(document.body.textContent).toContain('Nothing matches “larkspur”.')
     })
@@ -185,18 +192,18 @@ describe('Search', () => {
         const { onOpen } = search({
             search: (query) => (query === 'a' ? [JOBS] : new Promise((done) => (answer = done))),
         })
-        type(field(), 'a')
+        await type(field(), 'a')
         expect(options()).toHaveLength(2)
-        type(field(), 'ad')
+        await type(field(), 'ad')
         // The earlier results stay drawn, but none is an option to choose.
         expect(document.body.textContent).toContain('nightly-export')
         expect(highlightedText()).toBeNull()
-        press(field(), 'Enter')
+        await press(field(), 'Enter')
         expect(onOpen).not.toHaveBeenCalled()
         answer?.([PEOPLE])
         await settle()
         expect(options().map((option) => option.textContent)).toEqual(['ada'])
-        press(field(), 'Enter')
+        await press(field(), 'Enter')
         expect(onOpen).toHaveBeenCalledWith(PEOPLE.results[0], PEOPLE)
     })
 
@@ -204,22 +211,22 @@ describe('Search', () => {
         let fail = true
         const source = vi.fn<SearchSource>(() => (fail ? Promise.reject(new Error('down')) : [JOBS]))
         search({ search: source })
-        type(field(), 'export')
+        await type(field(), 'export')
         await settle()
         expect(document.querySelector('[role="alert"]')?.textContent).toBe('The search did not answer.')
         expect(highlightedText()).toBe('Retry')
         fail = false
-        press(field(), 'Enter')
+        await press(field(), 'Enter')
         await settle()
         expect(source).toHaveBeenCalledTimes(2)
         expect(options().map((option) => option.textContent)).toEqual(['nightly-export', 'sync-inventory'])
     })
 
-    it('holds the query and the open list from outside when given', () => {
+    it('holds the query and the open list from outside when given', async () => {
         const onQueryChange = vi.fn()
         const onOpenChange = vi.fn()
         search({ query: 'export', onQueryChange, open: false, onOpenChange })
-        type(field(), 'exports')
+        await type(field(), 'exports')
         expect(onQueryChange).toHaveBeenCalledWith('exports')
         expect(onOpenChange).toHaveBeenCalledWith(true)
         // Held from outside, neither changes until the app says so.
@@ -236,7 +243,7 @@ describe('useSearch', () => {
         return null
     }
 
-    it('asks the first query at once and a changed one only after a pause in typing', () => {
+    it('asks the first query at once and a changed one only after a pause in typing', async () => {
         vi.useFakeTimers()
         const source = vi.fn<SearchSource>(() => [JOBS])
         mount(<Probe source={source} query="e" />)
@@ -270,7 +277,7 @@ describe('useSearch', () => {
         expect(seen?.groups).toEqual([PEOPLE])
     })
 
-    it('lets its results go once closed, and asks nothing while closed', () => {
+    it('lets its results go once closed, and asks nothing while closed', async () => {
         const source = vi.fn<SearchSource>(() => [JOBS])
         mount(<Probe source={source} query="export" debounce={0} />)
         expect(seen?.groups).toEqual([JOBS])
@@ -280,7 +287,7 @@ describe('useSearch', () => {
         expect(source).toHaveBeenCalledTimes(1)
     })
 
-    it('says a thrown search failed with its message, and asks again on retry', () => {
+    it('says a thrown search failed with its message, and asks again on retry', async () => {
         let fail = true
         const source = vi.fn<SearchSource>(() => {
             if (fail) throw new Error('down')
