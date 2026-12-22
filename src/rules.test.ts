@@ -281,7 +281,7 @@ function importers(dir: string): string[] {
 /** The packages with their tests, the stories, Storybook, the examples, the tools and the root's build configs. */
 const IMPORTERS = [
     ...['packages', 'src', '.storybook', 'examples', 'scripts', 'e2e'].flatMap((dir) => importers(join(ROOT, dir))),
-    ...['vite.config.ts', 'vite.lib.ts', 'vitest.config.ts'].map((file) => join(ROOT, file)),
+    ...['vite.config.ts', 'vite.lib.ts'].map((file) => join(ROOT, file)),
 ]
 
 /** The docs an app's people and agents read paths from. */

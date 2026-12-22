@@ -40,7 +40,6 @@
         ".storybook",
         "scripts",
         "vite.config.ts",
-        "vite.lib.ts",
-        "vitest.config.ts"
+        "vite.lib.ts"
     ]
 }
