@@ -32,6 +32,38 @@ describe('the highlighter', () => {
         }
     })
 
+    it("leaves compiling a pattern out of a line's time, as a slow engine compiles the first line it meets", async () => {
+        vi.resetModules()
+        const fresh = await import('./highlighter')
+        const exec = RegExp.prototype.exec
+        const run = new WeakSet<RegExp>()
+        let compiling: 'off' | 'next' | 'done' = 'off'
+        // A pattern's first run compiles it, as JavaScriptCore does; the first the line meets outlasts the limit by itself.
+        const spy = vi.spyOn(RegExp.prototype, 'exec').mockImplementation(function (this: RegExp, text: string) {
+            if (!run.has(this)) {
+                run.add(this)
+                if (compiling === 'next') {
+                    compiling = 'done'
+                    const until = performance.now() + 1_100
+                    while (performance.now() < until) {
+                        // Compiling.
+                    }
+                }
+            }
+            return exec.call(this, text)
+        })
+        try {
+            const highlighter = await fresh.loadHighlighter('python')
+            compiling = 'next'
+            const out = html(highlighter?.highlight('total = 42  # rows').lines ?? null)
+            expect(compiling).toBe('done')
+            expect(out).toContain('color:var(--code-number)')
+            expect(out).toContain('color:var(--code-comment);font-style:italic')
+        } finally {
+            spy.mockRestore()
+        }
+    })
+
     it('draws a line too long to color plain', async () => {
         const out = html(await highlightCode(`const rows = [${'1, '.repeat(7_000)}]`, 'ts'))
         expect(out).not.toContain('color:var(--code-number)')
