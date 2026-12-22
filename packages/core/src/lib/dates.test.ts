@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
     dateOf,
+    dateTimeWriter,
     fitSeconds,
     formatDate,
     formatDateTime,
@@ -169,5 +170,69 @@ describe('timesOfDay', () => {
         expect(timesOfDay(30)).toHaveLength(48)
         expect(timesOfDay(30).slice(0, 3)).toEqual(['00:00', '00:30', '01:00'])
         expect(timesOfDay(90).at(-1)).toBe('22:30')
+    })
+})
+
+describe('dateTimeWriter', () => {
+    const MOMENT = Date.UTC(2026, 10, 17, 11, 0, 0)
+    const READOUT: Intl.DateTimeFormatOptions = {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+        timeZone: 'UTC',
+    }
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it('joins a date and a time as Chromium does, in English, Norwegian and Filipino', () => {
+        expect(dateTimeWriter('en-US', READOUT).format(MOMENT)).toBe('Nov 17, 11:00:00')
+        expect(dateTimeWriter('nb', READOUT).format(MOMENT)).toBe('17. nov., 11:00:00')
+        expect(dateTimeWriter('fil', READOUT).format(MOMENT)).toBe('Nob 17, 11:00:00')
+        expect(dateTimeWriter('en-US', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' }).format(MOMENT)).toBe(
+            'Nov 17, 2026, 11:00:00 AM',
+        )
+    })
+
+    it('keeps the join whatever the runtime joins a date and a time with', () => {
+        // Safari on macOS, and Bun there, join an English date and time with " at " from the system's locale data.
+        const Real = Intl.DateTimeFormat
+        class AtJoined extends Real {
+            readonly #both: boolean
+            constructor(locale?: string | string[], options: Intl.DateTimeFormatOptions = {}) {
+                super(locale, options)
+                this.#both = options.month !== undefined && options.hour !== undefined
+            }
+            override format(date?: Date | number) {
+                return this.#both ? super.format(date).replace(', ', ' at ') : super.format(date)
+            }
+        }
+        vi.stubGlobal('Intl', { ...Intl, DateTimeFormat: AtJoined })
+        expect(new Intl.DateTimeFormat('en-US', READOUT).format(MOMENT)).toBe('Nov 17 at 11:00:00')
+        expect(dateTimeWriter('en-US', READOUT).format(MOMENT)).toBe('Nov 17, 11:00:00')
+    })
+
+    it("keeps a long or full date's own joining, and a date or a time alone as Intl writes it", () => {
+        expect(dateTimeWriter('en-US', { dateStyle: 'full', timeStyle: 'short', timeZone: 'UTC' }).format(MOMENT)).toBe(
+            'Tuesday, November 17, 2026 at 11:00 AM',
+        )
+        expect(dateTimeWriter('nb', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(MOMENT)).toBe(
+            '17. november 2026 kl. 11:00',
+        )
+        expect(dateTimeWriter('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(MOMENT)).toBe('Nov 17')
+        expect(dateTimeWriter('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(MOMENT)).toBe(
+            '11:00',
+        )
+    })
+
+    it('puts the date and the time in the order and with the mark the locale uses', () => {
+        expect(dateTimeWriter('ja', READOUT).format(MOMENT)).toBe('11月17日 11:00:00')
+        expect(dateTimeWriter('en-US', { ...READOUT, hourCycle: undefined, hour12: true, second: undefined }).format(MOMENT)).toBe(
+            'Nov 17, 11:00 AM',
+        )
     })
 })

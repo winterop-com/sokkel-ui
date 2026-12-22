@@ -167,7 +167,81 @@ export function timesOfDay(step = 30): string[] {
     return times
 }
 
-const englishFormats = new Map<string, Intl.DateTimeFormat>()
+/** The options that name a date's fields, and those that name a time's; the rest (zone, calendar, digits) apply to both. */
+const DATE_OPTIONS = ['dateStyle', 'weekday', 'era', 'year', 'month', 'day'] as const
+const TIME_OPTIONS = [
+    'timeStyle',
+    'hour',
+    'minute',
+    'second',
+    'fractionalSecondDigits',
+    'dayPeriod',
+    'hour12',
+    'hourCycle',
+    'timeZoneName',
+] as const
+const DATE_FIELDS = new Set<string>(['weekday', 'era', 'year', 'relatedYear', 'yearName', 'month', 'day'])
+const TIME_FIELDS = new Set<string>(['hour', 'minute', 'second', 'fractionalSecond', 'dayPeriod', 'timeZoneName'])
+
+/** A date and a time written as one, by `format`. */
+export interface DateTimeWriter {
+    format(date: Date | number): string
+}
+
+/** How each locale joins a date and a time: the mark between them, and whether the date comes first. */
+const joins = new Map<string, { joiner: string; dateFirst: boolean }>()
+
+/** The mark the locale's short date and time are joined by (", " in English, a space in Japanese), read once per locale. */
+function joinOf(locale: string): { joiner: string; dateFirst: boolean } {
+    let join = joins.get(locale)
+    if (join === undefined) {
+        const parts = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' }).formatToParts(0)
+        const field = (index: number) => parts.slice(index).find((part) => part.type !== 'literal')?.type ?? ''
+        const at = parts.findIndex(
+            (part, index) =>
+                part.type === 'literal' &&
+                index > 0 &&
+                (DATE_FIELDS.has(parts[index - 1].type)
+                    ? TIME_FIELDS.has(field(index))
+                    : TIME_FIELDS.has(parts[index - 1].type) && DATE_FIELDS.has(field(index))),
+        )
+        join = at === -1 ? { joiner: ', ', dateFirst: true } : { joiner: parts[at].value, dateFirst: DATE_FIELDS.has(parts[at - 1].type) }
+        joins.set(locale, join)
+    }
+    return join
+}
+
+/**
+ * A writer for a date and a time in `locale`, joined the same way in every browser. `Intl` joins
+ * them by its locale data, which differs between browsers: the same English options give
+ * "Nov 17, 11:00:00" in Chromium and "Nov 17 at 11:00:00" in Safari on macOS. Here the date and
+ * the time are each written by `Intl` in the locale's words and order and joined by the mark the
+ * locale's short date and time use (", " in English and Norwegian), which every browser agrees on.
+ * A long or full `dateStyle` keeps the locale's own joining ("at", "kl."), which every browser also
+ * agrees on; options with no time, or no date, are `Intl`'s alone.
+ */
+export function dateTimeWriter(locale: string | readonly string[] | undefined, options: Intl.DateTimeFormatOptions): DateTimeWriter {
+    const whole = new Intl.DateTimeFormat(locale as string | string[] | undefined, options)
+    const picked = (keys: readonly (keyof Intl.DateTimeFormatOptions)[]) => keys.filter((key) => options[key] !== undefined)
+    const dateKeys = picked(DATE_OPTIONS)
+    const timeKeys = picked(TIME_OPTIONS)
+    const fields = (keys: readonly string[]) => keys.some((key) => key !== 'hour12' && key !== 'hourCycle' && key !== 'timeZoneName')
+    if (!fields(dateKeys) || !fields(timeKeys) || options.dateStyle === 'long' || options.dateStyle === 'full') return whole
+    const only = (keep: readonly string[], drop: readonly string[]) =>
+        Object.fromEntries(
+            Object.entries(options).filter(([key]) => keep.includes(key) || !drop.includes(key)),
+        ) as Intl.DateTimeFormatOptions
+    const resolved = whole.resolvedOptions().locale
+    const date = new Intl.DateTimeFormat(resolved, only(DATE_OPTIONS, TIME_OPTIONS))
+    const time = new Intl.DateTimeFormat(resolved, only(TIME_OPTIONS, DATE_OPTIONS))
+    const { joiner, dateFirst } = joinOf(resolved)
+    return {
+        format: (moment) =>
+            dateFirst ? `${date.format(moment)}${joiner}${time.format(moment)}` : `${time.format(moment)}${joiner}${date.format(moment)}`,
+    }
+}
+
+const englishFormats = new Map<string, DateTimeWriter>()
 
 /**
  * A date written in American English with `Intl`, for a word's English default: the same options a
@@ -178,7 +252,7 @@ export function writeDay(date: Date, options: Intl.DateTimeFormatOptions): strin
     const key = JSON.stringify(options)
     let format = englishFormats.get(key)
     if (format === undefined) {
-        format = new Intl.DateTimeFormat('en-US', options)
+        format = dateTimeWriter('en-US', options)
         englishFormats.set(key, format)
     }
     return format.format(date)

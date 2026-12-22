@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
+        "sokkel-ui": {"state": "built", "as_of": "e152d5d"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
@@ -23,7 +23,8 @@
             "packages/core/src/components/run-timeline-drag.tsx",
             "packages/core/src/components/DragDrop.tsx",
             "packages/core/src/components/Dot.tsx",
-            "packages/core/src/components/StatusProvider.tsx"
+            "packages/core/src/components/StatusProvider.tsx",
+            "packages/core/src/lib/dates.ts"
         ]
     },
     "anatomy": {
@@ -289,7 +290,7 @@
             "The axis is measured with a ResizeObserver; the ticks fit 640 until it is.",
             "The drag runs on the library's one drag engine (dnd-kit, DragDrop), whose layer (run-timeline-drag) is fetched the first time a timeline with onShift is drawn; until then the handle is drawn and takes the arrow keys but no drag. A drop lands on no target: the timeline says the shift itself.",
             "The shift is said to a screen reader (words.shifted, polite); the handle names its keys in aria-keyshortcuts, the name its state in aria-pressed.",
-            "A tick's label and a time are written with Intl.DateTimeFormat in locale and timeZone; a shift's amount by formatShift: signed, in days, hours and minutes, 0m when nothing.",
+            "A tick's label and a time are written with Intl.DateTimeFormat in locale and timeZone; a shift's amount by formatShift: signed, in days, hours and minutes, 0m when nothing. A date and a time written together are written apart, each in the locale's words and order, and joined by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari.",
             "The card's words follow the drag through a store, as the drag engine draws the card once."
         ]
     },

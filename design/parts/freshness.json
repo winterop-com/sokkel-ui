@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
+        "sokkel-ui": {"state": "built", "as_of": "e152d5d"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "4b5ff68",
@@ -17,12 +17,18 @@
         }
     },
     "summary": "How fresh a reading is, as a console says it of a track or a sensor: Live while it is just in, then 3 s ago, 2 min ago, quieter once stale and in the warning tone once lost, the time of the reading in its tooltip. Every mark reads one shared clock.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/Freshness.tsx", "packages/core/src/hooks/use-clock.ts"]},
+    "sources": {
+        "sokkel-ui": [
+            "packages/core/src/components/Freshness.tsx",
+            "packages/core/src/hooks/use-clock.ts",
+            "packages/core/src/lib/dates.ts"
+        ]
+    },
     "anatomy": {
         "container": "One line, never wrapping, in tabular figures, text.help; a dot 6 square before the words, 6 apart, while live, stale or lost.",
         "words": "Live under the live threshold; then the largest whole unit: seconds, minutes, hours, days, each with ago; No data with no reading.",
         "dot": "Live: good, pulsing. Stale: hollow, edged in faint. Lost: warning. Recent: none.",
-        "tooltip": "Updated and the time of the reading, its date too once a day old."
+        "tooltip": "Updated and the time of the reading, its date too once a day old, the date before the time and joined as the locale's short date and time join (Nov 17, 2026, 11:00:00 AM in English)."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -88,7 +94,10 @@
     },
     "appText": {"at": "The reading's time."},
     "rendererSpecific": {
-        "sokkel-ui": ["One timer per period however many marks are drawn (useClock), stopped once none reads it."],
+        "sokkel-ui": [
+            "One timer per period however many marks are drawn (useClock), stopped once none reads it.",
+            "A date and a time written together are written apart, each in the locale's words and order, and joined by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari."
+        ],
         "sokkel-egui": [
             "Without now each mark reads the system clock as it is drawn and asks egui for a pass after its tick (freshness_tick); egui joins the asks into one repaint and draws every mark in it, so the marks change together, as one shared clock has them."
         ]
