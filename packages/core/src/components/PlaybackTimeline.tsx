@@ -4,6 +4,7 @@ import { Pause, Play, StepBack, StepForward } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { cn } from '../lib/cn'
+import { dateTimeWriter } from '../lib/dates'
 import { axisShare, tickLabeler, timelineMs, timelineTicks, type TimelineTime } from '../lib/time-axis'
 import { useLocale, useWords } from '../lib/words'
 import { Dot } from './Dot'
@@ -122,7 +123,7 @@ export function PlaybackTimeline({
     const tickWords = useMemo(() => tickLabeler(shownLocale, timeZone, tick), [shownLocale, timeZone, tick])
     const readout = useMemo(
         () =>
-            new Intl.DateTimeFormat(shownLocale, {
+            dateTimeWriter(shownLocale, {
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',
