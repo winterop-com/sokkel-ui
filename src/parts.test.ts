@@ -1809,6 +1809,7 @@ function once<T>(make: () => T): () => T {
 const railTip = () => (/function Tip\([\s\S]*?<TooltipContent side="right"/.test(RAIL) ? TOOLTIP_BOX : '')
 
 const RAIL = source('components/Rail.tsx')
+const SHADCN_CSS = source('styles/shadcn.css')
 /**
  * What a resize handle sized 200 between 100 and 400 asks for when a key is pressed on it: the size
  * it sends, `reset`, `expand` for a collapsed panel's edge (`onExpand`), or nothing.
@@ -2367,6 +2368,20 @@ const RAIL_ADAPTER: Adapter = {
                         expanded.find((element) => element.attrs['data-rail-places'] !== undefined),
                         lengthOf('pb-'),
                     ),
+                // A narrow column's scrolling (STRIP_SCROLL): the fade and its reveal are scroll-fade-y's defaults.
+                scrollFade: () =>
+                    /const STRIP_SCROLL = '[^']*\bscroll-fade-y\b/.test(RAIL)
+                        ? numberIn(SHADCN_CSS, /@utility scroll-fade-y \{[\s\S]*?min\(12%, calc\(var\(--spacing\) \* (\d+)\)\)/, 'step')
+                        : undefined,
+                scrollFadeReveal: () =>
+                    /const STRIP_SCROLL = '[^']*\bscroll-fade-y\b/.test(RAIL)
+                        ? numberIn(
+                              SHADCN_CSS,
+                              /@utility scroll-fade-y \{[\s\S]*?--scroll-fade-reveal, calc\(var\(--spacing\) \* (\d+)\)/,
+                              'step',
+                          )
+                        : undefined,
+                scrollPadding: () => numberIn(RAIL, /const STRIP_SCROLL = '[^']*\bscroll-py-(\d+)/, 'step'),
                 entryCornerStart: () => corner('l'),
                 entryCornerEnd: () => corner('r'),
                 activeBar: () => /(?:^|\s)border-l-(\d+)(?:\s|$)/.exec(classesOf(row))?.[1],

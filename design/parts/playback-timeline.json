@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "b05ad7e"},
+        "sokkel-ui": {"state": "built", "as_of": "e152d5d"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "cc609fb",
@@ -21,7 +21,8 @@
         "sokkel-ui": [
             "packages/core/src/components/PlaybackTimeline.tsx",
             "packages/core/src/components/time-axis.tsx",
-            "packages/core/src/lib/time-axis.ts"
+            "packages/core/src/lib/time-axis.ts",
+            "packages/core/src/lib/dates.ts"
         ]
     },
     "anatomy": {
@@ -134,7 +135,8 @@
     "appText": {"label": "What is played back."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "The activity is plain SVG, never a chart engine; the axis's ticks and lines are the run timeline's own parts (components/time-axis)."
+            "The activity is plain SVG, never a chart engine; the axis's ticks and lines are the run timeline's own parts (components/time-axis).",
+            "The readout writes its day and its time apart, each in the locale's words and order, and joins them by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari."
         ]
     }
 }
