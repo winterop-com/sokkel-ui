@@ -10,7 +10,7 @@
 set -euo pipefail
 args=$(printf '%q ' "$@")
 scripts/baselines.sh checkout
-version=$(node -p "require('./node_modules/@playwright/test/package.json').version")
+version=$(bun -p "require('./node_modules/@playwright/test/package.json').version")
 bun=$(cat .bun-version)
 docker run --rm --ipc=host \
     -v "$PWD":/work -v sokkel-ui-linux-modules:/work/node_modules -w /work \
