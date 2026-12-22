@@ -39,7 +39,11 @@ export interface NoAccessProps {
     onSignOut: () => void
     /** A sign-out under way: its button waits. */
     busy?: boolean
-    /** Another way on beside Sign out, such as a button that asks for access. */
+    /**
+     * Another way on beside Sign out, such as a button that asks for access. The row is the card's
+     * width, so an action that takes the full width (a form) is as wide as the card, with Sign out
+     * under it.
+     */
     action?: ReactNode
     /** The icon over the title; a crossed shield by default. */
     icon?: ReactNode
@@ -95,7 +99,7 @@ export function NoAccess({
                             {detail !== undefined && <span className="truncate text-xs text-muted-foreground">{detail}</span>}
                         </div>
                     </div>
-                    <div className="flex flex-wrap justify-center gap-2">
+                    <div className="flex w-full flex-wrap justify-center gap-2">
                         {action}
                         <Button variant="outline" busy={busy} onClick={onSignOut}>
                             <LogOut data-icon="inline-start" aria-hidden />
