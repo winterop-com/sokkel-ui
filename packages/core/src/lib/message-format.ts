@@ -10,6 +10,8 @@
  * `Intl.PluralRules` and numbers and dates `Intl`, in the locale given.
  */
 
+import { dateTimeWriter, type DateTimeWriter } from './dates'
+
 /** The values a message's arguments take, by name. */
 export type MessageValues = Readonly<Record<string, unknown>>
 
@@ -141,9 +143,9 @@ class Reader {
     }
 }
 
-const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat | Intl.PluralRules>()
+const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat | DateTimeWriter | Intl.PluralRules>()
 
-function cached<T extends Intl.NumberFormat | Intl.DateTimeFormat | Intl.PluralRules>(key: string, make: () => T): T {
+function cached<T extends Intl.NumberFormat | Intl.DateTimeFormat | DateTimeWriter | Intl.PluralRules>(key: string, make: () => T): T {
     let found = cache.get(key) as T | undefined
     if (found === undefined) {
         found = make()
@@ -245,9 +247,8 @@ function render(parts: readonly Part[], values: MessageValues, locale: string, p
             case 'date':
             case 'time': {
                 const date = value instanceof Date ? value : new Date(value as number)
-                out += cached(
-                    `d${locale}|${part.type}|${part.style}`,
-                    () => new Intl.DateTimeFormat(locale, dateOptions(part.type as 'date', part.style)),
+                out += cached(`d${locale}|${part.type}|${part.style}`, () =>
+                    dateTimeWriter(locale, dateOptions(part.type as 'date', part.style)),
                 ).format(date)
                 break
             }
