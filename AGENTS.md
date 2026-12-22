@@ -169,7 +169,7 @@ and ask before acting.
 - A story renders the same every time without interaction: no dates from the clock, no
   randomness, overlays opened by `open` or `defaultOpen`, and no network except the recorded map
   tiles.
-- Keep the local loop light. Before a commit run only the fast gates (fmt, lint, tsc, vitest),
+- Keep the local loop light. Before a commit run only the fast gates (fmt, lint, bun check, vitest),
   and take one quick look at the main new or changed story. Never run the browser suites
   locally; CI on GitHub runs them, and its failures say which stories to look at.
 - Desktop is the main target; phones, foldables and tablets must still work. A story is written
