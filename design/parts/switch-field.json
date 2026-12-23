@@ -11,9 +11,9 @@
             "note": "SwitchField: the label in the body role and the switch at the row's end, density.control tall, the row across in a column and its own width in a row; a press anywhere on the row turns it; explain as a help mark 6 after the label (a 14 circle-question-mark in faint, muted-foreground under the pointer) with its words in a tooltip on hover; enabled(false) dimming the switch. Switch: spacing-switch-width by spacing-switch-height (the -sm ones with small), input (input/80 in dark) off and primary on, the thumb in background (primary-foreground on and foreground off in dark), radius-control and radius-thumb, moved its width less 2 when on, the focus ring from the keys only. What is left is in drift."
         },
         "sokkel-tui": {
-            "state": "partial",
-            "as_of": "f668d06",
-            "note": "Switch and SwitchField as this spec's cells read them (proposal c46): the track in columns with the thumb a status-dot at its end, without color the dot and rule, focus-ring glyphs beside it, shut on muted and faint; the row's label, the note a column on in faint, the switch at the row's end, a press anywhere on the row turning it, explain said in the status line while it has focus, a reason on a row under the label in muted-foreground; an issue's mark after the switch for a schema form's boolean. What is left is in drift."
+            "state": "built",
+            "as_of": "b0432de",
+            "note": "Switch and SwitchField as this spec's cells read them (proposal c46): the track in columns with the thumb a status-dot at its end, without color the dot and rule, focus-ring glyphs beside it, shut on muted and faint; the row's label, the note a column on in faint, the switch at the row's end, a press anywhere on the row turning it, explain said in the status line while it has focus, a reason on a row under the label in muted-foreground; an issue's mark after the switch for a schema form's boolean. The label wraps onto the rows under it where it does not fit before the switch, the note after its last line or under it, the reason wrapping on the rows under the label (SwitchField::rows); the switch centered down the rows as sokkel-ui centers it, a press anywhere on them turning it; given fewer rows than it takes (the schema form's grid gives one) the last row is cut with the ellipsis. Shut or disabled, the label keeps its ink; the track alone says it cannot be turned."
         }
     },
     "summary": "An on/off setting: its label and the switch at the row's end. The whole row is the label, so a press anywhere on it turns the switch. What it does, where the label alone does not say, is a help mark beside the label whose words show on hover or focus, rather than a line under it; a short note such as default can follow the label. A reason turns the switch off and says why in a line under the label, where it is read without hovering. The switch itself is the one every part draws, bare where a row of properties or a toolbar names it, at md or sm.",
@@ -228,18 +228,6 @@
             "what": "the switch's hit area",
             "spec": "switch: its hit area reaches 12 past it across and 8 down and up.",
             "today": "As of ec8e76b, a bare Switch senses its own track alone."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "a long label and reason",
-            "spec": "cells: the label wraps onto the rows under it where it does not fit before the switch, and the reason wraps on the rows under the label.",
-            "today": "As of f668d06, the label and the reason are each one row, cut with an ellipsis, and the note is left out where it does not fit."
-        },
-        {
-            "renderer": "sokkel-tui",
-            "what": "shut label",
-            "spec": "disabled: the label keeps its ink; the track alone says the switch cannot be turned.",
-            "today": "As of f668d06, a shut field's label is in muted-foreground."
         }
     ]
 }

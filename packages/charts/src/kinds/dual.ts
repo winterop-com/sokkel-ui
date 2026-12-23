@@ -1,5 +1,5 @@
 import { tooltipMarkup } from '../look.shared'
-import { compactWritten, endsStack, farCorners, leastStep, tickWriter } from './axes'
+import { compactWritten, endsStack, farCorners, leastStep, tickWriter, lineData } from './axes'
 import { shaped } from './legend-series'
 import {
     written,
@@ -127,6 +127,7 @@ export const dual: ChartBuilder = (spec, look) => {
                     smooth: spec.smooth === true,
                     showSymbol: !dashed,
                     symbolSize: 5,
+                    ...(dashed ? lineData(entry.values) : {}),
                     connectNulls: false,
                     itemStyle: { color, borderColor: look.card, borderWidth: 1 },
                     lineStyle: { color, width: dashed ? 1.25 : 2, type: dashed ? 'dashed' : 'solid' },

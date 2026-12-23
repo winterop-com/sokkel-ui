@@ -310,6 +310,29 @@ export const Counts: StoryObj = {
     ),
 }
 
+const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const FIRST_MONTH: PanelSeries[] = [{ name: 'nightly-export', values: [null, null, null, null, 42, null] }]
+const BROKEN_RUNS: PanelSeries[] = [
+    { name: 'sync-inventory', values: [31, 34, null, 28, null, 36] },
+    { name: 'send-digest', values: [12, 14, 13, 17, 16, 18] },
+]
+
+/**
+ * A figure with none before or after it: a line has nothing to join it to, so it is a dot. A series
+ * with one month of figures, and one whose gaps leave months alone beside a whole line.
+ */
+export const LonePoints: StoryObj = {
+    name: 'Lone points',
+    render: () => (
+        <Ground title="Lone points">
+            <DashboardGrid dense>
+                <TimeSeriesPanel title="Runs, first month" subtitle="per month" x={MONTHS} series={FIRST_MONTH} />
+                <TimeSeriesPanel title="Runs with gaps" subtitle="per month" x={MONTHS} series={BROKEN_RUNS} fill="none" />
+            </DashboardGrid>
+        </Ground>
+    ),
+}
+
 /** Runs per hour and duration bucket, on one hue and on a scale through three; and runs by weekday and hour read as a table, Monday on top (`firstRow`). */
 export const Heatmap: StoryObj = {
     render: () => (

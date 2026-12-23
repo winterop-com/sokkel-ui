@@ -1,6 +1,6 @@
 import { type ChartLook, type TooltipRow } from '../look'
 import { tooltipMarkup } from '../look.shared'
-import { edgeAxis, markRoom, markSeries, valueLabels } from './axes'
+import { edgeAxis, markRoom, markSeries, valueLabels, lineData } from './axes'
 import { fanShape, partNames, type Fan } from './legend-fan'
 import { written, categoryText, colorOf, wordsOf, type ChartBuilder, type ChartSpec } from './spec'
 
@@ -51,9 +51,9 @@ export const fan: ChartBuilder = (spec, look, hidden) => {
             {
                 type: 'line',
                 name: names.median,
-                data: entry.line,
-                smooth,
                 symbol: 'none',
+                ...lineData(entry.line, false),
+                smooth,
                 itemStyle: { color },
                 lineStyle: { color, width: 2 },
             },
@@ -63,9 +63,9 @@ export const fan: ChartBuilder = (spec, look, hidden) => {
                       {
                           type: 'line',
                           name: names.observed,
-                          data: entry.history,
-                          smooth,
                           symbol: 'none',
+                          ...lineData(entry.history, false),
+                          smooth,
                           itemStyle: { color: look.foreground },
                           lineStyle: { color: look.foreground, width: 1.5 },
                       },

@@ -2,7 +2,7 @@
 
 import { formatNumber, formatTick, type Series } from '../data'
 import type { ChartLook } from '../look'
-import { categoryLabels, unitAt, written, type ChartSpec } from './spec'
+import { categoryLabels, isFigure, unitAt, written, type ChartSpec } from './spec'
 
 const FIGURE = /\d[\d,]*(?:\.\d+)?/
 
@@ -24,6 +24,32 @@ export function compactWritten(text: string, value: number, locale = 'en-US'): s
 export function tickWriter(format: ((value: number) => string) | undefined, unit = '', locale = 'en-US'): (value: number) => string {
     if (format === undefined) return (value) => `${formatTick(value, locale)}${unit}`
     return (value) => `${compactWritten(format(value), value, locale)}${unit}`
+}
+
+/** Whether the figure at `index` has none before it and none after: a line has nothing to join it to. */
+function standsAlone(values: readonly (number | null)[], index: number): boolean {
+    return isFigure(values[index]) && !isFigure(values[index - 1]) && !isFigure(values[index + 1])
+}
+
+/**
+ * A line's figures, one that stands alone drawn as a dot, since the line has nothing to join it to
+ * and it would not show. The other figures' points stay hidden until hovered, or always with
+ * `hover` false. ECharts shows a line's points all or none, so here all are on and the others
+ * clear; a line with no figure alone is left as it was.
+ */
+export function lineData(values: readonly (number | null)[], hover = true) {
+    const alone = values.map((_, index) => standsAlone(values, index))
+    if (!alone.includes(true)) return { data: values }
+    const clear = hover
+        ? { itemStyle: { opacity: 0 }, emphasis: { itemStyle: { opacity: 1 } }, blur: { itemStyle: { opacity: 0 } } }
+        : { symbol: 'none' }
+    return {
+        data: values.map((value, index) => (value === null || alone[index] ? value : { value, ...clear })),
+        symbol: 'circle',
+        symbolSize: 5,
+        showSymbol: true,
+        showAllSymbol: true,
+    }
 }
 
 /** The category axis, its labels every `labelEvery`th category when the spec asks, written by `formatCategory`. */

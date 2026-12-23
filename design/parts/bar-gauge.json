@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3ff17a4"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ec8e76b8",
-            "note": "BarGauge (crates/charts/src/panel.rs BarGauge::show) in the chart frame with the title alone: bars as (name, Option<f64>), range, thresholds, color (chart-2), unit and decimals. A row a reading, 6 apart with 4 over the first and under the last, each 16 tall; the name in the code face in muted-foreground, cut with an ellipsis at 96; the track 8 after it, 16 tall on muted, its corners 0.4 of the radius; the bar from the track's start to the reading's share of min to max (clamped), a mesh from the tone at 30 percent to the tone; the figure right-aligned at least 40 wide, 8 after the track, in the code face in the row's color (threshold_color, else color)."
+            "state": "built",
+            "as_of": "c65728c",
+            "note": "BarGauge (crates/charts/src/panel.rs) in the chart frame with the frame's options (PanelFrame: subtitle, info, actions through show_with, loading, empty, stale and stale_since, failed or error with technical and retry answered by show_response, words; menu, expand and the window from PanelMenu): bars as (name, Option<f64>), range, thresholds, color (chart-2), unit, decimals, format and mode (BarGaugeMode::Gradient or Basic). A row a reading, 6 apart with 4 over the first and under the last; the name in the code face in muted-foreground, cut with an ellipsis at 96; the track 8 after it, 16 tall on muted, its corners 0.4 of the radius, an AccessKit meter named by the reading with its min, max and value; the bar from the track's start to the reading's share, its corners the track's, flat (basic) or from the tone at 30 percent to the tone (gradient, the rounded shape shaded across); the figure right-aligned at least 40 wide in the code face at text.xs, the medium weight (450, Plex Mono's 500 face as the browser matches it) with tabular figures, in the row's color; the dash (U+2014) for a missing reading."
         },
         "sokkel-tui": {
             "state": "built",
@@ -157,48 +157,5 @@
             "Each track is an element with role meter, named by the reading's name, with aria-valuemin, aria-valuemax and aria-valuenow."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "basic mode",
-            "spec": "mode: gradient (the default) or basic, flat in the row's color.",
-            "today": "As of ec8e76b8, BarGauge has no mode; every bar is the gradient mesh."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "bar corners",
-            "spec": "The bar's corners are the track's, the track clipping it.",
-            "today": "BarGauge::show draws the gradient as a square-cornered mesh, not clipped to the track's corners."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "figure weight",
-            "spec": "The figure at weight 450.",
-            "today": "value_font uses Weight::Medium (500)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "missing reading",
-            "spec": "The dash (U+2014).",
-            "today": "BarGauge::show writes a hyphen-minus."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "format",
-            "spec": "format writes each figure.",
-            "today": "No format; decimals and unit only."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "meter role",
-            "spec": "Each track a meter named by the reading's name, with its min, max and value.",
-            "today": "One hover rect for all the rows with no widget_info: no AccessKit meter per track."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "frame options",
-            "spec": "The frame's subtitle, info, actions, menu, loading, empty, error with technical and onRetry, stale, expanded and words.",
-            "today": "BarGauge takes a title only (Head::new)."
-        }
-    ]
+    "drift": []
 }

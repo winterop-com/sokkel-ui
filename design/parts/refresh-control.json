@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ec8e76b",
-            "note": "RefreshControl: when it last refreshed in text.xs and muted-foreground, then one control-sm group in a 1px border at radius-control: refresh now (refresh-cw), a pause or resume while an interval is set, a border rule before it, and the interval (Off, 10s, 5m) with a chevron opening a menu 144 wide at its end of the intervals as checked rows, the interval in muted-foreground while paused. What drift names is left."
+            "state": "built",
+            "as_of": "c65728c",
+            "note": "RefreshControl (crates/core/src/widgets/time_range.rs): when it last refreshed in text.xs and muted-foreground, then one control-sm group in a 1px border at radius-control: refresh now (refresh-cw, turning a turn a second while refreshing), a pause or resume while an interval is set, a border rule before it, and the interval with a chevron opening a menu 144 wide at its end of the intervals as checked rows, the interval in muted-foreground while paused. The interval is written by RefreshWords::seconds and minutes ({value}s, {value}m), read with the rest of refresh.* from the catalog (refresh.seconds selected by its unit, RefreshWords::from_catalog); RefreshAsked says a press and a change."
         },
         "sokkel-tui": {
             "state": "built",
@@ -144,18 +144,5 @@
             "The turning icon is Tailwind's animate-spin, which keeps turning with motion reduced, as every spinner does (styles/motion.css), since it says work is under way."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "refreshing",
-            "spec": "refreshing: the refresh icon turns while a refresh runs.",
-            "today": "As of ec8e76b, RefreshControl takes no refreshing, so the icon stands still; RefreshAsked says a press."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the interval's words",
-            "spec": "words.seconds and words.minutes, refresh.seconds in the catalog, write an interval.",
-            "today": "As of ec8e76b, the interval is written as {value}s or {value}m in the code, not from RefreshWords, so a translation cannot reach it."
-        }
-    ]
+    "drift": []
 }
