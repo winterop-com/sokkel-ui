@@ -703,8 +703,8 @@ to `plan.md` when it ships.
   menu from a more button on hover or keyboard focus and by a right-click, as `Tree`'s row actions
   are; and `activeStyle="wash"`, the active entry on its wash alone, without the bar at its start
   (the Rail stories' Chat sidebar shows them together). sokkel-egui and sokkel-tui built all four
-  from the spec the same day (sokkel-egui's PR 108, sokkel-tui's PR 116). Next: both build the
-  rail's `ribbon`, specified since, the one drift the spec's `drift` still lists for them.
+  from the spec the same day (sokkel-egui's PR 108, sokkel-tui's PR 116). Both have since built
+  the rail's `ribbon` too; its edges fading where more waits (`scrollFade`) is the one drift left.
 - **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React),
   sokkel-egui (egui) and sokkel-tui (ratatui, started 2026-11-17). Each part's spec says how far
   each renderer has drawn it, in a field a script reads (`renderers.<name>.state`: missing, partial
