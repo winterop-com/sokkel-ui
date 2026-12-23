@@ -6,7 +6,9 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.46.4** is the latest release (2026-12-23), a patch on the 0.46 train: `Rail` has no classic
+- **0.46.5** is the latest release (2026-12-23), a patch on the 0.46 train: charts and
+  `TimeSeriesPanel` show a figure with none before or after it as a dot. Contract 0.46.1.
+- **0.46.4** (2026-12-23), a patch on the 0.46 train: `Rail` has no classic
   scroll bars in a collapsed rail or a strip, `NoAccess` gives a full-width action the card's width,
   dates and times read the same in every browser, and the code highlighter colors a language's first
   lines in full in Safari. Contract 0.46.1.
