@@ -226,11 +226,13 @@ describe('Deck', () => {
         expect(slides).toEqual([2])
     })
 
-    it('plays and pauses its narration with K, and leaves K with a modifier alone', () => {
+    it('plays and pauses its narration with K, and leaves K with a modifier alone', async () => {
         const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
         const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
         try {
             const box = draw(<DeckPlayer slides={SLIDES} cues={CUES} src="narration.mp3" />)
+            // The narration's slider thumb places itself in a microtask after the first frame.
+            await act(async () => undefined)
             press(box, 'k')
             expect(play).toHaveBeenCalledTimes(1)
             const audio = box.querySelector('audio')

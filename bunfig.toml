@@ -1,0 +1,3 @@
+# bun test reads this; the Playwright suites in e2e/ run under playwright test, not here.
+[test]
+pathIgnorePatterns = ["e2e/**"]

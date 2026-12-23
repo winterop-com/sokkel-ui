@@ -206,7 +206,7 @@ describe("a board's column carried from the keyboard", () => {
     it('moves beside the next column, counted in the order drawn', async () => {
         const onColumnMove = vi.fn()
         const at = await mount(columns(onColumnMove))
-        grip(at, 'queued').focus()
+        await act(async () => grip(at, 'queued').focus())
         await press(grip(at, 'queued'), 'Space')
         await press(document, 'ArrowRight')
         await press(document, 'Space')
@@ -217,7 +217,7 @@ describe("a board's column carried from the keyboard", () => {
         const onColumnMove = vi.fn()
         const at = await mount(columns(onColumnMove, ['running']))
         expect(grip(at, 'running')).toBeNull()
-        grip(at, 'done').focus()
+        await act(async () => grip(at, 'done').focus())
         await press(grip(at, 'done'), 'Space')
         await press(document, 'ArrowLeft')
         await press(document, 'ArrowLeft')

@@ -13,26 +13,35 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const NOW = Date.UTC(2026, 10, 14, 12)
 
-let root: Root | undefined
-let host: HTMLElement | undefined
+/** Every timeline a test drew, each unmounted after it, so none is left to render once the page is gone. */
+const drawn: { root: Root; host: HTMLElement }[] = []
 
 beforeAll(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
 })
 
 afterEach(() => {
-    act(() => root?.unmount())
-    host?.remove()
-    root = undefined
-    host = undefined
+    for (const { root, host } of drawn.splice(0)) {
+        act(() => root.unmount())
+        host.remove()
+    }
 })
 
 function draw(node: React.ReactNode): HTMLElement {
-    host = document.createElement('div')
+    const host = document.createElement('div')
     document.body.append(host)
-    root = createRoot(host)
-    act(() => root?.render(node))
+    const root = createRoot(host)
+    drawn.push({ root, host })
+    act(() => root.render(node))
     return host
+}
+
+/** Lets the drag layer a shifting timeline fetches arrive, and the timelines draw it, inside act. */
+async function dragLayerLoaded() {
+    await act(async () => {
+        await import('./run-timeline-drag')
+        await new Promise((done) => setTimeout(done, 0))
+    })
 }
 
 const LANES: RunTimelineLane[] = [
@@ -117,7 +126,7 @@ describe('RunTimeline', () => {
         expect(chosen).toEqual(['sync-inventory'])
     })
 
-    it("shifts the chosen lane's upcoming runs with the arrows, never before now", () => {
+    it("shifts the chosen lane's upcoming runs with the arrows, never before now", async () => {
         const heard: RunTimelineShift[] = []
         const page = draw(
             <RunTimeline
@@ -130,6 +139,7 @@ describe('RunTimeline', () => {
                 onShift={(shift) => heard.push(shift)}
             />,
         )
+        await dragLayerLoaded()
         const handle = page.querySelector<HTMLElement>('[data-shift-handle]')
         expect(handle).not.toBeNull()
         act(() => handle?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })))
@@ -149,6 +159,7 @@ describe('RunTimeline', () => {
                 onShift={(shift) => heard.push(shift)}
             />,
         )
+        await dragLayerLoaded()
         act(() =>
             far.querySelector('[data-shift-handle]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })),
         )

@@ -28,8 +28,11 @@ async function open(onAppearance: () => void) {
     document.body.append(host)
     const made = createRoot(host)
     root = made
+    // Drawn, its menu loaded and open, inside act.
     await act(async () => {
         made.render(<AccountMenu name="ada" onSettings={() => undefined} onAppearance={onAppearance} defaultOpen />)
+        await import('./ui/menu-engine')
+        await new Promise((done) => setTimeout(done, 30))
     })
     await vi.waitFor(() => expect(document.body.querySelector('[role="menu"]')).not.toBeNull())
     return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]

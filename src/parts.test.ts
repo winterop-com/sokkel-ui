@@ -336,7 +336,12 @@ vi.mock('../packages/core/src/components/ui/menu-engine', () => ({ Menu: undefin
 beforeAll(async () => {
     const box = document.createElement('div')
     const root = createRoot(box)
-    act(() => root.render(createElement(Popover, null, createElement(PopoverTrigger, null, 'harbor'))))
+    // Drawn and loaded inside act, so its arrival is no update outside one.
+    await act(async () => {
+        root.render(createElement(Popover, null, createElement(PopoverTrigger, null, 'harbor')))
+        await import('../packages/core/src/components/ui/popover-engine')
+        await new Promise((done) => setTimeout(done, 30))
+    })
     // The real trigger carries the id Base UI gives it; the stand-in has none.
     await vi.waitFor(() => expect(box.querySelector('button')?.id).toBeTruthy())
     act(() => root.unmount())

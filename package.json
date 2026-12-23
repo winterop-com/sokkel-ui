@@ -22,7 +22,7 @@
         "storybook": "storybook dev -p 6106 --no-open",
         "build-storybook": "storybook build -o storybook-static",
         "typecheck": "bun check -p tsconfig.json",
-        "test": "vitest run",
+        "test": "bun test --parallel --timeout=30000",
         "test:visual": "scripts/baselines.sh checkout && bun run build-storybook && playwright test",
         "test:visual:update": "scripts/baselines.sh checkout && bun run build-storybook && playwright test --update-snapshots",
         "test:visual:tiles": "bun e2e/record-tiles.ts",
@@ -76,6 +76,7 @@
         "@winterop-com/sokkel-ui-tracking": "workspace:*",
         "ajv": "^8.20.0",
         "ajv-formats": "^3.0.1",
+        "bun-types": "^1.5.0",
         "date-fns": "^4.4.0",
         "embla-carousel-react": "^8.6.0",
         "emojibase-data": "18.0.0",
@@ -106,7 +107,6 @@
         "typescript": "^7.1.2",
         "unified": "^11.0.5",
         "vite": "^8.4.4",
-        "vitest": "^5.1.2",
         "yaml": "^2.9.1"
     },
     "overrides": {

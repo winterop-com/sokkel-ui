@@ -123,9 +123,17 @@ describe('a popover before Base UI’s popover has loaded, in a page', () => {
         return { trigger, done }
     }
 
+    /** Waits, inside act, for Base UI's popover to arrive and for what it starts on the stand-in's behalf. */
+    const arrived = () =>
+        act(async () => {
+            await import('./popover-engine')
+            await new Promise((done) => setTimeout(done, 30))
+        })
+
     it('opens on a press given to the stand-in, once it is here', async () => {
         const { trigger, done } = await draw()
         act(() => trigger()?.click())
+        await arrived()
         await vi.waitFor(() => expect(trigger()?.getAttribute('aria-expanded')).toBe('true'))
         expect(document.body.textContent).toContain('harbor')
         done()
@@ -134,6 +142,7 @@ describe('a popover before Base UI’s popover has loaded, in a page', () => {
     it('keeps the focus the stand-in held on the real trigger', async () => {
         const { trigger, done } = await draw()
         act(() => trigger()?.focus())
+        await arrived()
         await vi.waitFor(() => expect(trigger()?.id).not.toBe(''))
         expect(document.activeElement).toBe(trigger())
         expect(trigger()?.getAttribute('aria-expanded')).toBe('false')
