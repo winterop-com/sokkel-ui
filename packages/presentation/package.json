@@ -1,6 +1,6 @@
 {
     "name": "@winterop-com/sokkel-ui-presentation",
-    "version": "0.46.3",
+    "version": "0.46.4",
     "description": "The presentation parts, a deck of slides driven live or played to a narration, its slide layouts and the titles over a picture, for sokkel-ui.",
     "license": "SEE LICENSE IN LICENSE",
     "repository": {

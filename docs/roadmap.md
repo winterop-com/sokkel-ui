@@ -6,7 +6,11 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.46.3** is the latest release (2026-12-22), a patch on the 0.46 train: `ProgressCell`, a bar
+- **0.46.4** is the latest release (2026-12-23), a patch on the 0.46 train: `Rail` has no classic
+  scroll bars in a collapsed rail or a strip, `NoAccess` gives a full-width action the card's width,
+  dates and times read the same in every browser, and the code highlighter colors a language's first
+  lines in full in Safari. Contract 0.46.1.
+- **0.46.3** (2026-12-22), a patch on the 0.46 train: `ProgressCell`, a bar
   and its count for a table's progress column, and `CodeEditor`'s YAML schema checks read plain
   numbers, booleans and nulls again with `@codemirror/lang-yaml` 6.1.4. Contract 0.46.1.
 - **0.46.2** (2026-12-21), a patch on the 0.46 train: `MarkdownLinks.label`
