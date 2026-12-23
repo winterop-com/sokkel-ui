@@ -591,7 +591,11 @@ export function Rail({
                         ref={places}
                         data-rail-places=""
                         hidden={shows === 'body' && !both}
-                        className={cn('overflow-y-auto', both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3')}
+                        className={cn(
+                            'overflow-y-auto',
+                            collapsed && STRIP_SCROLL,
+                            both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3',
+                        )}
                         // A place chosen while a body waits brings the body back, as the page that holds it is reached again.
                         onClick={
                             body === undefined
@@ -717,6 +721,12 @@ function menuOf(actions: RailProps['actions'], entry: RailEntry): DataAction[] |
 
 /** The collapsed rail's width, its icons' column and its 1px edge; a strip without labels is as wide. */
 const COLLAPSED_WIDTH = 'w-[calc(3.5rem+1px)]'
+
+/**
+ * A narrow column's scrolling, collapsed or a strip: no scroll bar to take its width, never sideways,
+ * its edges faded where more waits above or below, and an entry reached by keyboard brought clear of the fade.
+ */
+const STRIP_SCROLL = 'no-scrollbar overflow-x-hidden scroll-fade-y scroll-py-10'
 
 /** A group's column; one without a title at the top keeps room above its first entry for the entry's focus look. */
 const groupClass = (group: RailGroup, index: number) => cn('flex flex-col gap-1 px-2', index === 0 && group.title === undefined && 'pt-1')
@@ -1264,7 +1274,7 @@ function Strip({
             )}
             {lights && tile !== false && <div className="flex shrink-0 justify-center py-1">{tile}</div>}
             {labels ? (
-                <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-2">
+                <div className={cn('flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-2', STRIP_SCROLL)}>
                     {groups.map((group, index) => (
                         <nav key={group.id} aria-label={group.title ?? name} className="flex flex-col gap-3">
                             {index > 0 && <span className="mx-auto h-px w-8 shrink-0 bg-border-strong" aria-hidden />}
@@ -1290,7 +1300,7 @@ function Strip({
                     ))}
                 </div>
             ) : (
-                <div className="min-h-0 flex-1 overflow-y-auto pb-3">
+                <div className={cn('min-h-0 flex-1 overflow-y-auto pb-3', STRIP_SCROLL)}>
                     {groups.map((group, index) => (
                         <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
                             {(index > 0 || group.title !== undefined) && <GroupRule />}

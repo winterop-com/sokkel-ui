@@ -130,6 +130,52 @@ const NAV: RailGroup[] = [
     { id: 'learn', title: 'Learn', entries: [{ id: 'docs', label: 'Docs', icon: BookOpen, href: '#' }] },
 ]
 
+/** Eighteen places in four groups, more than a collapsed rail holds at a laptop's height. */
+const MANY: RailGroup[] = [
+    {
+        id: 'operate',
+        title: 'Operate',
+        entries: [
+            { id: 'runs', label: 'Runs', icon: Play, href: '#', active: true, count: 3 },
+            { id: 'schedules', label: 'Schedules', icon: CalendarClock, href: '#' },
+            { id: 'activity', label: 'Activity', icon: Bell, href: '#', count: 12 },
+            { id: 'dashboards', label: 'Dashboards', icon: LayoutDashboard, href: '#' },
+        ],
+    },
+    {
+        id: 'build',
+        title: 'Build',
+        entries: [
+            { id: 'jobs', label: 'Jobs', icon: Workflow, href: '#', unread: true },
+            { id: 'services', label: 'Services', icon: Server, href: '#' },
+            { id: 'webhooks', label: 'Webhooks', icon: Webhook, href: '#' },
+            { id: 'experiments', label: 'Experiments', icon: FlaskConical, href: '#' },
+            { id: 'tags', label: 'Tags', icon: Tag, href: '#' },
+        ],
+    },
+    {
+        id: 'projects',
+        title: 'Projects',
+        entries: [
+            { id: 'harbor', label: 'harbor', icon: Folder, href: '#' },
+            { id: 'juniper', label: 'juniper', icon: Folder, href: '#' },
+            { id: 'larkspur', label: 'larkspur', icon: Folder, href: '#' },
+        ],
+    },
+    {
+        id: 'library',
+        title: 'Library',
+        entries: [
+            { id: 'docs', label: 'Docs', icon: BookOpen, href: '#' },
+            { id: 'library', label: 'Library', icon: Library, href: '#' },
+            { id: 'saved', label: 'Saved', icon: Bookmark, href: '#' },
+            { id: 'pinned', label: 'Pinned', icon: Pin, href: '#' },
+            { id: 'messages', label: 'Messages', icon: MessagesSquare, href: '#', count: 5 },
+            { id: 'trash', label: 'Trash', icon: Trash2, href: '#' },
+        ],
+    },
+]
+
 /** The navigation with a line under each place saying what it holds. */
 const DESCRIBED: RailGroup[] = [
     {
@@ -445,6 +491,19 @@ function IconStripRail() {
  */
 export const IconStrip: StoryObj = { name: 'Icon strip', render: () => <IconStripRail /> }
 
+/**
+ * The icon strip with more places than its height holds: the column scrolls by wheel, touch and
+ * keyboard without a scroll bar and never sideways, its edges fading where more waits above or below.
+ */
+export const IconStripOverflow: StoryObj = {
+    name: 'Icon strip overflow',
+    render: () => (
+        <Frame>
+            <Rail variant="strip" labels={false} mark={<TidevannMark />} name="Tidevann" markHref="#" groups={MANY} foot={ICON_FOOT} />
+        </Frame>
+    ),
+}
+
 /** The sidebars an editor's ribbon switches between. */
 const EDITOR: { id: string; label: string; icon: typeof Files; nodes: TreeNode[] }[] = [
     {
@@ -588,6 +647,28 @@ function Navigation({ collapsed: start, collapseWith }: { collapsed: boolean; co
  * edge.
  */
 export const Collapsed: StoryObj = { render: () => <Navigation collapsed /> }
+
+/**
+ * The collapsed rail with more places than its height holds, eighteen in four groups: the column
+ * scrolls by wheel, touch and keyboard without a scroll bar and never sideways, each entry keeping
+ * its width, and its edges fade where more waits above or below.
+ */
+export const CollapsedOverflow: StoryObj = {
+    name: 'Collapsed overflow',
+    render: () => (
+        <Frame>
+            <Rail
+                mark={<TidevannMark />}
+                name="Tidevann"
+                markHref="#"
+                groups={MANY}
+                collapsed
+                onCollapsedChange={() => undefined}
+                foot={<AccountMenu name="ada" where="tidevann.example.org" collapsed onSettings={() => undefined} />}
+            />
+        </Frame>
+    ),
+}
 
 /**
  * The navigation expanded, for comparison: titled groups, the active entry's accent bar, counts at
