@@ -6,7 +6,11 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
         "sokkel-egui": {"state": "missing", "as_of": "ec8e76b"},
-        "sokkel-tui": {"state": "missing", "as_of": "f668d06"}
+        "sokkel-tui": {
+            "state": "built",
+            "as_of": "61a05d1",
+            "note": "DashboardRow (crates/core/src/dashboard_row.rs) as sokkel-tui's proposal c122 reads it in cells: a head row of the toggle, padded a column each end (the ring's glyphs there on focus), chevron-down while open or chevron-right while collapsed in muted-foreground, the title in the body role (cut first) and the count (dashboardRow.panels) after it while collapsed in the collapsed count ink, then a rule in border to the app's actions (actions, actions_area); the grid laid under the head (DashboardRowLayout::grid), gone while collapsed, open by default. Enter, Space or a press on the toggle opening or collapsing it, the title and count said in the status line. On the gallery's variables sheet."
+        }
     },
     "summary": "A collapsible group of a dashboard's panels under a heading, such as Overview or Latency. The head is the toggle (a chevron, the title and, while collapsed, how many panels the row holds), a rule running to the end and the app's actions; under it the panels stand in a grid of their own (parts/dashboard-grid), dense unless asked otherwise. Collapsed, the grid is gone and the chevron points to the title.",
     "sources": {
@@ -112,5 +116,6 @@
             "The count is in the toggle, hidden while open, so a screen reader names a collapsed row with what it holds.",
             "The chevron turns a quarter (-rotate-90) on Tailwind's transition-transform."
         ]
-    }
+    },
+    "drift": []
 }

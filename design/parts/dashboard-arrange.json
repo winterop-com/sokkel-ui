@@ -12,8 +12,8 @@
         },
         "sokkel-tui": {
             "state": "partial",
-            "as_of": "f668d06",
-            "note": "Arranged hands each DashboardPanel's head the arranged grid's tools as dashboard-panel's cells note reads them (C35): the grip, configure where the app gives it, the size menu and remove, the grip moving its panel a place on the arrows and on , and ., ArrangeWords::moved said in the status line, a press and drag carrying it live over the others (arranged_step, arranged_drag). What drift names is left."
+            "as_of": "86b0984",
+            "note": "Arranged hands each DashboardPanel's head the arranged grid's tools as dashboard-panel's cells note reads them (C35): the grip, configure where the app gives it, the size menu and remove, the grip moving its panel a place on the arrows and on , and ., ArrangeWords::moved said in the status line, a press and drag carrying it live over the others (arranged_step, arranged_drag). While arranging, place_outline draws each place as a dashed box over the panel's own edge in the outline's paint, a carried place faded whole; WidgetPalette's one-row chips over the grid add a widget at the end on Enter, pick it up on Space and carry it on a drag, Add {widget} said in the status line; EndZone stands three dashed rows after the last panel, in primary while aimed; aim_line draws the landing line beside the panel aimed at. Enter or Space on a grip picks the panel up (ArrangeCarry, PanelEvent::Lift), the arrows move the aim, Space or Enter puts it down with ArrangeWords::moved said and Escape puts it back. DashboardEdit keeps the edits in a draft behind Edit; while editing, Reset (shut with isDefault while the layout is the default), Cancel and Done stand as the page header's buttons (DashboardEdit::actions), and Done gives back the draft only where it differs. Read in cells as sokkel-tui's proposals c124 and c125 say. What drift names is left."
         }
     },
     "summary": "A dashboard whose panels the reader arranges, and its edit mode. While arranging, every panel stands in a dashed outline and its head holds the arranged grid's tools (dashboard-panel's anatomy): a grip that drags it, a configure button where the app gives one, a menu of the widths the grid offers and remove. A dragged panel fades in its place under a card of its name that follows the pointer, and a line at a panel's side shows where it lands. With the grip focused the arrows move the panel a place, said to a screen reader, and Enter or Space picks it up to carry. A palette of widgets above the grid adds a panel where one is dropped, or at the end when pressed, and a dashed place after the last panel takes a drop at the end. Every change comes back as the layout, an order of id and span to keep. Edit mode holds the changes in a draft behind the page's Edit button: Done keeps them, Cancel throws them away and Reset puts the dashboard as it comes in the draft.",
@@ -314,15 +314,15 @@
         },
         {
             "renderer": "sokkel-tui",
-            "what": "the palette, the end and the outline",
-            "spec": "anatomy: the palette's widgets, the end drop zone and each place's dashed outline while arranging.",
-            "today": "As of f668d06, Arranged draws the tools in each panel's head only: no palette, no end and no outline, which C35 left for a renderer that draws them."
+            "what": "the Edit and Reset icons",
+            "spec": "editActions: Edit with a pencil, Reset with a turning-back arrow.",
+            "today": "As of 86b0984, Edit and Reset are words only, as glyphs.json has no pencil and no rotate-ccw."
         },
         {
             "renderer": "sokkel-tui",
-            "what": "edit mode",
-            "spec": "editActions: Edit, and while editing Reset (shut while the layout is the default), Cancel and Done, over a draft of the layout.",
-            "today": "As of f668d06, no edit mode: an app turns the arranged tools on and keeps the layout itself."
+            "what": "the drag preview",
+            "spec": "preview: a card of the panel's size and name follows the pointer while a panel is dragged, its place at 40 percent.",
+            "today": "As of 86b0984, a pointer drag on a grip still moves the panel live over the others (C35) and draws no preview card."
         }
     ]
 }

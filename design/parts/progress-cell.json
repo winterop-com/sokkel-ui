@@ -6,9 +6,9 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "5208266"},
         "sokkel-egui": {
-            "state": "missing",
-            "as_of": "9938192",
-            "note": "No progress cell; a table draws its own value in the cell."
+            "state": "built",
+            "as_of": "c65728c",
+            "note": "ProgressCell (crates/core/src/widgets/progress.rs): the track 4 tall and fully rounded on muted, filling what the count leaves and at least 48 wide, 8 before the count done/total in the code face at text.xs with tabular figures, its least width count_chars figures (progress_count_chars, the room max/max takes, by default); the indicator in primary while partial (good with ProgressCellTone::Good), good once done, critical when failed, none with nothing done; the count in muted-foreground, faint with nothing done, critical-ink when failed; quiet at disabled-opacity. A ProgressIndicator to AccessKit named by words.label (progressRing.label) with its value said by words.value (downloadButton.progress), counts grouped. Cell::Progress puts one in a DataTable, sorted by progress_share; progress_done and progress_state as the web's."
         },
         "sokkel-tui": {
             "state": "built",

@@ -40,7 +40,8 @@
         "axisLabel": "An axis' labels, in the sans face at chart-text-size, in muted-foreground; a value axis hides labels that would overlap and writes its figures short, by the spec's format and unit. An axis' name at chart-text-size-small.",
         "gridLine": "A line across the plot at each value-axis step, 1 wide, in the border mixed 65 percent into the card (oklab); category and time axes draw none. The steps are never closer than minStep, so a value axis over counts with minStep 1 lines up at whole figures only.",
         "series": "A series' marks in its color: the spec's colors for that name, else the spec's palette in order, else the theme's order (palette). A line 1.5 wide with its points hidden until hovered (5 across); an area under it fading from the color at 40 percent of the card to 4 percent (55 to 30 stacked), or solid; a bar at most 28 wide, its far corners rounded by a share of the radius (a stack's at its far end alone), stacked bars parted by a 1 wide edge in card, a bar of zero with baseline a line 1 tall; a point 7 across at 85 percent. A slice is edged in card; a heatmap's cell is parts/heatmap-panel's.",
-        "reference": "A series the spec draws dashed: a reference, such as a target or the period before, as a dashed line 1.25 wide with no area or points.",
+        "reference": "A series the spec draws dashed: a reference, such as a target or the period before, as a dashed line 1.25 wide with no area, and no points but a lone one.",
+        "lonePoint": "A figure on a line with none before it and none after: the line has nothing to join it to, so it is drawn as a dot 5 across in the series' color, always shown, on a reference too. In every kind that draws a line: line, area, step, range's middle, fan's median and observed line, linked, dual's lines and the candlestick's averages. The line's other points stay as the kind has them.",
         "stepLine": "Each step of the spec's scale after the first, a dashed line 1 wide across the plot at its value in the step's color (muted-foreground when it names none), its figure written at its end over the line at chart-text-size-small.",
         "markLine": "Each of the spec's marks, a dashed line 1 wide down the plot at its category in the mark's color (muted-foreground when it names none), its label at its top at chart-text-size-small.",
         "axisPointer": "While the pointer is over the plot: a dashed line 1 wide in muted-foreground at the hovered category, or a shade of muted-foreground at 14 percent behind its bars.",
@@ -58,7 +59,7 @@
         "ohlcBar": "The candle drawn as a bar (ohlc style bars): a line 1.5 wide from the low to the high, a tick left at the open and one right at the close, each 30 percent of the band and at most 7 long, in the rise's or the fall's color.",
         "volumeRise": "With ohlc volume: a bar per category in a panel under the candles, on the same category axis, a quarter of the height, named over its axis (fieldNames or the field); in its candle's color 45 percent into the card, its far corners rounded.",
         "volumeFall": "A fall's volume bar, drawn as volumeRise is, in the fall's color 45 percent into the card.",
-        "average": "A moving average of the closes: a line 1.25 wide with no points, in its series color, missing until its span is full."
+        "average": "A moving average of the closes: a line 1.25 wide with no points but a lone one, in its series color, missing until its span is full."
     },
     "standsOn": {
         "default": "card",
@@ -604,6 +605,18 @@
             "what": "smooth",
             "spec": "line and area drawn smooth.",
             "today": "LineChart has no smoothing; smooth is read by range, fan, dual and parallel alone."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "lone point",
+            "spec": "A figure on a line with none before or after it is a dot, always shown (anatomy lonePoint).",
+            "today": "As of c65728c, a run of one point draws nothing (LineChart, and draw_line in line_kinds.rs)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "lone point on a reference",
+            "spec": "A lone point is a dot on a dashed series too (anatomy lonePoint).",
+            "today": "As of 86b0984, Dots::line leaves out every other pair of columns when dashed, a lone point in one of them too; on any other line it is plotted."
         }
     ]
 }
