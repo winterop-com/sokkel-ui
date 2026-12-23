@@ -853,3 +853,42 @@ describe('the kinds apart', () => {
         expect(found).toEqual([])
     })
 })
+
+describe('a figure with none beside it', () => {
+    const rows = [31, 34, null, 28, null, 36, 37].map((runs, index) => ({ month: `M${String(index)}`, runs }))
+    type Point = number | null | { value: number; itemStyle: { opacity: number } }
+    const drawn = async (kind: ChartKind, from: Record<string, unknown>[]) => {
+        const build = await loadKind(kind)
+        const [first] = build({ rows: from, x: 'month', y: 'runs' }, LOOK).series as {
+            data: Point[]
+            showSymbol?: boolean
+            showAllSymbol?: boolean
+        }[]
+        return first
+    }
+
+    it.each(['line', 'area', 'step'] as const)('is a dot on a %s, the others clear until hovered', async (kind) => {
+        const series = await drawn(kind, rows)
+        expect(series).toMatchObject({ showSymbol: true, showAllSymbol: true })
+        const dots = series.data.flatMap((point, index) => (typeof point === 'number' ? [index] : []))
+        expect(dots).toEqual([3])
+        expect(series.data[0]).toMatchObject({ value: 31, itemStyle: { opacity: 0 }, emphasis: { itemStyle: { opacity: 1 } } })
+        expect(series.data[2]).toBeNull()
+    })
+
+    it('is a dot when it is the only one', async () => {
+        const series = await drawn('line', [
+            { month: 'Jul', runs: null },
+            { month: 'Aug', runs: 42 },
+            { month: 'Sep', runs: null },
+        ])
+        expect(series.data).toEqual([null, 42, null])
+        expect(series.showSymbol).toBe(true)
+    })
+
+    it('leaves a line with none alone as it was', async () => {
+        const series = await drawn('line', rows.slice(0, 2))
+        expect(series.data).toEqual([31, 34])
+        expect(series.showSymbol).toBeUndefined()
+    })
+})

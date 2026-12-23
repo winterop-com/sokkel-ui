@@ -1,6 +1,6 @@
 import { type ChartLook } from '../look'
 import { tooltipMarkup } from '../look.shared'
-import { farCorners, fading, tickWriter } from './axes'
+import { farCorners, fading, tickWriter, lineData } from './axes'
 import { shaped } from './legend-series'
 import { panelLayout, panelZoom, PANEL_RIGHT, sharedLabels, widestTick } from './panels'
 import { written, categoryText, colorOf, isFigure, unitAt, type ChartBuilder, type LinkedPanel } from './spec'
@@ -176,7 +176,7 @@ function seriesOf(
     return {
         ...common,
         type: 'line',
-        data: panel.values,
+        ...lineData(panel.values),
         smooth,
         connectNulls: false,
         itemStyle: { color },

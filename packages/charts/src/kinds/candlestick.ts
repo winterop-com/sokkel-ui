@@ -1,7 +1,7 @@
 import { type TooltipRow } from '../look'
 import { tooltipMarkup } from '../look.shared'
 import { BLURRED_MARK } from '../theme'
-import { farCorners, tickWriter } from './axes'
+import { farCorners, tickWriter, lineData } from './axes'
 import { candleShape, rose, type Candle } from './legend-candles'
 import { tones } from './legend-waterfall'
 import { LABELS_BOTTOM, PANEL_BOTTOM, PANEL_RIGHT, panelLayout, panelZoom, sharedLabels, widestTick } from './panels'
@@ -163,9 +163,9 @@ export const candlestick: ChartBuilder = (spec, look) => {
                 name: average.name,
                 xAxisIndex: 0,
                 yAxisIndex: 0,
-                data: average.values,
-                smooth: spec.smooth === true,
                 showSymbol: false,
+                ...lineData(average.values),
+                smooth: spec.smooth === true,
                 connectNulls: false,
                 itemStyle: { color: averageColor[index] },
                 lineStyle: { color: averageColor[index], width: 1.25 },

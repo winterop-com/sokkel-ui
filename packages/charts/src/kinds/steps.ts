@@ -1,6 +1,6 @@
 import { tooltipMarkup } from '../look.shared'
 import { area, line } from './categories'
-import { edgeAxis, valueTicks } from './axes'
+import { edgeAxis, lineData, valueTicks } from './axes'
 import { spreadOf } from './legend-range'
 import { written, categoryText, colorOf, isFigure, wordsOf, type ChartBuilder } from './spec'
 
@@ -70,7 +70,7 @@ export const range: ChartBuilder = (spec, look) => {
                 {
                     type: 'line',
                     name: entry.name,
-                    data: entry.middle,
+                    ...lineData(entry.middle),
                     smooth: spec.smooth === true,
                     itemStyle: { color },
                     lineStyle: { color, width: 1.5 },

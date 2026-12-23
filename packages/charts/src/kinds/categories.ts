@@ -1,7 +1,19 @@
 import { extent } from '../data'
 import { type ChartLook } from '../look'
 import { tokenColor, tooltipMarkup } from '../look.shared'
-import { categoryAxis, edgeAxis, endsStack, fading, farCorners, markRoom, markSeries, reachTargets, tickWriter, valueLabels } from './axes'
+import {
+    categoryAxis,
+    edgeAxis,
+    endsStack,
+    fading,
+    farCorners,
+    lineData,
+    markRoom,
+    markSeries,
+    reachTargets,
+    tickWriter,
+    valueLabels,
+} from './axes'
 import { shaped } from './legend-series'
 import {
     categoryText,
@@ -126,7 +138,7 @@ function lines(filled: boolean): ChartBuilder {
                     return {
                         type: 'line',
                         name: entry.name,
-                        data: entry.values,
+                        ...lineData(entry.values),
                         smooth: spec.smooth === true,
                         stack,
                         itemStyle: { color },
