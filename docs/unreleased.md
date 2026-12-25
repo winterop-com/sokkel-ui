@@ -7,7 +7,7 @@ release and empties it.
 
 - `Rail`: what it holds stands still while it collapses and expands, its edge passing over it; the
   mark and the icons no longer jump to the middle and slide back.
-- `Rail` in a `Shell` with `desktop.trafficLights`: one control right after the window's buttons
-  collapses the rail and expands it, in the same place in both states, and the mark is the link home
-  in both. The top bar starts after it beside a collapsed rail. `collapseWith="mark"` and a strip
-  are as before.
+- `Rail` in a `Shell` with `desktop.trafficLights`: the mark of a rail that collapses is its toggle
+  in both states, with a tooltip, and the name leads home, whatever `collapseWith` says. Collapsed
+  the rail is 81 wide, and its mark and icons stand centered under the window's buttons in both
+  states. A strip is as before.

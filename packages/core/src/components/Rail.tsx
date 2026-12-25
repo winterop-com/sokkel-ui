@@ -311,10 +311,11 @@ export interface RailProps {
  * widen it for the reader until the ask changes, and the app's own `collapsed` is left as it was.
  *
  * In a `Shell` with `desktop`, the rail's head is part of the window's title strip and drags the
- * window. With `trafficLights` the head leaves room at its start for the window's buttons and holds
- * only its end control, the mark and name standing in a row just below it, so a long name keeps the
- * rail's width; a collapsed rail or a strip, narrower than that room, keeps its head empty under the
- * buttons, its mark just below it and its edge undrawn between them.
+ * window. With `trafficLights` the head holds the window's buttons alone, the mark and name standing
+ * in a row just below it, so a long name keeps the rail's width. The mark of a rail that collapses
+ * is then its toggle in both states, as with `collapseWith="mark"`, and what the rail holds stands
+ * centered under the buttons, collapsed or not. A strip, narrower than the buttons, leaves its edge
+ * undrawn between them.
  *
  * With a `body`, the expanded rail holds the app's own content in place of its groups, such as a
  * music library's tree of artists and albums, keeping its head, width, edge and foot: a row at the
@@ -499,48 +500,40 @@ export function Rail({
                 />
             </RailRows>
         )
-    // Collapsed, the rail is narrower than the window's buttons: its mark stands under the strip.
-    const under = collapsed && lights
-    // The mark's tile expands a collapsed rail and, with collapseWith="mark", collapses an expanded
-    // one, showing the panel's icon under the pointer.
-    const toggle = (open: boolean) => {
-        const Icon = open ? PanelLeftOpen : PanelLeftClose
-        const said = open ? words.expand : words.collapse
+    // A rail that collapses under a window's buttons is collapsed by its mark, and what it holds
+    // stands centered under them in both states.
+    const under = lights && drawer === undefined && collapsible
+    // Otherwise with collapseWith="mark", in the frame, the mark's tile is the toggle and the name alone leads home.
+    const markToggles = under || (collapseWith === 'mark' && drawer === undefined && collapsible && mark !== undefined)
+    // The mark's tile expands a collapsed rail, and as the toggle collapses an expanded one, showing
+    // the panel's icon under the pointer. A press while the width eases turns it back.
+    const toggle = () => {
+        const Icon = folded ? PanelLeftOpen : PanelLeftClose
         return (
-            <button
-                type="button"
-                aria-label={said}
-                title={said}
-                className={cn(
-                    'group/mark relative flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground',
-                    open && 'mx-auto',
-                    FOCUS,
-                )}
-                onClick={() => setCollapsed(!open)}
-            >
-                {mark !== undefined && <span className="group-hover/mark:opacity-0">{mark}</span>}
-                <Icon className={cn('absolute size-4', mark !== undefined && 'opacity-0 group-hover/mark:opacity-100')} aria-hidden />
-            </button>
+            <Tooltip>
+                <TooltipTrigger
+                    render={
+                        <button
+                            type="button"
+                            aria-label={folded ? words.expand : words.collapse}
+                            className={cn(
+                                'group/mark relative flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground',
+                                collapsed && !under && 'mx-auto',
+                                FOCUS,
+                            )}
+                            onClick={() => setCollapsed(!folded)}
+                        />
+                    }
+                >
+                    {mark !== undefined && <span className="group-hover/mark:opacity-0">{mark}</span>}
+                    <Icon className={cn('absolute size-4', mark !== undefined && 'opacity-0 group-hover/mark:opacity-100')} aria-hidden />
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={8}>
+                    {folded ? words.expand : words.collapse}
+                </TooltipContent>
+            </Tooltip>
         )
     }
-    const expand = toggle(true)
-    // Beside a window's buttons one control folds the rail and unfolds it, in the same place in
-    // both states, over the top bar's start while the rail is narrower than the two.
-    const fixed = lights && drawer === undefined && collapsible && !(collapseWith === 'mark' && mark !== undefined)
-    const FoldIcon = folded ? PanelLeftOpen : PanelLeftClose
-    const foldControl = fixed && (
-        <button
-            type="button"
-            aria-label={folded ? words.expand : words.collapse}
-            title={folded ? words.expand : words.collapse}
-            className={cn(HEAD_BUTTON, 'absolute top-[calc((var(--spacing-shell-top)-2rem)/2)] left-(--spacing-traffic-lights) z-10')}
-            onClick={() => setCollapsed(!folded)}
-        >
-            <FoldIcon className="size-4" aria-hidden />
-        </button>
-    )
-    // With collapseWith="mark", expanded in the frame, the mark's tile collapses the rail and the name alone leads home.
-    const markToggles = collapseWith === 'mark' && drawer === undefined && collapsible && mark !== undefined
     const head = (
         <>
             {mark !== undefined && !markToggles && (
@@ -548,23 +541,26 @@ export function Rail({
                     {mark}
                 </span>
             )}
-            {!collapsed && <span className="truncate text-title font-semibold tracking-tight">{name}</span>}
+            <span className="truncate text-title font-semibold tracking-tight">{name}</span>
         </>
     )
     const brand = (
         <>
-            {markToggles && toggle(false)}
-            {markHref === undefined
-                ? head
-                : renderLink(
-                      { id: 'home', label: name, href: markHref },
-                      head,
-                      cn('flex min-w-0 items-center gap-2 rounded-md', !collapsed && 'pe-1.5', FOCUS),
-                  )}
+            {markToggles && toggle()}
+            {collapsed
+                ? null
+                : markHref === undefined
+                  ? head
+                  : renderLink(
+                        { id: 'home', label: name, href: markHref },
+                        head,
+                        cn('flex min-w-0 items-center gap-2 rounded-md pe-1.5', FOCUS),
+                    )}
         </>
     )
+    const footPad = under && (folded ? 'px-3' : 'ps-3')
     // In the drawer it closes the drawer; in the frame it narrows the rail.
-    const end = (drawer !== undefined || (collapsible && !markToggles && !fixed)) && (
+    const end = (drawer !== undefined || (collapsible && !markToggles)) && (
         <button
             type="button"
             aria-label={drawer?.label ?? words.collapse}
@@ -581,16 +577,15 @@ export function Rail({
                 <aside
                     ref={aside}
                     data-collapsed={folded || undefined}
-                    data-fold={fixed || undefined}
+                    data-under-lights={under || undefined}
                     style={folded ? undefined : { width: held.style }}
                     className={cn(
                         'relative flex h-full shrink-0 flex-col border-r border-border-strong bg-sidebar text-sidebar-foreground transition-[width] duration-base',
-                        folded && COLLAPSED_WIDTH,
+                        folded && (under ? UNDER_WIDTH : COLLAPSED_WIDTH),
                     )}
                 >
-                    {foldControl}
                     {/* The window's buttons stand across the edge of a rail as narrow as this. */}
-                    {lights && (folded || moving) && <span aria-hidden className="absolute top-0 -right-px h-shell-top w-px bg-sidebar" />}
+                    {lights && !under && folded && <span aria-hidden className="absolute top-0 -right-px h-shell-top w-px bg-sidebar" />}
                     <div className={cn('flex min-h-0 flex-1 flex-col', moving && 'overflow-x-clip')}>
                         <div
                             className="flex min-h-0 flex-1 flex-col"
@@ -608,7 +603,7 @@ export function Rail({
                                 )}
                             >
                                 {collapsed ? (
-                                    !under && expand
+                                    !lights && toggle()
                                 ) : (
                                     <>
                                         {!lights && brand}
@@ -617,7 +612,9 @@ export function Rail({
                                 )}
                             </div>
                             {lights && (
-                                <div className="flex h-10 shrink-0 items-center gap-2 px-3">{collapsed && !fixed ? expand : brand}</div>
+                                <div className={cn('flex h-10 shrink-0 items-center gap-2 px-3', under && 'ps-6')}>
+                                    {collapsed && !markToggles ? toggle() : brand}
+                                </div>
                             )}
                             {!above && bodyView}
                             <div
@@ -626,6 +623,7 @@ export function Rail({
                                 hidden={shows === 'body' && !both}
                                 className={cn(
                                     'overflow-y-auto',
+                                    under && (collapsed ? 'mx-3' : 'ms-3'),
                                     collapsed && STRIP_SCROLL,
                                     both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3',
                                 )}
@@ -677,7 +675,9 @@ export function Rail({
                             </div>
                             {above && bodyView}
                             {foot !== undefined && footCell === null && (
-                                <div className="flex h-shell-foot shrink-0 items-stretch border-t border-border-strong">{foot}</div>
+                                <div className={cn('flex h-shell-foot shrink-0 items-stretch border-t border-border-strong', footPad)}>
+                                    {foot}
+                                </div>
                             )}
                         </div>
                     </div>
@@ -686,7 +686,12 @@ export function Rail({
                 {foot !== undefined &&
                     footCell !== null &&
                     createPortal(
-                        <div className="flex h-shell-foot w-full items-stretch border-t border-r border-t-page-foot-line border-r-border-strong bg-page-foot-ground text-sidebar-foreground">
+                        <div
+                            className={cn(
+                                'flex h-shell-foot w-full items-stretch border-t border-r border-t-page-foot-line border-r-border-strong bg-page-foot-ground text-sidebar-foreground',
+                                footPad,
+                            )}
+                        >
                             {foot}
                         </div>,
                         footCell,
@@ -785,6 +790,9 @@ function menuOf(actions: RailProps['actions'], entry: RailEntry): DataAction[] |
 
 /** The collapsed rail's width, its icons' column and its 1px edge; a strip without labels is as wide. */
 const COLLAPSED_WIDTH = 'w-[calc(3.5rem+1px)]'
+
+/** Under a window's buttons a collapsed rail is as wide as they are, 12 more at each side of its icons. */
+const UNDER_WIDTH = 'w-[calc(3.5rem+1.5rem+1px)]'
 
 /**
  * A narrow column's scrolling, collapsed or a strip: no scroll bar to take its width, never sideways,
