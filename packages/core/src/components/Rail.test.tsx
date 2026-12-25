@@ -194,20 +194,22 @@ describe("Rail's head", () => {
         )
     })
 
-    it("folds and unfolds from one control beside a window's buttons, the mark leading home in both states", () => {
+    it("folds and unfolds by its mark under a window's buttons, the name leading home", () => {
         const drawn = (collapsed: boolean) =>
             renderToStaticMarkup(
                 <ShellDesktop value={{ trafficLights: true }}>{marked({ collapseWith: undefined, collapsed })}</ShellDesktop>,
             )
-        const control = (html: string, name: string) => new RegExp(`<button[^>]*aria-label="${name}"[^>]*class="([^"]*)"`).exec(html)?.[1]
-        const open = drawn(false)
-        const shut = drawn(true)
-        expect(control(open, 'Collapse the navigation')).toContain('left-(--spacing-traffic-lights)')
-        expect(control(shut, 'Expand the navigation')).toBe(control(open, 'Collapse the navigation'))
-        for (const html of [open, shut]) {
+        for (const [html, name] of [
+            [drawn(false), 'Collapse the navigation'],
+            [drawn(true), 'Expand the navigation'],
+        ] as const) {
             expect(html.match(/<button[^>]*the navigation"/g)).toHaveLength(1)
-            expect(html).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>T<\/span>/)
+            expect(html).toMatch(new RegExp(`<button[^>]*aria-label="${name}"[^>]*>\\s*<span[^>]*>T</span>`))
+            expect(head(html)).not.toContain('<button')
         }
+        expect(drawn(false)).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>Tidevann<\/span><\/a>/)
+        expect(drawn(true)).not.toContain('href="#/"')
+        expect(drawn(true)).toContain('w-[calc(3.5rem+1.5rem+1px)]')
     })
 
     it('keeps the collapse control at the end of a head with no mark', () => {

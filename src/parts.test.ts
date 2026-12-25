@@ -2424,7 +2424,7 @@ const RAIL_ADAPTER: Adapter = {
                     return rem === undefined ? undefined : String(Number(rem) * 16)
                 },
                 trafficLights: () => (/ps-\(--spacing-traffic-lights\)/.test(RAIL) ? 'spacing-traffic-lights' : undefined),
-                collapseBesideLights: () => (/left-\(--spacing-traffic-lights\)/.test(RAIL) ? 'spacing-traffic-lights' : undefined),
+                underLights: () => numberIn(RAIL, /under && \(collapsed \? 'mx-(\d+)' : 'ms-\1'\)/, 'step'),
                 widthEase: () => durationIn(RAIL, /transition-\[width\] duration-(\w+)/),
                 menuWidth: () => numberIn(RAIL, /<DropdownMenuContent align="end" className="w-(\d+)">/, 'step'),
                 actionsEnd: () => numberIn(RAIL, /chevron \? 'right-8' : 'right-([\d.]+)'/, 'step'),

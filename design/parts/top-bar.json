@@ -107,7 +107,7 @@
         "trafficLights": {
             "type": "boolean",
             "default": false,
-            "does": "In a desktop window with its title bar hidden: the bar is the window's drag region, and leaves spacing-traffic-lights at its start where no rail head does; beside a collapsed rail, which is narrower, it leaves the room of the rail's collapse control after the buttons too.",
+            "does": "In a desktop window with its title bar hidden: the bar is the window's drag region, and leaves spacing-traffic-lights at its start where no rail head does; a rail that collapses is never narrower than that room.",
             "context": "ShellDesktop from Shell, AppBar desktop"
         }
     },
@@ -161,7 +161,7 @@
         "panelToggleRoom": {"value": 48, "note": "The bar's end pad while a shell panel's toggle stands in the corner."},
         "trafficLights": {
             "value": "spacing-traffic-lights",
-            "note": "The bar's start pad in a desktop window where no rail head leaves the room; past a collapsed rail, the rest of the room of the buttons and the rail's collapse control (80, 32 and 8)."
+            "note": "The bar's start pad in a desktop window where no rail head leaves the room; past a rail or a strip narrower than the room, the rest of it."
         },
         "phoneBelow": {
             "value": "breakpoint-md",
