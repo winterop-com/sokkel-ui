@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "08d710e",
             "note": "As proposals c17 and c31 read it: its own list in the table's look (a card is two rows), the bar with search, count and sort, and under them the filter bar (FilterBar, after sokkel-ui's FilterBar and FilterChip) on the affiliation (each value with its dot), the kinds there are (each with its shape) and, when a track has one, the states: a chip a filter (the field's control while nothing is ticked; set, the facet and operator in muted-foreground and the value on accent, its edge primary, with a remove), Filter or plus (Add filter) and Clear all, wrapping onto more rows; the fields menu and each filter's editor (is any of, is none of, then the values ticked) are dropdown menus over the list. Tab goes the search, the sort, the bar's stops, the list. The group heads fold. RosterState holds the search, the filters, the sort and the folded groups."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The tracks a console watches as one list: a table's list (parts/table) of track-card rows gathered under their affiliations' heads, friend first, each head with its count and folding its group; its bar holds a search, filters on the affiliation, the kind and the states, and a sort menu, the list having no column heads. The track picked is drawn as chosen and shared with a map; one picked from outside unfolds its group and comes into view without taking the focus.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/DataTable.tsx",
             "packages/core/src/components/TrackCard.tsx",
             "packages/core/src/components/FilterBar.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/maps/track_roster.rs (TrackRoster)",
+            "examples/storybook/src/stories/maps/rosters.rs (Track roster)"
         ]
     },
     "anatomy": {

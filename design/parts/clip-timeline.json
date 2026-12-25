@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "ad6784e",
             "note": "As its cells note says (c27): a box with the headers' column (13 columns under 640 px of its own width), a one-row ruler of timecode over a rule row, two rows a track with rule rows between; clips in their color's flat wash, edge and ink, a title dashed with type, the waveform in spark-levels in the color's waveform solid ink with a silent column blank, faded in faded.faded's ground, edge and ink (the waveform in the faded edge), chosen in the heavy box; the playhead's column and knob, a label's letter or a waveform's level under it kept in primary on the clip's ground. , and . nudge in place of Alt with an arrow; PageDown and PageUp, and Shift with an arrow where the terminal reports it, step a second; Shift with Delete or Backspace ripples where the Shift arrives; the zoom is the app's buttons; a thing from another part lands through the app's arrival. Every glyph from glyphs.json, the icons in their Unicode or ASCII form (sokkel-tui has no Nerd Font set yet)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The multi-track timeline of a video editor, in a box on the card: a row per track, its header at the start (its kind's icon, its name, and with onTrackChange toggles to mute or hide it and to lock it), and its lane after it, under a ruler of timecode that fits the zoom. Clips are blocks in their color with their label, an audio clip drawing its waveform and a title dashed; the chosen ones are outlined. A press or a drag on the ruler moves the playhead, a line across every track. With onClipsChange a clip drags along its track or onto another of the same kind and either end trims it, snapped to the playhead, other clips' edges and 0, a card at the pointer saying the new start or length, never landing on another clip. With onDrop a thing dragged from another part of the same drag area lands on a track that takes it, an outline showing where. The lanes scroll sideways and down while the ruler stays at the top, the headers at the start and the playhead's timecode over both. The clips stay where they are until the app moves them.",
     "sources": {
@@ -24,6 +25,10 @@
             "packages/core/src/components/DragDrop.tsx",
             "packages/core/src/components/IconButton.tsx",
             "packages/core/src/lib/kind.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/media/src/clip_timeline/mod.rs (ClipTimeline)",
+            "examples/storybook/src/stories/media/clips.rs (Clip timeline)"
         ]
     },
     "anatomy": {

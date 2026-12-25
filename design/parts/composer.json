@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e4527df",
             "note": "As proposal c16 reads it, stacked and inline, files as one-row chips; the line feed (Ctrl+J) breaks a line where Shift+Enter is not reported. The mention list (c16, 9): the people suggested at the caret from the app's list or its search, a popup over the caret's line in the dropdown menu's paints with the chosen row on accent, a row each (name, detail, @handle), the empty and searching words, Up and Down stopping at the ends with Home and End, Enter or Tab putting @handle and a space in (never sending, waiting while the search answers), Escape until the next @, the pointer; no avatar, its picture being the app's, as the cells note reads. As its cells note reads the rest (C37): a paste of nothing but paths to files that exist is the drop, accept read by the name, taken files to onAttach and the rest to onRefuse; no over state or drop overlay, words.drop said in attach's tip; the app's dictation: the mic glyph before Send, the secondary check while it hears, the faded stop while it transcribes (still a stop), the cancel in attach's place, the strip with the critical mark, the level in spark-levels in primary or the words heard in muted-foreground cut at their start, and m:ss; the failure rows in critical-ink with the catalog's words (composerDictation.refused, missing, failed) or the app's; Escape after the mention list's; a file one Tab stop with Delete and Backspace; a video's row with play before its name, named player.play and the file, Enter or Space opening the lg dialog titled by the file with its 16:9 body handed to the app; a recording's row a file's with its duration as m:ss and no waveform. The note under the controls, opening the inline pill (c63). The context (c63): parts/chip's one-row chips at sm in the info tone, the icon before the label, cut, a column apart and wrapping, in rows over the files and the text; with onRemoveContext each ends in its x and is a Tab stop before the files, Enter, Space, Delete, Backspace or a press on its x removing it; inline, any opens the pill."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Where a message to an assistant is written: a box on the field's ground, rounded by radius-composer, holding a text that grows with what is typed up to textMaxHeight, the files waiting to go, chips for what the message is about, and the controls: attach, the app's tools, the microphone and a round Send, which becomes Stop while an answer streams. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. Files come in by the attach button, a paste or a drop; Send waits while a file uploads or a dictation runs. An optional note sits under the controls. Stacked, the text is on top and the controls in a row under it. Inline, it is one line, a pill, until the text (or the placeholder, while there is none) does not fit there or files, context, a note, dictation or a failure show: then it opens into the box, and it closes back once the text fits again, its corners easing between the two.",
     "sources": {
@@ -28,6 +29,10 @@
             "packages/core/src/lib/mentions.ts",
             "packages/core/src/hooks/use-dictation.ts",
             "packages/core/src/hooks/use-file-drop.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/composer.rs (Composer)",
+            "examples/storybook/src/stories/chat/composers.rs (Composer)"
         ]
     },
     "anatomy": {
@@ -412,6 +417,9 @@
             "Dictation is the app's: Composer::dictation draws the Dictation the app holds and answers Start, Finish and Cancel in ComposerResponse::dictation; the text the app's transcriber gives goes in at the caret through Composer::heard, as the web's insertTranscript (proposal f71).",
             "egui hears files over the window (hovered_files, dropped_files), without where the pointer is while a system drag is held (proposal f72).",
             "A recording's chip draws the player line from the playing and position the app gives (ComposerAttachment), answering play and seek; a video's square shows its poster and opens a dialog whose body the app draws (Composer::video) (proposal f73)."
+        ],
+        "sokkel-gpui": [
+            "The app records and transcribes, and hands in how far it is (Dictation) and the players of what is attached."
         ]
     },
     "drift": []

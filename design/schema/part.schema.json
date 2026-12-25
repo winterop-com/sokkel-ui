@@ -15,14 +15,15 @@
             "description": "stable: the contract holds the part as sokkel-ui draws it, and a change is a changelog line the renderers follow. preview: new in its round and specified in full, as it landed, but its sizes, paints and layout may still move, so sokkel-ui checks its words, options and keys only and the other renderers may wait before porting it."
         },
         "renderers": {
-            "description": "How far each renderer has built the part from its spec, and at which commit of its own repository that was read. `status` is the contract's; this is each renderer's, so a third renderer neither blocks a stable part nor is left out of it. The prose of what differs stays in `drift`.",
+            "description": "How far each renderer has built the part from its spec, and at which commit of its own repository that was read. `status` is the contract's; this is each renderer's, so a renderer behind the others neither blocks a stable part nor is left out of it. The prose of what differs stays in `drift`.",
             "type": "object",
-            "required": ["sokkel-ui", "sokkel-egui", "sokkel-tui"],
+            "required": ["sokkel-ui", "sokkel-egui", "sokkel-tui", "sokkel-gpui"],
             "additionalProperties": false,
             "properties": {
                 "sokkel-ui": {"$ref": "#/$defs/rendererState"},
                 "sokkel-egui": {"$ref": "#/$defs/rendererState"},
-                "sokkel-tui": {"$ref": "#/$defs/rendererState"}
+                "sokkel-tui": {"$ref": "#/$defs/rendererState"},
+                "sokkel-gpui": {"$ref": "#/$defs/rendererState"}
             }
         },
         "summary": {"type": "string"},
@@ -32,7 +33,8 @@
             "properties": {
                 "sokkel-ui": {"$ref": "#/$defs/paths"},
                 "sokkel-egui": {"$ref": "#/$defs/paths"},
-                "sokkel-tui": {"$ref": "#/$defs/paths"}
+                "sokkel-tui": {"$ref": "#/$defs/paths"},
+                "sokkel-gpui": {"$ref": "#/$defs/paths"}
             }
         },
         "anatomy": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
@@ -139,7 +141,8 @@
             "properties": {
                 "sokkel-ui": {"type": "array", "items": {"type": "string"}},
                 "sokkel-egui": {"type": "array", "items": {"type": "string"}},
-                "sokkel-tui": {"type": "array", "items": {"type": "string"}}
+                "sokkel-tui": {"type": "array", "items": {"type": "string"}},
+                "sokkel-gpui": {"type": "array", "items": {"type": "string"}}
             }
         },
         "drift": {
@@ -149,7 +152,7 @@
                 "required": ["renderer", "what", "spec", "today"],
                 "additionalProperties": false,
                 "properties": {
-                    "renderer": {"enum": ["sokkel-ui", "sokkel-egui", "sokkel-tui"]},
+                    "renderer": {"enum": ["sokkel-ui", "sokkel-egui", "sokkel-tui", "sokkel-gpui"]},
                     "what": {"type": "string"},
                     "spec": {"type": "string"},
                     "today": {"type": "string"}

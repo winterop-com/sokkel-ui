@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "9a69666",
             "note": "Panes with tab strips, resize edges, folded strips, the add and pane menus, maximize, a tab carried from the keyboard, drop edges, the phone's form, the layout as data with reduce. As its cells note reads them (c84): a tab dragged by the pointer from its strip (pane tabs' Carry and Drop) to a tab, an open pane, a strip or a drop edge, back where it was over none or on Escape, the status line its copy (its title alone over none); a double click on a tab maximizing its pane or giving it back, and on an edge giving the pane its side's default size; the layout kept under an id where the app keeps its look (app::read_dock_layout and write_dock_layout: dock-layout.<id> in layout.json, DockValue::to_json and from_json in the web's shape)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "An editor's workspace: panes on the left, the right and the bottom around the documents, each a pane-tabs strip of panels. A person folds a pane to a strip of its panels' icons at its edge, drags a tab onto another pane or onto an empty pane's edge, double-clicks a tab to give its pane the whole workspace until Escape, drags a pane's edge to resize it, and closes a panel and brings it back through the add button; the pane menu does every move without dragging. The layout is plain data the app may hold or the part may remember by id. Floating windows and splitting a pane into new panes are not part of it.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/DockLayout.shared.ts (DOCK_LAYOUT_WORDS, dockLayout, dockLayoutReduce, dockPlace, DOCK_PANE_SIZE, DOCK_PANE_MIN)",
             "packages/core/src/components/PaneTabs.tsx (each pane's strip, its addMenu and renderTab)",
             "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: Panes, Folded, Maximized, Closed, Held, Actions, Full-width bottom, Full-width bottom folded, Editor workspace)"
+        ],
+        "sokkel-gpui": [
+            "crates/dock/src/dock_layout.rs (DockLayout)",
+            "examples/storybook/src/stories/dock/mod.rs (Dock layout)"
         ]
     },
     "anatomy": {
@@ -296,6 +301,10 @@
             "DockLayout lives in the add-on crate sokkel-egui-dock, on egui_dock, not in core, so core carries no third-party engine (one engine per job); an app adds the crate to have it. egui_dock draws the tabs, their dragging, the edges and the drop highlight in tokens; the crate draws each pane's end buttons, the folded strips and the phone's pane over the documents.",
             "A docked tab's drag is egui_dock's, which starts only as the pointer moves: a finger that has held still 300 ms within 8 lets it drag, and it lifts with the finger's first move after the hold; a folded strip's button, the crate's own, lifts as the hold ends.",
             "The layout remembered under an id is kept in egui's persisted memory under dock-layout.<id>, which eframe saves with the app's storage: every window of the app that draws it reads it again as it draws and is asked to draw again on a change, and a second running copy of the app reads it at its next start."
+        ],
+        "sokkel-gpui": [
+            "A finger does not pick a tab up by holding it; the pane's menu moves the panel.",
+            "gpui has no live region: where a carried panel stands is on an element of the status role that draws nothing."
         ]
     },
     "drift": []

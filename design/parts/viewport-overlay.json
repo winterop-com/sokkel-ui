@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "The 8 placements, down or across, wrapping, lined up with the edge, bare or in a floating bar with a rounded edge on popover."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Floating pieces pinned to a corner or the middle of an edge of the box they stand in, a scene-canvas's children or any positioned box: a tool bar, the axis gizmo, a view bar. They keep two spacing steps from the edges and never take more room than the box less that inset. With bar they are drawn as one floating bar on the popover's ground, a toolbar when it has a label. Pieces in it open their tooltips into the viewport, away from the edge, and run the way the bar runs. sokkel-ui's ViewportOverlay, in the scene add-on.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/scene/src/ViewportOverlay.shared.ts (placeViewportOverlay, VIEWPORT_PLACEMENTS, OVERLAY_INSET)",
             "src/stories/scene/ViewportOverlay.stories.tsx (Scene/Viewport overlay: Placements)",
             "src/stories/scene/SceneCanvas.stories.tsx (Scene/Scene canvas: Viewport)"
+        ],
+        "sokkel-gpui": [
+            "crates/scene/src/overlay.rs (ViewportOverlay)",
+            "examples/storybook/src/stories/scene/mod.rs (Viewport overlay)"
         ]
     },
     "anatomy": {

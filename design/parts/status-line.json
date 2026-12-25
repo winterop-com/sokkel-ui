@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "c350c86",
             "note": "Drawn from the spec in cells. The server among the facts (c58): a dot in its state's color and the name, the state's words after it only while it is wrong."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The foot strip across the window's bottom edge: a short note at its start in its tone, short facts at its end, on one row of fixed height that never grows. Level with the rail's foot cell, so the account and the status read as one bar.",
     "sources": {
@@ -27,6 +28,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/frame.rs (StatusLine, StatusTone)",
             "examples/storybook/src/stories/frame.rs (Patterns/Shell)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/status_line.rs (StatusLine)",
+            "examples/storybook/src/stories/frame/rails.rs (status line)"
         ]
     },
     "anatomy": {

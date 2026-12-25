@@ -6,15 +6,16 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "a2278b1"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "586f905",
-            "note": "LineItems: two columns in the body text, the labels wrapping in the room the sums' column (as wide as the widest) leaves 16 across, a detail under a label in the help text and muted-foreground, lines 6 apart, a credit in good-ink with the minus sign; after a rule in border 10 under the last line, the total (the lines' sum, the one given, or none with without_total) under its label (total_label, or words.total) at 500; the note 6 under them in the help text and muted-foreground; a list named by label for a screen reader, each line an item saying its label, detail and sum. Sums as money's (proposals f7 and f8)."
+            "state": "built",
+            "as_of": "ed5558c",
+            "note": "LineItems: two columns in the body text, the labels, the sums and the total in the ink of what holds them (the ui's text color, as Money's sum), the labels wrapping in the room the sums' column (as wide as the widest) leaves 16 across, a detail under a label in the help text and muted-foreground, lines 6 apart, a credit in good-ink with the minus sign; after a rule in border 10 under the last line, the total (the lines' sum, the one given, or none with without_total) under its label (total_label, or words.total) at 500; the note 6 under them in the help text and muted-foreground; a list named by label for a screen reader, each line an item saying its label, detail and sum. Sums as money's (proposals f7 and f8)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As its cells note reads it (c67): two columns, the sums against their end in a column as wide as the widest, the labels and their details wrapping 2 columns before it, a sum never wrapped but cut where the labels would have under a third; the total after a rule row, bold; the note wrapping under it; a credit in good-ink with the minus sign. Sums as money writes them (c64)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Lines of money with their total, as a bill or a receipt lists them: each line's label and its sum at the right in tabular figures, a negative sum (a credit, a discount) in the good ink with the minus sign, a rule before the total in the strong weight, and a note under it such as the tax the total includes.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/LineItems.tsx",
             "packages/core/src/components/LineItems.shared.ts",
             "packages/core/src/lib/money.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/line_items.rs (LineItems)",
+            "examples/storybook/src/stories/forms/letters.rs (Line items)"
         ]
     },
     "anatomy": {
@@ -103,13 +108,5 @@
         "sokkel-egui": [
             "LineItems::new(items, currency) with LineItem::new(label, amount).detail(..), and total, without_total, total_label, note and label; its sums in the body text, a credit in good-ink and the total at 500, as it hands them to the sums (proposal f8)."
         ]
-    },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the lines' ink",
-            "spec": "pieces.label, pieces.amount and pieces.total: the ink of what holds them (inherit), as parts/money's sum.",
-            "today": "As of ec8e76b, the labels, the sums and the total in foreground (t.color(\"foreground\")), whatever ink the ui around them holds; a list on a surface whose ink is not foreground draws them apart from it."
-        }
-    ]
+    }
 }

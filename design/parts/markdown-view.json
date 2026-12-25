@@ -10,15 +10,16 @@
             "note": "allowHtml drops a script and a style with their content (rehype-sanitize with GitHub's schema and strip: ['script', 'style'], its PR 1152). links' label (its PR 1189): a [[link]] with no label of its own, and a note embed drawn as its framed link, shows the words label(target, heading) gives as a text node, set where the tree is drawn as HTML, so live={false} and highlight see them too; an embed's words are its own where they are not the target's (with the heading after a chevron)."
         },
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "4b5ff68",
-            "note": "A markdown widget of its own (Markdown): tables drawn after this spec, and mentions (lib/mentions ported as sokkel_egui::mentions); a YAML frontmatter left out or shown as YAML code above the text (Markdown::frontmatter; splitFrontmatter and the properties read), HTML and %% comments hidden, ==words== marked on warning/25, a callout's title from its marker line and its fold with - or +, the further markers drawn as the nearest kind, and ![[Note#Heading]] alone on its lines drawn by the app one level deep behind the 2 wide border-strong rule (Markdown::embed, markdownSection), else the link in a 1px frame. line: the innermost block across the line, else the next, scrolled into view, marked on warning/10 for 2 s and focused, once per line and text. Built since (to d501ba6): footnotes, each [^label] a raised number in the order first cited, the notes listed at the text's end each ending in its link back (words footnote_back, Back to reference {number}), a press scrolling to the note or back; images, a paragraph of images drawn through egui's image loaders at their own size and at most the view's width (Markdown::images, on by default), an image inside a sentence, or any with images(false), as its alt text and address (proposal f63). Built since (to 304b7c7): frontmatter hide, show or markdown (frontmatter_mode); math as its source in the code face, a display formula a code block without a copy (f62), math(false) for plain dollars; link_schemes (never javascript, vbscript or data; // only with no list), resolve_url, heading_offset (h5 and h6 in body text), inline_code chip, plain or wash (bare in a table cell); parts and part_marker (a block part 12 above and below at the full width); streaming with the caret (still when motion is reduced, the app's or the system's); allow_html (a sanitized subset); tree (mdast); balanced parentheses in link addresses. As the spec allows: a diagram is its source in a code block with a copy (f91); a part in a sentence is drawn under its block (f92). Built since (to 74ca5f6, PR 132): allowed HTML in markdown's own looks as the spec allows (f93): br a line break, as markdown's own hard break (two spaces or a backslash) now is too; blockquote a quote; pre a code block, its lang the fence's language; table a table, its first row the head, a cell's align its column's, a caption a paragraph above; an input checkbox a task's box; mark highlighted; a block element's words a block of their own wherever its tags stand, each block keeping the line it was written on; any other element its words, a script's and a style's content dropped. Not yet: links' label (its drift entry)."
+            "state": "built",
+            "as_of": "ed5558c",
+            "note": "A markdown widget of its own (Markdown): tables drawn after this spec, and mentions (lib/mentions ported as sokkel_egui::mentions); a YAML frontmatter left out or shown as YAML code above the text (Markdown::frontmatter; splitFrontmatter and the properties read), HTML and %% comments hidden, ==words== marked on warning/25, a callout's title from its marker line and its fold with - or +, the further markers drawn as the nearest kind, and ![[Note#Heading]] alone on its lines drawn by the app one level deep behind the 2 wide border-strong rule (Markdown::embed, markdownSection), else the link in a 1px frame. line: the innermost block across the line, else the next, scrolled into view, marked on warning/10 for 2 s and focused, once per line and text. Built since (to d501ba6): footnotes, each [^label] a raised number in the order first cited, the notes listed at the text's end each ending in its link back (words footnote_back, Back to reference {number}), a press scrolling to the note or back; images, a paragraph of images drawn through egui's image loaders at their own size and at most the view's width (Markdown::images, on by default), an image inside a sentence, or any with images(false), as its alt text and address (proposal f63). Built since (to 304b7c7): frontmatter hide, show or markdown (frontmatter_mode); math as its source in the code face, a display formula a code block without a copy (f62), math(false) for plain dollars; link_schemes (never javascript, vbscript or data; // only with no list), resolve_url, heading_offset (h5 and h6 in body text), inline_code chip, plain or wash (bare in a table cell); parts and part_marker (a block part 12 above and below at the full width); streaming with the caret (still when motion is reduced, the app's or the system's); allow_html (a sanitized subset); tree (mdast); balanced parentheses in link addresses. As the spec allows: a diagram is its source in a code block with a copy (f91); a part in a sentence is drawn under its block (f92). Built since (to 74ca5f6, PR 132): allowed HTML in markdown's own looks as the spec allows (f93): br a line break, as markdown's own hard break (two spaces or a backslash) now is too; blockquote a quote; pre a code block, its lang the fence's language; table a table, its first row the head, a cell's align its column's, a caption a paragraph above; an input checkbox a task's box; mark highlighted; a block element's words a block of their own wherever its tags stand, each block keeping the line it was written on; any other element its words, a script's and a style's content dropped. Built since (to ed5558c): links' label as Markdown::link_label, the words a [[link]] with no label of its own shows, drawn as text (a [[target|words]] keeps its words, none or empty words keep the link's own), a framed embed's link too; links, embed and a press still get the target."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "b0432de",
             "note": "line (v0.14.0): the innermost block across the line, else the first after it, scrolled into view and marked on reached for 2 seconds; in cells the block is no stop of its own, so focus leaves the stops and the next Tab goes to the first stop at the block. The mentionMe piece. Decision 13 (as of 42ad68a, its PR 124): a part whose marker stands in a sentence is drawn under that sentence's block (a paragraph or heading, a list item, a table), a blank row below it at the block's full width (f92); allowHtml reads the HTML into markdown's own looks (markdown_html): a script and a style dropped with their content, br a line break, blockquote a quote, pre a code block (its language- class kept), table a table (a th row or thead its head), an input checkbox a task's box, mark highlighted, b, i, del, code, a (held to linkSchemes), img, h1 to h6, hr and the lists their looks, any other element its words, a block element's a block of their own (f93). A mermaid fence is its source in a fence's box with its copy (f91). links.label (MarkdownView::link_label, a closure of the target and heading): a [[link]] with no label of its own, and a note embed drawn as its framed link, shows the app's words as text; [[target|words]] keeps its own and is not asked, none or empty words keep the link's own, and the link still opens its target, which the status line says."
-        }
+        },
+        "sokkel-gpui": {"state": "partial", "as_of": "e224d77"}
     },
     "summary": "A markdown text drawn as prose: GitHub-flavored markdown (headings, emphasis, lists and tasks, quotes, rules, tables, footnotes, links, images, fenced code) with callouts, math, diagrams, the app's own parts, links between notes and tags, and notes as a vault writes them (frontmatter, comments, titled and folded callouts, highlights, embeds). Raw HTML is shown as typed unless the app allows it, and then it is sanitized. Text other people wrote is held to what the app allows: images off, the link schemes it lists, headings moved under the page's own. Every color and size is the theme's, so code, callouts and diagrams follow the theme and scheme around them. A text is read once into its tree (markdown/README.md), and the tree is drawn: given a tree read elsewhere, such as on a server, the view draws it as it would the text.",
     "sources": {
@@ -29,7 +30,15 @@
             "packages/core/src/components/PlainMarkdown.tsx (PlainMarkdown: without them)",
             "packages/core/src/components/MermaidDiagram.tsx (the diagram frame)",
             "packages/core/src/components/ui/code-block.tsx (a fence's frame and copy)",
-            "packages/core/src/lib/wiki-links.ts, lib/mentions.ts, lib/highlighter.tsx, lib/math.ts, lib/markdown-html.ts"
+            "packages/core/src/lib/wiki-links.ts",
+            "packages/core/src/lib/mentions.ts",
+            "packages/core/src/lib/highlighter.tsx",
+            "packages/core/src/lib/math.ts",
+            "packages/core/src/lib/markdown-html.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/markdown/mod.rs (MarkdownView)",
+            "examples/storybook/src/stories/chat/markdown.rs (Markdown)"
         ]
     },
     "anatomy": {
@@ -278,14 +287,19 @@
             "A mermaid fence is its source in a fence's box with its copy: a cell draws no diagram (f91).",
             "A part whose marker stands in a sentence is drawn under the sentence's block, a blank row below it: a cell cannot set a part among a line's words (f92).",
             "Allowed HTML is read into markdown's own looks as it is drawn (markdown_html), a terminal having no HTML layout of its own (f93)."
+        ],
+        "sokkel-gpui": [
+            "A formula and a diagram are drawn as their source.",
+            "An image among words is its alt text and address, and a part among words stands under them.",
+            "The link back from a footnote is named in English, as no message holds it."
         ]
     },
     "drift": [
         {
-            "renderer": "sokkel-egui",
-            "what": "links' label",
-            "spec": "A [[link]], and a note embed drawn as its framed link, with no label of its own shows the words links.label(target, heading) gives, as text; none or empty words keep the link's own, and onOpen, href, exists and embed still get the target.",
-            "today": "As of 4b5ff68 there is no label: such a link shows its target, the heading after a chevron."
+            "renderer": "sokkel-gpui",
+            "what": "diagrams",
+            "spec": "anatomy.diagram: a mermaid fence is drawn as a diagram, with a toggle to its source.",
+            "today": "As of e224d77, a mermaid fence stays its source, as a code block."
         }
     ],
     "cells": {"note": "A mention's 2 of padding across is a column each side; its 500 weight is not drawn bold."}

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "8de9263",
             "note": "As proposal c17 reads it: seven rows in a box, the strip two rows of spark-levels; the zone is an offset from UTC. Shift with an arrow moves the playhead a tick's step where the terminal reports it; PageUp, PageDown, Home and End are the spec's own (ten steps, the start, live), so by the cell rule the tick is Shift with the arrow alone."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A time to look back at, such as a map's tracks an hour ago: an axis with day and hour ticks on the zone's clock, the live edge marked, a strip of activity as bars over it, and a playhead to drag or move with the keys. Play moves the time on, Step back and Step forward move it by a step, and Live returns to now; a drag or step that reaches the live edge, or ends within 8 of it, returns to live too. Its axis is the run timeline's (parts/run-timeline).",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/time-axis.tsx",
             "packages/core/src/lib/time-axis.ts",
             "packages/core/src/lib/dates.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/media/src/playback_timeline.rs (PlaybackTimeline)",
+            "examples/storybook/src/stories/media/timelines.rs (Playback timeline)"
         ]
     },
     "anatomy": {

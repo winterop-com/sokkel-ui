@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c17 reads it: the great circle dashed through cells, its ends status-dot, its measure a chip on the row above the middle."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A ruler over a map: while it is on, a press sets its first point, the line follows the pointer to where a second press sets the other, and a chip at the line's middle says the distance along the great circle and the bearing from the first point. Its button stands among the map's own.",
     "sources": {
-        "sokkel-ui": ["packages/maps/src/MapRuler.tsx", "packages/maps/src/control.tsx", "packages/maps/src/geodesy.ts"]
+        "sokkel-ui": ["packages/maps/src/MapRuler.tsx", "packages/maps/src/control.tsx", "packages/maps/src/geodesy.ts"],
+        "sokkel-gpui": [
+            "crates/maps/src/ruler.rs (MapRuler)",
+            "examples/storybook/src/stories/maps/tools.rs (Map tools)"
+        ]
     },
     "anatomy": {
         "button": "One of the map's buttons (control-sm square, outline, card ground, a ruler icon), in a corner, the top right under the map's own by default; pressed while the ruler is on: an accent ground and a primary edge. Its tooltip opens away from its corner.",

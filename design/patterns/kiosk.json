@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "614ade1",
             "note": "Drawn as the pattern's cells note says (Kiosk): the head with the app's mark, the title, quiet actions and the clock (one row, the statistic role from md and the page role below it; where the ends do not fit, the clock wraps to a second row first, then the actions); Stat tiles as counters in equal columns of at least 17, each row filled and even; the stage taking the rows left, at least 8; the aside beside it from md's 90 columns of the frame's own room at 30, 38 or 46 columns, scrolling by itself, or under it stacked; the foot. Below 90 columns it stacks and scrolls down, never sideways. The wheel scrolls what is under it; PageUp, PageDown, Home and End, where the focused stop does not take them, scroll the aside while the focus is in it beside the stage (the app names the piece the focus is in), otherwise the frame, and the aside beside the stage while the frame fits. It stands in the shell's full screen with the page flush (ShellApp::page_flush). scale is taken and room drawn as page: a cell's size is the terminal's font, as the cells note allows (proposal c41, open questions, decision 14). The foot held in sight (sokkel-design e1cad0b, as of 614ade1): where the frame is taller than its room the foot is drawn at the room's bottom, the blank row before it and the padding under it on the frame's ground, a column narrower than the room beside the scroller, while the rest scrolls behind it; where the frame fits nothing moves. KioskState::foot says where it stands, KioskState::at hands a press on it to the foot's cells and one on the blank rows to nothing, KioskState::shown cuts what scrolls to the rows over it, and KioskState::reveal and reveal_in_aside bring a stop into view clear of it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The frame of a wall or kiosk view, for a screen on a wall with nobody at a keyboard: no rail and no top bar, only a head (the mark, the title, quiet actions and a large clock), a row of counters, the stage with an aside beside it, and a strip along the bottom. It fills the height it is given on the app's background and the stage takes all the room the rest leaves. In a narrow room everything stacks and the frame scrolls down, never sideways; in a short room the strip stays in sight at the frame's bottom while the rest scrolls behind it.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/Kiosk.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/Kiosk.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/kiosk.rs (Kiosk)",
+            "examples/storybook/src/stories/frame/kiosks.rs (Kiosk)"
+        ]
+    },
     "anatomy": {
         "frame": "The whole height it is given, on background in foreground; inside it, an inner column padded 12 holds the pieces 12 apart, 16 and 16 from a room 768 wide, and grows to the frame's height. What does not fit scrolls down inside it, behind the foot; nothing scrolls sideways. A region named by label.",
         "head": "One row, centered, 12 apart, wrapping onto more lines 4 apart: the mark, the title taking the room left, then the actions and the clock at its end.",

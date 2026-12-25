@@ -7,14 +7,15 @@
         "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
         "sokkel-egui": {
             "state": "partial",
-            "as_of": "ec8e76b",
-            "note": "TimeRangePicker: the outline sm trigger (calendar-range, the range, a chevron) opening at its end the presets, a column 160 wide padded 6 of rows 32 tall 2 apart, the chosen on secondary at medium weight, a pressed one applied at once; with custom, a border rule, then words.custom in text.xs at medium weight and muted-foreground, a RangeCalendar over two months with today marked, and Apply at the foot's end once both days are picked; range_label writes a custom span as Nov 3 to Nov 17, 2026. What drift names is left."
+            "as_of": "ed5558c",
+            "note": "TimeRangePicker: the outline sm trigger (calendar-range, the range, a chevron) opening at its end the presets, a column 160 wide padded 6 of rows 32 tall 2 apart, the chosen on secondary at weight 450, a hovered one on hover, a focused one in the ring outline, a pressed one applied at once. Presets: new takes ids and labels (days unknown), with_presets takes RangePreset (days for a relative one, between for an absolute one), RangePreset::defaults the 1h, 24h, 7d, 30d and 90d named by words.lastHours and lastDays; days_covered and fits as the web's presetSpan and presetFits. min, max and max_days: a preset reaching outside them turned off (faded, the not-allowed cursor, taking no press, still focusable, described by words.longest where too long), relative presets ending on max where it falls before today. With custom from 640, a border rule, then words.custom in text.xs at weight 450 in muted-foreground and, with max_days, words.longest at the row's end 12 apart; a RangeCalendar over two months with today marked and RangeCalendar::limits shutting the days before min, after max and further from a first day picked alone than max_days reach (range_day_shut); with times (RangeTimes, 00:00 to 23:59 by default) two TimeFields side by side 12 apart labeled words.start and words.end on clock 12 or 24, padded 12 by 10 under a border rule; Apply at the foot's end, shut until a span keeps to the limits (range_fits) and with times ends after it starts. The trigger writes a custom span with words.between (range_label_at with its times on the clock where either end is not midnight). open holds the popover for the app. TimeRangeWords from the catalog (timeRange.*). What drift names is left."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "a68d7cd",
             "note": "TimeRangePicker (crates/core/src/time_range_picker.rs) as sokkel-tui's proposals c130 to c133 read it in cells: the trigger as button outline at sm, the range's name (a default preset's from lastHours or lastDays, an app's own as given, a custom span written as rangeLabel writes it or in the app's words, TimeRangePicker::range_label) and chevron-down in muted-foreground, no lead icon (glyphs.json has no calendar-range); the popover at the trigger's end on popover in its border-strong edge at radius-surface; the presets column 19 columns (160 px) with the rule in border at its end, a preset a row, the chosen on secondary in the label role (reverse video without color), hover's flat ground, the focus ring in the row's end columns, a preset reaching outside min, max or maxDays turned off in faint, still a stop, the status line saying longest where it is too long; from sm the custom column: the heading (custom in the label role, longest at its end, muted-foreground), two months of the date field's calendar side by side from md and one over the other below it, paged by their chevrons (each a stop), a span picked as react-day-picker's range does, its ends on picked's primary, the days between on muted (underlined without color and in sixteen colors), days before min, after max and past a first day's maxDays reach shut in faint; with times the start and end time fields side by side under a rule on either clock, 00:00 and 23:59 until changed; the foot's rule and Apply (button default at sm), faded while it waits for a span that keeps to the limits and, with times, ends after it starts, yet a stop. Tab and Shift+Tab round the presets, the chevrons, the day, the time fields' stops and Apply; the calendar's keys on the day; Escape closing without applying, focus back on the trigger; the pointer on every piece, a press outside closing it. loading draws the spinner in the months' place. On the gallery's range sheet."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The range a dashboard covers. A trigger names the current range and opens a popover: a column of presets beside a calendar for a custom span. A preset applies at once; a custom span applies with Apply. A relative preset (the last hour, the last 7 days) ends on today, or on max where that falls before today, and keeps its length; an absolute one (a month) covers its own days. With times, a custom span starts and ends at a time of day typed or picked under the calendar. min, max and maxDays hold a range to the days an app can show: the calendar offers no day outside them, says the longest span beside its heading, and once a first day is picked offers none further from it; a preset that would reach outside them is turned off, never shortened.",
     "sources": {
@@ -26,6 +27,10 @@
             "packages/core/src/components/ui/popover.tsx",
             "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/components/TimeField.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/time_range.rs (TimeRangePicker)",
+            "examples/storybook/src/stories/forms/ranges.rs (Time range picker)"
         ]
     },
     "anatomy": {
@@ -268,21 +273,15 @@
     "drift": [
         {
             "renderer": "sokkel-egui",
-            "what": "times and the clock",
-            "spec": "times: a custom span's start and end times in two time fields under the calendar, on clock's 12 or 24 hours, written into the trigger's name.",
-            "today": "As of ec8e76b, a custom span is whole days only: no times, no clock, and range_label writes days alone."
+            "what": "the calendar's arrow keys",
+            "spec": "ArrowLeft, ArrowRight, ArrowUp and ArrowDown move the calendar's focused day a day or a week; Enter or Space picks it as the span's first or last day (parts/date-field's calendar's keys).",
+            "today": "As of ed5558c, RangeCalendar takes no arrow keys: a day is picked with the pointer alone."
         },
         {
             "renderer": "sokkel-egui",
-            "what": "the limits",
-            "spec": "min, max and maxDays: days outside them shut, none further from a first day than maxDays reach, words.longest beside the heading, a preset that would reach outside them turned off, relative presets ending on max where it falls before today.",
-            "today": "As of ec8e76b, TimeRangePicker takes no min, max or maxDays: every day is offered and every preset is on."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the presets and words",
-            "spec": "presets: each with days, or from and to; the default presets named by words.lastHours and words.lastDays; words start, end, between, lastHours, lastDays and longest.",
-            "today": "As of ec8e76b, a preset is an id and a label, the app's own words, and TimeRangeWords holds custom and apply alone."
+            "what": "loading",
+            "spec": "loading: the popover opened before the calendar has loaded shows a spinner in muted-foreground in the calendar's place, a box 424 by 288.",
+            "today": "As of ed5558c, TimeRangePicker has no loading state: the calendar is always drawn."
         }
     ]
 }

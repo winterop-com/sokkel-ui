@@ -2062,9 +2062,11 @@ const foldButton = (elements: El[]) => elements.find((element) => element.tag ==
 /** An entry's more button, named for the entry. */
 const actionsButton = (elements: El[], label: string) =>
     elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === RAIL_WORDS.actions(label))
+/** Whether an element stands anywhere inside a `tag`. */
+const standsIn = (element: El, tag: string): boolean =>
+    element.parent !== undefined && element.parent !== null && (element.parent.tag === tag || standsIn(element.parent, tag))
 /** The foot cell the rail draws in its own column; the docked one is drawn into the shell's foot row, a portal no server drawing reaches. */
-const footCell = (elements: El[]) =>
-    elements.find((element) => element.parent?.tag === 'aside' && classesOf(element).includes('h-shell-foot'))
+const footCell = (elements: El[]) => elements.find((element) => standsIn(element, 'aside') && classesOf(element).includes('h-shell-foot'))
 
 const RAIL_ADAPTER: Adapter = {
     wordObjects: { RAIL_WORDS },
@@ -2422,6 +2424,7 @@ const RAIL_ADAPTER: Adapter = {
                     return rem === undefined ? undefined : String(Number(rem) * 16)
                 },
                 trafficLights: () => (/ps-\(--spacing-traffic-lights\)/.test(RAIL) ? 'spacing-traffic-lights' : undefined),
+                collapseBesideLights: () => (/left-\(--spacing-traffic-lights\)/.test(RAIL) ? 'spacing-traffic-lights' : undefined),
                 widthEase: () => durationIn(RAIL, /transition-\[width\] duration-(\w+)/),
                 menuWidth: () => numberIn(RAIL, /<DropdownMenuContent align="end" className="w-(\d+)">/, 'step'),
                 actionsEnd: () => numberIn(RAIL, /chevron \? 'right-8' : 'right-([\d.]+)'/, 'step'),

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "fb4d3f3",
             "note": "PropertyGroup and PropertyRow: shared label column, label cut with ellipsis, required star, scrub handle, press on label focuses the control, hint in the status line."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A compact row of an inspector: a property's name in a label column whose width the rows' group sets, so every control starts at the same line, and its control filling the rest.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/PropertyRow.shared.ts",
             "packages/core/src/components/property-row-scrub.ts",
             "packages/core/src/hooks/use-scrub.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/property_row.rs (PropertyRow)",
+            "examples/storybook/src/stories/forms/inspector.rs (Property row)"
         ]
     },
     "anatomy": {

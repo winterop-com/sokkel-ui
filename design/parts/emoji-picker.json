@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c16 reads it, over the app's own emoji: 38 by 21 cells, cells four columns eight to a row, a tab a group's first emoji (the group icons have no cell form), the current tab's bar over it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The full list of emoji to pick one from, in a box 320 wide and 384 tall on the popover's ground: a search over the emoji's English names and keywords with a skin tone button beside it, a grid of 8 to a row grouped by kind under headings that stay at the top as it scrolls, Recent first when there are recent emoji, and a tab per group along the foot that scrolls to its group and marks the one in view. The arrow keys move through the grid. A picked emoji goes to onPick in the chosen skin tone with its English name and joins the recent ones. The list loads the first time a picker is drawn, a spinner meanwhile, and keeps only the emoji the fonts draw. EmojiPickerPopover holds it in a popover opened from a trigger.",
     "sources": {
@@ -27,6 +28,10 @@
             "packages/core/src/components/ui/popover.tsx",
             "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/hooks/use-stored.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/emoji_picker.rs (EmojiPicker)",
+            "examples/storybook/src/stories/chat/emoji.rs (Emoji picker)"
         ]
     },
     "anatomy": {
@@ -338,6 +343,10 @@
         "sokkel-egui": [
             "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's persisted memory under <store_key>.recent (emoji_recent_storage_id), which eframe saves between runs where the app turns on its persistence (storeKey, proposal f28), and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself.",
             "Skin tones and the flags made of two letters wait on egui shaping emoji sequences."
+        ],
+        "sokkel-gpui": [
+            "The emoji are in the crate, so nothing loads and nothing fails.",
+            "The app keeps the recent emoji and the skin tone between runs (EmojiMemory), as gpui has no store."
         ]
     }
 }

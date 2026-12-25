@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c11 reads it: one stop, the arrows choosing; the radio is status-dot chosen and grid-dot not, glyphs.json having no radio."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Pick one of a few choices, each a row with its radio, its name and a line saying what choosing it means. The whole row is pressable and the chosen one is filled, so the choice reads at a glance where a bare radio would be easy to miss.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/ChoiceList.tsx", "packages/core/src/components/ui/radio-group.tsx"]
+        "sokkel-ui": ["packages/core/src/components/ChoiceList.tsx", "packages/core/src/components/ui/radio-group.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/choice_list.rs (ChoiceList)",
+            "examples/storybook/src/stories/values/answers.rs (Choice list)"
+        ]
     },
     "anatomy": {
         "list": "The rows one under the other, 2 apart: a radio group.",

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As parts/number-field in cells (c43) in minor units (c65): the currency's mark the prefix or suffix where the locale puts it, in mark's paint, a column from the number; the minus sign, - in ASCII; what is typed read in the locale's marks; a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and a bound with its currency, from the number field's places and bound words. The locale as money's (c64)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A sum of money typed in and held in whole minor units of its currency (cents, øre, yen): parts/number-field in minor units, written in the locale's marks with the currency's decimals and its symbol or code where the locale puts it; a sum finer than one minor unit refused, a bound said in its currency.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/NumberField.tsx",
             "packages/core/src/lib/money.ts",
             "packages/core/src/lib/numbers.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/money_field.rs (MoneyField)",
+            "examples/storybook/src/stories/values/sums.rs (Money field)"
         ]
     },
     "anatomy": {

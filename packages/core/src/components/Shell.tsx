@@ -580,9 +580,19 @@ export function Shell({
                         // The room for the window's buttons is the rail's to leave where a rail shows, and
                         // the top bar's where none does or a collapsed rail or a strip is narrower than it.
                         lights &&
-                            'ps-(--spacing-traffic-lights) md:group-has-[[data-shell-rail]>aside]/shell:ps-3 md:group-has-[[data-shell-rail]>aside[data-collapsed]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-3.5rem-1px))] md:group-has-[[data-shell-rail]>aside[data-variant=strip]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-4.5rem))]',
+                            'ps-(--spacing-traffic-lights) md:group-has-[[data-shell-rail]>aside]/shell:ps-3 md:group-has-[[data-shell-rail]>aside[data-collapsed]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-3.5rem-1px))] md:group-has-[[data-shell-rail]>aside[data-collapsed][data-fold]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)+2.5rem-3.5rem-1px))] md:group-has-[[data-shell-rail]>aside[data-variant=strip]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-4.5rem))]',
+                        lights && 'relative transition-[padding] duration-base',
                     )}
                 >
+                    {lights && (
+                        // Where the collapsed rail's control stands over the bar the window is not dragged: Electron
+                        // reads its regions in the order of the page, where the bar comes after the rail.
+                        <span
+                            data-window-no-drag
+                            aria-hidden
+                            className="pointer-events-none absolute inset-y-0 left-[calc(var(--spacing-traffic-lights)-3.5rem-1px)] hidden w-8 md:group-has-[[data-shell-rail]>aside[data-collapsed][data-fold]]/shell:block"
+                        />
+                    )}
                     {!railNone && (
                         <button
                             type="button"

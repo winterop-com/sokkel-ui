@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c109): the stage, the largest 16:9 a room holds, centered (stage_rect), wearing the dark scheme in either scheme on deck.base.rest.stage; the 1024 by 576 px canvas laid over its cells (Canvas), the padding and the gaps keeping their share of it; Slide, the kicker and the headline at the top, the headline bold and balanced in slide.base.rest.headline, the body under them and 32 px on the app's to draw in the stage's look (Slide::content, Slide::body, Slide::look), told the deck's step; SlideContent, what a deck draws on its stage."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A free slide: an optional kicker and headline at its top and the rest of the stage the app's, for a chart, a table or a picture of its own. A chart from the charts package goes in as children; the stage is dark in its own theme scope, so the chart reads the dark tokens.",
-    "sources": {"sokkel-ui": ["packages/presentation/src/Slide.tsx", "packages/presentation/src/slide-look.ts"]},
+    "sources": {
+        "sokkel-ui": ["packages/presentation/src/Slide.tsx", "packages/presentation/src/slide-look.ts"],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/free.rs (Slide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
+        ]
+    },
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the body taking the rest, 32 apart.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
@@ -55,6 +62,9 @@
         "sokkel-egui": [
             "Stage fits the 1024 by 576 canvas to its box and every layout multiplies its lengths and type sizes by the canvas's scale (SlideCanvas::px), the text laid out at the size it is drawn: egui has no transform for part of a Ui that keeps text sharp (proposal f30).",
             "Slide::body hands the app a Ui spanning the room left on the screen and the SlideView with its scale, so a chart lays itself out at the size it is drawn rather than at the canvas's size and scaled."
+        ],
+        "sokkel-gpui": [
+            "gpui scales no element, so a slide is drawn at its room's size, every length on it through SlideView::px, and its lines break as at 1024 by 576."
         ]
     },
     "states": {"rest": {"means": "The slide on the stage."}},

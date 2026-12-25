@@ -19,6 +19,12 @@
             "repo": "winterop-com/sokkel-tui",
             "toolkit": "ratatui, in a terminal",
             "reads": "tokens/tokens.resolved.json (paints with their flat and faded forms), the specs with their cells, and glyphs.json"
+        },
+        {
+            "id": "sokkel-gpui",
+            "repo": "winterop-com/sokkel-gpui",
+            "toolkit": "gpui",
+            "reads": "tokens/tokens.resolved.json and the specs"
         }
     ],
     "tokens": {

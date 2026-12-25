@@ -10,11 +10,16 @@
             "state": "built",
             "as_of": "d7948e8",
             "note": "Drawn as its cells note says: square crops handed to the app, the confidence, the name and place rows, selected on its flat ground with focus-mark, alert's critical rules, keyboard focus as focus-ring-start and focus-ring-end beside the name and place rows (sokkel-tui's reading; the note names none), and the hover wash under the rows beneath the crop, selected keeping its own, reverse video in sixteen colors. The crop and its playing preview are the app's."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Each time something was seen, as a tile: a square crop of its frame around what was found, how sure the finder was, and what it is, where and when; a short preview while the pointer rests on it, and a press that takes the player there.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/DetectionGallery.tsx", "packages/core/src/lib/detections.ts"]
+        "sokkel-ui": ["packages/core/src/components/DetectionGallery.tsx", "packages/core/src/lib/detections.ts"],
+        "sokkel-gpui": [
+            "crates/media/src/detection_gallery.rs (DetectionGallery)",
+            "examples/storybook/src/stories/media/detections.rs (Detection gallery)"
+        ]
     },
     "anatomy": {
         "container": "A grid of equal columns (parts' Columns, fill), as many as fit with no tile narrower than min, 8 apart.",
@@ -120,5 +125,6 @@
         },
         "glyphs": ["status-dot", "middle-dot", "ellipsis", "focus-mark", "box"],
         "note": "Its picture is the app's (index.json's cell rules): a renderer that cannot draw the crop or the preview leaves their cells to the app and draws the confidence over them and the rows under them; with no picture the crop is terminal's ground."
-    }
+    },
+    "rendererSpecific": {"sokkel-gpui": ["Video is an image the app hands in, a new one for each frame."]}
 }

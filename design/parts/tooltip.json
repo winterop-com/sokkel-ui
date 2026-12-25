@@ -14,6 +14,11 @@
             "state": "built",
             "as_of": "64f4b19",
             "note": "Said in the status line while its trigger has keyboard focus (principle 23)."
+        },
+        "sokkel-gpui": {
+            "state": "built",
+            "as_of": "e224d77",
+            "note": "Tooltip::tap shows it by a tap. Only gpui's iOS and web platforms tell a finger from a pointer, so it works there."
         }
     },
     "summary": "The library's one tooltip: a short line about a control, in a small inverted box beside it with an arrow toward it, shown once the pointer has rested on the control for 500 ms or at once while it has keyboard focus, and gone when both leave. It names an icon button, says why a control is off (a button's reason), names a collapsed rail's entries, and can add the key that does the same. A touch screen has no hover: there a tap on a shut button shows its reason (tap), held tip-hold or until the next press.",
@@ -27,6 +32,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/overlay.rs (tooltip, tooltip_shown)",
             "examples/storybook/src/stories/overlays.rs (Primitives/Overlays/Tooltip)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/overlay.rs (Tooltip)",
+            "examples/storybook/src/stories/base/buttons.rs (Icon button)"
         ]
     },
     "anatomy": {

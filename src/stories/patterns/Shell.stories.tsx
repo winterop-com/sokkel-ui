@@ -839,15 +839,15 @@ function DesktopFrame({ collapsed: start = false, player = false }: { collapsed?
  * The frame in a desktop window whose native title bar is hidden. The story draws the window's
  * buttons where macOS puts them and outlines the strip that moves the window: the rail's head and
  * the top bar. Pressing the strip outside its controls counts a move in the status line, as
- * `onWindowDrag` would start one, and a double click counts a zoom. The expanded rail's head
- * leaves room for the window's buttons and holds only its collapse button, the mark and name just
- * below it, where the collapsed rail's mark stands too.
+ * `onWindowDrag` would start one, and a double click counts a zoom. The rail's head
+ * leaves room for the window's buttons, the rail's collapse button right after them in both states,
+ * and the mark and name stand just below it.
  */
 export const Desktop: StoryObj = { parameters: { desktopWindow: true }, render: () => <DesktopFrame /> }
 
 /**
- * A collapsed rail is narrower than the buttons: its head stays empty under them, its edge
- * undrawn there, the mark just below, and the top bar leaves what is left of the room.
+ * A collapsed rail is narrower than the buttons and its own collapse button after them: they stand
+ * over the top bar's start, which leaves what is left of the room, the rail's edge undrawn there.
  */
 export const CollapsedRail: StoryObj = {
     name: 'Collapsed rail',

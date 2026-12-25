@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "fb4d3f3",
             "note": "VectorField: 2 to 4 axes behind their tags, wrapping below 10 columns an axis, Tab between axes, tag scrub, an emptied axis keeps its number, precision, read only, disabled."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Two, three or four numbers in one row, as an inspector writes a position, a rotation or a scale: each axis a number field behind a tag in its axis color, which a drag sideways scrubs.",
     "sources": {
@@ -24,6 +25,10 @@
             "packages/core/src/hooks/use-scrub.ts",
             "packages/core/src/hooks/use-scrub.shared.ts",
             "packages/core/src/components/NumberField.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/vector_field.rs (VectorField)",
+            "examples/storybook/src/stories/values/codes.rs (Vector field)"
         ]
     },
     "anatomy": {

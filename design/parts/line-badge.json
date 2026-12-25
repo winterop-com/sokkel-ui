@@ -10,10 +10,17 @@
             "state": "built",
             "as_of": "c927669",
             "note": "As its cells note says; a line's own color through colorDepth.ansi16.appColor (reverse video)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A transit line's code in its color: a small solid block, as a departure board, a timetable or a notice names a line.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/LineBadge.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/LineBadge.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/line_badge.rs (LineBadge)",
+            "examples/storybook/src/stories/data/chips.rs (Line badge)"
+        ]
+    },
     "anatomy": {
         "container": "A block in the line's color, rounded by radius-mini, its code centered in semibold tabular figures in the page's own ground, which stands out on the color in either scheme. Without a hue, the block is the foreground. A line's own color fills it instead, its code in on-fill or the ink the app gives, the same in either scheme."
     },

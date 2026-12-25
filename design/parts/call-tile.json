@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "7a57efe",
             "note": "The six color variants and plain. In sixteen colors the tile stands on terminal and the initials alone carry the color; inks on ansi-black keep their index (onBlack)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One person on a call: a 16:9 tile on the call's dark ground, or on a ground of their own color, their video filling it or their picture centered and sized to the tile, their name at its foot on a dark chip, with a struck microphone while muted and a hand while raised, and a ring inside its edge while they speak. Tiles sit in a grid on the call's picture, the call bar (parts/call-bar) floating over its foot.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/CallTile.tsx", "packages/core/src/components/PersonAvatar.tsx"]
+        "sokkel-ui": ["packages/core/src/components/CallTile.tsx", "packages/core/src/components/PersonAvatar.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/call_tile.rs (CallTile)",
+            "examples/storybook/src/stories/chat/calls.rs (Call tile)"
+        ]
     },
     "anatomy": {
         "container": "The tile: 16:9, rounded by radius-surface, its content clipped to it, on terminal-foreground at 10 percent; with color, on the person's kind color at 25 percent instead (variants: plain without color, else by color), the color their initials wear too. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
@@ -84,7 +89,8 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "The picture is sized by a container query on the tile (16cqw), so it follows the tile's own width, never the window's."
-        ]
+        ],
+        "sokkel-gpui": ["Video is an image the app hands in, a new one for each frame."]
     },
     "drift": [],
     "variants": {

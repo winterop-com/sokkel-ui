@@ -14,12 +14,17 @@
             "state": "built",
             "as_of": "1e1f151",
             "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is; href (Button::href) drawn as the button, Enter alone following it (Button::follows, the address for the app) and its address in the status line, the shut button with reason or busy."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A button: words, an icon and words, or an icon alone named by its label. A button that cannot act says why; a busy one keeps its place and its focus.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/ui/button.tsx", "packages/core/src/components/IconButton.tsx"],
-        "sokkel-egui": ["crates/core/src/widgets/button.rs", "crates/core/src/widgets/mod.rs"]
+        "sokkel-egui": ["crates/core/src/widgets/button.rs", "crates/core/src/widgets/mod.rs"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/button.rs (Button, IconButton)",
+            "examples/storybook/src/stories/base/buttons.rs (Button)"
+        ]
     },
     "anatomy": {
         "container": "The pressable box: ground, edge (1px, transparent unless the variant draws one) and corners.",

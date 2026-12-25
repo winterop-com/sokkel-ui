@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "0b8d41c",
             "note": "One, several or no choices; query, search and lazy levels; row toggles and the row menu; rename (F2); moves by , . < >. As its cells note reads them (c84, c85): a row dragged off its cell carried inside a branch, after a leaf, before a row (over its indent and toggle) or to the top level's end below the rows, never into itself, the dragged row faint, the drop line as the underline in the drop line's color (the row above's before a row), the ring's box round a branch's row or its glyphs down the tree's sides, a closed branch held open after 600 ms of the app's ticks (Tree::tick); order's bands and sorted for drags and keys alike (TreeOrder); things from another part handed over by the app (Tree::drag_over, drop_on, drag_leave, DragData) with onDrop (drops, TreeViewEvent::Drop), accepts and nodeOf (node_of); a double click renaming, the right button opening the row menu, Ctrl and Shift with a press adding one or a run; its visible rows the places a thing carried by the keyboard from another part reaches (Tree::carry_targets, c94)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A hierarchy a reader opens a level at a time (regions, folders, teams, a scene's objects): one row per visible node, indented by its level, with a toggle on each branch, the node's icon, its label and a short fact at its end. It chooses one row, several (with checkboxes, or as an editor's hierarchy does, with Shift and Cmd), or none. A query keeps the matches under their ancestors, marked; a large hierarchy loads a level when it is first opened and answers a search over the whole of it. As a file tree a row carries a menu, toggles such as show and lock at its end, renames in place (a refused name keeps the field open and says why under it), and moves by drag or from the keyboard. tree-select draws it in its popup.",
     "sources": {
@@ -24,7 +25,11 @@
             "packages/core/src/components/tree-drag.tsx (the drag layer, loaded only for a tree that moves rows)",
             "src/stories/patterns/Tree.stories.tsx (Patterns/Tree: Tree, Lazy, File tree, Hierarchy, Long labels, Long labels middle, Long titles middle, Fifty thousand)"
         ],
-        "sokkel-egui": ["crates/core/src/widgets/tree.rs (Tree, TreeNode, TreeWords, TreeResponse, TreeOrder)"]
+        "sokkel-egui": ["crates/core/src/widgets/tree.rs (Tree, TreeNode, TreeWords, TreeResponse, TreeOrder)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/tree/mod.rs (Tree)",
+            "examples/storybook/src/stories/data/trees.rs (Tree)"
+        ]
     },
     "anatomy": {
         "tree": "The list of visible rows, top to bottom in the body text; past 200 visible rows only those in view of the nearest scrolling box (and 12 above and under) are drawn, the list keeping the whole height.",
@@ -513,6 +518,10 @@
         "sokkel-egui": [
             "Tree::show draws the rows and gives back a TreeResponse: the node chosen, a node moved by dragging and a menu entry pressed; movable(can_move), actions, order, choosing(false) and query are its options.",
             "egui has no widget a screen reader focuses that Tab passes by, so only the tree's stop is focusable: a reader hears the stop and moves with the arrows, which move the focus row by row, each named as a tree item with its chosen state (proposal f61)."
+        ],
+        "sokkel-gpui": [
+            "A row's words are cut before its actions, not faded, as gpui has no mask.",
+            "The app holds the levels loaded."
         ]
     },
     "drift": []

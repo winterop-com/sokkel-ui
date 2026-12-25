@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "7a57efe",
             "note": "In sixteen colors the stage and the call bar wear the dark scheme (colorDepth.ansi16.darkScheme), so the bar stays dark in a light terminal."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A call's picture: the call tiles (parts/call-tile) in two columns for up to four people, three for up to nine and four past that, fewer as the room narrows, on the call's dark ground, which wears the dark scheme in either scheme (scheme dark), with the call bar (parts/call-bar) floating over its foot and the bar's height kept under the last row so the bar never covers a name.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/CallStage.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/CallStage.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/call_stage.rs (CallStage)",
+            "examples/storybook/src/stories/chat/calls.rs (Call stage)"
+        ]
+    },
     "anatomy": {
         "container": "The stage: on terminal, its ink terminal-foreground, its content clipped to it. It wears the dark scheme in either scheme (scheme dark): its own paints are the dark scheme's, and so are those of every part drawn in it, the call tiles and the call bar, so they draw as on a dark page on a light one too. As tall as its tiles and the bar and rounded by radius-surface, with no edge; or with fill as tall as its container, square, its tiles scrolling under the bar, and then it takes focus to scroll (words.label) with the focus ring inside its edge.",
         "tiles": "The call tiles, in the order given, in equal columns 8 apart with 12 around them: two columns for up to four people, three for up to nine, four past that, and fewer while a column would be narrower than the column's least width (sizes.column.width, 160), down to one.",

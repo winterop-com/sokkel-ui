@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "50f5be4",
             "note": "The toolbar fitting its groups with More, the code block's languages, Write and Preview, also send, Send with its schedule, and an emoji picker at the caret; attach, files held as a row each, and Send with files alone; the mention list as parts/composer's (c16, 9), mention putting an @ in and opening it. The preview: the draft through sokkel-tui's markdown view at the message scale, the people the composer can mention drawn as mentions, in the text's place at least as tall as the text and 21 rows (384 px) at most, scrolling by its keys and the wheel, its links and copies stops after the text's place; nothing typed while previewing, the emoji picker and the composer's own mention shut with the formats; nothingToPreview for an empty draft. Not drawn, as the cells note says: the over state, and no mark or picture for a held file."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Where a message to people is written, as at the foot of a team chat's channel: a box on the field's ground, rounded by radius-composer, with the formatting toolbar on top (its groups as its width has room for, the rest behind More, and Write and Preview at its end), the text that grows with what is typed, and a row under it with add, the text style toggle, emoji and mention at the start, then the app's actions, and a round Send at the end with an optional schedule menu. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. A toolbar button wraps the selection in markdown; the code block button puts it in a fence named for the language chosen. Preview draws the message as a sent one is.",
     "sources": {
@@ -30,6 +31,10 @@
             "packages/core/src/hooks/use-file-drop.ts",
             "packages/core/src/components/ui/dropdown-menu.tsx",
             "packages/core/src/lib/keys.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/message_composer.rs (MessageComposer)",
+            "examples/storybook/src/stories/chat/composers.rs (Message composer)"
         ]
     },
     "anatomy": {
@@ -352,7 +357,8 @@
             "Whether the screen is a touch screen is read once, from (pointer: coarse) and (hover: none).",
             "The menus and the emoji picker's popover are Base UI's; a menu closed after a choice puts focus back in the text, otherwise on its button after a keyboard close.",
             "The text's selection is kept across Preview and restored on Write; an emoji goes in where the selection was when the picker opened."
-        ]
+        ],
+        "sokkel-gpui": ["A formula and a diagram in the preview are drawn as their source."]
     },
     "cells": {
         "pieces": {"mentionList": {"note": "As parts/composer's cells draw it."}},

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "ebfa6e0",
             "note": "As proposal c13 reads it, with the actions and the confirm (Keep). The state is a status chip (Chip::status): the chip variant its color names in index.json's statuses on card's flatOn ground, pending chip.status-pending and executing chip.status-running, paused, done and failed their tones', with the state's status dot before its word (Chip::dot), executing's dot drawn still (principle 21)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One task on a board: what it is and its state as a chip in its tone, its elapsed time at the head's end, a line from who does it to what it is done to with their glyphs, optional facts, and a row of actions; a destructive action asks first.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/StatusChip.tsx",
             "packages/core/src/components/DescriptionList.tsx",
             "packages/core/src/components/DialogShell.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/task_card.rs (TaskCard)",
+            "examples/storybook/src/stories/data/cards.rs (TaskCard)"
         ]
     },
     "anatomy": {

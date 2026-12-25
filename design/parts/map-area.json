@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "fe1be36",
             "note": "As its cells note reads it (c76): the button a map button with square-dashed or circle-dashed, pressed while drawing, its drawing ground in reverse video in sixteen colors; the edge a heavy line in map-selection, a box in the heavy box glyphs and a circle's 64 steps through cells, no casing; the inside's flat ground but in sixteen colors and without color; the handles swatch and status-dot, focus the ring's glyphs beside them; a cell an arrow's step, three columns and two rows the larger; Enter in the middle; a drag once it leaves its cell."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A tool to draw an area on a map and then adjust it by hand, in the selection's ink: a box dragged out corner to corner, or a circle dragged out from its center, then handles that move its edges, move it whole or set its radius, by pointer, touch and keyboard. The area is handed to the app as its outline's positions and its bounding box.",
     "sources": {
@@ -22,7 +23,8 @@
             "packages/maps/src/MapArea.tsx",
             "packages/maps/src/MapArea.shared.ts",
             "packages/maps/src/control.tsx"
-        ]
+        ],
+        "sokkel-gpui": ["crates/maps/src/area.rs (MapArea)", "examples/storybook/src/stories/maps/tools.rs (Map tools)"]
     },
     "anatomy": {
         "button": "One of the map's buttons (control-sm square, outline, card ground, a dashed square for a box or a dashed circle for a circle), in a corner, the top right under the map's own by default; pressed while drawing: an accent ground and a primary edge. Its tooltip, words.draw, opens away from its corner.",
@@ -173,6 +175,9 @@
             "MapArea is kept by the app between frames and shown after MapView::show; its active and area are fields an app holding them sets, and MapAreaResponse answers toggled and changed.",
             "egui's map is a sensed area, never a focus stop, so Enter and Escape while drawing are heard while no control has the keyboard; with a control focused, Escape first takes the focus from it and a second stops drawing (proposal f10).",
             "The map takes its pan as it is laid out, before the tool drawn over it says it is drawing, so it holds still from the frame after drawing turns on; a press in that frame still draws from its origin, since egui waits its drag threshold before either moves (proposal f11)."
+        ],
+        "sokkel-gpui": [
+            "The map is a small one of the crate's own (Web Mercator, raster tiles or outlines), as gpui has no map engine."
         ]
     },
     "drift": []

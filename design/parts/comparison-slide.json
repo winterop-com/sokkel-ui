@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c110): ComparisonSlide, the header, then two equal panels on comparison-slide.base.rest.panel's flat ground padded 32 px, as tall as the taller one's words, each a kicker (Before in terminal-muted, After in the accent) over its words bold and balanced; the arrow between, 48 px of rule ending in arrow-right in comparison-slide.base.rest.arrow on the panels' middle row, 24 px from each; the after panel's bar a column of bar-levels' half block in comparison-slide.base.rest.bar; before it is revealed (revealed, else the deck slide's second step) the after panel and the arrow undrawn, their places kept; words before and after (ComparisonSlideWords)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Before and after, side by side: two panels on a raised ground with an arrow in the accent between them, the after panel marked by an accent bar down its start edge. In a deck slide of two steps the before panel shows alone first and the after panel comes in at the second.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/presentation/src/ComparisonSlide.shared.ts",
             "packages/presentation/src/slide-look.ts",
             "packages/presentation/src/slide-step.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/comparison.rs (ComparisonSlide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
         ]
     },
     "anatomy": {

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "c350c86",
             "note": "Drawn from the spec in cells, and the center slot (c59): its controls in the bar's middle, centered; below md on a row of their own."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The thin bar over the content: a search field at its start, the trail to the current screen, the button that opens the command palette, and the screen's actions at its end. On a phone the trail keeps its last crumb and the palette's button is an icon.",
     "sources": {
@@ -30,6 +31,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/frame.rs (TopBar, search_button)",
             "examples/storybook/src/stories/frame.rs (Patterns/Shell)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/top_bar.rs (TopBar)",
+            "examples/storybook/src/stories/frame/shells.rs (top bar)"
         ]
     },
     "anatomy": {
@@ -102,7 +107,7 @@
         "trafficLights": {
             "type": "boolean",
             "default": false,
-            "does": "In a desktop window with its title bar hidden: the bar is the window's drag region, and leaves spacing-traffic-lights at its start where no rail head does.",
+            "does": "In a desktop window with its title bar hidden: the bar is the window's drag region, and leaves spacing-traffic-lights at its start where no rail head does; beside a collapsed rail, which is narrower, it leaves the room of the rail's collapse control after the buttons too.",
             "context": "ShellDesktop from Shell, AppBar desktop"
         }
     },
@@ -156,7 +161,7 @@
         "panelToggleRoom": {"value": 48, "note": "The bar's end pad while a shell panel's toggle stands in the corner."},
         "trafficLights": {
             "value": "spacing-traffic-lights",
-            "note": "The bar's start pad in a desktop window where no rail head leaves the room."
+            "note": "The bar's start pad in a desktop window where no rail head leaves the room; past a collapsed rail, the rest of the room of the buttons and the rail's collapse control (80, 32 and 8)."
         },
         "phoneBelow": {
             "value": "breakpoint-md",

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c12 reads it: the pick is chevron-down (no calendar icon), Down opens the calendar, a shut day in faint; the month and weekday names are sokkel-tui's words, which the spec does not have."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A date typed in one format, with a calendar beside it to pick from. The value is a day with no time and no zone, YYYY-MM-DD, whatever format the field is written in. What is typed is read by that format alone (a pasted ISO date always reads) and written in it again once the field is left; text that is not a date makes the value null and is said by the field's issue mark once the field is left. A date outside min and max is kept and said at once, with an action that puts in the bound, and the calendar offers none. An optional field that holds a date empties with a clear button. The field's label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
@@ -28,7 +29,11 @@
             "packages/core/src/lib/dates.ts",
             "packages/core/src/lib/issue-edge.ts"
         ],
-        "sokkel-egui": ["crates/core/src/widgets/date_field.rs (DateField, the date-only form)"]
+        "sokkel-egui": ["crates/core/src/widgets/datetime.rs (DateField, the date-only form)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/date_field.rs (DateField)",
+            "examples/storybook/src/stories/forms/dates.rs (Date field)"
+        ]
     },
     "anatomy": {
         "field": "parts/text-field's frame around the control: the label with its hint and required mark, the description, the help and the fallback under it, and the issue mark with its popover.",

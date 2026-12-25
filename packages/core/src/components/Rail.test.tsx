@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Rail, RAIL_SIZE, RailTabs, railShows, railViewAfter, type RailBody, type RailGroup, type RailState } from './Rail'
 import { railTabs, samePlaces } from './Rail.shared'
-import { ShellDrawer } from './shell-context'
+import { ShellDesktop, ShellDrawer } from './shell-context'
 
 const GROUPS: RailGroup[] = [
     {
@@ -192,6 +192,22 @@ describe("Rail's head", () => {
         expect(html).toMatch(
             /<a[^>]*href="#\/"[^>]*><span[^>]*>T<\/span><span[^>]*>Tidevann<\/span><\/a><button[^>]*aria-label="Collapse the navigation"/,
         )
+    })
+
+    it("folds and unfolds from one control beside a window's buttons, the mark leading home in both states", () => {
+        const drawn = (collapsed: boolean) =>
+            renderToStaticMarkup(
+                <ShellDesktop value={{ trafficLights: true }}>{marked({ collapseWith: undefined, collapsed })}</ShellDesktop>,
+            )
+        const control = (html: string, name: string) => new RegExp(`<button[^>]*aria-label="${name}"[^>]*class="([^"]*)"`).exec(html)?.[1]
+        const open = drawn(false)
+        const shut = drawn(true)
+        expect(control(open, 'Collapse the navigation')).toContain('left-(--spacing-traffic-lights)')
+        expect(control(shut, 'Expand the navigation')).toBe(control(open, 'Collapse the navigation'))
+        for (const html of [open, shut]) {
+            expect(html.match(/<button[^>]*the navigation"/g)).toHaveLength(1)
+            expect(html).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>T<\/span>/)
+        }
     })
 
     it('keeps the collapse control at the end of a head with no mark', () => {

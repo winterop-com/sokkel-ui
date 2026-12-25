@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "One row as its cells note says: the tone's mark or the app's icon, the app's actions as sm outline buttons and the dismiss at the row's end, stops after the top bar's; its words by message id. Below 256 px the words are cut, not wrapped."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A strip across the top of a screen or the app for a state that holds until it changes: the server is not answering, a read-only instance, a pending upgrade. The tone's mark, the words, the app's actions at the end and a dismiss, on the tone's wash with a rule in the tone under it. One line where it fits; where the strip is narrow the words wrap rather than lose what is needed to act, and the actions move under them. In the shell it stands in the banner slot between the top bar and the content, and does not scroll with the content.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/IconButton.tsx",
             "packages/core/src/components/ui/button.tsx",
             "packages/core/src/components/Shell.tsx (banner)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/banner.rs (Banner)",
+            "examples/storybook/src/stories/frame/notices.rs (Banner)"
         ]
     },
     "anatomy": {
@@ -182,5 +187,6 @@
             "Banner::open(&mut bool) draws the dismiss and sets it false when pressed, egui's form of open and onOpenChange.",
             "The strip is said through AccessKit: an alert in the critical tone, a status in the others."
         ]
-    }
+    },
+    "drift": []
 }

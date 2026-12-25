@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c16 reads it: a reaction four columns, pressed its wash with the ring as edge glyphs, more outside the row that scrolls; the chips wrap."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Reactions, in two parts that work together. ReactionBar is a row of quick reactions as round buttons with the emoji large, and a more button at its end that opens the full emoji picker (parts/emoji-picker) in a popover over it; either way the emoji and its English name go to onReact, and the ones the person already gave are drawn pressed. Framed, it floats over a video or a message on a popup's look; unframed, it sits in a toolbar or a popover (ReactionPopover, which closes once a reaction is given). In a narrow room the reactions scroll sideways inside the bar while the more button stays at its end. ReactionChips are the reactions under a message: each emoji with how many gave it, yours marked, a press adding or taking back yours, and a button at the end that opens the bar to give a new one.",
     "sources": {
@@ -25,6 +26,10 @@
             "packages/core/src/components/ui/popover.tsx",
             "packages/core/src/components/ui/popover-engine.ts",
             "packages/core/src/components/ui/tooltip.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/chat/reaction_bar.rs (ReactionBar)",
+            "examples/storybook/src/stories/chat/emoji.rs (Reaction bar)"
         ]
     },
     "anatomy": {

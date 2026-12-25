@@ -6,15 +6,16 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "9f4ff04"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ec8e76b",
-            "note": "DashboardArrange (with ArrangeItem, DashboardWidget, DashboardLayoutItem, arranged_index, move_item, panel_tools): the grid's panels outlined dashed 2 out while arranging, the grip, configure, the size menu and remove in each head (panel_tools), a press and a drag carrying a panel at 0.4 with a 2 wide primary line where it lands, the arrows on a focused grip moving it a place with the focus kept, the palette's chips (32 tall, border-strong on card) dragged in or pressed to add at the end, and the end drop zone washed in primary at 5 percent while aimed. DashboardEdit and DashboardEditActions draw Edit, then Reset (shut while the layout is the default), Cancel and Done, with primary and show_with for the page's other actions, and guard_cancel for an app that asks before throwing edits away. What drift names is left."
+            "state": "built",
+            "as_of": "ed5558c",
+            "note": "DashboardArrange (with ArrangeItem, DashboardWidget, DashboardLayoutItem, arranged_index, move_item, panel_tools): the grid's panels outlined dashed 2 out while arranging, the grip, configure, the size menu and remove in each head (panel_tools), a press and a drag carrying a panel at 0.4 with a 2 wide primary line where it lands, the palette's chips (32 tall, border-strong on card) in a group named words.palette, dragged in or pressed to add at the end, and the end drop zone washed in primary at 5 percent while aimed. The keyboard: the arrows on a focused grip move its panel a place with the focus kept; Enter or Space on a grip picks the panel up (its place at 0.4), the arrows then aim it with the landing line showing where, and Enter or Space puts it down there; Space on a widget picks it up, the arrows aim it among the places (the end washed past the last), Space or Enter adds it there, and Enter alone adds it at the end; Escape puts back what is carried. After a keyboard move words.moved ({panel} moved to {place} of {count}, the numbers grouped) is said in a polite live region. DashboardEdit and DashboardEditActions draw Edit, then Reset (shut while the layout is the default), Cancel and Done, with primary and show_with for the page's other actions, and guard_cancel for an app that asks before throwing edits away."
         },
         "sokkel-tui": {
             "state": "partial",
             "as_of": "86b0984",
             "note": "Arranged hands each DashboardPanel's head the arranged grid's tools as dashboard-panel's cells note reads them (C35): the grip, configure where the app gives it, the size menu and remove, the grip moving its panel a place on the arrows and on , and ., ArrangeWords::moved said in the status line, a press and drag carrying it live over the others (arranged_step, arranged_drag). While arranging, place_outline draws each place as a dashed box over the panel's own edge in the outline's paint, a carried place faded whole; WidgetPalette's one-row chips over the grid add a widget at the end on Enter, pick it up on Space and carry it on a drag, Add {widget} said in the status line; EndZone stands three dashed rows after the last panel, in primary while aimed; aim_line draws the landing line beside the panel aimed at. Enter or Space on a grip picks the panel up (ArrangeCarry, PanelEvent::Lift), the arrows move the aim, Space or Enter puts it down with ArrangeWords::moved said and Escape puts it back. DashboardEdit keeps the edits in a draft behind Edit; while editing, Reset (shut with isDefault while the layout is the default), Cancel and Done stand as the page header's buttons (DashboardEdit::actions), and Done gives back the draft only where it differs. Read in cells as sokkel-tui's proposals c124 and c125 say. What drift names is left."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A dashboard whose panels the reader arranges, and its edit mode. While arranging, every panel stands in a dashed outline and its head holds the arranged grid's tools (dashboard-panel's anatomy): a grip that drags it, a configure button where the app gives one, a menu of the widths the grid offers and remove. A dragged panel fades in its place under a card of its name that follows the pointer, and a line at a panel's side shows where it lands. With the grip focused the arrows move the panel a place, said to a screen reader, and Enter or Space picks it up to carry. A palette of widgets above the grid adds a panel where one is dropped, or at the end when pressed, and a dashed place after the last panel takes a drop at the end. Every change comes back as the layout, an order of id and span to keep. Edit mode holds the changes in a draft behind the page's Edit button: Done keeps them, Cancel throws them away and Reset puts the dashboard as it comes in the draft.",
     "sources": {
@@ -26,6 +27,10 @@
             "packages/core/src/components/dashboard/panel-tools.tsx",
             "packages/core/src/components/DragDrop.tsx",
             "packages/core/src/components/DragSource.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/charts/src/dashboard/arrange.rs (DashboardArrange)",
+            "examples/storybook/src/stories/charts/dashboard.rs (Dashboard arrange)"
         ]
     },
     "anatomy": {
@@ -300,18 +305,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the keyboard pick-up",
-            "spec": "keyboard: Enter or Space on a grip picks the panel up to carry by the arrows and puts it down; Space on a widget picks it up to carry onto the grid; Escape puts back what is carried.",
-            "today": "As of ec8e76b, the arrows on a focused grip move its panel a place, and Enter, Space and Escape do nothing there; Enter and Space on a widget both add it at the end."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "the move said",
-            "spec": "announcement: words.moved said after a keyboard move; words.palette names the palette.",
-            "today": "As of ec8e76b, DashboardArrangeWords has neither moved nor palette, so a keyboard move is not said and the palette has no name."
-        },
         {
             "renderer": "sokkel-tui",
             "what": "the Edit and Reset icons",

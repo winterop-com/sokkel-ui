@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "In cells as proposal c4 reads it; the cells notes here say the same. The arrow by direction, arrow-right when flat, else down for a leading - or U+2212; where the title and the change with compared do not fit one row whole, the change takes a second row under the title (proposal c41)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One reading as a dashboard tile: a small title, the value written large with its unit, and optionally a trend drawn faintly behind it, a change against an earlier period in its tone, a note, and a meter toward a target. A threshold scale (or a fixed color token) picks the reading's color, which inks the value or fills the whole tile. A null value says there is no data, in neutral ink and without its trend. It shares the dashboard panel's states (parts/dashboard-panel): loading, failed in the value's place with Retry, stale marked under the value. A tile with href or onSelect is one link or button, its info and menu still their own.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/dashboard/thresholds.ts",
             "packages/core/src/components/dashboard/ThresholdLegend.tsx",
             "packages/core/src/components/dashboard/DashboardGrid.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/charts/src/panels/stat_panel.rs (StatPanel)",
+            "examples/storybook/src/stories/charts/panels.rs (Stat panel)"
         ]
     },
     "anatomy": {
@@ -334,6 +339,7 @@
         ],
         "sokkel-egui": [
             "egui answers in the frame it draws, so href opens the address with the context's open_url in the same tab, selected sets the app's &mut bool when the tile is pressed (onSelect), and menu writes the chosen item's place to an &mut Option<usize>; show returns nothing, so a tile stays one line in a board (proposal f80)."
-        ]
+        ],
+        "sokkel-gpui": ["A stale mark on a filled tile is in the tile's own ink."]
     }
 }

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "bf73cac",
             "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, light at rest and heavy under the pointer or selected, dashed two cells of three, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines, the selected one's placed first and ringed. As the cells note reads them (c115, with the pin at dc8852e): a toned zone's wash its tone's variant in its flat form (zone-layer.<tone>.<state>.container, MapTone with the primary tone) at rest, under the pointer and selected; a zone in a color the app gives (ZoneLayer::colors) its lines in it and no wash; group selecting every zone and link naming the same thing, a press selecting the group; opacity whole above 0 and nothing at 0 (ZoneLayer::opacity); the glow and the halo not drawn (principle 21); no fill in sixteen colors."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Areas on a map, each in its tone: its inside a light wash of the tone, diagonal lines in it or nothing, inside a solid or a dashed edge, and its label written at its middle. The zone under the pointer deepens; the selected zone is edged in the selection color. With glow, a soft blurred line in each zone's tone stands just outside its edge.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/maps/src/ZoneLayer.tsx",
             "packages/maps/src/tone.ts",
             "packages/maps/src/layer.ts (placeClear)"
+        ],
+        "sokkel-gpui": [
+            "crates/maps/src/zone.rs (ZoneLayer)",
+            "examples/storybook/src/stories/maps/layers.rs (Map zones)"
         ]
     },
     "anatomy": {

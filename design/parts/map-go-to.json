@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c17 reads it: one row, the card's 1 px ring left out beside the field's own edge, the issue a second row in critical-ink."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A small field over a map that takes a position as latitude, longitude (decimal degrees, with or without hemisphere letters) and flies there on Enter, holding the camera from then on. What does not read as a position is marked and said under the field.",
-    "sources": {"sokkel-ui": ["packages/maps/src/MapGoTo.tsx", "packages/maps/src/geodesy.ts (parseCoordinates)"]},
+    "sources": {
+        "sokkel-ui": ["packages/maps/src/MapGoTo.tsx", "packages/maps/src/geodesy.ts (parseCoordinates)"],
+        "sokkel-gpui": [
+            "crates/maps/src/go_to.rs (MapGoTo)",
+            "examples/storybook/src/stories/maps/tools.rs (Map tools)"
+        ]
+    },
     "anatomy": {
         "container": "A card in its corner, the top left by default: 224 wide at most, card at 95 percent, padded 4, rounded by radius-surface, with the surface's elevation and a 1 ring of foreground at 10 percent.",
         "field": "A text field (parts/text-field's input) in tabular figures, words.placeholder while empty, beside a ghost icon button (words.go, a return arrow), 4 apart.",

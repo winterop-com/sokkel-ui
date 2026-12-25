@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c109): TitleSlide, the kicker, the title bold in title-slide.base.rest.headline balanced over the frame, the subtitle plain in title-slide.base.rest.subtitle wrapped to four fifths of it, from the frame's start, 16 px apart and centered from top to bottom, on the stage's canvas."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A deck's opening slide: a kicker, a headline half again as large as the display size, and a muted subtitle under it, stacked at the stage's start and centered from top to bottom.",
-    "sources": {"sokkel-ui": ["packages/presentation/src/TitleSlide.tsx", "packages/presentation/src/slide-look.ts"]},
+    "sources": {
+        "sokkel-ui": ["packages/presentation/src/TitleSlide.tsx", "packages/presentation/src/slide-look.ts"],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/title.rs (TitleSlide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
+        ]
+    },
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines stacked 16 apart and centered from top to bottom.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",

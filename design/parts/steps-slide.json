@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "c92d0cf",
             "note": "As its cells note reads it (c110): StepsSlide, the header, then each step's tile a row of number cells (56 px of the canvas, 44 past four steps, and a column each side of the number at least) on the item's middle row, done on steps-slide.base.rest.tile and the current on steps-slide.base.current.tile, its text bold 24 px (20) on in steps-slide.base.rest.text, wrapped; steps to come in the paints' faded later forms, or hidden in their places (StepsLater::Hidden); without color the current tile in reverse video and steps to come dim; the items 16 px (12) apart, none where the stage is short; the step from the deck, or step(); outside a deck every step done. In a deck the current step is said in the status line by the deck (Deck::tip, Step 2 of 4). Outside a deck a slide given its own step says it (StepsSlide::tip, the stepOf words, Step 2 of 4) for the status line, as the cells note reads it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Numbered steps revealed one by one, as a broadcast explainer walks through them: each step's number in a square tile and its text large beside it, the current step's tile in the accent and the others on a raised neutral ground, the steps done shown in full and the ones to come dimmed or hidden. In a deck it follows the slide's step, so a slide of four steps takes four presses; outside one it shows every step.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/presentation/src/StepsSlide.shared.ts",
             "packages/presentation/src/slide-look.ts",
             "packages/presentation/src/slide-step.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/steps.rs (StepsSlide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
         ]
     },
     "anatomy": {
@@ -107,6 +112,7 @@
             "It reads the slide's step through useSlideStep, which Deck provides; the current item carries aria-current=\"step\"."
         ]
     },
+    "drift": [],
     "keyboard": [],
     "words": {},
     "messages": {}

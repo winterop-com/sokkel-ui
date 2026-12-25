@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As its cells note reads it (c64): one row, the former struck through before the sum and left out first where the room is short, the sum cut at its end; the ASCII forms. A terminal has no Intl: its locale data is its own, en-US (the default), en-GB, nb-NO, sv-SE, da-DK, de-DE and fr-FR, another tag read as en-US; only English writes the currencies' names, another locale naming a currency by its code."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A sum of money given in whole minor units of its currency, written in the locale with the currency's decimals and its symbol or code, a negative sum with the minus sign (U+2212), in tabular figures on one line, so a column of sums lines up: a stat's value, a table's cell, a row's aside. With was, the sum it replaces stands before it struck through, as a price lowered from 90 to 72.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/Money.tsx",
             "packages/core/src/components/Money.shared.ts",
             "packages/core/src/lib/money.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/money.rs (Money)",
+            "examples/storybook/src/stories/values/sums.rs (Money)"
         ]
     },
     "anatomy": {

@@ -10,7 +10,8 @@
             "as_of": "ff63c38",
             "note": "Select: the field trigger at density.control (control-sm with small, a finger tall on a phone), as wide as what it shows, the widest of widest, a width given, or the row where the row justifies; quiet and bare; the value or the placeholder with its lead (icons, swatches, dots, rows of dots), codes and chosen_detail, and the chevron; the input edge, and the ring edge with a 1px ring under keyboard focus, nothing of its own while open; no look under the pointer in light and input/50 in dark; invalid (or the field's worst tone) with its edge and the 3 ring on focus; disabled, faded and out of the tab order; read_only; reason. The list on the popup look, padded 4, at least 144 wide, laid over the trigger with the chosen row level with the value when a pointer opened it and the list has room, else under it 4 away (align_item_with_trigger, end); rows a control tall, the label 6 in and the check 8 from the end, lit in the accent; icons, details at the end or below, disabled options; groups named over their rows with a rule between; scroll arrows; mono. The keys: Enter, Space and the arrows open it with the chosen row highlighted; the arrows, Home, End and typing move the highlight; Enter and Space choose; Escape closes; typing on the closed trigger chooses. The trigger keeps the focus while the select holds the highlight (proposal f17)."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19", "note": "With swatches, details and alignItemWithTrigger."}
+        "sokkel-tui": {"state": "built", "as_of": "64f4b19", "note": "With swatches, details and alignItemWithTrigger."},
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One value chosen from a list: a trigger that shows the chosen option, or the placeholder, with a chevron at its end, and the list it opens: rows padded 4 in from its edge, each with an optional lead (an icon, or a theme's swatch) 8 before the label, a quiet detail at the row's end or under the label, and a check on the chosen one; groups under labels, separators between them, and arrows that scroll a long list. As a field it wears the text field's frame (parts/text-field): the label, the help and the issue mark.",
     "sources": {
@@ -28,6 +29,10 @@
             "crates/core/src/widgets/overlay.rs (Select, paint_swatch)",
             "crates/core/src/tokens.rs (Swatch, swatch)",
             "examples/storybook/src/stories/overlays.rs (Primitives/Inputs/Select)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/select.rs (Select)",
+            "examples/storybook/src/stories/base/selects.rs (Select)"
         ]
     },
     "anatomy": {

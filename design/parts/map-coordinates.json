@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c17 reads it: one row, the scale bar in box glyphs with its words after it, the position at least 21 columns."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Where the pointer is on a map, latitude first with each hemisphere's letter, or Offscreen while it is off the map, after a scale bar of a round length that follows the zoom. It stands in a corner, the bottom left by default.",
-    "sources": {"sokkel-ui": ["packages/maps/src/MapCoordinates.tsx", "packages/maps/src/geodesy.ts"]},
+    "sources": {
+        "sokkel-ui": ["packages/maps/src/MapCoordinates.tsx", "packages/maps/src/geodesy.ts"],
+        "sokkel-gpui": [
+            "crates/maps/src/readout.rs (MapCoordinates)",
+            "examples/storybook/src/stories/maps/tools.rs (Map tools)"
+        ]
+    },
     "anatomy": {
         "container": "A chip in its corner: card at 95 percent, padded 8 across and 4 down, rounded by radius-control, with the surface's elevation and a 1 ring of foreground at 10 percent, its parts 12 apart, text.xs in tabular figures.",
         "scale": "The round length (1, 2 or 5 times a power of ten) that fits in 96: its words in text.2xs in muted-foreground over a bar that wide, a 1 line in foreground at 70 percent with its two ends turned up 4.",

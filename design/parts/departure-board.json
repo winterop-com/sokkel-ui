@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "As its cells note says, with the replacement-bus and middle-dot glyphs. A tone inks the time, word, mark and note in warning-ink or critical-ink (info or triangle-alert; the critical pulse drawn still, principle 21); statusWord takes the word's place; fit draws the rows that fit, then a rule and a row 'and N more' in muted-foreground, counting more (proposal c41)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A station's departures as its board shows them: a head with the title and the clock, then one row a departure with its time, line, destination, status, track and the stops it calls at.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/DepartureBoard.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/DepartureBoard.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/departure_board.rs (DepartureBoard)",
+            "examples/storybook/src/stories/data/walls.rs (DepartureBoard)"
+        ]
+    },
     "anatomy": {
         "container": "A card rounded by radius-surface, its head and rows on one grid so each column lines up down the board.",
         "head": "A band in primary: the title in semibold, a second title beside it lighter (such as the same word in another language), the track column's head over the track column, and the clock at the end in tabular figures.",

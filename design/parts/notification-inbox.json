@@ -10,11 +10,16 @@
             "state": "built",
             "as_of": "e14b359",
             "note": "The bell with its count in its end pad, and the panel a box on popover under or over it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "What the app has told the viewer, behind a bell that counts the unread: a list of notices, each with its tone, title, a line and when it came, the unread marked, with Mark all as read.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/NotificationInbox.tsx", "packages/core/src/components/Count.tsx"]
+        "sokkel-ui": ["packages/core/src/components/NotificationInbox.tsx", "packages/core/src/components/Count.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/notification_inbox.rs (NotificationInbox)",
+            "examples/storybook/src/stories/frame/servers.rs (notification inbox)"
+        ]
     },
     "anatomy": {
         "bell": "A ghost icon button with a bell, named by bell; with any unread, parts' Count (small, round, critical) over its top end.",

@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As its cells note reads it (c75): the go-to card's shape, 27 columns at most, the field with search and the clear; the places a row each under it with the words typed underlined, the highlighted one on accent with focus-mark; searching, nothing matching, too short and failed with Retry a row each. The app runs the search: poll hands it the query once typing has paused, answer takes the places, an older query's dropped. A place chosen flies the map, bounds framed with 48 px round them."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A place search over a map, beside the go-to field: what is typed goes to the app's own search (the app brings the geocoder), the places it finds are listed under the field, and choosing one flies the map there, framing a place's bounds or going to its position, holding the camera from then on.",
-    "sources": {"sokkel-ui": ["packages/maps/src/MapSearch.tsx", "packages/core/src/components/Search.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/maps/src/MapSearch.tsx", "packages/core/src/components/Search.tsx"],
+        "sokkel-gpui": [
+            "crates/maps/src/search.rs (MapSearch)",
+            "examples/storybook/src/stories/maps/tools.rs (Map tools)"
+        ]
+    },
     "anatomy": {
         "container": "A card in its corner, the top left by default: 224 wide at most, card at 95 percent, padded 4, rounded by radius-surface, with the surface's elevation and a 1 ring of foreground at 10 percent.",
         "field": "The page search's field (a glyph, the text, a clear button once there is text), words.placeholder while empty.",

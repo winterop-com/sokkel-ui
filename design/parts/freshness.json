@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c15 reads it: one row, stale's dot hollow (sokkel-tui's own glyph), the live pulse drawn still (principle 21); the tooltip said in the status line."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "How fresh a reading is, as a console says it of a track or a sensor: Live while it is just in, then 3 s ago, 2 min ago, quieter once stale and in the warning tone once lost, the time of the reading in its tooltip. Every mark reads one shared clock.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/Freshness.tsx",
             "packages/core/src/hooks/use-clock.ts",
             "packages/core/src/lib/dates.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/freshness.rs (Freshness)",
+            "examples/storybook/src/stories/data/readings.rs (Freshness)"
         ]
     },
     "anatomy": {

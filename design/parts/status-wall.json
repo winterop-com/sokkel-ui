@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "As proposal c15 reads it: the glow under the head's rows, the series one row of spark-levels, unknown a plain box in border-strong (no dashed side), the flag an outline chip; the down pulse drawn still (principle 21). A short row keeps its empty places; fill shares the row among the tiles given; columns caps a row, fewer where narrow. detailLines: the detail on up to that many rows, the last cut with the ellipsis (StatusTile::detail_lines, height_at)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A wall of data sources for a screen across a room. Each tile is one source: its name under a quiet caption, its status as a word with a dot, one large figure with its unit, a line of detail (more with detailLines), its freshness, and its readings over time faint along the foot. The status colors the tile's edge and a glow under it: good while up, warning while degraded, critical and slowly pulsing while down, no color and a hollow dot while unknown. The wall fills each row with as many tiles as fit and wraps, never scrolling sideways.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/Dot.tsx",
             "packages/core/src/components/Chip.tsx",
             "packages/core/src/components/Freshness.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/status_wall.rs (StatusWall)",
+            "examples/storybook/src/stories/data/walls.rs (StatusWall)"
         ]
     },
     "anatomy": {

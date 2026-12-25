@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "Radio rows by status-dot, inset rows and labels, align, scrolling past the window, one level of submenu opened by the pointer too (c14). side is not read: as its cells note says, a menu opens under its trigger, else over it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A menu of actions opened from a trigger: rows a control tall with an icon, a label and the keys that do the same, groups under labels, separators, check and radio rows with their marks in a gutter at the start, rows that open a submenu beside them, and destructive rows in the destructive ink. As wide as its widest row; every row a finger tall on a phone; the arrows stop at its first and last rows.",
     "sources": {
@@ -32,6 +33,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/menu.rs (DropdownMenu, MenuItem, action_row)",
             "examples/storybook/src/stories/menus.rs (Primitives/Menus/Dropdown menu)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/menu.rs (Menu, MenuItem)",
+            "examples/storybook/src/stories/base/menus.rs (Dropdown menu)"
         ]
     },
     "anatomy": {

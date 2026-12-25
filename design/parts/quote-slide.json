@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c109): QuoteSlide, the kicker, the opening mark in two rows of half blocks in quote-slide.base.rest.mark (\" in ASCII), the words bold in quote-slide.base.rest.quote balanced over five sixths of the frame, the name bold in terminal-foreground and the role plain in quote-slide.base.rest.credit a column after it, on the next row where the two do not fit; 20 px apart and centered from top to bottom. The mark is its own until glyphs.json holds one."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A quotation on its own slide: a large opening mark in the accent, the words as large as a headline over most of the stage's width, and who said it under them, the name strong and the role muted.",
-    "sources": {"sokkel-ui": ["packages/presentation/src/QuoteSlide.tsx", "packages/presentation/src/slide-look.ts"]},
+    "sources": {
+        "sokkel-ui": ["packages/presentation/src/QuoteSlide.tsx", "packages/presentation/src/slide-look.ts"],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/quote.rs (QuoteSlide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
+        ]
+    },
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A figure, its pieces stacked 20 apart and centered from top to bottom.",
         "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",

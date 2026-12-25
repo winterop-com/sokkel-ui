@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "a8f6518",
             "note": "FilterBar on text, set, number and date fields with each type's operators (or the field's own): the chips (parts/filter-chip), Add (list-filter and Filter, the icon left out in ASCII; plus alone with filters, addMore in the status line) and Clear all in filter-bar.base.<state>.<add|clear>, one piece for the flow; the fields menu (30 columns) and each editor (38) as dropdown menus, the operators as radio rows, a set's values as check rows, a value's field as a text field's control row (a range's From and To with an en dash, a number's unit after it, a date typed as YYYY-MM-DD); a search row past eight rows. Each chip, remove and button a Tab stop with its ring, the chip's words in the status line. A value's format is FilterBarWords' number and date, not a per-field format. The track roster's bar holds it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Filters on a listing, each a chip (parts/filter-chip) that says what it keeps: the field, how it compares and the value. Filter adds one from a menu of the fields with a search over them; choosing a field adds its filter and opens its editor at once, and choosing one already set opens its chip. The editor offers the field's operators over its value: is, is not and contains for text, any of and none of for a set (its values ticked from a list with a search), between, at least and at most for a number, between, after and before for a date. Changes apply as they are made, and closing an editor with nothing filled in takes its filter away. Clear all removes every filter. The chips wrap onto more lines; Add and Clear all wrap together after the last. The bar holds no rows: the app filters them with the same fields.",
     "sources": {
@@ -26,7 +27,11 @@
             "packages/core/src/components/Segmented.tsx"
         ],
         "sokkel-egui": ["crates/core/src/widgets/filters.rs (FilterBar)"],
-        "sokkel-tui": ["crates/core/src/filter_bar.rs"]
+        "sokkel-tui": ["crates/core/src/filter_bar.rs"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/filter_bar.rs (FilterBar)",
+            "examples/storybook/src/stories/data/filters.rs (FilterBar)"
+        ]
     },
     "anatomy": {
         "container": "A group named words.label: its pieces in a row 8 apart, wrapping onto more lines 8 apart, each piece keeping its width.",

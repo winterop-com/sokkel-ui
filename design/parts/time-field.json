@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As its cells note says, the zone a column before the buttons; Down opens the list (c12)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read, and what reads is written again in the field's clock once the field is left; text that is not a time makes the value null and is said by the issue mark once the field is left. A time outside min and max is kept and said at once, with an action that puts in the bound, and the list offers only the times between them, every step minutes. zone names the zone the time is read in after the input. An optional field that holds a time empties with a clear button. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
@@ -26,7 +27,11 @@
             "packages/core/src/lib/dates.ts",
             "packages/core/src/lib/issue-edge.ts"
         ],
-        "sokkel-egui": ["crates/core/src/widgets/form_fields.rs (TimeField)"]
+        "sokkel-egui": ["crates/core/src/widgets/form_fields.rs (TimeField)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/time_field.rs (TimeField)",
+            "examples/storybook/src/stories/forms/dates.rs (Time field)"
+        ]
     },
     "anatomy": {
         "field": "parts/text-field's frame around the control: the label with its hint and required mark, the description, the help and the fallback under it, and the issue mark with its popover.",

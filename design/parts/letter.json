@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c13 reads it: the initials on muted (PersonAvatar has no paint), the attachment mark plus until glyphs.json has a paperclip."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One letter in a thread of mail: a head with the sender's picture, their name, their address while open, the time at the end with a paperclip before it when files came along, and under the name the recipients while open or the letter's first words while folded. The body follows under the head, lined up with the name from 640 up. The head is a button that folds and unfolds the letter, as a thread folds the letters already read; foldable false keeps a letter open (the thread's latest) with a head that is no button. A rule under each letter sets the letters of a thread apart.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/Letter.tsx", "packages/core/src/components/PersonAvatar.tsx"]
+        "sokkel-ui": ["packages/core/src/components/Letter.tsx", "packages/core/src/components/PersonAvatar.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/letter.rs (Letter)",
+            "examples/storybook/src/stories/forms/letters.rs (Letter)"
+        ]
     },
     "anatomy": {
         "letter": "An article, padded 16 across (24 from md) and 12 down and up, 20 under an open letter, with a 1px rule in border under it.",

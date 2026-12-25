@@ -18,7 +18,8 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c113): Deck, the stage (the largest 16:9 its room holds) at the top of its room on deck.base.rest.stage in the dark scheme, its corners square, letterboxed in the middle with fill and in full screen; the progress line on the stage's last row in rule-heavy, the progress paint's mark up to the stop's share and its ground after (the way to go a light rule without color); the controls a row under the stage in the page's look, ghost icon buttons a column apart (previous, next, the count 3 / 8, captions with captions, presenter, fullscreen as maximize-2 or minimize-2), pressed by the pointer; the arrows, PageUp, PageDown, Space, Shift+Space where the terminal reports the Shift, Home, End, f, p and c, nothing with Ctrl or Alt; one stop with no ring round the stage, the status line saying where it stands (Deck::tip); full screen asked of the app (DeckEvent::Fullscreen), the controls then dropped and a press on the stage going on, in its start third back; timed from the app's position with cues, follow telling the app once as a cue moves the deck and the keys and buttons asking a seek (DeckEvent::Seek, off without seeks); the caption in force in caption-white over at most 85 percent of the stage, two rows, a row above the progress line, c turning captions off; the rows held at the stage's foot handed to slides and overlays; the presenter view, from 91 columns the stage at two thirds with the aside beside it and under it narrower: the next stop as a small stage or a dashed box saying words.end, the notes or words.noNotes, and the facts (slideOf, stepOf, elapsed from the app's clock); the slide's and the deck's overlays; foot rows for the app; slide, step and view held in DeckState, onViewChange as DeckEvent::View. The captions' and the presenter's glyphs are glyphs.json's captions and presenter as of this round."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A slide deck for a talk someone gives and an explainer that plays to a narration, from one set of slides. Each slide is laid out on a 16:9 stage at one size and scaled to the room the deck has, so its type keeps its share from a phone to a wall; the stage is dark in either scheme. Driven live, it goes on a step or a slide at a key, goes full screen, and shows a presenter view with the next slide, the speaker notes and the time; played timed, a cue at each second sets the slide and step, and captions run under the slide in the viewer's caption settings. A progress line runs along the stage's foot.",
     "sources": {
@@ -29,7 +30,8 @@
             "packages/presentation/src/slide-look.ts",
             "packages/core/src/components/media/captions.ts",
             "packages/core/src/lib/fullscreen.ts"
-        ]
+        ],
+        "sokkel-gpui": ["crates/presentation/src/deck.rs (Deck)", "examples/storybook/src/stories/deck/decks.rs (Deck)"]
     },
     "anatomy": {
         "container": "A focusable region named Slides: the stage, then the controls under it, 8 apart. A screen reader hears where the deck stands (Slide 3 of 8: its title. Step 2 of 4) as it moves, whatever moved it (a live region on the web). In full screen it fills the screen, the stage alone for the audience on the terminal ground.",
@@ -238,6 +240,10 @@
         ],
         "sokkel-tui": [
             "A terminal has one screen and no second window: presenterWindow does not apply, and the presenter view is drawn in the deck's room (principle 25)."
+        ],
+        "sokkel-gpui": [
+            "gpui scales no element, so a slide is drawn at its room's size, every length on it through SlideView::px, and its lines break as at 1024 by 576.",
+            "Full screen is the app's to give: F and its button ask through on_fullscreen_change."
         ]
     },
     "drift": []

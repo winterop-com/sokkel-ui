@@ -6,15 +6,16 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3ff17a4"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ec8e76b8",
-            "note": "GaugePanel (crates/charts/src/panel.rs) in the chart frame with the title alone: value, range (min and max, 0 and 100 by default), thresholds, color (chart-2), unit, decimals (formatValue's places when not given) and height (128; fill_height in an expanded panel's window), drawn with the Gauge widget (lib.rs Gauge::ui), the arc only: 215 to -35 degrees about a center 60 percent down, the track 14 wide at 88 percent, the reading filled in its step's color (threshold_color, the first step for a missing reading) else color, the thresholds a band 3 wide at 98 percent, the figure in the middle in the reading's color. The five dial shapes are ChartKind::Gauge's (radial.rs gauge_chart, GaugeDial) with this spec's angles, centers, radii, widths, places, the bands' pointer, the needle's ticks, round figures (dial_splits), needle and anchor, ChartSpec::small and ChartSpec::total as the label; GaugePanel does not draw with it (drift)."
+            "state": "built",
+            "as_of": "ed5558c",
+            "note": "GaugePanel (crates/charts/src/panel.rs) draws parts/chart's gauge kind (Chart with ChartKind::Gauge, radial.rs gauge_chart, the arc dial) from a spec of one row: value, range (min and max, 0 and 100 by default), thresholds as the spec's steps, color (chart-2) as the figure's color, unit and decimals through formatValue (format writes the figure, unit and all, in their place), label as the spec's total under the figure. So the track is the grid's color, the band one piece in the dial's color without thresholds, the figure at chart-stat-size (chart-stat-size-small and the body 112 below md, is_phone; 128 else, height sets it, fill_height in an expanded panel's window) 0.02 of the arc's radius under the center, the dash for no reading; the chart one image node named by the title. In the chart frame with the frame's options (PanelFrame: info, actions through show_with, loading, failed or error with technical and retry answered by show_response, stale, words; menu, expand and the window from PanelMenu). GridCells::gauge (and an arranged grid's ArrangeItem::paired) lays it with PanelSpan::paired_columns: under 672 any span short of full takes half the row."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "23c7545",
             "note": "GaugePanel (crates/core/src/dashboard/chart.rs), a panel type of its own in the dashboard panel's frame, for every dial shape, as the cells here read it: the figure in the statistic role in its step's color with the unit a column after it, the label (GaugePanel::label) in gauge-panel's label ink under it, a blank row, a track of rule-heavy filled to the figure and in the meter's track paint past it, the steps' colors as a row of rule (one band in the dial's color without thresholds) and the scale's ends; where the body is short the blank row goes first, then the label, the band and the ends. range (0 and 100 by default), color (chart-2), unit, decimals (formatValue's places when left out, format_figure) and format (FigureFormat, writing the figure and the ends). No figure is the dash in the first step's color over an empty track. GaugePanel::say says the label and figure in the status line."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A dashboard panel of one reading on a dial from min to max: a thick arc filled to the reading in the color of the threshold step it reaches, the steps' colors as a thin band outside it, and the figure written in the middle in that color with an optional word under it. It stands in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's gauge kind, whose dial shapes (arc, ring, half, bands and needle) this spec gives for a chart of that kind too. A null reading writes the dash over an empty arc. On a phone a gauge's figure is written smaller in a shorter body, and gauges stand two to a row of a narrow grid.",
     "sources": {
@@ -27,6 +28,10 @@
             "packages/charts/src/ChartFrame.tsx",
             "packages/core/src/components/dashboard/thresholds.ts",
             "packages/core/src/components/dashboard/DashboardGrid.shared.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/charts/src/panels/readings.rs (GaugePanel)",
+            "examples/storybook/src/stories/charts/panels.rs (Gauge panel)"
         ]
     },
     "anatomy": {
@@ -214,78 +219,5 @@
             "useIsMobile picks the small figure and the shorter body below md; the half row below the grid's 672 px is a container query (@max-2xl/dashboard:col-span-6)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "the dial drawn apart from the gauge kind",
-            "spec": "GaugePanel draws parts/chart's gauge kind, so a dashboard's gauges match the charts'.",
-            "today": "As of ec8e76b8, GaugePanel::show draws lib.rs Gauge, a widget of its own, not radial.rs gauge_chart, which matches this spec; the entries below are the panel's alone."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "track color",
-            "spec": "track: mix-oklab(border 65%, card), the chart's grid color.",
-            "today": "lib.rs Gauge::ui paints the track in border (gauge_chart uses grid_color)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "figure size and weight",
-            "spec": "The figure at chart-stat-size, chart-stat-size-small when small, semibold.",
-            "today": "Gauge::ui writes it in TextRole::Statistic (32) at the semibold weight."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "no reading",
-            "spec": "A null reading writes the dash (U+2014).",
-            "today": "Gauge::ui writes a hyphen-minus."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "band without thresholds",
-            "spec": "Without thresholds one band in the dial's color.",
-            "today": "GaugePanel::show passes no steps when thresholds is empty, so no band is drawn."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "figure place",
-            "spec": "figureOffset 0.02 of the arc's radius under the center.",
-            "today": "Gauge::ui offsets by 0.02 of the stroke's middle radius (half * 0.88 - 7)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "label",
-            "spec": "label: a word under the figure at 46 percent of the radius, chart-text-size, muted-foreground.",
-            "today": "GaugePanel has no label."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "format",
-            "spec": "format writes the figure, unit and all.",
-            "today": "GaugePanel has no format; decimals and unit only."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "phone",
-            "spec": "Below md the body is 112 and the figure small.",
-            "today": "GaugePanel is 128 unless set, at every width, its figure never small."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "half a row under 672",
-            "spec": "Under the grid's 672 px any span short of full takes half the row.",
-            "today": "The grid's PanelSpan::columns (crates/core/src/widgets/dashboard.rs) gives sixth and quarter half the row under 672, third, half and two-thirds the whole; GaugePanel has no span of its own."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "frame options",
-            "spec": "The frame's info, actions, menu, loading, error with technical and onRetry, stale, expanded and words.",
-            "today": "GaugePanel takes a title only (Head::new)."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "accessible name",
-            "spec": "The chart named by the title, else words.chart.",
-            "today": "Gauge::ui senses hover with no widget_info: no AccessKit node."
-        }
-    ]
+    "drift": []
 }

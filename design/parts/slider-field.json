@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "fb4d3f3",
             "note": "SliderField: stacked and inline, the value or an editable box, track and thumb, keys, press and drag on the track, unit and format, sizes, disabled."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A number chosen on a slider, its value written out in figures beside it or, with editable, in a number box that can be typed in; stacked under its name, or inline in a row that names it.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/SliderField.tsx",
             "packages/core/src/components/ui/slider.tsx",
             "packages/core/src/components/NumberField.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/slider.rs (SliderField, Slider)",
+            "examples/storybook/src/stories/values/numbers.rs (Slider field)"
         ]
     },
     "anatomy": {

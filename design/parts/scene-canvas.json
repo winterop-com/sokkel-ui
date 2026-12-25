@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f6995f7",
             "note": "As its cells note reads it (c56): its frame on canvas, corners square; ready, the whole box and the pointer in it handed to the app (SceneCanvas::scene_area, CanvasEvent::Pointer), the overlays over it; loading with the spinner and its word, unavailable in the spec's words, failed with Try again taking the stop; keyboard focus as focus-ring-start and focus-ring-end in its first and last columns (none by a press, reverse video without color); no overlays while not ready; the spec's keys (Q, W, E and R, F, Escape, the arrows with the picked name said in the status line, Enter). The scene, its grid, outline and handles and the camera are the app's in cells."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A 3D viewport drawn by three.js, the one engine for every 3D scene: the app's objects on a ground grid, kept in step with the app's data by id, in the theme's colors. A click picks an object and a click on nothing clears the selection; the selected object wears a box and, with the move, rotate or scale tool, three.js's handles in world or local space, snapping on request. A drag on a handle tells the app on every frame and once at its end; a drag elsewhere turns the camera, a right drag pans and the wheel zooms. It draws only when something changes, and every frame while playing. The bars over it are viewport-overlay, with transform-tools, transform-space and axis-gizmo in them, which follow the canvas when given no value of their own. sokkel-ui's SceneCanvas, in the scene add-on.",
     "sources": {
@@ -24,6 +25,10 @@
             "packages/scene/src/engine.ts (the three.js scene, loaded on first use)",
             "packages/scene/src/context.ts (what the canvas shares with its bars)",
             "src/stories/scene/SceneCanvas.stories.tsx (Scene/Scene canvas: Empty, Harbor, Selected, Viewport)"
+        ],
+        "sokkel-gpui": [
+            "crates/scene/src/canvas.rs (SceneCanvas)",
+            "examples/storybook/src/stories/scene/mod.rs (Scene canvas)"
         ]
     },
     "anatomy": {
@@ -287,6 +292,11 @@
             "SceneCanvas lives in the add-on crate sokkel-egui-scene, on wgpu through egui_wgpu::CallbackTrait, so core carries no 3D engine. The egui pass has no depth buffer, so the scene is drawn offscreen (4x MSAA with a depth buffer), resolved and blitted into egui's pass; it submits its own encoder, since eframe drops the first frame's when no surface texture exists.",
             "The app calls sokkel_egui_scene::install(render_state) once, with eframe's wgpu render state (CreationContext::wgpu_render_state), because the blit's pipeline needs the window's format; tests hand a render state from egui_kittest::wgpu::create_render_state to install and the harness alike.",
             "The handles are drawn with egui's painter over the scene rather than as three's TransformControls meshes, hit-tested in screen space with a 7px reach."
+        ],
+        "sokkel-gpui": [
+            "The scene is drawn off screen by a wgpu device of the crate's own and painted as a picture.",
+            "The mouse, the wheel, a trackpad's pinch and the keys turn the camera; a finger does not."
         ]
-    }
+    },
+    "drift": []
 }

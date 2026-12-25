@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c111): PictureSlide, the app's picture drawn by the app in the stage's cells (drawn), fit handed to it (fitting); without one, the alt text centered in terminal-muted, wrapped to three quarters, in a rounded frame of terminal-faint round the slide's padded frame; the lower third over it on the canvas (tone, size, kicker, headline) from the deck slide's second step, or as open says, above the rows the deck holds at the stage's foot."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A picture filling the slide with a lower third on it, as a documentary names the place on screen: the picture covers the stage (or fits inside it), and a lower-third with the app's kicker and headline slides in over its lower start corner, from the slide's second step when it has two.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/presentation/src/PictureSlide.shared.ts",
             "packages/presentation/src/LowerThird.tsx",
             "packages/presentation/src/slide-step.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/picture.rs (PictureSlide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
         ]
     },
     "anatomy": {
