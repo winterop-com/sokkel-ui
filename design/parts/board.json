@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "9a69666",
             "note": "Board in crates/core/src/board.rs, as its cells say: columns of 34 with their heads, counts, limits and grips; cards with the code, menu, title on titleLines, labels and the foot; selected and focus; the empty zone's dashed box; lanes under a heads row, folded by their button; cards and columns carried by the keyboard past locked columns and those canDrop refuses, with the drop line. As its cells note reads them (c87): a column's foot, a ghost sm button with plus at its last row, a stop after its cards (BoardEvent::Foot), none with lanes; a card carried into the open lane above or below by Up and Down past its zone's ends; the pointer, a card opening on a press let go on it, cards and column grips dragged off their cell with the drop line following the column, lane and place under the pointer and the board scrolling at its start and end columns. Its own: the right button on a card with a menu opens it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Work items as cards in columns, moved by drag and drop. Each column has a head (its icon, title and a count, which warns past the column's limit), its cards in a list that scrolls on its own, and an optional foot such as Add item. A card shows its code, its title on up to three lines, its labels, and a foot with the due date, the comment and checklist counts and the assignee; the whole card opens the item, and a menu sits at its head's end. A card drags from anywhere and from the keyboard by its grip: it fades where it was, a copy follows the pointer, and a line shows where it lands. With lanes, a header across the board heads each lane and folds it away, and each lane has a cell per column. The board holds no order of its own: it says each move and the app moves the card.",
     "sources": {
@@ -28,6 +29,10 @@
             "packages/core/src/components/DragDrop.tsx",
             "packages/core/src/components/DueText.tsx",
             "packages/core/src/components/PersonAvatar.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/board/mod.rs (Board)",
+            "examples/storybook/src/stories/data/boards.rs (Board)"
         ]
     },
     "anatomy": {
@@ -448,6 +453,9 @@
             "egui hears a touch as a pointer with no hold before a drag, so on a touch screen a card lifts as soon as the finger moves on it, and the board scrolls by its scroll bars or from an empty part of a column (proposal f68).",
             "Each step of a carry is said in a polite live region, an AccessKit node with a polite liveness at the board's start keeping the last step said, with dragDrop's words as dnd-kit's announcements say them; a lane's cell is named by BoardZone::label.",
             "A card carried from the keyboard steps by places, not by a copy and the pointer's geometry: Up and Down along the zone's places, past its first or last to the open zone above or below, Left and Right to the nearest zone that way at the place level with the line; a locked zone is passed by, and a place can_drop refuses shows no line. The card fades in its place while the line shows where it lands (proposal f70)."
+        ],
+        "sokkel-gpui": [
+            "gpui does not tell a finger from a pointer, so a finger drags at once, with no hold before it."
         ]
     }
 }

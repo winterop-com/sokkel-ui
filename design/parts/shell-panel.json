@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As its cells note reads it (c72): a hook the runtime asks each frame (ShellApp::shell_panel), the screen shown answering with its panel, an id, open or none, its width and its words; while one is handed the toggle is drawn and named words.hide or words.show; with open the screen holds it and hears onOpenChange, else the shell holds it, open from lg, for as long as the same id is handed; the column 40 wide. defaultOpen is the app's own flag."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A screen's side panel handed to the shell while the screen is mounted, in place of the app's own panel, as a screen draws its own top bar: the screen keeps its detail with its state, and the shell stands it as its right column from lg and as its sheet below it, with the toggle in the window's corner and, with panelStrip, the panel's tabs in the strip (patterns/shell). The screen may hold whether it is open; its toggle's words name what it holds.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/Shell.tsx",
             "packages/core/src/components/Shell.shared.ts",
             "packages/core/src/components/shell-context.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/shell.rs (ShellPanel)",
+            "examples/storybook/src/stories/frame/shells.rs (shell)"
         ]
     },
     "anatomy": {

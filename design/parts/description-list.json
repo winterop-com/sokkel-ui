@@ -18,11 +18,16 @@
             "state": "built",
             "as_of": "248f24e",
             "note": "As proposal c11 reads it, at md and sm: every line one row; columns 2 from 90 columns of the list's own width."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Facts about one thing as terms and values: a run's state and duration, a service's base address. A value that is missing is a quiet dash, never a blank. The pairs stand side by side (each term in a column beside its value, every pair sharing the list's term column), stacked (each term over its value) or in a row that wraps, for a strip of facts under a title; columns 2 sets the side and stacked pairs two to a row from md, and size sm fits a narrow inspector.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/DescriptionList.tsx (DescriptionList, DescriptionListGroup)"]
+        "sokkel-ui": ["packages/core/src/components/DescriptionList.tsx (DescriptionList, DescriptionListGroup)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/description_list.rs (DescriptionList)",
+            "examples/storybook/src/stories/data/facts.rs (DescriptionList)"
+        ]
     },
     "anatomy": {
         "list": "The pairs: text.sm on 20 lines (sm: text.xs on 16), the rows 8 apart (sm: 4).",

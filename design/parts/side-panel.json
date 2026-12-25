@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "0b8d41c",
             "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25). The head's tabs as pane tabs (c60): upper case, the shown one underlined in primary; closable tabs (x, Delete, Backspace); the add and more buttons; a left side. The shell's runtime wires add and more (ShellApp::panel_add and add_panel_tab, panel_menu and panel_menu_row, the menu a dropdown under more), their names said while they have focus; over the page below lg the sheet keeps the tabs, add and more, and only the sheet the panel strip raises below md heads the panel with the shown tab's title alone."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The panel beside a page, at the window's end as the shell's panel region holds it (side right, the default) or at its start (side left): a head as tall as the top bar with the panel's tabs, drawn as parts/pane-tabs with its add and more buttons (or its title when it has one tab), the shown tab's content scrolling under it, and an inner edge that drags to resize it. PanelSection is the titled section inside it: a quiet uppercase heading with optional actions at its line's end, over its content, a rule under each section but the last.",
     "sources": {
@@ -28,6 +29,10 @@
             "packages/core/src/components/GroupLabel.tsx (the section's heading)",
             "src/stories/patterns/SidePanel.stories.tsx (Patterns/Side panel: Tabs, One tab, Sole tab, Left)",
             "src/stories/fixtures/runPanel.tsx (a run's Details, Log and Outputs)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/side_panel.rs (SidePanel)",
+            "examples/storybook/src/stories/frame/panels.rs (Side panel)"
         ]
     },
     "anatomy": {

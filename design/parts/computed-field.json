@@ -10,7 +10,8 @@
             "as_of": "ff63c38",
             "note": "Drawn from the spec: worked out as the label's hint, the value with its unit read only on muted and out of the tab order, the pending placeholder, the calculator and why, the formula in the code face; As of ff63c38, numeric sets the value in tabular figures."
         },
-        "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."}
+        "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."},
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "An answer a form works out itself rather than asks: its label with a note that it is worked out, the value read only in the place an input would take, and under it why it is what it is, with the rule in the code face. Until the answers it reads are given it says so in the value's place. It takes no focus for typing, is out of the tab order, and is never counted as unanswered. The label and help are parts/text-field's; it has no issues.",
     "sources": {
@@ -19,7 +20,11 @@
             "packages/core/src/components/Field.tsx",
             "packages/core/src/components/ui/input.tsx"
         ],
-        "sokkel-egui": ["crates/core/src/widgets/form_fields.rs (ComputedField)"]
+        "sokkel-egui": ["crates/core/src/widgets/form_fields.rs (ComputedField)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/computed_field.rs (ComputedField)",
+            "examples/storybook/src/stories/values/answers.rs (Yes no field)"
+        ]
     },
     "anatomy": {
         "field": "parts/text-field's frame around the control: the label, the description and the help; never a required mark or an issue mark.",

@@ -14,13 +14,18 @@
             "state": "built",
             "as_of": "248f24e",
             "note": "All day from calendar.allDay; the details popover is the app's, anchored by Agenda::event_area. The day in agenda.day's en-US words (Thursday, December 3)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Several days' events as one list, a calendar's agenda: each day under a head that stays at the top while its events scroll under it, Today or Tomorrow said beside the date, then its events as a day's list draws them (all-day ones first, then each timed one with its times, its calendar's color bar, title and detail, the line at now on today). Days with nothing on them are left out, or listed and said to be empty; when no day has anything, one line says so.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/calendar/Agenda.tsx",
             "packages/core/src/components/calendar/DayAgenda.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/agenda.rs (Agenda)",
+            "examples/storybook/src/stories/data/timelines.rs (Agenda)"
         ]
     },
     "anatomy": {

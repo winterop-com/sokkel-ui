@@ -14,13 +14,18 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As its cells note reads it (c69): one row, the glyph, a column and the number, never cut; the number underlined in its ink, in primary-ink under the pointer; plain neither; focus the ring beside its ends, reverse video without color; Enter hands the app the tel: address, the status line saying words.call with the number. Its glyph is its own (☎, ASCII T) until glyphs.json has one."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A phone number as a value: written as given, in tabular figures and never broken across lines, after a phone glyph, and a tel: link that calls it on a phone, named Call and the number for a screen reader. The value of a description list's fact, a table's cell or a card's line; plain draws it without the link.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PhoneNumber.tsx",
             "packages/core/src/components/PhoneNumber.shared.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/phone_number.rs (PhoneNumber)",
+            "examples/storybook/src/stories/values/sums.rs (Money)"
         ]
     },
     "anatomy": {

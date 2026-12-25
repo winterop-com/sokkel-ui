@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "0b8d41c",
             "note": "Tiles or a list, the view switch and the toolbar in the bar, the kinds' icons, the pictures' cells handed to the app, one or several chosen by keys and a press, Enter opens, scrolling. As its cells note reads them (c84, c86): a double click opening, Ctrl and Shift with a press adding one or the run; draggable, a tile or a list row dragged off its cell, faint in its place, the status line its name, handed out (AssetEvent::Carry, Drop) with what it carries (AssetGrid::drag_data, kind asset) for the app to give the part under the pointer (a tree's drag_over and drop_on). The grip (c94): grip-vertical on the card ground in the current tile's top corner, a column in from its end, shown on focus and under the pointer, Tab from the tile reaching it, Drag {name} in the status line; Space or Enter picks the asset up (AssetEvent::Lift), the tile faint and the status line its name, and the app hands the keys to AssetGrid::carry with the places that take it (a tree's Tree::carry_targets): the arrows carry it to the nearest place that way (carried_to, KeyCarry), Space or Enter lets it go, Escape puts it back."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A project's assets, such as a scene's materials, clips, scripts and prefabs, as tiles as many to a row as the box holds, or as a list. A tile is its picture, or its kind's icon where it has none, over its name. A press chooses a tile alone, Cmd (Ctrl) adds or takes one away, and Shift chooses the run from the last tile pressed, in the order shown; a double-click or Enter opens it. A tile drags out to a target elsewhere on the page, such as a reference field or a viewport. AssetTile is one tile, drawn alone.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/AssetGrid.shared.ts",
             "packages/core/src/lib/range-select.ts",
             "packages/core/src/components/FileList.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/asset_grid.rs (AssetGrid)",
+            "examples/storybook/src/stories/data/assets.rs (AssetGrid)"
         ]
     },
     "anatomy": {

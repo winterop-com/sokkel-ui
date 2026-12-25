@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "64f4b19",
             "note": "With the aside, the lead, wordsOnly and singleLine."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A page's head: its title (the name, else the code) with a count beside it, the code, a description and a line of facts under it, an optional back button and picture before it, and the page's actions at the row's end with the primary one last. The actions stay on the title's row while there is room and wrap under it otherwise; actions given as items fold into More instead.",
     "sources": {
@@ -29,6 +30,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/page.rs (PageHeader)",
             "examples/storybook/src/stories/page.rs (Patterns/Page header)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/page_header.rs (PageHeader)",
+            "examples/storybook/src/stories/frame/headers.rs (Page header)"
         ]
     },
     "anatomy": {

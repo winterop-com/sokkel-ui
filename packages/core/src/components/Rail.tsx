@@ -7,6 +7,7 @@ import {
     useContext,
     useEffect,
     useId,
+    useLayoutEffect,
     useRef,
     useState,
     type ComponentPropsWithRef,
@@ -14,6 +15,7 @@ import {
     type MouseEvent,
     type ReactElement,
     type ReactNode,
+    type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -376,7 +378,10 @@ export function Rail({
         setNarrowedBefore(narrowed)
         setWidened(false)
     }
-    const collapsed = narrowed ? !widened : kept && drawer === undefined
+    const folded = narrowed ? !widened : kept && drawer === undefined
+    // While the width eases the rail holds still what it drew expanded, its edge passing over it.
+    const moving = useEasing(aside, folded)
+    const collapsed = folded && !moving
     const setCollapsed = (next: boolean) => {
         if (narrowed) setWidened(!next)
         else onCollapsedChange?.(next)
@@ -519,6 +524,21 @@ export function Rail({
         )
     }
     const expand = toggle(true)
+    // Beside a window's buttons one control folds the rail and unfolds it, in the same place in
+    // both states, over the top bar's start while the rail is narrower than the two.
+    const fixed = lights && drawer === undefined && collapsible && !(collapseWith === 'mark' && mark !== undefined)
+    const FoldIcon = folded ? PanelLeftOpen : PanelLeftClose
+    const foldControl = fixed && (
+        <button
+            type="button"
+            aria-label={folded ? words.expand : words.collapse}
+            title={folded ? words.expand : words.collapse}
+            className={cn(HEAD_BUTTON, 'absolute top-[calc((var(--spacing-shell-top)-2rem)/2)] left-(--spacing-traffic-lights) z-10')}
+            onClick={() => setCollapsed(!folded)}
+        >
+            <FoldIcon className="size-4" aria-hidden />
+        </button>
+    )
     // With collapseWith="mark", expanded in the frame, the mark's tile collapses the rail and the name alone leads home.
     const markToggles = collapseWith === 'mark' && drawer === undefined && collapsible && mark !== undefined
     const head = (
@@ -528,7 +548,7 @@ export function Rail({
                     {mark}
                 </span>
             )}
-            <span className="truncate text-title font-semibold tracking-tight">{name}</span>
+            {!collapsed && <span className="truncate text-title font-semibold tracking-tight">{name}</span>}
         </>
     )
     const brand = (
@@ -539,12 +559,12 @@ export function Rail({
                 : renderLink(
                       { id: 'home', label: name, href: markHref },
                       head,
-                      cn('flex min-w-0 items-center gap-2 rounded-md pe-1.5', FOCUS),
+                      cn('flex min-w-0 items-center gap-2 rounded-md', !collapsed && 'pe-1.5', FOCUS),
                   )}
         </>
     )
     // In the drawer it closes the drawer; in the frame it narrows the rail.
-    const end = (drawer !== undefined || (collapsible && !markToggles)) && (
+    const end = (drawer !== undefined || (collapsible && !markToggles && !fixed)) && (
         <button
             type="button"
             aria-label={drawer?.label ?? words.collapse}
@@ -556,96 +576,111 @@ export function Rail({
         </button>
     )
     return (
-        <RailCollapsed value={narrowed ? collapsed : undefined}>
+        <RailCollapsed value={narrowed ? folded : undefined}>
             <RailRows value={rows}>
                 <aside
                     ref={aside}
-                    data-collapsed={collapsed || undefined}
-                    style={collapsed ? undefined : { width: held.style }}
+                    data-collapsed={folded || undefined}
+                    data-fold={fixed || undefined}
+                    style={folded ? undefined : { width: held.style }}
                     className={cn(
-                        'flex h-full shrink-0 flex-col border-r border-border-strong bg-sidebar text-sidebar-foreground transition-[width] duration-base',
-                        collapsed && COLLAPSED_WIDTH,
+                        'relative flex h-full shrink-0 flex-col border-r border-border-strong bg-sidebar text-sidebar-foreground transition-[width] duration-base',
+                        folded && COLLAPSED_WIDTH,
                     )}
                 >
-                    <div
-                        data-window-drag={drag}
-                        className={cn(
-                            'flex h-shell-top shrink-0 items-center gap-2 px-3',
-                            lights && !collapsed && 'ps-(--spacing-traffic-lights)',
-                            under && UNDRAWN_EDGE,
-                        )}
-                    >
-                        {collapsed ? (
-                            !under && expand
-                        ) : (
-                            <>
-                                {!lights && brand}
-                                {end}
-                            </>
-                        )}
-                    </div>
-                    {under && <div className="flex shrink-0 justify-center py-1">{expand}</div>}
-                    {lights && !collapsed && <div className="flex shrink-0 items-center gap-2 px-3 py-1">{brand}</div>}
-                    {!above && bodyView}
-                    <div
-                        ref={places}
-                        data-rail-places=""
-                        hidden={shows === 'body' && !both}
-                        className={cn(
-                            'overflow-y-auto',
-                            collapsed && STRIP_SCROLL,
-                            both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3',
-                        )}
-                        // A place chosen while a body waits brings the body back, as the page that holds it is reached again.
-                        onClick={
-                            body === undefined
-                                ? undefined
-                                : (event) => {
-                                      if ((event.target as HTMLElement).closest('a') !== null) setView('body')
-                                  }
-                        }
-                    >
-                        {groups.map((group, index) => (
-                            <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
-                                {group.title !== undefined &&
-                                    (collapsed ? (
-                                        <GroupRule />
-                                    ) : group.titleStyle === 'sentence' ? (
-                                        <p className="truncate px-3 pt-4 pb-1.5 text-label text-muted-foreground">{group.title}</p>
-                                    ) : (
-                                        <GroupLabel className="px-2 pt-4 pb-1.5">{group.title}</GroupLabel>
-                                    ))}
-                                <SortGroup group={group}>
-                                    {group.entries.map((entry) =>
-                                        entry.entries !== undefined && entry.entries.length > 0 ? (
-                                            collapsed ? (
-                                                <RailFlyout
-                                                    key={entry.id}
-                                                    entry={entry}
-                                                    unread={unread}
-                                                    defaultOpen={defaultFlyout === entry.id}
-                                                />
+                    {foldControl}
+                    {/* The window's buttons stand across the edge of a rail as narrow as this. */}
+                    {lights && (folded || moving) && <span aria-hidden className="absolute top-0 -right-px h-shell-top w-px bg-sidebar" />}
+                    <div className={cn('flex min-h-0 flex-1 flex-col', moving && 'overflow-x-clip')}>
+                        <div
+                            className="flex min-h-0 flex-1 flex-col"
+                            style={
+                                moving
+                                    ? { width: `calc(${typeof held.style === 'number' ? `${String(held.style)}px` : held.style} - 1px)` }
+                                    : undefined
+                            }
+                        >
+                            <div
+                                data-window-drag={drag}
+                                className={cn(
+                                    'flex h-shell-top shrink-0 items-center gap-2 px-3',
+                                    lights && !collapsed && 'ps-(--spacing-traffic-lights)',
+                                )}
+                            >
+                                {collapsed ? (
+                                    !under && expand
+                                ) : (
+                                    <>
+                                        {!lights && brand}
+                                        {end}
+                                    </>
+                                )}
+                            </div>
+                            {lights && (
+                                <div className="flex h-10 shrink-0 items-center gap-2 px-3">{collapsed && !fixed ? expand : brand}</div>
+                            )}
+                            {!above && bodyView}
+                            <div
+                                ref={places}
+                                data-rail-places=""
+                                hidden={shows === 'body' && !both}
+                                className={cn(
+                                    'overflow-y-auto',
+                                    collapsed && STRIP_SCROLL,
+                                    both ? 'max-h-1/2 shrink-0 pb-1' : 'min-h-0 flex-1 pb-3',
+                                )}
+                                // A place chosen while a body waits brings the body back, as the page that holds it is reached again.
+                                onClick={
+                                    body === undefined
+                                        ? undefined
+                                        : (event) => {
+                                              if ((event.target as HTMLElement).closest('a') !== null) setView('body')
+                                          }
+                                }
+                            >
+                                {groups.map((group, index) => (
+                                    <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
+                                        {group.title !== undefined &&
+                                            (collapsed ? (
+                                                <GroupRule />
+                                            ) : group.titleStyle === 'sentence' ? (
+                                                <p className="truncate px-3 pt-4 pb-1.5 text-label text-muted-foreground">{group.title}</p>
                                             ) : (
-                                                <RailParent
-                                                    key={entry.id}
-                                                    entry={entry}
-                                                    open={unfolded.includes(entry.id)}
-                                                    onOpen={(next) => fold(entry.id, next)}
-                                                    unread={unread}
-                                                />
-                                            )
-                                        ) : (
-                                            <RailLink key={entry.id} entry={entry} collapsed={collapsed} unread={unread} />
-                                        ),
-                                    )}
-                                </SortGroup>
-                            </nav>
-                        ))}
+                                                <GroupLabel className="px-2 pt-4 pb-1.5">{group.title}</GroupLabel>
+                                            ))}
+                                        <SortGroup group={group}>
+                                            {group.entries.map((entry) =>
+                                                entry.entries !== undefined && entry.entries.length > 0 ? (
+                                                    collapsed ? (
+                                                        <RailFlyout
+                                                            key={entry.id}
+                                                            entry={entry}
+                                                            unread={unread}
+                                                            defaultOpen={defaultFlyout === entry.id}
+                                                        />
+                                                    ) : (
+                                                        <RailParent
+                                                            key={entry.id}
+                                                            entry={entry}
+                                                            open={unfolded.includes(entry.id)}
+                                                            onOpen={(next) => fold(entry.id, next)}
+                                                            unread={unread}
+                                                        />
+                                                    )
+                                                ) : (
+                                                    <RailLink key={entry.id} entry={entry} collapsed={collapsed} unread={unread} />
+                                                ),
+                                            )}
+                                        </SortGroup>
+                                    </nav>
+                                ))}
+                            </div>
+                            {above && bodyView}
+                            {foot !== undefined && footCell === null && (
+                                <div className="flex h-shell-foot shrink-0 items-stretch border-t border-border-strong">{foot}</div>
+                            )}
+                        </div>
                     </div>
-                    {above && bodyView}
-                    {foot !== undefined && footCell === null && (
-                        <div className="flex h-shell-foot shrink-0 items-stretch border-t border-border-strong">{foot}</div>
-                    )}
                 </aside>
                 {/* The corner cell is the foot strip's start, so it stands on the foot's ground. */}
                 {foot !== undefined &&
@@ -672,6 +707,35 @@ export function Rail({
             </RailRows>
         </RailCollapsed>
     )
+}
+
+/**
+ * Whether the rail's width is easing to what `folded` asks. False at once where nothing eases:
+ * with motion reduced, while the rail is hidden, and on the server.
+ */
+function useEasing(rail: RefObject<HTMLElement | null>, folded: boolean): boolean {
+    const [before, setBefore] = useState(folded)
+    const [moving, setMoving] = useState(false)
+    if (before !== folded) {
+        setBefore(folded)
+        setMoving(true)
+    }
+    useLayoutEffect(() => {
+        if (!moving) return
+        const easing = (rail.current?.getAnimations() ?? []).filter((animation) => animation.playState !== 'finished')
+        if (easing.length === 0) {
+            setMoving(false)
+            return
+        }
+        let current = true
+        void Promise.allSettled(easing.map((animation) => animation.finished)).then(() => {
+            if (current) setMoving(false)
+        })
+        return () => {
+            current = false
+        }
+    }, [rail, moving, folded])
+    return moving
 }
 
 /** An entry's link, holding `children`. */

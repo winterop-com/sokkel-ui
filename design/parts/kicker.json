@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "Kicker: one row of the words in capitals at the eyebrow role (500 bold in a cell) in kicker.<tone>.rest.container's ink, the four tones, cut with the ellipsis where the room is narrower; the 0.18em letter spacing is not drawn. Every slide layout's kicker is it, and the lower third's and the chapter badge's titles read the same."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The small line over a slide's headline, as a broadcast title has one: letter-spaced as the eyebrow role is, in capitals, at 500, in the accent's ink on the terminal ground or a tone's. Every slide layout draws its kicker with it, and a lower third's kicker reads the same.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/presentation/src/Kicker.tsx",
             "packages/presentation/src/slide-look.ts",
             "packages/presentation/src/LowerThird.shared.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/kicker.rs (Kicker)",
+            "examples/storybook/src/stories/frame/notices.rs (Kicker)"
         ]
     },
     "anatomy": {

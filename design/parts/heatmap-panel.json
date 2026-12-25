@@ -6,15 +6,16 @@
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "3ff17a4"},
         "sokkel-egui": {
-            "state": "partial",
-            "as_of": "ec8e76b8",
-            "note": "HeatmapPanel (crates/charts/src/panel.rs HeatmapPanel::show) in the chart frame: title, subtitle, info and empty; x, y and cells as (x, y, value); scale (warning by default), unit, decimals and height (192). It paints its own grid, not ChartKind::Heatmap: 10 from the top, the y names before it in muted-foreground, 44 kept at the end, the first of y at the bottom, cells parted 1 in card with corners of the radius times 0.4, each shaded by its figure from 0 to the largest, the x names about one per 80 under it, a scale bar 8 by 100 with its ends written beside it. ChartKind::Heatmap (kinds.rs heatmap_chart) has this spec's oklab ramp (scale_stops), show_scale, label_every, the foreground edge on hover and the tooltip; HeatmapPanel uses none of them (drift)."
+            "state": "built",
+            "as_of": "ed5558c",
+            "note": "HeatmapPanel (crates/charts/src/panel.rs) draws parts/chart's heatmap kind (Chart with ChartKind::Heatmap, kinds.rs heatmap_chart) from rows of category, series and value as the web's heatmapRows: several figures for one pair summed, a pair with none drawing no cell; order x, series_order y reversed (first_row Bottom, the default) or as given (FirstRow::Top), min 0, scale (warning by default; one token the oklab ramp of seven from 12 percent, several stepped from the first at 10 and 45 percent, scale_stops), label_every (ChartSpec::label_every, as many as fit when left out), show_scale (the grid keeping 10 at its end without it), unit, decimals and format through formatValue, the scale's ends short by tick with the unit; the hovered cell edged in foreground with the tooltip (category, row, then words.value with the figure); the chart one image node named by the title; height 192. In the chart frame with figure and the frame's options (PanelFrame: subtitle, info, actions through show_with, loading, empty, failed or error with technical and retry, stale, words; menu, expand and the window from PanelMenu) and its data view (data, default_data, view with ChartPanelResponse::view): each pair's figure under words.category, series and value."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "23c7545",
             "note": "HeatmapPanel (crates/core/src/dashboard/chart.rs), a panel type of its own over the chart's heatmap kind, as the cells here read it: [x, y, figure] cells summed, a row of y, its name before it in muted-foreground, the first at the bottom by default (FirstRow::Top puts it at the top); a band of columns an x, a column apart where the band is 3 or wider; the x axis under it, as many labels as fit; the scale warning by default, from 0 to the largest figure, in shades' four glyphs in that token, lightest lowest (several tokens the first's two light shades, then each a whole block; without color the shades); a missing cell the missing glyph; the scale's row shown by default (show_scale): the low figure, each level and the high figure. decimals (formatValue's places when left out) and format (FigureFormat). HeatmapPanel::cell_at and say_cell say 08, slow  1.5 in the status line."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A dashboard panel of a heatmap: a value for each pair of x and y categories, such as runs per hour and duration, drawn as a grid of cells each shaded by its figure from the card toward a scale's color, with the scale beside the grid and its ends written. The scale names one color token, shaded from the card to it, or several, stepped through. It stands in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's heatmap kind, whose cells and scale this spec gives for a chart of that kind too. A pair with no figure draws no cell.",
     "sources": {
@@ -27,6 +28,10 @@
             "packages/charts/src/look.shared.ts",
             "packages/charts/src/ChartFrame.tsx",
             "packages/core/src/components/dashboard/DashboardGrid.shared.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/charts/src/panels/readings.rs (HeatmapPanel)",
+            "examples/storybook/src/stories/charts/panels.rs (Heatmap panel)"
         ]
     },
     "anatomy": {
@@ -172,78 +177,5 @@
             "category, series and value name the data view's columns and the tooltip's measure (usePanelFields in series.ts); the chart is named by the title where it is text, else by words.chart (panelChart.heatmap)."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-egui",
-            "what": "one-token ramp",
-            "spec": "Seven colors: the token mixed into card at 12, 27, 41, 56, 71, 85 and 100 percent in oklab.",
-            "today": "As of ec8e76b8, HeatmapPanel::show mixes at i/6 (0 to 100 percent) in sRGB, its lowest stop the card itself; kinds.rs scale_stops does it as the spec says."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "mixing space",
-            "spec": "Several tokens: the first at 10 and 45 percent into card in oklab, a cell running between the colors.",
-            "today": "HeatmapPanel::show mixes and interpolates in sRGB."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "hover and tooltip",
-            "spec": "Hover: the cell's edge in foreground and the tooltip, the category and row, then words.value with the figure.",
-            "today": "No hover edge and no tooltip."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "firstRow",
-            "spec": "firstRow: bottom (the default) or top.",
-            "today": "No firstRow; the first of y is always at the bottom."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "labelEvery",
-            "spec": "labelEvery: every nth of x; ECharts picks when left out.",
-            "today": "No labelEvery; a label about every 80 px."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "showScale",
-            "spec": "showScale, true by default; without it the grid keeps 10 at the end.",
-            "today": "No showScale; the scale and its 44 are always drawn."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "scale's place",
-            "spec": "The visual map at the chart's end, 4 under the top, its figures 4 off the bar.",
-            "today": "The bar's left is 40 in from the end, its top 18 down, its ends written 2 off it."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "writing figures",
-            "spec": "The ends by format short with the unit; format and decimals for every figure.",
-            "today": "No format; decimals is never read; the ends are written to one place, trailing zeros cut, with the unit."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "summed cells",
-            "spec": "Several figures for one pair are summed.",
-            "today": "Each cell is drawn in turn, a later one painting over an earlier."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "data view",
-            "spec": "The frame's data view, each pair's figure under words.category, series and value.",
-            "today": "No data view; PanelWords is held but unused."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "frame options",
-            "spec": "The frame's figure, actions, menu, loading, error with technical and onRetry, stale, expanded and words.",
-            "today": "subtitle, info and empty only."
-        },
-        {
-            "renderer": "sokkel-egui",
-            "what": "accessible name",
-            "spec": "The chart named by the title, else words.chart.",
-            "today": "No widget_info: no AccessKit node."
-        }
-    ]
+    "drift": []
 }

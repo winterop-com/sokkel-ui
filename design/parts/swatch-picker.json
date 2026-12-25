@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "Tiles, a chosen tile's heavy ring, keys, press, disabled; a swatch's picture is the app's to draw in its cells."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One of a few pictures to choose, such as a sky, a basemap or a backdrop: a tile each, its picture over its name, as many to a row as the box holds, the chosen one ringed in primary. It is a radio group: the arrow keys move between the tiles and choose, and Tab enters at the chosen one. sokkel-ui's SwatchPicker; the maps add-on's BasemapGallery is one, three to a row.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/SwatchPicker.tsx",
             "packages/core/src/components/SwatchPicker.shared.ts",
             "packages/maps/src/BasemapSwitcher.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/swatch_picker.rs (SwatchPicker)",
+            "examples/storybook/src/stories/values/swatches.rs (Swatch picker)"
         ]
     },
     "anatomy": {
@@ -135,5 +140,6 @@
         },
         "glyphs": ["box", "ellipsis", "focus-ring-start", "focus-ring-end"],
         "note": "Right and Down choose the next picture, Left and Up the one before, wrapping; Space chooses the focused one while none is chosen. The status line says the group's label and the focused picture's (Sky: Larkspur dusk), as a screen reader would. From sokkel-tui's proposal, section c50."
-    }
+    },
+    "rendererSpecific": {"sokkel-gpui": ["A picture rounds its own corners, as gpui clips to rectangles only."]}
 }

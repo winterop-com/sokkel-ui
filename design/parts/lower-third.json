@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c111): LowerThird, the card at the picture's lower start corner, inset 8, 12 from lg or 24 from 4xl, on lower-third.<tone>.rest.container's flat ground, padded by size and the player's width; the bar a column of bar-levels' half block in the tone's mark; the kicker a row at the eyebrow role in capitals in the tone's ink, cut with the ellipsis; the headline bold in lower-third.base.rest.headline, balanced, at most three quarters of the player from lg; its lengths the player's in columns, or the canvas's share on a slide (on_canvas); kept above the rows the player holds at its foot (held); shown as open says, else while the position the app gives is in from up to to (open_change telling the app once as it comes and goes), else always. sm, md and lg differ in padding alone."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A title over a video, as a documentary names who or what is on screen: a card at the picture's lower left, a solid bar in the accent down its start edge, a small kicker letter-spaced in capitals in the accent's ink and a large bold headline under it, on a dark translucent ground so it reads over any picture. It shows while the app holds it open, or while the player's playhead is within a span, sliding in from its start edge, and keeps above what the player draws at its bottom: the controls while they show, and two lines of captions while a caption track is on.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/presentation/src/LowerThird.tsx",
             "packages/presentation/src/LowerThird.shared.ts",
             "packages/core/src/components/media/VideoPlayer.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/presentation/src/lower_third.rs (LowerThird)",
+            "examples/storybook/src/stories/deck/overlays.rs (Lower third)"
         ]
     },
     "anatomy": {
@@ -164,6 +169,9 @@
         ],
         "sokkel-egui": [
             "The video player hands its overlay the picture's rect and keeps no playhead, so LowerThird::show takes the picture's rect and the scale, span takes the position the app gives, and held the room the app holds at the picture's foot (on a stage, the SlideView's); onOpenChange is LowerThirdResponse::changed (proposal f31)."
+        ],
+        "sokkel-gpui": [
+            "gpui blurs no part of a window, so the ground is drawn on its paint alone, with no blur of what is behind it."
         ]
     },
     "drift": []

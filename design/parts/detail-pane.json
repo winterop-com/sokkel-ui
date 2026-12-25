@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "Section actions, wide facts and termWidth on the detail-pane paints (c14); no ground of its own, so it stands on the side panel's or a dialog's (c8); code and numeric change nothing in a cell."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One thing's detail as a side panel's tab holds it, such as the run, the file or the event chosen in the page beside it: titled sections one under the other, each with an optional sentence, its facts as terms beside their values, and whatever else it shows after them (a preview, the steps of a run, a change), then the thing's verbs on a line at the end. Every section takes the panel's width with a rule under it, the last excepted, and each section's terms line up in one column.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/SidePanel.tsx",
             "packages/core/src/components/DescriptionList.tsx",
             "packages/core/src/components/GroupLabel.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/detail_pane.rs (DetailPane)",
+            "examples/storybook/src/stories/frame/servers.rs (detail pane)"
         ]
     },
     "anatomy": {

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "9a69666",
             "note": "Strip and heavy rule, counts, close, icons mode, actions, add, more, end columns. As its cells note reads them: a middle click on a closable tab, or its x, closes it where the terminal reports the middle button (c79); renderTab (c80) as render_with, each tab drawn handed to the app with its cells, and a drag that starts on a tab handed out once the pointer leaves the pressed cell (Carry while it moves, Drop where it is let go), the strip keeping it until the release. The drag is the wrapper's to make: parts/dock-layout carries a tab by it (c84)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one in the foreground over a line in the primary ink, then at the strip's end an add button, a more button with the pane's menu, and the app's own end controls. It holds which tab shows, and either draws the shown tab's content under it as their tabpanel or composes with a panel the app draws. side-panel heads its tabs with it, and dock's tabs form is it at the bottom.",
     "sources": {
@@ -27,6 +28,10 @@
             "src/stories/patterns/Dock.stories.tsx (Patterns/Dock: Folded, Title, Tabs, Add and close)",
             "src/stories/patterns/Shell.stories.tsx (Patterns/Shell: Editor frame)",
             "src/stories/patterns/DockLayout.stories.tsx (Patterns/Dock layout: each pane's strip)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/pane_tabs.rs (PaneTabs)",
+            "examples/storybook/src/stories/frame/panels.rs (Pane tabs)"
         ]
     },
     "anatomy": {

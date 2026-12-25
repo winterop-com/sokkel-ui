@@ -14,13 +14,18 @@
             "state": "built",
             "as_of": "248f24e",
             "note": "The end words: endsCount, endsUntil, lastDay and withEnd. The phrases in repeatField.*'s en-US words: Every year on December 3, March 3, 2027, and weekdays listed with a comma before and (Monday, Wednesday, and Friday)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "How an event repeats, as an event's form asks it: a choice named from the event's first day (does not repeat, every day, every weekday, every week on its weekday, every month on its date, every year on its day, or custom); a custom rule's every so many days, weeks, months or years and, weekly, the weekdays toggled; then when it ends (never, on a last day, or after a number of times), and the rule said in a line under it. Its value is a rule, which the calendar's repeat module turns into the times it falls on.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/calendar/RepeatField.tsx",
             "packages/core/src/components/calendar/repeat.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/repeat_field.rs (RepeatField)",
+            "examples/storybook/src/stories/forms/repeats.rs (Repeat field)"
         ]
     },
     "anatomy": {
@@ -201,7 +206,8 @@
     "rendererSpecific": {
         "sokkel-egui": [
             "RepeatRule holds until as a Day and interval as a u32 (1 for every one), and first is a Day; repeat_days gives the days a rule falls on from a first Day, and an app puts its time of day on them, where sokkel-ui's repeatDates gives Dates at the first start's time."
-        ]
+        ],
+        "sokkel-gpui": ["The weekdays in the rule are joined with an English \"and\", as no message holds a list."]
     },
     "drift": [],
     "cells": {

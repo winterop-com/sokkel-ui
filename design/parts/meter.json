@@ -10,10 +10,17 @@
             "state": "built",
             "as_of": "e14b359",
             "note": "Two rows: the label and the value, then the track in rule-heavy with the indicator over the share in whole columns."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "How much of something there is on a known scale, as a bar: a disk filled, a quota used, a battery left. With bounds the bar takes a tone: good, warning or critical.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/ui/meter.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/ui/meter.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/meter.rs (Meter)",
+            "examples/storybook/src/stories/data/readings.rs (Meter)"
+        ]
+    },
     "anatomy": {
         "container": "A row wrapping, 12 apart across and 6 down: the label and the value on the first line, the track under them across the whole width.",
         "label": "At text.action.",

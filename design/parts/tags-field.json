@@ -10,7 +10,8 @@
             "state": "built",
             "as_of": "e14b359",
             "note": "The field frame wrapping its chips and input to more rows; the suggestions a box under it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Several short values typed into one field, each a chip: Enter or a comma adds one, Backspace in an empty input takes the last off, and suggestions are offered as the viewer types.",
     "sources": {
@@ -18,6 +19,10 @@
             "packages/core/src/components/TagsField.tsx",
             "packages/core/src/components/Chip.tsx",
             "packages/core/src/components/Field.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/tags_field.rs (TagsField)",
+            "examples/storybook/src/stories/values/tags.rs (Tags field)"
         ]
     },
     "anatomy": {

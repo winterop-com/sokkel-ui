@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "In the scene crate: three-column toggles down or across, keys Q W E R."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, one pressed. Each is named in a tooltip with the key that picks it in a scene-canvas (Q, W, E, R). tools offers fewer. Inside a scene-canvas and without value it shows and sets the canvas's own tool, so the keys and the bar agree; elsewhere it holds the tool itself or follows value. sokkel-ui's TransformTools, in the scene add-on, on the core's toggle group.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/scene/src/TransformTools.shared.ts (TRANSFORM_TOOLS_WORDS, SCENE_TOOLS, TOOL_KEYS, toolOfKey)",
             "packages/core/src/components/ui/toggle-group.tsx",
             "src/stories/scene/TransformTools.stories.tsx (Scene/Transform tools: Tools, Fewer)"
+        ],
+        "sokkel-gpui": [
+            "crates/scene/src/tools.rs (TransformTools)",
+            "examples/storybook/src/stories/scene/mod.rs (Transform tools)"
         ]
     },
     "anatomy": {

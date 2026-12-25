@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "c350c86",
             "note": "As proposal c12 reads it: the area and the hue as rows of words the arrows change (a gradient is a mix), the swatches eight to a row; Down opens the picker, PageUp and PageDown step a tenth. Alpha as #rrggbbaa (c62): the percent after the hex, an alpha row in the picker, the swatch drawn whole, as a checkerboard would mix colors; the sizes xs, sm and md, one row each."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A color typed (six or three hex digits after #, or rgb(r, g, b)) or picked, kept as #rrggbb, or as #rrggbbaa with alpha: a field with a swatch of the color at its end that opens a picker of saturation and brightness, hue, alpha with alpha, and swatches.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/ColorField.tsx",
             "packages/core/src/lib/color-value.ts",
             "packages/core/src/components/entry.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/color_field.rs (ColorField, ColorPicker)",
+            "examples/storybook/src/stories/values/colors.rs (Color field)"
         ]
     },
     "anatomy": {

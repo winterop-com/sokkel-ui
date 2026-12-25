@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "bf73cac",
             "note": "As proposal c17 reads it, over the app's cells: cones and range rings stepped through cells, the rings dashed with their distances on chips, the sweep's beam turning on the app's clock and held three tenths round with motion reduced, a plain cone's fill in 24-bit and 256 colors in one wash. As the cells note reads them (c115, with the pin at dc8852e): a toned cone one wash whatever its bands, its tone's variant in its flat form (coverage-layer.<tone>.rest.container) and its edge the variant's, the primary tone among them (MapTone); a cone in a color the app gives (CoverageLayer::colors) its lines in it and no wash; opacity whole above 0 and nothing at 0; the fade over the bands and the sweep's glow not drawn (principle 21)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "What sensors cover, under the tracks: each cone a wedge from where its sensor stands, turned to its bearing and opened to its width (360 a whole disc), in its tone, fading out with distance to its range, inside a faint edge; and range rings, dashed circles at given distances round a position, each written with its distance. It answers no pointer. With sweep, a radar's beam turns round each cone: a bright leading edge with a phosphor glow fading behind it, once each period.",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/maps/src/CoverageLayer.tsx",
             "packages/maps/src/geodesy.ts (arc, destination)",
             "packages/maps/src/tone.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/maps/src/coverage.rs (CoverageLayer)",
+            "examples/storybook/src/stories/maps/layers.rs (Map coverage)"
         ]
     },
     "anatomy": {
@@ -120,7 +125,8 @@
         ],
         "sokkel-egui": [
             "egui's painter has no shader per pixel: the sweep is a mesh whose colors are worked per vertex, every 2 degrees and 6 rings behind the beam, and blended linearly between them; the leading edge has vertices of its own, so it stays sharp."
-        ]
+        ],
+        "sokkel-gpui": ["gpui has no conic gradient, so the sweep's trail is a run of thin sectors."]
     },
     "drift": [],
     "cells": {

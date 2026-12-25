@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As its cells note says; without the app's search the matches are listed flat with their path (c12), and Down moves from the search to the tree."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A field that picks from a hierarchy: a trigger that reads like a select and names the choice with its path, and a popup under it with a search over a tree. A single choice closes the popup and empties the search; multiple choice ticks checkboxes and keeps it open, the trigger listing the choices by name with their count at its end. The tree opens on the branches that lead to a choice, and in multiple choice a branch holding some but not all shows a dash. For a large hierarchy a level loads when it is first opened (kept for the next time the popup opens), and a search goes through the whole of it, listing each match with its path. unavailable shuts the rows that may not be chosen, with the reason at their end, while their branches still open. optional starts the list with a Clear row; otherwise a Clear button beside the search empties the choice. As a field it sits in parts/text-field's frame: the label, the required mark, the help and the issue mark.",
     "sources": {
@@ -32,6 +33,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/tree_select.rs (TreeSelect, TreeSelectWords)",
             "crates/core/src/widgets/tree.rs"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/tree_select.rs (TreeSelect)",
+            "examples/storybook/src/stories/forms/places.rs (Tree select)"
         ]
     },
     "anatomy": {

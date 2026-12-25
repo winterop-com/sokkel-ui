@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c17 reads it: one cell at every size, an aircraft's triangle turned in eight ways."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "What a tracked thing is, as a map draws it: its kind's shape filled in its affiliation's color and turned to its heading, so a list, a card and a task's line show a track as the map does.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/TrackGlyph.tsx", "packages/core/src/lib/tracks.ts"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/TrackGlyph.tsx", "packages/core/src/lib/tracks.ts"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/maps/track_glyph.rs (TrackGlyph)",
+            "examples/storybook/src/stories/maps/glyphs.rs (Track glyph)"
+        ]
+    },
     "anatomy": {
         "container": "A square, 48 units on a side in its own space, drawn at its size; nothing else.",
         "shape": "The kind's outline pointing north (vessel: a hull with a pointed bow; aircraft: an arrowhead with a notched tail; vehicle: a box with a point on its front; satellite: a body 10 wide with a pointed nose, between two solar panels 12 wide and 16 tall, each on an arm 5 long and 4 thick; other: a triangle), filled; a sensor is a ring 5 wide of radius 14 around a dot of radius 4.5, and never turns.",

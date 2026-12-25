@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c114): DeckPlayer, a timed deck at the narration's position with seeks on; no audio element: the app plays the narration, told by DeckEvent::Playing as k or the play button plays and pauses, and the part keeps the narration's clock in DeckPlayerState (advance moving it by the frame's milliseconds while it plays, stopping at the duration, and returning the deck's follow; a seek moving it); under the controls the narration row in the page's look: play or pause as a ghost icon button, words.narration in muted-foreground, the time 0:42 / 3:10, and the app's waveform in spark-levels (rule-heavy without one) in primary up to the position and border after it; duration and waveform. The pause glyph is its own until glyphs.json holds one."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A deck played to a narration: the deck, timed by its cues, with the core's audio player as a card under it. The player's position drives the slide and step, a key or a deck button seeks the narration, and the captions run under the slide.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/presentation/src/DeckPlayer.shared.ts",
             "packages/presentation/src/Deck.tsx",
             "packages/core/src/components/media/AudioPlayer.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/presentation/src/deck_player.rs (DeckPlayer)",
+            "examples/storybook/src/stories/deck/decks.rs (Deck player)"
         ]
     },
     "anatomy": {
@@ -63,7 +68,8 @@
         ],
         "sokkel-tui": [
             "A terminal has no audio element: DeckPlayer keeps the narration's clock (DeckPlayerState, advance) and tells the app to play or pause (DeckEvent::Playing), and the app plays the sound and follows the clock (proposal c114)."
-        ]
+        ],
+        "sokkel-gpui": ["The app plays the sound; the part keeps the clock."]
     },
     "states": {"rest": {"means": "The slide on the stage."}},
     "keyboard": [

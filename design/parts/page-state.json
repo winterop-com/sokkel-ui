@@ -10,7 +10,8 @@
             "as_of": "9bb6d83",
             "note": "Loading, refused, missing, not answering, a part refused and empty, framed or not, both tones, the diagnostic with code chips, the problems with a hanging indent, Try again with its arrow, words; the mark at 10, headingLevel as an AccessKit heading level, loading said politely, failure said as an alert (status for warning)."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
+        "sokkel-tui": {"state": "built", "as_of": "64f4b19"},
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The states a read lands in, kept distinct all the way to the screen: loading, failed, empty, and the content. A failure is headed by what the server answered, with its diagnostic and the problems it named under the heading and Try again; a failed read of secondary data is a warning about part of the page. Drawn in a box of its own, or unframed inside a panel.",
     "sources": {
@@ -22,6 +23,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/page.rs (PageState, PageStateTone, PageStateWords)",
             "examples/storybook/src/stories/page.rs (Patterns/Page state)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/page_state.rs (PageState)",
+            "examples/storybook/src/stories/frame/notices.rs (Page state)"
         ]
     },
     "anatomy": {
@@ -253,5 +258,6 @@
             "An empty state with more than a sentence is the app's own drawing in the state's place, such as Empty; the content is the app's own drawing too.",
             "heading_level(PageStateHeading::H1 or H2) gives the heading AccessKit's heading role at that level; Plain, the default, leaves it a line."
         ]
-    }
+    },
+    "drift": []
 }

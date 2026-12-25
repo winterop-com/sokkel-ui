@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "64f4b19",
             "note": "With the header bar, the status row and the nested shade; what lies under it flattened under the scrim (T2)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A box over the page that asks or shows one thing: a title and an optional line under it, a body that scrolls when it is taller than the window allows, and a footer with Cancel and the one confirming verb at its end. The page under it is shaded and out of reach. From 768 it is a box edged in border-strong on elevation-dialog; below 768 any dialog but a ConfirmDialog is a full-screen sheet. ConfirmDialog is this dialog at its narrowest (sm, 384) and stays a box sized to its words at every width: its title is the question, its line the detail, its confirm the answer.",
     "sources": {
@@ -27,6 +28,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/overlay.rs (Dialog, ConfirmDialog, ConfirmAnswer)",
             "examples/storybook/src/stories/overlays.rs (Primitives/Overlays/Dialog)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/dialog.rs (Dialog, ConfirmDialog)",
+            "examples/storybook/src/stories/base/dialogs.rs (Dialog)"
         ]
     },
     "anatomy": {

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "e0a6987",
             "note": "Lines in braille, one series' area in blocks, stacked and stepped series, dashed references, the legend row or table; as the cells notes here say. decimals also sets the value axis' least step, one step of the last place written (1 for 0 places, 0.1 for 1), so a panel of counts writes its axis at whole figures (e0a6987)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A dashboard panel of values over time: each series a line, over a fading or solid area or alone, side by side or stacked, or in steps; a reference series dashed; a threshold scale's steps as dashed lines across, each in its color with its figure; and a legend under the chart as a row of entries or a table of each series' min, max, mean and current value. It stands in the dashboard panel's frame (parts/dashboard-panel: title, info, menu, export, expand, data view, loading, empty and failed) and draws parts/chart's line, area or step kind. The key to a threshold scale, ThresholdLegend, is drawn by the app beside it, as a list of bands or one strip.",
     "sources": {
@@ -28,6 +29,10 @@
             "packages/core/src/components/dashboard/ThresholdLegend.tsx",
             "packages/core/src/components/dashboard/thresholds.ts",
             "packages/core/src/components/dashboard/DashboardGrid.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/charts/src/panels/readings.rs (TimeSeriesPanel)",
+            "examples/storybook/src/stories/charts/panels.rs (Time series panel)"
         ]
     },
     "anatomy": {

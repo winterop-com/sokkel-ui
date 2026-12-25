@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "Groups go by their best command under fuzzy and terms, ties by rank, the app's results last; a chooser's description, tones, ranks, kinds and verbs, See all, minQuery and debounce (c14). Every row is one row as its cells note says, so wrap is not drawn; a two-line row's artwork is its icon."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One search over everything an app can do, over the page on Mod+K, which closes it again: a dialog box a third of the way down the window with the search at its top, the commands in groups under their titles (each row its icon, its label, a quiet hint or code after it, and at its end a summary, its kind or the keys that run it), the app's own search results under them, and an optional strip at its foot. Its active row wears the highlight every list of choices does. Choosing a row runs it and closes the palette. A command whose onSelect answers a promise holds the palette open and its row busy until it settles: fulfilled, the palette closes; rejected, it stays and says why under the rows. Once it has run busy-release (5 seconds) a Stop waiting row appears, and it or Escape lets the palette go, the command left to settle unheard.",
     "sources": {
@@ -37,6 +38,10 @@
             "crates/core/src/widgets/menu.rs (CommandPalette, CommandGroup, PaletteOutcome, PaletteWords, palette_shortcut, action_row)",
             "crates/core/src/widgets/commands.rs (place_commands, appearance_commands)",
             "examples/storybook/src/stories/menus.rs (Patterns/Command palette)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/palette/mod.rs (CommandPalette)",
+            "examples/storybook/src/stories/frame/palettes.rs (command palette)"
         ]
     },
     "anatomy": {

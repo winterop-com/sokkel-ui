@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c11 reads it: one row, the edge in the pad cells, a link badge a stop. kindOf is a 32-bit FNV-1a hash of the name modulo six (blue, green, jade, pink, teal, violet), a hash the spec does not name."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A short value as a chip: a state, a version, a count, a tag. Its variants say how loud it is; kind draws it in one of the six kind colors, a wash edged faintly in the color with its ink, for a categorical value a reader learns to tell apart at a glance (what sort of form a card is, which domain a code belongs to). The same value wears the same color wherever it is shown.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/ui/badge.tsx", "packages/core/src/lib/kind.ts (KIND_CHIP, kindOf)"]
+        "sokkel-ui": ["packages/core/src/components/ui/badge.tsx", "packages/core/src/lib/kind.ts (KIND_CHIP, kindOf)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/badge.rs (Badge)",
+            "examples/storybook/src/stories/data/chips.rs (Badge)"
+        ]
     },
     "anatomy": {
         "container": "The chip: 20 tall, padded 6 across and 2 down, rounded by radius-chip, a 1px edge (none but where a variant or kind draws one), text.badge, on one line; an icon, 12, before or after the words, 4 apart. As wide as its words."

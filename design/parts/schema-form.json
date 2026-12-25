@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "0b8d41c",
             "note": "SchemaForm draws the grid (two columns from 64, nested objects boxed with their legend) and the inline rows (property rows, a section per object, bare controls, a switch). Strings, long text, numbers, choices and switches, plus the vector, color (with its alpha) and slider widgets and the reference widget with loadReferences (c83); lists, records, sets of choices, maps and scalar unions as their own blocks (c81); the app's own control, field (c83); JSON for the rest. Checks are shown once a field is left or the form submitted, with Use {fix}; pattern by the regex crate, a pattern it cannot read leaving the value unchecked in the banner over the fields, the form not sent (c82). Also the marks' strip, fold, fallbacks, requiredMark, Tab, the pointer and scrolling. As its cells note reads it (c92): the form's issue mark beside a control with none of its own (a select, a bare number, a switch, a widget) a stop right after the control while an issue shows, its ring beside it, its issues' words in the status line; Enter, Space or a press opens the issue popover under it, Enter there puts the fix in and focus goes back to the control, Escape closes it."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A form drawn from a JSON Schema: a field for each property in the schema's order, labeled by its title (or its key in mono), its description as help, checked against the schema as it is filled in, each issue said by a colored edge and a mark at the end of its input. Strings, numbers, choices, switches, nested objects, lists, records, sets of choices, maps of scalars and choices of scalar types each get a control; anything else is edited as JSON. Some fields take a built-in widget the schema picks (a vector, a color, a slider, a reference). It lays its fields out as a form's grid, or as an inspector's compact rows.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/schema/SchemaForm.shared.ts",
             "packages/core/src/components/schema/MapField.tsx",
             "packages/core/src/components/schema/issues.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/schema_form/mod.rs (SchemaForm)",
+            "examples/storybook/src/stories/forms/schemas.rs (Schema form)"
         ]
     },
     "anatomy": {

@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As proposal c17 reads it: one row, the crosshair in map-selection, the release x; the view itself is the app's."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Keeps a map centered on one moving thing, such as the selected track, while it is drawn: each new position is eased to and the camera is held, and a banner in a corner says what is followed, with a button that lets it go. Dragging the map lets it go too. A map without its size yet is gone in to once it has it, and when the follow ends the map eases back to its bounds or its layers, unless the reader moved it meanwhile.",
-    "sources": {"sokkel-ui": ["packages/maps/src/MapFollow.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/maps/src/MapFollow.tsx"],
+        "sokkel-gpui": [
+            "crates/maps/src/follow.rs (MapFollow)",
+            "examples/storybook/src/stories/maps/tools.rs (Map tools)"
+        ]
+    },
     "anatomy": {
         "banner": "A chip in its corner, the top left by default: card at 95 percent, padded 8 before and 2 after, 2 down, rounded by radius-control, with the surface's elevation and a 1 ring in map-selection; a crosshair icon 14 square in map-selection, then words.following with the name in text.xs at 450, cut with an ellipsis, then an icon button (words.release, a cross) control-xs square, 6 apart."
     },

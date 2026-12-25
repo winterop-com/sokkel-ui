@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "fe1be36",
             "note": "As proposal c17 reads it and its cells note says: a track one cell with a leader for its heading, the trail in grid-dot, labels and clusters as chips; glow, halo, ripple and the trail's fade not drawn, a pulse still. Motion between reports as the cells note reads it (c104), in TrackMotion: the app hands each report with its clock's time (report) and draws the tracks where tracks gives them at its now, a frame each motion-fast until resting; a track with a speed and a heading coasting on it for at most a minute (COAST_MS) and settling onto a new report over a second (BLEND_MS) without going back, any other gliding over 600 ms (glide, the web's transition), on the sphere; the symbol a cell a step, the leader turning with it, the trail running on through the report once past it; nothing moving with motion reduced (reduced_motion), and motion off (moving) gliding every track."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Moving things on a map: each track a symbol for its kind turned to its heading, in its affiliation's color, ringed in the card color over a soft glow, its label beside it and its trail behind it fading into the past. A track with a speed and a heading keeps moving between reports and settles onto each new one; any other glides to where it is. The selected track is ringed in the selection color inside a halo that breathes, a new track appears in a ripple and a hostile one pulses. With motion reduced nothing moves but to where it was reported. Dense tracks may gather into counted clusters.",
-    "sources": {"sokkel-ui": ["packages/maps/src/TrackLayer.tsx", "packages/maps/src/layer.ts (useRenderedPoints)"]},
+    "sources": {
+        "sokkel-ui": ["packages/maps/src/TrackLayer.tsx", "packages/maps/src/layer.ts (useRenderedPoints)"],
+        "sokkel-gpui": [
+            "crates/maps/src/track.rs (TrackLayer)",
+            "examples/storybook/src/stories/maps/layers.rs (Map tracks)"
+        ]
+    },
     "anatomy": {
         "symbol": "One per track, the size option square (24 by default), pointing north at a heading of 0 and turned clockwise by the heading with the map: a hull with a pointed bow for a vessel, a notched arrowhead for an aircraft, a box with a point on its front for a vehicle, a ring round a dot for a sensor (not turned), a body with a pointed nose between two solar panels for a satellite, a triangle for any other. Filled in the affiliation's color (or its band's) with a 1.25 halo in card. With scale on it is drawn at 0.72 of the size at zoom 3 and further out, the size at zoom 6 and 1.25 of it at zoom 11 and closer in, straight between; everything measured from the size below follows it.",
         "glow": "Under each symbol, a soft circle in the symbol's color fading from its middle, fainter on a light map and the more tracks there are, so a crowded map stays calm.",
@@ -214,6 +221,9 @@
             "Selection and hover are feature state, so they stay on as the sources are told of moves.",
             "trackLegendEntries and trackCounts key the affiliations in a MapLegend; plotCourse and courseAt give a track's course and where it is drawn along it.",
             "A mark is a second symbol layer over the tracks, its images the point shapes PointLayer draws (distance fields made in code), not turned with the heading."
+        ],
+        "sokkel-gpui": [
+            "Clusters are gathered on the screen, each track not yet taken with every other within the radius, in the order given."
         ]
     },
     "drift": [

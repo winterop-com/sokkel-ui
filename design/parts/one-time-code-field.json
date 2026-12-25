@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f6995f7",
             "note": "As its cells note reads it (c68): a place its character centered in 3 columns, a group 4n + 1 columns with the places' shared edges, the minus between groups, wrapping between them; the active place's edges in ring (critical while invalid), reverse video without color, the terminal's cursor in it; the caret kept at the code's end, a character the places do not take not typed, a paste taken whole with its separators left out (any space, the hyphen, the dashes U+2010 to U+2015 and the minus sign, code_from_paste), or refused; the issues as lines below or behind the mark; reason under the label. autoFocus is the app's."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A short code typed into its places, such as the one-time code a sign-in sends: a field (parts/text-field's label, hint, description, help and issues) holding a row of places, one character each, read from one input. Digits only by default, with the number keyboard on a phone, and autocomplete one-time-code, so a phone offers the code from a message; a code pasted whole fills every place. The app's refusal (error) edges every place and is said under them.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/OneTimeCodeField.shared.ts",
             "packages/core/src/components/ui/input-otp.tsx",
             "packages/core/src/components/Field.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/one_time_code_field.rs (OneTimeCodeField)",
+            "examples/storybook/src/stories/values/codes.rs (One-time code field)"
         ]
     },
     "anatomy": {
@@ -173,6 +178,10 @@
         ],
         "sokkel-egui": [
             "egui's input asks the platform only for a text or a password keyboard (IMEPurpose), and AccessKit has no autocomplete hint, so no phone offers the code from a message or brings up its number pad; the field reads the typing, an IME's commit and a paste itself, its caret at the code's end (proposal f13)."
+        ],
+        "sokkel-gpui": [
+            "The caret stays after the last character: a character typed fills the next place, and Backspace takes the last one away."
         ]
-    }
+    },
+    "drift": []
 }

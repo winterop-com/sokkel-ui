@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "fe1be36",
             "note": "As its cells note reads it (c71): bar, two rows, the label and the time over the meter's track; ring, one row, the ring one cell by the share left; the time in the body role, critical-ink in the last critical seconds, words.ended once over, the bar then all track. The part keeps no clock: the app gives now each frame from its tick, and expired() answers true once for each end (onExpire). The ring's glyphs are glyphs.json's ring-levels."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The time left before a deadline: a bar (or a small ring) that empties by itself from start to end, and the time left as a clock writes it (0:42, 9:05, 1:02:03), in the critical tone for its last critical seconds, and quiet once the time is up, when it says so and calls onExpire once. The app gives the two moments and keeps no clock of its own.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/Countdown.tsx", "packages/core/src/components/Countdown.shared.ts"]
+        "sokkel-ui": ["packages/core/src/components/Countdown.tsx", "packages/core/src/components/Countdown.shared.ts"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/countdown.rs (Countdown)",
+            "examples/storybook/src/stories/data/walls.rs (Countdown)"
+        ]
     },
     "anatomy": {
         "container": "bar: a column, 6 apart, the label and the time on one baseline row 12 apart, then the bar. ring: one line, 8 apart, the ring, the label and the time.",

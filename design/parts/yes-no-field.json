@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "f137bfe",
             "note": "As its cells note says; disabled, the answer is told by its bold alone, the chosen option having no faded form (c12)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A question answered yes or no that may also be left unanswered: Yes and No side by side, neither chosen until one is, and Clear beside them once answered, which takes the answer back, so an optional question never has to keep a No it was not given. While unanswered it says so. A required question has no Clear, and yesOnly offers Yes alone, for a question that keeps no No. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
     "sources": {
@@ -24,7 +25,11 @@
             "packages/core/src/components/Field.tsx",
             "packages/core/src/components/ui/button.tsx"
         ],
-        "sokkel-egui": ["crates/core/src/widgets/form_fields.rs (YesNoField)"]
+        "sokkel-egui": ["crates/core/src/widgets/form_fields.rs (YesNoField)"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/yes_no_field.rs (YesNoField)",
+            "examples/storybook/src/stories/values/answers.rs (Yes no field)"
+        ]
     },
     "anatomy": {
         "field": "parts/text-field's frame around the choice: the label with its required mark, the description, the help under it, and the issue mark with its popover.",

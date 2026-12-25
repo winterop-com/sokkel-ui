@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "ComponentSection: chevron, enabled box, icon, title, more menu, folding, body and rule, off state dimmed to faint."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One component of the thing an inspector shows, such as a light or an audio source: a header with a chevron that folds the body, an optional box that turns the component on and off, the component's icon and title, and its more menu, over the component's rows. A press anywhere on the header folds it, save on the box and the menu. While the component is off its title is muted and its body dimmed, still there to edit. sokkel-ui's ComponentSection, beside InspectorSection, which stays a plain titled section.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/Inspector.tsx", "packages/core/src/components/Inspector.shared.ts"]
+        "sokkel-ui": ["packages/core/src/components/Inspector.tsx", "packages/core/src/components/Inspector.shared.ts"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/forms/component_section.rs (ComponentSection)",
+            "examples/storybook/src/stories/forms/inspector.rs (Component section)"
+        ]
     },
     "anatomy": {
         "header": "One row density.control tall on panel-ground, 4 in at each side and 6 between its pieces; a press on it, outside the box and the menu, folds the body.",

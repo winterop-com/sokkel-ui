@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "e996bdf",
             "note": "As proposal c15 reads it (no cells note): one row on card in its border-strong edge glyphs; the slide stepped in a column at a time on the app's clock, the alert swapped in whole where motion is reduced (reduced_motion); the critical pulse drawn still (principle 21)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The latest alerts in one strip, one row tall, one at a time: a dot in the alert's tone, its words cut with an ellipsis, when it happened, and its place among the alerts at the end. It moves to the next alert every interval, the new one sliding in (swapped in place where motion is reduced), and starts over after the last. It holds still while paused, under the pointer, with focus in it, and with one alert or none.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/AlertTicker.tsx", "packages/core/src/components/Dot.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/AlertTicker.tsx", "packages/core/src/components/Dot.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/alert_ticker.rs (AlertTicker)",
+            "examples/storybook/src/stories/data/walls.rs (AlertTicker)"
+        ]
+    },
     "anatomy": {
         "container": "One row 40 tall on card with a border-strong edge, rounded by radius-surface, padded 12 at its sides, text.sm in card-foreground, its pieces 12 apart and centered, clipping what leaves it. A region named by label.",
         "item": "The alert shown, taking the room left: its dot, its icon and its words, 8 apart. With onSelect it is a button as tall as the strip.",

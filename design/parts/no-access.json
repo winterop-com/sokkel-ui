@@ -14,7 +14,8 @@
             "state": "missing",
             "as_of": "042d86b",
             "note": "No no-access screen; an app draws its own outside the shell."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The full-window screen for an account that is signed in but cannot use the app, drawn outside the shell: the app's bar with its mark and name, and under it, centered in a column 448 wide at most, an icon over the title (No access) and the reason why, a card saying who is signed in, and a row with Sign out and the app's own way on, such as asking for access or a form. The row is the card's width, so an action that takes the full width (a form) is as wide as the card, with Sign out under it.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/NoAccess.shared.ts",
             "packages/core/src/components/AppBar.tsx",
             "packages/core/src/components/ui/button.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/no_access.rs (NoAccess)",
+            "examples/storybook/src/stories/frame/screens.rs (no access)"
         ]
     },
     "anatomy": {

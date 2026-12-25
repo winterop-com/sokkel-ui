@@ -14,10 +14,17 @@
             "state": "built",
             "as_of": "edd2ec6",
             "note": "Enter on a choice confirms a change, never a delete."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The question a change to a repeating event asks before it is made: does it reach this event, this and the following ones, or all of them. A small dialog (parts/dialog) names the event in its title, asks under it, lists the scopes offered as a choice list with the first chosen, and confirms with Save, or with Delete in the critical tone for a delete; Cancel makes no change.",
-    "sources": {"sokkel-ui": ["packages/core/src/components/calendar/SeriesScopeDialog.tsx"]},
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/calendar/SeriesScopeDialog.tsx"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/series_scope_dialog.rs (SeriesScopeDialog)",
+            "examples/storybook/src/stories/charts/dashboard.rs (Series scope dialog)"
+        ]
+    },
     "anatomy": {
         "dialog": "parts/dialog at its small width, a box sized to its content on a phone.",
         "choices": "A choice list: each scope a row with its radio and its name, the chosen one filled.",

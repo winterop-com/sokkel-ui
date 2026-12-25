@@ -10,7 +10,8 @@
             "as_of": "d501ba6",
             "note": "Drawn: the 896 by 704 box held to the window, the head with its close (and Back) at density.control-sm, a finger on a phone, the column with search, group titles and entries (a focus ring, the foreground under the pointer), the pane with headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back (phone_start); the search narrows the column to the sections with a match and the pane to the shown section's matching rows, held by the dialog or by the app (proposal f6); Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope); every word the spec names. Settings is open state the app holds, not a route, and going back is the app's back stack (proposal f49)."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19"}
+        "sokkel-tui": {"state": "built", "as_of": "64f4b19"},
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "An app's preferences as one large dialog over the page it was opened from, on its own route (principle 9): a head with the title and a close; the sections in a column under their group titles, with a search over every setting at its top; the shown section's rows beside it, scrolling on their own; and a footer with Reset to defaults for the shown section, a note that changes are kept as they are made, and Done. Below 768 it fills the screen, and the column is a list of sections to go into.",
     "sources": {
@@ -26,6 +27,10 @@
         "sokkel-egui": [
             "crates/core/src/widgets/settings.rs (SettingsDialog, SettingsSection, SettingsWords, SettingsOutcome, setting_row, setting_row_found_by)",
             "examples/storybook/src/stories/settings.rs (Patterns/Settings dialog)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/frame/settings_dialog.rs (SettingsDialog)",
+            "examples/storybook/src/stories/frame/screens.rs (settings dialog)"
         ]
     },
     "anatomy": {
@@ -360,7 +365,8 @@
             "Unless the app holds the search, the dialog holds it and clears it on closing.",
             "A section's rows are drawn by the app's code (setting_row), so while the search holds words the dialog learns which sections match by calling each section's rows once more, unseen, counting the rows the search keeps: the app's row code runs twice a frame then (proposal f6).",
             "theme_settings draws the appearance rows every app shares."
-        ]
+        ],
+        "sokkel-gpui": ["Which section is open is the app's state; there is no route."]
     },
     "drift": []
 }

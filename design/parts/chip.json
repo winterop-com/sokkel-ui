@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "ebfa6e0",
             "note": "As proposal c11 reads it, with the remove and the selected chip, at sm and md; absent's dashed edge drawn whole in border-strong. Its own dropdown menu under the chip (c61). A status chip (Chip::status) wears the variant index.json's statuses name, with no selected paint and no remove button."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A short value as a chip: a tag on a job, a state that has no run color, a value that is absent. Its tone says how it reads: neutral, a semantic color's wash with its own ink, outline (a hairline edge) or absent (dashed, muted). hue gives it a category's color instead, from the chart palette or a kind color. It may be a button (onSelect, a toggle with selected), a link (href), a menu's trigger (menu), and may end in a remove button (onRemove). No press on it reaches a row or a card around it. A badge says how loud a value is; a chip is a value that can be pressed, chosen, removed or opened. A status chip (sokkel-ui's StatusChip) is a chip that says a state: its status's paint is the chip variant index.json's `statuses` name for its color (`chip`), a tone for good, critical, warning, info and neutral, else the run color's own `status-*` variant, its wash at 15 percent behind its ink (skipped a dashed edge at 50).",
     "sources": {
@@ -22,6 +23,10 @@
             "packages/core/src/components/Chip.tsx",
             "packages/core/src/lib/kind.ts (KIND_CHIP)",
             "packages/core/src/components/StatusChip.tsx (CHIP)"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/chip.rs (Chip)",
+            "examples/storybook/src/stories/data/chips.rs (Chip)"
         ]
     },
     "anatomy": {

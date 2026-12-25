@@ -14,11 +14,16 @@
             "state": "built",
             "as_of": "6c966a1",
             "note": "As its cells note reads it (c109): StatementSlide, the kicker centered; the figure in block figures three rows tall (glyphs.json's figure-glyphs) in the statistic role and statement-slide.base.rest.figure's ink, its words bold on one row where a character has no block form, it is wider than the frame, or in ASCII; the statement bold, balanced over four fifths of the frame, the detail plain over three quarters, centered both ways 16 px apart."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "One thing said large, centered on the stage: a statement at the display size, or a big number in the accent at two and a half times the display size with the statement under it at the stat size, and a muted detail line.",
     "sources": {
-        "sokkel-ui": ["packages/presentation/src/StatementSlide.tsx", "packages/presentation/src/slide-look.ts"]
+        "sokkel-ui": ["packages/presentation/src/StatementSlide.tsx", "packages/presentation/src/slide-look.ts"],
+        "sokkel-gpui": [
+            "crates/presentation/src/slides/statement.rs (StatementSlide)",
+            "examples/storybook/src/stories/deck/slides.rs (Slides)"
+        ]
     },
     "anatomy": {
         "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines centered both ways, 16 apart, the text centered.",

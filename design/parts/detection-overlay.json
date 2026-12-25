@@ -10,7 +10,8 @@
             "state": "built",
             "as_of": "31a6c59",
             "note": "Drawn as its cells note says over the app's picture: box, brackets, marker, one-row tags, the selected in box.heavy with its wash where no picture is drawn, the rest in steppedBack; focus is the tag in reverse video. The trail is left out. A track color's stepped-back form and selected wash are primary's, as C10 decides."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "What a finder sees in a video, drawn over the picture: each detection's box at the moment shown, with a tag saying what it is and how sure the finder was, in its affiliation's track color, moving with the video frame by frame. The app finds the detections and hands them in as samples; the overlay never looks at the picture.",
     "sources": {
@@ -18,6 +19,10 @@
             "packages/core/src/components/DetectionOverlay.tsx",
             "packages/core/src/lib/detections.ts",
             "packages/core/src/components/media/video-picture.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/media/src/detection_overlay.rs (DetectionOverlay)",
+            "examples/storybook/src/stories/media/detections.rs (Detection overlay)"
         ]
     },
     "anatomy": {

@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "1b687af",
             "note": "As proposal c15 reads it and its cells note says: the legend and ruler ruled under, the legend's entries wrapping onto further rows (4 px between lines is no row) with the hint at the end of their last row or on a row of its own, the ruler and lanes under however many rows it takes; runs on the name's row, the handle and its drag by whole columns; Left and Right shift a snap, and a tick's step on Shift with an arrow where the terminal reports it and on PageDown and PageUp (the cell rule). timeZone by its IANA name from the system's zone database (jiff), the system's own when left out; a step of a day lands on the zone's midnight across a change of its clock."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "Jobs and their runs along one time axis, in a box on the card: a legend of the states the runs show, a ruler of ticks that fit the width on the time zone's clock, and a lane per job, its name and a detail line at the start and its runs where they fell, each a mark in its state's color (a bar as long as it took when it has an end), runs still to come hollow, a line at the current time across every lane. A lane is chosen by a press on its name or anywhere in its track, drawn raised; with onShift the chosen lane's upcoming runs drag sideways as one, snapped, a card at the pointer saying how far, and the arrow keys move them from the keyboard. The runs stay where they are until the app moves them. A total lane, such as how many run at once, closes the list.",
     "sources": {
@@ -25,6 +26,10 @@
             "packages/core/src/components/Dot.tsx",
             "packages/core/src/components/StatusProvider.tsx",
             "packages/core/src/lib/dates.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/run_timeline.rs (RunTimeline)",
+            "examples/storybook/src/stories/data/timelines.rs (RunTimeline)"
         ]
     },
     "anatomy": {
@@ -292,6 +297,9 @@
             "The shift is said to a screen reader (words.shifted, polite); the handle names its keys in aria-keyshortcuts, the name its state in aria-pressed.",
             "A tick's label and a time are written with Intl.DateTimeFormat in locale and timeZone; a shift's amount by formatShift: signed, in days, hours and minutes, 0m when nothing. A date and a time written together are written apart, each in the locale's words and order, and joined by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari.",
             "The card's words follow the drag through a store, as the drag engine draws the card once."
+        ],
+        "sokkel-gpui": [
+            "gpui does not tell a finger from a pointer, so a finger drags at once, with no hold before it."
         ]
     },
     "drift": [],

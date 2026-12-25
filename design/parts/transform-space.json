@@ -10,7 +10,8 @@
             "as_of": "f2f85ae",
             "note": "TransformSpace is in the add-on crate sokkel-egui-scene: one toggle with the globe and World, or the box and Local (pressed, muted), switched by a click, Enter or Space, its tooltip naming it; the sm and md sizes, value, defaultValue and onValueChange, and the canvas's space when drawn over a SceneCanvas."
         },
-        "sokkel-tui": {"state": "built", "as_of": "e996bdf", "note": "World or Local button, in the scene crate."}
+        "sokkel-tui": {"state": "built", "as_of": "e996bdf", "note": "World or Local button, in the scene crate."},
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "The switch between world and local axes for a viewport's handles: one button that says which is in use, World with a globe or Local with a box, and switches to the other when pressed; drawn pressed while local. Inside a scene-canvas and without value it shows and sets the canvas's space; elsewhere it holds the space itself or follows value. sokkel-ui's TransformSpace, in the scene add-on, on the core's toggle.",
     "sources": {
@@ -19,6 +20,10 @@
             "packages/scene/src/TransformSpace.shared.ts (TRANSFORM_SPACE_WORDS, TransformSpaceValue)",
             "packages/core/src/components/ui/toggle.tsx",
             "src/stories/scene/TransformTools.stories.tsx (Scene/Transform tools: Space)"
+        ],
+        "sokkel-gpui": [
+            "crates/scene/src/tools.rs (TransformSpace)",
+            "examples/storybook/src/stories/scene/mod.rs (Transform space)"
         ]
     },
     "anatomy": {

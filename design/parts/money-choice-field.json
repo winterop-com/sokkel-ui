@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "As its cells note reads it (c66): the text field's frame, the choices as the segmented control at md with fill (c43), each sum written with trim, then Other; with Other the money field under the choices, a blank row apart at regular and none at compact, labeled words.amount; Enter or Space on Other moving the focus into it, Tab running on into it and Shift+Tab back to Other."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A sum of money chosen from a few or typed: the sums offered as one parts/segmented choice and Other last, which opens a parts/money-field under the choices with the focus in it. The value is in minor units either way; nothing is chosen until a press unless a value is given.",
     "sources": {
@@ -23,6 +24,10 @@
             "packages/core/src/components/MoneyChoiceField.shared.ts",
             "packages/core/src/components/MoneyField.tsx",
             "packages/core/src/components/Segmented.tsx"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/money_choice_field.rs (MoneyChoiceField)",
+            "examples/storybook/src/stories/values/sums.rs (Money field)"
         ]
     },
     "anatomy": {

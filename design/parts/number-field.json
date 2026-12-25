@@ -14,7 +14,8 @@
             "state": "built",
             "as_of": "d7c4a6c",
             "note": "NumberField: prefix and suffix, stepper shut at its bound, Up/Down (x10 with Shift), PageUp/PageDown, typed text read at once, bounds with Use {bound}, integer, NumberFormat, scrub by the label, bare, sizes, read only, disabled; places, a number with more decimals said with numberField.places (numberField.whole at 0) and not taken; the bound in under, over and use written another way where a part built on it asks (money-field's sums)."
-        }
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
     "summary": "A number typed in, written in one format with its unit before or after it, held to its places of decimals, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
     "sources": {
@@ -26,6 +27,10 @@
             "packages/core/src/lib/numbers.ts",
             "packages/core/src/hooks/use-scrub.ts",
             "packages/core/src/hooks/use-scrub.shared.ts"
+        ],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/values/number_field.rs (NumberField)",
+            "examples/storybook/src/stories/values/numbers.rs (Number field)"
         ]
     },
     "anatomy": {
