@@ -5,9 +5,9 @@
     "status": "stable",
     "renderers": {
         "sokkel-ui": {
-            "state": "built",
-            "as_of": "f342624",
-            "note": "Drawn from the spec, busy among its states, and a text area sent by Enter or by Mod+Enter."
+            "state": "partial",
+            "as_of": "ce337be",
+            "note": "Drawn from the spec, busy among its states: TextField busy holds the value read only with Field's spinner at the control's end, before the issue mark. What this round adds is built in the same round."
         },
         "sokkel-egui": {
             "state": "partial",

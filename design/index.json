@@ -433,6 +433,7 @@
         {"id": "map-coordinates", "file": "parts/map-coordinates.json", "status": "stable"},
         {"id": "map-follow", "file": "parts/map-follow.json", "status": "stable"},
         {"id": "map-go-to", "file": "parts/map-go-to.json", "status": "stable"},
+        {"id": "map-middle", "file": "parts/map-middle.json", "status": "preview"},
         {"id": "map-area", "file": "parts/map-area.json", "status": "stable"},
         {"id": "map-layer-toggle", "file": "parts/map-layer-toggle.json", "status": "stable"},
         {"id": "map-note", "file": "parts/map-note.json", "status": "stable"},

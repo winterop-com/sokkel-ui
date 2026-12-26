@@ -4,7 +4,11 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "f342624"},
+        "sokkel-ui": {
+            "state": "partial",
+            "as_of": "bc89900",
+            "note": "The caps and the row are there; a sequence and a shortcut's own names are the caller's (drift). What this round adds is built in the same round."
+        },
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {
             "state": "missing",
@@ -14,13 +18,7 @@
         "sokkel-gpui": {"state": "built", "as_of": "2416157"}
     },
     "summary": "The keys to press, each as a small cap: the keys of one press side by side, and the presses of a sequence with then between them. For a row of a list, a foot that says what a key does, a tooltip or a help page.",
-    "sources": {
-        "sokkel-ui": [
-            "packages/core/src/components/KeyCaps.tsx",
-            "packages/core/src/components/ui/kbd.tsx",
-            "packages/core/src/lib/keys.ts"
-        ]
-    },
+    "sources": {"sokkel-ui": ["packages/core/src/components/ui/kbd.tsx"]},
     "anatomy": {
         "container": "The caps in a row, 4 apart, never wrapping and never shrinking.",
         "cap": "One key: 20 tall and at least as wide, 4 across, its name centered. A longer name (Space, Ctrl) makes it wider.",

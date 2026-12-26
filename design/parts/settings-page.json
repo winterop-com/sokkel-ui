@@ -4,7 +4,11 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "f342624"},
+        "sokkel-ui": {
+            "state": "partial",
+            "as_of": "0928268",
+            "note": "Its rows, list and reset are parts/settings-dialog's; the page itself is built in the same round."
+        },
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {
             "state": "missing",
@@ -14,14 +18,7 @@
         "sokkel-gpui": {"state": "built", "as_of": "2416157"}
     },
     "summary": "An app's settings filling the room they are given, such as a window of their own: parts/settings-dialog's sections, search, rows and reset without a box or a backdrop, with an optional head and a foot. Its rows are dense and gathered in a card. A setting, a dense row and the card can each be drawn by themselves too.",
-    "sources": {
-        "sokkel-ui": [
-            "packages/core/src/components/SettingsPage.tsx",
-            "packages/core/src/components/settings-parts.tsx",
-            "packages/core/src/components/SettingCard.tsx",
-            "packages/core/src/components/SettingRow.tsx"
-        ]
-    },
+    "sources": {},
     "anatomy": {
         "container": "All the room it is given, on the page's ground.",
         "head": "With head: 48 tall over it all, ruled along its foot, the title in it. In a narrow page, inside a section, there is always a head, with Back before the title.",
