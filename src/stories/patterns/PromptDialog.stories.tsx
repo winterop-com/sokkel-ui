@@ -149,3 +149,25 @@ export const Failed: StoryObj = {
         )
     },
 }
+
+/** `destructive`: the reason for a job's removal, which cannot be undone. */
+export const Destructive: StoryObj = {
+    render: function Render() {
+        const [open, setOpen] = useState(true)
+        return (
+            <Behind action="Remove job" onAction={() => setOpen(true)}>
+                <PromptDialog
+                    open={open}
+                    onOpenChange={setOpen}
+                    title="Remove nightly-export"
+                    description="Its runs and their logs are removed with it."
+                    label="Reason"
+                    defaultValue="sync-inventory replaces it"
+                    destructive
+                    onSubmit={() => undefined}
+                    words={{ submit: 'Remove job' }}
+                />
+            </Behind>
+        )
+    },
+}

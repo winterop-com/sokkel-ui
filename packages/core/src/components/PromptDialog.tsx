@@ -45,6 +45,8 @@ export interface PromptDialogProps {
     mono?: boolean
     /** Permits an empty value. By default, Submit is disabled while the field is empty. */
     allowEmpty?: boolean
+    /** The submit deletes something or cannot be undone. Submit then has the destructive look. */
+    destructive?: boolean
     /**
      * Returns why the value is refused, or nothing. The issue is under the field, and shows after a
      * person types something or presses Submit. While there is an issue, Submit is disabled.
@@ -93,6 +95,7 @@ export function PromptDialog({
     secret = false,
     mono = false,
     allowEmpty = false,
+    destructive = false,
     validate,
     onSubmit,
     busy: held = false,
@@ -160,7 +163,7 @@ export function PromptDialog({
             phone="fit"
             title={title}
             description={description}
-            confirm={{ label: words.submit, busyLabel: words.submitting, busy, why, onConfirm: submit }}
+            confirm={{ label: words.submit, busyLabel: words.submitting, busy, why, destructive, onConfirm: submit }}
             status={said === null || said === undefined ? undefined : <ProblemLine>{said}</ProblemLine>}
             words={{ cancel: words.cancel }}
         >
