@@ -1,0 +1,69 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "key-caps",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {
+            "state": "partial",
+            "as_of": "bc89900",
+            "note": "The caps and the row are there; a sequence and a shortcut's own names are the caller's (drift). What this round adds is built in the same round."
+        },
+        "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
+        "sokkel-tui": {
+            "state": "missing",
+            "as_of": "86b0984",
+            "note": "No key caps an app can draw by themselves; the command palette draws its own."
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
+    },
+    "summary": "The keys to press, each as a small cap: the keys of one press side by side, and the presses of a sequence with then between them. For a row of a list, a foot that says what a key does, a tooltip or a help page.",
+    "sources": {"sokkel-ui": ["packages/core/src/components/ui/kbd.tsx"]},
+    "anatomy": {
+        "container": "The caps in a row, 4 apart, never wrapping and never shrinking.",
+        "cap": "One key: 20 tall and at least as wide, 4 across, its name centered. A longer name (Space, Ctrl) makes it wider.",
+        "then": "words.then between two presses of a sequence, 6 from each, in the caps' ink."
+    },
+    "standsOn": {"default": "background"},
+    "alsoStandsOn": {"default": ["popover", "card"]},
+    "options": {
+        "names": {
+            "type": "rows",
+            "does": "The keys of one press, by the names the app gives, one cap each: any text, such as ⌥ and Space, or ↑. next gives the names of a second press, after words.then.",
+            "sokkel-ui": "names, next; KbdGroup around Kbd children draws one press by itself"
+        },
+        "keys": {
+            "type": "text",
+            "does": "In place of names: a shortcut as the renderer writes one (mod-k, g d), named as the platform's keyboard writes its keys: ⌘ on a Mac and Ctrl elsewhere.",
+            "sokkel-ui": "a shortcut as useShortcuts binds it: { key: 'k', mod: true }, or { key: 'g', next: 'd' }"
+        }
+    },
+    "sizes": {
+        "container": {"gap": 4},
+        "cap": {"height": 20, "minWidth": 20, "padX": 4, "text": "text.badge", "radius": "radius-sm"},
+        "then": {"padX": 6, "text": "text.help"}
+    },
+    "states": {"rest": {"means": "As drawn. It is never pressed and takes no focus."}},
+    "pieces": {
+        "cap": {"rest": {"ground": "muted", "ink": "muted-foreground", "radius": "radius-sm", "text": "text.badge"}},
+        "then": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
+    },
+    "keyboard": [],
+    "words": {"then": "then"},
+    "messages": {"then": {"id": "shortcutsDialog.sequence", "en": "then"}},
+    "appText": {"names": "Each key's name, where the app gives names."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "KeyCaps takes names and next, or a shortcut as useShortcuts binds it (keys). The shortcuts dialog and the command palette draw their keys with it.",
+            "Kbd is one cap and KbdGroup one press, for an app that draws its own row."
+        ],
+        "sokkel-gpui": ["KeyCaps::new takes names and KeyCaps::shortcut a shortcut as Shortcut::new does."]
+    },
+    "cells": {
+        "rows": 1,
+        "gap": 1,
+        "width": "Each name's width and a column at either side.",
+        "pieces": {"cap": {"rows": 1, "padX": 1, "note": "The name on muted."}},
+        "glyphs": []
+    }
+}

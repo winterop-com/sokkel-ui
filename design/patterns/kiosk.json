@@ -176,10 +176,14 @@
             "The frame is a container (@container) and changes at @3xl, 48rem of its own width.",
             "The stage's content is laid over the stage's box (absolute, inset 0) as a column whose children each take the room, so a map needs no height of its own.",
             "The frame is h-full: its parent gives it a height, such as h-svh for a whole screen.",
-            "The foot is sticky at the bottom of the frame's scroller, on bg-background, reaching over the gap before it and the padding under it (negative margins given back as padding, at 12 and 16 from @3xl), so nothing moves where everything fits."
+            "The foot is sticky at the bottom of the frame's scroller, on bg-background, reaching over the gap before it and the padding under it (negative margins given back as padding, at 12 and 16 from @3xl), so nothing moves where everything fits.",
+            "useWakeLock(active) keeps the screen awake while the page is in view, and answers whether the browser lets it; the app calls it beside the kiosk."
         ],
         "sokkel-egui": [
             "figures takes Stat values (Vec<Stat>) and draws each as a tile through StatTiles, in the anatomy's columns; the pressed one comes back as KioskResponse.figure."
+        ],
+        "sokkel-gpui": [
+            "awake() keeps the screen awake while the kiosk is drawn and its window is in view, and lets it sleep again once either ends; keep_awake does it for any other view, such as a status wall alone, and answers how far the system goes: on macOS the screen, elsewhere the computer only."
         ]
     },
     "drift": []

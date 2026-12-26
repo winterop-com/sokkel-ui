@@ -42,8 +42,8 @@ export type CommandRootProps = DivProps & {
     loop?: boolean
     /** Leaves the active row to the keys alone, never to the pointer. */
     disablePointerSelection?: boolean
-    /** Ctrl+N and Ctrl+J move down, Ctrl+P and Ctrl+K up. On by default. */
-    vimBindings?: boolean
+    /** Ctrl+N and Ctrl+J move down, Ctrl+P and Ctrl+K up, on by default; `np` takes Ctrl+N and Ctrl+P alone. */
+    vimBindings?: boolean | 'np'
 }
 
 export type CommandEmptyProps = DivProps
@@ -421,14 +421,14 @@ function CommandRoot({ ref: forwardedRef, ...props }: CommandRootProps & { ref?:
                 switch (event.key) {
                     case 'n':
                     case 'j':
-                        if (vimBindings && event.ctrlKey) move(event, 1)
+                        if (vimBindings && event.ctrlKey && (event.key === 'n' || vimBindings !== 'np')) move(event, 1)
                         break
                     case 'ArrowDown':
                         move(event, 1)
                         break
                     case 'p':
                     case 'k':
-                        if (vimBindings && event.ctrlKey) move(event, -1)
+                        if (vimBindings && event.ctrlKey && (event.key === 'p' || vimBindings !== 'np')) move(event, -1)
                         break
                     case 'ArrowUp':
                         move(event, -1)
@@ -573,7 +573,7 @@ function CommandInput({ ref, ...props }: CommandInputProps & { ref?: React.Ref<H
             spellCheck={false}
             aria-autocomplete="list"
             role="combobox"
-            aria-expanded={true}
+            aria-expanded={etc['aria-expanded'] ?? true}
             aria-controls={context.listId}
             aria-labelledby={context.labelId}
             aria-activedescendant={selectedItemId}

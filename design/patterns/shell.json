@@ -293,6 +293,11 @@
             "A route change may move focus to the new page's heading as the frame sees fit; the wait is the renderer's own.",
             "The app hands Shell::keys its bindings each frame and the shell hears them once the page has drawn, so a control that took a key for itself (a field, a list's arrows) has it first; the ids of those that ran come back in a list the app answers in the same frame. Under an overlay is egui's modal layer (a dialog, the palette), an open popup, or the shell's own sheet and drawer (proposal f53).",
             "The panel strip learns its tabs from the side panel, drawn unseen where the sheet would stand while the sheet is down; the strip first stands the frame after, that frame laid out again, and a tab chosen there reaches the panel's active tab on its next pass. Every tab of the strip is a Tab stop, the arrows, Home and End moving between them (proposal f54)."
+        ],
+        "sokkel-gpui": [
+            "Shell::panel_held_by takes a PanelHandle of the app's in place of an open flag: the column as the reader left it, kept while the window is narrow, and the sheet, which is shut as the window crosses breakpoint-lg and on a change of route. A command of the app's turns the one that shows and asks whether it is open and whether it is a sheet; the app observes the handle to keep the column between runs. A screen's own panel is not held by it.",
+            "set_window_phone says for one window whether it is drawn as a phone's, over set_phone, which says it for the app: a small window on a desktop is narrow and no phone.",
+            "hangs_open says whether a list, a menu, a popover, a sheet or a dialog is open in a window, so an app that hears Escape before its controls do knows the key is theirs."
         ]
     },
     "drift": []

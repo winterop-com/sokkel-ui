@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Command, CornerDownLeft } from 'lucide-react'
 
+import { KeyCaps } from '@winterop-com/sokkel-ui/KeyCaps'
 import { Kbd, KbdGroup } from '@winterop-com/sokkel-ui/primitives/kbd'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { Specimen } from '../fixtures/Specimen'
@@ -38,6 +39,26 @@ export const Variants: StoryObj = {
                         <CornerDownLeft />
                     </Kbd>
                 </KbdGroup>
+            </Specimen>
+        </Row>
+    ),
+}
+
+/** `KeyCaps`: one press by its keys' names, a sequence with then between its presses, and a shortcut named as it is bound. */
+export const Presses: StoryObj = {
+    render: () => (
+        <Row gap="xl" align="end" wrap>
+            <Specimen label="names">
+                <KeyCaps names={['⌥', 'Space']} />
+            </Specimen>
+            <Specimen label="sequence">
+                <KeyCaps names={['G']} next={['R']} />
+            </Specimen>
+            <Specimen label="bound shortcut">
+                <KeyCaps keys={{ key: 'k', mod: true }} />
+            </Specimen>
+            <Specimen label="bound sequence">
+                <KeyCaps keys={{ key: 'g', next: 'j' }} />
             </Specimen>
         </Row>
     ),

@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 
 import { useRegisteredShortcuts } from '../hooks/use-shortcuts'
 import { shortcutGroups, type ShortcutGroup } from '../lib/shortcut-groups'
+import { KeyCaps } from './KeyCaps'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
-import { Kbd, KbdGroup } from './ui/kbd'
 import { useWords } from '../lib/words'
 import { SHORTCUTS_DIALOG_PART } from './ShortcutsDialog.shared'
 
@@ -24,17 +24,6 @@ export interface ShortcutsDialogWords {
 }
 
 const NONE: readonly ShortcutGroup[] = []
-
-/** The keys of one press, held together. */
-function Keys({ keys }: { keys: readonly string[] }) {
-    return (
-        <KbdGroup>
-            {keys.map((key, index) => (
-                <Kbd key={`${index}-${key}`}>{key}</Kbd>
-            ))}
-        </KbdGroup>
-    )
-}
 
 export interface ShortcutsDialogProps {
     open: boolean
@@ -74,14 +63,8 @@ export function ShortcutsDialog({ open, onOpenChange, groups = NONE, words: give
                                         className="flex items-center justify-between gap-4"
                                     >
                                         <dt className="text-sm">{shortcut.action}</dt>
-                                        <dd className="flex shrink-0 items-center gap-1.5">
-                                            <Keys keys={shortcut.keys} />
-                                            {shortcut.next !== undefined && (
-                                                <>
-                                                    <span className="text-xs text-muted-foreground">{words.sequence}</span>
-                                                    <Keys keys={shortcut.next} />
-                                                </>
-                                            )}
+                                        <dd className="flex shrink-0 items-center">
+                                            <KeyCaps names={shortcut.keys} next={shortcut.next} words={{ sequence: words.sequence }} />
                                         </dd>
                                     </div>
                                 ))}

@@ -158,7 +158,7 @@ function Palette({
     filter?: PaletteFilter
     foot?: PaletteFoot
     search?: PaletteSearch
-} & Pick<CommandPaletteProps, 'width' | 'description' | 'wrap'>) {
+} & Pick<CommandPaletteProps, 'width' | 'description' | 'wrap' | 'trail' | 'onBack'>) {
     const [open, setOpen] = useState(initial)
     const show = useCallback(() => setOpen(true), [])
     usePaletteShortcut(show)
@@ -594,5 +594,140 @@ export const ScreenCommands: StoryObj = {
                 <RunPage />
             </Shell>
         </TooltipProvider>
+    ),
+}
+
+/** What a launcher lists, in the order the app gives it; a job goes on to its runs on Tab. */
+const launched = (runsOf: (job: string) => void): PaletteGroup[] => [
+    {
+        title: 'Jobs',
+        commands: [
+            {
+                id: 'nightly-export',
+                label: 'nightly-export',
+                icon: Workflow,
+                hint: 'harbor',
+                meta: 'failed 02:00',
+                metaTone: 'critical',
+                verb: 'Open',
+                onSelect: () => undefined,
+                tab: { verb: 'Runs', run: () => runsOf('nightly-export') },
+            },
+            {
+                id: 'sync-inventory',
+                label: 'sync-inventory',
+                icon: Workflow,
+                hint: 'juniper',
+                meta: '4m 12s',
+                onSelect: () => undefined,
+                tab: { verb: 'Runs', run: () => runsOf('sync-inventory') },
+            },
+        ],
+    },
+    {
+        title: 'Pages',
+        kind: 'Page',
+        commands: [
+            { id: 'runs', label: 'Runs', icon: Play, keys: ['G'], next: ['R'], onSelect: () => undefined },
+            { id: 'schedules', label: 'Schedules', icon: CalendarClock, keys: ['G'], next: ['S'], onSelect: () => undefined },
+            { id: 'people', label: 'People', icon: Users, onSelect: () => undefined },
+        ],
+    },
+]
+
+const RUNS_OF_JOB: PaletteGroup[] = [
+    {
+        title: '',
+        commands: [
+            {
+                id: 'run-1',
+                label: 'Today 02:00',
+                icon: ScrollText,
+                code: '01a1a5c6',
+                meta: 'failed',
+                metaTone: 'critical',
+                onSelect: () => undefined,
+            },
+            { id: 'run-2', label: 'Yesterday 02:00', icon: ScrollText, code: '01a1a5b9', meta: '4m 31s', onSelect: () => undefined },
+            { id: 'run-3', label: 'Thursday 02:00', icon: ScrollText, code: '01a1a59e', meta: '4m 08s', onSelect: () => undefined },
+        ],
+    },
+]
+
+/** A launcher's window: the palette fills it, and the window would stand as tall as `onHeight` says. */
+function Launcher({ job, startFolded = false, ...palette }: { job?: string; startFolded?: boolean } & Partial<CommandPaletteProps>) {
+    const [step, setStep] = useState(job)
+    const [folded, setFolded] = useState(startFolded)
+    const [height, setHeight] = useState<number>()
+    return (
+        <Stack gap="none" className="h-svh bg-background">
+            <div style={{ height }} className="max-h-full min-h-0">
+                <CommandPalette
+                    key={step}
+                    open
+                    inPage
+                    onOpenChange={() => undefined}
+                    groups={step === undefined ? launched(setStep) : RUNS_OF_JOB}
+                    filter={step === undefined ? 'fuzzy' : 'given'}
+                    trail={
+                        step === undefined
+                            ? undefined
+                            : [
+                                  { label: step, icon: Workflow },
+                                  { label: 'Runs', icon: Play },
+                              ]
+                    }
+                    onBack={() => setStep(undefined)}
+                    onHeight={setHeight}
+                    folded={folded}
+                    onFoldedChange={setFolded}
+                    mark={<TidevannMark />}
+                    foot={{ name: 'Tidevann', hints: [{ label: 'Actions', keys: ['⌘', '.'] }] }}
+                    words={{ placeholder: 'Search jobs, runs and people' }}
+                    {...palette}
+                />
+            </div>
+        </Stack>
+    )
+}
+
+/**
+ * The palette as the whole of a launcher's window (`inPage`): the search is its head, with the app's
+ * mark, and no box or shade stands round it. Enter opens a job and Tab goes on to its runs (`tab`),
+ * as the foot says beside the app's own key (`foot.hints`).
+ */
+export const InPage: StoryObj = { name: 'Launcher', render: () => <Launcher /> }
+
+/**
+ * One step on (`trail`): what was chosen stands over the runs, a line saying what they are of under
+ * it (`trailDetail`). Escape, or Backspace in the empty search, goes back.
+ */
+export const LauncherTrail: StoryObj = {
+    name: 'Launcher trail',
+    render: () => <Launcher job="nightly-export" trailDetail="Every night at 02:00 UTC, in harbor. The last run failed at upload." />,
+}
+
+/** The search alone (`folded`) until an arrow, Enter or Tab asks for the rest. */
+export const LauncherFolded: StoryObj = { name: 'Launcher folded', render: () => <Launcher startFolded /> }
+
+/** The app at work on what was asked (`working`): a spinner in the mark's place, over a search that matches nothing yet. */
+export const LauncherWorking: StoryObj = {
+    name: 'Launcher working',
+    render: () => <Launcher working filter="given" groups={[]} defaultQuery="orders" words={{ empty: 'Looking for orders' }} />,
+}
+
+/** The trail over the page too, in a palette that stands as a dialog. */
+export const Trail: StoryObj = {
+    render: () => (
+        <Palette
+            initial
+            groups={RUNS_OF_JOB}
+            trail={[
+                { label: 'nightly-export', icon: Workflow },
+                { label: 'Runs', icon: Play },
+            ]}
+            onBack={() => undefined}
+            foot={{ mark: <TidevannMark />, name: 'Tidevann' }}
+        />
     ),
 }

@@ -1,0 +1,135 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "hotkey-field",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {
+            "state": "missing",
+            "as_of": "f342624",
+            "note": "Native only: a browser cannot hear keys pressed in other programs, so there is no such hotkey for a web page to record."
+        },
+        "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
+        "sokkel-tui": {"state": "missing", "as_of": "86b0984", "note": "No field that records keys."},
+        "sokkel-gpui": {"state": "partial", "as_of": "2416157", "note": "recordAtStart is built in the same round."}
+    },
+    "summary": "The keys that do something, shown as key caps in a field and recorded by pressing them. The field hears and shows; the app decides whether the keys may be had, and says why when they may not. Nothing about which keys are allowed is the field's.",
+    "sources": {},
+    "anatomy": {
+        "container": "The field, and the button for the default 8 after it; the error under both, 4 below.",
+        "field": "A box as tall as a control, at least 160 wide, that takes the focus and starts recording when pressed: the caps at its start, the clear button at its end.",
+        "keys": "parts/key-caps: the keys it holds now. While recording, the modifiers held down so far.",
+        "prompt": "The app's words in the caps' place, where it holds no keys, and while it records with no modifier held: Press the keys.",
+        "clear": "A ghost icon button at the field's end, named words.clear, while it holds keys and the app hears onClear. Left out while recording.",
+        "default": "A ghost button beside the field, words.useDefault with the default's own keys, while the app gives a default the field does not already hold.",
+        "error": "Why the keys cannot be had: the app's answer to the last press, or an error it gives by itself, such as that the system refused them. Announced as it appears."
+    },
+    "standsOn": {"default": "background", "clear": "field"},
+    "alsoStandsOn": {"default": ["popover", "card"]},
+    "options": {
+        "label": {"type": "text", "does": "What the keys do; the field's name to a screen reader."},
+        "prompt": {"type": "text", "does": "What it says in the keys' place."},
+        "value": {
+            "type": "rows",
+            "does": "The names of the keys it holds, one a cap; none is no keys. Held by the app."
+        },
+        "onRecord": {
+            "type": "callback",
+            "does": "Gets a press while recording: the modifiers held (control, alt, shift, platform), the key by its name on the keyboard's layout, and its place on the keyboard where the renderer's platform tells it. The app answers that it has them, which ends the recording, or why it cannot, which the field shows and goes on recording. It hears every press but a plain Escape: a letter alone and Tab too, as only the app knows which it can use."
+        },
+        "onRecording": {
+            "type": "callback",
+            "does": "Told true as recording starts and false as it ends, whatever ends it, so the app can let go of keys it holds in every program and take them back: keys that are held are not heard here."
+        },
+        "recordAtStart": {
+            "type": "boolean",
+            "default": false,
+            "does": "Takes the focus and records as it is first drawn, once: for a hotkey the reader has just added. Not while it is shut, or in a window that lies behind another program."
+        },
+        "onClear": {"type": "callback", "does": "Adds the clear button, and gives the keys up."},
+        "default": {"type": "rows", "does": "The names of the default's keys, and what is called to go back to them."},
+        "error": {
+            "type": "text",
+            "does": "Why the keys it holds cannot be had now. The answer to a press takes its place until the recording ends."
+        },
+        "reason": {"type": "text", "does": "Why it cannot be changed: shuts it and is said in its tooltip."}
+    },
+    "sizes": {
+        "container": {"gap": 8},
+        "field": {
+            "height": "density.control",
+            "minWidth": 160,
+            "padX": 8,
+            "gap": 8,
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger",
+            "note": "The end pads 4 with a clear button."
+        },
+        "prompt": {"text": "text.body"},
+        "clear": {"height": "density.control-xs", "width": "density.control-xs", "icon": 14},
+        "error": {"text": "text.help"}
+    },
+    "layout": {"errorTop": {"value": 4, "note": "Over the error."}},
+    "states": {
+        "rest": {"means": "Showing the keys it holds, or the prompt."},
+        "hover": {"means": "The pointer over the field.", "reached": "pointer over"},
+        "focus": {"means": "Keyboard focus on the field.", "reached": "Tab", "on": "keyboard"},
+        "recording": {
+            "means": "Listening for keys: every press goes to the field and to nothing else in the window, a menu's shortcut included. It ends when the app takes the keys, on a plain Escape, on another press on the field, and when the field or its window loses the focus, each of the last three leaving the keys as they were.",
+            "reached": "a press, or Enter or Space, on the field"
+        },
+        "invalid": {"means": "With an error.", "reached": "error, or an answer that refuses"},
+        "disabled": {
+            "means": "Cannot be changed; reason says why.",
+            "reached": "reason",
+            "effect": {"opacity": "disabled-opacity", "cursor": "not-allowed"}
+        }
+    },
+    "pieces": {
+        "field": {
+            "rest": {"ground": "field", "edge": "input", "ink": "foreground", "radius": "radius-control"},
+            "hover": {"ground": "hover", "edge": "input", "ink": "foreground"},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": 2}},
+            "recording": {"ground": "field", "edge": "ring", "ink": "foreground"},
+            "invalid": {"edge": "critical/80"}
+        },
+        "prompt": {"rest": {"ink": "muted-foreground", "text": "text.body"}},
+        "error": {"rest": {"ink": "critical-ink", "text": "text.help"}}
+    },
+    "keyboard": [
+        {"keys": ["Enter", "Space"], "does": "Starts recording.", "when": "the field has focus"},
+        {
+            "keys": ["Escape"],
+            "does": "Ends the recording and leaves the keys as they were; nothing around the field hears it.",
+            "when": "recording"
+        },
+        {"keys": ["Any other key"], "does": "Is given to the app, Tab and Enter included.", "when": "recording"},
+        {"keys": ["Tab"], "does": "Moves from the field to its clear button and the default.", "when": "not recording"}
+    ],
+    "words": {"clear": "Clear", "useDefault": "Default ({value})"},
+    "messages": {
+        "clear": {"id": "timeField.clear", "en": "Clear"},
+        "useDefault": {"id": "schemaForm.useDefault", "en": "Default ({value})"}
+    },
+    "samples": {"useDefault": [{"with": {"value": "⌥ Space"}, "says": "Default (⌥ Space)"}]},
+    "appText": {
+        "label": "What the keys do.",
+        "prompt": "What stands in the keys' place.",
+        "value": "Each key's name.",
+        "error": "Why the keys cannot be had."
+    },
+    "rendererSpecific": {
+        "sokkel-gpui": [
+            "gpui (0.3) tells a key by its name and the modifiers, not by its place on the keyboard, so KeyPress has no place. An app that registers keys by place asks the platform inside on_record, which runs while the system's own event is being handled.",
+            "KeyPress::names writes the keys as the platform's keyboard does."
+        ]
+    },
+    "cells": {
+        "rows": 1,
+        "padX": 1,
+        "width": "At least 20 columns.",
+        "pieces": {"error": {"rows": 1, "note": "Under the field, in critical-ink."}},
+        "glyphs": ["x"],
+        "note": "A terminal hears only the keys its emulator passes on, so a program there offers keys by name instead."
+    }
+}

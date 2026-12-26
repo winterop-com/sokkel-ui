@@ -1,0 +1,114 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "map-middle",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {
+            "state": "missing",
+            "as_of": "0928268",
+            "note": "No part that takes the map's middle; an app's own press on the map needs a pointer."
+        },
+        "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
+        "sokkel-tui": {"state": "missing", "as_of": "86b0984", "note": "No part that takes the map's middle."},
+        "sokkel-gpui": {
+            "state": "missing",
+            "as_of": "2416157",
+            "note": "Built in the same round; recorded built once it has landed."
+        }
+    },
+    "summary": "Sets a place on a map without a pointer: a cross stands in the map's middle, the reader moves the map under it, and a button takes the position it stands on. With a pointer or a finger it is the steadier way too, as nothing covers the place being set.",
+    "sources": {},
+    "anatomy": {
+        "cross": "In the middle of the map, over every layer and under the corners: four arms 10 long, 2 wide in map-selection over a casing 4 wide in card at 80 percent, both with round ends. They leave the middle open, 4 from it, so the place itself is seen. It takes no press: what is under it is pressed as if it were not there. A screen reader is not told of it.",
+        "button": "In its corner, stacked as the map's other overlays: a crosshair 16 square and the app's words, 6 apart, on card, control-sm tall, with the surface's elevation. The words are always written, not only in a tooltip, as they say what the place will be."
+    },
+    "standsOn": {"default": "card"},
+    "options": {
+        "label": {"type": "text", "does": "What taking the place does, on the button, such as Moor here."},
+        "onTake": {
+            "type": "callback",
+            "does": "Called with the position in the map's middle as the button is pressed, longitude from -180 to 180. The part keeps nothing and draws no mark there: the app does, as a point of its own."
+        },
+        "corner": {
+            "type": "text",
+            "values": ["top-left", "top-right", "bottom-left", "bottom-right"],
+            "default": "top-left",
+            "does": "Where the button stands."
+        }
+    },
+    "sizes": {
+        "cross": {"width": 28, "height": 28},
+        "button": {
+            "height": "density.control-sm",
+            "padX": 10,
+            "gap": 6,
+            "icon": 16,
+            "text": "text.action",
+            "radius": "radius-control",
+            "phoneMinHeight": "spacing-finger"
+        }
+    },
+    "layout": {
+        "arm": {"value": 10, "note": "One arm of the cross."},
+        "open": {"value": 4, "note": "From the middle to where an arm begins."},
+        "line": {"value": 2, "note": "An arm's width; its casing is 4 wide."}
+    },
+    "states": {
+        "rest": {"means": "The cross in the middle and the button in its corner."},
+        "hover": {"means": "The pointer over the button.", "reached": "pointer over"},
+        "focus": {"means": "Keyboard focus on the button.", "reached": "Tab", "on": "keyboard"}
+    },
+    "pieces": {
+        "cross": {"rest": {"ink": "map-selection", "edge": "card/80", "note": "The edge is the casing."}},
+        "button": {
+            "rest": {
+                "ground": "card",
+                "ink": "foreground",
+                "edge": "border",
+                "text": "text.action",
+                "radius": "radius-control",
+                "dark": {"edge": "input"}
+            },
+            "hover": {"ground": "hover", "note": "Laid on card, so the map does not show through."},
+            "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
+        }
+    },
+    "keyboard": [
+        {
+            "keys": ["Left", "Right", "Up", "Down"],
+            "does": "Moves the map under the cross, as it moves any map.",
+            "when": "the map has focus"
+        },
+        {"keys": ["+", "-"], "does": "Goes in and out round the cross.", "when": "the map has focus"},
+        {
+            "keys": ["Tab"],
+            "does": "Moves from the map to the button, among the map's other controls.",
+            "when": "the map has focus"
+        },
+        {"keys": ["Enter", "Space"], "does": "Takes the place.", "when": "the button has focus"}
+    ],
+    "words": {},
+    "appText": {"label": "What taking the place does."},
+    "rendererSpecific": {
+        "sokkel-gpui": [
+            "Positions are latitude, longitude, as the rest of its map takes them.",
+            "The cross is on the screen only, not in a picture the map exports."
+        ]
+    },
+    "cells": {
+        "pieces": {
+            "cross": {
+                "rows": 1,
+                "width": "One column, the cell in the map's middle.",
+                "note": "The crosshair in the cross's ink; the casing is a blend under the line and is not drawn."
+            },
+            "button": {
+                "rows": 1,
+                "note": "A map button as parts/map-layer-toggle's cells draw one, its words after the icon."
+            }
+        },
+        "glyphs": ["crosshair"]
+    },
+    "drift": []
+}

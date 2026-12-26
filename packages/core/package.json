@@ -29,6 +29,10 @@
         "*.css"
     ],
     "exports": {
+        "./KeyCaps": {
+            "types": "./dist/components/KeyCaps.d.ts",
+            "import": "./dist/components/KeyCaps.js"
+        },
         "./PlainMarkdown": {
             "types": "./dist/components/PlainMarkdown.d.ts",
             "import": "./dist/components/PlainMarkdown.js"
@@ -595,6 +599,14 @@
         "./DetectionOverlay.shared": {
             "types": "./dist/components/DetectionOverlay.shared.d.ts",
             "import": "./dist/components/DetectionOverlay.shared.js"
+        },
+        "./SettingCard": {
+            "types": "./dist/components/SettingCard.d.ts",
+            "import": "./dist/components/SettingCard.js"
+        },
+        "./SettingsPage": {
+            "types": "./dist/components/SettingsPage.d.ts",
+            "import": "./dist/components/SettingsPage.js"
         },
         "./SwatchPicker": {
             "types": "./dist/components/SwatchPicker.d.ts",

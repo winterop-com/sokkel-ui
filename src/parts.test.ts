@@ -223,6 +223,8 @@ import { PROMPT_DIALOG_WORDS, PromptDialog, type PromptDialogProps } from '@wint
 import { REPEATED_GROUP_WORDS, RepeatedGroup, type RepeatedGroupProps } from '@winterop-com/sokkel-ui/RepeatedGroup'
 import { SettingRow } from '@winterop-com/sokkel-ui/SettingRow'
 import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/SettingsDialog'
+import { SettingsPage, type SettingsPageProps } from '@winterop-com/sokkel-ui/SettingsPage'
+import { SHORTCUTS_DIALOG_WORDS } from '@winterop-com/sokkel-ui/ShortcutsDialog'
 import { Shell, SHELL_PANEL_WORDS, SHELL_WORDS, ShellPanel, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
 import { PANE_TABS_WORDS, PaneTabs } from '@winterop-com/sokkel-ui/PaneTabs'
@@ -439,6 +441,7 @@ interface Spec {
     kind: 'part' | 'pattern'
     /** `preview` while a new part's looks may still move: its sizes, paints and layout are not checked. */
     status?: 'preview' | 'stable'
+    renderers: Record<string, { state: 'missing' | 'partial' | 'built' }>
     options?: Record<string, { values?: string[]; default?: unknown; context?: string }>
     sizes?: Record<string, Record<string, Length | null | undefined>>
     layout?: Record<string, Length | { value: Length; note?: string }>
@@ -496,6 +499,8 @@ const weightClass = (value: string) => {
     const token = /^var\(--font-weight-([a-z]+)\)$/.exec(value)?.[1]
     return token === undefined ? (Object.entries(WEIGHTS).find(([, weight]) => String(weight) === value)?.[0] ?? '') : `font-${token}`
 }
+
+const noop = () => undefined
 
 // Drawing a component on the server, and finding its elements
 
@@ -1228,6 +1233,25 @@ const fieldHears = (key: string) => {
     live(createElement(TextField, props), (box) => press(box.querySelector('input'), key))
     return said.join(' ')
 }
+/** What a text area sends on Enter alone, with Mod and with Shift, one word a press. */
+const areaSends = (submitKey?: 'enter' | 'modEnter') => {
+    const pressed = [{}, { ctrlKey: true }, { shiftKey: true }]
+    return pressed
+        .map((init) => {
+            let sent = 'line'
+            const props = {
+                id: 'note',
+                label: 'Note',
+                multiline: true,
+                submitKey,
+                defaultValue: 'Held',
+                onSubmit: () => void (sent = 'sent'),
+            }
+            live(createElement(TextField, props), (box) => press(box.querySelector('textarea'), 'Enter', init))
+            return sent
+        })
+        .join(' ')
+}
 /** Whether a press on a field's label focuses a control a label cannot name natively, such as a picker's face. */
 const labelFocuses = () =>
     live(
@@ -1305,6 +1329,7 @@ const TEXT_FIELD_ADAPTER: Adapter = {
     },
     options: {
         requiredMark: propValues(TEXT_FIELD, 'TextFieldProps', 'requiredMark'),
+        submitKey: propValues(TEXT_FIELD, 'TextFieldProps', 'submitKey'),
         issuePlacement: propValues(source('components/Field.tsx'), 'FieldProps', 'issuePlacement'),
     },
     size: (size) => {
@@ -1353,6 +1378,10 @@ const TEXT_FIELD_ADAPTER: Adapter = {
             return focusable(control) && focusable(mark) ? true : 'the control or the mark is out of the tab order'
         },
         'Enter (a one-line input with onEnter)': () => (fieldHears('Enter') === 'enter' ? true : 'no Enter handled for onEnter'),
+        'Enter, Mod+Enter (a text area with onSubmit, submitKey enter)': () =>
+            areaSends() === 'sent sent line' ? true : `Enter, Mod+Enter and Shift+Enter: ${areaSends()}`,
+        'Mod+Enter (a text area with onSubmit, submitKey modEnter)': () =>
+            areaSends('modEnter') === 'line sent line' ? true : `Enter, Mod+Enter and Shift+Enter: ${areaSends('modEnter')}`,
         'Escape (a one-line input with onEscape)': () => (fieldHears('Escape') === 'escape' ? true : 'no Escape handled for onEscape'),
         'Enter, Space (the mark has focus)': () =>
             field(REFUSED).find((element) => element.attrs['aria-haspopup'] === 'dialog')?.tag === 'button'
@@ -2892,7 +2921,7 @@ const REFUSAL: Partial<PageStateProps> = {
 /** The drawing a state (or states joined by +) takes: unframed alone is drawn as an unframed empty read. */
 function stateDrawn(state: string): El[] {
     const on = new Set(state.split('+'))
-    const frame = on.has('unframed') ? { frame: false } : {}
+    const frame = on.has('line') ? { line: true } : on.has('unframed') ? { frame: false } : {}
     if (on.has('loading')) return pageState({ loading: true, ...frame })
     if (on.has('failed'))
         return pageState({
@@ -2932,6 +2961,7 @@ const PAGE_STATE_ADAPTER: Adapter = {
         const drawn: Record<string, El | undefined> = {
             frame: stateFrame(loading),
             unframed: stateFrame(stateDrawn('failed+unframed')),
+            line: stateFrame(stateDrawn('empty+line')),
             spinner: loading.find((element) => element.tag === 'svg'),
             mark: failed.find((element) => element.tag === 'svg' && element.parent === stateFrame(failed)),
             lines: stateLines(failed),
@@ -3811,13 +3841,13 @@ const SETTINGS_LOOK = {
     group: literalAfter(SETTINGS_PARTS, '<div key={group.id} className='),
     groupTitle: literalAfter(SETTINGS_PARTS, '{group.title !== undefined && <div className='),
     entry: literalAfter(SETTINGS_PARTS, '<button', 'cn('),
-    entryInDialog: literalAfter(SETTINGS_PARTS, '<button', '? ['),
-    entryShown: literalAfter(SETTINGS_PARTS, '<button', '? [', 'chosen', '? '),
-    entryRest: literalAfter(SETTINGS_PARTS, '<button', '? [', 'chosen', '? ', ': '),
+    entryInDialog: literalAfter(SETTINGS_PARTS, '<button', ': dialog', '? ['),
+    entryShown: literalAfter(SETTINGS_PARTS, '<button', ': dialog', '? [', 'chosen', '? '),
+    entryRest: literalAfter(SETTINGS_PARTS, '<button', ': dialog', '? [', 'chosen', '? ', ': '),
     entryIcon: literalAfter(SETTINGS_PARTS, '<Icon className='),
-    chevron: literalAfter(SETTINGS_PARTS, '<ChevronRight className='),
+    chevron: literalAfter(SETTINGS_PARTS, '<ChevronRight', 'cn('),
     lead: literalAfter(SETTINGS_PARTS, '{section.lead !== undefined && <div className='),
-    rows: literalAfter(SETTINGS_PARTS, 'const rows = (', '<div className='),
+    rows: literalAfter(SETTINGS_PARTS, 'const rows = ', '<div className='),
 }
 const SETTINGS_BOX = [DIALOG_PARTS.box, SETTINGS_LOOK.box]
 /** An entry in the dialog's column: from 768 (`md`) it is marked and hovered; below it, a finger-tall row of the list. */
@@ -3844,7 +3874,7 @@ const SETTING = once(() => {
         row,
         grid: elements.find((element) => element.parent === row),
         title: byText(elements, 'div', 'Theme'),
-        description: byText(elements, 'div', 'The colors of surfaces'),
+        description: elements.findLast((element) => element.tag === 'div' && element.text === 'The colors of surfaces'),
         note: byText(elements, 'div', 'Applies on this device'),
     }
 })
@@ -4051,6 +4081,95 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
     },
 }
 
+// Settings page
+
+const SETTINGS_PAGE = source('components/SettingsPage.tsx')
+const { close: _close, ...SETTINGS_PAGE_WORDS } = SETTINGS_DIALOG_WORDS
+
+const SETTINGS_PAGE_ADAPTER: Adapter = {
+    wordObjects: { SETTINGS_PAGE_WORDS },
+    complete: ['SETTINGS_PAGE_WORDS'],
+    words: Object.fromEntries(
+        Object.entries(SETTINGS_DIALOG_ADAPTER.words ?? {})
+            .filter(([word]) => word !== 'close')
+            .map(([word, said]) => [
+                word,
+                typeof said === 'string'
+                    ? said.replace('SETTINGS_DIALOG_WORDS', 'SETTINGS_PAGE_WORDS')
+                    : Array.isArray(said)
+                      ? [String(said[0]).replace('SETTINGS_DIALOG_WORDS', 'SETTINGS_PAGE_WORDS'), said[1]]
+                      : said,
+            ]),
+    ) as Adapter['words'],
+    options: {
+        phoneStart: propValues(SETTINGS_PAGE, 'SettingsPageProps', 'phoneStart'),
+        resetScope: propValues(SETTINGS_PAGE, 'SettingsPageProps', 'resetScope'),
+        rows: propValues(SETTINGS_PAGE, 'SettingsPageProps', 'rows'),
+    },
+    size: () => skip('a preview part: its sizes may still move'),
+    paint: () => skip('a preview part: its paints may still move'),
+    effect: () => skip('the settings page states no effects'),
+    keys: {
+        Tab: () => {
+            const elements = draw(SettingsPage, { ...SETTINGS_PAGE_PROPS, onDone: noop })
+            const search = elements.find((element) => element.tag === 'input')
+            const buttons = elements.filter((element) => element.tag === 'button')
+            return focusable(search) && buttons.length > 2 && buttons.every(focusable)
+                ? true
+                : 'the search or a button is out of the tab order'
+        },
+        'Enter, Space (an entry has focus)': () => {
+            let chosen = ''
+            live(createElement(SettingsPage, { ...SETTINGS_PAGE_PROPS, onActiveChange: (id) => (chosen = id) }), (box) => {
+                const entry = [...box.querySelectorAll('nav button')].find((one) => one.textContent === 'Account')
+                act(() => (entry as HTMLButtonElement | undefined)?.click())
+            })
+            return chosen === 'account' ? true : 'an entry is not a native button that chooses its section'
+        },
+        'Escape (the search has focus)': () => {
+            const said: string[] = []
+            const onSearchChange = (next: string) => said.push(next)
+            const pressed = (search: string) =>
+                live(createElement(SettingsPage, { ...SETTINGS_PAGE_PROPS, search, onSearchChange }), (box) => {
+                    press(box.querySelector('input'), 'Escape')
+                })
+            pressed('run')
+            pressed('')
+            return said.join('|') === '' && said.length === 1 ? true : `Escape in the search said ${JSON.stringify(said)}`
+        },
+    },
+}
+
+const SETTINGS_PAGE_PROPS: SettingsPageProps = {
+    groups: [
+        {
+            id: 'app',
+            sections: [
+                { id: 'general', label: 'General', settings: [{ id: 'start', title: 'Start page', control: null }] },
+                { id: 'account', label: 'Account', settings: [{ id: 'name', title: 'Name', control: null }] },
+            ],
+        },
+    ],
+    active: 'general',
+    onActiveChange: noop,
+    search: '',
+    onSearchChange: noop,
+}
+
+// Key caps
+
+const KEY_CAPS_ADAPTER: Adapter = {
+    wordObjects: { SHORTCUTS_DIALOG_WORDS },
+    complete: [],
+    // Its one word is named then, a key an object is not to be written with.
+    words: Object.fromEntries(Object.keys(SPECS.get('key-caps')?.words ?? {}).map((word) => [word, 'SHORTCUTS_DIALOG_WORDS.sequence'])),
+    options: {},
+    size: () => skip('a preview part: its sizes may still move'),
+    paint: () => skip('a preview part: its paints may still move'),
+    effect: () => skip('the key caps state no effects'),
+    keys: {},
+}
+
 // Command palette
 
 const PALETTE = source('components/CommandPalette.tsx')
@@ -4124,7 +4243,11 @@ interface PalettePage {
  * probe settles it, and sync-inventory, refused with `refusal` (an Error's words, or none), with a
  * busy release of `RELEASE_HERE`, and hands `look` the page.
  */
-function livePalette<T>(look: (page: PalettePage) => T | Promise<T>, refusal?: string): Promise<T> {
+function livePalette<T>(
+    look: (page: PalettePage) => T | Promise<T>,
+    refusal?: string,
+    more: (said: string[]) => Partial<CommandPaletteProps> = () => ({}),
+): Promise<T> {
     const said: string[] = []
     let settle: () => void = noop
     const groups = [
@@ -4155,6 +4278,7 @@ function livePalette<T>(look: (page: PalettePage) => T | Promise<T>, refusal?: s
         onOpenChange: (next: boolean) => said.push(`open ${String(next)}`),
         busyRelease: RELEASE_HERE,
         groups,
+        ...more(said),
     }
     const rows = () => [...document.querySelectorAll('[cmdk-item]')]
     const wait = (ms: number) => act(() => new Promise<void>((done) => setTimeout(done, ms)))
@@ -4257,10 +4381,43 @@ const RUNNING = [
 ]
 const refusal = once(() =>
     draw(ProblemLine, {
-        className: literalAfter(PALETTE, '<ProblemLine className='),
+        className: literalAfter(PALETTE, '<ProblemLine', 'cn('),
         children: 'Only an owner can rerun',
     }),
 )
+
+/** The palette as a launcher's window, on one job whose Tab goes on to its runs, one step into a trail. */
+const LAUNCHER: Partial<CommandPaletteProps> = {
+    inPage: true,
+    trail: [{ label: 'harbor', icon: Play }, { label: 'Jobs' }],
+    trailDetail: 'Two jobs',
+    foot: { name: 'Tidevann' },
+}
+const launcher = () => draw(CommandPalette, { open: true, onOpenChange: noop, groups: PALETTE_GROUPS, ...LAUNCHER })
+/** What a launcher says of the keys pressed in it, one word each. */
+const launcherHears = (keys: [string, KeyboardEventInit?][], props: Partial<CommandPaletteProps> = {}) =>
+    livePalette(
+        (page) => {
+            for (const [key, init] of keys) page.key(key, init)
+            return page.said.join(' ')
+        },
+        undefined,
+        (said) => ({
+            ...LAUNCHER,
+            onBack: () => said.push('back'),
+            onActiveChange: (id) => said.push(String(id)),
+            groups: [
+                {
+                    title: 'Jobs',
+                    commands: [
+                        { id: 'one', label: 'one', onSelect: noop, tab: { verb: 'Runs', run: () => said.push('tab') } },
+                        { id: 'two', label: 'two', onSelect: noop },
+                    ],
+                },
+            ],
+            ...props,
+        }),
+    )
 
 const COMMAND_PALETTE_ADAPTER: Adapter = {
     wordObjects: { COMMAND_PALETTE_WORDS, PALETTE_SEARCH_WORDS },
@@ -4474,6 +4631,27 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
             })) === 'run nightly-export | run nightly-export open false'
                 ? true
                 : 'a running command does not hold the palette open until the wait',
+        'Tab (the active command has one (tab))': async () =>
+            (await launcherHears([['Tab'], ['ArrowDown'], ['Tab']])) === 'one tab two' ? true : "Tab does not run the active row's own tab",
+        'Ctrl+N, Ctrl+P (inPage)': async () =>
+            (await launcherHears([
+                ['n', { ctrlKey: true }],
+                ['p', { ctrlKey: true }],
+            ])) === 'one two one'
+                ? true
+                : 'Ctrl+N and Ctrl+P do not move the active row',
+        'Backspace (the search is empty)': async () =>
+            (await launcherHears([['Backspace']])) === 'one back' &&
+            (await launcherHears([['Backspace']], { inPage: false })) === 'one back'
+                ? true
+                : 'Backspace in an empty search does not go back',
+        'Escape (inPage)': async () => {
+            const said = [
+                await launcherHears([['Escape'], ['Escape']], { defaultQuery: 'one' }),
+                await launcherHears([['Escape']], { trail: [] }),
+            ]
+            return said.join(' | ') === 'one back | one open false' ? true : `Escape said ${said.join(' | ')}`
+        },
     },
     more: async () => {
         const { full } = PALETTES()
@@ -4508,6 +4686,10 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
                 kindGap: () => lengthOn(spanOf(full, 'Form')?.parent, READ.gap),
                 metaFoldBelow: () => belowSm(classesOf(meta?.parent)),
                 widthFrom: () => (/(?:^|\s)md:max-w-/.test(classesOf(bySlot(full, 'dialog-content'))) ? 'breakpoint-md' : undefined),
+                pageSearch: () => lengthOn(bySlot(launcher(), 'command-input')?.parent, lengthOf('h-')),
+                pageInset: () => numberIn(classesOf(bySlot(launcher(), 'command')), /\[--palette-inset:--spacing\((\d+)\)\]/, 'step'),
+                pageFoot: () => lengthOn(byText(launcher(), 'span', 'Tidevann')?.parent, lengthOf('h-')),
+                trailChip: () => lengthOn(byText(launcher(), 'span', 'harbor'), lengthOf('h-')),
                 busyRelease: () => busyReleaseIn(PALETTE, 'export function CommandPalette('),
                 // The search's wait shows once `useSearch` says slow, after `WAIT_SHOWN`, and the palette draws it through `searchWait`.
                 searchingAfter: () =>
@@ -4630,7 +4812,6 @@ const CARD_OFFSET = () => numberIn(DRAG_DROP, /const COMPACT_OFFSET = (\d+)\b/)
 const DRAG_FROM = () => numberIn(DRAG_DROP, /const DISTANCE = (\d+)\b/)
 /** The icon a class sizes through its children (`[&_svg]:size-4`). */
 const SVG_ON = ['[&_svg]']
-const noop = () => undefined
 /** Whether the arrows move the focus along a row of buttons, stopping at its first and last as every list of choices does. */
 function stopsAtEnds(buttons: readonly HTMLElement[]): boolean {
     const first = buttons[0]
@@ -19827,6 +20008,8 @@ const ADAPTERS: Record<string, Adapter> = {
     tooltip: TOOLTIP_ADAPTER,
     dialog: DIALOG_ADAPTER,
     'settings-dialog': SETTINGS_DIALOG_ADAPTER,
+    'settings-page': SETTINGS_PAGE_ADAPTER,
+    'key-caps': KEY_CAPS_ADAPTER,
     'command-palette': COMMAND_PALETTE_ADAPTER,
     shell: SHELL_ADAPTER,
     'run-timeline': RUN_TIMELINE_ADAPTER,
@@ -20264,13 +20447,22 @@ async function holds(id: string, ...aspects: string[]) {
     expect(differing.map((one) => said(id, one))).toEqual([])
 }
 
+/** The specs held here: all but a preview part that only a native renderer has, recorded missing in sokkel-ui. */
+const HELD = [...SPECS.values()]
+    .filter((spec) => !(spec.status === 'preview' && spec.renderers['sokkel-ui'].state === 'missing'))
+    .map((spec) => spec.id)
+
 describe('the design pin', () => {
     it('has an adapter for every part and pattern in the contract', () => {
-        expect([...SPECS.keys()].filter((id) => ADAPTERS[id] === undefined)).toEqual([])
+        expect(HELD.filter((id) => ADAPTERS[id] === undefined)).toEqual([])
+    })
+
+    it('has no adapter for a part recorded missing here', () => {
+        expect([...SPECS.keys()].filter((id) => !HELD.includes(id) && ADAPTERS[id] !== undefined)).toEqual([])
     })
 })
 
-for (const id of SPECS.keys()) {
+for (const id of HELD) {
     // A preview spec's sizes, paints and layout may still move, so only its words, options, keys and routes are held.
     const preview = SPECS.get(id)?.status === 'preview'
     describe(id, () => {

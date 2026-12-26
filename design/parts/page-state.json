@@ -4,14 +4,18 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
+        "sokkel-ui": {
+            "state": "partial",
+            "as_of": "97f92d8",
+            "note": "What this round adds is built in the same round."
+        },
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "9bb6d83",
             "note": "Loading, refused, missing, not answering, a part refused and empty, framed or not, both tones, the diagnostic with code chips, the problems with a hanging indent, Try again with its arrow, words; the mark at 10, headingLevel as an AccessKit heading level, loading said politely, failure said as an alert (status for warning)."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19"},
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-tui": {"state": "partial", "as_of": "64f4b19"},
+        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
     },
     "summary": "The states a read lands in, kept distinct all the way to the screen: loading, failed, empty, and the content. A failure is headed by what the server answered, with its diagnostic and the problems it named under the heading and Try again; a failed read of secondary data is a warning about part of the page. Drawn in a box of its own, or unframed inside a panel.",
     "sources": {
@@ -80,6 +84,11 @@
             "default": true,
             "does": "Draws the state in a box of its own; false drops the box, for a state that sits in a panel already."
         },
+        "line": {
+            "type": "boolean",
+            "default": false,
+            "does": "No box and no padding: one quiet line where a section's rows would be, under a heading that is there already, such as a panel's list of links with none."
+        },
         "children": {"type": "node", "does": "The content, drawn when the read came back with something."}
     },
     "sizes": {
@@ -91,6 +100,7 @@
             "note": "Framed. Its pieces set at the top; loading centers them."
         },
         "unframed": {"padX": "density.panel-pad", "padY": 12, "gap": 12, "note": "As in a panel."},
+        "line": {"padX": 0, "padY": 0, "gap": 12, "note": "The room it stands in pads it."},
         "spinner": {"icon": 16},
         "mark": {"icon": 16, "note": "layout.markTop down from the row's top, level with the heading's first line."},
         "lines": {"gap": 4, "note": "The heading, the diagnostic and the list of problems."},
@@ -153,6 +163,10 @@
         "unframed": {
             "means": "No box of its own, and no ground or edge in any tone: the row padded as a panel's, for a state inside a panel.",
             "reached": "frame false"
+        },
+        "line": {
+            "means": "Unframed, and without the panel's padding too: a quiet line where rows would be.",
+            "reached": "line"
         }
     },
     "pieces": {
@@ -259,5 +273,18 @@
             "heading_level(PageStateHeading::H1 or H2) gives the heading AccessKit's heading role at that level; Plain, the default, leaves it a line."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "line",
+            "spec": "options.line, as above.",
+            "today": "Not drawn; sokkel-egui is deprecated."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "line",
+            "spec": "options.line, as above.",
+            "today": "As of 64f4b19, an unframed state keeps a panel's padding."
+        }
+    ]
 }

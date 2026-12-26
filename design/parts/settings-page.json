@@ -1,0 +1,226 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "settings-page",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {
+            "state": "partial",
+            "as_of": "0928268",
+            "note": "Its rows, list and reset are parts/settings-dialog's; the page itself is built in the same round."
+        },
+        "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
+        "sokkel-tui": {
+            "state": "missing",
+            "as_of": "86b0984",
+            "note": "Settings are drawn as parts/settings-dialog only."
+        },
+        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
+    },
+    "summary": "An app's settings filling the room they are given, such as a window of their own: parts/settings-dialog's sections, search, rows and reset without a box or a backdrop, with an optional head and a foot. Its rows are dense and gathered in a card. A setting, a dense row and the card can each be drawn by themselves too.",
+    "sources": {},
+    "anatomy": {
+        "container": "All the room it is given, on the page's ground.",
+        "head": "With head: 48 tall over it all, ruled along its foot, the title in it. In a narrow page, inside a section, there is always a head, with Back before the title.",
+        "title": "words.title.",
+        "back": "In a narrow page in a section: an icon button named words.back, back to the list.",
+        "column": "parts/settings-dialog's column: the search over the sections under their group titles, 224 wide.",
+        "pane": "parts/settings-dialog's pane: the shown section's heading, lead, rows and foot, or words.noMatch.",
+        "card": "The rows of a section on one quiet card, ruled apart inside it.",
+        "row": "A dense setting: its title, what it does and its error at the start, its control in the middle of the row's height at the end; under its words where the row is narrower than 512, unless it is trailing.",
+        "rowDescription": "What the setting does, under its title, in the help size.",
+        "rowError": "What stands in the setting's way, under its words; announced as it appears.",
+        "footer": "Ruled along its top: Reset to defaults, the note, Done.",
+        "saved": "The foot's note, or footError."
+    },
+    "standsOn": {"default": "background", "row": "card", "rowDescription": "card", "rowError": "card"},
+    "alsoStandsOn": {
+        "rowError": ["background", "popover"],
+        "rowDescription": ["background", "popover"],
+        "card": ["popover"]
+    },
+    "options": {
+        "groups": {
+            "type": "rows",
+            "does": "The sections under their group titles, as parts/settings-dialog takes them, so an app shows the same settings either way. Each setting may have an error too."
+        },
+        "active": {"type": "text", "does": "The shown section's id."},
+        "search": {"type": "text", "does": "What the search holds."},
+        "phoneStart": {
+            "values": ["list", "section"],
+            "default": "list",
+            "does": "Which view a phone opens on: the list of sections, or the shown section."
+        },
+        "footer": {"type": "node", "does": "The foot's note in place of words.saved."},
+        "onReset": {
+            "type": "callback",
+            "does": "Adds Reset to defaults, which asks once more and then gets the shown section's id, or nothing when resetScope is all."
+        },
+        "resetScope": {
+            "values": ["section", "all"],
+            "default": "section",
+            "does": "What Reset to defaults puts back: the shown section (principle 9), or every setting, which shows on a phone's list too."
+        },
+        "sectionReset": {
+            "type": "boolean",
+            "default": true,
+            "does": "A section's reset: false leaves Reset to defaults out while it is shown, for a section with nothing to put back (an account, sample data). Only a section reset reads it."
+        },
+        "keywords": {
+            "type": "rows",
+            "does": "More words a setting is found by, never drawn: logout for Sign out, dark for the scheme."
+        },
+        "head": {
+            "type": "boolean",
+            "default": false,
+            "does": "A head with the title over the page, for a window of its own: 48 tall, it moves the window and makes room for the window's own buttons."
+        },
+        "onDone": {"type": "callback", "does": "Adds Done at the foot's end, which closes the window the page fills."},
+        "footError": {
+            "type": "text",
+            "does": "In the foot's note's place, in critical-ink: that the settings could not be kept."
+        },
+        "rows": {
+            "values": ["ruled", "card"],
+            "default": "card",
+            "does": "ruled: parts/settings-dialog's rows, 16 over and under, on the page itself. card: dense rows gathered in a card."
+        },
+        "error": {"type": "text", "does": "On a setting: what stands in its way, under its words."}
+    },
+    "sizes": {
+        "head": {"height": 48, "padX": 16, "gap": 4},
+        "title": {"text": "text.detail-title"},
+        "card": {"padX": "density.panel-pad", "radius": "radius-surface"},
+        "row": {
+            "gap": 16,
+            "note": "As tall as density.row with a title alone: over and under its words stands half of what density.row leaves of a body line, 9 at regular and 6 at compact, so the rows follow the density. A taller control stands 6 from the row's edges."
+        },
+        "rowDescription": {"text": "text.help"},
+        "rowError": {"text": "text.help"},
+        "footer": {"padX": 16, "padY": "density.panel-pad", "gap": 8},
+        "saved": {"text": "text.help"}
+    },
+    "layout": {
+        "narrowBelow": {
+            "value": 560,
+            "note": "Under this width of its own, whatever the window's, the page shows the list of sections or one section, not both. A small window is not a phone: targets are a finger tall only where the window is a phone's."
+        },
+        "cardTop": {
+            "value": 8,
+            "note": "Between the heading or the lead and the card, and between the card and the section's foot."
+        },
+        "descriptionTop": {"value": 2, "note": "Between a title and its description, and over the error."},
+        "controlRoom": {"value": 6, "note": "Over and under a control taller than the row."}
+    },
+    "states": {
+        "rest": {"means": "The shown section beside the column."},
+        "searching": {"means": "As parts/settings-dialog's.", "reached": "words in the search"},
+        "confirming": {
+            "means": "Reset to defaults was pressed: the ConfirmDialog parts/settings-dialog asks with, over the window.",
+            "reached": "Reset to defaults"
+        },
+        "narrowList": {
+            "means": "Narrower than narrowBelow, on the list of sections; a section reset is left out.",
+            "reached": "the page's own width, and phoneStart list or Back"
+        },
+        "narrowSection": {
+            "means": "Narrower than narrowBelow, in a section, with Back in the head.",
+            "reached": "the page's own width, and an entry chosen"
+        }
+    },
+    "pieces": {
+        "container": {"rest": {"ground": "background", "ink": "foreground"}},
+        "head": {"rest": {"rule": "border"}},
+        "card": {"rest": {"ground": "card", "edge": "border", "radius": "radius-surface"}},
+        "rowDescription": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
+        "rowError": {"rest": {"ink": "critical-ink", "text": "text.help"}},
+        "footer": {"rest": {"rule": "border"}},
+        "saved": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
+    },
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Moves from the search through the entries, the pane and the foot."},
+        {
+            "keys": ["Enter", "Space"],
+            "does": "Shows that section; in a narrow page, goes into it.",
+            "when": "an entry has focus"
+        },
+        {
+            "keys": ["Escape"],
+            "does": "Clears the search. With nothing in it the key is the app's, to close the window with.",
+            "when": "the search has focus"
+        }
+    ],
+    "words": {
+        "title": "Settings",
+        "search": "Search",
+        "searchLabel": "Search the settings",
+        "clear": "Clear the search",
+        "noMatch": "No setting matches the search.",
+        "saved": "Changes are saved as you make them",
+        "done": "Done",
+        "reset": "Reset to defaults",
+        "resetSection": "Reset {section} to its defaults?",
+        "resetSectionDetail": "Every setting in {section} goes back to its default.",
+        "resetAll": "Reset every setting to its default?",
+        "resetAllDetail": "Every setting in every section goes back to its default.",
+        "resetConfirm": "Reset",
+        "cancel": "Cancel",
+        "back": "Back"
+    },
+    "messages": {
+        "title": {"id": "settings.title", "en": "Settings"},
+        "search": {"id": "settings.search", "en": "Search"},
+        "searchLabel": {"id": "settings.searchLabel", "en": "Search the settings"},
+        "clear": {"id": "settings.clear", "en": "Clear the search"},
+        "noMatch": {"id": "settings.noMatch", "en": "No setting matches the search."},
+        "saved": {"id": "settings.saved", "en": "Changes are saved as you make them"},
+        "done": {"id": "settings.done", "en": "Done"},
+        "reset": {"id": "settings.reset", "en": "Reset to defaults"},
+        "resetSection": {"id": "settings.resetSection", "en": "Reset {section} to its defaults?"},
+        "resetSectionDetail": {
+            "id": "settings.resetSectionDetail",
+            "en": "Every setting in {section} goes back to its default."
+        },
+        "resetAll": {"id": "settings.resetAll", "en": "Reset every setting to its default?"},
+        "resetAllDetail": {
+            "id": "settings.resetAllDetail",
+            "en": "Every setting in every section goes back to its default."
+        },
+        "resetConfirm": {"id": "settings.resetConfirm", "en": "Reset"},
+        "cancel": {"id": "settings.cancel", "en": "Cancel"},
+        "back": {"id": "settingsDialog.back", "en": "Back"}
+    },
+    "samples": {
+        "resetSection": [{"with": {"section": "General"}, "says": "Reset General to its defaults?"}],
+        "resetSectionDetail": [
+            {"with": {"section": "General"}, "says": "Every setting in General goes back to its default."}
+        ]
+    },
+    "appText": {
+        "groups": "Every group's title, every section's label, heading, lead and foot, and every setting's title, description, note and keywords.",
+        "footer": "The foot's own note, in place of words.saved.",
+        "footError": "That the settings could not be kept, and why.",
+        "error": "What stands in a setting's way."
+    },
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "SettingsPage takes SettingsDialog's own groups, words and messages. SettingRow's dense is a dense row and SettingCard gathers settings or rows anywhere; an error may stand in a setting of either.",
+            "Its narrow forms go by its own width (a container query). A finger's height, and the larger text of a phone, go by the window's width as everywhere in sokkel-ui (max-md), so a desktop window narrower than 768 has them.",
+            "The head moves a desktop window, and leaves room for its buttons, through desktop, as Shell takes it.",
+            "The page takes no focus as it is drawn. In a narrow page the focus follows the view, as the entry or the Back pressed goes out of sight."
+        ],
+        "sokkel-gpui": [
+            "SettingsPage takes SettingsDialog's own groups and options. Setting is an element too, SettingRow::dense is a dense row and SettingCard gathers settings or rows anywhere.",
+            "SettingRow and SettingsDialog keep parts/settings-dialog's rows; an error may stand in either."
+        ]
+    },
+    "cells": {
+        "width": "The room it is given. Below 67 columns (560 px) the list of sections, then a section with Back.",
+        "density": "parts/settings-dialog's.",
+        "pieces": {
+            "card": {"note": "No box: the rows with a rule row between them, as parts/settings-dialog's."},
+            "footer": {"rows": 2, "note": "A rule row and a row of verbs."}
+        },
+        "glyphs": ["rule", "chevron-left", "chevron-right", "search", "focus-mark"]
+    }
+}
