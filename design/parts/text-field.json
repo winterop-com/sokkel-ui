@@ -6,20 +6,20 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "ce337be",
-            "note": "Drawn from the spec, busy among its states: TextField busy holds the value read only with Field's spinner at the control's end, before the issue mark."
+            "as_of": "f342624",
+            "note": "Drawn from the spec, busy among its states, and a text area sent by Enter or by Mod+Enter."
         },
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "ef28444",
             "note": "TextField over Field, the frame every field shares: the label (in the code face with mono_label), required with the star, said as words.required, or with requiredMark word after the label; the hint, in the code face and never translated with key_hint; the note after it, its words (note) or a part the app draws (note_ui: a badge, a docs link), 8 after the label on its line or under it where the line has no room; the description, help and fallback; error and issues, each with its detail and its actions, the input edged in the worst tone (warning with a 1px warning/25 ring on focus, critical with the 3 invalid ring on focus only) and the control-sm issue mark 4 from its end, the input keeping 36 at its end (64 with the spinner too); issue_open held from outside; issues_below, each issue a line after its 14 mark with its detail quiet and its actions as links; busy, the text held read only with a spinner at the end and the focus kept; read_only, focusable and selectable on the field's ground; enabled; reason, the field shut as one stop named by its label that says the reason in a tooltip on hover, focus and a tap; mono, numeric (tabular), multiline with rows and max_rows; placeholder; a finger tall on a phone; fields lined up across Columns::fields. In a row it is 280 wide unless given a width (proposal f16). An issue's actions are answered in FieldOutput::action (proposal f19). Compared side by side with sokkel-ui's Primitives/Inputs/Text field stories in light and dark as of ef28444 (its storybook's text field stories draw in dark too): nothing differs."
         },
         "sokkel-tui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "e996bdf",
             "note": "The frame, the issue mark and its popover, multiline, inRow, busy (its spinner in text-field.base.rest.spinner, Enter and Escape calling nothing until it is done) and read only; masked as parts/secret-field reads it. Compared side by side with sokkel-ui's text field stories: issuePlacement below (each issue a line under the control in its tone's ink, its detail and actions under it, no mark) and reason (shut, its words under the label, still a stop that says them in the status line, the ring beside the control) built."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
     },
     "summary": "A labeled text input: the field frame every field shares (label, hint, description, control, help, fallback, the issue mark) around a one-line input or a growing text area. A problem is said by a mark at the control's end, so a form never changes height.",
     "sources": {
@@ -100,6 +100,15 @@
         },
         "rows": {"type": "number", "does": "A text area's height in lines."},
         "maxRows": {"type": "number", "does": "The most lines a text area grows to."},
+        "onSubmit": {
+            "type": "callback",
+            "does": "Told a text area's text when it is sent by submitKey; the app empties it. Not while busy, read only or disabled, nor by the Enter that ends a word an input method composes."
+        },
+        "submitKey": {
+            "values": ["enter", "modEnter"],
+            "default": "enter",
+            "does": "What sends a text area's text: enter, with or without Cmd or Ctrl, where Shift+Enter starts a line (and so does Enter on a touch screen, which has no Shift to hold); modEnter, Cmd+Enter or Ctrl+Enter alone, Enter starting a line."
+        },
         "placeholder": {"type": "text", "does": "An example in the empty control; never instead of a label."},
         "readOnly": {"type": "boolean", "default": false, "does": "Shows the value; cannot be changed."},
         "busy": {
@@ -330,6 +339,16 @@
             "does": "Calls onEscape, such as to drop an edit; nothing while busy.",
             "when": "a one-line input with onEscape"
         },
+        {
+            "keys": ["Enter", "Mod+Enter"],
+            "does": "Sends the text: onSubmit. Shift+Enter starts a line.",
+            "when": "a text area with onSubmit, submitKey enter"
+        },
+        {
+            "keys": ["Mod+Enter"],
+            "does": "Sends the text: onSubmit. Enter starts a line.",
+            "when": "a text area with onSubmit, submitKey modEnter"
+        },
         {"keys": ["Enter", "Space"], "does": "Opens the issue popover.", "when": "the mark has focus"},
         {
             "keys": ["Escape"],
@@ -374,7 +393,8 @@
         "sokkel-ui": [
             "The issue popover is Base UI's Popover; the mark's accessible name is every issue said as one sentence.",
             "describedBy() points the control at its description, help and fallback; an issue speaks from its mark.",
-            "A row of fields lines up through CSS subgrid (Columns with fields)."
+            "A row of fields lines up through CSS subgrid (Columns with fields).",
+            "A text area with onSubmit asks for a touch screen as Enter is pressed (touchTyping), as the composers do; Mod+Enter sends there too. Alt+Enter is left to the browser, and a key held down sends once."
         ],
         "sokkel-egui": [
             "TextEdit has no frame of its own here: the widget draws the frame and sets the inner margin so the text is centered in the control height.",
@@ -385,5 +405,18 @@
             "egui's parts hold no callbacks over a frame: a FieldIssue carries its actions' words, and the one pressed comes back in FieldOutput::action as the issue's place (the error first) and the action's, for the app to do (proposal f19)."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "onSubmit",
+            "spec": "options.onSubmit and submitKey, as above.",
+            "today": "Not built; sokkel-egui is deprecated."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "onSubmit",
+            "spec": "options.onSubmit and submitKey, as above.",
+            "today": "As of e996bdf, Enter in a text area starts a line."
+        }
+    ]
 }
