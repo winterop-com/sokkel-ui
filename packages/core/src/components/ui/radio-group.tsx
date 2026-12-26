@@ -5,7 +5,10 @@ import { INVALID_EDGE } from '../../lib/issue-edge'
 
 export type RadioGroupProps = RadioGroupPrimitive.Props & { orientation?: 'vertical' | 'horizontal' }
 
-/** The choices one under the other, or with `horizontal` side by side, flowing onto more lines where the row runs out of room. */
+/**
+ * A group of choices, one below the other. With `horizontal`, they are side by side, and wrap onto
+ * more lines when the row has no more space.
+ */
 function RadioGroup({ className, orientation = 'vertical', ...props }: RadioGroupProps) {
     return (
         <RadioGroupPrimitive

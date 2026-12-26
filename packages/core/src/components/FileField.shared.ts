@@ -36,7 +36,10 @@ export const FILE_FIELD_WORDS: FileFieldWords = {
     files: {},
 }
 
-/** Where a catalog holds a file field's words, and the arguments its phrases name; `either` lists the types in the locale unless given. */
+/**
+ * Where a catalog holds a file field's words, and the arguments its phrases name. `either` lists
+ * the types in the locale unless it is given.
+ */
 export const FILE_FIELD_PART: WordsPart<FileFieldWords> = {
     id: 'fileField',
     words: FILE_FIELD_WORDS,
@@ -69,8 +72,9 @@ export const FILE_FIELD_MESSAGES: WordMessages<FileFieldWords> = {
 }
 
 /**
- * The accepted types as a reader names them: an extension or a MIME type's subtype in capitals
- * (`.csv` and `text/csv` are "CSV"), a family by `words.family` ("image files"), each once.
+ * The accepted types as names for a reader, each only once. An extension or the subtype of a MIME
+ * type is in capitals (`.csv` and `text/csv` are "CSV"). A family gets its name from `words.family`
+ * ("image files").
  */
 export function typeNames(
     accept: string | readonly string[] | undefined,
@@ -85,9 +89,9 @@ export function typeNames(
 }
 
 /**
- * What a camera's input takes for a field that takes `accept`: the image types in it that a photo
- * can be (any image, or JPEG), `image/*` when it takes everything, and undefined when it takes no
- * photo.
+ * The types that a camera's input takes, for a field that takes `accept`. They are the image types
+ * in `accept` that a photo can have: any image, or JPEG. The result is `image/*` when the field
+ * takes everything, and undefined when it takes no photo.
  */
 export function cameraAccept(accept: string | readonly string[] | undefined): string | undefined {
     const parts = acceptList(accept)
@@ -96,7 +100,7 @@ export function cameraAccept(accept: string | readonly string[] | undefined): st
     return photos.length === 0 ? undefined : photos.join(',')
 }
 
-/** Why a file is refused, said as the field says it: "too large: 12 MB, at most 10 MB". */
+/** Why a file is refused, in the words of the field: "too large: 12 MB, at most 10 MB". */
 export function refusalText(
     reason: RefusalReason,
     file: { size: number },
@@ -108,7 +112,7 @@ export function refusalText(
     return words.count(limits.maxFiles ?? 0)
 }
 
-/** The limits said in one line under the zone, starting with a capital: "CSV or YAML · up to 10 MB each · at most 5 files". */
+/** The limits in one line under the zone, with a capital at the start: "CSV or YAML · up to 10 MB each · at most 5 files". */
 export function limitsText(limits: FileLimits, words: Pick<FileFieldWords, 'sizeLimit' | 'countLimit'> = FILE_FIELD_WORDS): string {
     const many = limits.maxFiles !== 1
     const line = [

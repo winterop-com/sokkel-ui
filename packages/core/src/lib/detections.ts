@@ -1,9 +1,10 @@
 import type { TrackAffiliation } from './tracks'
 
 /**
- * Where a detection was at one moment of a video: `t` in seconds of the video, the box in shares of
- * the picture's size from its top left corner (`x` and `w` of its width, `y` and `h` of its
- * height, each from 0 to 1), and how sure the finder was, from 0 to 1.
+ * The place of a detection at one moment of a video, and the confidence of the detector, from 0 to
+ * 1. `t` is in seconds of the video. The box is in shares of the size of the picture from its top
+ * left corner, each from 0 to 1. `x` and `w` are shares of its width, and `y` and `h` are shares of
+ * its height.
  */
 export interface DetectionSample {
     t: number
@@ -15,9 +16,9 @@ export interface DetectionSample {
 }
 
 /**
- * One thing a finder follows through a video, such as a person or a vehicle: its track's `id`, what
- * it is (`label`), its affiliation, which colors it as a map colors its track, and where it was,
- * as samples in the order of their times.
+ * One thing that a detector follows through a video, such as a person or a vehicle. It has the `id`
+ * of its track, what it is (`label`), and its affiliation, which gives the same colors as on a map.
+ * `samples` are its places, in the order of their times.
  */
 export interface Detection {
     id: string
@@ -26,7 +27,7 @@ export interface Detection {
     samples: readonly DetectionSample[]
 }
 
-/** A detection's box at one moment, and how sure the finder was there. */
+/** The box of a detection at one moment, and the confidence of the detector there. */
 export interface DetectionBox {
     x: number
     y: number
@@ -36,9 +37,12 @@ export interface DetectionBox {
 }
 
 export interface DetectionTiming {
-    /** How long a box stays after its last sample, in seconds. */
+    /** The time that a box stays after its last sample, in seconds. */
     hold?: number
-    /** The longest gap between two samples a box glides across, in seconds; across a longer one it holds and then goes. */
+    /**
+     * The maximum gap between two samples for a smooth move of the box, in seconds. In a longer gap,
+     * the box stays for the `hold` and then disappears.
+     */
     gap?: number
 }
 
@@ -46,9 +50,9 @@ const HOLD = 0.5
 const GAP = 1
 
 /**
- * Where a detection is at `time`: between two samples no further apart than `gap` it glides from
- * one to the next, after a sample it holds for `hold`, and before its first sample or once the hold
- * is over it is nowhere (`undefined`).
+ * The box of a detection at `time`. Between two samples with a gap of no more than `gap`, it moves
+ * smoothly from one to the next. After a sample, it stays for `hold`. Before the first sample, and
+ * after the hold, there is no box (`undefined`).
  */
 export function detectionAt(detection: Detection, time: number, timing: DetectionTiming = {}): DetectionBox | undefined {
     const { samples } = detection
@@ -73,8 +77,8 @@ export function detectionAt(detection: Detection, time: number, timing: Detectio
 }
 
 /**
- * The centers a detection passed through in the `seconds` before `time`, oldest first and ending
- * where it is now, for a trail behind it; empty while it is nowhere.
+ * The centers of a detection in the `seconds` before `time`, for a trail behind it. The oldest is
+ * first, and the last is its current place. The list is empty while the detection has no box.
  */
 export function detectionTrail(
     detection: Detection,
@@ -106,7 +110,7 @@ function between(from: number, to: number, share: number): number {
     return from + (to - from) * share
 }
 
-/** A stretch of a video in which one detection was seen, in seconds. */
+/** A period of a video in which one detection is visible, in seconds. */
 export interface DetectionSpan {
     id: string
     label?: string
@@ -116,8 +120,9 @@ export interface DetectionSpan {
 }
 
 /**
- * The stretches in which each detection was seen: from a sample to the last one before a gap longer
- * than `gap`, each held `hold` past its last sample, as `detectionAt` shows them. Ordered by start.
+ * The periods in which each detection is visible, in the order of their starts. A period starts at a
+ * sample. It ends `hold` after the last sample before a gap longer than `gap`, as `detectionAt`
+ * shows it.
  */
 export function detectionSpans(detections: readonly Detection[], timing: DetectionTiming = {}): DetectionSpan[] {
     const hold = timing.hold ?? HOLD
@@ -144,8 +149,9 @@ export function detectionSpans(detections: readonly Detection[], timing: Detecti
 }
 
 /**
- * The square part of a picture `aspect` wide for each unit tall that holds a box with `room` of it
- * around, in shares of the picture (as the box is), centered on the box and kept inside the picture.
+ * The square part of a picture that contains a box, with space around it from `room`. `aspect` is
+ * the width of the picture for each unit of height. The result is in shares of the picture, as the
+ * box is. It is centered on the box and stays inside the picture.
  */
 export function cropAround(box: DetectionBox, aspect: number, room = 1.4): DetectionBox {
     const side = Math.min(1, Math.max(box.w * aspect, box.h) * room)
@@ -155,7 +161,7 @@ export function cropAround(box: DetectionBox, aspect: number, room = 1.4): Detec
     return { x: inside(box.x + box.w / 2, w), y: inside(box.y + box.h / 2, h), w, h }
 }
 
-/** The CSS background size and position that show `crop` of a picture filling its box. */
+/** The CSS background size and position that show `crop` of a picture so that it fills its box. */
 export function cropBackground(crop: DetectionBox): { backgroundSize: string; backgroundPosition: string } {
     const at = (start: number, size: number) => (size >= 1 ? 0 : (start / (1 - size)) * 100)
     return {

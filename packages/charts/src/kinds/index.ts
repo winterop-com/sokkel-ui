@@ -22,9 +22,9 @@ import { waterfall } from './waterfall'
 import type { ChartKindDef } from './spec'
 
 /**
- * Every kind a `Chart` draws, by name. A kind lives in its own file under this folder and is added
- * here, its legend in `LEGENDS` in `legends.ts` and its file in `FILES` in `load.ts`; its
- * builder's doc comment says which of the spec's fields it reads.
+ * Every kind that a `Chart` draws, by name. Each kind is in its own file in this folder. To add a
+ * kind, add it here, add its legend to `LEGENDS` in `legends.ts`, and add its file to `FILES` in
+ * `load.ts`. The doc comment of its builder names the fields of the spec that it reads.
  */
 export const KINDS = {
     bar: { build: bar },

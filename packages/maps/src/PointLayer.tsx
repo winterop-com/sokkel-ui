@@ -45,81 +45,87 @@ import {
 
 export { POINT_SHAPES, placeNames, pointFill, pointLabelBox, pointRadius, radiusOf, shapeOf, withPositions } from './PointLayer.shared'
 
-/** What a point is drawn as, so a kind reads by its shape as well as its color. */
+/** The shape of a point, which shows its kind in addition to its color. */
 export type PointShape = 'circle' | 'square' | 'diamond'
 
 export type { FeatureAccessor } from './layer'
 
-/** Sizes points by a value: the value's domain, and the radii its two ends are drawn at. */
+/** Sets the size of the points by a value: the domain of the value, and the radii at its two ends. */
 export interface PointSize {
     value: FeatureAccessor
     domain: [number, number]
-    /** Radii in pixels; area grows with the value. */
+    /** The radii in pixels. The area grows with the value. */
     range?: [number, number]
 }
 
 export interface PointLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     /** Points. */
     data: FeatureCollection
-    /** Colors each point by its value. */
+    /** The color scale for the value of each point. */
     scale?: ColorScale
-    /** Where each point's value is read, for the scale. */
+    /** The place of each point's value, for the scale. */
     value?: FeatureAccessor
-    /** The point color without a scale. */
+    /** The color of the points without a scale. */
     color?: string
-    /** The radius in pixels when points are not sized by a value. */
+    /** The radius in pixels, when no value sets the size of the points. */
     radius?: number
     size?: PointSize
     /**
-     * What every point is drawn as, or each point's shape from its feature (a circle where it gives
-     * none): a square and a diamond take the area of the circle of the point's radius. A point grows
-     * in the selection color only as a circle; a shape is marked by its ring. Lights (`glow`) are
-     * always round. A function is read with the data, and whether the layer draws anything but
-     * circles is read once.
+     * The shape of every point, or a function that gives the shape of each point from its feature. When the
+     * function gives none, the point is a circle. A square and a diamond have the area of a circle with the
+     * point's radius.
+     *
+     * Only a circle grows in the selection color. For another shape, the ring marks the selection. Lights
+     * (`glow`) are always round. The layer calls a function when it reads the data. It reads one time whether
+     * there are shapes other than circles.
      */
     shape?: PointShape | ((feature: Feature) => PointShape | undefined)
-    /** Gathers nearby points into counted clusters, which zoom in when clicked. Read once. */
+    /**
+     * Puts points that are near each other into clusters with their count. A click on a cluster zooms in. The
+     * layer reads this one time.
+     */
     cluster?: boolean | { radius?: number; maxZoom?: number }
     /**
-     * Draws each point as a light: a soft halo of its color round a core with no ring, lying on the
-     * ground, so it thins toward a globe's rim. For points over a dark ground. Read once.
+     * Draws each point as a light: a soft halo of its color around a core without a ring. The light is flat
+     * on the ground, so it gets thinner near the edge of a globe. Use it for points on a dark background. The
+     * layer reads this one time.
      */
     glow?: boolean
     /**
-     * Where each point's name is read, to be written beside it: as many names as fit without
-     * covering one another, those of the points with the largest `size` value first, so more appear
-     * as the map is zoomed in. The name of the point under the cursor and of the selected point is
-     * always written.
+     * The place of each point's name, which shows beside the point. The layer shows as many names as fit
+     * without an overlap. The names of the points with the largest `size` value come first, and more names
+     * show when the map zooms in. The names of the point below the pointer and of the selected point always
+     * show.
      */
     label?: FeatureAccessor
-    /** The property a feature's id is read from when it has no `id` of its own. */
+    /** The property that contains the id of a feature, when the feature has no `id` of its own. */
     idProperty?: string
-    /** How opaque the whole layer is, from 0 to 1. */
+    /** The opacity of the full layer, from 0 to 1. */
     opacity?: number
     visible?: boolean
-    /** Whether points answer hover and clicks. */
+    /** Whether the points react to hover and clicks. */
     interactive?: boolean
-    /** The ids of points drawn at the middle emphasis, such as the points under the selected area. */
+    /** The ids of the points with the middle emphasis, such as the points below the selected area. */
     highlighted?: readonly string[]
     /**
-     * Lets the reader move points, every one or those the function passes: a point is dragged with
-     * a pointer or a finger, following under it and lifted a little while held, and Escape puts it
-     * back. While a movable point is selected and the map has the keyboard, the arrow keys nudge it,
-     * a longer step with Shift. Not with `cluster`.
+     * Lets the user move all points, or only those for which the function returns true. The user drags a
+     * point with a pointer or a finger. The point follows it and is lifted a little during the drag, and
+     * Escape puts it back. While such a point is selected and the map has the keyboard focus, the arrow keys
+     * move it, with Shift for a longer step. This does not work with `cluster`.
      */
     draggable?: boolean | ((feature: Feature) => boolean)
     /**
-     * Called with a point's id and where it was let go of, or nudged to. The point stays there until
-     * the layer is given new data, which an app that keeps the position hands it.
+     * Called with the id of a point and its new position, after a drag or an arrow key. The point stays there
+     * until the layer gets new data. An app that stores the position must give that data to the layer.
      */
     onPositionChange?: (id: string, position: LngLat) => void
     /**
-     * Where the thing each feature is a part of is read, as an id: features of this and other layers
-     * that name the same thing are selected as one, a press on any of them selecting the thing (its
-     * id becomes the map's `selected`), and all of them take the selection's look. A function is
-     * read with the data.
+     * The place of the id of the thing that each feature is a part of. Features of this layer and other
+     * layers with the same id are selected as one. A press on one of them selects the thing, and its id
+     * becomes the map's `selected`. All its features then get the look of the selection. The layer calls a
+     * function when it reads the data.
      */
     group?: FeatureAccessor
 }
@@ -316,14 +322,17 @@ function compact(locale: string): Intl.NumberFormat {
 }
 
 /**
- * Points on the map, as circles (or squares and diamonds, by `shape`) colored by a scale or one
- * color and sized by a value or one radius, each ringed in the card color so neighbors stay apart. Clustered points gather into
- * circles carrying their count. The selected point grows in the selection color and the
- * `highlighted` ones take the highlight color: as their fill when the layer has one color, as
- * their ring when a scale colors them. A point whose position cannot be read is left out and
- * counted in the map's note. With `glow` each point is a light, a halo round a core, and with
- * `label` the points are named beside them as far as the names fit, the largest first, the one
- * under the cursor and the selected one always.
+ * Points on the map, as circles, or as squares and diamonds with `shape`. The color comes from a scale or is
+ * one color, and the size comes from a value or is one radius. Each point has a ring in the card color, so
+ * that adjacent points stay separate. The layer does not draw a point whose position it cannot read, and the
+ * note of the map counts it.
+ *
+ * - Points in a cluster show as one circle with their count.
+ * - The selected point grows in the selection color, and the `highlighted` points have the highlight color.
+ *   In a layer with one color, this is their fill. With a scale, it is their ring.
+ * - With `glow`, each point is a light: a halo around a core.
+ * - With `label`, the names show beside the points where they fit, with the largest points first. The names
+ *   of the point below the pointer and of the selected point always show.
  */
 export function PointLayer({
     id,

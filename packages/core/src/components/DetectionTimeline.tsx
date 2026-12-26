@@ -14,35 +14,41 @@ export { DETECTION_TIMELINE_MESSAGES, DETECTION_TIMELINE_PART, DETECTION_TIMELIN
 
 export type { DetectionSpan }
 
-/** A stretch on the timeline: a detection's span, and whether it calls for a look. */
+/** A time range on the timeline: the span of a detection, and whether it needs attention. */
 export interface TimelineSpan extends DetectionSpan {
-    /** It calls for a look: drawn in the critical color, on the alerts' lane. */
+    /** The span needs attention. It is in the critical color, on the lane for alerts. */
     alert?: boolean
 }
 
 export interface DetectionTimelineWords {
-    /** What the timeline is called to a screen reader. */
+    /** The name of the timeline for a screen reader. */
     timeline: string
-    /** The lane of the spans that call for a look. */
+    /** The lane of the spans that need attention. */
     alerts: string
-    /** A span as a button that seeks to it, by what it is and when it starts. */
+    /** The name of a span as a button that moves to it, from what it is and its start time. */
     seek: (name: string, time: string) => string
-    /** The playhead's name, as a slider. */
+    /** The name of the playhead, as a slider. */
     position: string
 }
 
 export interface DetectionTimelineProps {
-    /** The stretches in which things were seen, such as `detectionSpans` makes of detections. */
+    /** The time ranges in which things were seen, such as those that `detectionSpans` makes from detections. */
     spans: readonly TimelineSpan[]
-    /** How long the video is, in seconds. */
+    /** The length of the video, in seconds. */
     duration: number
-    /** Where the video is, in seconds: the playhead. */
+    /** The current time of the video, in seconds, for the playhead. */
     time?: number
-    /** Makes the timeline seek: a press on a span goes to its start, a press elsewhere on a lane to that moment, and the playhead is a slider the keys move. */
+    /**
+     * Lets the user change the time of the video. A press on a span goes to its start, and a press
+     * at another point of a lane goes to that moment. The playhead is a slider, which the keys move.
+     */
     onSeek?: (seconds: number) => void
-    /** How far an arrow moves the playhead, in seconds; with Shift the arrows move a tick of the axis, and Page Up and Page Down ten steps. */
+    /**
+     * The step of an arrow key for the playhead, in seconds. With Shift, the arrows move by a tick
+     * of the axis. Page Up and Page Down move ten steps.
+     */
     step?: number
-    /** The labels whose lanes are drawn, in this order; every label seen, in the order first seen, by default. */
+    /** The labels that have a lane, in this order. The default is every label, in the order of its first detection. */
     labels?: readonly string[]
     words?: Partial<DetectionTimelineWords>
     className?: string
@@ -55,13 +61,15 @@ const STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600]
 const PAGE = 10
 
 /**
- * Where things were seen over a video, as a playback bar marked with them: a lane for the spans that
- * call for a look, in the critical color, then a lane per kind of thing (each label), each span in
- * its affiliation's track color, a playhead at the moment shown, and the time along the foot. With
- * `onSeek` a press on a span goes to its start and a press elsewhere on a lane to that moment, so
- * the timeline drives the player above it, and the playhead is a slider, as `PlaybackTimeline`'s is:
- * the arrows step, Shift a tick, Page Up and Page Down ten steps, Home and End to the ends. `labels`
- * picks which kinds are drawn, and in what order.
+ * The things that were seen in a video, as a playback bar with marks. The first lane is for the
+ * spans that need attention, in the critical color. Then there is a lane for each kind of thing
+ * (each label). Each span is in the track color of its affiliation. A playhead is at the current
+ * moment, and the time is along the bottom.
+ *
+ * With `onSeek`, a press on a span goes to its start, and a press at another point of a lane goes to
+ * that moment. Thus the timeline controls the player above it. The playhead is a slider, as in
+ * `PlaybackTimeline`. The arrows move a step, Shift with an arrow moves a tick, and Page Up and Page
+ * Down move ten steps. Home and End go to the ends. `labels` sets which kinds show, and their order.
  */
 export function DetectionTimeline({ spans, duration, time, onSeek, step = 1, labels, words: given, className }: DetectionTimelineProps) {
     const words = useWords(DETECTION_TIMELINE_PART, given)

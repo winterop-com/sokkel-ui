@@ -11,72 +11,76 @@ import { Button } from './ui/button'
 
 export { SETTINGS_MESSAGES, SETTINGS_PART, SETTINGS_WORDS, filterSettings, shownSettings } from './settings-parts.shared'
 
-/** One setting in a section: what it is called, what it does, and the control that sets it. */
+/** One setting in a section: its name, what it does, and its control. */
 export interface Setting {
     id: string
     title: string
     description?: string
-    /** A line under the description: what the setting needs, or what it changes elsewhere. */
+    /** A line under the description: what the setting needs, or what it changes in other places. */
     note?: ReactNode
-    /** What stands in the setting's way, such as a folder that is gone, under its words. */
+    /** The problem that blocks the setting, such as a folder that does not exist, under its words. */
     error?: ReactNode
     control: ReactNode
-    /** Where the control sits: `trailing` for a switch or a small button, `below` for a wide control; by the row's width when absent. */
+    /**
+     * The place of the control: `trailing` for a switch or a small button, `below` for a wide control.
+     * The default depends on the width of the row.
+     */
     layout?: SettingRowLayout
-    /** Other words the search finds the setting by, never drawn: "logout" for Sign out, "dark" for the scheme. */
+    /** Other words with which the search finds the setting: "logout" for Sign out, "dark" for the scheme. They never show. */
     keywords?: readonly string[]
 }
 
-/** A page of settings, reached from the navigation. */
+/** A page of settings, which the user opens from the navigation. */
 export interface SettingsSection {
     id: string
     label: string
     icon?: LucideIcon
-    /** The heading over the section's rows; the label when absent. */
+    /** The heading above the rows of the section. The default is the label. */
     heading?: string
-    /** Content above the section's rows: a line on what the whole section is for. */
+    /** Content above the rows of the section: a line that tells what the full section is for. */
     lead?: ReactNode
-    /** Content under the section's rows: a refusal, a note on where else these settings apply. */
+    /** Content under the rows of the section: a refusal, or a note about other places where these settings apply. */
     foot?: ReactNode
     settings: readonly Setting[]
     /**
-     * `false` leaves Reset to defaults out while this section shows, for one with nothing to put
-     * back (an account, sample data). Only a `section` reset reads it; a reset of every setting shows.
+     * With `false`, Reset to defaults does not show while this section shows. Use it for a section
+     * with nothing to reset (an account, sample data). It applies only to a reset of a `section`. A
+     * reset of every setting still shows.
      */
     reset?: boolean
 }
 
-/** Sections under a title in the navigation: Preferences, You, This server. */
+/** Sections under one title in the navigation: Preferences, You, This server. */
 export interface SettingsGroup {
     id: string
     title?: string
     sections: readonly SettingsSection[]
 }
 
-/** The words settings say, in a dialog and on a page alike. */
+/** The words of settings, in a dialog and on a page. */
 export interface SettingsWords {
     title: string
-    /** The search field's placeholder; the dialog's title already names what it searches. */
+    /** The placeholder of the search field. The title of the dialog already names what it searches. */
     search: string
-    /** The search field's accessible name, which says what it searches. */
+    /** The accessible name of the search field, which tells what it searches. */
     searchLabel: string
     clear: string
     noMatch: string
-    /** The footer's note, unless the app gives its own `footer`. */
+    /** The note in the footer, when the app gives no `footer`. */
     saved: string
-    /** The footer's button that ends the visit: it closes the dialog, or calls a page's `onDone`. */
+    /** The last button of the footer. It closes the dialog, or calls `onDone` of a page. */
     done: string
-    /** The footer's button that asks to reset. */
+    /** The button in the footer that starts a reset. */
     reset: string
-    /** The question asked before the shown section is reset, given its label. */
+    /** The question before a reset of the shown section. It gets the section's label. */
     resetSection: (section: string) => string
     /** The line under that question. */
     resetSectionDetail: (section: string) => string
-    /** The question asked before every setting is reset. */
+    /** The question before a reset of every setting. */
     resetAll: string
     /** The line under that question. */
     resetAllDetail: string
-    /** The verb that answers either question. */
+    /** The confirm button for both questions. */
     resetConfirm: string
     cancel: string
 }

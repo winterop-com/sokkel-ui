@@ -1,23 +1,29 @@
 /**
- * Lyrics as lines, read from LRC or plain text. LRC times each line with one or more stamps before
- * it, `[mm:ss.xx]`, and may carry metadata tags such as `[ar:Ada]` and an `[offset:+250]` in
- * milliseconds that moves every line earlier. Pure, so which line is sung at a position has tests
+ * Lyrics as lines, from LRC or plain text. In LRC, one or more stamps before a line give its times,
+ * `[mm:ss.xx]`. The text can also have metadata tags such as `[ar:Ada]`, and an `[offset:+250]` in
+ * milliseconds that moves every line earlier. The functions are pure, so the line for a position has tests,
  * and `Lyrics` only draws it.
  */
 
-/** One line, and the second it is sung at when the lyrics are timed. */
+/** One line. If the lyrics are timed, it also has the second at which it starts. */
 export interface LyricLine {
     text: string
-    /** Seconds from the start; absent on untimed lyrics. */
+    /** The number of seconds from the start. It is absent for lyrics without times. */
     time?: number
 }
 
 export interface ParsedLyrics {
-    /** Timed lines in the order they are sung; untimed ones in the order written, blank lines between verses kept. */
+    /**
+     * The lines. Timed lines are in the order of the song. Lines without times are in the order of the text,
+     * with the blank lines between verses.
+     */
     lines: readonly LyricLine[]
-    /** Whether the lines follow the music: some line is sung after the start. */
+    /** Whether the lines follow the music. This is so when at least one line starts after the start of the song. */
     timed: boolean
-    /** The metadata tags, keyed in lower case: `ti` the title, `ar` the artist, `al` the album, `length`, `offset` and the rest. */
+    /**
+     * The metadata tags, with keys in lower case: `ti` for the title, `ar` for the artist, `al` for the
+     * album, `length`, `offset` and the others.
+     */
     tags: Readonly<Record<string, string>>
 }
 
@@ -55,11 +61,13 @@ function settle(lines: LyricLine[]): LyricLine[] {
 }
 
 /**
- * Lyrics read from `text`. A line may carry several stamps, `[00:12.00][01:30.00] the chorus`,
- * and is sung at each of them. When some line is sung after the start the lyrics are timed: the
- * stamped lines in the order they are sung, the `offset` tag applied, and unstamped lines left
- * out. Otherwise they are untimed, every line in the order written, as a page to read; that covers
- * plain text and LRC whose stamps are all at zero.
+ * Reads lyrics from `text`. A line can have more than one stamp, `[00:12.00][01:30.00] the chorus`, and then
+ * occurs at each of these times.
+ *
+ * When at least one line starts after the start of the song, the lyrics are timed. The result then has the
+ * lines with stamps in the order of the song, moved by the `offset` tag, and no lines without stamps. In all
+ * other cases, the lyrics are not timed. The result has every line in the order of the text. This is so for
+ * plain text, and for LRC whose stamps are all zero.
  */
 export function parseLyrics(text: string): ParsedLyrics {
     const tags: Record<string, string> = {}
@@ -91,7 +99,10 @@ export function parseLyrics(text: string): ParsedLyrics {
     return { lines, timed: true, tags }
 }
 
-/** The line being sung at `position`: the last one started by then, or -1 before the first and on untimed lines. */
+/**
+ * The index of the current line at `position`: the last line that has started. It is -1 before the first
+ * line, and for lyrics without times.
+ */
 export function lyricLineAt(lines: readonly LyricLine[], position: number): number {
     let found = -1
     for (let index = 0; index < lines.length; index += 1) {

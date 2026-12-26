@@ -11,27 +11,30 @@ export interface ProfileRowProps {
     detail?: ReactNode
     image?: string
     color?: KindColor
-    /** Whether they are around, as a dot at the picture's corner. */
+    /** Whether the person is present, as a dot at the picture's corner. */
     presence?: Presence
-    /** Their own page, opened from the picture and the name. */
+    /** The address of the person's own page, which the picture and the name open. */
     href?: string
-    /** `lg` heads the page about them: a large picture and the name as the page's title. */
+    /** `lg` is for the head of the person's own page, with a large picture and the name as the page's title. */
     size?: 'md' | 'lg'
-    /** Beside the name: Follow, Message. */
+    /** The action beside the name, such as Follow or Message. */
     action?: ReactNode
-    /** At the row's end. */
+    /** The actions at the row's end. */
     actions?: ReactNode
     className?: string
 }
 
 /**
- * Someone a page is about, in one line: their picture, their name over a short fact (followers,
- * a team, a role) and an action beside them, such as Follow. The picture is as tall as the two
- * lines, and the action is centered on them, so the row reads as one piece. `actions` at the row's
- * end hold whatever the page does with the thing itself (like, share, save) and wrap under on a
- * narrow row, as the action goes under the name where the two do not fit on a line. With `href` the
- * picture and the name open their own page; `size="lg"` heads that page, the name its title. With
- * `presence` a dot at the picture's corner says whether they are around.
+ * A person who is the subject of a page, in one line. It has their picture, their name above a
+ * short fact (followers, a team, a role), and an action beside them, such as Follow. The picture is
+ * as tall as the two lines, and the action is centered on them, so that the row looks like one
+ * piece.
+ *
+ * `actions` at the row's end are for the subject of the page itself (like, share, save). In a
+ * narrow row, they wrap under it. The action goes under the name when the two do not fit on one
+ * line. With `href`, the picture and the name open the person's own page. `size="lg"` is for the
+ * head of that page, with the name as its title. With `presence`, a dot at the picture's corner
+ * shows whether the person is present.
  */
 export function ProfileRow({ name, detail, image, color, presence, href, size = 'md', action, actions, className }: ProfileRowProps) {
     const large = size === 'lg'

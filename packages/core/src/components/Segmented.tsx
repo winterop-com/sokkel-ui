@@ -7,20 +7,20 @@ import { Dot } from './Dot'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 /**
- * How a segmented control is drawn:
+ * The look of a segmented control:
  *
- * - `track`: a recessed track with the chosen option raised on it as a thumb. This is the default.
- * - `tint`: options with no frame, the chosen one on an accent tint.
- * - `outline`: a bordered group with dividers, the chosen option on a neutral wash.
- * - `solid`: a bordered group with the chosen option filled with the accent.
+ * - `track`: a recessed track with the selected option raised on it as a thumb. This is the default.
+ * - `tint`: options without a frame, with the selected one on an accent tint.
+ * - `outline`: a group with a border and dividers, with the selected option on a neutral tint.
+ * - `solid`: a group with a border, with the selected option filled with the accent.
  */
 export type SegmentedVariant = 'track' | 'tint' | 'outline' | 'solid'
 
 /**
- * How wide each option is:
+ * The width of each option:
  *
- * - `equal`: every option as wide as the widest label. This is the default.
- * - `content`: each option as wide as its own label, with the same padding around every label.
+ * - `equal`: every option is as wide as the widest label. This is the default.
+ * - `content`: each option is as wide as its own label, with the same padding around every label.
  */
 export type SegmentedOptionWidth = 'equal' | 'content'
 
@@ -60,28 +60,28 @@ const HOVER: Record<SegmentedVariant, string> = {
     solid: 'hover:bg-hover hover:text-foreground',
 }
 
-/** One option of a segmented control: what it answers with and what it is called. */
+/** One option of a segmented control: its value and its name. */
 export interface Segment<T extends string> {
     value: T
     label: string
-    /** The option shows but cannot be chosen. It still takes focus, so its `hint` can say why. */
+    /** The option shows but the user cannot select it. It can still have the focus, so that its `hint` can give the reason. */
     disabled?: boolean
-    /** A tooltip on hover and focus, such as why the option is off. */
+    /** A tooltip on hover and focus, such as why the option is disabled. */
     hint?: string
-    /** How many the option holds, after its label in figures: the rows in a state, the codes of a sort. */
+    /** The number of things in the option, after its label: the rows in a state, the codes of a type. */
     count?: number
-    /** A CSS color drawn as a dot before the label, such as `var(--status-failed)`: the state the option filters to. */
+    /** The CSS color of a dot before the label, such as `var(--status-failed)`: the state that the option filters to. */
     dot?: string
-    /** An icon before the label, such as a kind an option filters to. */
+    /** An icon before the label, such as that of a kind that the option filters to. */
     icon?: LucideIcon
-    /** Draws the `icon` alone: the label still names the option, to a screen reader and in a tooltip. */
+    /** Shows only the `icon`. The label still names the option, for a screen reader and in a tooltip. */
     iconOnly?: boolean
 }
 
 export interface SegmentedProps<T extends string> {
-    /** The group's id, for a `Field` around it to point its label at. */
+    /** The id of the group, so that the label of a `Field` around it can refer to it. */
     id?: string
-    /** What the group is called, for a screen reader. */
+    /** The name of the group for a screen reader. */
     label: string
     value: T
     options: readonly Segment<T>[]
@@ -96,26 +96,26 @@ export interface SegmentedProps<T extends string> {
 }
 
 /**
- * A choice from a small fixed set, drawn as one control with every option in view.
+ * A choice from a small fixed set, as one control that shows every option.
  *
- * Every option takes an equal share, as wide as the widest label; with `optionWidth="content"` each
- * is as wide as its own label instead, every label with the same padding, for labels of very
- * different lengths. `fill` stretches the control to its container, so controls stacked in one
- * column line up on both edges (with `content`, every option grows by the same amount). When the
- * room is narrower than the options, they wrap onto more lines, each line shared out evenly, so
- * the control never overflows its container.
+ * All options have the same width, which is that of the widest label. With `optionWidth="content"`,
+ * each option is as wide as its own label, with the same padding, for labels of very different
+ * lengths. `fill` makes the control as wide as its container, so that controls in one column align
+ * on both edges. With `content`, every option then grows by the same amount. If the options do not
+ * fit the width, they wrap onto more lines and share each line equally. Thus the control never
+ * overflows its container.
  *
- * `sm` is a settings row's control, each option a finger tall below the `md` breakpoint and a small
- * control's height from it. `md` stands beside a form field at its height; below the `md`
- * breakpoint it becomes a grid two cells wide, an odd last option spanning both, each cell a finger
- * tall.
+ * `sm` is the control for a settings row. Each option is tall enough for a finger below the `md`
+ * breakpoint, and as tall as a small control from it. `md` is for use beside a form field and has
+ * its height. Below the `md` breakpoint, it becomes a grid with two columns, and an odd last option
+ * fills both. Each cell is tall enough for a finger.
  *
- * An option can be off on its own (`disabled`) with a `hint` saying why, shown on hover and focus.
- * An option that filters a list says how many it holds with `count`, and the state it filters to
- * with a `dot` in that state's color. An option takes an `icon` before its label, or drawn alone
- * with `iconOnly`, where its label names it to a screen reader and in a tooltip; an icon-only option
- * is as wide as its icon rather than taking a share, and a finger wide on a phone, so its hit area
- * stays inside the control.
+ * One option can be disabled (`disabled`), with a `hint` that gives the reason on hover and focus.
+ * An option that filters a list shows the number of things with `count`, and its state with a `dot`
+ * in the color of that state. An option can have an `icon` before its label. With `iconOnly`, only
+ * the icon shows, and the label names it for a screen reader and in a tooltip. An icon-only option
+ * is as wide as its icon and does not take an equal part. On a phone, it is wide enough for a
+ * finger, so that its hit area stays inside the control.
  */
 export function Segmented<T extends string>({
     id,

@@ -5,15 +5,15 @@ import { useId, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
 export interface FieldGroupProps {
-    /** The group's name, over its fields. */
+    /** The group's name, above its fields. */
     label: ReactNode
     /** A short note beside the name: a unit, a format, a default. */
     hint?: string
-    /** The hint names a key or a zone, so it is drawn in the code face. */
+    /** The hint is the name of a key or a zone, so it shows in the code face. */
     keyHint?: boolean
-    /** A sentence under the name: what the fields together ask for. */
+    /** A sentence under the name that explains what the fields together ask for. */
     description?: ReactNode
-    /** Controls at the end of the name's row, such as a Segmented that switches how the fields are edited. */
+    /** Controls at the end of the name's row, such as a Segmented that changes how a person edits the fields. */
     actions?: ReactNode
     /** The id of the group's name, which labels the group. */
     id?: string
@@ -23,11 +23,12 @@ export interface FieldGroupProps {
 }
 
 /**
- * A named set of fields that belong together, such as a window's start and end: a fieldset whose
- * name is drawn as a field's label is, with a hint beside it, a sentence under it and controls at
- * the end of its row, and the fields under them. The group is labelled by its name, so a screen
- * reader says it before each field in it. Its row is as tall as a `RepeatedGroup`'s head, so the
- * two sit together in one form.
+ * A named set of fields that belong together, such as the start and the end of a window. It is a
+ * fieldset, and its name looks like a field's label. A hint is beside the name, a sentence is under
+ * it, and controls are at the end of its row. The fields are below.
+ *
+ * The name labels the group, so a screen reader reads it before each field in the group. The name's
+ * row has the same height as the head of a `RepeatedGroup`, so that the two align in one form.
  */
 export function FieldGroup({ label, hint, keyHint = false, description, actions, id, children, className }: FieldGroupProps) {
     const ownId = useId()

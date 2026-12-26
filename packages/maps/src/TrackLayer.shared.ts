@@ -10,13 +10,13 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import { TRACK_OUTLINES } from '@winterop-com/sokkel-ui/lib/tracks'
 import type { TrackAffiliation, TrackKind, TrackWords, Track, TrackData, TrackPace, TrackCourse, TrackDrawn } from './TrackLayer'
 
-/** Every affiliation, in the order a legend lists them. */
+/** All affiliations, in the order of a legend. */
 export const TRACK_AFFILIATIONS: readonly TrackAffiliation[] = ['friend', 'hostile', 'neutral', 'unknown', 'pending']
 
-/** Every kind, in the order a legend lists them. */
+/** All kinds, in the order of a legend. */
 export const TRACK_KINDS: readonly TrackKind[] = ['vessel', 'aircraft', 'vehicle', 'sensor', 'satellite', 'other']
 
-/** The color each affiliation is drawn in: a token per affiliation, so a theme can change them. */
+/** The color of each affiliation. Each has its own token, so a theme can change them. */
 export const TRACK_COLORS: Record<TrackAffiliation, string> = {
     friend: 'var(--track-friend)',
     hostile: 'var(--track-hostile)',
@@ -42,7 +42,7 @@ export const TRACK_WORDS: TrackWords = {
 /** Where a catalog holds a track layer's words. */
 export const TRACK_PART: WordsPart<TrackWords> = { id: 'track', words: TRACK_WORDS }
 
-/** The affiliations as a `MapLegend`'s entries, in the colors the layer paints; `trackCounts` gives their counts. */
+/** The affiliations as entries for a `MapLegend`, in the colors of the layer. `trackCounts` gives their counts. */
 export function trackLegendEntries(
     words: Partial<TrackWords> = {},
     affiliations: readonly TrackAffiliation[] = TRACK_AFFILIATIONS,
@@ -51,7 +51,7 @@ export function trackLegendEntries(
     return affiliations.map((affiliation) => ({ label: said[affiliation], color: TRACK_COLORS[affiliation], shape: 'point' }))
 }
 
-/** How many of the tracks are of each affiliation, in the legend's order, for `MapLegend`'s `counts`. */
+/** The number of tracks of each affiliation, in the order of the legend, for the `counts` of `MapLegend`. */
 export function trackCounts(tracks: readonly Track[], affiliations: readonly TrackAffiliation[] = TRACK_AFFILIATIONS): number[] {
     return affiliations.map((affiliation) => tracks.filter((track) => track.affiliation === affiliation).length)
 }
@@ -63,23 +63,26 @@ export const finite = (position: readonly number[] | undefined): position is Lng
     Number.isFinite(position[1]) &&
     Math.abs(position[1]) <= 90
 
-/** How many bands a trail can fade in; a track in a later band fades in its affiliation's color. */
+/**
+ * The number of bands that can set the color of a trail. The trail of a track in a later band has the color
+ * of its affiliation.
+ */
 export const BAND_TONES = 8
 
-/** The tone a trail fades in under the band at a place among the layer's bands. */
+/** The tone of a trail for the band at this index in the layer's bands. */
 export const bandTone = (index: number) => `band-${String(index)}`
 
 /**
- * Which of the layer's trail colors a track's trail fades in: its band's, when the layer names
- * that band among its first eight, its affiliation's otherwise. A gradient along a line takes one
- * color a layer, so each tone has a layer of its own.
+ * The tone of a track's trail. It is that of its band when the band is one of the first eight bands of the
+ * layer, and else that of its affiliation. A gradient along a line has one color in a layer, so each tone has
+ * its own layer.
  */
 export function trailTone(track: Pick<Track, 'affiliation' | 'band'>, bands: readonly string[] = []): string {
     const index = track.band === undefined ? -1 : bands.indexOf(track.band)
     return index >= 0 && index < BAND_TONES ? bandTone(index) : track.affiliation
 }
 
-/** A track as the point its symbol is drawn at. */
+/** A track as the point for its symbol. */
 export function pointFeature(track: Track, at: LngLat, heading: number | undefined): Feature<Point> {
     return {
         type: 'Feature',
@@ -96,7 +99,7 @@ export function pointFeature(track: Track, at: LngLat, heading: number | undefin
     }
 }
 
-/** A track's trail as one line through its past positions, oldest first, which the map fades along its length. */
+/** The trail of a track as one line through its past positions, oldest first. The map fades it along its length. */
 export function trailFeature(track: Track, path: LngLat[], tone: string): Feature<LineString> {
     return {
         type: 'Feature',
@@ -105,7 +108,10 @@ export function trailFeature(track: Track, path: LngLat[], tone: string): Featur
     }
 }
 
-/** The line on from a trail's end to where its track is drawn, which moves with the track while the trail stays. */
+/**
+ * The line from the end of a trail to the current position of its track. It moves with the track, and the
+ * trail does not move.
+ */
 export function headFeature(track: Track, path: LngLat[]): Feature<LineString> {
     return {
         type: 'Feature',
@@ -114,7 +120,10 @@ export function headFeature(track: Track, path: LngLat[]): Feature<LineString> {
     }
 }
 
-/** Positions as one line: each beside the one before it, so a line across the antimeridian runs on past 180 rather than back round the world. */
+/**
+ * Positions as one line, with each position near the one before it. Thus a line across the antimeridian
+ * continues past 180, and does not go back around the world.
+ */
 export function joined(positions: readonly LngLat[]): LngLat[] {
     const line: LngLat[] = []
     for (const [lng, lat] of positions) {
@@ -124,7 +133,7 @@ export function joined(positions: readonly LngLat[]): LngLat[] {
     return line
 }
 
-/** The positions of a track's trail that can be read, oldest first, as one line. */
+/** The readable positions of a track's trail, oldest first, as one line. */
 export const pastOf = (track: Track): LngLat[] => joined((track.trail ?? []).filter(finite))
 
 /** A layer's data with nothing to hit or to fit. */
@@ -136,13 +145,17 @@ const drawnOnly = (features: Feature[]): PreparedData => ({
 })
 
 /**
- * Tracks as the map draws them. Each track is a point carrying its affiliation, kind, heading and
- * label. Each trail of two positions or more is one line through them, carrying the `tone` it
- * fades in (`trailTone`, by the layer's `bands`), and its head is the line on from its newest
- * position to where the track is now, so the layer moves the head with the track and leaves the
- * trail alone. A track whose position cannot be read is left out and counted; a trail's unreadable
- * positions are skipped. Of two tracks under one id the first is drawn, since the map tells its
- * features apart by their ids.
+ * The tracks, prepared for the map.
+ *
+ * - Each track is a point with its affiliation, kind, heading and label.
+ * - Each trail with two or more positions is one line through them. It has the `tone` in which it fades
+ *   (`trailTone`, by the layer's `bands`).
+ * - The head of a trail is the line from its newest position to the current position of the track. Thus the
+ *   layer moves the head with the track, and does not change the trail.
+ *
+ * The result does not include a track whose position is not readable, but counts it. It ignores the
+ * unreadable positions of a trail. When two tracks have the same id, the result has only the first, because
+ * the map identifies its features by their ids.
  */
 export function trackData(tracks: readonly Track[], bands: readonly string[] = []): TrackData {
     const points: Feature<Point>[] = []
@@ -194,17 +207,20 @@ export function turn(from: number, to: number): number {
     return ((((to - from + 180) % 360) + 360) % 360) - 180
 }
 
-/** How long a track keeps going on its last report, in milliseconds, unless the layer says. */
+/** The default time that a track continues from its last report, in milliseconds. */
 export const COAST = 60_000
 
 /**
- * The course a report sets a track on. A track with a speed and a heading goes on along its
- * heading at its speed (`moving`); any other stands where the report put it. `was` is where the
- * track was drawn when the report came, with the pace it had: the course starts that far off and
- * sheds it over `blend` (or over `transition`, for a track that is not moved on). A moving track
- * drawn ahead of its report waits for its course to reach it, so it never goes back, unless it is
- * further ahead than it could have run in a `coast`, which is a jump. All of it is reckoned on
- * the sphere, so it holds by the poles and across the antimeridian.
+ * The course of a track from a report. A track with a speed and a heading continues along its heading at its
+ * speed (`moving`). Any other track stays at the position of the report.
+ *
+ * `was` is the drawn position of the track when the report came, with its pace. The course starts at that
+ * distance from the report, and removes the distance in the time of `blend`. For a track that does not
+ * continue, it uses the time of `transition`.
+ *
+ * A moving track that is drawn ahead of its report waits until its course reaches it, so it never goes back.
+ * The exception is a track that is farther ahead than it can go in one `coast`: it jumps. All calculations
+ * are on the sphere, so they are also correct near the poles and across the antimeridian.
  */
 export function plotCourse(
     track: Track,
@@ -238,7 +254,7 @@ export function plotCourse(
     return { from: [lng, lat], bearing, pace, along, narrow, ahead, aside, turned, hold, settle: off ? settle : 0 }
 }
 
-/** Where a course has brought its track `elapsed` milliseconds after its report, written into `out`. */
+/** Writes the position of a track on its course into `out`, `elapsed` milliseconds after its report. */
 export function follow(course: TrackCourse, elapsed: number, coast: number, out: TrackDrawn): void {
     const since = Math.max(0, elapsed)
     const run = course.pace * Math.min(since, coast)
@@ -266,8 +282,9 @@ export function follow(course: TrackCourse, elapsed: number, coast: number, out:
 }
 
 /**
- * Where a course has brought its track `elapsed` milliseconds after its report: on along its
- * heading for at most `coast`, and as much nearer its course as it has settled, easing out.
+ * The position of a track on its course, `elapsed` milliseconds after its report. The track continues along
+ * its heading for a maximum of `coast`. It also comes nearer to its course as it settles, and this movement
+ * slows at the end.
  */
 export function courseAt(course: TrackCourse, elapsed: number, coast = COAST): TrackDrawn {
     const drawn: TrackDrawn = { lng: 0, lat: 0, heading: 0, past: false, resting: false }
@@ -283,8 +300,9 @@ const ZOOM_SCALE: readonly (readonly [number, number])[] = [
 ]
 
 /**
- * How a track's symbol scales with the zoom, as a share of its size: a little smaller far out,
- * where many tracks share the canvas, its size at zoom 6, and a little larger close in.
+ * The scale of a track's symbol at a zoom, as a share of its size. The symbol is a little smaller when the
+ * map is zoomed out, where many tracks share the canvas. It has its normal size at zoom 6, and is a little
+ * larger when the map is zoomed in.
  */
 export function trackScale(zoom: number): number {
     const [first] = ZOOM_SCALE
@@ -298,8 +316,8 @@ export function trackScale(zoom: number): number {
 }
 
 /**
- * A length on the canvas that follows the symbols as the zoom scales them: `length` pixels, times
- * what `by` gives for a feature when it is given.
+ * A length on the canvas that follows the scale of the symbols at each zoom. It is `length` pixels,
+ * multiplied by the value of `by` for a feature when there is a `by`.
  */
 export function reach(length: number, scaled: boolean, by?: ExpressionSpecification): number | ExpressionSpecification {
     const at = (share: number) => (by === undefined ? length * share : ['*', length * share, by])
@@ -307,7 +325,7 @@ export function reach(length: number, scaled: boolean, by?: ExpressionSpecificat
     return ['interpolate', ['linear'], ['zoom'], ...ZOOM_SCALE.flatMap(([zoom, share]) => [zoom, at(share)])] as ExpressionSpecification
 }
 
-/** The size of a symbol image on a side, in device pixels at twice the CSS pixel; it is drawn at half that. */
+/** The width and height of a symbol image, in device pixels at two for each CSS pixel. It is drawn at half this size. */
 export const ICON = 48
 
 /** How far the distance field runs either side of a symbol's edge, in device pixels. */
@@ -336,7 +354,7 @@ function symbolImage(kind: TrackKind): ImageData {
 
 const SYMBOLS = new Map<TrackKind, ImageData>()
 
-/** Each kind's symbol, drawn once for every map. */
+/** The symbol of each kind, drawn one time for all maps. */
 export function symbols(): Record<string, ImageData> {
     return Object.fromEntries(
         TRACK_KINDS.map((kind) => {
@@ -350,10 +368,10 @@ export function symbols(): Record<string, ImageData> {
     )
 }
 
-/** How far right of its track's point a label starts, in pixels. */
+/** The distance from the point of a track to the start of its label on the right, in pixels. */
 export const labelOffset = (size: number) => Math.round(size * 0.75) + 4
 
-/** A track's symbol's box, centered on its point. */
+/** The box of a track's symbol, centered on its point. */
 export const trackSymbolBox = (point: RenderedPoint, size: number): PixelBox => [
     point.x - size / 2,
     point.y - size / 2,
@@ -361,17 +379,20 @@ export const trackSymbolBox = (point: RenderedPoint, size: number): PixelBox => 
     point.y + size / 2,
 ]
 
-/** A track label's box beside its track: about six pixels a letter of the 2xs text, and its padding. */
+/**
+ * The box of a track's label beside the track. The width is approximately six pixels for each letter of the
+ * 2xs text, and the padding.
+ */
 export const trackLabelBox = (point: RenderedPoint, size: number): PixelBox => {
     const left = point.x + labelOffset(size)
     return [left, point.y - 8, left + point.text.length * 6 + 8, point.y + 8]
 }
 
 /**
- * The labels that fit beside their tracks without covering another label or another track's
- * symbol: the selected track's first, then in the order given, each taken only where it is clear.
- * A label's box is reckoned from its length, at about six pixels a letter of the 2xs text. A label
- * whose far end is not `onGround` is left out, so none hangs past the rim of a globe.
+ * The labels that fit beside their tracks and cover no other label and no symbol of another track. The label
+ * of the selected track is first, and then the others in the given order. The box of a label comes from its
+ * length, with approximately six pixels for each letter of the 2xs text. The result does not include a label
+ * whose far end is not `onGround`, so no label goes past the edge of a globe.
  */
 export function placeLabels(
     points: readonly RenderedPoint[],

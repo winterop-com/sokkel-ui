@@ -18,20 +18,20 @@ import { FIELD_PART, shutBy } from './Field.shared'
 
 export { FIELD_PART, FIELD_WORDS, describedBy, shutBy } from './Field.shared'
 
-/** The words a field says: the required word, and what its issue mark says before each message. */
+/** The words of a field: the word for required, and the words that its issue mark puts before each message. */
 export interface FieldWords extends IssueWords {
-    /** Said by a star's screen reader text, or drawn after the label as the `word` mark. */
+    /** The star's text for a screen reader, or the word after the label with the `word` mark. */
     required: string
 }
 
 /**
- * How a required field is marked: `star`, a star in the label with the word said to a screen
- * reader; `word`, the word drawn after the label and outside it, so the control's name stays the
- * label alone.
+ * How a required field is marked. `star` puts a star in the label, and a screen reader reads the
+ * word. `word` draws the word after the label and outside it, so that the control's name is only
+ * the label.
  */
 export type RequiredMark = 'star' | 'word'
 
-/** Where a field says its issues: behind the mark at the control's end, or as lines under the control. */
+/** Where a field shows its issues: behind the mark at the control's end, or as lines under the control. */
 export type IssuePlacement = 'mark' | 'below'
 
 export interface FieldProps {
@@ -40,42 +40,43 @@ export interface FieldProps {
     /** A short note beside the label: a unit, a format, a default. */
     hint?: string
     required?: boolean
-    /** How `required` is marked; a star by default. */
+    /** How `required` is marked. The default is a star. */
     requiredMark?: RequiredMark
-    /** A sentence between the label and the control: what the question asks. */
+    /** A sentence between the label and the control that explains the question. */
     description?: ReactNode
     /** A sentence under the control. */
     help?: ReactNode
-    /** What applies when the field is left empty, as "Default is 3 retries": a line under the control, after the help. */
+    /** The value that applies when the field is empty, such as "Default is 3 retries". It is a line under the control, after the help. */
     fallback?: ReactNode
-    /** Why the value is refused, as one critical issue; shown only once it is set. */
+    /** Why the value is refused, as one critical issue. It shows only when it is set. */
     error?: string | null
     issues?: readonly Issue[]
     /**
-     * Where the issues are said: `mark`, behind the issue mark at the control's end, so the form keeps
-     * its height; `below`, as lines of the field under the control, each in its tone's ink with its
-     * detail and actions, for a short form where the reason is the one thing to read. The edge is
-     * drawn either way.
+     * Where the issues show. `mark` puts them behind the issue mark at the control's end, so that
+     * the form keeps its height. `below` puts them as lines of the field under the control, each in
+     * its tone's ink with its detail and actions. Use `below` for a short form where the reason is
+     * the only thing to read. The control's edge has the issue's color in both cases.
      */
     issuePlacement?: IssuePlacement
-    /** Whether the mark's message is open, for a form's count to open it. */
+    /** Whether the mark's message is open, so that a form's count of issues can open it. */
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
-    /** The app is working on the value, such as saving it: a spinner at the control's end, before the issue mark. */
+    /** The app processes the value, for example to save it. A spinner shows at the control's end, before the issue mark. */
     busy?: boolean
     /**
-     * Why the value cannot be changed now. Given, the field is shut and says it on hover, on focus and
-     * on a tap, and the reason is the control's description: the field that holds the control
-     * disables it and names `${id}-reason` in its `aria-describedby` (`describedBy` with `reason`).
+     * Why a person cannot change the value now. With a reason, the field is disabled and shows the
+     * reason on hover, on focus and on a tap. The reason is also the control's description. The
+     * field that holds the control disables it, and names `${id}-reason` in its `aria-describedby`
+     * (`describedBy` with `reason`).
      */
     reason?: ReactNode
-    /** A part beside the label, after the hint: a badge, a link to the docs. */
+    /** A part beside the label, after the hint, such as a badge or a link to the docs. */
     note?: ReactNode
-    /** The label names a key, so it is drawn in the code face. */
+    /** The label is the name of a key, so it shows in the code face. */
     mono?: boolean
-    /** The hint is the setting's key, as a document or a command line writes it: drawn in the code face, never translated. */
+    /** The hint is the setting's key, as in a document or on a command line. It shows in the code face, and is never translated. */
     keyHint?: boolean
-    /** The label is a handle a drag sideways scrubs the control's number with, from `useScrub`. */
+    /** Makes the label a handle from `useScrub`. A sideways drag on it changes the control's number. */
     scrub?: ScrubHandleProps
     children: ReactNode
     className?: string
@@ -93,30 +94,33 @@ function focusUnlabelable(id: string) {
 }
 
 /**
- * A form control with its label, an optional hint beside the label, and help under the control. A
- * required field is marked by a star after its label, and says "required" to a screen reader;
- * `requiredMark="word"` draws the word after the label instead, outside it, so the control is named
- * by the label alone. Either way the control says it is required itself, with `aria-required`.
- * `fallback` says under the control what applies when the field is left empty. `busy` draws a
- * spinner at the control's end while the app works on the value, before the issue mark if one shows.
- * `description` is a sentence between the label and the control saying what the question asks, as a
- * long form explains its questions; `help` under the control says what a right answer looks like.
+ * A form control with its label, an optional hint beside the label, and help under the control.
+ * `description` is a sentence between the label and the control that explains the question, as in a
+ * long form. `help` under the control explains what a correct answer looks like. `fallback` shows
+ * under the control what applies when the field is empty. `busy` shows a spinner at the control's
+ * end while the app processes the value. If an issue mark shows, the spinner is before it.
  *
- * A problem with the value is the library's issue mark at the control's end, with the control's
- * edge in the issue's color: `error` for one refusal, `issues` for several or for a warning. The
- * message opens from the mark, so nothing is inserted under the field and a form never changes
- * height; a form counts its issues beside its verb with `IssueCount`. `issuePlacement="below"` says
- * them instead as lines under the control, in their ink, for a short form where the reason is the
- * one thing to read: the form then grows by those lines while they show.
+ * A star after its label marks a required field, and a screen reader reads "required".
+ * `requiredMark="word"` draws the word after the label, outside it, and not a star. Then only the
+ * label names the control. In both cases, `aria-required` on the control gives the requirement.
  *
- * The control is passed as children and takes `id` itself; `describedBy(id, …)` gives it the
+ * A problem with the value shows as the library's issue mark at the control's end, and the
+ * control's edge has the issue's color. Use `error` for one refusal, and `issues` for more than one
+ * or for a warning. The message opens from the mark. Thus the field adds nothing under it, and a
+ * form never changes height. A form counts its issues beside its submit button with `IssueCount`.
+ *
+ * `issuePlacement="below"` shows the issues as lines under the control, in their ink. Use it for a
+ * short form where the reason is the only thing to read. The form is then taller by those lines
+ * while they show.
+ *
+ * The control is the field's child and takes `id` itself. `describedBy(id, …)` gives it the
  * `aria-describedby` that points at the description and the help.
  *
- * A setting a document names by key is labeled in words, with the key beside the label as a
- * `keyHint`: the words can be translated, the key never is.
+ * If a document names a setting by its key, give the field a label in words and put the key beside
+ * it as a `keyHint`. The words can be translated, but the key never is.
  *
- * In `Columns` with `fields`, the field shares its four rows with the fields beside it, so a row's
- * controls stand level whichever of them has a description or help.
+ * In `Columns` with `fields`, the field shares its four rows with the fields beside it. Thus the
+ * controls in a row align, although only some of the fields have a description or help.
  */
 export function Field({
     id,

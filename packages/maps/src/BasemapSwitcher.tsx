@@ -22,7 +22,7 @@ import { BASEMAP_PART } from './BasemapSwitcher.shared'
 
 export { BASEMAP_PART, BASEMAP_WORDS } from './BasemapSwitcher.shared'
 
-/** The words a basemap choice says: `label` names the button, its menu and the gallery. */
+/** The words of a basemap choice. `label` names the button, its menu and the gallery. */
 export interface BasemapWords {
     label: string
 }
@@ -58,7 +58,7 @@ function usePreview(preview: Basemap['preview']): string | undefined {
     return known ?? (loaded !== null && loaded.from === preview ? loaded.src : undefined)
 }
 
-/** A basemap's preview image, a muted tile while it is fetched, or the card color for one without tiles. */
+/** The preview image of a basemap. It is a muted tile while the image loads, and the card color for a basemap without tiles. */
 export function BasemapPreview({ basemap, className }: BasemapPreviewProps) {
     const src = usePreview(basemap.preview)
     if (basemap.preview !== undefined && src === undefined) {
@@ -87,7 +87,7 @@ export function BasemapPreview({ basemap, className }: BasemapPreviewProps) {
 
 export interface BasemapSwitcherProps {
     basemaps: readonly Basemap[]
-    /** The id of the basemap drawn. */
+    /** The id of the current basemap. */
     value: string
     onValueChange: (id: string) => void
     words?: Partial<BasemapWords>
@@ -96,8 +96,8 @@ export interface BasemapSwitcherProps {
 }
 
 /**
- * A button that opens the choice of basemap: one entry per basemap, each with its preview. Inside
- * a map its menu opens in the map's own frame, so it still shows while the map is full screen.
+ * A button that opens the choice of basemap, with one entry and a preview for each basemap. In a map, its
+ * menu opens in the map's own frame, so it also shows in full screen.
  */
 export function BasemapSwitcher({ basemaps, value, onValueChange, words: given, defaultOpen = false, className }: BasemapSwitcherProps) {
     const { label } = useWords(BASEMAP_PART, given)
@@ -144,9 +144,9 @@ export interface BasemapGalleryProps {
 }
 
 /**
- * Every basemap as a preview tile with its name, the drawn one ringed: the choice laid out in a
- * panel rather than behind a button. A `SwatchPicker` three to a row, so the arrow keys move
- * between the basemaps and choose.
+ * All basemaps as preview tiles with their names, for a choice in a panel and not behind a button. The
+ * current basemap has a ring. It is a `SwatchPicker` with three tiles in a row, so the arrow keys move
+ * between the basemaps and choose one.
  */
 export function BasemapGallery({ basemaps, value, onValueChange, words: given, className }: BasemapGalleryProps) {
     const { label } = useWords(BASEMAP_PART, given)

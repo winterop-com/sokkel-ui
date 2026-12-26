@@ -8,20 +8,23 @@ import { LocaleContext, type LocaleState, type WordsPart } from '../lib/words'
 export { useLocale, useWords, type WordsPart } from '../lib/words'
 
 export interface LocaleProviderProps {
-    /** The locale numbers, dates, lists, sorting and plurals follow, as a BCP 47 tag; the outer provider's, or `en-US`. */
+    /**
+     * The locale for numbers, dates, lists, sorting and plurals, as a BCP 47 tag. The default is
+     * that of the outer provider, or `en-US`.
+     */
     locale?: string
     /**
-     * The catalog: ICU MessageFormat strings by message id (`dataTable.rows`), such as a translation of
-     * `@winterop-com/sokkel-ui/messages/en.json`; the outer provider's when not given. A word it does not
-     * hold stays English.
+     * The catalog: ICU MessageFormat strings by message id (`dataTable.rows`), such as a
+     * translation of `@winterop-com/sokkel-ui/messages/en.json`. The default is that of the outer
+     * provider. A word that is not in the catalog stays in English.
      */
     messages?: Readonly<Record<string, string>>
     children?: ReactNode
 }
 
 /**
- * Gives every part under it a locale and a catalog of words. Wrap the app once; a part's own `words`
- * still win over the catalog, word by word.
+ * Gives a locale and a catalog of words to all the parts under it. Put it around the app once. A
+ * part's own `words` override the catalog, word by word.
  */
 export function LocaleProvider({ locale, messages, children }: LocaleProviderProps) {
     const outer = useContext(LocaleContext)

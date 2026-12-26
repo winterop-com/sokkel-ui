@@ -8,23 +8,24 @@ import { LEAVE_PART, UNSAVED_CHANGES_PART, hashRouteHead, leaveQuestion } from '
 
 export { LEAVE_PART, LEAVE_WORDS, UNSAVED_CHANGES_PART, UNSAVED_CHANGES_WORDS, hashRouteHead, leaveQuestion } from './UnsavedChanges.shared'
 
-/** What a guarded dialog wires up: its own `onOpenChange`, and the confirm's state. */
+/** The props and state for a dialog with a guard: its own `onOpenChange`, and the state of the confirm. */
 export interface UnsavedGuard {
-    /** Pass as the guarded dialog's `onOpenChange`: closing with changes asks first. */
+    /** Give this as `onOpenChange` of the dialog. If there are changes, the dialog first asks the user before it closes. */
     onOpenChange: (open: boolean) => void
-    /** Asks to close, as Cancel or a close button would. */
+    /** Asks to close the dialog, as Cancel or a close button does. */
     requestClose: () => void
-    /** Whether the discard question is showing. */
+    /** Whether the discard question shows. */
     asking: boolean
-    /** Back to the form, with the changes. */
+    /** Returns to the form and keeps the changes. */
     keep: () => void
-    /** Drops the changes and closes. */
+    /** Discards the changes and closes. */
     discard: () => void
 }
 
 /**
- * Holds a dialog open while its form has changes: closing it by Cancel, Escape or the backdrop
- * asks whether to discard them instead. `onClose` closes the dialog and drops the changes.
+ * Keeps a dialog open while its form has changes. When the user closes it with Cancel, Escape or the
+ * backdrop, a question first asks whether to discard the changes. `onClose` closes the dialog and
+ * discards the changes.
  */
 export function useUnsavedGuard({
     dirty,
@@ -33,7 +34,7 @@ export function useUnsavedGuard({
 }: {
     dirty: boolean
     onClose: () => void
-    /** Starts with the question showing, for a still view of it. */
+    /** Shows the question at the start, for a static view of it. */
     defaultAsking?: boolean
 }): UnsavedGuard {
     const [asking, setAsking] = useState(defaultAsking)
@@ -68,8 +69,8 @@ export interface UnsavedChangesDialogProps {
 }
 
 /**
- * The question a guarded dialog asks before it closes with changes. Render it inside the dialog
- * it guards, so it opens on top of it, and pass it the guard from `useUnsavedGuard`.
+ * The question of a dialog with a guard before it closes with changes. Render it inside that dialog,
+ * so that it opens on top of it, and give it the guard from `useUnsavedGuard`.
  */
 export function UnsavedChangesDialog({ guard, words: given }: UnsavedChangesDialogProps) {
     const words = useWords(UNSAVED_CHANGES_PART, given)
@@ -87,13 +88,13 @@ export function UnsavedChangesDialog({ guard, words: given }: UnsavedChangesDial
     )
 }
 
-/** The leave question outside React: open while an ask waits for its answer. */
+/** The leave question outside React. It is open while an `ask` waits for its answer. */
 export interface LeaveQuestion {
-    /** Answers true at once when nothing is unsaved; otherwise opens the question and answers with the choice. */
+    /** Gives true at once when there are no unsaved changes. Otherwise it opens the question and gives the person's answer. */
     ask: (dirty: boolean) => Promise<boolean>
-    /** Closes the question with the choice: true to leave, false to stay. */
+    /** Closes the question with the answer: true to leave, false to stay. */
     answer: (leave: boolean) => void
-    /** Answers an ask still waiting with stay, closing nothing, as when the page goes. */
+    /** Answers a waiting `ask` with stay and closes nothing, for example when the page unmounts. */
     drop: () => void
     readonly asking: boolean
 }
@@ -112,45 +113,49 @@ interface GuardNavigation {
 }
 
 export interface UnsavedChangesOptions {
-    /** The question's words; it asks to leave without saving by default. */
+    /** The words of the question. By default, it asks whether to leave without saving. */
     words?: Partial<UnsavedChangesWords>
-    /** Starts with the question showing, for a still view of it. */
+    /** Shows the question at the start, for a static view of it. */
     defaultAsking?: boolean
     /**
-     * Also guards an app that routes by the location's hash: a link to another hash in the page,
-     * Back or Forward, and the app setting the hash ask first while there are changes; until the
-     * answer, the address stays where the changes are.
+     * Also guards an app that routes with the hash of the location. While there are changes, the
+     * question comes first for a link to a different hash in the page. It also comes first for Back
+     * or Forward, and when the app sets the hash. Until the answer, the address stays at the page
+     * with the changes.
      */
     hashRoutes?: boolean
     /**
-     * With `hashRoutes`, the first parts of the hash routes drawn as overlays over the page rather
-     * than in its place, as Settings on `#/settings` is (`['settings']`): opening one, moving inside
-     * it and going back from it to the page are not leaving, and ask nothing.
+     * With `hashRoutes`, the first parts of the hash routes that show as overlays above the page and
+     * not in its place. An example is Settings on `#/settings` (`['settings']`). The user can open
+     * an overlay, move inside it and go back from it to the page. This does not leave the page, so
+     * there is no question.
      */
     overlays?: readonly string[]
 }
 
-/** What `useUnsavedChanges` gives a page. */
+/** The result of `useUnsavedChanges` for a page. */
 export interface UnsavedChanges {
     /**
-     * Asks before the app leaves the page: answers true at once when nothing is unsaved, and
-     * otherwise once the person has chosen, true to leave and false to stay. Call it from the
-     * router's blocker, or before any move of the app's own, and go on only on true.
+     * Asks before the app leaves the page. It gives true at once when there are no unsaved changes.
+     * Otherwise it gives the person's answer: true to leave, and false to stay. Call it from the
+     * blocker of the router, or before any other move in the app, and continue only on true.
      */
     confirmLeave: () => Promise<boolean>
-    /** Whether the question is showing. */
+    /** Whether the question shows. */
     asking: boolean
-    /** The question, drawn with `ConfirmDialog`; render it once in the page. */
+    /** The question, as a `ConfirmDialog`. Render it one time in the page. */
     dialog: ReactNode
 }
 
 /**
- * Guards a page while it holds unsaved changes. Closing the tab or reloading asks through the
- * browser's own warning (`beforeunload`) while `dirty` is true. The library has no router, so a
- * move inside the app asks through `confirmLeave`, which the app calls from its router's blocker
- * and which opens the library's `ConfirmDialog`: Stay keeps the page and its changes, Leave goes on
- * without them. An app that routes by the hash passes `hashRoutes`, and its links and Back ask as
- * well. The browser's warning has no words of its own; `words` are the dialog's.
+ * Guards a page while it has unsaved changes. While `dirty` is true, the browser shows its own
+ * warning (`beforeunload`) before it closes the tab or reloads.
+ *
+ * The library has no router, so a move inside the app asks through `confirmLeave`. The app calls it
+ * from the blocker of its router, and it opens the library's `ConfirmDialog`. Stay keeps the page
+ * and its changes, and Leave continues without them. For an app that routes with the hash, set
+ * `hashRoutes`, and its links and Back also ask. `words` are for the dialog, because the app cannot
+ * set the words of the browser's warning.
  */
 export function useUnsavedChanges(
     dirty: boolean,

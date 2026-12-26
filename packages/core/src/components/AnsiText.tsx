@@ -7,22 +7,26 @@ import { cn } from '../lib/cn'
 
 export interface AnsiTextProps {
     text: string
-    /** A block of mono output instead of a run inside a sentence. */
+    /** A block of mono output, not a run of text inside a sentence. */
     block?: boolean
-    /** Wraps long lines of a block instead of scrolling sideways. */
+    /** Wraps the long lines of a block. Without it, the block scrolls sideways. */
     wrap?: boolean
     start?: AnsiStyle
     className?: string
 }
 
 /**
- * Output written with ANSI color escapes, drawn as spans: the sixteen colors in the kind and status
- * inks of the theme, the 256-color palette and 24-bit color as they are, with bold, dim, italic,
- * underline and strike-through. Escapes that are not colors (a cursor move, a line clear) are
- * dropped. Inline it takes the text around it; `block` sets it apart in mono, keeping its spaces
- * and lines, wrapping long lines when `wrap` is set and scrolling sideways otherwise. `start` is
- * the style the text begins in, for output that arrives in pieces (`parseAnsi` returns the style
- * a piece ends in, and as `rest` an escape cut off at its end, to put before the next piece).
+ * Text output with ANSI color escapes, drawn as spans. The sixteen colors use the kind and status
+ * inks of the theme. The 256-color palette and 24-bit colors stay as they are. Bold, dim, italic,
+ * underline and strike-through also work. The component drops escapes that are not colors, such as
+ * a cursor move or a line clear.
+ *
+ * Inline, it takes the look of the text around it. With `block`, it is a separate block in mono
+ * that keeps its spaces and lines. Long lines wrap if `wrap` is set, and scroll sideways if not.
+ *
+ * `start` is the style at the start of the text, for output that arrives in pieces. `parseAnsi`
+ * returns the style at the end of a piece. It also returns, as `rest`, an escape that the end of
+ * the piece cuts off. Put `rest` before the next piece.
  */
 export function AnsiText({ text, block = false, wrap = false, start, className }: AnsiTextProps) {
     const segments = useMemo(() => parseAnsi(text, start).segments, [text, start])

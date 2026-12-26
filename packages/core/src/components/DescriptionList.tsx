@@ -4,16 +4,17 @@ import { createContext, useContext, type CSSProperties, type ReactNode } from 'r
 
 import { cn } from '../lib/cn'
 
-/** One fact: what it is called, its value, and whether the value is a code to draw in mono. */
+/** One fact: its name, its value, and whether the value is a code in mono. */
 export interface Description {
     term: ReactNode
     value: ReactNode
     code?: boolean
-    /** A number, time or duration, its figures set at one width so values line up down the list. */
+    /** A number, a time or a duration. Its figures have equal width, so that the values align down the list. */
     numeric?: boolean
     /**
-     * Takes the list's full width. In the side layout its value goes under its term, for a value too
-     * long to sit beside it (a JSON body, a rule); in a two-column stacked list it spans both columns.
+     * Takes the full width of the list. In the side layout, the value goes below its term. Use it for
+     * a value that is too long to be beside the term (a JSON body, a rule). In a stacked list with two
+     * columns, it takes both columns.
      */
     wide?: boolean
 }
@@ -23,25 +24,30 @@ export interface DescriptionListProps {
     columns?: 1 | 2
     layout?: 'side' | 'stacked' | 'row'
     /**
-     * How wide the term column is in the side-by-side layout: a CSS length, or `auto` for as wide
-     * as the longest term in the list (up to two fifths of it), so every value starts at one line.
+     * The width of the term column in the side layout. It is a CSS length, or `auto` for the width of
+     * the longest term, up to two fifths of the list. Thus every value starts at the same place.
      */
     termWidth?: string
-    /** `sm` sets the values at the size of help text with tighter gaps, for a narrow inspector. */
+    /** `sm` puts the values at the size of help text with smaller gaps, for a narrow inspector. */
     size?: 'md' | 'sm'
     className?: string
 }
 
 /**
- * Facts about one thing as terms and values: a run's state and duration, a service's base
- * URL. A value that is missing is drawn as a quiet dash, never as a blank. `layout` sets the pairs:
- * `side` (the default) puts each term in a column beside its value, `stacked` each term above its
- * value, and `row` the pairs one after another in a line that wraps, for a strip of facts under a
- * title. `columns={2}` sets the side and stacked pairs two to a row on wide screens. In the side
- * layout every pair shares the list's term column, so `termWidth="auto"` lines the values up at the
- * longest term, and a `wide` pair puts its value under its term across the full width. `size="sm"`
- * fits a narrow inspector. A value edited in place with `InlineEdit` lines its text up with the
- * plain values, its box reaching into the gap.
+ * Facts about one thing as terms and values, such as the state and duration of a run, or the base URL
+ * of a service. A missing value is a quiet dash, never an empty space.
+ *
+ * `layout` sets the place of the pairs:
+ *
+ * - `side` (the default) puts each term in a column beside its value.
+ * - `stacked` puts each term above its value.
+ * - `row` puts the pairs one after another in a line that wraps, for a strip of facts below a title.
+ *
+ * `columns={2}` puts two side or stacked pairs in a row on wide screens. In the side layout, all the
+ * pairs share one term column. Thus `termWidth="auto"` aligns the values at the longest term, and a
+ * `wide` pair puts its value below its term across the full width. `size="sm"` fits a narrow
+ * inspector. The text of a value with `InlineEdit` aligns with the plain values, and its box goes into
+ * the gap.
  */
 export function DescriptionList({ items, columns = 1, layout = 'side', termWidth = '6rem', size = 'md', className }: DescriptionListProps) {
     const small = size === 'sm'
@@ -115,20 +121,24 @@ export function DescriptionList({ items, columns = 1, layout = 'side', termWidth
 const GroupContext = createContext(false)
 
 export interface DescriptionListGroupProps {
-    /** The lists and whatever sits between them, such as a form or a heading. */
+    /** The lists and the content between them, such as a form or a heading. */
     children: ReactNode
-    /** How wide the shared term column is: a CSS length, or `auto` for as wide as the longest term in any of the lists (up to two fifths). */
+    /**
+     * The width of the shared term column: a CSS length, or `auto`. `auto` is the width of the longest
+     * term in all the lists (up to two fifths).
+     */
     termWidth?: string
-    /** `sm` sets the gap between terms and values as a list of `size="sm"` does. */
+    /** `sm` sets the gap between terms and values, as in a list with `size="sm"`. */
     size?: 'md' | 'sm'
     className?: string
 }
 
 /**
- * Lists of facts that share one term column across what sits between them: the facts of a thing
- * split around a form or a heading, every value starting at one line. Each one-column side-by-side
- * `DescriptionList` inside takes the group's column, so `termWidth="auto"` sizes it to the longest
- * term of them all; anything else inside takes the group's full width.
+ * Several lists of facts that share one term column, with other content between them. Use it for the
+ * facts of one thing around a form or a heading, so that every value starts at the same place. Each
+ * `DescriptionList` inside, with one column in the side layout, uses the column of the group. Thus
+ * `termWidth="auto"` sizes the column to the longest term of all the lists. All other content inside
+ * takes the full width of the group.
  */
 export function DescriptionListGroup({ children, termWidth = '6rem', size = 'md', className }: DescriptionListGroupProps) {
     return (

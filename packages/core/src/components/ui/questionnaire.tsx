@@ -175,7 +175,7 @@ function QuestionnaireActions({ className, ...props }: QuestionnaireActionsProps
     )
 }
 
-/** The words a questionnaire's steps say. */
+/** The words of the steps in a questionnaire. */
 export interface QuestionnaireWords {
     previous: string
     skip: string

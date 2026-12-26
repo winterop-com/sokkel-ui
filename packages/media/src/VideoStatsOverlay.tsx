@@ -12,7 +12,7 @@ import { VIDEO_STATS_OVERLAY_PART } from './VideoStatsOverlay.shared'
 
 export { VIDEO_STATS_OVERLAY_PART, VIDEO_STATS_OVERLAY_WORDS } from './VideoStatsOverlay.shared'
 
-/** The words the stats overlay says, each with an English default. */
+/** The words of the stats overlay, each with an English default. */
 export interface VideoStatsOverlayWords {
     title: string
     resolution: string
@@ -20,25 +20,25 @@ export interface VideoStatsOverlayWords {
     bandwidth: string
     buffer: string
     droppedFrames: string
-    /** Where an engine picks among renditions, which one plays: `2 of 4`. */
+    /** The current rendition, when an engine chooses from more than one: `2 of 4`. */
     level: string
-    /** The close button's label. */
+    /** The label of the close button. */
     close: string
-    /** Said for a fact nobody can tell yet. */
+    /** The text for a value that is not known. */
     unknown: string
-    /** Joins the frames dropped to the frames shown, and the rendition to how many there are. */
+    /** The word between the dropped frames and the shown frames, and between the rendition and the number of renditions. */
     of: string
-    /** Said before the first reading. */
+    /** The text before the first reading. */
     waiting: string
 }
 
-/** How a headline reads: as plain news, or good, worrying or bad news, in the ink of each. */
+/** The tone of a headline: neutral, good, warning or critical, each with its own ink. */
 export type VideoStatsTone = 'neutral' | 'good' | 'warning' | 'critical'
 
-/** A fact the app knows beside the player's own, such as how fast its server encodes. */
+/** A fact from the app in addition to those of the player, such as the encoding speed of its server. */
 export interface VideoStatsRow {
     label: string
-    /** Written as given, in the code face; a dash when nobody can tell yet, as the player's own say. */
+    /** The value, shown as given in the code face. Use a dash when the value is not known, as the player's own facts do. */
     value: string
 }
 
@@ -50,35 +50,43 @@ const TONES: Record<VideoStatsTone, string | undefined> = {
 }
 
 export interface VideoStatsOverlayProps {
-    /** A reading from `useVideoStats`, or null before the first. */
+    /** A reading from `useVideoStats`, or null before the first reading. */
     stats: VideoStats | null
     /**
-     * A verdict in one sentence, such as "Playing smoothly" or "Buffering often: the link is slower
-     * than the stream", drawn in the title's place in `tone`'s ink, the rows under it as its evidence.
+     * The result in one sentence, such as "Playing smoothly" or "Buffering often: the link is slower than the
+     * stream". It is in place of the title, in the ink of `tone`, and the rows below it give the details.
      */
     headline?: ReactNode
-    /** The headline's ink: `neutral` by default. */
+    /** The ink of the headline. The default is `neutral`. */
     tone?: VideoStatsTone
     /**
-     * The app's own facts, after the player's, such as the server's encoding speed, its encoder and
-     * load, the segments ready and the other streams it serves. They show before the first reading too.
+     * The app's own facts, after those of the player. Examples are the encoding speed, encoder and load of
+     * the server, the ready segments, and the other streams that it serves. They also show before the first
+     * reading.
      */
     rows?: readonly VideoStatsRow[]
-    /** Adds a close button, as when the app toggles the overlay from a key or a menu. */
-    /** Called with false when a person closes it. */
+    /** Adds a close button, for example when the app toggles the overlay from a key or a menu. */
+    /** Called with false when the user closes the overlay. */
     onOpenChange?: (open: boolean) => void
     words?: Partial<VideoStatsOverlayWords>
     className?: string
 }
 
 /**
- * How a video is playing, in a few lines over its picture: the picture's size, the rendition's
- * bitrate, the link's bandwidth as the engine measures it, the seconds buffered ahead and the
- * frames dropped. The app reads the stats with `useVideoStats` from the player's handle and shows
- * the overlay through `VideoPlayer`'s `overlay`, so it stays over the picture in full screen; a fact
- * nobody can tell (a plain file has no bandwidth estimate) is a dash, never a zero. An app that
- * knows more says it too: a `headline` with its verdict in the title's place, and `rows` of its own
- * facts under the player's, so it needs no overlay of its own.
+ * The playback data of a video, in a few lines on top of its picture. The lines are:
+ *
+ * - the size of the picture
+ * - the bitrate of the rendition
+ * - the bandwidth of the connection, which the engine measures
+ * - the seconds in the buffer
+ * - the dropped frames
+ *
+ * The app reads the stats with `useVideoStats` from the handle of the player. It shows the overlay in the
+ * `overlay` of `VideoPlayer`, so that it also shows in full screen. A value that is not known is a dash and
+ * never a zero. For example, a plain file has no bandwidth estimate.
+ *
+ * An app can add its own data, so that it does not need its own overlay. `headline` is a result in place of
+ * the title, and `rows` adds the app's own facts below those of the player.
  */
 export function VideoStatsOverlay({
     stats,

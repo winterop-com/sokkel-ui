@@ -15,7 +15,7 @@ const Delay = createContext(TOOLTIP_DELAY)
 
 export type TooltipProviderProps = TooltipPrimitive.Provider.Props
 
-/** Tooltips that share one wait: once one has shown, its neighbors show at once. */
+/** Tooltips that share one wait. After one of them shows, the others near it show at once. */
 function TooltipProvider({ delay = TOOLTIP_DELAY, ...props }: TooltipProviderProps) {
     return (
         <Delay value={delay}>
@@ -29,16 +29,17 @@ const Tap = createContext<((pointerType: string) => void) | null>(null)
 
 export type TooltipProps = TooltipPrimitive.Root.Props & {
     /**
-     * A tap by touch or pen on the trigger shows the tooltip too, for a trigger a tap does nothing
-     * else with, such as a shut button saying why. It stays up for `tip-hold` (`TIP_HOLD`), until the
-     * next press anywhere, or until a tap on the trigger again.
+     * A tap by touch or pen on the trigger also shows the tooltip. Use it for a trigger on which a
+     * tap does nothing else, such as a disabled button with a reason. The tooltip stays for
+     * `tip-hold` (`TIP_HOLD`), until the next press anywhere, or until another tap on the trigger.
      */
     tap?: boolean
 }
 
 /**
- * A tooltip: shown under a resting pointer and on keyboard focus, and with `tap` on a tap by a
- * finger or a pen, which have no hover. It holds whether it is open itself, or as `open` says.
+ * A tooltip that shows while the pointer rests on its trigger and on keyboard focus. With `tap`, it
+ * also shows on a tap by a finger or a pen, which have no hover. It controls its own open state,
+ * unless the app gives `open`.
  */
 function Tooltip({ tap = false, open, defaultOpen = false, onOpenChange, ...props }: TooltipProps) {
     const [held, setHeld] = useState(defaultOpen)
@@ -66,11 +67,13 @@ function Tooltip({ tap = false, open, defaultOpen = false, onOpenChange, ...prop
 export type TooltipTriggerProps = TooltipPrimitive.Trigger.Props
 
 /**
- * A trigger takes a finger-sized hit area on a phone, drawn by the tooltip or given as a `render`
- * element that allows it (`takesFinger`). It waits `TOOLTIP_DELAY` under a resting pointer, or its
- * provider's delay, with or without a provider. In a tooltip that takes a tap, it tells the tooltip
- * of a press ending on it on `pointerup`, which a shut button still hears where Base UI's button
- * drops its own press and click.
+ * The trigger of a tooltip. On a phone, it has a hit area with the size for a finger. This applies to
+ * the tooltip's own trigger, and to a `render` element that allows it (`takesFinger`). It waits
+ * `TOOLTIP_DELAY` while the pointer rests, or the delay of its provider, and it works without a
+ * provider.
+ *
+ * In a tooltip with `tap`, it reports a press that ends on it on `pointerup`. A disabled button still
+ * gets that event, but the button of Base UI ignores its press and click.
  */
 function TooltipTrigger({ className, delay, ...props }: TooltipTriggerProps) {
     const shared = useContext(Delay)

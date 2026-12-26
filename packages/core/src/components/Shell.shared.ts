@@ -3,7 +3,7 @@ import type { HeadingMarks, ShellPanelWords, ShellWords } from './Shell'
 
 export { overSearch } from '../lib/shortcuts'
 
-/** The `h1`s in a page's area now, each with its words. */
+/** The current `h1`s in the area of a page, each with its words. */
 export const headingMarks = (area: ParentNode | null): HeadingMarks =>
     [...(area?.querySelectorAll('h1') ?? [])].map((h) => [h, h.textContent])
 
@@ -13,8 +13,8 @@ let pointerLast = false
 let watching = false
 
 /**
- * Starts noting whether the reader last pressed the pointer or a key, once for the page, so a heading
- * a route focuses shows its ring only after a key.
+ * Starts to record whether the reader last used the pointer or a key, one time for the page. A
+ * heading that gets the focus on a route change then shows its ring only after a key.
  */
 export function watchInput(): void {
     if (watching || typeof addEventListener !== 'function') return
@@ -24,11 +24,13 @@ export function watchInput(): void {
 }
 
 /**
- * Moves the focus to the first `h1` in a page's area a reader can see (laid out, outside any inert
- * or `aria-hidden` part) that is none of `before`, the headings shown before the route changed,
- * unless its words changed. It is focusable only until the focus leaves it unless it was already,
- * and shows no ring when the reader last pressed the pointer (`watchInput`); false when the area
- * has none.
+ * Moves the focus to the first `h1` that a reader can see in the area of a page. The heading must
+ * have a layout and be outside any inert or `aria-hidden` part. It must not be one of `before`, the
+ * headings from before the route change, unless its words changed.
+ *
+ * The heading can have the focus only until the focus leaves it, unless it could have it before. It
+ * shows no ring when the reader last used the pointer (`watchInput`). The result is false when the
+ * area has no such heading.
  */
 export function focusHeading(area: ParentNode | null, before: HeadingMarks = []): boolean {
     const heading = headingMarks(area).find(
@@ -50,15 +52,18 @@ export function focusHeading(area: ParentNode | null, before: HeadingMarks = [])
     return true
 }
 
-/** The element that has the focus, or null where there is no document. */
+/** The element with the focus, or null where there is no document. */
 export const focusedNow = (): Element | null => (typeof document === 'undefined' ? null : document.activeElement)
 
 /**
- * Focuses a new page's heading (`focusHeading`) once it shows, looking again every 50 ms while the
- * page loads, for `wait` ms at most and until the reader presses a key or the pointer. A part of the
- * page that moves the focus into it itself, such as `Markdown` opened at a `line`, keeps it: the
- * looking stops once the focus is inside the area on anything but `focused`, what had it as the
- * route changed. Returns the way to stop looking.
+ * Moves the focus to the heading of a new page (`focusHeading`) when it shows. While the page loads,
+ * it looks again every 50 ms, for a maximum of `wait` ms. It stops when the reader presses a key or
+ * the pointer.
+ *
+ * A part of the page can move the focus into the page itself, as `Markdown` does when it opens at a
+ * `line`. That part keeps the focus. The search stops when an element inside the area has the focus,
+ * unless that element is `focused`, which had it at the route change. Returns a function that stops
+ * the search.
  */
 export function awaitHeading(area: HTMLElement, before?: HeadingMarks, wait = 3000, focused: Element | null = focusedNow()): () => void {
     const done = new AbortController()
@@ -75,7 +80,7 @@ export function awaitHeading(area: HTMLElement, before?: HeadingMarks, wait = 30
     return stop
 }
 
-/** The shell's own words in English; a shell with words of its own starts from these. */
+/** The English words of the shell. A shell with its own words starts from these. */
 export const SHELL_WORDS: ShellWords = {
     menu: 'Open the navigation',
     close: 'Close the navigation',
@@ -90,7 +95,7 @@ export const SHELL_WORDS: ShellWords = {
 /** Where a catalog holds a shell's words. */
 export const SHELL_PART: WordsPart<ShellWords> = { id: 'shell', words: SHELL_WORDS }
 
-/** The words of a screen's side panel in English: its toggle's, in place of the shell's while it is shown. */
+/** The English words of a screen's side panel. They are for its toggle, in place of the shell's words while the panel shows. */
 export const SHELL_PANEL_WORDS: ShellPanelWords = {
     show: 'Show the details',
     hide: 'Hide the details',

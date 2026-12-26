@@ -14,8 +14,8 @@ function brief(value: unknown): string {
 }
 
 /**
- * A payload said in one line: the first three `key: value` pairs of an object, the length of a
- * list, a scalar as itself. `{ code: 'import-orders', limit: 20, since: '…' }` reads
+ * A payload in one line: the first three `key: value` pairs of an object, the length of a list, or
+ * a scalar as it is. `{ code: 'import-orders', limit: 20, since: '…' }` becomes
  * `code: "import-orders", limit: 20, since: "…"`.
  */
 export function digest(payload: unknown, pairs = 3): string {

@@ -2,8 +2,9 @@ import { cn } from '../lib/cn'
 import type { KindColor } from '../lib/kind'
 
 /**
- * A line's color: one of the chart palette's five (1 to 5), set by a theme with the charts', or a
- * kind color by name, as a chip's hue. Without one the badge is drawn in the foreground.
+ * A line's color. It is one of the chart palette's five colors (1 to 5), which a theme sets with
+ * those of the charts. It can also be a kind color by name, like a chip's hue. Without one, the
+ * badge has the foreground color.
  */
 export type LineHue = 1 | 2 | 3 | 4 | 5 | KindColor
 
@@ -36,23 +37,24 @@ export interface LineBadgeProps {
     /** The line's color from the theme. */
     hue?: LineHue
     /**
-     * The line's own color, any CSS color, such as the one its operator gives it: it takes the place
-     * of `hue` and stays the same in either scheme.
+     * The line's own color, any CSS color, such as the one from its operator. It replaces `hue` and
+     * is the same in the light and the dark scheme.
      */
     color?: string
-    /** The code's color on `color`; the light ink drawn on a fill by default. */
+    /** The code's color on `color`. The default is the light ink that goes on a fill. */
     ink?: string
-    /** What the line is called, such as where it runs: said to a screen reader after the code, and shown on hover. */
+    /** The name of the line, such as its route. A screen reader reads it after the code, and it shows on hover. */
     name?: string
     size?: LineBadgeSize
     className?: string
 }
 
 /**
- * A transit line's code in its color: a small solid block, as a departure board, a timetable or a
- * notice names a line. In a theme's hue the code is drawn in the page's ground on the color, so it
- * stands out in the light scheme and the dark one alike, and a theme recolors every line at once; a
- * line's own `color` keeps its operator's look in both, its code in `ink`.
+ * A transit line's code in its color. It is a small solid block, as on a departure board, in a
+ * timetable or in a notice. With a theme's hue, the code has the page's background color on the
+ * hue. Thus it is clear in the light and the dark scheme, and a theme can change the color of every
+ * line. With the line's own `color`, the badge keeps the operator's look in both schemes, and its
+ * code is in `ink`.
  */
 export function LineBadge({ code, hue, color, ink, name, size = 'md', className }: LineBadgeProps) {
     return (

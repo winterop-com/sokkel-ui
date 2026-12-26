@@ -4,30 +4,30 @@ import { useState } from 'react'
 
 import { moveItem } from '../lib/reorder'
 
-/** One row of a repeated group: a key that stays with it as rows are added, removed and moved, and its value. */
+/** One row of a repeated group: its value, and a key that stays the same when the app adds, removes or moves rows. */
 export interface RepeatedRow<T> {
     key: string
     value: T
 }
 
-/** What a repeated group's rows can be told to do. */
+/** The rows of a repeated group, and the functions that change them. */
 export interface Repeated<T> {
     rows: readonly RepeatedRow<T>[]
-    /** The values alone, in order, to save. */
+    /** The values only, in order, for the save. */
     values: readonly T[]
-    /** Adds a row at the end, `make`'s value unless given one. */
+    /** Adds a row at the end, with the given value or the result of `make`. */
     add: (value?: T) => void
     remove: (key: string) => void
-    /** Moves the row at `from` to `to`, as `RepeatedGroup`'s `onMove` says. */
+    /** Moves the row at `from` to `to`, with the same arguments as `onMove` of `RepeatedGroup`. */
     move: (from: number, to: number) => void
     set: (key: string, value: T) => void
 }
 
 /**
- * The rows of a repeated group in a hand-composed form, such as a run's steps or a household's
- * people: each keeps its key as rows are added, removed and moved, so a field's own state, its
- * issues and its focus stay with its row. `make` gives a new row's value. Draw them with
- * `RepeatedGroup`.
+ * The rows of a repeated group in a form that the app composes itself. Examples are the steps of a
+ * run or the people of a household. Each row keeps its key when rows are added, removed or moved.
+ * Thus the state of a field, its issues and its focus stay with its row. `make` returns the value
+ * of a new row. Draw the rows with `RepeatedGroup`.
  */
 export function useRepeated<T>(initial: readonly T[], make: () => T): Repeated<T> {
     const [state, setState] = useState(() => ({

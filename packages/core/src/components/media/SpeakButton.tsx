@@ -12,58 +12,59 @@ import { SPEAK_BUTTON_PART, speakPress } from './SpeakButton.shared'
 
 export { SPEAK_BUTTON_PART, SPEAK_BUTTON_WORDS, speakPress } from './SpeakButton.shared'
 
-/** Where a read-aloud stands: waiting, fetching its audio, playing it, or failed. */
+/** The state of a button that reads aloud: it waits, fetches its audio, plays it, or has failed. */
 export type SpeakState = 'idle' | 'loading' | 'playing' | 'error'
 
-/** What a press does: fetch the audio and play it, play the audio kept, stop it playing, or stop the fetch. */
+/** The effect of a press: fetch the audio and play it, play the stored audio, stop the playback, or stop the fetch. */
 export type SpeakPress = 'load' | 'play' | 'stop' | 'cancel'
 
-/** The audio `load` answers with: an address to play from, or the audio itself. */
+/** The audio that `load` returns: an address to play from, or the audio itself. */
 export type SpeakAudio = string | Blob
 
-/** The words the button says, each with an English default. */
+/** The words of the button, each with an English default. */
 export interface SpeakButtonWords {
-    /** The button's name while it waits, and its text when labeled. */
+    /** The button's name while it waits, and its text with the `labeled` variant. */
     speak: string
-    /** Its name while the audio is fetched; a press stops the fetch. */
+    /** Its name during the fetch of the audio. A press stops the fetch. */
     loading: string
-    /** Its name while the audio plays, and its text when labeled; a press stops it. */
+    /** Its name while the audio plays, and its text with the `labeled` variant. A press stops the audio. */
     stop: string
-    /** Said on hover and to a screen reader once the audio could not be fetched or played. */
+    /** The text on hover and for a screen reader after the audio failed to load or to play. */
     failed: string
-    /** Its text after a failure, when labeled; a press fetches the audio again. */
+    /** Its text after a failure, with the `labeled` variant. A press fetches the audio again. */
     retry: string
 }
 
 export interface SpeakButtonProps {
     /**
-     * Fetches the text read aloud, called on the first press: an address the audio plays from, or
-     * the audio as a `Blob`. Its answer is kept while the button is mounted, so a second press plays
-     * at once; `signal` aborts when the person stops the fetch or the button goes away.
+     * Fetches the audio of the text at the first press. It returns an address to play from, or the
+     * audio as a `Blob`. The button keeps the result while it is mounted, so that a second press
+     * plays immediately. `signal` aborts when the person stops the fetch or the button unmounts.
      */
     load: (options: { signal: AbortSignal }) => Promise<SpeakAudio>
-    /** `icon` is an icon button, for a hover bar; `labeled` adds its words, for a reply's row of actions. */
+    /** `icon` is an icon button, for a hover bar. `labeled` adds its words, for the row of actions of a reply. */
     variant?: 'icon' | 'labeled'
-    /** The state the button starts in, for a still such as a story: a press acts from there. */
+    /** The state of the button at the start, for a static view such as a story. A press acts from that state. */
     defaultState?: SpeakState
-    /** Hears each change of state. */
+    /** Called at each change of state. */
     onStateChange?: (state: SpeakState) => void
-    /** Whether playing pauses the other sounds the library plays, and another starting stops it. */
+    /** Whether this playback pauses the other sounds of the library, and the start of another sound stops this one. */
     exclusive?: boolean
     className?: string
     words?: Partial<SpeakButtonWords>
 }
 
 /**
- * A button that reads a text aloud with audio the app fetches on demand: the first press calls
- * `load`, the button spins while it answers, and the audio plays; a press while it plays stops it,
- * and a press while it loads stops the fetch. The answer is kept, so pressing again plays at once.
- * A fetch or a playback that fails says so on the button, and the next press fetches again.
+ * A button that reads a text aloud with audio that the app fetches when it is needed. The first
+ * press calls `load`, and the button shows a spinner until the audio arrives and plays. A press
+ * during playback stops it, and a press during the fetch stops the fetch. The button keeps the
+ * audio, so that the next press plays it immediately. If a fetch or a playback fails, the button
+ * shows it, and the next press fetches again.
  *
- * One sound is heard at a time: playing pauses any other player the library plays through, and
- * another starting stops this one, unless `exclusive={false}`. Where the browser refuses to play
- * after a slow fetch (some do once the press is long past), the button waits with the audio kept,
- * and the next press plays it.
+ * Only one sound plays at a time. This playback pauses all other players of the library, and the
+ * start of another one stops this one, unless `exclusive={false}`. Some browsers refuse to play
+ * after a slow fetch, because the press was too long ago. The button then keeps the audio and
+ * waits, and the next press plays it.
  */
 export function SpeakButton({
     load,

@@ -24,7 +24,7 @@ export interface StatWords {
     /** The label of the button that opens the tile's menu. */
     menu: string
     loading: string
-    /** Written before the target's value. */
+    /** The text before the value of the target. */
     target: string
 }
 
@@ -106,44 +106,47 @@ function SparkArea({ values, className }: { values: readonly number[]; className
 export interface StatPanelProps {
     title: ReactNode
     value: number | null
-    /** Written after the value: `%`, `ms`, `/min`. */
+    /** The unit after the value: `%`, `ms`, `/min`. */
     unit?: ReactNode
     decimals?: number
-    /** Writes the value; `decimals` and grouped thousands when omitted. */
+    /** Writes the value. The default uses `decimals` and groups the thousands. */
     format?: (value: number) => string
     thresholds?: readonly Threshold[]
-    /** A fixed color token, when the tile has no thresholds. */
+    /** A fixed color token, for a tile without thresholds. */
     color?: string
     colorMode?: 'value' | 'background' | 'none'
-    /** The values behind the reading, drawn as a faint area. */
+    /** The values behind the reading, as a faint area. */
     sparkline?: readonly number[]
-    /** The change written for a reader: `+12%`, `-0.4s`, or as a locale writes it (`−12 %`). */
+    /** The change as text: `+12%`, `-0.4s`, or in the form of a locale (`−12 %`). */
     delta?: string
     /**
-     * Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down
-     * if `delta` starts with a minus (`-` or the minus sign `−`), else up; give it where the written
-     * change does not say, such as `(3)` or a sign after the figure.
+     * The direction of the change, for its arrow: up, down, or flat (an arrow across). The default is
+     * down if `delta` starts with a minus (`-` or the minus sign `−`), and up if not. Give it where the
+     * text does not show the direction, such as `(3)` or a sign after the figure.
      */
     direction?: 'up' | 'down' | 'flat'
-    /** What the change is against, such as "vs yesterday": said after the change in the tile's head. */
+    /** What the change is compared with, such as "vs yesterday". It is after the change in the head of the tile. */
     compared?: string
-    /** Whether the change is an improvement; leaves it neutral when omitted. */
+    /** Whether the change is an improvement. Without it, the change is neutral. */
     good?: boolean
-    /** The value the reading aims for, drawn as a meter under it with the target written out. */
+    /** The target for the reading. It shows as a meter below the reading, with the target as text. */
     target?: number
-    /** The target meter's ends; from 0 to the larger of the reading and the target when omitted. */
+    /** The ends of the target meter. The default is from 0 to the larger of the reading and the target. */
     targetRange?: readonly [number, number]
     note?: ReactNode
     info?: ReactNode
-    /** Dropdown menu items, behind a button at the end of the tile's head, as `DashboardPanel`'s `menu`. */
+    /** The items of the dropdown menu behind a button at the end of the tile's head, as with the `menu` of `DashboardPanel`. */
     menu?: ReactNode
-    /** Where the tile goes, such as the records its figure counts: the whole tile is one link, its info and menu still their own. */
+    /**
+     * Where the tile leads, such as to the records that its figure counts. The full tile is one link,
+     * and its info and menu stay separate controls.
+     */
     href?: string
-    /** What a press on the tile does, in place of `href`. */
+    /** Called on a press on the tile, in place of `href`. */
     onSelect?: () => void
     span?: PanelSpan
     loading?: boolean
-    /** A failed query in the value's place with Retry, and a stale value marked under it; see `PanelStateProps`. */
+    /** Shows a failed query with Retry in place of the value. A stale value has a mark below it. See `PanelStateProps`. */
     error?: PanelStateProps['error']
     onRetry?: () => void
     stale?: PanelStateProps['stale']
@@ -152,11 +155,13 @@ export interface StatPanelProps {
 }
 
 /**
- * One reading as a dashboard tile: a small title, the value written large, and optionally a trend
- * drawn faintly behind it and a change against an earlier period. `thresholds` pick the reading's
- * color, which inks the value (`colorMode="value"`) or fills the tile (`colorMode="background"`).
- * `target` draws a meter under the value toward it. A null value says there is no data, in
- * neutral ink and without its trend. A title cut short by a narrow tile gives its whole text on hover.
+ * One reading as a tile of a dashboard. It has a small title and a large value. It can also have a
+ * faint trend behind the value and a change from an earlier period. `thresholds` set the color of the
+ * reading, for the ink of the value (`colorMode="value"`) or the ground of the tile
+ * (`colorMode="background"`). `target` draws a meter below the value.
+ *
+ * A null value says that there is no data, in the neutral ink and without its trend. A title that a
+ * narrow tile cuts shows its full text on hover.
  */
 export function StatPanel({
     title,

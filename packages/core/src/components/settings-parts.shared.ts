@@ -32,10 +32,10 @@ export const SETTINGS_MESSAGES: WordMessages<SettingsWords> = {
 }
 
 /**
- * The groups as a search leaves them: each section keeps the settings that hold every word of the
- * search in their title, description or keywords or in the section's label or heading, so a search
- * for a section's name keeps the whole section, and a section or group left empty is dropped. An
- * empty search leaves everything.
+ * The groups after a search. Each section keeps the settings that contain every word of the search.
+ * The words can be in the setting's title, description or keywords, or in the section's label or
+ * heading. Thus a search for the name of a section keeps the full section. A section or group
+ * without settings is removed. An empty search keeps everything.
  */
 export function filterSettings(groups: readonly SettingsGroup[], search: string): SettingsGroup[] {
     const words = search.toLowerCase().split(/\s+/).filter(Boolean)
@@ -56,7 +56,7 @@ export function filterSettings(groups: readonly SettingsGroup[], search: string)
         .filter((group) => group.sections.length > 0)
 }
 
-/** The groups a search leaves, their sections in order, and the section shown for the `active` id. */
+/** The groups after a search, their sections in order, and the section to show for the `active` id. */
 export function shownSettings(groups: readonly SettingsGroup[], search: string, active: string): SettingsShown {
     const visible = filterSettings(groups, search)
     const sections = visible.flatMap((group) => group.sections)

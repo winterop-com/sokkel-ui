@@ -7,8 +7,8 @@ import { createShortcutRegistry, type KeyBinding, type ShortcutRegistryHandle } 
 export type { FieldReach, KeyBinding, ShortcutRegistryHandle } from '../lib/shortcuts'
 
 /**
- * The registry `useShortcuts` binds in. `Shell` holds one around its content and answers its keys;
- * outside one, keys are bound in the page's own, which answers them on the window.
+ * The registry for `useShortcuts`. `Shell` provides one for its content and handles its keys. Outside a `Shell`, the
+ * keys go in the registry of the page, which handles them on the window.
  */
 export const ShortcutRegistry = createContext<ShortcutRegistryHandle | undefined>(undefined)
 
@@ -20,19 +20,27 @@ function pageRegistry(): ShortcutRegistryHandle {
     return page
 }
 
-/** The registry keys are bound in here: the nearest `Shell`'s, or the page's. */
+/** The registry for keys at this place: that of the nearest `Shell`, or that of the page. */
 export function useShortcutRegistry(): ShortcutRegistryHandle {
     return useContext(ShortcutRegistry) ?? pageRegistry()
 }
 
 /**
- * Binds a screen's keys while the screen is mounted, and takes them away when it unmounts. Each
- * binding names its key by the character it types, with `mod` (⌘ on a Mac, Ctrl elsewhere), `shift`
- * and `alt`, and is quiet while typing in a field and while a dialog, a menu or an overlay is open,
- * unless it asks (`inFields`, `'inputs'` to leave an editable region such as a code editor its own keys, or a function; `inDialogs`). `next` makes it a two-key sequence (G then D), the
- * second key pressed within a second and never in a field. A `label` lists it in the shortcuts dialog under its
- * `group`. `deps` are what the bindings are made from, as for `useMemo`: they are set again, in the
- * same place, when one changes. A screen's binding comes before the shell's own for the same keys.
+ * Binds the keys of a screen while the screen is mounted, and removes them when it unmounts. Each binding names its key
+ * by the character that the key types, with `mod` (⌘ on a Mac, Ctrl on other systems), `shift` and `alt`.
+ *
+ * A binding does nothing while the user types in a field, or while a dialog, a menu or an overlay is open. Two options
+ * change this:
+ *
+ * - `inFields` makes it work in fields. `'inputs'` leaves an editable region, such as a code editor, its own keys. It
+ *   can also be a function.
+ * - `inDialogs` makes it work while a dialog is open.
+ *
+ * `next` makes a sequence of two keys (G then D). The user must press the second key within a second, and never in a
+ * field. `label` lists the binding in the shortcuts dialog under its `group`.
+ *
+ * `deps` lists the values that the bindings depend on, as for `useMemo`. When one changes, the hook sets the bindings
+ * again, in the same place. For the same keys, the binding of a screen comes before that of the shell.
  */
 export function useShortcuts(bindings: readonly KeyBinding[], deps: DependencyList): void {
     const registry = useShortcutRegistry()
@@ -51,7 +59,7 @@ export function useShortcuts(bindings: readonly KeyBinding[], deps: DependencyLi
     }, [registry, key, ...deps])
 }
 
-/** Every key bound in the registry here, in the order the shortcuts dialog lists them, followed as they change. */
+/** Every key in the registry at this place, in the order of the shortcuts dialog. The list follows the changes. */
 export function useRegisteredShortcuts(): readonly KeyBinding[] {
     const registry = useShortcutRegistry()
     return useSyncExternalStore(registry.subscribe, registry.bindings, registry.bindings)

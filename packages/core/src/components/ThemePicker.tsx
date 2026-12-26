@@ -38,7 +38,7 @@ export interface ThemePickerWords {
     motionSystem: string
     motionOn: string
     motionOff: string
-    /** The lines under each choice's title when `useThemeSettings` makes them settings rows. */
+    /** The lines under the title of each choice when `useThemeSettings` makes them settings rows. */
     themeHint: string
     schemeHint: string
     schemeSystemHint: string
@@ -53,43 +53,47 @@ export interface ThemePickerProps {
     value: ThemeSettings
     onValueChange: (next: ThemeSettings) => void
     themes: readonly ThemeOption[]
-    /** The density levels; regular and compact when not given, none when empty. */
+    /** The density levels. The default is regular and compact. An empty list removes the row. */
     densities?: readonly ThemeOption[]
-    /** The text sizes; small, normal, large and larger when not given, none when empty. */
+    /** The text sizes. The default is small, normal, large and larger. An empty list removes the row. */
     textSizes?: readonly ThemeOption[]
-    /** The corner radii; the row shows only when given. */
+    /** The corner radii. The row shows only with this prop. */
     corners?: readonly ThemeOption[]
     /**
-     * The typefaces; the row shows only when given. `TYPEFACES` offers Geist, whose fonts are optional
-     * peers: an app that offers it installs `@fontsource-variable/geist` and
-     * `@fontsource-variable/geist-mono` and imports both, or passes the list without `geist`, or a
-     * reader who picks it gets the system font.
+     * The typefaces. The row shows only with this prop.
+     *
+     * `TYPEFACES` includes Geist, whose fonts are optional peer dependencies. An app with Geist must
+     * install `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` and import both.
+     * Otherwise, give the list without `geist`, because a reader who selects it gets the system font.
      */
     typefaces?: readonly ThemeOption[]
-    /** Offers the system's scheme beside dark and light, which follows the device until one is chosen. */
+    /** Adds the scheme of the system beside dark and light. It follows the device until the user selects a different one. */
     system?: boolean
     /**
-     * Lists the themes as rows, each with its swatch, its name and the line saying how it looks,
-     * the chosen one filled, in place of a select; for a settings section with room for them.
+     * Shows the themes as rows in place of a select. Each row has its swatch, its name and a line about
+     * its look, and the selected one is filled. Use it for a settings section with sufficient space.
      */
     themeList?: boolean
-    /** Draws the themes as `ThemeCards`, each a small page in its own theme, in place of a select or a list. */
+    /** Shows the themes as `ThemeCards`, each a small page in its own theme, in place of a select or a list. */
     themeCards?: boolean
     className?: string
     words?: Partial<ThemePickerWords>
 }
 
 /**
- * The appearance controls an app's settings show: the named theme, dark or light, the density,
- * the text size, the corners, the typeface and the motion. It holds no state and applies nothing; `onValueChange` answers with the
- * whole settings, and the app sets them where it keeps its look, as `useAppearance` keeps and wears them.
+ * The appearance controls for the settings of an app. They are the theme, dark or light, the density, the
+ * text size, the corners, the typeface and the motion. The picker keeps no state and applies nothing.
+ * `onValueChange` gets all the settings, and the app applies them where it keeps its look, as
+ * `useAppearance` does.
  *
- * The theme and scheme are always offered, the system's scheme as a third when `system` is set. Density offers regular and compact, and text size small, normal, large and larger, unless given their
- * own options; corners and typeface show only when given options. A theme marked `swatch` is
- * drawn as a small sample of its background, text and accent, and one with a `description` says
- * how it looks on a line under its name. `themeList` lists the themes as rows in place of a select,
- * and `themeCards` draws them as cards. An app that puts the theme and the scheme in two settings
- * rows uses `ThemeCards` and `SchemeChoice` on their own, as this picker does.
+ * The theme and the scheme always show, with the scheme of the system as a third choice with `system`.
+ * The density has regular and compact, and the text size has small, normal, large and larger, unless the
+ * app gives other options. The corners and the typeface show only when the app gives options.
+ *
+ * A theme with `swatch` shows a small sample of its background, text and accent. A theme with a
+ * `description` shows a line about its look under its name. `themeList` shows the themes as rows in place
+ * of a select, and `themeCards` shows them as cards. For two settings rows, one for the theme and one for
+ * the scheme, use `ThemeCards` and `SchemeChoice` directly, as this picker does.
  */
 export function ThemePicker({ className, ...props }: ThemePickerProps) {
     return (
@@ -104,10 +108,10 @@ export function ThemePicker({ className, ...props }: ThemePickerProps) {
 }
 
 /**
- * The same choices as settings rows, one each, for a `SettingsDialog` section: each with its title
- * and a line on what it changes, found by its own words in the settings' search, and its control
- * beside it while the row has room, under it on a phone. The themes as a list or as cards sit
- * under their row's line.
+ * The same choices as settings rows, one for each, for a section of a `SettingsDialog`. Each row has its
+ * title and a line about what it changes, and the search of the settings finds it by its own words. Its
+ * control is beside it while the row has space, and under it on a phone. The themes as a list or as cards
+ * are under the line of their row.
  */
 export function useThemeSettings(props: Omit<ThemePickerProps, 'className'>): Setting[] {
     return choices(props, true).map(({ id, title, description, keywords, control, wide }) => ({

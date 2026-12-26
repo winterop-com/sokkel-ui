@@ -11,7 +11,7 @@ import { SECRET_REVEAL_PART } from './SecretReveal.shared'
 export { SECRET_REVEAL_PART, SECRET_REVEAL_WORDS } from './SecretReveal.shared'
 
 export interface SecretRevealWords {
-    /** The value's name when the label is not plain text. */
+    /** The name of the value when the label is not plain text. */
     secret: string
     warning: string
     copy: string
@@ -20,21 +20,21 @@ export interface SecretRevealWords {
 
 export interface SecretRevealProps {
     value: string
-    /** What the secret is, over the value: the token's name. */
+    /** What the secret is, above the value: the name of the token. */
     label?: ReactNode
-    /** A line after the warning: where to put the secret, how to use it. */
+    /** A line after the warning: where to put the secret, or how to use it. */
     note?: ReactNode
     className?: string
     words?: Partial<SecretRevealWords>
-    /** Focuses the value as it appears, such as after the create that made it took away what held focus. */
+    /** Moves the focus to the value when it appears. Use it after a create action that removed the element with the focus. */
     autoFocus?: boolean
 }
 
 /**
- * A secret shown once, as it is created: an API token, a signing key, a recovery code. The value
- * sits whole in the code face, wrapped rather than cut so all of it can be checked, with a copy
- * button beside it and a warning under it that it will not be shown again. A label over it says
- * what the secret is.
+ * A secret that shows only one time, when it is created: an API token, a signing key or a recovery
+ * code. The full value is in the code face. It wraps and is never cut, so that the user can check
+ * all of it. A copy button is beside it, and a warning under it tells that it will not show again.
+ * A label above it tells what the secret is.
  */
 export function SecretReveal({ value, label, note, className, words: given, autoFocus = false }: SecretRevealProps) {
     const words = useWords(SECRET_REVEAL_PART, given)

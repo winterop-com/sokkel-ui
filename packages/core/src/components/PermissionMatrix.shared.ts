@@ -26,7 +26,7 @@ export const PERMISSION_MATRIX_MESSAGES: WordMessages<PermissionMatrixWords> = {
 
 export const has = (grants: Grants | undefined, role: string, permission: string) => grants?.[role]?.includes(permission) === true
 
-/** How many cells differ between two sets of grants, over the given roles and groups. */
+/** The number of cells that differ between two sets of grants, for the given roles and groups. */
 export function countChanges(value: Grants, saved: Grants, roles: readonly MatrixRole[], groups: readonly MatrixGroup[]): number {
     let count = 0
     for (const role of roles)

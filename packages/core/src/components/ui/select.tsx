@@ -27,17 +27,18 @@ export type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
     size?: 'sm' | 'md'
     variant?: 'field' | 'quiet'
     /**
-     * The options' labels the select keeps room for: it is as wide as the widest of them, whichever
-     * is chosen, so it holds one width as the choice changes rather than taking a width set by hand.
+     * The labels of the options for which the select keeps space. The select is as wide as the
+     * widest of them, for any selected option. Thus its width stays the same when the selection
+     * changes, and the app does not have to set a width.
      */
     widest?: readonly React.ReactNode[]
 }
 
 /**
- * The control that shows the chosen value and opens the list. `field` draws it as a form field;
- * `quiet` draws it as a ghost button, for a value picked in a bar or beside a heading, such as a
- * model in a composer or the order of a list. It is as wide as the chosen value, or with `widest`
- * as the widest of the labels it is given.
+ * The control that shows the selected value and opens the list. `field` has the look of a form
+ * field. `quiet` has the look of a ghost button, for a value in a bar or beside a heading. Examples
+ * are a model in a composer or the order of a list. It is as wide as the selected value, or with
+ * `widest`, as wide as the widest of those labels.
  */
 function SelectTrigger({ className, size = 'md', variant = 'field', widest, children, ...props }: SelectTriggerProps) {
     return (
@@ -132,9 +133,9 @@ function SelectLabel({ className, ...props }: SelectLabelProps) {
 }
 
 export type SelectItemProps = SelectPrimitive.Item.Props & {
-    /** A quiet fact about the option, such as the value it would inherit; the chosen value never shows it. */
+    /** A muted fact about the option, such as the value that it would inherit. The selected value never shows it. */
     detail?: React.ReactNode
-    /** Where the detail goes: at the row's end, before the check, or on a second line under the label. */
+    /** The place of the detail: at the end of the row before the check, or on a second line under the label. */
     detailPlacement?: 'end' | 'below'
 }
 

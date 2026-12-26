@@ -15,7 +15,7 @@ export interface PeopleFilterWords {
 }
 
 export interface PeopleFilterProps {
-    /** Each person, with their picture when they have one. */
+    /** The people, each with a picture if there is one. */
     people: readonly { name: string; color?: KindColor; image?: string }[]
     value: readonly string[]
     onValueChange: (value: string[]) => void
@@ -24,8 +24,9 @@ export interface PeopleFilterProps {
 }
 
 /**
- * People as overlapping avatars that filter a board or a list: pressing one shows only that
- * person's items, more than one can be on, and once any is on the others fade until hovered.
+ * People as overlapping avatars that filter a board or a list. A press on an avatar shows only that
+ * person's items, and more than one can be on. While at least one is on, the others are faded until
+ * hover.
  */
 export function PeopleFilter({ people, value, onValueChange, className, words: given }: PeopleFilterProps) {
     const words = useWords(PEOPLE_FILTER_PART, given)

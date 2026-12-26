@@ -1,17 +1,21 @@
 import type { StringStream } from '@codemirror/language'
 
 /**
- * What FHIRPath and CQL share as stream parsers. Each token is named by a highlight tag the editor
- * colors: `keyword`, `bool`, `null`, `number`, `string`, `comment`, `operator`, `bracket`,
- * `punctuation`, `variableName.function` for a function, `propertyName` for a member after a dot,
- * `variableName.special` for a name bound outside the program, and `variableName` for every other name.
+ * The shared part of FHIRPath and CQL as stream parsers. The name of each token is a highlight tag that the
+ * editor colors:
+ *
+ * - `keyword`, `bool`, `null`, `number`, `string`, `comment`, `operator`, `bracket` and `punctuation`
+ * - `variableName.function`: a function
+ * - `propertyName`: a member after a dot
+ * - `variableName.special`: a name that gets its value outside the program
+ * - `variableName`: every other name
  */
 
-/** Where a line starts. */
+/** The state of the parser at the start of a line. */
 export interface ProgramState {
-    /** Inside a block comment carried over from the line before. */
+    /** The position is in a block comment that continues from the line before. */
     comment: boolean
-    /** The last token was a `.`, so the next name is a member even when spelled like a keyword. */
+    /** The last token was a `.`, so the next name is a member, also when it is spelled as a keyword. */
     member: boolean
 }
 
@@ -93,5 +97,5 @@ export function programToken(stream: StringStream, state: ProgramState, syntax: 
     return 'invalid'
 }
 
-/** The comment marks both languages write, for the editor's toggle-comment commands. */
+/** The comment marks of both languages, for the toggle-comment commands of the editor. */
 export const COMMENT_TOKENS = { line: '//', block: { open: '/*', close: '*/' } }

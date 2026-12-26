@@ -14,9 +14,10 @@ export interface PersonRowProps {
 }
 
 /**
- * A person as a row names them: their picture, their username in the code face over a second line
- * (an email, a team), and an optional `aside` at the row's end, such as their role or a control
- * that changes it. `note` sits after the name in the quiet ink, for "(you)".
+ * A person as a row, with their picture and their username. The username is in the code face above
+ * a second line, such as an email address or a team. An optional `aside` is at the row's end, such
+ * as their role or a control that changes it. `note` is after the name in the quiet ink, such as
+ * "(you)".
  */
 export function PersonRow({ name, detail, note, image, aside, className }: PersonRowProps) {
     return (

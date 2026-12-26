@@ -7,27 +7,34 @@ import { UPLOAD_PART, type UploadOptions } from '../lib/uploads'
 import { useUploads } from './use-uploads'
 import { useWords } from '../lib/words'
 
-/** What a field's attachments came to: the stored files kept and taken out, and what each new file's upload answered. */
+/**
+ * The changes to the attachments of a field: the stored files that stay, the stored files that the
+ * user removed, and the result of each new upload.
+ */
 export interface AttachmentChanges<R> {
     kept: readonly string[]
     removed: readonly string[]
     added: readonly R[]
 }
 
-/** The props `useAttachmentField` hands a `FileField`, beside its id and label. */
+/** The props that `useAttachmentField` gives for a `FileField`, in addition to its id and label. */
 export type AttachmentFieldProps = Pick<
     FileFieldProps,
     'value' | 'onValueChange' | 'stored' | 'onRemoveStored' | 'onCancel' | 'progress' | 'failed' | 'accept' | 'maxSize' | 'maxFiles'
 >
 
 /**
- * One file field's attachments, as a record being edited holds them: the files `stored` on the
- * server, which can be taken out, and new files, each sent through `upload` the moment it is
- * chosen. Spread `field` into a `FileField`: a new file goes up at once with its progress, its
- * cancel aborts the upload, a failed one says so in place of its size, and `maxFiles` counts the
- * stored files too. `changes` is what to save: the stored ids kept and removed, and what each
- * finished upload answered. `busy` holds a submit while a file is still going up, and `failed`
- * says one did not get there.
+ * The attachments of one file field in the form of a record. They are the files `stored` on the
+ * server, which the user can remove, and the new files. `upload` sends each new file immediately
+ * after the user chooses it.
+ *
+ * Spread `field` into a `FileField`. A new file shows its progress, and its cancel button aborts
+ * the upload. A failed file shows the failure in place of its size. `maxFiles` also counts the
+ * stored files.
+ *
+ * `changes` is the data to save: the ids of the stored files that stay and that are removed, and
+ * the result of each complete upload. `busy` is true while a file is in upload, so that the app can
+ * hold a submit. `failed` is true when an upload failed.
  */
 export function useAttachmentField<R = unknown>({
     stored: initial = [],
@@ -36,7 +43,7 @@ export function useAttachmentField<R = unknown>({
     maxFiles,
     ...options
 }: UploadOptions<R> & {
-    /** The files the record holds already. */
+    /** The files that the record already holds. */
     stored?: readonly StoredFile[]
 }) {
     // The field checks the limits, counting the stored files; the uploads take what it lets through.

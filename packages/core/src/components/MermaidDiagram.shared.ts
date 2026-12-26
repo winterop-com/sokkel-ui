@@ -2,9 +2,9 @@ import type { WordsPart } from '../lib/words'
 import type { MermaidDiagramWords } from './MermaidDiagram'
 
 /**
- * The look a diagram is drawn in, from the root's class, its theme and its inline style: only the
- * style's custom properties (`--*`) count, so a scroll lock writing `overflow` or a padding there
- * leaves it alone.
+ * The key for the look of a diagram, from the root's class, its theme and its inline style. Only
+ * the custom properties (`--*`) of the style count. Thus a scroll lock that writes `overflow` or a
+ * padding there does not change it.
  */
 export function lookKey(className: string, theme: string | null, style: string | null): string {
     const tokens = (style ?? '')

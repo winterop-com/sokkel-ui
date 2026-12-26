@@ -10,43 +10,44 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 export interface CheckboxFieldProps {
     label: ReactNode
-    /** A line under the label: what ticking it means. */
+    /** A line below the label that tells what the checkbox does. */
     description?: ReactNode
     checked?: boolean
     defaultChecked?: boolean
     onCheckedChange?: (checked: boolean) => void
-    /** Some but not all of what it stands for is ticked. */
+    /** Some of the items that the checkbox represents are checked, but not all. */
     indeterminate?: boolean
     /**
-     * Why the box cannot be ticked or unticked now: given, it is shut and says why on hover, focus and
-     * a tap, and the reason is its description, as a shut button's is.
+     * Why the user cannot change the checkbox now. With a reason, the checkbox is disabled. It shows
+     * the reason on hover, focus and a tap, and the reason is its description, as for a disabled
+     * button.
      */
     reason?: ReactNode
     disabled?: boolean
     tone?: 'plain' | 'critical'
-    /** A dot in a kind color before the label, as a calendar's toggle wears its calendar's color. */
+    /** A dot in a kind color before the label, such as the color of a calendar on its toggle. */
     dot?: KindColor
     /**
-     * Which state sets the label quiet: `unchecked` for a toggle whose thing is hidden while off (a
-     * calendar), `checked` for a step that is done, its label also struck through.
+     * The state in which the label is quiet. Use `unchecked` for a toggle whose item is hidden while
+     * off (a calendar). Use `checked` for a complete step, whose label also gets a line through it.
      */
     quiet?: 'checked' | 'unchecked'
     className?: string
 }
 
 /**
- * A checkbox with its label beside it and, where the label alone does not say enough, a line
- * under it. The whole row is the label, so a press anywhere on it ticks the box. `critical` frames
- * the row in the critical tone, for an acknowledgement a destructive step waits on.
+ * A checkbox with its label beside it, and an optional line below when the label is not sufficient.
+ * The full row is the label, so a press at any point changes the checkbox. `critical` puts a frame in
+ * the critical tone around the row, for a confirmation before a destructive step.
  *
- * `dot` draws a dot in a kind color before the label, for a list of toggles that each stand for a
- * colored thing, such as the calendars a calendar shows. `quiet` sets the label in the muted ink in
- * one state: while unticked for such a toggle, or while ticked, struck through, for a checklist's
- * step that is done.
+ * `dot` puts a dot in a kind color before the label. Use it for a list of toggles for colored items,
+ * such as the calendars in a calendar view. `quiet` puts the label in the muted ink in one state. For
+ * such a toggle, this is the unchecked state. For a complete step of a checklist, it is the checked
+ * state, with a line through the label.
  *
- * `reason` shuts the box and says why, as a shut button does: over the row on hover and on a tap,
- * and on focus, the box staying in the tab order (`aria-disabled`) with the reason as its
- * description.
+ * `reason` disables the checkbox and tells why, as a disabled button does. The reason shows above the
+ * row on hover, on a tap and on focus. The checkbox stays in the tab order (`aria-disabled`), with the
+ * reason as its description.
  */
 export function CheckboxField({
     label,
@@ -124,7 +125,7 @@ export interface CheckboxListProps {
     className?: string
 }
 
-/** A titled group of checkbox fields: the title names what the boxes choose among. */
+/** A group of checkbox fields with a title. The title names what the user chooses from. */
 export function CheckboxList({ label, children, className }: CheckboxListProps) {
     return (
         <fieldset className={cn('flex min-w-0 flex-col gap-0.5', className)}>

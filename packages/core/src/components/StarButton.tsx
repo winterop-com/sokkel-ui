@@ -10,11 +10,11 @@ import { STAR_BUTTON_PART } from './StarButton.shared'
 
 export { STAR_BUTTON_PART, STAR_BUTTON_WORDS } from './StarButton.shared'
 
-/** The words the star says, each with an English default. */
+/** The words of the star, each with an English default. */
 export interface StarButtonWords {
-    /** Its label while not starred: what pressing it does. */
+    /** The label while there is no star: what a press does. */
     star: string
-    /** Its label while starred. */
+    /** The label while there is a star. */
     unstar: string
 }
 
@@ -25,11 +25,11 @@ export type StarButtonProps = Omit<ComponentProps<typeof IconButton>, 'label' | 
 }
 
 /**
- * A favorite toggle: an outlined star in the quiet ink that fills in the accent once starred, the
- * button pressed while it is. Its tooltip and accessible name say what a press does, so they
- * change with it. It is an `IconButton`, so it takes the same sizes, variants and tooltip side; a
- * starred ghost star shows its fill alone, without the pressed ground, so a column of them down a
- * list stays quiet.
+ * A favorite toggle: an outline of a star in the muted color that fills with the accent when
+ * starred. The button is pressed while it is starred. Its tooltip and accessible name tell what a
+ * press does, so they change with it. It is an `IconButton`, and takes the same sizes, variants and
+ * tooltip side. A starred star with the ghost variant shows only its fill, without the background
+ * of a pressed button. Thus a column of stars in a list is not too strong.
  */
 export function StarButton({ starred = false, onStarredChange, variant = 'ghost', className, words, ...props }: StarButtonProps) {
     const said = useWords(STAR_BUTTON_PART, words)

@@ -32,23 +32,26 @@ function inkStyle(color: string | undefined): CSSProperties | undefined {
 
 export interface LevelBarsProps {
     seed?: number
-    /** How many bars. */
+    /** The number of bars. */
     count?: number
-    /** How many bars around the tallest are lit; 0 for none. */
+    /** The number of lit bars around the tallest one. 0 lights none. */
     lit?: number
-    /** Whether the bars breathe. */
+    /** Whether the bars slowly change their height. */
     breathe?: boolean
-    /** The lit bars' ink, any CSS color. */
+    /** The color of the lit bars, as any CSS color. */
     color?: string
     className?: string
 }
 
 /**
- * Art for a sign-in screen's brand pane: a row of level bars, the run around the tallest peak lit
- * in `color` (the theme's primary by default) and the rest in its muted ground, each breathing
- * slowly at its own phase. `seed` picks the shape, the same every time; motion stops when the
- * system or the app asks for less, or with `breathe={false}`, the bars resting at full height. It
- * fills its box, standing on the box's foot.
+ * Art for the brand pane of a sign-in screen: a row of level bars. The bars around the tallest peak
+ * are lit in `color`, by default the primary color of the theme. The others have its muted
+ * background color. Each bar slowly changes its height in its own phase. `seed` selects the shape,
+ * which is always the same for one seed.
+ *
+ * The motion stops when the system or the app asks for less motion, or with `breathe={false}`, and
+ * the bars then have their full height. The art fills its box, with the bars on the bottom of the
+ * box.
  */
 export function LevelBars({ seed = 7, count = 56, lit = 9, breathe = true, color, className }: LevelBarsProps) {
     const bars = useMemo(() => {
@@ -85,7 +88,7 @@ export function LevelBars({ seed = 7, count = 56, lit = 9, breathe = true, color
         </svg>
     )
 }
-/** The shape of a flow graph: how many columns, and how few and how many nodes a middle column holds. */
+/** The shape of a flow graph: the number of columns, and the minimum and maximum number of nodes in a middle column. */
 export interface FlowShape {
     columns?: number
     rows?: readonly [number, number]
@@ -93,32 +96,34 @@ export interface FlowShape {
 
 export interface FlowLinesProps {
     seed?: number
-    /** How many columns of nodes, the first and last holding one each. */
+    /** The number of columns of nodes. The first and the last have one node each. */
     columns?: number
-    /** How few and how many nodes a middle column holds. */
+    /** The minimum and maximum number of nodes in a middle column. */
     rows?: readonly [number, number]
-    /** How many faint rings behind the graph; 0 for none. */
+    /** The number of light rings behind the graph. 0 shows none. */
     rings?: number
     /** Whether one path from the first node to the last is lit. */
     lit?: boolean
     /** Whether the lit path flows toward the last node. */
     flow?: boolean
-    /** Whether the last node glows in the ink. */
+    /** Whether the last node glows in the color of the path. */
     glow?: boolean
-    /** Nodes as small cards with a dot and a line, or as dots alone. */
+    /** The look of the nodes: small cards with a dot and a line, or only dots. */
     nodes?: 'card' | 'dot'
-    /** The lit path's ink, any CSS color. */
+    /** The color of the lit path, as any CSS color. */
     color?: string
     className?: string
 }
 
 /**
- * Art for a sign-in screen's brand pane: a few nodes in columns joined by curved lines, one path
- * through them lit in `color` (the theme's primary by default) and flowing toward the last node,
- * which glows; the rest in the border's ink over faint rings. `seed` picks the graph and
- * `columns` and `rows` its shape, the same every time; `rings`, `lit`, `flow`, `glow` and
- * `nodes` take parts away or change them. Motion stops when the system or the app asks for less.
- * It fills its box, centered.
+ * Art for the brand pane of a sign-in screen: a few nodes in columns with curved lines between
+ * them. One path through them is lit in `color` (the primary color of the theme by default). It
+ * flows toward the last node, which glows. The other lines have the color of a border, over light
+ * rings.
+ *
+ * `seed` selects the graph, which is always the same for one seed, and `columns` and `rows` set its
+ * shape. `rings`, `lit`, `flow`, `glow` and `nodes` remove or change parts. The motion stops when
+ * the system or the app asks for less motion. The art fills its box and is centered.
  */
 export function FlowLines({
     seed = 3,
@@ -260,17 +265,17 @@ export function FlowLines({
 
 export interface StreetRouteProps {
     seed?: number
-    /** How many long avenues cross the map. */
+    /** The number of long avenues across the map. */
     avenues?: number
-    /** How many cross streets run about square to them. */
+    /** The number of cross streets, almost perpendicular to the avenues. */
     streets?: number
-    /** How many faint rings around the route's end; 0 for none. */
+    /** The number of light rings around the end of the route. 0 shows none. */
     rings?: number
     /** Whether the route from the start to the end is lit. */
     lit?: boolean
-    /** Whether the lit route flows toward its end, a marker travelling along it. */
+    /** Whether the lit route flows toward its end, with a marker that moves along it. */
     flow?: boolean
-    /** The route's ink, any CSS color. */
+    /** The color of the route, as any CSS color. */
     color?: string
     className?: string
 }
@@ -288,13 +293,16 @@ function pin(x: number, y: number): string {
 const REACH = 400
 
 /**
- * Art for a sign-in screen's brand pane: a few streets of a city, long avenues at a slight angle
- * and cross streets about square to them with short side streets between, in the border's ink; and
- * one route along them lit in `color` (the theme's primary by default), from a dot to a pin with
- * faint rings around it, flowing toward the pin while a marker travels it. `seed` picks the city
- * and the route, the same every time; `avenues` and `streets` how many, and `rings`, `lit` and
- * `flow` take parts away. Motion stops when the system or the app asks for less, or with
- * `flow={false}`. It fills its box, centered.
+ * Art for the brand pane of a sign-in screen: a few streets of a city, in the color of a border. It
+ * has long avenues at a small angle, cross streets almost perpendicular to them, and short side
+ * streets between. One route along them is lit in `color` (the primary color of the theme by
+ * default). It goes from a dot to a pin with light rings around it. The route flows toward the pin
+ * while a marker moves along it.
+ *
+ * `seed` selects the city and the route, which are always the same for one seed. `avenues` and
+ * `streets` set their numbers, and `rings`, `lit` and `flow` remove parts. The motion stops when
+ * the system or the app asks for less motion, or with `flow={false}`. The art fills its box and is
+ * centered.
  */
 export function StreetRoute({
     seed = 5,
@@ -414,15 +422,15 @@ export function StreetRoute({
 
 export interface ContoursProps {
     seed?: number
-    /** How many contour lines, from the lowest to the highest. */
+    /** The number of contour lines, from the lowest to the highest. */
     levels?: number
-    /** How many hills the country has, the tallest in the middle. */
+    /** The number of hills. The tallest is in the middle. */
     hills?: number
-    /** Whether the line ringing the summit is lit, with a dot on the summit. */
+    /** Whether the line around the summit is lit, with a dot on the summit. */
     lit?: boolean
-    /** Whether a faint grid of meridians and parallels lies under the lines. */
+    /** Whether a light grid of meridians and parallels shows under the lines. */
     grid?: boolean
-    /** The lit line's ink, any CSS color. */
+    /** The color of the lit line, as any CSS color. */
     color?: string
     className?: string
 }
@@ -431,12 +439,14 @@ export interface ContoursProps {
 const GRATICULE = 80
 
 /**
- * Art for a sign-in screen's brand pane, for a service about places: a quiet contour map of a few
- * soft hills, the lines in the border's ink growing stronger toward the tops over a faint grid of
- * meridians and parallels, and the line ringing the summit lit in `color` (the theme's primary by
- * default) with a dot on the summit. `seed` picks the country, the same every time; `levels` and
- * `hills` how many, and `lit` and `grid` take parts away. It holds still. It fills its box to the
- * edges, centered on the summit's middle third.
+ * Art for the brand pane of a sign-in screen, for a service about places: a contour map of a few
+ * soft hills. The lines have the color of a border and become stronger toward the tops, over a
+ * light grid of meridians and parallels. The line around the summit is lit in `color` (the primary
+ * color of the theme by default), with a dot on the summit.
+ *
+ * `seed` selects the map, which is always the same for one seed. `levels` and `hills` set their
+ * numbers, and `lit` and `grid` remove parts. The art does not move. It fills its box to the edges,
+ * with the middle third around the summit in the center.
  */
 export function Contours({ seed = 9, levels = 9, hills = 4, lit = true, grid = true, color, className }: ContoursProps) {
     const map = useMemo(() => contourMap(seed, { levels, hills }), [seed, levels, hills])

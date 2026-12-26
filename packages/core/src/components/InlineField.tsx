@@ -3,24 +3,24 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
 export interface InlineFieldProps {
-    /** The control's id, which the label names. */
+    /** The control's id, which the label refers to. */
     id: string
     label: ReactNode
     size?: 'md' | 'sm'
-    /** The control, taking `id` itself. */
+    /** The control, which takes `id` itself. */
     children: ReactNode
     className?: string
 }
 
 /**
- * A label and its control on one row: the label quiet at the start, never shrinking or wrapping,
- * and the control taking the rest of the row. The whole row is the label, so a click anywhere on
- * it reaches the control.
+ * A label and its control on one row. The label is at the start in a quiet color and never shrinks
+ * or wraps. The control takes the rest of the row. The full row is the label, so a click anywhere
+ * on it reaches the control.
  *
- * By default it is a row of a form divided by rules, such as a message being written, with the rule
- * under it, matching a bare `AddressInput`'s To and Cc rows: a bare `Input` in it takes their height
- * and padding. `size="sm"`
- * sets the label in small text beside a small control, such as a select in a section's head.
+ * By default, it is a row of a form with lines between the rows, such as a message that a person
+ * writes. It has the line under it and matches the To and Cc rows of a bare `AddressInput`. A bare
+ * `Input` in it takes their height and padding. `size="sm"` shows the label in small text beside a
+ * small control, such as a select in the head of a section.
  */
 export function InlineField({ id, label, size = 'md', children, className }: InlineFieldProps) {
     return (

@@ -26,7 +26,7 @@ export const DRAG_DROP_WORDS: DragDropWords = {
     cancelled: (item) => `Moving ${item} was cancelled. It is back where it was.`,
 }
 
-/** Where a catalog holds what drag and drop says, and the arguments its phrases name. */
+/** Where a catalog holds the words of drag and drop, and the arguments its phrases name. */
 export const DRAG_DROP_PART: WordsPart<DragDropWords> = {
     id: 'dragDrop',
     words: DRAG_DROP_WORDS,
@@ -52,13 +52,13 @@ export const DRAG_DROP_MESSAGES: WordMessages<DragDropWords> = {
     cancelled: 'Moving {item} was cancelled. It is back where it was.',
 }
 
-/** The data a thing or a target carries, or undefined for one that carries none of the library's. */
+/** The data of a dragged thing or a target. The result is undefined if it has no data from the library. */
 export function dragData(entry: { data: { current?: unknown } } | null | undefined): DragData | undefined {
     const data = entry?.data.current as Partial<DragData> | null | undefined
     return data != null && typeof data.kind === 'string' ? (data as DragData) : undefined
 }
 
-/** Whether a target takes what is dragged: by its `accepts`, or else by being of the same kind. */
+/** Whether a target takes the dragged thing. Its `accepts` decides, or without `accepts` the two must be of the same kind. */
 export function takes(target: DragData | undefined, drag: DragData | undefined): boolean {
     if (target === undefined || drag === undefined) return false
     return target.accepts !== undefined ? target.accepts(drag) : target.kind === drag.kind
@@ -91,16 +91,23 @@ function inLine(a: DragRect, b: DragRect, way: { x: number; y: number }): boolea
 }
 
 /**
- * Where a carried thing goes on an arrow key, given where it stands and the places that take it.
- * The thing's middle goes to the nearest place whose middle lies ahead of it that way, a pixel past
- * that middle, so a row carried down stands just past the middle of the row it reaches (after it),
- * one carried up just before it, one carried sideways a pixel above the middle of what it reaches
- * (before it), and a step back first crosses the middle of the row it is on. A place off to the
- * side counts as farther; up and down keep to the places in line with the thing, as a list's rows
- * are, while left and right take those in line first and the nearest anywhere that way after, as
- * a column beside or a place in the rail is. A place around the one the thing is over, such as its
- * list, is where it is rather than a step. Answers where the thing's corner goes, or undefined for
- * a key that is no arrow, or with nothing that way.
+ * Where a dragged thing goes on an arrow key, from its current position and the places that take
+ * it. The thing's middle goes to the nearest place whose middle is ahead of it in that direction.
+ *
+ * The thing goes one pixel past that middle. Thus a row that moves down stops just past the middle
+ * of the row that it reaches, which is after that row. A row that moves up stops just before the
+ * middle. A thing that moves sideways stops one pixel above the middle of the place that it
+ * reaches, which is before it. A step back first crosses the middle of the row that the thing is
+ * on.
+ *
+ * A place off to the side counts as farther. Up and down use only the places in line with the
+ * thing, such as the rows of a list. Left and right first use the places in line. After that, they
+ * use the nearest place anywhere in that direction, such as a column beside the thing or a place in
+ * the rail. A place around the one that the thing is over, such as its list, is its current place
+ * and not a step.
+ *
+ * The result is the new position of the thing's corner. It is undefined for a key that is not an
+ * arrow, or when there is nothing in that direction.
  */
 export function carriedTo(code: string, from: DragRect, places: readonly DragRect[]): { x: number; y: number } | undefined {
     const way = ARROWS[code] as { x: number; y: number } | undefined
@@ -133,16 +140,17 @@ export function carriedTo(code: string, from: DragRect, places: readonly DragRec
     return { x: end.x - from.width / 2 + way.x, y: end.y - from.height / 2 + (way.x === 0 ? way.y : -1) }
 }
 
-/** Whether a thing is an item of a sortable group, which the engine itself moves among its own. */
+/** Whether a thing is an item of a sortable group. The engine itself moves such an item in its group. */
 export function sortable(active: Active | null): boolean {
     return active?.data.current?.sortable !== undefined
 }
 
 /**
- * Where a drag is: the smallest target under the pointer that takes the thing (a row before the
- * list around it), else the targets the thing itself overlaps. From the keyboard, the smallest
- * target under the thing's middle, where the arrows set it (`carriedTo`), else the nearest; a
- * sortable item, the nearest.
+ * Where a drag is. With a pointer, it is the smallest target under the pointer that takes the
+ * thing, such as a row before the list around it. If there is none, it is the targets that the
+ * thing itself overlaps. From the keyboard, it is the smallest target under the thing's middle,
+ * which the arrow keys set (`carriedTo`), or else the nearest target. For a sortable item, it is
+ * the nearest target.
  */
 export const dragCollision: CollisionDetection = (args) => {
     const drag = dragData(args.active)
@@ -167,9 +175,9 @@ let livePointer: { x: number; y: number } | null = null
 let stopFollowing: (() => void) | undefined
 
 /**
- * Follows the pointer from the press that starts a drag. The engine's own offset is corrected for
- * the scrolling of the dragged thing's boxes, so a drag begun in a list that scrolls, or that
- * scrolls under it, would otherwise be placed by that much off the pointer.
+ * Follows the pointer from the press that starts a drag. The engine's own offset includes a
+ * correction for the scrolling of the boxes around the dragged thing. That offset is wrong by the
+ * scrolled distance when a list scrolls before or during the drag.
  */
 export function followPointer(activator: Event | null): void {
     stopFollowing?.()
@@ -188,10 +196,7 @@ export function followPointer(activator: Event | null): void {
     }
 }
 
-/**
- * Where the pointer is during a drag, or the middle of the dragged thing for a drag from the
- * keyboard, in the window's coordinates.
- */
+/** Where the pointer is during a drag, in the window's coordinates. For a drag from the keyboard, it is the middle of the dragged thing. */
 export function dragPoint(event: DragMoveEvent | DragOverEvent | DragEndEvent): { x: number; y: number } | null {
     const start = event.activatorEvent instanceof globalThis.KeyboardEvent ? null : getEventCoordinates(event.activatorEvent)
     if (start !== null) return livePointer ?? { x: start.x + event.delta.x, y: start.y + event.delta.y }
@@ -205,8 +210,9 @@ export function fromKeyboard(event: { activatorEvent: Event | null }): boolean {
 }
 
 /**
- * The handlers a drag spreads on an element, each run after the app's own of the same name, which
- * keeps the drag's from running by `preventDefault`; the drag's alone where the app has none.
+ * The handlers that a drag spreads on an element. Each one runs after the app's own handler of the
+ * same name. The app's handler can stop the drag's handler with `preventDefault`. If the app has no
+ * handler, only the drag's handler runs.
  */
 export function joinHandlers<H extends object>(own: object, drag: H): H {
     const joined: Record<string, unknown> = { ...(drag as Record<string, unknown>) }
@@ -222,7 +228,7 @@ export function joinHandlers<H extends object>(own: object, drag: H): H {
     return joined as H
 }
 
-/** Joins a grip's own key handler before the drag's, so its arrows can move it a place at a time. */
+/** Runs a grip's own key handler before the drag's handler, so that the grip's arrow keys can move the thing one place at a time. */
 export function withKeys(handle: DragHandleProps, onKeyDown: (event: KeyboardEvent<HTMLElement>) => void): DragHandleProps {
     return {
         ...handle,
@@ -233,7 +239,7 @@ export function withKeys(handle: DragHandleProps, onKeyDown: (event: KeyboardEve
     }
 }
 
-/** Stops following the pointer, when it is followed. */
+/** Stops following the pointer, if it is followed. */
 export function stopFollowingPointer(): void {
     stopFollowing?.()
 }

@@ -9,22 +9,23 @@ import { load, loaded } from './chart-legend.shared'
 export { chartLegend, chartLegendItems } from './chart-legend.shared'
 
 /**
- * The legend of a chart of one kind and spec, as `chartLegend` names it: a `ChartFrame`'s `legend`
- * or a `ChartLegend`'s `items` lists it once the kind's legend has loaded.
+ * The legend of a chart of one kind and spec, as `chartLegend` names it. The `legend` of a
+ * `ChartFrame` or the `items` of a `ChartLegend` lists it after the legend of the kind loads.
  */
 export interface ChartLegendSource {
     readonly kind: ChartKind
     readonly spec: ChartSpec
 }
 
-/** A legend's entries as given, or the legend of a kind and spec that `chartLegend` names. */
+/** The entries of a legend, or the legend of a kind and spec that `chartLegend` names. */
 export type LegendEntries = readonly LegendItem[] | ChartLegendSource
 
 const isSource = (entries: LegendEntries | undefined): entries is ChartLegendSource => entries !== undefined && !Array.isArray(entries)
 
 /**
- * A legend's entries: the ones given, or those of a kind and spec once that kind's legend has
- * loaded, undefined until then. A kind already loaded lists at once.
+ * The entries of a legend: the given ones, or those of a kind and spec. The entries of a kind are
+ * undefined until the legend of that kind loads. If the legend is already loaded, they are
+ * available immediately.
  */
 export function useLegendEntries(entries: LegendEntries | undefined): readonly LegendItem[] | undefined {
     const source = isSource(entries) ? entries : undefined

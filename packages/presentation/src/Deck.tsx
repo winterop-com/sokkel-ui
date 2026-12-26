@@ -64,109 +64,120 @@ export {
 } from './Deck.shared'
 export type { DeckCaption, DeckCue, DeckKeyAction, DeckStop, DeckView } from './Deck.shared'
 
-/** The words a deck says, each with an English default. */
+/** The words of a deck, each with an English default. */
 export interface DeckWords {
-    /** What a screen reader calls the deck. */
+    /** The name of the deck for a screen reader. */
     deck: string
-    /** What a screen reader calls each slide. */
+    /** The name of each slide for a screen reader. */
     slide: string
     previous: string
     next: string
     fullscreen: string
     exitFullscreen: string
-    /** The button that shows the presenter's view, with the next slide and the notes. */
+    /** The name of the button that shows the view of the presenter, with the next slide and the notes. */
     presenter: string
-    /** The button that goes back to the slide alone. */
+    /** The name of the button that goes back to only the slide. */
     audience: string
     captions: string
-    /** The presenter view's head over the slide's notes. */
+    /** The head above the notes of the slide, in the view of the presenter. */
     notes: string
-    /** In the notes' place, for a slide with none. */
+    /** The text in place of the notes, for a slide without notes. */
     noNotes: string
-    /** The presenter view's head over the next slide. */
+    /** The head above the next slide, in the view of the presenter. */
     nextSlide: string
-    /** In the next slide's place on the last stop. */
+    /** The text in place of the next slide, at the last stop. */
     end: string
-    /** The presenter view's label before the time elapsed. */
+    /** The label before the elapsed time, in the view of the presenter. */
     elapsed: string
-    /** Where the deck stands, for the counter and a screen reader: "Slide 3 of 10". */
+    /** The position in the deck, for the counter and a screen reader: "Slide 3 of 10". */
     slideOf: (number: number, count: number) => string
-    /** Where a slide of several steps stands: "Step 2 of 4". */
+    /** The position in a slide with more than one step: "Step 2 of 4". */
     stepOf: (number: number, count: number) => string
 }
 
 /** One slide of a deck. */
 export interface DeckSlide {
-    /** What the slide is, kept across renders as its key: its place in the deck by default. */
+    /** The id of the slide, which is its key across renders. The default is its position in the deck. */
     id?: string
-    /** What it shows: a slide layout (`TitleSlide`, `StepsSlide`, ...) or a free `Slide`, laid out on the stage. */
+    /** The content of the slide on the stage: a slide layout (`TitleSlide`, `StepsSlide`, ...) or a free `Slide`. */
     content: ReactNode
-    /** How many steps it reveals one by one, 1 by default: a `StepsSlide` takes as many as it has items. */
+    /** The number of steps that the slide shows one by one. The default is 1. A `StepsSlide` needs as many as it has items. */
     steps?: number
-    /** The speaker's notes, shown in the presenter view. */
+    /** The notes of the speaker, for the view of the presenter. */
     notes?: ReactNode
-    /** What it is called, for a screen reader with where the deck stands: "Slide 3 of 10: The plan". */
+    /** The name of the slide, for a screen reader, together with the position in the deck: "Slide 3 of 10: The plan". */
     title?: string
-    /** Drawn over this slide alone, as `overlay` is over every one. */
+    /** Content on top of only this slide. The deck's own `overlay` is on top of every slide. */
     overlay?: ReactNode
 }
 
 export interface DeckProps {
     slides: readonly DeckSlide[]
-    /** The slide showing, counted from 0, held by the app. */
+    /** The current slide, counted from 0, when the app controls it. */
     slide?: number
-    /** The slide it opens at when the deck holds it: the first by default. */
+    /** The slide at the start, when the deck controls it. The default is the first. */
     defaultSlide?: number
-    /** Heard with every slide it moves to, whoever moved it: a key, a button or a narration's cue. */
+    /** Called with every slide to which the deck moves. A key, a button or a cue of a narration can cause the move. */
     onSlideChange?: (slide: number) => void
-    /** The step of the slide showing, counted from 0, held by the app. */
+    /** The step of the current slide, counted from 0, when the app controls it. */
     step?: number
     defaultStep?: number
-    /** Heard with every step it moves to; a new slide starts at 0. */
+    /** Called with every step to which the deck moves. A new slide starts at 0. */
     onStepChange?: (step: number) => void
-    /** The slide alone, or the presenter's view, with the next slide, the notes and the time. */
+    /** The view: only the slide, or that of the presenter, with the next slide, the notes and the time. */
     view?: DeckView
     defaultView?: DeckView
     onViewChange?: (view: DeckView) => void
     /**
-     * Whether the presenter's view opens in a window of its own, beside the audience's: P and the
-     * presenter view's button open it, and the deck in the page shows the slide alone. The window
-     * draws the same deck, so both show the same slide and step, and the deck's keys work in either;
-     * F there puts that window in full screen. Closing it goes back to the audience's view. Where the
-     * browser blocks the window, the presenter's view shows in the page, as it does without this.
+     * Whether the view of the presenter opens in its own window, beside that of the audience. The P key and
+     * the button for that view open the window, and the deck in the page shows only the slide.
+     *
+     * The window draws the same deck, so both show the same slide and step, and the keys of the deck work in
+     * both. The F key in the window puts that window in full screen. When the user closes it, the deck goes
+     * back to the view of the audience. If the browser blocks the window, the view of the presenter shows in
+     * the page, as it does without this prop.
      */
     presenterWindow?: boolean
     /**
-     * The moments of a narration that move the deck, in order of their start. With `position`, the
-     * deck plays to the narration: the slide and step showing are the cue's in force at `position`,
-     * and next and previous ask `onSeek` for the next or the previous cue's start.
+     * The moments of a narration that move the deck, in the order of their starts. With `position`, the deck
+     * follows the narration. The current slide and step are then those of the current cue at `position`. Next
+     * and previous call `onSeek` with the start of the next or the previous cue.
      */
     cues?: readonly DeckCue[]
-    /** Where the narration is, in seconds, from the app's media element or clock: `DeckPlayer` hands it its narration's. */
+    /**
+     * The position of the narration in seconds, from the media element or the clock of the app. `DeckPlayer`
+     * gives the deck the position of its narration.
+     */
     position?: number
-    /** Asked with where to go when someone moves a deck that plays to a narration; the app seeks its media there. */
+    /**
+     * Called with a position in seconds when the user moves a deck that follows a narration. The app must
+     * seek its media to that position.
+     */
     onSeek?: (seconds: number) => void
     /**
-     * The narration's captions: the one at `position` is drawn at the foot of the stage in the
-     * viewer's caption settings, those `VideoPlayer`'s captions menu keeps, and the lower third keeps
-     * above it. C turns them off and on, as Off in that menu does.
+     * The captions of the narration. The deck draws the caption at `position` at the bottom of the stage,
+     * with the viewer's caption settings from the captions menu of `VideoPlayer`. The lower third stays above
+     * it. The C key turns the captions off and on, as Off in that menu does.
      */
     captions?: readonly DeckCaption[]
-    /** How captions look until the viewer chooses otherwise, as `VideoPlayer`'s `captionDefaults`. */
+    /** The look of the captions until the viewer changes it, as for the `captionDefaults` of `VideoPlayer`. */
     captionDefaults?: Partial<CaptionStyle>
-    /** Where the viewer's caption settings are kept, as `VideoPlayer`'s `captionStore`: `localStorage` by default. */
+    /** The store of the viewer's caption settings, as for the `captionStore` of `VideoPlayer`. The default is `localStorage`. */
     captionStore?: Store<Partial<CaptionSettings>>
-    /** Drawn over every slide, on the stage: a `ChapterBadge` saying where the talk stands. */
+    /** Content on the stage, on top of every slide, such as a `ChapterBadge` that shows the position in the talk. */
     overlay?: ReactNode
-    /** The time the talk has run, in seconds, from the app's clock: shown in the presenter view. */
+    /** The elapsed time of the talk in seconds, from the clock of the app. It shows in the view of the presenter. */
     elapsed?: number
-    /** Whether the line along the stage's foot shows how far through the deck it is: true by default. */
+    /** Whether the line along the bottom of the stage shows the position in the deck. The default is true. */
     progress?: boolean
-    /** Whether the bar of buttons under the stage shows: true by default. Keys work either way. */
+    /** Whether the bar of buttons below the stage shows. The default is true. The keys work in both cases. */
     controls?: boolean
-    /** Whether the deck fills the height it is given, the stage taking what the bar leaves; else the stage is 16:9 at the deck's width. */
+    /**
+     * Whether the deck fills its given height, and the stage uses the space above the bar. Without this, the
+     * stage is 16:9 at the width of the deck.
+     */
     fill?: boolean
-    /** Under the stage and its bar, in full screen too: `DeckPlayer` puts its narration's player here. */
+    /** Content below the stage and its bar, also in full screen. `DeckPlayer` puts the player of its narration here. */
     foot?: ReactNode
     words?: Partial<DeckWords>
     className?: string
@@ -356,22 +367,28 @@ function Stage({ slide, stop, overlay, caption, progress, preview, label, roleDe
 }
 
 /**
- * A slide deck, for a talk someone gives and for an explainer that plays to a narration, from one
- * set of slides. Each slide is laid out on a 16:9 stage at one size and scaled to the room the deck
- * has, so its type keeps its share of the slide from a phone to a wall; a slide shows its steps one
- * by one (`steps`), its content reading the step with `useSlideStep`.
+ * A slide deck, for a live talk and for an explainer that follows a narration, from the same slides. The
+ * layout of each slide is on a 16:9 stage of one size, scaled to the space of the deck. Thus its text has the
+ * same share of the slide on a phone and on a wall display. A slide shows its steps one by one (`steps`), and
+ * its content reads the current step with `useSlideStep`.
  *
- * Given live, someone drives it: → ↓ Page Down and Space go on a step (Shift+Space back), ← ↑ and
- * Page Up go back, Home and End go to the first and the last, F goes full screen (where a press on
- * the stage goes on, and one on its start third back), P shows the presenter's view (the slide,
- * the next one, the notes and the time from the app's `elapsed`), in a window of its own beside the
- * audience's with `presenterWindow`, and C turns captions off and on. The slide and step follow
- * Base UI's naming, held by the deck or by the app.
+ * **Live talk.** These keys move the deck:
  *
- * Given `cues` and a `position`, it plays to a narration: the slide and step are the cue's in force,
- * the same keys ask `onSeek` for another cue's start, and the narration's `captions` are drawn at
- * the stage's foot in the viewer's caption settings, a lower third keeping above them as it does
- * over a video. `DeckPlayer` gives it a narration to play through `AudioPlayer`.
+ * - → ↓ Page Down and Space go to the next step, and Shift+Space goes back
+ * - ← ↑ and Page Up go back
+ * - Home and End go to the first and the last
+ * - F goes to full screen, where a press on the stage goes forward, and a press on the third at its start
+ *   goes back
+ * - P shows the view of the presenter: the slide, the next slide, the notes and the time from the app's
+ *   `elapsed`. With `presenterWindow`, this view is in its own window beside that of the audience
+ * - C turns the captions off and on
+ *
+ * The deck controls the slide and the step, or the app does, with props that have the names of Base UI.
+ *
+ * **Narration.** With `cues` and a `position`, the deck follows a narration. The slide and the step are those
+ * of the current cue, and the same keys call `onSeek` with the start of another cue. The `captions` of the
+ * narration are at the bottom of the stage, with the viewer's caption settings. A lower third stays above
+ * them, as it does on a video. `DeckPlayer` adds a narration that plays through `AudioPlayer`.
  */
 export function Deck({
     slides,

@@ -30,7 +30,7 @@ export const ADDRESS_INPUT_MESSAGES: WordMessages<AddressInputWords> = {
 /** What an address may hold on either side of its `@`: no spaces and none of `@<>,;`. */
 const ADDRESS_PART = /^[^\s@<>,;]+$/
 
-/** Whether the text is shaped like an email address. */
+/** Whether the text has the form of an email address. */
 export function isAddress(text: string): boolean {
     const at = text.indexOf('@')
     const domain = text.slice(at + 1)
@@ -52,7 +52,7 @@ function namedAddress(part: string): { name: string; address: string } | null {
     return name.includes('"') ? null : { name, address }
 }
 
-/** The recipients in pasted or typed text, separated by commas, semicolons or line breaks; `Name <address>` keeps the name. */
+/** The recipients in pasted or typed text. Commas, semicolons or line breaks separate them. `Name <address>` keeps the name. */
 export function parseAddresses(text: string): Address[] {
     return text
         .split(/[,;\n]+/)
@@ -70,9 +70,9 @@ export function parseAddresses(text: string): Address[] {
 const OFFERED = 6
 
 /**
- * The contacts that match typed text, best first: a name that starts with it, then a word of the
- * name, then an address, then any that holds it. Case is ignored, and an address in the field
- * already is not offered again.
+ * The contacts that match the typed text, with the best match first. The order is: a name that
+ * starts with the text, a word of the name, an address, then any contact that contains the text.
+ * Case has no effect. The result leaves out an address that is already in the field.
  */
 export function suggestContacts(contacts: readonly Contact[], text: string, taken: readonly Address[] = [], max = OFFERED): Contact[] {
     const term = text.trim().toLowerCase()

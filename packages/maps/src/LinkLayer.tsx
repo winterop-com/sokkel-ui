@@ -42,47 +42,49 @@ export {
     measureBox,
 } from './LinkLayer.shared'
 
-/** How a link runs: straight on the map, or along the great circle, the shortest way over the earth. */
+/** The path of a link: straight on the map, or along the great circle, which is the shortest path on the earth. */
 export type LinkPath = 'straight' | 'great-circle'
 
-/** One line between two positions: a track to its objective, a home to a remote host. */
+/** One line between two positions, such as from a track to its objective, or from a home to a remote host. */
 export interface MapLink {
-    /** Unique among the layer's links; what the map's selection names. */
+    /** The id of the link. It is unique among the links of the layer, and the selection of the map uses it. */
     id: string
-    /** Where it starts: longitude, latitude. */
+    /** The start of the link: longitude, latitude. */
     from: LngLat
-    /** Where it ends: longitude, latitude. */
+    /** The end of the link: longitude, latitude. */
     to: LngLat
-    /** The color it is drawn in; plain unless given. */
+    /** The color of the link. The default is plain. */
     tone?: MapTone
-    /** How it runs, in place of the layer's. */
+    /** The path of the link, in place of the layer's path. */
     path?: LinkPath
-    /** Dashed, in place of the layer's. */
+    /** Whether the link is dashed, in place of the layer's value. */
     dashed?: boolean
-    /** Shows its distance and bearing midway, in place of the layer's. */
+    /** Whether the link shows its distance and bearing at its middle, in place of the layer's value. */
     measure?: boolean
     /**
-     * How busy it is, from 0 to 1, such as its bytes a second over the busiest link's: with the
-     * layer's `flow`, light runs along it faster, more often and brighter the busier it is. Half unless given.
+     * The activity of the link, from 0 to 1, such as its bytes in a second divided by those of the busiest
+     * link. With the layer's `flow`, light runs along a busier link faster, more often and brighter. The
+     * default is a half.
      */
     rate?: number
     /**
-     * The id of the thing it is a part of: features of this and other layers that name the same thing
-     * are selected as one, a press on any of them selecting the thing, and all take the selection's look.
+     * The id of the thing that the link is a part of. Features of this layer and other layers with the same
+     * id are selected as one. A press on one of them selects the thing, and all its features get the look of
+     * the selection.
      */
     group?: string
 }
 
-/** The words a link layer says. */
+/** The words of a link layer. */
 export interface LinkWords {
-    /** A link's measure as its chip says it: the distance, then the bearing from where it starts. */
+    /** The text on the chip of a link: the distance, and then the bearing from its start. */
     measured: (distance: string, bearing: string) => string
 }
 
-/** Links as the map draws them, and the measures written midway along those that show one. */
+/** The links prepared for the map, and the measures at the middle of the links that show one. */
 export interface LinkData {
     links: PreparedData
-    /** Each shown measure at its link's middle, its text the distance and the bearing from where the link starts. */
+    /** Each measure at the middle of its link. Its text is the distance and the bearing from the start of the link. */
     measures: PlacedText[]
 }
 
@@ -151,46 +153,54 @@ void main() {
 const STILL_TIME = 1.2
 
 export interface LinkLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     links: readonly MapLink[]
-    /** How each link runs unless the link says. */
+    /** The path of every link that does not have its own. */
     path?: LinkPath
-    /** Dashes each link unless the link says. */
+    /** Whether a link is dashed, for every link that does not set this itself. */
     dashed?: boolean
-    /** Shows each link's distance and bearing midway unless the link says. */
+    /** Whether a link shows its distance and bearing at its middle, for every link that does not set this itself. */
     measure?: boolean
-    /** The unit a measure's distance is written in; whole meters under a kilometer. */
+    /** The unit of the distance in a measure. In kilometers, a distance below one kilometer is in full meters. */
     unit?: DistanceUnit
     /** The width of a link, in pixels. */
     width?: number
     /** The colors of the tones, in place of their tokens. */
     colors?: Partial<Record<MapTone, string>>
-    /** How opaque the whole layer is, from 0 to 1. */
+    /** The opacity of the full layer, from 0 to 1. */
     opacity?: number
     visible?: boolean
-    /** Whether links answer hover and clicks; a click selects one as the map's selection. */
+    /** Whether the links react to hover and clicks. A click makes a link the selection of the map. */
     interactive?: boolean
     words?: Partial<LinkWords>
-    /** Lifts each link into an arc to the north side of it: `true` rises `ARC_HEIGHT` of its length at the middle, a number that share. */
+    /**
+     * Makes each link an arc on its north side. With `true`, its height at the middle is `ARC_HEIGHT` of its
+     * length. A number gives a different share.
+     */
     arc?: boolean | number
     /**
-     * Light running along each link from `from` to `to`: comets with fading tails, more, faster and
-     * brighter the higher the link's `rate`. It holds still where motion is reduced, and stops while
-     * the map is out of sight.
+     * Shows light that runs along each link from `from` to `to`, as comets with tails that fade. A link with
+     * a higher `rate` has more comets, which are faster and brighter. The light does not move with reduced
+     * motion, and stops while the map is not in view.
      */
     flow?: boolean
 }
 
 /**
- * Lines between two positions, each in its tone over a casing in the card color: straight on the
- * map, or along the great circle, solid or dashed, and with `measure` a chip midway saying the
- * distance and the bearing from where it starts, as the ruler's does, unless it would cover another
- * link's chip, a track's label or a zone's label (the selected link's is placed first, and always).
- * All the links are one source and three style layers however many there are, and a chip is written
- * only while its middle is in view, so hundreds of links stay cheap. The link under the pointer thickens; the selected one is
- * drawn in the selection color. With `arc` the links curve, and with `flow` light runs along them,
- * drawn by a small shader over one mesh of every link, so a frame sets only the time.
+ * Lines between two positions, straight on the map or along the great circle. Each line is solid or dashed,
+ * and has its tone and a casing in the card color. The link below the pointer is thicker, and the selected
+ * link has the selection color.
+ *
+ * - With `measure`, a chip at the middle of the link shows the distance and the bearing from its start, as
+ *   the ruler does. The chip does not show when it would cover the chip of another link, or the label of a
+ *   track or a zone. The chip of the selected link is placed first, and always shows.
+ * - With `arc`, the links are curves.
+ * - With `flow`, light runs along the links. A small shader draws it on one mesh for all links, so each frame
+ *   only sets the time.
+ *
+ * All links are one source and three style layers, for any number of links. A chip is drawn only while its
+ * middle is in view. Thus hundreds of links stay fast.
  */
 export function LinkLayer({
     id,

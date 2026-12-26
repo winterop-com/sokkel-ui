@@ -13,14 +13,14 @@ import { BLOCK_PALETTE_PART } from './BlockPalette.shared'
 
 export { BLOCK_PALETTE_PART, BLOCK_PALETTE_WORDS } from './BlockPalette.shared'
 
-/** The words a palette says. */
+/** The words of a palette. */
 export interface BlockPaletteWords {
-    /** The palette's accessible name. */
+    /** The accessible name of the palette. */
     label: string
     search: string
-    /** What it says when no block matches the search. */
+    /** The text when no block matches the search. */
     none: string
-    /** The line under the list that says how a block is used. */
+    /** The line below the list, which tells how to use a block. */
     hint: string
     clear: string
 }
@@ -28,13 +28,14 @@ export interface BlockPaletteWords {
 export interface BlockRowProps {
     block: PipelineBlock
     active?: boolean
-    /** Draws the description as a line of its own under the title, in place of the kind. */
+    /** Shows the description on its own line below the title, in place of the kind. */
     showDescription?: boolean
 }
 
 /**
- * One block as a row: its glyph, the title (the name, or else the kind in the code face), the kind
- * under a name, or the description given `showDescription`, and its badge at the end.
+ * One block as a row. The row shows the icon, the title and the badge at the end. The title is the name, or
+ * the kind in the code face when there is no name. Below a name, the row shows the kind, or the description
+ * with `showDescription`.
  */
 export function BlockRow({ block, active = false, showDescription = false }: BlockRowProps) {
     const Icon = block.icon ?? Box
@@ -72,9 +73,9 @@ export function BlockRow({ block, active = false, showDescription = false }: Blo
 export interface BlockPaletteProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
-    /** A block was clicked. */
+    /** Called with a block on a click. */
     onSelect?: (block: PipelineBlock) => void
-    /** The search, when held from outside. */
+    /** The text of the search, when the app controls it. */
     query?: string
     onQueryChange?: (query: string) => void
     words?: Partial<BlockPaletteWords>
@@ -82,9 +83,9 @@ export interface BlockPaletteProps {
 }
 
 /**
- * The blocks a pipeline is built from, listed under their groups with a search over them. A block
- * drags onto a canvas whose `editing` takes `onDropItem`, carrying its kind under
- * `GRAPH_DRAG_TYPE`; a click picks it. The palette fills its column and its list scrolls.
+ * The blocks for a pipeline, listed in their groups below a search. The user can drag a block to a canvas
+ * whose `editing` has `onDropItem`. The drag contains the block's kind under `GRAPH_DRAG_TYPE`. A click
+ * chooses the block. The palette fills its column, and its list scrolls.
  */
 export function BlockPalette({ blocks, groups, onSelect, query: held, onQueryChange, words: given, className }: BlockPaletteProps) {
     const words = useWords(BLOCK_PALETTE_PART, given)

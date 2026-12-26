@@ -1,9 +1,9 @@
 import type { FeatureCollection } from 'geojson'
 
-/** The property a country's value is kept under, for the scale. */
+/** The property that contains the value of a country, for the scale. */
 export const VALUE = '__value'
 
-/** The countries the layer draws, each with its value: every country, or only those with one. */
+/** The countries that the layer draws, each with its value: all countries, or only those with a value. */
 export function countryFeatures(
     world: FeatureCollection,
     values: Readonly<Record<string, number | string | null | undefined>>,

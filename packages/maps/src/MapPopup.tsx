@@ -15,11 +15,11 @@ import { MAP_POPUP_PART } from './MapPopup.shared'
 
 export { MAP_POPUP_PART, MAP_POPUP_WORDS } from './MapPopup.shared'
 
-/** One line of a popup: a name, its value, and the color the value is drawn in on the map. */
+/** One line of a popup: a name, its value, and the color of the value on the map. */
 export interface MapPopupRow {
     label: string
     value: ReactNode
-    /** Any CSS color, shown as a swatch beside the value. */
+    /** Any CSS color. It shows as a swatch beside the value. */
     color?: string
 }
 
@@ -37,21 +37,21 @@ interface Placement {
     visible: boolean
 }
 
-/** The words a map popup says. */
+/** The words of a map popup. */
 export interface MapPopupWords {
     close: string
 }
 
 export interface MapPopupProps {
-    /** The feature the card points at, from a point's position or inside a polygon. */
+    /** The feature that the card points at: the position of a point, or a place in a polygon. */
     feature?: Feature
-    /** The position the card points at, instead of a feature's. */
+    /** The position that the card points at, in place of a feature. */
     at?: LngLat
     title: string
     description?: string
     rows?: MapPopupRow[]
     action?: { label: string; onClick: () => void }
-    /** Called with false when a person closes it. */
+    /** Called with false when the user closes the popup. */
     onOpenChange?: (open: boolean) => void
     words?: Partial<MapPopupWords>
     children?: ReactNode
@@ -59,9 +59,9 @@ export interface MapPopupProps {
 }
 
 /**
- * A card over the map, pointing at a feature or a position: a title, rows of names and values,
- * and an optional action. It sits above its anchor, or below when there is no room above, keeps
- * inside the map's frame as the map moves, and closes on Escape when it can be closed.
+ * A card on top of the map that points at a feature or a position. It has a title, rows of names and values,
+ * and an optional action. It is above its anchor, or below it when there is no room above. It stays in the
+ * frame of the map when the map moves. Escape closes the card when the user can close it.
  */
 export function MapPopup({
     feature,

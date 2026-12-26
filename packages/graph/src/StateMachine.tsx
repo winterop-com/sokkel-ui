@@ -9,14 +9,14 @@ import { GraphHandles } from './GraphNode'
 import { FIT_MIN_ZOOM } from './layout'
 import { useNodeGraph, type GraphItem, type GraphLink } from './use-node-graph'
 
-/** One state of a machine. A final state leads to the final marker. */
+/** One state of a machine. A final state has an edge to the final marker. */
 export interface MachineState {
     code: string
     name?: string
     final?: boolean
 }
 
-/** One transition, from a state to a state, with the event that takes it as its label. */
+/** One transition between two states. Its label is the event that causes it. */
 export interface MachineTransition {
     from: string
     to: string
@@ -57,16 +57,16 @@ const FINAL = '~final'
 export type StateMachineProps = GraphViewProps & {
     states: MachineState[]
     transitions: MachineTransition[]
-    /** The code of the state the machine starts in. */
+    /** The code of the state in which the machine starts. */
     initial?: string
-    /** The code of the state the machine is in now. */
+    /** The code of the machine's state now. */
     current?: string | null
 }
 
 /**
- * A state machine: its states, its labeled transitions, a marker the initial state is entered from
- * and one every final state leads to. The `current` state is drawn as running, in the status
- * color that is the only color a node wears. A transition from a state to itself is a loop beside it.
+ * A state machine: its states and its transitions with labels. A marker has an edge to the initial state, and
+ * every final state has an edge to another marker. The `current` state shows as running, in the status color,
+ * which is the only color of a node. A transition from a state to itself is a loop beside the state.
  */
 export function StateMachine({
     states,

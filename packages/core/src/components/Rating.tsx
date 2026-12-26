@@ -11,22 +11,22 @@ import { RATING_PART } from './Rating.shared'
 export { RATING_MESSAGES, RATING_PART, RATING_WORDS } from './Rating.shared'
 
 export interface RatingWords {
-    /** A star as a choice, by its count and the most there are. */
+    /** A star as a choice, with its count and the maximum number of stars. */
     star: (count: number, total: number) => string
-    /** A rating shown, not chosen, by its stars and the most there are. */
+    /** A rating that only shows, with its stars and the maximum number of stars. */
     rated: (stars: string, total: number) => string
 }
 
 export interface RatingProps {
-    /** What the stars rate, said to a screen reader as the group's name. */
+    /** What the stars rate. A screen reader reads it as the name of the group. */
     label: string
-    /** The stars given, from 0; a shown rating may be a fraction, such as an average of 3.6. */
+    /** The number of stars, from 0. A rating that only shows can be a fraction, such as an average of 3.6. */
     value?: number
-    /** The stars it starts with when `value` is not given. */
+    /** The number of stars at the start, when there is no `value`. */
     defaultValue?: number
-    /** Makes it a choice: called with the stars picked, or 0 when the picked count is pressed again. */
+    /** Makes the rating a choice. Called with the selected number of stars, or with 0 when the user presses the selected star again. */
     onValueChange?: (value: number) => void
-    /** How many stars there are. */
+    /** The maximum number of stars. */
     max?: number
     size?: 'sm' | 'md'
     disabled?: boolean
@@ -42,10 +42,13 @@ const PHONE_GAP = {
 } as const
 
 /**
- * A rating in stars. With `onValueChange` it is a choice: a row of radio buttons, one per star,
- * that the arrow keys move along as any radio group's do; resting the pointer on a star lights it
- * and those before it, and pressing the stars already given takes the rating back to none. Without
- * it the rating is shown, filled to the fraction, as an average is, and said as one image.
+ * A rating in stars. With `onValueChange`, it is a choice: a row of radio buttons, one for each
+ * star. The arrow keys move along them, as in any radio group. When the pointer is on a star, that
+ * star and those before it light up. A press on the last selected star sets the rating back to
+ * none.
+ *
+ * Without `onValueChange`, the rating only shows. Its stars fill to the fraction, as for an
+ * average, and a screen reader reads it as one image.
  */
 export function Rating({
     label,

@@ -16,65 +16,65 @@ import { COMMAND_LIST_PART, commandScore } from './cmdk.shared'
 
 export { COMMAND_LIST_PART, COMMAND_LIST_WORDS, commandScore } from './cmdk.shared'
 
-/** The words a command list says to a screen reader: its list's name, unless `label` gives one. */
+/** The words of a command list for a screen reader: the name of its list, when there is no `label`. */
 export interface CommandListWords {
     label: string
 }
 
 type DivProps = React.ComponentPropsWithoutRef<'div'>
 
-/** How well a row's value and keywords match the search, from 0 (hidden) to 1. */
+/** The score of a row: how well its value and keywords match the search, from 0 (hidden) to 1. */
 export type CommandFilter = (value: string, search: string, keywords?: string[]) => number
 
 export type CommandRootProps = DivProps & {
-    /** What the list is called to a screen reader. */
+    /** The name of the list for a screen reader. */
     label?: string
-    /** `false` leaves the filtering and the order to the app, which draws only the rows that match. */
+    /** With `false`, the app does the filter and the order, and must draw only the rows that match. */
     shouldFilter?: boolean
-    /** How a row is scored against the search; `commandScore` when not given. */
+    /** The function that gives the score of a row for the search. The default is `commandScore`. */
     filter?: CommandFilter
-    /** The active row's value when it first draws. */
+    /** The value of the active row at the start. */
     defaultValue?: string
-    /** The active row's value, held by the app. */
+    /** The value of the active row, when the app controls it. */
     value?: string
     onValueChange?: (value: string) => void
-    /** Lets the arrows wrap from the last row to the first and back. */
+    /** Lets the arrow keys go from the last row to the first and back. */
     loop?: boolean
-    /** Leaves the active row to the keys alone, never to the pointer. */
+    /** Lets only the keys change the active row, and never the pointer. */
     disablePointerSelection?: boolean
-    /** Ctrl+N and Ctrl+J move down, Ctrl+P and Ctrl+K up, on by default; `np` takes Ctrl+N and Ctrl+P alone. */
+    /** Ctrl+N and Ctrl+J move down, and Ctrl+P and Ctrl+K move up. The default is true. `np` uses only Ctrl+N and Ctrl+P. */
     vimBindings?: boolean | 'np'
 }
 
 export type CommandEmptyProps = DivProps
 
 export type CommandListProps = DivProps & {
-    /** What the list of rows is called to a screen reader. */
+    /** The name of the list of rows for a screen reader. */
     label?: string
 }
 
 export type CommandItemProps = Omit<DivProps, 'onSelect' | 'value'> & {
     disabled?: boolean
-    /** Runs when the row is chosen, by a press or by Enter. */
+    /** Called when the user selects the row, with a press or with Enter. */
     onSelect?: (value: string) => void
-    /** The row's value; its text when not given. */
+    /** The value of the row. The default is its text. */
     value?: string
-    /** More words it is found by. */
+    /** More words with which the search finds the row. */
     keywords?: string[]
-    /** Draws the row whatever the search. */
+    /** Shows the row for any search. */
     forceMount?: boolean
 }
 
 export type CommandGroupProps = Omit<DivProps, 'value'> & {
     heading?: React.ReactNode
-    /** The group's value, needed when it has no heading. */
+    /** The value of the group. It is necessary when the group has no heading. */
     value?: string
-    /** Draws the group and its rows whatever the search. */
+    /** Shows the group and its rows for any search. */
     forceMount?: boolean
 }
 
 export type CommandSeparatorProps = DivProps & {
-    /** Draws it while a search is typed too. */
+    /** Shows the separator also during a search. */
     alwaysRender?: boolean
 }
 

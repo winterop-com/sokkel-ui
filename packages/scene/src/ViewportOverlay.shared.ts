@@ -1,4 +1,4 @@
-/** Where a bar stands over a viewport: a corner, or the middle of an edge. */
+/** The place of a bar on top of a viewport: a corner, or the middle of an edge. */
 export type ViewportPlacement = 'top-left' | 'top' | 'top-right' | 'right' | 'bottom-right' | 'bottom' | 'bottom-left' | 'left'
 
 export const VIEWPORT_PLACEMENTS: readonly ViewportPlacement[] = [
@@ -12,33 +12,35 @@ export const VIEWPORT_PLACEMENTS: readonly ViewportPlacement[] = [
     'left',
 ]
 
-/** How far a bar keeps from the viewport's edges: two steps of the spacing scale. */
+/** The distance between a bar and the edges of the viewport: two steps of the spacing scale. */
 export const OVERLAY_INSET = 'calc(var(--spacing) * 2)'
 
-/** Where a bar stands and how it is laid out, as the styles of its box. */
+/** The position and the layout of a bar, as the styles of its box. */
 export interface OverlayPlace {
     top?: string
     right?: string
     bottom?: string
     left?: string
-    /** The shift that centers a bar on an edge. */
+    /** The shift that centers a bar along an edge. */
     translate?: string
-    /** The most room it takes, so it never runs past the viewport's edges. */
+    /** The maximum width of the bar, so that it never goes past the edges of the viewport. */
     maxWidth: string
     maxHeight: string
-    /** The way its pieces run: down a corner or a side edge, across the top or bottom edge. */
+    /** The direction of the items: down at a corner or a side edge, and across at the top or bottom edge. */
     orientation: 'horizontal' | 'vertical'
-    /** The edge its pieces line up on across the way they run. */
+    /** The edge with which the items align, across their direction. */
     align: 'start' | 'center' | 'end'
-    /** The side facing into the viewport, which a tooltip on the bar opens toward. */
+    /** The side toward the inside of the viewport. A tooltip on the bar opens on this side. */
     inward: 'top' | 'right' | 'bottom' | 'left'
 }
 
 /**
- * Where a bar at `placement` stands in its viewport: a corner keeps `OVERLAY_INSET` from both its
- * edges, and the middle of an edge keeps it from that edge and is centered along it. A bar's room is
- * the viewport less the inset on both sides, so a long bar wraps or scrolls rather than leave the
- * viewport. A corner's and a side edge's pieces run down it, the top and bottom edges' across.
+ * The place of a bar at `placement` in its viewport. A bar in a corner is `OVERLAY_INSET` from both edges. A
+ * bar at the middle of an edge is at this distance from the edge, and is centered along it. The maximum space
+ * of a bar is the viewport without the inset on both sides. Thus a long bar wraps or scrolls, and does not go
+ * past the viewport.
+ *
+ * The items go down in a corner and at a side edge, and across at the top and bottom edges.
  */
 export function placeViewportOverlay(placement: ViewportPlacement): OverlayPlace {
     const [first, second] = placement.split('-') as [string, string | undefined]

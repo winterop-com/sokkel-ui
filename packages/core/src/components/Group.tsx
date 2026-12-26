@@ -8,30 +8,32 @@ import { GroupLabel } from './GroupLabel'
 
 export interface GroupProps {
     title: ReactNode
-    /** How many entries the group holds, beside the title; none is drawn for zero. */
+    /** The number of entries in the group, beside the title. Zero is not shown. */
     count?: number
-    /** `quiet`, the default, for how many there are; `critical` for a group of what is wrong. */
+    /** `quiet`, the default, is for the number of entries. `critical` is for a group of problems. */
     countTone?: CountTone
-    /** Says the count to a screen reader, as "3 failed" rather than a bare number. */
+    /** The count for a screen reader, such as "3 failed" and not only a number. */
     countLabel?: (count: number) => string
     /** Small controls at the right end of the title's line, such as an icon button to add one. */
     actions?: ReactNode
-    /** The title's element: the heading level that fits the page around it. */
+    /** The title's element: the heading level that is correct on the page. */
     as?: 'h2' | 'h3' | 'h4'
-    /** The heading's id; the group is labelled by its heading either way. */
+    /** The heading's id. The heading labels the group with or without it. */
     headingId?: string
     children: ReactNode
     className?: string
-    /** Classes for the body, for laying out its content. */
+    /** Classes for the body, for the layout of its content. */
     bodyClassName?: string
 }
 
 /**
- * A run of entries under a small title inside a panel or an inspector: a run's steps, a job's
- * inputs, the failed checks. The title is drawn as a `GroupLabel`, with a quiet count of what the
- * group holds beside it (none for zero) and small actions at the line's right end. It draws no box
- * and no rule, so groups stack inside a `Section` or a sheet; a part of a page with a heading bar of
- * its own is a `Section`. The group is labelled by its title.
+ * A set of entries under a small title in a panel or an inspector. Examples are a run's steps, a
+ * job's inputs or the failed checks. The title is a `GroupLabel`. Beside it is a quiet count of the
+ * entries, which does not show for zero. Small actions are at the right end of the line.
+ *
+ * It draws no box and no line, so that groups can be one above the other inside a `Section` or a
+ * sheet. For a part of a page that has its own heading bar, use a `Section`. The title labels the
+ * group.
  */
 export function Group({
     title,

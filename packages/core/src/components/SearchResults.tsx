@@ -20,9 +20,9 @@ export type { SearchChosen, SearchFacet, SearchFacetValue } from '../lib/search'
 
 export interface SearchResultsWords {
     placeholder: string
-    /** How many results match in all. */
+    /** The total number of results that match. */
     count: (total: number) => string
-    /** What the column of facets is called to a screen reader. */
+    /** The name of the column of facets for a screen reader. */
     facets: string
     more: string
     loading: string
@@ -67,40 +67,40 @@ function FacetList({ facet, chosen, onToggle }: { facet: SearchFacet; chosen: re
 export interface SearchResultsProps {
     query: string
     onQueryChange: (query: string) => void
-    /** The results to list, already narrowed by the chosen values. */
+    /** The results in the list, already limited to the selected values. */
     groups: readonly SearchGroup[]
-    /** The facets with their values' counts; the kind facet's id is `KIND_FACET`. */
+    /** The facets with the counts of their values. The id of the kind facet is `KIND_FACET`. */
     facets?: readonly SearchFacet[]
-    /** The values chosen in each facet. */
+    /** The selected values in each facet. */
     chosen?: SearchChosen
     onChosenChange?: (chosen: SearchChosen) => void
-    /** How many results match in all; the listed ones are counted otherwise. */
+    /** The total number of results that match. The default is the number of results in the list. */
     total?: number
     onOpen: (result: SearchResult, group: SearchGroup) => void
-    /** Asks for the next page of results; a button under the list calls it while given. */
+    /** Asks for the next page of results. With it, a button under the list calls it. */
     onMore?: () => void
-    /** `loading` with no results yet draws their shape; `failed` says the search did not answer. */
+    /** `loading` without results shows placeholders in their shape. `failed` tells the user that the search did not answer. */
     state?: 'loading' | 'done' | 'failed'
-    /** The next page is on its way: the more button waits. */
+    /** The next page is loading, and the more button waits. */
     loadingMore?: boolean
-    /** Controls at a result row's end, such as a menu. */
+    /** Controls at the end of a result's row, such as a menu. */
     renderActions?: (result: SearchResult, group: SearchGroup) => ReactNode
-    /** Whether `/` focuses the query field. */
+    /** Whether `/` moves the focus to the query field. */
     shortcut?: boolean
     className?: string
     words?: Partial<SearchResultsWords>
 }
 
 /**
- * The page of a search's results: the query in a `SearchField` over everything that matches,
- * grouped by kind under headings with their counts, and the facets beside them (the kind and the
- * app's own, such as the project) as checkboxes with how many results each keeps. Where the page
- * is narrow the facets sit above the results. A result opens through `onOpen`, and `onMore` adds
- * a button under the list that asks for the next page.
+ * The results page of a search. It shows the query in a `SearchField` above everything that
+ * matches, in groups by kind with headings and counts. The facets are beside the results: the kind
+ * and the app's own, such as the project. They are checkboxes with the number of results for each
+ * value. On a narrow page, the facets are above the results. A result opens through `onOpen`, and
+ * `onMore` adds a button under the list that asks for the next page.
  *
- * The page draws what it is given and never fetches: the app asks its search for the query and
- * the chosen values and passes the results and the facets' counts back, from its server or from
- * `countFacets` and `filterGroups` over results it holds.
+ * The page shows the given data and never downloads any. The app runs its search for the query and
+ * the selected values, and gives back the results and the counts of the facets. They can come from
+ * its server, or from `countFacets` and `filterGroups` over results that the app has.
  */
 export function SearchResults({
     query,

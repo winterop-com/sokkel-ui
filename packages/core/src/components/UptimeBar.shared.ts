@@ -24,7 +24,7 @@ const GAP = 1
 
 const DAYS = new Map<string, Intl.DateTimeFormat>()
 
-/** A `YYYY-MM-DD` day written in a locale: `Nov 3, 2026` in `en-US`. */
+/** A `YYYY-MM-DD` day in the format of a locale: `Nov 3, 2026` in `en-US`. */
 export function formatUptimeDay(date: string, locale = 'en-US'): string {
     const when = new Date(`${date}T00:00:00Z`)
     if (Number.isNaN(when.getTime())) return date
@@ -36,12 +36,12 @@ export function formatUptimeDay(date: string, locale = 'en-US'): string {
     return day.format(when)
 }
 
-/** An uptime written to two decimals: `0.99951` is `99.95%`. */
+/** An uptime with two decimals: `0.99951` is `99.95%`. */
 export function formatUptime(uptime: number): string {
     return `${(Math.floor(uptime * 10_000) / 100).toFixed(2)}%`
 }
 
-/** The color a day is drawn in by its uptime alone: all of it good, a little lost a warning, more critical. */
+/** The color of a day from its uptime alone: full uptime is good, a small loss is a warning, and more is critical. */
 export function uptimeColor(uptime: number | null): string {
     if (uptime === null) return 'color-mix(in oklab, var(--muted-foreground) 22%, var(--card))'
     if (uptime >= 0.999) return STATUS_CSS.good
@@ -49,14 +49,14 @@ export function uptimeColor(uptime: number | null): string {
     return STATUS_CSS.critical
 }
 
-/** The share of the measured days' time that was up, or null when none was measured. */
+/** The part of the time that was up, for all the measured days, or null when there are none. */
 export function overallUptime(days: readonly UptimeDay[]): number | null {
     const measured = days.filter((day) => day.uptime !== null)
     if (measured.length === 0) return null
     return measured.reduce((sum, day) => sum + (day.uptime ?? 0), 0) / measured.length
 }
 
-/** How many days of `minBarWidth` fit a room `width` pixels wide, at least one. */
+/** The number of days with the width `minBarWidth` that fit a space of `width` pixels, and at least one. */
 export function daysThatFit(width: number, minBarWidth: number): number {
     return Math.max(1, Math.floor((width + GAP) / (minBarWidth + GAP)))
 }

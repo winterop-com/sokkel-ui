@@ -8,13 +8,13 @@ import { DAY_STRIP_PART } from './DayStrip.shared'
 
 export { DAY_STRIP_MESSAGES, DAY_STRIP_PART, DAY_STRIP_WORDS } from './DayStrip.shared'
 
-/** The words a day strip says, each a formatter so an app can write dates its own way. */
+/** The words of a day strip. Each is a formatter, so that an app can write dates in its own way. */
 export interface DayStripWords {
-    /** A weekday's one-letter name over its number. */
+    /** The one-letter name of a weekday, above its number. */
     weekday: (date: Date) => string
-    /** A day's number in its month. */
+    /** The number of a day in its month. */
     dayNumber: (date: Date) => string
-    /** A day's full name, for a screen reader. */
+    /** The full name of a day, for a screen reader. */
     day: (date: Date) => string
 }
 
@@ -29,8 +29,8 @@ export interface DayStripProps {
 }
 
 /**
- * A row of days to choose from, as a phone's week view shows above its agenda: each day's letter
- * over its number, today in the primary ink and the chosen day filled.
+ * A row of days for the user to choose from, as above the agenda in the week view of a phone. Each
+ * day has its letter above its number. Today is in the primary ink, and the chosen day is filled.
  */
 export function DayStrip({ days, value, today, onValueChange, className, words: given }: DayStripProps) {
     const words = useWords(DAY_STRIP_PART, given)

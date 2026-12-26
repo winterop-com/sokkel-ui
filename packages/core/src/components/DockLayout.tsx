@@ -62,20 +62,20 @@ export {
     parseDockLayout,
 } from './DockLayout.shared'
 
-/** A side of the workspace a pane stands on. */
+/** A side of the workspace that has a pane. */
 export type DockSide = PaneSide
 
-/** How wide a dock layout's bottom pane is: under the documents alone, or across the whole workspace. */
+/** How wide a dock layout's bottom pane is: under the documents only, or across the full workspace. */
 export type DockBottomSpan = 'documents' | 'full'
 
-/** One panel a dock layout can hold: its tab's title and icon, and what it shows. */
+/** One panel that a dock layout can have: its tab's title and icon, and its content. */
 export interface DockPanel {
     id: string
     title: string
-    /** Stands for the panel in a folded pane's strip, and on its tab when the titles do not fit. */
+    /** Represents the panel in the strip of a folded pane. Its tab also shows it when the titles do not fit. */
     icon?: LucideIcon
     content: ReactNode
-    /** Buttons that act on the panel, in its pane's header while it is shown, before the pane's own buttons. */
+    /** Buttons that act on the panel. They are in the pane's header while the panel is shown, before the pane's own buttons. */
     actions?: ReactNode
 }
 
@@ -91,21 +91,21 @@ export interface DockPane {
     folded: boolean
 }
 
-/** A layout, plain JSON an app can keep: its three panes, the maximized one, and the closed panels. */
+/** A layout as plain JSON that an app can store: its three panes, the maximized pane and the closed panels. */
 export interface DockLayoutValue {
     left: DockPane
     right: DockPane
     bottom: DockPane
-    /** The pane given the whole workspace, or null. */
+    /** The pane that has the full workspace, or null. */
     maximized: DockSide | null
     /** The closed panels, which the add button brings back. */
     closed: string[]
 }
 
-/** A layout as an app gives it: any pane or field left out takes its default. */
+/** A layout as an app gives it. Each pane or field that is not given takes its default. */
 export type DockLayoutInput = { [S in DockSide]?: Partial<DockPane> } & { maximized?: DockSide | null; closed?: string[] }
 
-/** One change a person makes to a layout, for `dockLayoutReduce`. */
+/** One change that a person makes to a layout, for `dockLayoutReduce`. */
 export type DockAction =
     | { type: 'show'; panel: string }
     | { type: 'move'; panel: string; to: DockSide; at?: number }
@@ -116,7 +116,7 @@ export type DockAction =
     | { type: 'close'; panel: string }
     | { type: 'resize'; side: DockSide; size: number }
 
-/** The words a dock layout says. */
+/** The words of a dock layout. */
 export interface DockLayoutWords {
     /** The left pane's name, for its tabs and its strip. */
     left: string
@@ -129,7 +129,7 @@ export interface DockLayoutWords {
     /** The fold button and the pane menu's entry. */
     fold: string
     maximize: string
-    /** Ends maximizing: the button that stands for fold meanwhile, and the menu's entry. */
+    /** Ends the maximized state. It names the button that replaces the fold button during that state, and the menu's entry. */
     restore: string
     moveLeft: (panel: string) => string
     moveRight: (panel: string) => string
@@ -137,32 +137,35 @@ export interface DockLayoutWords {
     close: (panel: string) => string
     /** The add button, which lists the closed panels. */
     reopen: string
-    /** The add button's list while no panel is closed. */
+    /** The text in the add button's list while no panel is closed. */
     noneClosed: string
-    /** An empty pane's edge while a tab is dragged. */
+    /** The edge of an empty pane while a person drags a tab. */
     drop: string
-    /** A pane's resize edge. */
+    /** The edge that resizes a pane. */
     resize: string
 }
 
 export interface DockLayoutProps {
-    /** Every panel the layout can hold, in any pane or closed. */
+    /** All the panels that the layout can have, in a pane or closed. */
     panels: readonly DockPanel[]
-    /** The layout, held from outside with `onValueChange`. */
+    /** The layout, when the app controls it with `onValueChange`. */
     value?: DockLayoutInput
-    /** The layout at the start when `value` is not given and nothing is remembered under `id`; every panel in the left pane without it. */
+    /** The layout at the start when `value` is not given and nothing is stored under `id`. Without it, all panels are in the left pane. */
     defaultValue?: DockLayoutInput
-    /** Hears every change of the layout, whoever made it, made whole. */
+    /** Runs at each change of the layout, from any source, with the complete layout. */
     onValueChange?: (value: DockLayoutValue) => void
-    /** Remembers the layout under this name in the browser's storage, so it outlasts a reload; unused while `value` holds it. */
+    /**
+     * Stores the layout under this name in the browser's storage, so that a reload keeps it. It has
+     * no effect while the app gives `value`.
+     */
     id?: string
     /**
-     * How wide the bottom pane is: under the documents alone, between the side panes (`documents`, the
-     * default), or across the whole workspace, under the side panes too (`full`), as a video or 3D
-     * editor's timeline or console.
+     * How wide the bottom pane is. `documents`, the default, puts it under the documents only,
+     * between the side panes. `full` puts it across the full workspace, also under the side panes,
+     * as the timeline or console of a video or 3D editor.
      */
     bottomSpan?: DockBottomSpan
-    /** The documents: what the panes stand around. */
+    /** The documents, with the panes around them. */
     children?: ReactNode
     className?: string
     words?: Partial<DockLayoutWords>
@@ -222,29 +225,38 @@ interface Carried {
 const DOCUMENTS_MIN = 160
 
 /**
- * An editor's workspace: panes on the left, the right and the bottom around the documents
- * (`children`), each a `PaneTabs` strip of `panels`, whose header carries the shown panel's own
- * `actions` before the pane's add, menu and fold buttons. A person folds a pane to a strip of its tabs'
- * icons at its edge, and a press on one opens the pane at that tab; drags a tab onto another
- * pane's tabs, or onto an empty pane's edge, which shows while a tab is dragged; double-clicks a tab
- * to give its pane the whole workspace, and Escape or the restore button gives it back; drags a
- * pane's edge to resize it; and closes a panel, which the add button brings back. The pane menu
- * does every move without dragging: to another side, fold, maximize and close.
+ * An editor's workspace, with panes on the left, the right and the bottom around the documents
+ * (`children`). Each pane is a `PaneTabs` strip of `panels`. Its header shows the shown panel's own
+ * `actions` before the pane's add, menu and fold buttons.
  *
- * The layout is plain JSON (`DockLayoutValue`): which panel is in which pane and in what order, each
- * pane's shown panel, size and folded state, the maximized pane and the closed panels. Left to
- * itself the layout holds its own from `defaultValue`, and with an `id` remembers it in the
- * browser's storage; `value` with `onValueChange` holds it from outside, and `dockLayoutReduce`
- * takes the same steps the person does.
+ * A person can change the layout in these ways:
+ * - Fold a pane to a strip of its tabs' icons at its edge. A press on an icon opens the pane at
+ *   that tab.
+ * - Drag a tab onto the tabs of another pane, or onto the edge of an empty pane. That edge shows
+ *   while a person drags a tab.
+ * - Double-click a tab to give its pane the full workspace. Escape or the restore button restores
+ *   the pane.
+ * - Drag a pane's edge to resize it.
+ * - Close a panel. The add button brings it back.
  *
- * Tabs drag through the library's drag engine: a press that moves drags, a finger holds still
- * first, and on a shown tab Space or Enter picks it up for the arrows to carry to another pane.
+ * The pane menu does all the moves without a drag: to another side, fold, maximize and close.
  *
- * `bottomSpan="full"` stretches the bottom pane across the whole workspace, under the side panes, which
- * then stand beside the documents alone, as a video editor's timeline does.
+ * The layout is plain JSON (`DockLayoutValue`). It records which panel is in which pane and in what
+ * order, and each pane's shown panel, size and folded state. It also records the maximized pane and
+ * the closed panels. Without `value`, the part keeps its own layout from `defaultValue`, and with
+ * an `id` it stores the layout in the browser's storage. With `value` and `onValueChange`, the app
+ * controls the layout. `dockLayoutReduce` applies the same steps that a person makes.
  *
- * On a phone the side panes stand folded at their edges, whatever the layout says, and one opens
- * over the documents, so the page never scrolls sideways; Escape or a press beside it folds it again.
+ * Tabs drag through the library's drag engine. A press that moves starts a drag, and a finger must
+ * first hold still. On a shown tab, Space or Enter picks the tab up, and the arrow keys then move
+ * it to another pane.
+ *
+ * `bottomSpan="full"` puts the bottom pane across the full workspace, under the side panes. The
+ * side panes are then beside the documents only, as in a video editor with a timeline.
+ *
+ * On a phone, the side panes are folded at their edges, whatever the layout contains. An open pane
+ * covers the documents, so the page never scrolls sideways. Escape or a press beside the pane folds
+ * it again.
  */
 export function DockLayout({
     panels,

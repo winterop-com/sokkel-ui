@@ -3,26 +3,27 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
 export interface ListingBarProps {
-    /** The search field, first in the bar: a fixed width beside the end, and the whole width of a narrow bar. */
+    /** The search field, first in the bar. It has a fixed width beside the end, and the full width in a narrow bar. */
     search?: ReactNode
     /**
-     * What narrows the listing, such as filters. With a `search` they take a line of their own under
-     * it and wrap from the left edge; without one they sit before the end, and under it on a narrow bar.
+     * The controls that narrow the listing, such as filters. With a `search`, they are on their own
+     * line under it and wrap from the left edge. Without one, they are before the end, and under it
+     * in a narrow bar.
      */
     toolbar?: ReactNode
-    /** How many there are, in the count's face, at the start of the end. None while nothing is said. */
+    /** The number of entries, in the count's face, at the start of the end. Without it, no count shows. */
     count?: ReactNode
-    /** The rest of the end, after the count: a sort, a view switch, a menu of columns. */
+    /** The rest of the end, after the count, such as a sort, a view switch or a menu of columns. */
     end?: ReactNode
-    /** Drawn in place of the search and the tools, such as the bar of a selection. */
+    /** Content in place of the search and the tools, such as the bar of a selection. */
     selection?: ReactNode
     className?: string
 }
 
 /**
- * The bar over a listing, as `DataTable` draws its own: the search and the count on the first line,
- * the tools on a line of their own under them, wrapping from the left edge. For a page that narrows
- * several tables, or a listing that is not a table, with one search.
+ * The bar above a listing, in the look of the bar of a `DataTable`. The search and the count are on
+ * the first line. The tools are on their own line under them and wrap from the left edge. Use it
+ * for a page where one search narrows more than one table, or for a listing that is not a table.
  */
 export function ListingBar({ search, toolbar, count, end, selection, className }: ListingBarProps) {
     return (

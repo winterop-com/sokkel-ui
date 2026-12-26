@@ -33,18 +33,18 @@ export {
 
 export type { ChatReaction } from './ReactionBar'
 
-/** A person by name, drawn as their initials on their color, or as their picture when it is given. */
+/** A person with a name. The initials show on the person's color, or the picture shows if the app gives one. */
 export interface ChatPerson {
     name: string
     image?: string
 }
 
-/** The replies under a message, folded into one line. */
+/** The replies to a message, folded into one line. */
 export interface ChatThread {
     count: number
-    /** The people who replied, most recent first, as pictures or as people; the first three are shown. */
+    /** The people who replied, as pictures or as people, with the most recent first. The first three show. */
     people: readonly (ReactNode | ChatPerson)[]
-    /** When the last reply came, as the app says it. */
+    /** When the last reply came, in the app's own words. */
     last: string
 }
 
@@ -53,17 +53,17 @@ export interface ChatFile {
     id: string
     name: string
     /**
-     * An image shows as a picture, a recording plays in one line, a video plays in the library's
-     * player, and anything else is a card.
+     * How the file shows. An image is a picture, a recording plays in one line, a video plays in the
+     * library's player, and any other file is a card.
      */
     kind: 'image' | 'file' | 'audio' | 'video'
-    /** The picture, the recording or the video. */
+    /** The address of the picture, the recording or the video. */
     url?: string
     /** A short fact under the name: `CSV, 2.1 MB`. */
     detail?: string
-    /** A recording's levels from start to end, each from 0 to 1, drawn as its scrubber. */
+    /** The levels of a recording from start to end, each from 0 to 1. They draw its scrubber. */
     waveform?: readonly number[]
-    /** A recording's length in seconds, shown before it has loaded. */
+    /** The length of a recording in seconds, which shows before the recording loads. */
     duration?: number
 }
 
@@ -76,21 +76,21 @@ export interface ChatMessageWords {
     more: string
     replies: (count: number) => string
     lastReply: (when: string) => string
-    /** Takes the last reply's place while the thread line is hovered. */
+    /** Replaces the last reply while the pointer is on the thread line. */
     viewThread: string
-    /** The players' words, for a recording or a video: play, pause, seek, speed, captions, fullscreen and the rest. */
+    /** The words of the players for a recording or a video: play, pause, seek, speed, captions, fullscreen and the others. */
     player: Partial<VideoPlayerWords>
-    /** A file's grip, with `fileDrag`: what the keyboard picks the file up by. */
+    /** The name of a file's grip, with `fileDrag`. The grip lets the keyboard pick up the file. */
     dragFile: (name: string) => string
-    /** The text being edited in place, for a screen reader. */
+    /** The name of the field for an edit in place, for a screen reader. */
     editLabel: string
-    /** Puts the edit by, keeping the message as it was. */
+    /** Cancels the edit and keeps the original message. */
     cancelEdit: string
-    /** Keeps the edit. */
+    /** Saves the edit. */
     saveEdit: string
-    /** The keys an edit in place answers to, under it. */
+    /** The keys of an edit in place, in a line below it. */
     editKeys: string
-    /** With `lightbox`, the words of a picture opened full screen. */
+    /** The words of a full-screen picture, with `lightbox`. */
     lightbox: Partial<ImageLightboxWords>
 }
 
@@ -112,13 +112,13 @@ const INLINE_END = '[&>div:nth-last-child(2)]:inline [&>div:nth-last-child(2)>p:
 /** A picture sent with a message, as the message draws it. */
 const PICTURE = 'max-h-60 max-w-[min(100%,24rem)] rounded-lg border border-border object-cover'
 
-/** A message being edited in place: its text as written, and what keeps or drops the edit. */
+/** An edit of a message in place: its text, and the functions that save or cancel the edit. */
 export interface ChatMessageEdit {
-    /** The text the edit starts from, as the message was written. */
+    /** The text at the start of the edit, as in the source of the message. */
     text: string
-    /** Hears the text kept, by Save or Enter; an empty text is not kept. */
+    /** Called with the new text on Save or Enter. The component does not save an empty text. */
     onSave: (text: string) => void
-    /** Hears Cancel or Escape. */
+    /** Called on Cancel or Escape. */
     onCancel: () => void
 }
 
@@ -175,7 +175,7 @@ export interface ChatFaceProps {
     className?: string
 }
 
-/** A person filling the square they are given: a picture as given, or a person as their initials on their color. */
+/** A person in a square that the caller sizes: a picture as given, or the initials on the person's color. */
 export function ChatFace({ who, className }: ChatFaceProps) {
     if (!isChatPerson(who)) return who
     return <PersonAvatar name={who.name} image={who.image} size="md" className={cn('size-full rounded-none', className)} />
@@ -195,9 +195,9 @@ function BarButton({ label, onClick, children }: { label: string; onClick?: () =
 
 export interface ChatMessageProps {
     author: string
-    /** The author's picture as a node; their initials on their color when none is given. */
+    /** The author's picture as a node. Without it, the initials show on the author's color. */
     avatar?: ReactNode
-    /** The author's picture as an address, drawn over their initials once it has loaded. */
+    /** The address of the author's picture. The picture replaces the initials after it loads. */
     image?: string
     /** The time as the conversation shows it: `09:42`. */
     time: string
@@ -205,46 +205,49 @@ export interface ChatMessageProps {
     timeTitle?: string
     continued?: boolean
     edited?: boolean
-    /** When the message was last edited, as the app says it: `today at 09:44`. Marks it edited. */
+    /** When the message last changed, in the app's own words: `today at 09:44`. It marks the message as edited. */
     editedAt?: string
-    /** Drawn as the message a link or a search landed on. */
+    /** Shows the message as the target of a link or a search. */
     highlighted?: boolean
     /**
-     * Brings the message into view, centered in the list that scrolls it, each time it turns true,
-     * and draws it highlighted while it is: the message a pin, a search or a link landed on.
+     * Scrolls the message to the center of its list each time this becomes true, and highlights the message
+     * while it is true. Use it for the target of a pin, a search or a link.
      */
     reveal?: boolean
-    /** Makes the author's picture and name a button, such as one that opens their profile. */
+    /** Makes the author's picture and name a button, such as one that opens the author's profile. */
     onAuthor?: () => void
-    /** Edits the message in place: its body becomes a field holding the text, with Cancel and Save. */
+    /** Edits the message in place. The body becomes a field with the text, and with Cancel and Save. */
     editing?: ChatMessageEdit
-    /** Opens a picture full screen (`ImageLightbox`) when pressed, moving between the message's pictures. */
+    /** Opens a picture full screen (`ImageLightbox`) on a press. The user can move between the message's pictures. */
     lightbox?: boolean
-    /** Held in its hover look, as while a picker opened from it is showing. */
+    /** Keeps the hover look, for example while a picker that it opened is visible. */
     active?: boolean
     files?: readonly ChatFile[]
     /**
-     * What a file or a picture carries when it is dragged to a target elsewhere on the page, such as
-     * onto another conversation; one with none, a recording and a video do not drag.
+     * The data of a file or a picture that the user drags to a target elsewhere on the page, such as another
+     * conversation. A file without data, a recording and a video do not drag.
      */
     fileDrag?: (file: ChatFile) => DragData | undefined
     reactions?: readonly ChatReaction[]
     onReact?: (id: string) => void
     /**
-     * Offers the add-reaction button after the reactions and in the hover bar, each opening the
-     * reaction bar (quick reactions and the full list); called with the emoji given.
-     * `toggleReaction` from `ReactionBar` applies it to the reactions.
+     * Adds the add-reaction button after the reactions and in the hover bar. Each button opens the reaction
+     * bar (quick reactions and the full list). Called with the chosen emoji. `toggleReaction` from
+     * `ReactionBar` applies it to the reactions.
      */
     onReaction?: (emoji: string, name: string) => void
-    /** The reaction bar's options: its quick reactions, words and full list. */
+    /** The options of the reaction bar: its quick reactions, words and full list. */
     reactionBar?: Omit<ReactionBarProps, 'onReact' | 'selected' | 'framed' | 'className'>
-    /** Offers the add-reaction button after the reactions and in the hover bar, which the app answers itself; `onReaction` opens the reaction bar instead. */
+    /**
+     * Adds the add-reaction button after the reactions and in the hover bar, and the app itself handles the
+     * press. To open the reaction bar, use `onReaction` instead.
+     */
     onAddReaction?: () => void
     thread?: ChatThread
     onOpenThread?: () => void
-    /** Offers reply in thread in the hover bar. */
+    /** Adds reply in thread to the hover bar. */
     onReply?: () => void
-    /** Dropdown menu items behind the hover bar's more button. */
+    /** The items of the dropdown menu behind the more button in the hover bar. */
     menu?: ReactNode
     /** More buttons for the hover bar, before its more button. */
     actions?: ReactNode
@@ -254,23 +257,29 @@ export interface ChatMessageProps {
 }
 
 /**
- * One message in a conversation, laid out as a team chat does: the author's square picture, the
- * name and time on one line, the body right under it. A message that follows its author's last
- * one closely is `continued`: no picture and no name, its time shown in the gutter on hover, so
- * each message of a run still reads as its own. Under the body come the files (a recording and a video
- * play in place), the reactions
- * (pressing one adds or takes back yours, the button at the end adds a new one) and the thread
- * line that opens the replies. With `fileDrag` a file or a picture drags to a target elsewhere on
- * the page, and from the keyboard by its grip, shown on hover or focus. Links in the body carry a
- * link glyph; an edited message says so after its last line. The actions float at the top right on hover: react, reply in thread and a
- * menu, each given by its handler or items.
+ * One message in a team chat. The author's square picture is at the side, the name and time are on one line,
+ * and the body is directly below. A message soon after the same author's last one is `continued`. It has no
+ * picture and no name, and its time shows in the gutter on hover. Thus each message of a sequence stays a
+ * separate one.
  *
- * `onAuthor` makes the picture and the name a button, such as to the author's profile. `reveal`
- * scrolls the message to the middle of its list and marks it, for one a pin or a search landed on.
- * `editing` edits it in place: the body becomes a field with its text, Escape or Cancel puts the edit
- * by and Enter or Save keeps it, the hover bar away meanwhile. With `lightbox` a picture opens full
- * screen (`ImageLightbox`), moving between the message's pictures. Mentions are drawn by the body's
- * `Markdown`, given `mentions`.
+ * Below the body are:
+ *
+ * - the files, where a recording and a video play in place
+ * - the reactions, where a press adds or removes the user's own, and the button at the end adds a new one
+ * - the thread line, which opens the replies
+ *
+ * With `fileDrag`, the user can drag a file or a picture to a target elsewhere on the page. From the
+ * keyboard, the user drags it by its grip, which shows on hover or focus. Links in the body have a link icon,
+ * and an edited message says so after its last line. On hover, the actions float at the top right: react,
+ * reply in thread and a menu. Each one needs its handler or items.
+ *
+ * `onAuthor` makes the picture and the name a button, such as one to the author's profile. `reveal` scrolls
+ * the message to the middle of its list and marks it, for the target of a pin or a search. With `lightbox`, a
+ * picture opens full screen (`ImageLightbox`), and the user can move between the message's pictures. The
+ * body's `Markdown` draws the mentions, if it gets `mentions`.
+ *
+ * `editing` edits the message in place. The body becomes a field with its text, and the hover bar does not
+ * show. Escape or Cancel stops the edit, and Enter or Save keeps it.
  */
 export const ChatMessage = memo(function ChatMessage({
     author,
@@ -587,9 +596,10 @@ export interface ChatDayDividerProps {
 }
 
 /**
- * The date between a day's messages and the previous day's: a pill on a rule, on an opaque strip
- * across the list's width. In a `ChatDay` the strip is sticky, so the day in view stays named at
- * the top of the list, with no message showing behind it, and leaves with its last message. A `sticky` divider outside one stays stuck to the end of the list, under the later ones.
+ * The date between the messages of a day and those of the day before. It is a pill on a rule, on an opaque
+ * strip across the width of the list. In a `ChatDay`, the strip is sticky. The current day then stays at the
+ * top of the list, with no message visible behind it, and leaves with its last message. A `sticky` divider
+ * outside a `ChatDay` stays until the end of the list, below the later ones.
  */
 export function ChatDayDivider({ children, sticky = false }: ChatDayDividerProps) {
     return (
@@ -614,7 +624,7 @@ export interface ChatDayProps {
     className?: string
 }
 
-/** One day of a conversation: its date divider, then its messages; the date stays in view while the day scrolls by. */
+/** One day of a conversation: its date divider, then its messages. The date stays in view while the day scrolls. */
 export function ChatDay({ label, children, className }: ChatDayProps) {
     return (
         <section className={cn('relative', className)}>
@@ -624,7 +634,7 @@ export function ChatDay({ label, children, className }: ChatDayProps) {
     )
 }
 
-/** The words the rule where unread messages begin says; `label` gives its own. */
+/** The words of the rule at the start of the unread messages. The prop `label` replaces them. */
 export interface ChatNewDividerWords {
     label: string
 }
@@ -633,7 +643,7 @@ export interface ChatNewDividerProps {
     label?: string
 }
 
-/** Where the messages not read yet begin: a rule in the critical color, with the word at its end. */
+/** The start of the unread messages: a rule in the critical color, with the word at its end. */
 export function ChatNewDivider({ label: givenLabel }: ChatNewDividerProps) {
     const words = useWords(CHAT_NEW_DIVIDER_PART)
     const label = givenLabel ?? words.label
@@ -649,7 +659,7 @@ export interface ChatTypingProps {
     children: ReactNode
 }
 
-/** Who is writing now, under the conversation. */
+/** The people who write now, below the conversation. */
 export function ChatTyping({ children }: ChatTypingProps) {
     return (
         <p aria-live="polite" className="flex h-5 items-center gap-1.5 px-(--density-chat-inset) text-xs text-muted-foreground">

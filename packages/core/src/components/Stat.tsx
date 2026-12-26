@@ -11,7 +11,10 @@ const PLAIN_STEPS = ['text-page', 'text-base', 'text-sm', 'text-xs', 'text-2xs']
 const TILE_STEPS = ['text-statistic', ...PLAIN_STEPS] as const
 const HERO_STEPS = ['text-statistic-hero', ...TILE_STEPS] as const
 
-/** Which way a written change goes: down when it starts with a minus, the hyphen-minus or the minus sign (U+2212) some locales write, else up. */
+/**
+ * The direction of a change from its text. It is down when the text starts with a minus, which is the
+ * hyphen-minus or the minus sign (U+2212) of some locales. Otherwise it is up.
+ */
 export function deltaDirection(delta: string | undefined): 'up' | 'down' {
     const sign = delta?.trimStart()[0]
     return sign === '-' || sign === '\u2212' ? 'down' : 'up'
@@ -21,47 +24,48 @@ export interface StatProps {
     label: ReactNode
     value: ReactNode
     unit?: ReactNode
-    /** The change written for a reader: `+12%`, `-0.4s`, or as a locale writes it (`−12 %`). */
+    /** The change as text for a reader: `+12%`, `-0.4s`, or in the form of a locale (`−12 %`). */
     change?: string
     /**
-     * Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down
-     * if `change` starts with a minus (`-` or the minus sign `−`), else up; give it where the written
-     * change does not say, such as `(3)` or a sign after the figure.
+     * The direction of the change, for its arrow: up, down, or flat (an arrow across). The default is
+     * down if `change` starts with a minus (`-` or the minus sign `−`), and up otherwise. Give it where
+     * the text does not show the direction, such as `(3)` or a sign after the number.
      */
     direction?: 'up' | 'down' | 'flat'
-    /** Whether the change is an improvement; leaves it neutral when omitted. */
+    /** Whether the change is an improvement. Without it, the change is neutral. */
     good?: boolean
     /** A short qualifier under the number: `vs last week`. */
     note?: ReactNode
     /** A small chart under the number, such as a sparkline. */
     trend?: ReactNode
-    /** A CSS color drawn as a dot before the label, such as a status token: `var(--status-running)`. */
+    /** The CSS color of a dot before the label, such as a status token: `var(--status-running)`. */
     dot?: string
-    /** `plain` sits in whatever holds it; `tile` is a card of its own. */
+    /** `plain` is for use inside another surface. `tile` is a separate card. */
     variant?: 'plain' | 'tile'
-    /** Where the tile leads, such as a list filtered to what it counts. */
+    /** The address that the tile opens, such as a list with a filter for the things that it counts. */
     href?: string
     onSelect?: () => void
-    /** Edges the tile in its dot's color: the count that asks for work. */
+    /** Gives the tile an edge in the color of its dot, for a count that needs work. */
     emphasis?: boolean
-    /** `lg` draws the number at the display size: the one hero figure, larger than its neighbors. */
+    /** `lg` shows the number at the display size, for the one most important number, larger than those beside it. */
     size?: 'md' | 'lg'
     className?: string
 }
 
 /**
- * One number with what it counts: runs today, the failure rate, the median duration. A change
- * against an earlier period is drawn beside it, inked by whether the change is good, which the
- * caller says, since a rise in failures and a rise in runs mean opposite things.
+ * One number with what it counts: the runs today, the failure rate, the median duration. A change since
+ * an earlier period shows beside it. Its color tells whether the change is good. The caller sets this,
+ * because more failures and more runs have opposite meanings.
  *
- * `dot` puts a state's color before the label, so a row of counts reads as the states they count:
- * submitted, approved, returned. As a `tile` it stands on a card of its own, the label in the
- * text's ink, the number at the statistic's size and the note under it wrapping as it needs; given
- * `href` or `onSelect` the whole tile is one control that goes to what it counts, such as a list
- * filtered to that state. `emphasis` edges the one tile that asks for work in its dot's color, so
- * it stands apart from the counts of what already happened, and `size="lg"` draws its number
- * larger than its neighbors'. The value stays on one line, never breaking inside a figure, and steps
- * down the type scale as far as its own width needs to fit the room it has.
+ * `dot` puts the color of a state before the label, so that a row of counts shows its states:
+ * submitted, approved, returned. As a `tile`, it is a separate card. The label has the text color, the
+ * number has the size of a statistic, and the note under it wraps. With `href` or `onSelect`, the full
+ * tile is one control that opens what it counts, such as a list with a filter for that state.
+ *
+ * `emphasis` gives an edge in the color of the dot to the one tile that needs work. It is then
+ * different from the counts of the past. `size="lg"` makes its number larger than those of the other
+ * tiles. The value stays on one line and never breaks inside a number. If the space is too small, it
+ * uses smaller steps of the type scale until it fits.
  */
 export function Stat({
     label,
@@ -177,13 +181,13 @@ export interface SparklineProps {
     width?: number
     height?: number
     tone?: 'primary' | 'good' | 'warning' | 'critical' | 'muted'
-    /** What the line shows, for a screen reader. */
+    /** The content of the line, for a screen reader. */
     label: string
 }
 
 /**
- * A line of values drawn small, with no axes, for the trend under a stat. Values are spaced
- * evenly; the last one is marked.
+ * A small line of values without axes, for the trend under a stat. The space between the values is
+ * equal, and the last one has a mark.
  */
 export function Sparkline({ values, width = 120, height = 28, tone = 'primary', label }: SparklineProps) {
     if (values.length === 0) return null

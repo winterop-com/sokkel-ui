@@ -23,13 +23,13 @@ export { PERIOD_PICKER_PART, PERIOD_PICKER_WORDS } from './PeriodPicker.shared'
 
 export type { Period, PeriodType } from '../lib/periods'
 
-/** The words a period picker says. */
+/** The words of a period picker. */
 export interface PeriodPickerWords extends PeriodIssueWords, PeriodLabelWords, IssueWords {
-    /** The last row of the list, which opens the field an id is typed in. */
+    /** The last row of the list. It opens the field in which a person types an id. */
     other: string
     /** The typed field's name. */
     typed: string
-    /** What the trigger says before a period is chosen. */
+    /** The text of the trigger before a person chooses a period. */
     placeholder: string
 }
 
@@ -37,18 +37,18 @@ export interface PeriodPickerWords extends PeriodIssueWords, PeriodLabelWords, I
 const OTHER = '\u0000other'
 
 export interface PeriodPickerProps {
-    /** The type of period the report is made for; the list offers that type's recent periods. */
+    /** The type of period of the report. The list shows the recent periods of that type. */
     type: PeriodType
     /** The chosen period's id, or null for none. */
     value: string | null
     onValueChange: (id: string | null) => void
-    /** The day the recent periods count back from, as `YYYY-MM-DD`; today when not given. */
+    /** The day from which the recent periods count back, as `YYYY-MM-DD`. The default is today. */
     today?: string
-    /** How many recent periods are listed; the type's own number when not given (`PERIOD_TYPES`). */
+    /** The number of recent periods in the list. The default is the type's own number (`PERIOD_TYPES`). */
     count?: number
     /** The trigger's id, for a `Field`'s label. */
     id?: string
-    /** Hears what is wrong with a typed id, or null once it reads, so a form can count it. */
+    /** Called with the issue of a typed id, or with null when the id is correct, so that a form can count the issue. */
     onIssueChange?: (issue: string | null) => void
     disabled?: boolean
     className?: string
@@ -64,12 +64,15 @@ function localToday(): string {
 }
 
 /**
- * The period a report is made for: the recent periods of its type, newest first, each with its id
- * in the code face, and Other period last, which opens a field where any id is typed. A typed id is
- * read by its shape (`parsePeriod`) and refused with the issue mark until it names a period of the
- * type, saying what the type looks like; the value changes only once it reads. A value not in the
- * list, such as an older period, opens on the typed field. Ids are as `lib/periods` writes them:
- * `20261108`, `2026W45`, `202611`, `202611B`, `2026Q4`, `2026S2`, `2026`.
+ * The period of a report, which a person picks from a list or types as an id. The list has the
+ * recent periods of its type, newest first, each with its id in the code face. The last row, Other
+ * period, opens a field in which a person can type any id. The field reads a typed id by its shape
+ * (`parsePeriod`). Until it is a period of the type, the issue mark refuses it and shows what the
+ * type looks like. The value changes only when the id is correct.
+ *
+ * A value that is not in the list, such as an older period, opens with the field for a typed id.
+ * Ids have the format of `lib/periods`: `20261108`, `2026W45`, `202611`, `202611B`, `2026Q4`,
+ * `2026S2`, `2026`.
  */
 export function PeriodPicker({
     type,

@@ -3,33 +3,37 @@ import { columnOrder } from './table'
 
 export { columnOrder }
 
-/** A table's sort: the column and its direction, the shape `DataTable` holds. */
+/** The sort of a table: the column and its direction, in the form that `DataTable` uses. */
 export interface ViewSort {
     column: string
     direction: 'asc' | 'desc'
 }
 
 /**
- * How a listing is set up: its filters, its sort and its columns (which are hidden, their order
- * and the widths dragged to), as `FilterBar` and `DataTable` hold them. `extra` carries what else
- * an app keeps in a view, such as how rows are grouped, compared as data.
+ * The setup of a listing: its filters, its sort and its columns, in the form that `FilterBar` and
+ * `DataTable` use. The columns have their hidden ids, their order and their dragged widths. `extra`
+ * holds the other settings that an app keeps in a view, such as the grouping of the rows. The
+ * library compares it as data.
  */
 export interface ListViewState {
     filters: readonly Filter[]
     sort: ViewSort | null
-    /** The hidden columns' ids. */
+    /** The ids of the hidden columns. */
     hidden: readonly string[]
-    /** The columns' ids in order; a column not named follows in its own order, and the first stays first. */
+    /**
+     * The ids of the columns in order. A column that is not in the list comes after, in its own
+     * order, and the first column stays first.
+     */
     order: readonly string[]
-    /** Widths in pixels by column id, for the columns dragged to a width. */
+    /** The widths in pixels by column id, for the columns that the user dragged to a width. */
     widths: Readonly<Record<string, number>>
     extra?: Readonly<Record<string, unknown>>
 }
 
-/** A listing's setup with nothing set: no filters, no sort, every column as given. */
+/** A listing without any setup: no filters, no sort, and every column as given. */
 export const EMPTY_VIEW: ListViewState = { filters: [], sort: null, hidden: [], order: [], widths: {} }
 
-/** What can differ between a saved view and the listing now. */
+/** The parts that can differ between a saved view and the listing now. */
 export type ViewChange = 'filters' | 'sort' | 'columns' | 'extra'
 
 /** Data written with its keys in one order, so two equal objects write alike. */
@@ -46,10 +50,15 @@ function stable(value: unknown): string {
 }
 
 /**
- * What differs between a saved view and the listing now: its filters (complete ones, in any
- * order), its sort, its columns (hidden ones in any order, the order, widths to the pixel), and its
- * `extra`. Given the table's column ids, an order is compared as the table draws it, so a view
- * that names no order and one that names the columns as given are alike.
+ * The differences between a saved view and the listing now:
+ *
+ * - its filters, which are the complete ones, in any order
+ * - its sort
+ * - its columns: the hidden ones in any order, the order, and the widths to the pixel
+ * - its `extra`
+ *
+ * Give the column ids of the table to compare the order as the table draws it. Then a view without
+ * an order is the same as a view that names the columns in their given order.
  */
 export function viewChanges(saved: ListViewState, now: ListViewState, columns?: readonly string[]): ViewChange[] {
     const changes: ViewChange[] = []

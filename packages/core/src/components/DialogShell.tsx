@@ -31,23 +31,23 @@ const FIT_WIDTHS: Record<keyof typeof WIDTHS, string> = {
     full: '',
 }
 
-/** The one verb a dialog confirms with. */
+/** The one action that confirms a dialog. */
 export interface DialogConfirm {
     label: string
     onConfirm: () => void
-    /** Why it cannot be pressed now; the button stays focusable and says so on hover and on focus. */
+    /** Why the user cannot press the button now. The button can still have the focus, and shows the reason on hover and on focus. */
     why?: string
     /**
-     * Working: the verb spins, and nothing closes the dialog until it is done, or until it has run
-     * the dialog's `busyRelease`, when Escape and Cancel, now Stop waiting, let it go.
+     * The work is in progress. The button spins, and nothing closes the dialog until the work ends. After the
+     * dialog's `busyRelease`, Escape and Cancel, which is now Stop waiting, close it again.
      */
     busy?: boolean
     busyLabel?: string
     destructive?: boolean
     /**
-     * Called when the reader lets a busy confirm go: Escape or Stop waiting, once it has run the
-     * dialog's `busyRelease`. The dialog stops nothing itself, so stop the work here if it can be
-     * stopped, and since the dialog has closed by then, say how the work ended elsewhere (a toast).
+     * Called when the user stops waiting for a busy confirm, with Escape or Stop waiting after the dialog's
+     * `busyRelease`. The dialog itself stops no work, so stop the work here if that is possible. The dialog
+     * is closed by then, so show how the work ended in another place (a toast).
      */
     onStopWaiting?: () => void
 }
@@ -55,9 +55,12 @@ export interface DialogConfirm {
 export interface DialogShellWords {
     cancel: string
     back: string
-    /** The corner close's name. */
+    /** The name of the close button in the corner. */
     close: string
-    /** Cancel's word once a busy confirm has run past `busyRelease`: closing then leaves the work to settle, nothing cancelled. */
+    /**
+     * The word on the Cancel button after a confirm is busy longer than `busyRelease`. The button then closes
+     * the dialog. The work continues to its end, and nothing is cancelled.
+     */
     stopWaiting: string
 }
 
@@ -71,44 +74,54 @@ const FIELD = [
 export interface DialogShellProps {
     open: boolean
     onOpenChange: (open: boolean) => void
-    /** The dialog's width; `full` fills the window but a margin, its height too, for a workbench such as a tester beside its input. */
+    /**
+     * The width of the dialog. `full` fills the width and height of the window except for a margin, for a
+     * workbench such as a tester beside its input.
+     */
     width?: keyof typeof WIDTHS
-    /** Below `md`: `sheet` covers the screen, for a form; `fit` stays a box sized to its content inside the screen's margins, for a short question. */
+    /**
+     * The form of the dialog below `md`. `sheet` covers the screen, for a form. `fit` is a box with the size
+     * of its content, inside the margins of the screen, for a short question.
+     */
     phone?: 'sheet' | 'fit'
     title: ReactNode
     description?: ReactNode
-    /** Held under the title, outside the scrolling body: a step indicator, a tab bar. */
+    /** Content below the title that does not scroll with the body: a step indicator, a tab bar. */
     header?: ReactNode
     confirm?: DialogConfirm
-    /** Draws Back before the confirm, for a dialog of steps. */
+    /** Adds Back before the confirm button, for a dialog with steps. */
     back?: () => void
     /**
-     * More buttons, between Cancel and the confirm: a second way to finish. Without a confirm they
-     * are the footer's only verbs (Copy, Download), with no Cancel, the corner's close closing.
+     * More buttons between Cancel and the confirm button, for a second way to finish. Without a confirm
+     * button, they are the only buttons of the footer (Copy, Download). There is then no Cancel, and the
+     * close button in the corner closes the dialog.
      */
     actions?: ReactNode
-    /** When false there is no Cancel, and Escape and the backdrop leave the dialog open. */
+    /** With false, there is no Cancel, and Escape and the backdrop do not close the dialog. */
     dismissible?: boolean
-    /** When false a press outside leaves the dialog open, while Cancel, the close and Escape still close it. */
+    /** With false, a press outside does not close the dialog. Cancel, the close button and Escape still close it. */
     closeOnOutsidePress?: boolean
     /**
-     * How long, in ms, a busy confirm holds the dialog before Escape and Cancel, now saying Stop
-     * waiting, let it go, the confirm still busy until the work settles: the `busy-release` token's
-     * 5000 by default.
+     * How long, in ms, the dialog waits for a busy confirm. After this time, Escape and Cancel, which then
+     * says Stop waiting, close the dialog. The confirm stays busy until the work settles. The default is
+     * 5000, from the `busy-release` token.
      */
     busyRelease?: number
     /**
-     * The element focused when the dialog opens, in place of the first field in the body; `confirm`
-     * focuses the confirming verb, so Enter confirms a dialog with nothing to fill.
+     * The element that gets the focus when the dialog opens, in place of the first field in the body.
+     * `confirm` puts the focus on the confirm button, so that Enter confirms a dialog without fields.
      */
     initialFocus?: RefObject<HTMLElement | null> | 'confirm'
-    /** Where focus goes when the dialog closes: the element that opened it unless given, nowhere when false. */
+    /**
+     * The element that gets the focus when the dialog closes. The default is the element that opened it. With
+     * false, the focus does not move.
+     */
     finalFocus?: RefObject<HTMLElement | null> | boolean
-    /** Held between the body and the footer, outside the scroll: a form's refusal, a status line. */
+    /** Content between the body and the footer that does not scroll: the refusal of a form, a status line. */
     status?: ReactNode
-    /** Something at the footer's left: a note, a secondary link. */
+    /** Content at the left of the footer: a note, a secondary link. */
     footer?: ReactNode
-    /** The form's `IssueCount`, set just before the verbs it stops. */
+    /** The `IssueCount` of the form, directly before the buttons that it blocks. */
     count?: ReactNode
     children?: ReactNode
     className?: string
@@ -116,20 +129,25 @@ export interface DialogShellProps {
 }
 
 /**
- * Every dialog's frame: a title (and an optional line under it), the body that scrolls when it
- * is taller than the window, and a footer with Cancel and the one confirming verb at the right.
+ * The frame of every dialog. It has a title with an optional line below it, and a body that scrolls when it
+ * is taller than the window. The footer has Cancel and the one confirm button at the right.
  *
- * Below `md` (768), on a phone or a foldable, the dialog is a full-screen sheet with its footer held
- * to the bottom, so the verbs are always in reach; `phone="fit"` keeps a short one a box sized to
- * its content inside the screen's margins instead, as a confirm is. From `md` it is a box of its
- * `width` on the `elevation-dialog` shadow, edged in `border-strong`. The verbs stand in a row at the right while they fit it, and
- * each takes the whole width, the confirm on top, once they do not. A shut confirm stays focusable and carries its reason as a tooltip rather
- * than going dead. Opening focuses the first field in the body, or `initialFocus` (the confirm, with `'confirm'`). While the confirm is busy, Cancel, Back, Escape and the backdrop do nothing;
- * once it has been busy for `busyRelease` (5 seconds), Escape and Cancel, which then says Stop
- * waiting, close the dialog again, the confirm busy until the work settles and nothing cancelled.
+ * Below `md` (768), on a phone or a foldable, the dialog is a full-screen sheet. Its footer stays at the
+ * bottom, so the user can always get to the buttons. For a short dialog, `phone="fit"` keeps a box with the
+ * size of its content inside the margins of the screen, as for a confirm. From `md` up, the dialog is a box
+ * of its `width` with the `elevation-dialog` shadow and an edge in `border-strong`.
  *
- * A dialog with nothing to confirm, one thing to read, closes from the corner; its `actions` (Copy,
- * Download) stand alone in the footer, with no Cancel.
+ * The buttons are in a row at the right while they fit. If they do not fit, each one takes the full width,
+ * with the confirm button at the top. A disabled confirm button can still have the focus, and its tooltip
+ * gives the reason. When the dialog opens, the focus goes to the first field in the body, or to
+ * `initialFocus` (the confirm button, with `'confirm'`).
+ *
+ * While the confirm is busy, Cancel, Back, Escape and the backdrop do nothing. After `busyRelease` (5
+ * seconds), Escape and Cancel, which then says Stop waiting, close the dialog again. The confirm stays busy
+ * until the work settles, and nothing is cancelled.
+ *
+ * A dialog with nothing to confirm, only something to read, closes from the corner. Its `actions` (Copy,
+ * Download) are the only buttons in the footer, with no Cancel.
  */
 export function DialogShell({
     open,
@@ -253,26 +271,26 @@ export interface ConfirmDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     question: ReactNode
-    /** One line on what the answer does, where the question does not say it. */
+    /** One line that tells what the answer does, where the question does not say it. */
     detail?: ReactNode
     confirm: DialogConfirm
-    /** What the answer touches, when one line cannot say it: a list of what goes with it. */
+    /** What the answer changes, when one line is not sufficient, such as a list of the things that it also removes. */
     children?: ReactNode
-    /** When false a press outside leaves the question open; Cancel and Escape still close it. */
+    /** With false, a press outside does not close the question. Cancel and Escape still close it. */
     closeOnOutsidePress?: boolean
-    /** How long, in ms, a busy answer holds the question before Escape and Stop waiting let it go; 5000 by default. */
+    /** How long, in ms, the question waits for a busy answer, before Escape and Stop waiting close it. The default is 5000. */
     busyRelease?: number
-    /** The element focused when the question opens, such as a field in its body. */
+    /** The element that gets the focus when the question opens, such as a field in its body. */
     initialFocus?: RefObject<HTMLElement | null>
-    /** Held above the answers: why the server refused the last one, as a `ProblemLine`. */
+    /** Content above the buttons: why the server refused the last answer, as a `ProblemLine`. */
     status?: ReactNode
     words?: Partial<DialogShellWords>
 }
 
 /**
- * A question with one answer to confirm: the title is the question ("Delete import-orders?"),
- * there is no body unless one is given, and a destructive answer is drawn as one. Below `md` it
- * stays a box sized to its words, never a full-screen sheet.
+ * A question with one answer to confirm. The title is the question ("Delete import-orders?"), and there is no
+ * body unless the app gives one. A destructive answer has the destructive look. Below `md`, it stays a box
+ * with the size of its words, and is never a full-screen sheet.
  */
 export function ConfirmDialog({
     open,

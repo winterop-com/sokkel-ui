@@ -22,53 +22,56 @@ export { TRACK_CARD_MESSAGES, TRACK_CARD_PART, TRACK_CARD_WORDS } from './TrackC
 
 export type { TrackAffiliation, TrackKind } from '../lib/tracks'
 
-/** A state a track is in, as a chip: a word, or a word in a tone ("Simulated", "Live" in good). */
+/** A state of a track, as a chip: a word, or a word in a tone ("Simulated", "Live" in good). */
 export type TrackState = string | { label: string; tone?: ChipTone }
 
 export interface TrackCardWords {
-    /** The affiliation chip's name when it opens a menu, given the affiliation's name. */
+    /** The name of the affiliation chip when it opens a menu. It gets the name of the affiliation. */
     changeAffiliation: (affiliation: string) => string
 }
 
 export interface TrackCardProps {
-    /** What the track is called. */
+    /** The name of the track. */
     name: string
-    /** Its id, in the code face after the name; left out where the name is the id. */
+    /** The id of the track, in the code face after the name. Leave it out where the name is the id. */
     code?: string
     kind: TrackKind
     affiliation: TrackAffiliation
-    /** Which way it is going, which turns its glyph. */
+    /** The direction in which the track moves, which turns its glyph. */
     heading?: number
-    /** A picture of it at the card's start: an image's address or a node. */
+    /** A picture of the track at the start of the card: the address of an image, or a node. */
     thumbnail?: string | ReactNode
-    /** Chips for the states it is in, after its affiliation ("Simulated", "Live"). */
+    /** Chips for the states of the track, after its affiliation ("Simulated", "Live"). */
     states?: readonly TrackState[]
-    /** One quiet line of what it is doing, such as its speed and heading. */
+    /** One muted line about what the track does, such as its speed and heading. */
     detail?: ReactNode
-    /** When it was last heard from, said as its freshness at the head's end; left out, no freshness is drawn. */
+    /** When the track last sent data. It shows as the freshness at the end of the head. Without it, there is no freshness. */
     updatedAt?: FreshnessTime | null
-    /** The moment its freshness counts from; without it, the shared clock. */
+    /** The time from which the freshness counts. The default is the shared clock. */
     now?: FreshnessTime
-    /** Where its freshness turns stale and lost. */
+    /** The limits at which the freshness becomes stale and lost. */
     freshness?: Partial<FreshnessThresholds>
-    /** Makes the affiliation chip a menu of the affiliations, calling this with the one chosen. */
+    /** Makes the affiliation chip a menu of the affiliations. Called with the selected one. */
     onAffiliationChange?: (affiliation: TrackAffiliation) => void
-    /** Makes the whole card one control, as picking the track on a map does. */
+    /** Makes the full card one control, with the same action as to select the track on a map. */
     onSelect?: () => void
-    /** Draws the card as the one chosen. */
+    /** Shows the card as the selected one. */
     selected?: boolean
-    /** `false` draws it without its edge, ground and padding, as a row of a list that draws its own. */
+    /** With `false`, the card has no edge, background or padding, for a row of a list that draws its own. */
     framed?: boolean
     words?: Partial<TrackCardWords & TrackNameWords & FreshnessWords>
     className?: string
 }
 
 /**
- * One track, densely: its kind's glyph in its affiliation's color and turned to its heading, its name
- * and id, its freshness at the head's end, and under them its affiliation as a chip (a menu of the
- * affiliations with `onAffiliationChange`), the states it is in as chips and a quiet line of detail.
- * A thumbnail may lead it. Given `onSelect` the whole card is a control, its chips still their own;
- * `framed={false}` drops the card's own edge for a list row, as `TrackRoster` draws it.
+ * One track in a compact card. It has the glyph of its kind, in the color of its affiliation and
+ * turned to its heading, its name and its id. Its freshness is at the end of the head. Under them are
+ * its affiliation as a chip (a menu of the affiliations with `onAffiliationChange`), its states as
+ * chips, and a muted line of detail.
+ *
+ * A thumbnail can be at the start. With `onSelect`, the full card is a control, and its chips stay
+ * separate controls. `framed={false}` removes the edge of the card for a row of a list, as in
+ * `TrackRoster`.
  */
 export function TrackCard({
     name,

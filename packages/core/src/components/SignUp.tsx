@@ -15,7 +15,7 @@ import { SIGN_UP_PART, signUpIssues, signUpOrder } from './SignUp.shared'
 export { ACCOUNT_FIELDS, SIGN_UP_MESSAGES, SIGN_UP_PART, SIGN_UP_WORDS, emailLike, signUpIssues, signUpOrder } from './SignUp.shared'
 export type { SignUpAsks } from './SignUp.shared'
 
-/** What a person typed to make an account: the app's own fields by their `id`, and the account's. */
+/** The text that a person typed to create an account: the app's own fields by their `id`, and the fields of the account. */
 export interface SignUpValues {
     fields: Readonly<Record<string, string>>
     name: string
@@ -23,26 +23,26 @@ export interface SignUpValues {
     password: string
 }
 
-/** A field of the account's own. */
+/** A field that belongs to the account. */
 export type SignUpAccountField = 'name' | 'email' | 'password'
 
-/** A field of the app's own, drawn before the account's, such as the service's name on a setup screen. */
+/** A field of the app, before those of the account, such as the name of the service on a setup screen. */
 export interface SignUpField {
-    /** Its key in `values.fields` and in `issues`; never `name`, `email` or `password`. */
+    /** Its key in `values.fields` and in `issues`. Do not use `name`, `email` or `password`. */
     id: string
     label: string
     placeholder?: string
     /** A line under the field. */
     help?: ReactNode
-    /** May be left empty, marked so beside its label. */
+    /** The user can leave the field empty. A mark beside its label shows this. */
     optional?: boolean
     type?: 'text' | 'url' | 'email'
-    /** Drawn in the code face, as an address or a key. */
+    /** Shows the field in the code face, as for an address or a key. */
     mono?: boolean
     autoComplete?: string
-    /** The icon at the field's start. */
+    /** The icon at the start of the field. */
     icon?: ReactNode
-    /** Why a filled value is refused, or nothing when it will do. */
+    /** Why a filled value is refused, or undefined when the value is valid. */
     check?: (value: string, values: SignUpValues) => string | undefined
 }
 
@@ -60,7 +60,7 @@ export interface SignUpWords {
     emailMissing: string
     emailWrong: string
     passwordShort: (count: number) => string
-    /** An own field left empty that may not be. */
+    /** The issue of an empty own field that is not optional. */
     missing: string
     optional: string
     show: string
@@ -69,100 +69,108 @@ export interface SignUpWords {
     busy: string
     or: string
     seam: string
-    /** Before the link back to signing in. */
+    /** The text before the link to sign in. */
     haveAccount: string
-    /** The link back to signing in. */
+    /** The link to sign in. */
     signIn: string
 }
 
 const EMPTY: SignUpValues = { fields: {}, name: '', email: '', password: '' }
 
 export interface SignUpProps {
-    /** The app's mark, drawn in the current ink. */
+    /** The app's mark, in the current text color. */
     mark?: ReactNode
-    /** Sets the mark on a tile of the primary ground; turn it off for a mark in its own colors. */
+    /** Puts the mark on a tile with the primary color. Set it to false for a mark in its own colors. */
     markTile?: boolean
-    /** The app's name, large in the brand pane. */
+    /** The name of the app, large in the brand pane. */
     name: string
-    /** The picture over the brand pane's upper part; decorative, left out on a phone. */
+    /** The picture above the upper part of the brand pane. It is a decoration, and does not show on a phone. */
     art?: ReactNode
     facts?: readonly SignInFact[]
-    /** The brand pane's width in a wide room, as a CSS length or share. */
+    /** The width of the brand pane in a wide space, as a CSS length or percentage. */
     brandWidth?: string
-    /** `dark` draws the brand pane in the theme's dark tokens in either scheme; `page` follows the page. */
+    /** `dark` shows the brand pane in the dark tokens of the theme in both schemes. `page` follows the page. */
     brandScheme?: 'dark' | 'page'
     resizable?: boolean
-    /** The storage key the brand pane's dragged width is kept under in this browser. */
+    /** The storage key under which this browser keeps the width of the brand pane after a drag. */
     widthKey?: string
     reveal?: boolean
-    /** A short line over the title in the primary ink. */
+    /** A short line above the title in the primary color. */
     eyebrow?: ReactNode
     /** A line under the title. */
     description?: ReactNode
-    /** The app's own fields, drawn before the account's. */
+    /** The app's own fields, before those of the account. */
     fields?: readonly SignUpField[]
-    /** A heading over the app's own fields. */
+    /** A heading above the app's own fields. */
     fieldsTitle?: ReactNode
-    /** A heading over the account's fields. */
+    /** A heading above the fields of the account. */
     accountTitle?: ReactNode
-    /** Asks for the person's name over the email address. */
+    /** Asks for the name of the person, above the email address. */
     askName?: boolean
-    /** How many characters a new password needs, said under it and checked before sending. */
+    /** The minimum number of characters in a new password. It shows under the field, and the form checks it before the submit. */
     minLength?: number
-    /** Draws an icon at the start of each account field: a person, an at sign, a lock. */
+    /** Shows an icon at the start of each account field: a person, an at sign, a lock. */
     icons?: boolean
-    /** The values the form starts with when it holds its own. */
+    /** The values at the start, when the form keeps its own values. */
     defaultValues?: Partial<SignUpValues>
-    /** The values, held by the app with `onValuesChange`; the form holds its own when absent. */
+    /** The values, when the app controls them with `onValuesChange`. Without it, the form keeps its own. */
     values?: SignUpValues
     onValuesChange?: (values: SignUpValues) => void
-    /** Why the server refused a field, by its key, such as an address already in use: shown at once, the first taking focus, until the app takes it back. */
+    /**
+     * Why the server refused a field, by its key, such as an address that is already in use. The
+     * issues show at once, and the first one gets the focus. They stay until the app removes them.
+     */
     issues?: Readonly<Record<string, string>>
     /**
-     * Where each field says its issue: as a line under it in the critical ink (`below`, the default),
-     * so a short password or an address that is none reads where it is typed; or behind the mark at
-     * its end (`mark`), so the form keeps its height.
+     * Where the issue of each field shows. `below`, the default, puts it as a line under the field in
+     * the critical color. The user then sees a short password or a wrong address where they type it.
+     * `mark` puts it behind the mark at the field's end, so that the form keeps its height.
      */
     issuePlacement?: IssuePlacement
-    /** Whether the form may be sent besides its own checks, such as once a typed address has answered. */
+    /** Whether the user can submit the form, in addition to its own checks, such as after a typed address answers. */
     ready?: boolean
-    /** Why the last try was refused, over the submit. */
+    /** Why the last try was refused, above the submit button. */
     error?: ReactNode
-    /** Holds the form while a try is under way; the fields keep focus but take no typing, and the submit waits. */
+    /** Blocks the form while a try is in progress. The fields keep the focus but do not take text, and the submit waits. */
     busy?: boolean
-    /** Puts focus in the first field as the form opens. */
+    /** Moves the focus to the first field when the form opens. */
     autoFocus?: boolean
-    /** Called with the values once every field passes its checks. */
+    /** Called with the values after every field passes its checks. */
     onSubmit: (values: SignUpValues) => void
-    /** Where the link back to signing in goes; drawn with `onSignIn` or `signInHref`. */
+    /** The address of the link to sign in. The link shows with `onSignIn` or `signInHref`. */
     signInHref?: string
-    /** Called as the link back to signing in is pressed. */
+    /** Called when the user presses the link to sign in. */
     onSignIn?: () => void
-    /** Other ways in, as buttons; each is drawn full width under the rule. */
+    /** Other ways to sign in, as buttons. Each one has the full width, under the line. */
     alternatives?: ReactNode
-    /** A line under the form, such as the terms an account is made under. */
+    /** A line under the form, such as the terms for an account. */
     footer?: ReactNode
-    /** The desktop window the screen stands in, when its native title bar is hidden; leave it off in a browser. */
+    /** The desktop window that contains the screen, when its native title bar is hidden. Do not use it in a browser. */
     desktop?: DesktopWindow
     className?: string
     words?: Partial<SignUpWords>
 }
 
 /**
- * A sign-up screen, `SignIn`'s twin for making an account: the same brand pane with its art, mark,
- * name and facts beside a centered form of the person's name, an email address and a new password,
- * with the password's show button and its rule under it (`minLength`, 8 by default),
- * `autocomplete="new-password"` so the browser offers to make one and keep it. The app's own
- * `fields` stand before the account's, each a label with an optional `check`, under `fieldsTitle`
- * and `accountTitle` when given.
+ * A sign-up screen, like `SignIn` but to create an account. It has the same brand pane with its art,
+ * mark, name and facts. Beside it is a centered form with the person's name, an email address and a
+ * new password.
  *
- * Every field is checked as it stands: an empty field that is not `optional`, an address that is
- * none, a password too short, and what an own field's `check` says. A field's issue shows under it
- * once the field is left (or behind the mark at its end, `issuePlacement="mark"`), and every issue
- * shows, focus going to the first, when the form is sent with any; `onSubmit` hears only values that pass. `issues` are the server's refusals by field (an
- * address already in use), shown at once with focus in the first, and `error` says why a try was
- * refused, over the submit; `busy` holds the form while a try is under way, as on `SignIn`. A link
- * back to signing in (`signInHref` or `onSignIn`) stands under the form.
+ * The password has a button that shows it, and its rule is under it (`minLength`, 8 by default). It
+ * has `autocomplete="new-password"`, so that the browser can make a password and keep it. The app's
+ * own `fields` are before those of the account. Each one has a label and an optional `check`, and
+ * `fieldsTitle` and `accountTitle` are optional headings.
+ *
+ * The form checks every field for its current value. An issue is an empty field that is not
+ * `optional`, an email address that is not valid, or a password that is too short. It can also come
+ * from the `check` of an own field. The issue of a field shows under it after the user leaves the
+ * field (or behind the mark at its end, with `issuePlacement="mark"`). When the user submits a form
+ * with issues, every issue shows and the focus goes to the first. `onSubmit` gets only valid values.
+ *
+ * `issues` are the server's refusals by field (an address that is already in use). They show at once,
+ * and the first one gets the focus. `error` tells above the submit button why a try was refused.
+ * `busy` blocks the form while a try is in progress, as in `SignIn`. A link to sign in (`signInHref`
+ * or `onSignIn`) is under the form.
  */
 export function SignUp({
     mark,

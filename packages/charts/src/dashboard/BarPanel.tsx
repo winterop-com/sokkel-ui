@@ -17,23 +17,23 @@ import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 export interface BarPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    /** A main figure in the head beside the title: its value, the change and what the change is compared with. */
     figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
-    /** The categories, written for a reader. */
+    /** The categories, as text for a reader. */
     x: readonly string[]
     series: readonly PanelSeries[]
     unit?: string
     /**
-     * Places each figure is written with where `format` does not write it. The value axis never ticks
-     * closer than one step of the last place, so `0` ticks a count at whole figures.
+     * The decimal places of each figure, when there is no `format`. The ticks of the value axis are never closer than
+     * one step of the last place. Thus `0` gives a count ticks at whole figures only.
      */
     decimals?: number
     format?: (value: number) => string
-    /** Stacks the series; `percent` stacks each category's share of its total, to 100%. */
+    /** Stacks the series. `percent` stacks the share of each series in the total of its category, up to 100%. */
     stacked?: boolean | 'percent'
     horizontal?: boolean
     gap?: 'tight' | 'normal'
@@ -43,27 +43,30 @@ export interface BarPanelProps extends ChartFrameViewProps {
     span?: PanelSpan
     bodyClassName?: string
     loading?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /** The failed and stale states: a failed query with its raw message and Retry, and old figures. See `PanelStateProps`. */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
     empty?: boolean
     file?: string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For example, the app's own
+     * menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
-    /** The frame's words, and the heads of its data view's columns. */
+    /** The words of the frame, and the column heads of its data view. */
     words?: Partial<ChartFrameWords & PanelWords>
     className?: string
 }
 
 /**
- * A dashboard panel of bars: one or more series per category, side by side or stacked, upright or
- * lying down, or as each category's share of its total. A tight gap draws a histogram's tall touching bars. Keep `series` and `x` stable
- * between renders.
+ * A dashboard panel of bars, with one or more series for each category. The bars are side by side or stacked, vertical
+ * or horizontal, or show the shares of the total of each category. A tight gap draws the tall bars of a histogram,
+ * which almost touch. Keep `series` and `x` stable between renders.
  */
 export function BarPanel({
     title,

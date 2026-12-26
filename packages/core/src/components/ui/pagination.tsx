@@ -11,7 +11,7 @@ import { PAGINATION_PART } from './pagination.shared'
 
 export { PAGINATION_PART, PAGINATION_WORDS } from './pagination.shared'
 
-/** The words pagination says: its landmark's name, its steps' words and names, and the gap's name. */
+/** The words of pagination: the name of its landmark, the words and names of its steps, and the name of the gap. */
 export interface PaginationWords {
     label: string
     previous: string
@@ -87,7 +87,10 @@ function PaginationLink({ className, isActive, size = 'md', square = true, href,
 
 export type PaginationPreviousProps = React.ComponentProps<typeof PaginationLink> & { text?: string }
 
-/** The step back: as wide as its words, never square as a page's number is; under `sm` its chevron alone, a finger wide. */
+/**
+ * The step back. It is as wide as its words, and is not square as the number of a page is. Below
+ * `sm`, it is only its chevron, wide enough for a finger.
+ */
 function PaginationPrevious({ className, text, square = false, ...props }: PaginationPreviousProps) {
     const words = useWords(PAGINATION_PART)
     return (
@@ -106,7 +109,10 @@ function PaginationPrevious({ className, text, square = false, ...props }: Pagin
 
 export type PaginationNextProps = React.ComponentProps<typeof PaginationLink> & { text?: string }
 
-/** The step on: as wide as its words, never square as a page's number is; under `sm` its chevron alone, a finger wide. */
+/**
+ * The step forward. It is as wide as its words, and is not square as the number of a page is. Below
+ * `sm`, it is only its chevron, wide enough for a finger.
+ */
 function PaginationNext({ className, text, square = false, ...props }: PaginationNextProps) {
     const words = useWords(PAGINATION_PART)
     return (

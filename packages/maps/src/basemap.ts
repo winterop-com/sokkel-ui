@@ -1,67 +1,69 @@
 import type { FeatureCollection, LineString } from 'geojson'
 import type { LayerSpecification, RasterLayerSpecification, RasterSourceSpecification, StyleSpecification } from 'maplibre-gl'
 
-/** One credit a tile host requires: its words, and the page they link to. */
+/** One credit that a tile host requires: its words, and the page to which they link. */
 export interface Credit {
     label: string
     href?: string
 }
 
 /**
- * What a map is drawn over. A basemap with neither `style`, `tiles` nor `geometry` is a background
- * in the token colors alone and reaches no network. A vector `style` is drawn under the data with
- * its place names above it; raster `tiles` are drawn under the data; `geometry` is drawn as land
- * with its borders, from outlines already at hand, and reaches no network either. The background
- * keeps showing wherever a tile is missing or fails.
+ * The map below the data. The background also shows where a tile is missing or fails.
+ *
+ * - The place names of a vector `style` are above the data, and its other layers are below the data.
+ * - Raster `tiles` are below the data.
+ * - `geometry` is land with its borders, from outlines that the app already has. It uses no network.
+ * - A basemap without `style`, `tiles` and `geometry` is only a background in the token colors. It uses no
+ *   network.
  */
 export interface Basemap {
     id: string
     name: string
-    /** A MapLibre style document's url. */
+    /** The URL of a MapLibre style document. */
     style?: string
-    /** Raster tile url templates in `{z}/{x}/{y}` form. */
+    /** URL templates for raster tiles, in the `{z}/{x}/{y}` form. */
     tiles?: string[]
     /**
-     * Outlines drawn as land in the token colors, with the borders between them, over the ground
-     * as sea: such as `loadWorld` from `world`, which `WORLD_BASEMAP` draws. Fetched when the
+     * Outlines that show as land in the token colors, with the borders between them. The background is the
+     * sea. An example is `loadWorld` from `world`, which `WORLD_BASEMAP` draws. The outlines load when the
      * basemap is first drawn.
      */
     geometry?: () => Promise<FeatureCollection>
     /**
-     * Finer outlines drawn in place of `geometry` from a zoom on, such as `loadWorldDetail`'s coasts
-     * at a region's scale: fetched the first time the map is zoomed that far in, so a map that stays
-     * at a continent's scale never fetches them.
+     * More detailed outlines that replace `geometry` from a zoom. An example is `loadWorldDetail`, with
+     * coasts for the scale of a region. They load when the map first zooms in that far. Thus a map that stays
+     * at the scale of a continent never loads them.
      */
     detail?: BasemapDetail
     /**
-     * A small image of the basemap, shown in the switcher: its address, or a function that fetches
-     * it, so a page that never opens the switcher fetches no preview.
+     * A small image of the basemap for the switcher. It is the address of the image, or a function that loads
+     * it. With a function, a page on which nobody opens the switcher loads no preview.
      */
     preview?: string | (() => Promise<string>)
     /**
-     * Whether the basemap is light or dark. Light raster tiles are dimmed in the dark scheme, and a
-     * style's place names keep the style's own colors in the scheme it does not match.
+     * Whether the basemap is light or dark. In the dark scheme, light raster tiles are dimmed. In a scheme
+     * that does not match the basemap, the place names of a style keep the style's own colors.
      */
     tone?: 'light' | 'dark'
-    /** The credits the hosts require, shown in the map's corner while the basemap is drawn. */
+    /** The credits that the hosts require. They show in the corner of the map while it draws the basemap. */
     attribution?: Credit[]
     tileSize?: number
     maxZoom?: number
 }
 
-/** A geometry basemap's finer outlines, and the zoom they are drawn from. */
+/** The more detailed outlines of a geometry basemap, and the zoom from which they show. */
 export interface BasemapDetail {
     geometry: () => Promise<FeatureCollection>
     zoom: number
 }
 
-/** Two basemaps the map chooses between by the document's scheme, until someone picks one. */
+/** Two basemaps. The map chooses one by the color scheme of the document, until the user chooses a basemap. */
 export interface SchemeBasemaps {
     light: Basemap
     dark: Basemap
 }
 
-/** The background alone, in the token colors, with no tiles and no network. */
+/** Only the background in the token colors, without tiles and without a network. */
 export const BLANK_BASEMAP: Basemap = { id: 'blank', name: 'Blank' }
 
 const OPENFREEMAP_CREDITS: Credit[] = [
@@ -70,7 +72,7 @@ const OPENFREEMAP_CREDITS: Credit[] = [
     { label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
 ]
 
-/** A pale street map from OpenStreetMap data, with its place names drawn above the data. */
+/** A light street map from OpenStreetMap data. Its place names are above the data. */
 export const LIGHT_BASEMAP: Basemap = {
     id: 'light',
     name: 'Light',
@@ -80,7 +82,7 @@ export const LIGHT_BASEMAP: Basemap = {
     attribution: OPENFREEMAP_CREDITS,
 }
 
-/** A dark street map for the dark scheme, with its place names drawn above the data. */
+/** A dark street map for the dark scheme. Its place names are above the data. */
 export const DARK_BASEMAP: Basemap = {
     id: 'dark',
     name: 'Dark',
@@ -100,7 +102,10 @@ export const STREETS_BASEMAP: Basemap = {
     attribution: OPENFREEMAP_CREDITS,
 }
 
-/** NASA's cloud-free Blue Marble mosaic: public domain imagery, sharp to about a region's scale. */
+/**
+ * NASA's Blue Marble mosaic without clouds. The images are in the public domain, and are sharp to
+ * approximately the scale of a region.
+ */
 export const SATELLITE_BASEMAP: Basemap = {
     id: 'satellite',
     name: 'Satellite',
@@ -124,40 +129,40 @@ export function isSchemeBasemaps(choice: Basemap | SchemeBasemaps): choice is Sc
     return 'light' in choice && 'dark' in choice
 }
 
-/** The basemap a choice draws in a scheme. */
+/** The basemap of a choice for a color scheme. */
 export function resolveBasemap(choice: Basemap | SchemeBasemaps, dark: boolean): Basemap {
     if (!isSchemeBasemaps(choice)) return choice
     return dark ? choice.dark : choice.light
 }
 
-/** The street map in the document's scheme: light or dark. */
+/** The street map for the color scheme of the document: light or dark. */
 export const SCHEME_BASEMAPS: SchemeBasemaps = { light: LIGHT_BASEMAP, dark: DARK_BASEMAP }
 
-/** Every basemap the library offers, in the order a switcher lists them. */
+/** All basemaps of the library, in the order of a switcher. */
 export const BASEMAPS: Basemap[] = [LIGHT_BASEMAP, DARK_BASEMAP, STREETS_BASEMAP, SATELLITE_BASEMAP, BLANK_BASEMAP]
 
-/** The id of the painted background under everything. */
+/** The id of the background layer below all other layers. */
 export const GROUND_LAYER_ID = 'wui-ground'
 
-/** The id raster tiles are drawn under, as a source and as a layer. */
+/** The id of the raster tiles, as a source and as a layer. */
 export const TILES_LAYER_ID = 'wui-tiles'
 
-/** The id of the veil in the ground color that fades the basemap toward the ground. */
+/** The id of the veil in the background color, which fades the basemap toward the background. */
 export const VEIL_LAYER_ID = 'wui-veil'
 
-/** The id the graticule is drawn under, as a source and as a layer. */
+/** The id of the graticule, as a source and as a layer. */
 export const GRATICULE_LAYER_ID = 'wui-graticule'
 
-/** The id a geometry basemap's land is drawn under, as a source and as a layer. */
+/** The id of the land of a geometry basemap, as a source and as a layer. */
 export const LAND_LAYER_ID = 'wui-land'
 
-/** The id of the borders between a geometry basemap's land. */
+/** The id of the borders between the land areas of a geometry basemap. */
 export const BORDER_LAYER_ID = 'wui-land-border'
 
-/** The id a geometry basemap's finer land is drawn under from its detail zoom, as a source and as a layer. */
+/** The id of the more detailed land of a geometry basemap from its detail zoom, as a source and as a layer. */
 export const LAND_DETAIL_LAYER_ID = 'wui-land-detail'
 
-/** The id of the borders between a geometry basemap's finer land. */
+/** The id of the borders between the more detailed land areas of a geometry basemap. */
 export const BORDER_DETAIL_LAYER_ID = 'wui-land-detail-border'
 
 /** The layers a basemap brings, which a basemap change replaces; every other `wui-` layer is the map's own. */
@@ -171,40 +176,41 @@ const BASEMAP_IDS = new Set([
     BORDER_DETAIL_LAYER_ID,
 ])
 
-/** Whether a layer or source is one a basemap brings, rather than one of the map's own. */
+/** Whether a layer or source belongs to a basemap, and not to the map itself. */
 export const isBasemapLayer = (id: string): boolean => BASEMAP_IDS.has(id)
 
 type RasterPaint = NonNullable<RasterLayerSpecification['paint']>
 
-/** Whether a basemap draws anything over the ground. */
+/** Whether a basemap draws anything on top of the background. */
 export function hasTiles(basemap: Basemap): boolean {
     return basemap.style !== undefined || (basemap.tiles !== undefined && basemap.tiles.length > 0)
 }
 
 /**
- * Whether a basemap's place names are inked in the scheme's tokens: when the basemap is as dark as
- * the scheme, or says nothing of its tone. A dark basemap in the light scheme keeps its own names,
- * light over a dark halo, as the style drew them for its ground; a light one in the dark scheme too.
+ * Whether the place names of a basemap have the token colors of the scheme. This is so when the basemap and
+ * the scheme are both dark or both light, or when the basemap gives no tone. A dark basemap in the light
+ * scheme keeps its own names, light with a dark halo, as the style drew them for its background. A light
+ * basemap in the dark scheme also keeps its own.
  */
 export function inksLabels(basemap: Basemap, dark: boolean): boolean {
     return basemap.tone === undefined || (basemap.tone === 'dark') === dark
 }
 
 /**
- * Whether the map wears the dark scheme over its basemap where the page wears the light one: over a
- * dark basemap, so the labels, chips and controls it holds read on its ground as the place names do.
- * A light basemap in the dark scheme is dimmed to a dark ground, so it keeps the page's scheme.
+ * Whether the map uses the dark scheme while the page uses the light scheme. This is so on a dark basemap.
+ * The labels, chips and controls of the map are then as legible on it as the place names. A light basemap in
+ * the dark scheme is dimmed to a dark background, so it keeps the scheme of the page.
  */
 export function darkGround(basemap: Basemap, dark: boolean): boolean {
     return !dark && basemap.tone === 'dark'
 }
 
-/** A raster source for tile urls. */
+/** A raster source for tile URLs. */
 export function rasterSource(basemap: Basemap, tiles: string[]): RasterSourceSpecification {
     return { type: 'raster', tiles, tileSize: basemap.tileSize ?? 256, maxzoom: basemap.maxZoom ?? 19 }
 }
 
-/** The paint of raster tiles: light tiles in the dark scheme are dimmed to a ground. */
+/** The paint of raster tiles. In the dark scheme, light tiles are dimmed to a dark background. */
 export function rasterPaint(basemap: Basemap, dark: boolean): RasterPaint {
     const dimmed = dark && basemap.tone === 'light'
     return {
@@ -217,7 +223,7 @@ export function rasterPaint(basemap: Basemap, dark: boolean): RasterPaint {
     }
 }
 
-/** The style of a basemap without a style document: its raster tiles, or nothing over the ground. */
+/** The style of a basemap without a style document: its raster tiles, or only the background. */
 export function rasterStyle(basemap: Basemap, dark: boolean): StyleSpecification {
     if (basemap.tiles === undefined || basemap.tiles.length === 0) return { version: 8, sources: {}, layers: [] }
     return {
@@ -228,8 +234,8 @@ export function rasterStyle(basemap: Basemap, dark: boolean): StyleSpecification
 }
 
 /**
- * The style of a geometry basemap: its outlines as land in `land`, with borders in `border`, over
- * the ground. Given `detail`, its finer outlines are drawn in their place from `detail.zoom` on.
+ * The style of a geometry basemap: its outlines as land in `land`, with borders in `border`, on top of the
+ * background. With `detail`, more detailed outlines replace them from `detail.zoom`.
  */
 export function geometryStyle(
     data: FeatureCollection,
@@ -266,7 +272,7 @@ export function geometryStyle(
     }
 }
 
-/** What a basemap's style is drawn from, so a change of it is told from a redraw of the same. */
+/** A key for the source of a basemap's style. With it, the map can tell a new basemap from a new draw of the same one. */
 export function basemapKey(basemap: Basemap): string {
     if (basemap.style !== undefined) return basemap.style
     if (basemap.tiles !== undefined && basemap.tiles.length > 0) return basemap.tiles.join(' ')
@@ -275,7 +281,7 @@ export function basemapKey(basemap: Basemap): string {
 
 const styles = new Map<string, Promise<StyleSpecification>>()
 
-/** A style document, fetched once per url. */
+/** A style document, loaded one time for each URL. */
 export function loadStyle(url: string): Promise<StyleSpecification> {
     let pending = styles.get(url)
     if (pending === undefined) {
@@ -312,7 +318,10 @@ function scaledSize(value: unknown, scale: number): unknown {
     return value
 }
 
-/** A label layer with its text and icons `scale` times their size; text is 16 and an icon 1 where the layer sets none. */
+/**
+ * A label layer with its text and icons at `scale` times their size. When the layer sets no size, the text is
+ * 16 and an icon is 1.
+ */
 export function scaleLabels(layer: LayerSpecification, scale: number): LayerSpecification {
     if (layer.type !== 'symbol' || scale === 1 || !(scale > 0)) return layer
     const layout = layer.layout ?? {}
@@ -327,12 +336,18 @@ export function scaleLabels(layer: LayerSpecification, scale: number): LayerSpec
 }
 
 /**
- * A basemap's style with the map's own layers carried over from the style before it: the ground,
- * the basemap's own layers, a veil that fades them, the map's layers, and the basemap's labels on
- * top. Place names are inked in the foreground over a halo in the ground color, so they read over
- * any data color, unless `inked` is false: then they keep the basemap's own colors. `labelScale`
- * sizes the basemap's text and icons, so its names read from as far as the rest of a wall. The projection and the sky the map set on the style before are kept, so a globe
- * stays a globe over a new basemap.
+ * The style of a basemap, with the map's own layers from the style before it. From the bottom, the order is:
+ *
+ * 1. the background
+ * 2. the basemap's own layers
+ * 3. a veil that fades them
+ * 4. the layers of the map
+ * 5. the labels of the basemap
+ *
+ * The place names have the foreground color with a halo in the background color, so that they are legible on
+ * any data color. With `inked` set to false, they keep the basemap's own colors. `labelScale` sets the size
+ * of the basemap's text and icons. On a wall display, its names are then legible from as far as the other
+ * text. The projection and the sky of the style before stay, so a globe stays a globe with a new basemap.
  */
 export function composeStyle(
     basemap: StyleSpecification,
@@ -393,12 +408,12 @@ export function composeStyle(
     }
 }
 
-/** The basemap layer the map's own layers go under: its first place name layer, if it has one. */
+/** The basemap layer below which the map's own layers go. It is the first layer with place names, if there is one. */
 export function labelAnchor(map: { getLayersOrder(): string[]; getLayer(id: string): { type: string } | undefined }): string | undefined {
     return map.getLayersOrder().find((id) => !id.startsWith('wui-') && map.getLayer(id)?.type === 'symbol')
 }
 
-/** Meridians and parallels every `step` degrees, sampled finely enough to curve on a globe. */
+/** Meridians and parallels every `step` degrees, with sufficient points to curve on a globe. */
 export function graticule(step = 15): FeatureCollection<LineString> {
     const range = (from: number, to: number, by: number) =>
         Array.from({ length: Math.floor((to - from) / by) + 1 }, (_, index) => from + index * by)

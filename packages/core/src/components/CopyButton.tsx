@@ -12,7 +12,7 @@ import { COPY_BUTTON_PART } from './CopyButton.shared'
 
 export { COPY_BUTTON_PART, COPY_BUTTON_WORDS } from './CopyButton.shared'
 
-/** The words a copy button says: its name, and its name for a moment after a press. */
+/** The words of a copy button: its name, and its name for a moment after a press. */
 export interface CopyButtonWords {
     copy: string
     copied: string
@@ -25,15 +25,15 @@ export interface CopyButtonProps {
     words?: Partial<CopyButtonWords>
     showLabel?: boolean
     icon?: ReactNode
-    /** The button's look, as `IconButton` takes it: a ghost draws in muted ink, an outline in the body's. */
+    /** The look of the button, as in `IconButton`. A ghost has the muted ink, and an outline has the ink of the body. */
     variant?: 'ghost' | 'outline'
 }
 
 /**
- * A button that copies a value. Its name and its tooltip turn to the copied word for a moment after
- * a press, so the announcement matches what is drawn. `showLabel` draws the word beside the icon
- * and drops the tooltip, for a footer where the action wants saying; `icon` replaces the copy glyph,
- * such as a link for copying an address.
+ * A button that copies a value. For a moment after a press, its name and its tooltip change to the
+ * word for copied. Thus the announcement is the same as the text on the screen. `showLabel` puts the
+ * word beside the icon and removes the tooltip, for a footer where the action needs a visible name.
+ * `icon` replaces the copy icon, for example with a link to copy an address.
  */
 export function CopyButton({ value, size = 'sm', className, words: given, showLabel = false, icon, variant = 'ghost' }: CopyButtonProps) {
     const words = useWords(COPY_BUTTON_PART, given)

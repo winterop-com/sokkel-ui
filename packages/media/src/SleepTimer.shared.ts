@@ -3,7 +3,7 @@ import type { WordsPart, WordMessages } from '@winterop-com/sokkel-ui/lib/words'
 import { chapterIndex } from './chapters'
 import type { SleepTimerWords } from './SleepTimer'
 
-/** The minutes the menu offers unless told others. */
+/** The default minutes in the menu. */
 export const SLEEP_MINUTES: readonly number[] = [5, 10, 15, 30, 45, 60]
 
 export const SLEEP_TIMER_WORDS: SleepTimerWords = {
@@ -31,9 +31,9 @@ const FASTEST = 4
 const LAG = 1
 
 /**
- * Whether a position report `seconds` after the last plays on from `from` to `to`, as playback does,
- * rather than seeking: forward, and no further than playing at any speed could go in that time. A
- * player that reports seldom still plays on; Next chapter, a jump, does not.
+ * Whether playback moved from `from` to `to` in the `seconds` between two position reports, without a seek.
+ * The position must go forward, and not farther than playback at any speed can go in that time. This is also
+ * correct for a player that reports only sometimes. A jump, such as with Next chapter, gives false.
  */
 export function playedOn(from: number, to: number, seconds: number): boolean {
     const step = to - from
@@ -41,8 +41,9 @@ export function playedOn(from: number, to: number, seconds: number): boolean {
 }
 
 /**
- * A timer to the end of the chapter, after a position report: whether the chapter it waited on has
- * ended, played on from it into a later one, and else the chapter it waits on now.
+ * The state of a timer to the end of the chapter, after a position report. The result tells whether the
+ * chapter of the timer has ended, because playback continued into a later chapter. If it has not ended, the
+ * result gives the chapter for which the timer now waits.
  */
 export function chapterTimerStep(
     chapters: readonly number[],

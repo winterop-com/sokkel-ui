@@ -20,10 +20,14 @@ const alertVariants = cva(
 export type AlertProps = React.ComponentProps<'div'> & VariantProps<typeof alertVariants>
 
 /**
- * The bare message box under the library's own messages, for a short message in a form's flow, such
- * as a refused sign-in. Reach for those first: `Banner` for a state of the whole screen that holds,
- * `PageState` for how a read landed, `Problem` for one thing gone wrong beside what it is about,
- * `Callout` for a note about the content around it, and a toast for what an action just did.
+ * The basic message box behind the library's own messages, for a short message in a form, such as a
+ * refused sign-in. Use one of these first:
+ *
+ * - `Banner` for a state of the full screen that continues,
+ * - `PageState` for the result of a read,
+ * - `Problem` for one problem beside the thing that it is about,
+ * - `Callout` for a note about the content around it,
+ * - a toast for the result of an action.
  */
 function Alert({ className, variant, ...props }: AlertProps) {
     return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />

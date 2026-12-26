@@ -53,8 +53,8 @@ function MessageContent({ className, ...props }: MessageContentProps) {
 export type MessageHeaderProps = React.ComponentProps<'div'> & { variant?: 'default' | 'speaker' }
 
 /**
- * The line over a message. `speaker` names who speaks, in the body size and ink and flush with the
- * content, for a turn that has no bubble to start it.
+ * The line above a message. `speaker` names the person who speaks, in the size and color of the
+ * text and aligned with the content, for a message without a bubble.
  */
 function MessageHeader({ className, variant = 'default', ...props }: MessageHeaderProps) {
     return (
@@ -73,8 +73,9 @@ function MessageHeader({ className, variant = 'default', ...props }: MessageHead
 export type MessageFooterProps = React.ComponentProps<'div'> & { variant?: 'default' | 'actions' }
 
 /**
- * The line under a message. `actions` holds a row of buttons such as Copy and Try again, flush with
- * the content, wrapping when narrow, and a finger wide each on a touch screen.
+ * The line under a message. `actions` is for a row of buttons such as Copy and Try again. The row
+ * aligns with the content and wraps when it is narrow. On a touch screen, each button is wide
+ * enough for a finger.
  */
 function MessageFooter({ className, variant = 'default', ...props }: MessageFooterProps) {
     return (

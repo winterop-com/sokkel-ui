@@ -17,7 +17,7 @@ export { IO_CARD_PART, IO_CARD_WORDS } from './IOCard.shared'
 /** One side of an input/output card: what it takes or gives, and an example of it. */
 export interface IOSide {
     schema: JsonSchema
-    /** A value that fits the schema, shown on the side's Example view. */
+    /** A value that is valid for the schema. It shows in the Example view of the side. */
     example?: unknown
 }
 
@@ -72,11 +72,13 @@ export interface IOCardProps {
 }
 
 /**
- * A thing that takes something in and gives something back, as a card: a job step, an endpoint,
- * a tool. Its head names it (name, or code when it has none, the code always in the code face),
- * with a description, a status and a menu; under it the input and the output, each a JSON Schema
- * read as fields, with a filled-in example a press away. The two sides stand side by side on a
- * wide card and stack on a narrow one.
+ * A card for a thing that takes an input and gives an output: a job step, an endpoint or a tool.
+ * Its head shows the name, or the code when there is no name. The code is always in the code face.
+ * The head can also have a description, a status and a menu.
+ *
+ * Below the head are the input and the output. Each one is a JSON Schema that shows as fields, and
+ * one press shows a complete example. The two sides are side by side on a wide card, and one above
+ * the other on a narrow card.
  */
 export function IOCard({ title, code, description, status, menu, input, output, className, words: given }: IOCardProps) {
     const words = useWords(IO_CARD_PART, given)

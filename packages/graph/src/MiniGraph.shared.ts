@@ -9,16 +9,16 @@ import {
 } from './layout'
 import type { MiniGraphStep } from './MiniGraph'
 
-/** The size every step of a mini graph is laid out at, before the drawing is scaled to its box. */
+/** The size of every step in the layout of a mini graph, before the drawing is scaled to its box. */
 export const MINI_NODE = { width: 24, height: 12 }
 
-/** How many pixels one unit of the drawing takes at its natural scale. */
+/** The number of pixels for one unit of the drawing at its natural scale. */
 export const MINI_SCALE = 0.6
 
 /**
- * The shape of a mini graph: a box of one size per step, and an edge from each step a step needs, to
- * it. With `reduce`, an edge another path already implies is left out, so a step that waits for
- * everything before it draws one line rather than a fan.
+ * The shape of a mini graph. It has one box for each step, all with the same size. An edge goes to a step
+ * from each step that it needs. With `reduce`, there is no edge where another path already gives the same
+ * order. Thus a step that waits for all steps before it has one line and not many.
  */
 export function miniGraphShape(steps: readonly MiniGraphStep[], reduce = false): GraphShape {
     const known = new Set(steps.map((step) => step.code))
@@ -61,8 +61,8 @@ export const placements = new Map<string, PlacedGraph>()
 const asking = new Map<string, Promise<PlacedGraph>>()
 
 /**
- * A mini graph's shape placed by elk, compact, in the routing given. Placements are kept by
- * signature, so many rows drawing the same pipeline ask elk once between them.
+ * The shape of a mini graph with the positions from elk, compact and with the given routing. The function
+ * stores the positions by signature. Thus elk runs only one time for many rows with the same pipeline.
  */
 export function placeMiniGraph(
     shape: GraphShape,

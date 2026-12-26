@@ -33,19 +33,22 @@ export const SIGN_UP_PART: WordsPart<SignUpWords> = {
     args: { passwordRule: 'count', passwordShort: 'count' },
 }
 
-/** The sign-up page's phrases as ICU messages. */
+/** The phrases of the sign-up page as ICU messages. */
 export const SIGN_UP_MESSAGES: WordMessages<SignUpWords> = {
     passwordRule: '{count, plural, one {At least # character} other {At least # characters}}',
     passwordShort: '{count, plural, one {Use at least # character} other {Use at least # characters}}',
 }
 
-/** The account's own fields, in the order they are drawn. */
+/** The fields of the account, in the order in which they show. */
 export const ACCOUNT_FIELDS: readonly SignUpAccountField[] = ['name', 'email', 'password']
 
-/** Whether a text reads as an email address: something, an at sign, and somewhere, with no spaces. */
+/** Whether a text looks like an email address: characters, an at sign and more characters, with no spaces. */
 export const emailLike = (text: string): boolean => /^[^\s@]+@[^\s@]+$/.test(text.trim())
 
-/** What the form asks for: the app's own fields first, whether the person's name is asked, and how long a password must be. */
+/**
+ * What the form asks for. This is the app's own fields first, whether it asks for the name of the
+ * person, and the minimum length of a password.
+ */
 export interface SignUpAsks {
     fields: readonly SignUpField[]
     askName: boolean
@@ -53,9 +56,10 @@ export interface SignUpAsks {
 }
 
 /**
- * Each field's issue with the values as they stand, by its key (an own field's `id`, or `name`,
- * `email` and `password`): an empty field that is not optional, an address that is none, a password
- * shorter than `minLength`, and what an own field's `check` says. A field without an issue is left out.
+ * The issue of each field for the current values, by its key (the `id` of an own field, or `name`,
+ * `email` and `password`). An issue is an empty field that is not optional, an email address that is
+ * not valid, or a password shorter than `minLength`. It can also come from the `check` of an own field.
+ * The result leaves out a field without an issue.
  */
 export function signUpIssues(values: SignUpValues, { fields, askName, minLength }: SignUpAsks, words: SignUpWords): Record<string, string> {
     const issues: Record<string, string> = {}
@@ -71,7 +75,7 @@ export function signUpIssues(values: SignUpValues, { fields, askName, minLength 
     return issues
 }
 
-/** The keys of the fields the form draws, in order: the app's own, then the account's. */
+/** The keys of the form's fields, in order: the app's own, then those of the account. */
 export function signUpOrder({ fields, askName }: Pick<SignUpAsks, 'fields' | 'askName'>): string[] {
     return [...fields.map((field) => field.id), ...ACCOUNT_FIELDS.filter((key) => askName || key !== 'name')]
 }

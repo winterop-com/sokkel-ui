@@ -42,161 +42,193 @@ const BARS: Record<MediaBarLayout, (props: BarProps) => ReactNode> = { rows: Row
 
 export interface MediaBarProps {
     title: ReactNode
-    /** The line under the title in the one-line bar; by default the artist and the album. */
+    /** The line below the title in the bar with one line. The default is the artist and the album. */
     subtitle?: ReactNode
-    /** Who made it: under the large title, and with the album under the title in the one-line bar. */
+    /** The artist. The name is below the large title. In the bar with one line, it is below the title with the album. */
     artist?: ReactNode
-    /** The record it is from: in the line over the large title, and beside the artist in the one-line bar. */
+    /** The album. The name is in the line above the large title. In the bar with one line, it is beside the artist. */
     album?: ReactNode
-    /** The year, in the line over the large title. */
+    /** The year, in the line above the large title. */
     year?: ReactNode
     /**
-     * Its place in what is playing, said as "Track 13 of 16" in the line over the large title, or
-     * "Chapter 3 of 12" while previous and next step through chapters; with `chapters`, the
-     * chapter playing is counted instead.
+     * The number of the current item, shown as "Track 13 of 16" in the line above the large title. While
+     * previous and next step through chapters, it shows as "Chapter 3 of 12". With `chapters`, the bar counts
+     * the current chapter in its place.
      */
     trackNumber?: number
     trackCount?: number
-    /** A square picture for what is playing, filled edge to edge; without one, a cover drawn from `placeholderSeed`, or a note glyph. */
+    /**
+     * A square picture for the current item, which fills its box to the edges. Without it, the bar shows a
+     * cover from `placeholderSeed`, or a note icon.
+     */
     artwork?: ReactNode
-    /** A stable id, such as the album's, that a cover is drawn from when there is no `artwork`: the same one `Artwork` draws for it elsewhere. */
+    /**
+     * A stable id, such as that of the album, for a drawn cover when there is no `artwork`. `Artwork` draws
+     * the same cover for this id in other places.
+     */
     placeholderSeed?: string
     playing: boolean
     onPlayingChange: (playing: boolean) => void
     /**
-     * Whether playing pauses the other sounds the library plays, and another starting pauses this
-     * one through `onPlayingChange(false)`, so one sound is heard at a time. A muted bar takes no sound.
+     * Whether play pauses the other sounds of the library. When another sound starts, it pauses this bar
+     * through `onPlayingChange(false)`. Thus only one sound plays at a time. A muted bar does not pause the
+     * others.
      */
     exclusive?: boolean
     /**
-     * Seconds from the start, as the app last heard it, such as on the element's `timeupdate`: what
-     * the bar counts chapters by and draws while paused, and all it draws without `media` or
-     * `getPosition`.
+     * The position in seconds from the start, as the app last got it, for example on the element's
+     * `timeupdate`. The bar counts the chapters from it, and shows it while paused. Without `media` or
+     * `getPosition`, the bar always shows it.
      */
     position: number
     /**
-     * The element that plays. While playing, the scrubber and its times read its `currentTime` on
-     * every animation frame, so they move smoothly rather than in the quarter-second steps
-     * `timeupdate` reports.
+     * The element that plays. While it plays, the scrubber and its times read its `currentTime` on every
+     * animation frame. Thus they move smoothly, and not in the steps of a quarter of a second from
+     * `timeupdate`.
      */
     media?: HTMLMediaElement | null
     /**
-     * Reads the position in seconds from the start, in place of `media`: read on every animation
-     * frame while playing, for a clock that is not one element's, such as a timeline over several files.
+     * Reads the position in seconds from the start, in place of `media`. The bar calls it on every animation
+     * frame while it plays. Use it for a clock that is not that of one element, such as a timeline with more
+     * than one file.
      */
     getPosition?: () => number
-    /** Length in seconds; zero when unknown, which disables seeking. */
+    /** The length in seconds. It is zero when it is not known, which disables seek. */
     duration: number
     onSeek: (seconds: number) => void
     /**
-     * A live stream, such as a radio station: the scrubber and the times give way to a Live mark,
-     * and seeking, skipping and the speed menu are off. Previous and next stay the app's to give.
+     * A live stream, such as a radio station. A Live mark replaces the scrubber and the times. Seek, skip and
+     * the speed menu are off. The app can still give previous and next.
      */
     live?: boolean
     /**
-     * Where each chapter starts, in seconds from the start, in order. Previous and next then step
-     * through chapters and say so, and without `onPrevious` or `onNext` they seek: previous to the
-     * chapter's start, or to the one before within its first three seconds, next to the next one's.
+     * The start of each chapter, in seconds from the start of the item, in order. Previous and next then step
+     * through the chapters, and their names say so.
+     *
+     * Without `onPrevious` or `onNext`, they seek. Previous goes to the start of the chapter, or to the
+     * chapter before it in the first three seconds. Next goes to the start of the next chapter.
      */
     chapters?: readonly number[]
-    /** What previous and next step between and say: `chapter` with `chapters`, `track` without. */
+    /**
+     * The unit of the steps for previous and next, also in their names. The default is `chapter` with
+     * `chapters`, and `track` without.
+     */
     steps?: MediaSteps
-    /** What the scrubber and its times measure: the whole item (the default) or, with `chapters`, the chapter playing. */
+    /** The range of the scrubber and its times: the full item (the default), or the current chapter with `chapters`. */
     timeline?: MediaTimeline
     /**
-     * The interval the skip buttons move back and forward, in seconds, drawn on their glyphs: 15
-     * by default, or each way its own, as `{ back: 15, forward: 30 }` for a podcast. They are drawn
-     * when either this or `onSkip` is given. `useMediaSession` takes the same for the system's seek buttons.
+     * The interval of the skip buttons back and forward, in seconds, which also shows on their icons. The
+     * default is 15. The two can be different, such as `{ back: 15, forward: 30 }` for a podcast.
+     *
+     * The buttons show when there is a `skip` or an `onSkip`. `useMediaSession` accepts the same value for
+     * the seek buttons of the system.
      */
     skip?: MediaSkip
-    /** Moves by the seconds given, negative for back; without it a skip seeks through `onSeek`. */
+    /** Moves by the given number of seconds, which is negative for back. Without it, a skip seeks through `onSeek`. */
     onSkip?: (seconds: number) => void
-    /** The playback speed, as a multiple of normal: 1 by default. */
+    /** The speed of the playback, as a multiple of the normal speed. The default is 1. */
     rate?: number
-    /** The speeds the menu offers, `MEDIA_RATES` by default. */
+    /** The speeds in the menu. The default is `MEDIA_RATES`. */
     rates?: readonly number[]
-    /** The speed menu, written as "1x", is drawn only with this handler. */
+    /** Called with the chosen speed. The speed menu, with text such as "1x", shows only with this handler. */
     onRateChange?: (rate: number) => void
-    /** Loaded stretches, in seconds. */
+    /** The loaded ranges, in seconds. */
     buffered?: readonly MediaRange[]
-    /** The track's loudness from start to end, each level from 0 to 1, drawn as the grown bar's scrubber. */
+    /**
+     * The loudness of the track from start to end, with each level from 0 to 1. It is the scrubber of the bar
+     * when the bar is tall.
+     */
     waveform?: readonly number[]
     /**
-     * A live picture of the sound, passed at full strength. Once the bar grows it rises faintly
-     * behind the words, standing on the waveform; the fullscreen view draws it at full strength. A
-     * `SoundVisualizer` takes the kind picked in the fullscreen view, and is centered there for the
-     * `stage` layout; any other node is drawn as given.
+     * A live picture of the sound, given at full strength. When the bar is tall, the picture is faint behind
+     * the words, on top of the waveform. The fullscreen view shows it at full strength.
+     *
+     * A `SoundVisualizer` gets the kind that the user chooses in the fullscreen view, and is centered there
+     * for the `stage` layout. The bar draws any other node as given.
      */
     visualizer?: ReactNode
-    /** From 0 to 1. */
+    /** The volume, from 0 to 1. */
     volume: number
     onVolumeChange: (volume: number) => void
     muted?: boolean
     onMutedChange?: (muted: boolean) => void
-    /** Previous and next are drawn disabled without a handler. */
+    /** Called on a press of previous. Previous and next are disabled when they have no handler. */
     onPrevious?: () => void
     onNext?: () => void
-    /** Shuffle is drawn only when it has a handler. */
+    /** Whether shuffle is on. The shuffle button shows only when it has a handler. */
     shuffle?: boolean
     onShuffleChange?: (shuffle: boolean) => void
-    /** Repeat is drawn only when it has a handler; a press moves to the next mode. */
+    /** The repeat mode. The repeat button shows only when it has a handler, and a press goes to the next mode. */
     repeat?: RepeatMode
     onRepeatChange?: (repeat: RepeatMode) => void
-    /** Controls at the bar's end, such as a queue button. */
+    /** Controls at the end of the bar, such as a queue button. */
     extra?: ReactNode
     /**
-     * The app's own now-playing display, such as a deck's readout, in place of the words and the
-     * scrubber in the one-line bar and the `rows` layout, beside the cover and before the
-     * transport; it says what plays and how far itself. `panel`, `stage` and the fullscreen view
-     * keep their own words and scrubber.
+     * The app's own display of the current item, such as the readout of a deck. It must itself show what
+     * plays and the position.
+     *
+     * In the bar with one line and in the `rows` layout, it replaces the words and the scrubber. It is beside
+     * the cover and before the playback buttons. `panel`, `stage` and the fullscreen view keep their own
+     * words and scrubber.
      */
     face?: ReactNode
-    /** How the bar grows once dragged taller than its one line: `rows` by default. */
+    /** The layout of the bar when the user drags it taller than its one line. The default is `rows`. */
     layout?: MediaBarLayout
-    /** The height in pixels, held from outside with `onSizeChange`. */
+    /** The height in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the top edge drags to resize the bar. */
+    /** Whether the user can drag the top edge to change the height of the bar. */
     resizable?: boolean
-    /** The least height in pixels, the one-line bar's by default. */
+    /** The minimum height in pixels. The default is that of the bar with one line. */
     minSize?: number
-    /** The most height in pixels, 360 by default; the bar never takes more than half the window either way. */
+    /** The maximum height in pixels. The default is 360. The bar is never higher than half of the window. */
     maxSize?: number
-    /** The height in pixels the bar starts at and a double click on the edge returns to: the one-line bar unless given. */
+    /**
+     * The height of the bar in pixels at the start, and after a double click on the edge. The default is the
+     * bar with one line.
+     */
     defaultSize?: number
-    /** Whether the bar draws the button that opens the fullscreen view. */
+    /** Whether the bar shows the button that opens the fullscreen view. */
     expandable?: boolean
-    /** Whether the fullscreen view is open, held from outside with `onFullscreenChange`, as an app's own key opens it. */
+    /** Whether the fullscreen view is open, when the app controls it with `onFullscreenChange`, for example from its own key. */
     fullscreen?: boolean
     onFullscreenChange?: (fullscreen: boolean) => void
     /**
-     * Whether the fullscreen view starts open. It is drawn over the window without asking the
-     * browser, as no press asked for it; the bar's button asks.
+     * Whether the fullscreen view is open at the start. It then covers the window and does not ask the
+     * browser for full screen, because there was no press. The button of the bar does ask.
      */
     defaultFullscreen?: boolean
     /**
-     * The words of what plays, such as a `Lyrics` following `position`. The fullscreen view draws a
-     * lyrics button in its corner that shows them in the visualizer's place.
+     * The lyrics of the current item, such as a `Lyrics` that follows `position`. With them, the fullscreen
+     * view has a lyrics button in its corner. The button shows them in place of the visualizer.
      */
     lyrics?: ReactNode
-    /** Whether the fullscreen view shows the lyrics, held from outside with `onLyricsShownChange`. */
+    /** Whether the fullscreen view shows the lyrics, when the app controls it with `onLyricsShownChange`. */
     lyricsShown?: boolean
     onLyricsShownChange?: (shown: boolean) => void
-    /** Whether the fullscreen view starts with the lyrics shown. */
+    /** Whether the fullscreen view shows the lyrics at the start. */
     defaultLyricsShown?: boolean
-    /** Controls for what plays in the fullscreen view, such as a star for it, at the end of the line under its title. */
+    /** Controls for the current item in the fullscreen view, such as a star. They are at the end of the line below the title. */
     fullscreenActions?: ReactNode
-    /** The visualizer's kind in the fullscreen view, held from outside with `onVisualizerKindChange`; the slot's own by default. */
+    /**
+     * The kind of the visualizer in the fullscreen view, when the app controls it with
+     * `onVisualizerKindChange`. The default is the kind of the given visualizer.
+     */
     visualizerKind?: SoundKind
     onVisualizerKindChange?: (kind: SoundKind) => void
     /**
-     * The app's own looks for the visualizer, such as the styles its settings offer, which the
-     * fullscreen view's picker lists in place of the library's kinds, reporting the id chosen
-     * through `onVisualizerOptionChange`. The app maps each id onto its `visualizer`'s props
-     * (`kind`, `align`, `mirror`, `ramp`, `effect`), and the view draws the visualizer as given.
+     * The app's own looks for the visualizer, such as the styles in its settings. The picker of the
+     * fullscreen view lists them in place of the library's kinds, and gives the chosen id to
+     * `onVisualizerOptionChange`.
+     *
+     * The app changes each id into props of its `visualizer` (`kind`, `align`, `mirror`, `ramp`, `effect`).
+     * The view draws the visualizer as given.
      */
     visualizerOptions?: readonly MediaVisualizerOption[]
-    /** The id of the option shown, held from outside with `onVisualizerOptionChange`; the first option's by default. */
+    /**
+     * The id of the current option, when the app controls it with `onVisualizerOptionChange`. The default is
+     * the first option.
+     */
     visualizerOption?: string
     onVisualizerOptionChange?: (id: string) => void
     words?: Partial<MediaBarWords>
@@ -204,48 +236,56 @@ export interface MediaBarProps {
 }
 
 /**
- * The player along the foot of a screen, for audio. As one line it holds what is playing at the
- * left, the transport and the position in the middle, and volume, any extra controls and the
- * fullscreen button at the right; the cover grows as the bar is made taller.
+ * The audio player at the bottom of a screen, as a bar with one line that can become taller. The current item
+ * is at the left. The playback buttons and the position are in the middle. The volume, the extra controls and
+ * the fullscreen button are at the right. The cover grows with the height of the bar.
  *
- * Dragged taller than about 96 pixels it grows by its `layout`, continuously from there up, each
- * with the track's `waveform` as its scrubber and the `visualizer` rising faintly behind the words:
+ * **Taller bar.** Above approximately 96 pixels, the bar changes to its `layout`, which grows continuously
+ * from there. In each layout, the `waveform` of the track is the scrubber, and the `visualizer` is faint
+ * behind the words:
  *
- * - `rows`, the default: the cover across two rows, what plays, the transport and the volume in
- *   the top one, and a waveform as wide as the rest of the bar under them, growing from 18 to 96
- *   pixels.
- * - `panel`: the large now-playing panel, the cover flush and as tall as the bar, a line in the
- *   accent over the title (the place, the album, the year) and the artist, the waveform under
- *   them, and the transport along the foot.
- * - `stage`: a stage centered on the bar between the cover and the volume, the words over a wide
- *   waveform with the transport under it.
+ * - `rows` (the default): the cover is across two rows. The top row has the current item, the playback
+ *   buttons and the volume. The bottom row has a waveform as wide as the remaining bar, which grows from 18
+ *   to 96 pixels.
+ * - `panel`: the large panel of the current item. The cover touches the edges and is as tall as the bar. A
+ *   line in the accent color (the place, the album, the year) is above the title and the artist. The waveform
+ *   is below them, and the playback buttons are along the bottom.
+ * - `stage`: a stage, centered on the bar between the cover and the volume. The words are above a wide
+ *   waveform, and the playback buttons are below it.
  *
- * The corner button opens the fullscreen now-playing view (`MediaFullscreen`), arranged after the
- * layout, a dark room in every theme with the visualizer at full strength and a picker of its
- * kind, or of the app's own looks given in `visualizerOptions`; its title is never cut short, and
- * Escape leaves it. Given `lyrics`, a button in its corner shows them in the visualizer's
- * place. The view is fetched after the bar is first drawn, so it is there when the button is pressed.
+ * **Height.** The user drags the top edge to change the height, and a double click on the edge resets it. By
+ * default, the bar controls its own height and starts with `defaultSize`. With `size` and `onSizeChange`, the
+ * app controls it, for example to restore a stored height. `rowsHeightFor` gives the height for the size of a
+ * cover, for use in `defaultSize`. With `resizable={false}`, the height is fixed. The bar is never higher
+ * than half of the window.
  *
- * Its top edge drags to resize it and a double click on the edge puts it back. Left to itself it
- * holds its own height, starting at `defaultSize`; `size` with `onSizeChange` holds it from
- * outside, and `resizable={false}` keeps it fixed. It never takes more than half the window's
- * height.
+ * **Fullscreen view.** The button in the corner opens `MediaFullscreen`, arranged as the layout. It is a dark
+ * room in every theme, with the visualizer at full strength. It has a picker for the kind of the visualizer,
+ * or for the app's own looks in `visualizerOptions`. The title is never cut, and Escape closes the view.
  *
- * For a long listen, such as a book or a podcast, `skip` and `onSkip` add buttons that move back
- * and forward by an interval written on them (the same both ways, or each its own), `onRateChange` a speed menu, and `chapters` turn
- * previous and next into chapter steps, with `timeline="chapter"` measuring the time within the
- * chapter. `live` is for a stream with no length, such as a radio station: a Live mark stands
- * where the position would, and nothing seeks.
+ * With `lyrics`, a button in its corner shows them in place of the visualizer. `fullscreenActions` puts
+ * controls such as a star below the title. The view loads after the first draw of the bar, so it is ready for
+ * a press on the button.
  *
- * It is controlled: it draws the `position` it is given until a seek is reported through
- * `onSeek`, and given the playing `media` element (or `getPosition`) it reads the position on every
- * animation frame while playing, so the scrubber and its times move smoothly. `face` puts the
- * app's own now-playing display in place of the words and the scrubber in the one line and
- * `rows`; `fullscreenActions` put controls such as a star under the title in the fullscreen view.
- * `defaultSize` starts the bar grown (`rowsHeightFor` gives the height for a cover's size), and
- * `size` with `onSizeChange` restores a height the app kept. Under 672 pixels of its own width
- * the one line folds into two rows, the title beside the transport over the position, and every
- * layout leaves shuffle, repeat and volume to the device.
+ * **Long items.** These props are for a book or a podcast:
+ *
+ * - `skip` and `onSkip` add buttons that move back and forward by an interval, which shows on them. The
+ *   interval can be different for each direction.
+ * - `onRateChange` adds a speed menu.
+ * - `chapters` changes previous and next into chapter steps. `timeline="chapter"` then measures the time in
+ *   the chapter.
+ *
+ * `live` is for a stream without a length, such as a radio station. A Live mark is in place of the position,
+ * and it is not possible to seek.
+ *
+ * **Position.** The app controls the bar. It draws the given `position` until it reports a seek through
+ * `onSeek`. With the `media` element (or `getPosition`), it reads the position on every animation frame while
+ * it plays, so the scrubber and its times move smoothly.
+ *
+ * **Other layouts.** `face` is the app's own display of the current item. It replaces the words and the
+ * scrubber in the bar with one line and in `rows`. When the bar is narrower than 672 pixels, the one line
+ * becomes two rows. The title is beside the playback buttons, and the position is below them. Every layout
+ * then leaves shuffle, repeat and volume to the device.
  */
 export function MediaBar({
     title,

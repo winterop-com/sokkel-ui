@@ -14,9 +14,8 @@ import { CHIP_PART } from './Chip.shared'
 export { CHIP_PART, CHIP_WORDS } from './Chip.shared'
 
 /**
- * A chip's tone: neutral, a semantic color drawn as a faint wash with its own ink, `outline`, a
- * hairline edge with no wash, or `absent`, a dashed edge around muted words for a value that is not
- * there.
+ * The tone of a chip. It is neutral, or a semantic color as a light ground with its own ink. `outline` is a
+ * thin edge with no ground. `absent` is a dashed edge around muted words, for a value that is not there.
  */
 export type ChipTone = 'neutral' | 'good' | 'critical' | 'warning' | 'info' | 'outline' | 'absent'
 
@@ -32,10 +31,10 @@ const TONE: Record<ChipTone, string> = {
 }
 
 /**
- * A category's hue, for a chip that tells kinds apart rather than says how something is: a block's
- * category, a tag's group. One of the chart palette's five (1 to 5), set by a theme with the
- * charts', or a kind color by name (`blue`, `violet`, `green`, `pink`, `teal`, `jade`), the one a
- * label, a calendar or a person wears.
+ * The hue of a category, for a chip that shows a kind and not a state. Examples are the category of a block
+ * or the group of a tag. It is one of the five hues of the chart palette (1 to 5), which a theme sets with
+ * those of the charts. Or it is a kind color by name (`blue`, `violet`, `green`, `pink`, `teal`, `jade`), as
+ * for a label, a calendar or a person.
  */
 export type ChipHue = 1 | 2 | 3 | 4 | 5 | KindColor
 
@@ -52,8 +51,8 @@ const HUE: Record<ChipHue, string> = {
 const HUE_SELECTED = 'data-selected:bg-current/20'
 
 /**
- * How tall a chip is: `default` sits in a line of text or a table cell; `control` stands alone as
- * a control does, as tall as a field or a button and a finger tall below md.
+ * How tall a chip is. `sm` fits in a line of text or a table cell. `md` is a separate control, as tall as a
+ * field or a button, and tall enough for a finger below md.
  */
 export type ChipSize = 'sm' | 'md'
 
@@ -63,15 +62,15 @@ const SIZE: Record<ChipSize, string> = {
     md: "h-(--density-control) text-xs max-md:h-finger [&_svg:not([class*='size-'])]:size-3.5",
 }
 
-/** Where a chip's menu lines up with the chip. */
+/** Where the menu of a chip aligns with the chip. */
 export type ChipMenuAlign = 'start' | 'center' | 'end'
 
 const RING = 'focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid'
 
 export interface ChipWords {
-    /** The remove button's name and tooltip, or a function of the chip's words ("Remove harbor"). */
+    /** The name and tooltip of the remove button, or a function of the chip's words ("Remove harbor"). */
     remove: string | ((text: string) => string)
-    /** Read after an external link chip's words, for a screen reader. */
+    /** The words after those of a chip with an external link, for a screen reader. */
     newTab: string
 }
 
@@ -92,92 +91,108 @@ function holdPress(event: MouseEvent<HTMLElement>) {
     event.stopPropagation()
 }
 
-/** One thing a chip's menu does: filter by the chip, copy it, open what it names. */
+/** One item in the menu of a chip: filter by the chip, copy it, or open what it names. */
 export interface ChipMenuItem {
     label: ReactNode
     icon?: ReactNode
-    /** What a press does, for an item that is not a link. */
+    /** Called on a press, for an item that is not a link. */
     onSelect?: () => void
-    /** Makes the item a link, drawn through the app's `LinkProvider`, so it opens in a new tab as a link does. */
+    /** Makes the item a link through the app's `LinkProvider`. Thus it can open in a new tab as other links do. */
     href?: string
     disabled?: boolean
     destructive?: boolean
 }
 
 /**
- * A chip's props. Any other attribute of a `span` (`data-*`, `aria-*`, a handler) and `ref` go to
- * the chip's root, so a chip can be the `render` target of a tooltip's or a popover's trigger.
+ * The props of a chip. Any other attribute of a `span` (`data-*`, `aria-*`, a handler) and `ref` go to the
+ * root of the chip. Thus a chip can be the `render` target of the trigger of a tooltip or a popover.
  */
 export interface ChipProps extends Omit<ComponentProps<'span'>, 'children' | 'title' | 'onSelect' | 'className'> {
     children: ReactNode
-    /** Neutral by default. */
+    /** The default is neutral. */
     tone?: ChipTone
     /**
-     * A category's hue, from the chart palette or a kind color, worn in place of the tone: a wash
-     * with its ink, edged faintly in the color, as a kind badge is.
+     * The hue of a category, from the chart palette or a kind color, in place of the tone. The chip has a
+     * light ground, its ink, and a faint edge in the color, as a kind badge does.
      */
     hue?: ChipHue
-    /** The words in the code face, for an id, a tag or a key. */
+    /** Puts the words in the code face, for an id, a tag or a key. */
     mono?: boolean
-    /** `default` for a chip in a line or a cell, `control` for one that stands alone as a control. */
+    /** `sm` for a chip in a line or a cell, `md` for a chip that is a separate control. The default is `sm`. */
     size?: ChipSize
-    /** Drawn before the words, at the chip's icon size, or at its own where it carries a `size-*` class. */
+    /** Shows before the words. Its size is the chip's icon size, or its own if it has a `size-*` class. */
     icon?: ReactNode
-    /** Said on hover: the whole value when the chip cuts it short, or what it means. */
+    /** The text on hover: the full value when the chip cuts it, or what the value means. */
     title?: string
     /**
-     * Makes the chip a button, pressed to open or filter by what it says. The press stops there, so
-     * a row or a card around the chip is not pressed too.
+     * Makes the chip a button, for example to open or to filter by its value. The press does not reach a row
+     * or a card around the chip.
      */
     onSelect?: (event: MouseEvent<HTMLButtonElement>) => void
-    /** The select button's or the link's name and tooltip, saying what a press does ("Filter by harbor"); the chip's words by default. */
+    /**
+     * The name and tooltip of the select button or the link, which tell what a press does ("Filter by
+     * harbor"). The default is the chip's words.
+     */
     selectLabel?: string
     /**
-     * A toggle chip's state: the select button says it is pressed, and the chip wears an edge in its
-     * own ink over a stronger wash. Given with `onSelect`, for one of many chips each turned on and off by itself.
+     * The state of a toggle chip. The select button says that it is pressed, and the chip has an edge in its
+     * own ink on a stronger ground. Give it with `onSelect`, for one of many chips that the user turns on and
+     * off separately.
      */
     selected?: boolean
     /**
-     * Makes the chip a menu's trigger: a press opens these items under it, and a chevron after the
-     * words says so. It takes the place of `onSelect`. The press and the items' presses stop there.
+     * Makes the chip the trigger of a menu. A press opens these items below it, and a chevron after the words
+     * shows this. It replaces `onSelect`. A press on the chip or on an item does not reach a row or a card
+     * around the chip.
      */
     menu?: readonly ChipMenuItem[]
-    /** Where the menu lines up under the chip: its start edge by default, its center or its end. */
+    /** Where the menu aligns below the chip: at its start edge (the default), its center or its end. */
     menuAlign?: ChipMenuAlign
     /**
-     * Makes the chip a link to what it names, drawn through the app's `LinkProvider`. It takes the
-     * place of `onSelect`; `menu` takes the place of it. A press on it stops there, so a row or card
-     * around it is not pressed too: an app that routes plain anchors from a click listener on the
-     * document never hears it, and routes it through a `LinkProvider` whose `render` calls the
-     * `onClick` it is given, then routes.
+     * Makes the chip a link to what it names, through the app's `LinkProvider`. It replaces `onSelect`, and
+     * `menu` replaces it.
+     *
+     * A press on the link does not reach a row or a card around the chip. Thus an app that routes plain
+     * anchors from a click listener on the document never gets the press. Such an app must route it through a
+     * `LinkProvider` whose `render` calls the given `onClick` and then routes.
      */
     href?: string
-    /** Opens `href` in a new tab, safely, with a trailing mark and words saying so, as `TextLink` does. */
+    /** Opens `href` in a new tab, safely. A mark at the end and words for a screen reader say so, as in `TextLink`. */
     external?: boolean
-    /** The menu open, held by the app; leave it out and the chip holds it. */
+    /** Whether the menu is open, when the app controls it. Without it, the chip controls the menu. */
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
-    /** Gives the chip a remove button at its end, named by `words.remove`. The press stops there, as `onSelect`'s does. */
+    /**
+     * Adds a remove button at the end of the chip, with the name from `words.remove`. The press does not
+     * reach a row or a card around the chip, as with `onSelect`.
+     */
     onRemove?: (event: MouseEvent<HTMLButtonElement>) => void
     words?: Partial<ChipWords>
     className?: string
 }
 
 /**
- * A short value as a chip: a tag on a job, a state that has no run color, a value that is absent.
- * Its tone is neutral, a semantic color's wash with its own ink, `outline`, a hairline edge, or
- * `absent`, dashed; `hue` gives it a category's color instead, edged faintly, from the chart
- * palette or a kind color. `mono` sets the words in the code face and `icon` goes before them.
- * `size="md"` makes a chip that stands alone as a control as tall as one, a finger tall on a
- * phone. With `onSelect` the chip is a button, named by `selectLabel` where a press does more than
- * its words say; with `href` it is a link, through the app's `LinkProvider`, and `external` opens
- * it in a new tab with a trailing mark; with `onRemove` it ends in a remove button, its own stop in
- * the tab order with its own focus ring. No press reaches a row or card around the chip. `selected`
- * makes a select chip a toggle, pressed, edged in its ink and on a stronger wash while on. With
- * `menu` the chip is a menu's trigger, opening its items under it at `menuAlign`. A long value ends
- * in an ellipsis inside the room it is given. Any other `span` attribute and `ref` go to its root,
- * so it can stand as a tooltip trigger's `render` target, and an icon with its own `size-*` class keeps it.
+ * A short value as a chip: a tag on a job, a state that has no run color, or a value that is absent. The tone
+ * is neutral, or a light ground in a semantic color with its own ink. It can also be `outline` with a thin
+ * edge, or `absent` with a dashed edge. `hue` gives the chip the color of a category in place of the tone,
+ * with a faint edge. The color comes from the chart palette or is a kind color.
+ *
+ * `mono` puts the words in the code face, and `icon` goes before them. An icon with its own `size-*` class
+ * keeps that size. `size="md"` makes a chip as tall as a control, and tall enough for a finger on a phone. A
+ * value that is too long ends in an ellipsis.
+ *
+ * - With `onSelect`, the chip is a button. `selectLabel` names it when a press does more than its words say.
+ * - With `selected`, that button is a toggle. While it is on, it shows as pressed, with an edge in its ink
+ *   and a stronger ground.
+ * - With `href`, it is a link through the app's `LinkProvider`. `external` opens the link in a new tab and
+ *   adds a mark at the end.
+ * - With `menu`, it is the trigger of a menu, which opens its items below it at `menuAlign`.
+ * - With `onRemove`, it ends in a remove button. This is a separate stop in the tab order, with its own focus
+ *   ring.
+ *
+ * No press reaches a row or a card around the chip. Any other `span` attribute and `ref` go to its root, so
+ * it can be the `render` target of a tooltip trigger.
  */
 export function Chip({
     children,

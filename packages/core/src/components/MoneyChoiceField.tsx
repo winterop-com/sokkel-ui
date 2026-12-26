@@ -11,11 +11,11 @@ import { Segmented, type SegmentedVariant } from './Segmented'
 
 export { MONEY_CHOICE_FIELD_PART, MONEY_CHOICE_FIELD_WORDS } from './MoneyChoiceField.shared'
 
-/** The words a money choice field says. */
+/** The words of a money choice field. */
 export interface MoneyChoiceFieldWords {
-    /** The choice that opens the field for a sum of one's own. */
+    /** The choice that opens the field for a different sum. */
     other: string
-    /** The label of the field Other opens. */
+    /** The label of the field that Other opens. */
     amount: string
 }
 
@@ -24,47 +24,48 @@ export interface MoneyChoiceFieldProps {
     label: string
     /** A short note beside the label. */
     hint?: string
-    /** A sentence between the label and the choices: what the question asks. */
+    /** A sentence between the label and the choices that explains the question. */
     description?: string
     /** A sentence under the field. */
     help?: string
     required?: boolean
     requiredMark?: RequiredMark
-    /** The sums offered, in minor units of the currency: `[5000, 10000, 25000]`. */
+    /** The sums to choose from, in minor units of the currency: `[5000, 10000, 25000]`. */
     amounts: readonly number[]
     /** The currency, an ISO 4217 code. */
     currency: string
-    /** The digits after the decimal mark: the currency's own when left out. */
+    /** The number of digits after the decimal mark. The default is that of the currency. */
     exponent?: number
-    /** How the currency is named: its symbol by default. */
+    /** How the currency shows. The default is its symbol. */
     display?: Exclude<MoneyDisplay, 'name'>
-    /** The locale the sums are written in; the `LocaleProvider`'s by default. */
+    /** The locale for the format of the sums. The default is that of the `LocaleProvider`. */
     locale?: string
-    /** The sum chosen or typed, in minor units, held from outside with `onValueChange`; null for none. */
+    /** The chosen or typed sum, in minor units, when the app controls it with `onValueChange`. Null is no sum. */
     value?: number | null
-    /** The sum it starts with when `value` is not given; none by default, so nothing is chosen until a press. */
+    /** The sum at the start when `value` is not given. The default is none, so that nothing is chosen until a press. */
     defaultValue?: number | null
-    /** Called with each sum chosen or typed that reads, and null when the typed sum is emptied. */
+    /** Called with each chosen sum, and with each typed sum that the field can read. It gets null when the typed field is empty. */
     onValueChange?: (value: number | null) => void
-    /** The least sum that may be typed, in minor units. */
+    /** The lowest sum that a person can type, in minor units. */
     min?: number
-    /** The most that may be typed, in minor units. */
+    /** The highest sum that a person can type, in minor units. */
     max?: number
-    /** How the choices are drawn; the segmented control's track by default. */
+    /** The look of the choices. The default is the track of the segmented control. */
     variant?: SegmentedVariant
     disabled?: boolean
-    /** The typed field's placeholder. */
+    /** The placeholder of the field for a typed sum. */
     placeholder?: string
     className?: string
     words?: Partial<MoneyChoiceFieldWords>
 }
 
 /**
- * A sum of money chosen from a few, or typed: the sums offered as one segmented choice, whole sums
- * written without their decimals, and Other last, which opens a `MoneyField` under the choices with
- * the focus in it, its sum held to `min` and `max`. The value is in minor units, whichever way it was
- * given; nothing is chosen until a press unless a value is given, and a value that is none of the
- * sums offered opens Other with it.
+ * A sum of money that a person chooses from a few sums, or types. The sums are one segmented
+ * choice, and those without a fraction show no decimals. The last choice is Other. It opens a
+ * `MoneyField` under the choices, which gets the focus and applies `min` and `max`.
+ *
+ * The value is always in minor units. Without a given value, nothing is chosen until a press. A
+ * value that is not one of the sums opens Other with that value.
  */
 export function MoneyChoiceField({
     id,

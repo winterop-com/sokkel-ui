@@ -6,14 +6,14 @@ import type { FilterBarWords, FilterField } from './FilterBar'
 
 const days = new Map<string, Intl.DateTimeFormat>()
 
-/** A number typed as text said in a locale, with its unit; text that is not a number as it is. */
+/** A number typed as text, written in the format of a locale with its unit. Text that is not a number is returned unchanged. */
 export function sayNumber(value: string, unit: string | undefined, locale: string): string {
     const number = Number(value)
     const said = value.trim() !== '' && Number.isFinite(number) ? number.toLocaleString(locale) : value
     return unit === undefined ? said : `${said} ${unit}`
 }
 
-/** A day (`YYYY-MM-DD`) said in a locale as its month and day: `Nov 2`; text that is not a day as it is. */
+/** A day (`YYYY-MM-DD`) written in a locale as its month and day: `Nov 2`. Text that is not a day is returned unchanged. */
 export function sayDate(value: string, locale: string): string {
     const [year, month, day] = value.split('-').map(Number)
     if (year === undefined || month === undefined || day === undefined || [year, month, day].some(Number.isNaN)) return value
@@ -59,7 +59,10 @@ export const FILTER_BAR_WORDS: FilterBarWords = {
     range: (from, to) => `${from} – ${to}`,
 }
 
-/** Where a catalog holds a filter bar's words, and the arguments its phrases name; `number` and `date` write values in the locale unless given. */
+/**
+ * Where a catalog holds a filter bar's words, and the arguments its phrases name. `number` and
+ * `date` write values in the locale unless they are given.
+ */
 export const FILTER_BAR_PART: WordsPart<FilterBarWords> = {
     id: 'filterBar',
     words: FILTER_BAR_WORDS,
@@ -75,7 +78,7 @@ export const FILTER_BAR_MESSAGES: WordMessages<FilterBarWords> = {
     range: '{from} – {to}',
 }
 
-/** How a filter is said on its chip: the operator in the quiet ink, then its value. */
+/** The text of a filter on its chip: the operator in the quiet ink, then its value. */
 export function saidFilter<T>(
     filter: Filter,
     field: FilterField<T>,

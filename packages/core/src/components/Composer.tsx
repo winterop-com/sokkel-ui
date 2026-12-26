@@ -32,66 +32,66 @@ export type { ComposerMentions, MentionPerson, MentionSearch, MentionWords } fro
 // The level a recording draws loads with the first recording, so a composer never dictated to carries none of it.
 const BarVisualizer = lazy(() => import('./ui/bar-visualizer').then((module) => ({ default: module.BarVisualizer })))
 
-/** A file waiting to go with the next message. */
+/** A file that will go with the next message. */
 export interface ComposerAttachment {
     id: string
     name: string
     /**
-     * An image shows as a thumbnail, a recording plays in its chip, a video shows its first frame and
-     * plays in a dialog, and anything else is a chip.
+     * How the file shows. An image is a thumbnail, and a recording plays in its chip. A video shows its
+     * first frame and plays in a dialog, and any other file is a chip.
      */
     kind: 'image' | 'file' | 'audio' | 'video'
-    /** The image, the recording or the video, for those kinds. */
+    /** The address of the image, the recording or the video, for those kinds. */
     url?: string
     /** A short fact under the name: `CSV, 2.1 MB`. */
     detail?: string
     /**
-     * Still on its way up: the chip takes a spinner, or a ring filled to `progress` when that is
-     * given, and Send waits until every file is up.
+     * The upload is still in progress. The chip shows a spinner, or a ring filled to `progress` when the app
+     * gives it. Send waits until every upload is complete.
      */
     uploading?: boolean
-    /** How much of the upload is done, from 0 to 1. */
+    /** The part of the upload that is complete, from 0 to 1. */
     progress?: number
-    /** A recording's levels from start to end, each from 0 to 1, drawn as its scrubber. */
+    /** The levels of a recording from start to end, each from 0 to 1. They draw its scrubber. */
     waveform?: readonly number[]
-    /** A recording's length in seconds, shown before it has loaded. */
+    /** The length of a recording in seconds, which shows before the recording loads. */
     duration?: number
 }
 
-/** A thing the message is about, such as the object chosen or a file open: a chip over the text. */
+/** A thing that the message is about, such as the chosen object or an open file. It is a chip above the text. */
 export interface ComposerContext {
     id: string
     label: string
-    /** Its icon, before its label. */
+    /** The icon before the label. */
     icon?: ReactNode
 }
 
-/** The words dictation says in the composer. */
+/** The words of the dictation in the composer. */
 export interface ComposerDictationWords {
     /** The microphone button, which starts a dictation. */
     dictate: string
-    /** The same button while it hears: a press stops and puts the text in. */
+    /** The same button during a recording. A press stops the recording and inserts the text. */
     finish: string
-    /** The button that drops what was heard; Escape does the same. */
+    /** The button that discards the recording. Escape does the same. */
     cancel: string
-    /** Said while it hears. */
+    /** The text during a recording. */
     recording: string
-    /** Said while what was heard is turned into text. */
+    /** The text while the recording becomes text. */
     transcribing: string
-    /** The level drawn while it hears. */
+    /** The sound level during a recording. */
     level: string
-    /** The microphone was refused. */
+    /** The user or the browser refused the microphone. */
     refused: string
-    /** There is no microphone, or nothing to record with. */
+    /** There is no microphone, or the browser cannot record. */
     missing: string
-    /** What was heard could not be turned into text. */
+    /** The recording could not become text. */
     failed: string
 }
 
 /**
- * How the composer takes dictation: `transcribe` turns a recording of the microphone into text, and
- * `recognition` opts in to the browser's own speech recognition, used ahead of it where there is
- * one. `useDictation` runs it.
+ * How the composer takes dictation. `transcribe` turns a recording from the microphone into text.
+ * `recognition` allows the browser's own speech recognition, which then has priority where there is one.
+ * `useDictation` runs the dictation.
  */
 export type ComposerDictation = Omit<DictationOptions, 'onText'>
 
@@ -102,19 +102,19 @@ export interface ComposerWords {
     attach: string
     remove: string
     drop: string
-    /** The cancel button on a file still uploading, when `onCancel` is given. */
+    /** The cancel button on a file in upload, when the app gives `onCancel`. */
     cancel: string
-    /** Said for a file still uploading. */
+    /** The text for a file in upload. */
     uploading: string
-    /** The send button's name while a file is still uploading. */
+    /** The name of the send button while a file is in upload. */
     waiting: string
-    /** The players' words, for a recording or a video: play, pause, seek, speed, captions, fullscreen and the rest. */
+    /** The words of the players for a recording or a video: play, pause, seek, speed, captions, fullscreen and the others. */
     player: Partial<VideoPlayerWords>
-    /** The video dialog's way out. */
+    /** The button that closes the video dialog. */
     close: string
-    /** Dictation's words: the microphone, its states and its failures. */
+    /** The words of the dictation: the microphone, its states and its failures. */
     dictation: Partial<ComposerDictationWords>
-    /** The words of the people a mention suggests. */
+    /** The words of the people in the suggestions for a mention. */
     mentions: Partial<MentionWords>
 }
 
@@ -254,8 +254,8 @@ function Chip({ attachment, words, onPlay }: { attachment: ComposerAttachment; w
 }
 
 /**
- * How a composer lays out: `stacked` puts the text on top and its controls in a row under it;
- * `inline` puts them on one line, a pill, until the text needs a line of its own.
+ * The layout of a composer. `stacked` puts the text at the top and its controls in a row below it. `inline`
+ * puts them on one line, a pill, until the text needs a separate line.
  */
 export type ComposerLayout = 'stacked' | 'inline'
 
@@ -270,39 +270,43 @@ export interface ComposerProps {
     onValueChange: (value: string) => void
     onSend: () => void
     onStop?: () => void
-    /** An answer is streaming. */
+    /** An answer streams now. */
     busy?: boolean
     attachments?: readonly ComposerAttachment[]
-    /** Takes files from the button, a paste or a drop; the composer accepts none without it. */
+    /** Called with files from the button, a paste or a drop. Without it, the composer accepts no files. */
     onAttach?: (files: File[]) => void
     onRemove?: (id: string) => void
-    /** Stops a file's upload and drops it; a file still uploading cannot be taken off without it. */
+    /** Stops the upload of a file and removes the file. Without it, the user cannot remove a file in upload. */
     onCancel?: (id: string) => void
-    /** What the message is about, such as the object chosen or a file open: chips over the text. */
+    /** What the message is about, such as the chosen object or an open file. Each one is a chip above the text. */
     context?: readonly ComposerContext[]
-    /** Takes a context chip away; without it the chips have no remove button. */
+    /** Removes a context chip. Without it, the chips have no remove button. */
     onRemoveContext?: (id: string) => void
-    /** A short line under the composer, such as where its changes apply. */
+    /** A short line below the composer, such as where its changes apply. */
     note?: ReactNode
-    /** Controls beside attach, such as a model picker or a toggle; their buttons, toggles and selects are drawn round. */
+    /** Controls beside the attach button, such as a model picker or a toggle. Their buttons, toggles and selects are round. */
     tools?: ReactNode
     disabled?: boolean
     /**
-     * The file types taken, as an `accept` attribute: what the attach button offers, and what a drop
-     * or a paste hands to `onAttach`.
+     * The accepted file types, as an `accept` attribute. It limits the files from the attach button, and
+     * those from a drop or a paste that go to `onAttach`.
      */
     accept?: string
-    /** Hears the files a drop or a paste brought that `accept` does not take, so the app can say why. */
+    /** Called with the files from a drop or a paste that `accept` does not allow, so that the app can say why. */
     onRefuse?: (files: File[]) => void
-    /** Adds a microphone that dictates into the text, through the app's transcriber or the browser's recognition. */
+    /** Adds a microphone for dictation into the text, through the app's transcriber or the browser's recognition. */
     dictation?: ComposerDictation
-    /** Suggests people at the caret as an `@` is typed, from the app's list or its search, and puts the one picked in as `@handle`. */
+    /**
+     * Suggests people at the caret after the user types an `@`, from the app's list or its search. The
+     * choice goes into the text as `@handle`.
+     */
     mentions?: ComposerMentions
     /**
-     * `stacked` (the default) puts the text on top and attach, the tools, the microphone and Send
-     * in a row under it. `inline` puts them on one line, a pill: a round attach button, the text,
-     * the tools and a round Send. Once the text (or the placeholder, while there is none) does not
-     * fit on that line, or files, dictation or a failure show, it opens into the stacked box.
+     * The layout. `stacked` (the default) puts the text at the top, and the attach button, the tools, the
+     * microphone and Send in a row below it. `inline` puts them on one line, a pill: a round attach button,
+     * the text, the tools and a round Send. The pill opens into the stacked box when the text, or the
+     * placeholder while there is no text, does not fit on that line. It also opens when there are files, a
+     * dictation or a failure.
      */
     layout?: ComposerLayout
     words?: Partial<ComposerWords>
@@ -310,36 +314,41 @@ export interface ComposerProps {
 }
 
 /**
- * Where a message is written: the text grows with what is typed up to a limit, Enter sends and
- * Shift+Enter breaks the line (on a touch screen Enter breaks the line and only the send button
- * sends), and files come in by the attach button, a paste or a drop. While an
- * answer is streaming the send button becomes Stop. Tools such as a model picker sit in the row
- * under the text.
+ * The box where a person writes a message. It grows with the text up to a limit. Enter sends the message,
+ * and Shift+Enter breaks the line. On a touch screen, Enter breaks the line and only the send button sends.
+ * While an answer streams, the send button is Stop. Tools such as a model picker are in the row below the
+ * text.
  *
- * A file still uploading shows a spinner, or a ring when its progress is known. It has no remove
- * button then, unless `onCancel` is given, and Send waits until every file is up, so a message
- * never goes without its files. A recording plays in its chip, and a video opens in a dialog.
+ * Files come from the attach button, a paste or a drop. A file in upload shows a spinner, or a ring when its
+ * progress is known. It then has no remove button, unless the app gives `onCancel`. Send waits until every
+ * upload is complete, so a message never goes without its files. A recording plays in its chip, and a video
+ * opens in a dialog.
  *
- * `dictation` adds a microphone before Send. A press starts hearing: the row shows a pulsing mark,
- * the voice's level (or, with the browser's recognition, the words heard so far) and the time, with
- * a button to cancel; a second press stops, the row says it transcribes, and the text is put in
- * where the caret was, or at the end. Escape cancels a dictation that is hearing or transcribing.
- * A failure is said on a line of its own over the row, wrapping as far as it needs, until the next
- * press or Escape. Send waits while a dictation runs.
- * The microphone shows only where the page can dictate with what the app gave.
+ * `dictation` adds a microphone before Send. It shows only where the page can dictate with what the app
+ * gave.
  *
- * `mentions` suggests people at the caret as an `@` is typed: the arrow keys move through them,
- * Enter or Tab puts the one chosen in as `@handle` (Enter then does not send), and Escape closes
- * them. `mentions.onMentionedChange` hears the ids the text mentions; `mentionsIn` from `lib/mentions` reads
- * them from a text the app holds.
+ * - A first press starts the recording. The row shows a pulsing mark, the sound level, the time and a cancel
+ *   button. With the browser's recognition, it shows the words up to now in place of the level.
+ * - A second press stops the recording. The row says that it transcribes, and the text goes in at the last
+ *   place of the caret, or at the end.
+ * - Escape cancels a dictation that records or transcribes.
+ * - A failure shows on a separate line above the row, which wraps as necessary, until the next press or
+ *   Escape.
+ * - Send waits during a dictation.
  *
- * `context` puts chips over the text for what the message is about, such as the object chosen,
- * each with a remove button given `onRemoveContext`; `note` is a short quiet line under the
- * composer, such as where its changes apply.
+ * `mentions` suggests people at the caret after the user types an `@`. The arrow keys move through them, and
+ * Escape closes them. Enter or Tab inserts the chosen person as `@handle`, and Enter then does not send.
+ * `mentions.onMentionedChange` gets the ids of the people in the text. `mentionsIn` from `lib/mentions`
+ * reads them from a text that the app holds.
  *
- * `layout="inline"` draws it on one line, a pill, while the text (or the placeholder, while there
- * is none) fits there beside the controls; it opens into the stacked box once the text wraps or
- * breaks a line, or files, dictation or a failure show, and closes back when the text fits again.
+ * `context` puts chips above the text for the subject of the message, such as the chosen object. With
+ * `onRemoveContext`, each chip has a remove button. `note` is a short quiet line below the composer, such as
+ * where its changes apply.
+ *
+ * `layout="inline"` puts the composer on one line, a pill, while the text fits there beside the controls.
+ * When there is no text, the placeholder must fit. The pill opens into the stacked box when the text wraps
+ * or has a line break. It also opens when there are files, a dictation or a failure. It closes again when
+ * the text fits.
  */
 export function Composer({
     value,

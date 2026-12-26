@@ -14,10 +14,10 @@ import { MESSAGE_ROW_PART, excerpt } from './MessageRow.shared'
 
 export { MESSAGE_ROW_MESSAGES, MESSAGE_ROW_PART, MESSAGE_ROW_WORDS, excerpt } from './MessageRow.shared'
 
-/** How much room a row takes: `comfortable` gives the text a line of its own; `compact` sets everything on one line. */
+/** The room that a row takes. `comfortable` gives the text its own line. `compact` puts everything on one line. */
 export type MessageRowDensity = 'comfortable' | 'compact'
 
-/** A label a message carries: its name, and the color of its dot as any CSS color. */
+/** A label of a message: its name, and the color of its dot as any CSS color. */
 export interface MessageLabel {
     id: string
     label: string
@@ -31,60 +31,63 @@ export interface MessageRowWords {
     unread: string
     attachment: string
     thread: (count: number) => string
-    /** The grip's name, with `drag`: what the keyboard picks the message up by. */
+    /** The name of the grip, with `drag`. The grip picks the message up from the keyboard. */
     drag: (subject: string) => string
 }
 
 export interface MessageRowProps {
     from: string
     subject: string
-    /** The start of the text, kept to one line. */
+    /** The start of the text, on one line. */
     snippet?: string
-    /** When it came, already formatted: `09:42`, `Yesterday`, `Nov 3`. */
+    /** The time when it arrived, already formatted: `09:42`, `Yesterday`, `Nov 3`. */
     time: string
     unread?: boolean
     starred?: boolean
     attachment?: boolean
-    /** How many messages the thread holds; shown from two. */
+    /** The number of messages in the thread. It shows when it is two or more. */
     count?: number
     labels?: readonly MessageLabel[]
-    /** This message is the one shown in the reading pane. */
+    /** This message is the one in the reading pane. */
     open?: boolean
     checked?: boolean
     onCheckedChange?: (checked: boolean) => void
     onStarredChange?: (starred: boolean) => void
     onOpen?: () => void
-    /** A search term to mark wherever it occurs. */
+    /** A search term to mark at each place where it occurs. */
     highlight?: string
     /**
-     * What the message carries when it is dragged to a target elsewhere on the page, such as a
-     * folder in the rail inside a `RailDrops`; it does not drag without it. A small card with its
-     * label follows the pointer unless the data says otherwise.
+     * The data of the message when a person drags it to a target elsewhere on the page. An example
+     * of a target is a folder in the rail inside a `RailDrops`. Without it, the message does not
+     * drag. A small card with its label follows the pointer unless the data sets a different
+     * preview.
      */
     drag?: DragData
-    /** `comfortable` by default: sender, subject and text each on a line. */
+    /** The default is `comfortable`: sender, subject and text each on their own line. */
     density?: MessageRowDensity
     className?: string
     words?: Partial<MessageRowWords>
 }
 
 /**
- * One message, or one conversation, in a list of them: who it is from, the subject, a line of the
- * text, and when it came, with marks for unread, starred, attachments and the number of messages
- * in its thread.
+ * One message, or one conversation, in a list. It shows the sender, the subject, a line of the text
+ * and the time. It has marks for unread, starred, attachments and the number of messages in its
+ * thread.
  *
- * Unread, the sender and subject are in the strong weight behind an accent dot. The open one wears
- * the accent bar at its left edge; a checked one sits on the accent's wash. The checkbox and the
- * star are drawn only with their handlers, so a list that cannot select or star has no dead
- * controls. `highlight` marks every place a search term occurs in the sender, subject and text,
- * and starts the text shortly before its first match.
+ * An unread message has the sender and subject in the strong weight behind an accent dot. The open
+ * message has the accent bar at its left edge, and a checked one has the accent's light tint. The
+ * checkbox and the star show only with their handlers, so that a list without these functions has
+ * no controls that do nothing. `highlight` marks each place where a search term occurs in the
+ * sender, subject and text. The text then starts shortly before its first match.
  *
- * `density="compact"` sets the row on one line for a long list: the sender at a fixed width, then
- * the subject with the text after it in the muted ink, cut short where the room ends, the labels
- * (left out of a narrow row) and the time; the checkbox and the star stand side by side.
+ * `density="compact"` puts the row on one line, for a long list. The sender has a fixed width. Then
+ * comes the subject, with the text after it in the muted ink, cut short where the room ends. The
+ * labels, which a narrow row omits, and the time are at the end. The checkbox and the star are side
+ * by side.
  *
- * With `drag` the row drags as a whole to a target elsewhere on the page, and from the keyboard by
- * the grip at its end, shown on hover or focus; it fades while it is dragged.
+ * With `drag`, a person can drag the full row to a target elsewhere on the page. From the keyboard,
+ * a person uses the grip at the row's end, which shows on hover or focus. The row fades while a
+ * person drags it.
  */
 export function MessageRow({
     from,

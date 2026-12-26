@@ -1,7 +1,7 @@
 /** The words a chart writes itself, apart from the builders, so a chart asks for them before any builder loads. */
 import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
-/** The words a chart writes itself, beside the names its rows give. */
+/** The words that a chart itself writes, in addition to the names from its rows. */
 export interface ChartWords {
     count: string
     total: string
@@ -17,15 +17,15 @@ export interface ChartWords {
     ofFirst: string
     target: string
     observed: string
-    /** The one group a scatter or a parallel chart draws without `series`. */
+    /** The one group of a scatter or a parallel chart without `series`. */
     all: string
-    /** Between the ends of a range in a tooltip, `10 to 90`. */
+    /** The word between the ends of a range in a tooltip, as in `10 to 90`. */
     to: string
-    /** The figure a candlestick's category opens at. */
+    /** The opening figure of a category in a candlestick chart. */
     open: string
-    /** The figure a candlestick's category closes at. */
+    /** The closing figure of a category in a candlestick chart. */
     close: string
-    /** A moving average's name, before the categories it spans: `Average 5`. */
+    /** The name of a moving average, before the number of its categories: `Average 5`. */
     average: string
 }
 
@@ -51,5 +51,5 @@ export const CHART_WORDS: ChartWords = {
     average: 'Average',
 }
 
-/** Where a catalog holds the words a chart writes itself. */
+/** Where a catalog holds the words that a chart itself writes. */
 export const CHART_PART: WordsPart<ChartWords> = { id: 'chart', words: CHART_WORDS }

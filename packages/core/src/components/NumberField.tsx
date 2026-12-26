@@ -13,66 +13,73 @@ export { NUMBER_FIELD_MESSAGES, NUMBER_FIELD_PART, NUMBER_FIELD_WORDS } from './
 
 export type { EntryFieldProps } from './entry'
 
-/** The words a number field says; each bound is written as the field writes a number. */
+/** The words of a number field. Each bound is written in the field's own number format. */
 export interface NumberFieldWords extends FieldWords {
-    /** Said when what is typed is not a number. */
+    /** The text when the typed text is not a number. */
     unreadable: string
-    /** Said when a field of whole numbers is given a fraction. */
+    /** The text when a person types a fraction in a field for integers. */
     whole: string
-    /** Said when a number has more decimals than the field's `places`. */
+    /** The text when a number has more decimals than the field's `places`. */
     places: (count: number) => string
-    /** How a number is written, from one written that way. */
+    /** The text that shows how to write a number, from a correct sample. */
     example: (sample: string) => string
-    /** Said of a number under `min`. */
+    /** The text for a number below `min`. */
     under: (min: string) => string
-    /** Said of a number over `max`. */
+    /** The text for a number above `max`. */
     over: (max: string) => string
-    /** The action that puts in the bound a number passed. */
+    /** The action that sets the value to the bound that the number is outside. */
     use: (bound: string) => string
-    /** The button that steps the value up. */
+    /** The button that increases the value by one step. */
     increase: string
-    /** The button that steps the value down. */
+    /** The button that decreases the value by one step. */
     decrease: string
 }
 
 export interface NumberFieldProps extends EntryFieldProps<number> {
-    /** How far the arrow keys and the stepper move the value; steps fall on a grid from `min`, or from 0. */
+    /** How far the arrow keys and the stepper move the value. The steps are on a grid from `min`, or from 0. */
     step?: number
-    /** Only whole numbers: a fraction typed is said and not taken. */
+    /** Permits only integers. The field shows an issue for a typed fraction and does not accept it. */
     integer?: boolean
-    /** The most decimals a number takes, such as 2 for a sum of money: one typed with more is said and not taken. `0` is `integer`. */
+    /**
+     * The maximum number of decimals, such as 2 for a sum of money. The field shows an issue for a
+     * number with more decimals and does not accept it. `0` is the same as `integer`.
+     */
     places?: number
-    /** Buttons at the input's end that step the value down and up. */
+    /** Buttons at the input's end that decrease and increase the value. */
     stepper?: boolean
     /** Text before the number, such as a currency: `$`. */
     prefix?: string
     /** Text after the number, such as its unit: `ms`, `%`, `kr`. */
     suffix?: string
-    /** Writes the value in the input; plain digits with a point by default. `localeNumber` gives a locale's. */
+    /** Writes the value in the input. The default is plain digits with a point. `localeNumber` gives the format of a locale. */
     format?: (value: number) => string
-    /** Reads what is typed, or gives null for text that is not a number; it reads what `format` writes. */
+    /** Reads the typed text, or returns null for text that is not a number. It must read the output of `format`. */
     parse?: (text: string) => number | null
     /**
-     * Dragging the label sideways changes the number: a `step` a pixel, a tenth of one with Shift,
-     * kept within `min` and `max`. Drawn `bare` in a `PropertyRow`, the row's label is the handle.
+     * Lets a person drag the label sideways to change the number, within `min` and `max`. Each
+     * pixel is one `step`, or a tenth of a step with Shift. With `bare` in a `PropertyRow`, the
+     * row's label is the handle.
      */
     scrub?: boolean
-    /** The frame's height and text: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    /** The height and text size of the frame: `md` in a form, `sm` and `xs` in a dense row, such as a row of an inspector. */
     size?: FieldSize
     words?: Partial<NumberFieldWords>
 }
 
 /**
- * A number typed in, written in one format, with its unit before or after it. What is typed is
- * read by `parse` and written again by `format` once the field is left; text that is not a number
- * (or a fraction in an `integer` field, or more decimals than `places`) makes the value null and is
- * said. A number outside
- * `min` and `max` is kept and said, with an action that puts in the bound.
+ * A number that a person types, in one format, with its unit before or after it. `parse` reads the
+ * typed text, and `format` writes it again when the person leaves the field. If the text is not a
+ * number, the value is null and the field shows an issue. This is also the case for a fraction in
+ * an `integer` field, and for more decimals than `places`. The field keeps a number outside `min`
+ * and `max`, and shows an issue with an action that sets it to the bound.
  *
- * The up and down arrows step the value by `step`, ten steps with Shift or Page Up and Page Down,
- * kept within the bounds; `stepper` adds buttons that do the same, which keep the focus in the
- * input. `scrub` makes the label a handle: a drag sideways moves the value a step a pixel, a tenth
- * of a step with Shift, as an inspector's numbers move. `size` draws it small for a dense row.
+ * The up and down arrow keys move the value by `step`. With Shift, or with Page Up and Page Down,
+ * they move it by ten steps. The value stays within the bounds. `stepper` adds buttons that do the
+ * same and keep the focus in the input.
+ *
+ * `scrub` makes the label a handle, as for the numbers of an inspector. A sideways drag moves the
+ * value by one step for each pixel, or by a tenth of a step with Shift. `size` makes the field
+ * small for a dense row.
  */
 export function NumberField({
     step = 1,

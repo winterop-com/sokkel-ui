@@ -16,39 +16,39 @@ export type { GeometryKind } from './geometry'
 export type { FeatureAccessor, PreparedData } from './layer'
 
 export interface GeoJsonLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     /**
-     * Any features: polygons, lines and points, alone or mixed in one collection, their multi forms
-     * and geometry collections of them.
+     * Any features: polygons, lines and points, and their multi forms and geometry collections. One
+     * collection can contain different kinds.
      */
     data: FeatureCollection
-    /** Colors each feature by its value. */
+    /** The color scale for the value of each feature. */
     scale?: ColorScale
-    /** Where each feature's value is read, for the scale: a property's name or a function of the feature. */
+    /** The place of each feature's value, for the scale: the name of a property, or a function of the feature. */
     value?: FeatureAccessor
-    /** The color of every feature without a scale: any CSS color, a token included. */
+    /** The color of every feature without a scale. It is any CSS color, which can be a token. */
     color?: string
-    /** The property a feature's id is read from when it has no `id` of its own. */
+    /** The property that contains the id of a feature, when the feature has no `id` of its own. */
     idProperty?: string
-    /** How much of its color an area's fill carries, from 0 to 1; outlines, lines and points carry all of it. */
+    /** The opacity of an area's fill, from 0 to 1. Outlines, lines and points have the full color. */
     fill?: number
     /** The width of a line, in pixels. */
     lineWidth?: number
     /** The radius of a point, in pixels. */
     radius?: number
-    /** How opaque the whole layer is, from 0 to 1. */
+    /** The opacity of the full layer, from 0 to 1. */
     opacity?: number
     visible?: boolean
-    /** Whether features answer hover and clicks. */
+    /** Whether the features react to hover and clicks. */
     interactive?: boolean
-    /** The ids of features drawn at the middle emphasis, between the selected one and the rest. */
+    /** The ids of the features with the middle emphasis, between the selected feature and the others. */
     highlighted?: readonly string[]
     /**
-     * Where the thing each feature is a part of is read, as an id: features of this and other layers
-     * that name the same thing are selected as one, a press on any of them selecting the thing (its
-     * id becomes the map's `selected`), and all of them take the selection's look. A function is
-     * read with the data.
+     * The place of the id of the thing that each feature is a part of. Features of this layer and other
+     * layers with the same id are selected as one. A press on one of them selects the thing, and its id
+     * becomes the map's `selected`. All its features then get the look of the selection. The layer calls a
+     * function when it reads the data.
      */
     group?: FeatureAccessor
 }
@@ -60,18 +60,22 @@ const IS: Record<GeometryKind, FilterSpecification> = {
 }
 
 /**
- * Any GeoJSON on the map, drawn by its geometry in the theme's colors: polygons as a light fill inside
- * an outline, lines as lines over a casing in the card color, points as circles ringed in it. One
- * collection may mix them, and a geometry collection is drawn part by part as one feature. Every
- * feature takes `color` (the first chart color unless told), or its class color from `scale` by its
- * `value`, and one with no value under a scale is drawn gray.
+ * Any GeoJSON on the map, with the theme's colors and a look for each kind of geometry. A polygon is a light
+ * fill in an outline. A line has a casing in the card color, and a point is a circle with a ring in that
+ * color. One collection can contain all kinds. The parts of a geometry collection are drawn separately, but
+ * they are one feature.
  *
- * The feature under the cursor grows. The selected feature is drawn in the selection color and the
- * `highlighted` ones in the highlight color: as their own color when the layer has one, and as an
- * area's outline, a line's casing or a point's ring when a scale colors them. Selection, popups, the
- * layer list and the legend work as for the other layers: the map reports the feature chosen, a
- * `MapPopup` points at it (halfway along a line), `visible` and `opacity` follow a `MapLayerList`,
- * and `geoJsonEntry` keys the layer in a `MapLegend` as the map paints it.
+ * Every feature has `color` (the default is the first chart color), or the color of its class from `scale`
+ * for its `value`. With a scale, a feature without a value is gray.
+ *
+ * The feature below the pointer grows. The selected feature has the selection color, and the `highlighted`
+ * features have the highlight color. In a layer with one color, this replaces their color. With a scale, it
+ * is the color of an area's outline, a line's casing or a point's ring.
+ *
+ * Selection, popups, the layer list and the legend work as for the other layers. The map reports the chosen
+ * feature, and a `MapPopup` points at it (at the middle of a line). `visible` and `opacity` can come from a
+ * `MapLayerList`. `geoJsonEntry` makes a key for the layer in a `MapLegend`, with the same look as on the
+ * map.
  */
 export function GeoJsonLayer({
     id,

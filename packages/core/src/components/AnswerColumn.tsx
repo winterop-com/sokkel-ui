@@ -17,12 +17,12 @@ import { ANSWER_COLUMN_PART } from './AnswerColumn.shared'
 
 export { ANSWER_COLUMN_MESSAGES, ANSWER_COLUMN_PART, ANSWER_COLUMN_WORDS } from './AnswerColumn.shared'
 
-/** Where a model's answer is: asked and not yet begun, being written, written, stopped part way, or failed. */
+/** The state of a model's answer: not yet started, in progress, complete, stopped before the end, or failed. */
 export type AnswerState = 'waiting' | 'streaming' | 'done' | 'stopped' | 'failed'
 
-/** The words an answer column says. */
+/** The words of an answer column. */
 export interface AnswerColumnWords extends Record<AnswerState, string> {
-    /** Said in the body before the first token. */
+    /** The text in the body before the first token. */
     first: string
     copy: string
     copied: string
@@ -32,9 +32,9 @@ export interface AnswerColumnWords extends Record<AnswerState, string> {
     remove: string
     /** The title of a failed answer, when no `problem` title is given. */
     failedTitle: string
-    /** The line over the model's thinking while it thinks. */
+    /** The line above the model's thinking while the model thinks. */
     thinking: string
-    /** The folded line over finished thinking, from its length in words. */
+    /** The folded line above the complete thinking, from its length in words. */
     thoughtFor: (words: number) => string
     usage: Partial<UsageLineWords>
     markdown: Partial<MarkdownWords>
@@ -50,55 +50,63 @@ const CHIP: Record<AnswerState, Status> = {
 }
 
 export interface AnswerColumnProps {
-    /** The model answering, drawn in the code face; any node, such as a select to change it. */
+    /** The model that answers, in the code face. It can be any node, such as a select to change the model. */
     model: ReactNode
-    /** A short fact under the model: its quantization and size, where it runs. */
+    /** A short fact under the model: its quantization and size, or where it runs. */
     detail?: ReactNode
     state: AnswerState
-    /** The answer so far, as markdown. */
+    /** The answer up to now, as markdown. */
     content: string
-    /** The model's thinking before its answer, as markdown: open while it is written, folded once the answer begins. */
+    /** The model's thinking before its answer, as markdown. It is open while the model writes it, and folds when the answer starts. */
     reasoning?: string
     /**
-     * Draws the images the answer and its thinking hold. Off by default: an image is its alt text and
-     * address as plain text, and nothing is fetched. On, every image address the model writes is
-     * fetched as it is drawn.
+     * Draws the images in the answer and in its thinking. Off by default: an image is its alt text and
+     * address as plain text, and the browser fetches nothing. When it is on, the browser fetches every image
+     * address that the model writes.
      */
     images?: boolean
     /**
-     * The schemes a link in the answer and its thinking may have to be live, as `Markdown` takes them,
-     * such as `['https']`; any other link is drawn as its words. `Markdown`'s safe schemes by default.
+     * The schemes that a link in the answer and its thinking needs to be live, as in `Markdown`. An example
+     * is `['https']`. Any other link shows as its text only. The default is `Markdown`'s safe schemes.
      */
     linkSchemes?: readonly string[]
-    /** Follows a link in the answer inside the app, as `Markdown` does: it stays in the page when this answers true. */
+    /** Follows a link in the answer inside the app, as `Markdown` does. If this returns true, the browser stays on the page. */
     onLink?: (href: string) => boolean
-    /** What the answer cost and how fast it came, under it; its count says so far while it streams. */
+    /** The cost and the speed of the answer, below it. While the answer streams, the count says "so far". */
     usage?: Omit<UsageLineProps, 'live' | 'words' | 'className'>
-    /** What went wrong, when `failed`, in a sentence. */
+    /** What went wrong, in a sentence, for the state `failed`. */
     problem?: ReactNode
-    /** Offers Stop while the answer is waited for or written. */
+    /** Adds Stop while the answer is waiting or in progress. */
     onStop?: () => void
-    /** Offers Run again once the answer has ended. */
+    /** Adds Run again after the answer ends. */
     onRetry?: () => void
-    /** Offers Remove, taking the column away. */
+    /** Adds Remove, which removes the column. */
     onRemove?: () => void
-    /** More buttons in the head, before the column's own. */
+    /** More buttons in the head, before the column's own buttons. */
     actions?: ReactNode
     className?: string
     words?: Partial<AnswerColumnWords>
 }
 
 /**
- * One model's answer to a prompt sent to several, as a column beside the others: the model in the
- * code face over a short fact, the answer's state as a chip, then the model's thinking when it
- * thinks (open while it is written, folded behind a line counting its words once the answer
- * begins), the answer in markdown with a caret where the next words land while it streams, and
- * its usage line pinned under it. The head offers Copy once something is written, Stop while the
- * answer is coming, Run again once it has ended and Remove, each when its handler is given. A failed answer says why; a stopped one keeps
- * what was written. The column fills the height it is given and its answer scrolls within it.
+ * The answer of one model to a prompt that goes to several models, as one column beside the others. From the
+ * top, the column shows:
  *
- * The answer is model output, so its images are off by default and drawn as their alt text and
- * address; `images` turns them on, and `linkSchemes` narrows which links are live.
+ * - the model in the code face, above a short fact
+ * - the state of the answer, as a chip
+ * - the model's thinking, if there is any
+ * - the answer in markdown, with a caret at its end while it streams
+ * - the usage line, fixed at the bottom
+ *
+ * The thinking is open while the model writes it. When the answer starts, it folds behind a line with its
+ * word count.
+ *
+ * The head has Copy when there is text, and Stop while the answer is in progress. It has Run again after the
+ * end, and Remove. Each of these needs its handler. A failed answer shows the reason, and a stopped answer
+ * keeps its text. The column fills the height of its box, and its answer scrolls inside it.
+ *
+ * The answer is model output, so its images are off by default and show as their alt text and address.
+ * `images` turns them on, and `linkSchemes` limits which links are live.
  */
 export function AnswerColumn({
     model,

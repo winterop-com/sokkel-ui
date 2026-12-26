@@ -5,14 +5,17 @@ import { historyKey, historyStep } from './use-graph-history.shared'
 
 export { historyKey, historyStep } from './use-graph-history.shared'
 
-/** A value with what it was before and what an undo took back. */
+/** A value with its earlier values and the values that an undo removed. */
 export interface HistoryState<T> {
     past: readonly T[]
     present: T
     future: readonly T[]
-    /** The group the last change belongs to; a change in the same group joins it rather than adding a step. */
+    /** The group of the last change. A change in the same group becomes part of it and adds no step. */
     group: string | null
-    /** Counts undos, redos and resets, so anything holding a copy of the value knows to take it again. */
+    /**
+     * The number of undos, redos and resets. Code that has a copy of the value can use it to know when to
+     * read the value again.
+     */
     revision: number
 }
 
@@ -22,22 +25,22 @@ export type HistoryAction<T> =
     | { type: 'redo' }
     | { type: 'reset'; value: T }
 
-/** What `useGraphHistory` gives back. */
+/** The result of `useGraphHistory`. */
 export interface GraphHistory<T> {
     value: T
     /**
-     * Changes the value as one step to undo. Every change made in the same task, such as the
-     * removal of several chosen nodes, is one step; so is a run of changes given the same `merge`
-     * key, such as the keystrokes typed into one field.
+     * Changes the value as one step to undo. All changes in the same task, such as when the user removes some
+     * chosen nodes, are one step. Changes in sequence with the same `merge` key, such as the keystrokes in
+     * one field, are also one step.
      */
     set: (update: T | ((current: T) => T), options?: { merge?: string }) => void
     undo: () => void
     redo: () => void
     canUndo: boolean
     canRedo: boolean
-    /** Starts over from `value`, with nothing to undo. */
+    /** Starts again from `value`, with nothing to undo. */
     reset: (value: T) => void
-    /** Changes on every undo, redo and reset: a form keyed on it shows the value they brought back. */
+    /** Changes on every undo, redo and reset. A form with this as its key shows the value that they restored. */
     revision: number
 }
 
@@ -46,7 +49,7 @@ function typing(target: EventTarget | null): boolean {
     return target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]') !== null
 }
 
-/** The keys of a press, as a keyboard event carries them. */
+/** The keys of a press, as in a keyboard event. */
 export interface HistoryKeyPress {
     key: string
     metaKey: boolean
@@ -56,10 +59,12 @@ export interface HistoryKeyPress {
 }
 
 /**
- * The undo and redo keys for a history kept elsewhere, such as the text a graph is drawn from:
- * Cmd or Ctrl with Z calls `undo`, and with Shift and Z, or Ctrl with Y, `redo`, anywhere on the
- * page but in a field, which keeps its own undo, or only within `scope` where it is given, so two
- * editors on one page each undo their own. Off while `enabled` is false.
+ * The undo and redo keys for a history that the app stores elsewhere, such as the text of a graph. Cmd or
+ * Ctrl with Z calls `undo`. Cmd or Ctrl with Shift and Z, or Ctrl with Y, calls `redo`.
+ *
+ * The keys work on the full page, but not in a field, which has its own undo. With `scope`, they work only in
+ * that element. Thus two editors on one page each undo their own changes. The keys are off while `enabled` is
+ * false.
  */
 export function useHistoryKeys(
     undo: () => void,
@@ -85,9 +90,9 @@ export function useHistoryKeys(
 }
 
 /**
- * The value an editor works on, with undo and redo. Cmd or Ctrl with Z undoes, and with Shift and
- * Z, or Ctrl with Y, redoes, unless `keys` is false or the key is pressed in a field, which keeps
- * its own undo; with `scope`, only for a key pressed within that element.
+ * The value of an editor, with undo and redo. Cmd or Ctrl with Z is undo. Cmd or Ctrl with Shift and Z, or
+ * Ctrl with Y, is redo. The keys are off when `keys` is false. They do not work in a field, which has its own
+ * undo. With `scope`, they work only in that element.
  */
 export function useGraphHistory<T>(
     initial: T,
@@ -97,12 +102,12 @@ export function useGraphHistory<T>(
         keys = true,
         scope,
     }: {
-        /** Earlier values to start with, oldest first, as when a document is reopened with its history. */
+        /** Earlier values at the start, with the oldest first, for example when a document opens again with its history. */
         past?: readonly T[]
-        /** The most steps kept to undo. */
+        /** The maximum number of steps to undo. */
         limit?: number
         keys?: boolean
-        /** The element the undo keys act within, such as the editor's own box; the whole page by default. */
+        /** The element in which the undo keys work, such as the box of the editor. The default is the full page. */
         scope?: RefObject<HTMLElement | null>
     } = {},
 ): GraphHistory<T> {

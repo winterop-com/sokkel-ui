@@ -12,30 +12,34 @@ export { ROOMY_STEPS, STEPS_SLIDE_LATER, stepStates } from './StepsSlide.shared'
 export type { StepsSlideLater, StepState } from './StepsSlide.shared'
 
 export interface StepsSlideProps {
-    /** The steps, in order, each a short line: "Fetch", "Transform", "Validate", "Upload". */
+    /** The steps in order, each a short line: "Fetch", "Transform", "Validate", "Upload". */
     items: readonly ReactNode[]
-    /** The slide's headline, over the steps. */
+    /** The headline of the slide, above the steps. */
     headline?: ReactNode
-    /** The small line over the headline, in the accent. */
+    /** The small line above the headline, in the accent color. */
     kicker?: ReactNode
     /**
-     * The current step, counted from 0, in place of the step of the deck slide it is drawn in; a
-     * deck slide showing it takes as many steps as it has items. Outside a deck and without it, every
-     * step shows and none is current.
+     * The current step, counted from 0, in place of the step of the deck slide that contains this. Such a
+     * deck slide needs as many steps as it has items. Outside a deck and without this prop, every step shows
+     * and none is current.
      */
     step?: number
-    /** How the steps after the current one are drawn: `dimmed` in their places by default, or `hidden` there until reached. */
+    /**
+     * The look of the steps after the current one: `dimmed` in their places (the default), or `hidden` until
+     * the slide gets to them.
+     */
     later?: StepsSlideLater
     className?: string
 }
 
 /**
- * A numbered list revealed a step at a time: each step's number in a square tile and its text large
- * beside it. The steps already taken show in full on a raised neutral tile, the current one's tile
- * is in the accent, and those still to come are dimmed, or hidden in their places with
- * `later="hidden"`, so the list never moves as it fills. It follows the step of the deck slide it is
- * drawn in, or `step`; past four steps it draws them a size down so up to seven still fit. The list
- * stands centered in the room the header leaves, the current step marked for a screen reader.
+ * A numbered list that shows one step at a time. Each step has its number in a square tile and large text
+ * beside it. The slide follows the step of the deck slide that contains it, or `step`.
+ *
+ * The earlier steps show in full on a raised neutral tile, and the tile of the current step has the accent
+ * color. The later steps are dimmed, or hidden in their places with `later="hidden"`, so the list never
+ * moves. With more than four steps, they are one size smaller, so that up to seven fit. The list is centered
+ * in the space below the header. The current step has a mark for a screen reader.
  */
 export function StepsSlide({ items, headline, kicker, step, later = 'dimmed', className }: StepsSlideProps) {
     const fromDeck = useSlideStep().step

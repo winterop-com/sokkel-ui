@@ -137,9 +137,13 @@ const SYNTAX: ProgramSyntax = {
 }
 
 /**
- * CQL as a CodeMirror stream parser: a single-quoted text is a string, a double-quoted or
- * backticked one is a name, a name followed by `(` is a function, a name after `.` is a member even
- * when it is spelled like a keyword, and `@2026-01-01` is a date.
+ * CQL as a CodeMirror stream parser. It reads these tokens:
+ *
+ * - text in single quotes is a string
+ * - text in double quotes or backticks is a name
+ * - a name before `(` is a function
+ * - a name after `.` is a member, also when it is spelled as a keyword
+ * - `@2026-01-01` is a date
  */
 export const cqlParser: StreamParser<ProgramState> & { name: string } = {
     name: 'cql',
@@ -152,7 +156,7 @@ export const cqlParser: StreamParser<ProgramState> & { name: string } = {
     },
 }
 
-/** CQL as a plugin's language: `language="cql"`, written as `text/cql`, `text/cql-expression` or `application/cql`. */
+/** CQL for a plugin: `language="cql"`, with the media type `text/cql`, `text/cql-expression` or `application/cql`. */
 export const cqlLanguage: PluginLanguage = {
     name: 'cql',
     language: cqlParser as StreamParser<unknown> & { name: string },

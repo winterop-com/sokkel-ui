@@ -9,30 +9,30 @@ import { DECK_PLAYER_PART, deckPlayerPlays } from './DeckPlayer.shared'
 
 export { DECK_PLAYER_PART, DECK_PLAYER_WORDS, deckPlayerPlays } from './DeckPlayer.shared'
 
-/** The words a deck player says, each with an English default. */
+/** The words of a deck player, each with an English default. */
 export interface DeckPlayerWords {
-    /** What a screen reader calls the narration's player. */
+    /** The name of the narration's player, for a screen reader. */
     narration: string
 }
 
 export interface DeckPlayerProps extends Omit<DeckProps, 'cues' | 'position' | 'onSeek' | 'foot' | 'words'> {
-    /** The narration's address: a recording the slides play to. */
+    /** The address of the narration, a recording that the slides follow. */
     src: string
-    /** The moments of the narration that move the deck, in order of their start. */
+    /** The moments of the narration that move the deck, in the order of their starts. */
     cues: readonly DeckCue[]
-    /** The narration's levels from start to end, each from 0 to 1, drawn as its scrubber. */
+    /** The levels of the narration from start to end, each from 0 to 1. They draw its scrubber. */
     waveform?: readonly number[]
-    /** The narration's length in seconds, when the app knows it: shown before it has loaded. */
+    /** The length of the narration in seconds, if the app knows it. It shows before the narration has loaded. */
     duration?: number
-    /** The deck's words and the narration's label. */
+    /** The words of the deck, and the label of the narration. */
     words?: Partial<DeckProps['words'] & DeckPlayerWords>
-    /** The narration player's own words. */
+    /** The words of the narration's player. */
     playerWords?: Partial<AudioPlayerWords>
 }
 
 /**
- * Where a media element is, in seconds: read on every animation frame while it plays and on every
- * seek while it stands; 0 without one.
+ * The position of a media element, in seconds. The hook reads it on every animation frame while the element
+ * plays, and on every seek while it is paused. Without an element, it is 0.
  */
 export function useMediaPosition(element: HTMLMediaElement | null): number {
     const [position, setPosition] = useState(0)
@@ -67,11 +67,12 @@ export function useMediaPosition(element: HTMLMediaElement | null): number {
 }
 
 /**
- * An explainer: a `Deck` playing to a narration, the same slides a talk is given from. The
- * narration plays through the core's `AudioPlayer` under the stage, in full screen too; the slide
- * and step showing are the cue's in force where it is, its captions show at the stage's foot, and
- * the deck's keys and buttons move it from cue to cue by seeking the narration. K plays and pauses
- * the narration while the deck has the keys, as video players take it.
+ * An explainer: a `Deck` that follows a narration, with the same slides as for a live talk. The narration
+ * plays through the `AudioPlayer` of the core package below the stage, also in full screen.
+ *
+ * The slide and the step are those of the current cue, and the captions of the narration are at the bottom of
+ * the stage. The keys and buttons of the deck move from cue to cue, with a seek in the narration. K plays and
+ * pauses the narration while the deck has the focus, as in video players.
  */
 export function DeckPlayer({ src, cues, waveform, duration, words: given, playerWords, ...deck }: DeckPlayerProps) {
     const { narration } = useWords(DECK_PLAYER_PART, given)

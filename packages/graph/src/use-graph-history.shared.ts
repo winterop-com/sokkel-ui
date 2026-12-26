@@ -1,6 +1,6 @@
 import type { HistoryState, HistoryAction, HistoryKeyPress } from './use-graph-history'
 
-/** One change to a history. A change that leaves the value as it was adds nothing. */
+/** One change to a history. A change that gives the same value adds nothing. */
 export function historyStep<T>(state: HistoryState<T>, action: HistoryAction<T>): HistoryState<T> {
     switch (action.type) {
         case 'set': {
@@ -42,7 +42,10 @@ export function historyStep<T>(state: HistoryState<T>, action: HistoryAction<T>)
     }
 }
 
-/** What a key press asks of a history: Cmd or Ctrl with Z undoes, with Shift and Z or Ctrl with Y redoes; null for anything else. */
+/**
+ * The action of a key press on a history. Cmd or Ctrl with Z is undo. Cmd or Ctrl with Shift and Z, or Ctrl
+ * with Y, is redo. The result is null for all other keys.
+ */
 export function historyKey(press: HistoryKeyPress): 'undo' | 'redo' | null {
     if (!(press.metaKey || press.ctrlKey) || press.altKey) return null
     const key = press.key.toLowerCase()

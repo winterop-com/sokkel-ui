@@ -21,7 +21,7 @@ const TONE: Record<BannerTone, string> = {
 
 const ICON: Record<BannerTone, typeof Info> = { critical: CircleAlert, warning: TriangleAlert, info: Info, good: CircleCheck }
 
-/** The words a banner says. */
+/** The words of a banner. */
 export interface BannerWords {
     dismiss: string
 }
@@ -30,9 +30,9 @@ export interface BannerProps {
     tone?: BannerTone
     icon?: ReactNode
     actions?: ReactNode
-    /** Whether it shows, held by the app; false draws nothing. */
+    /** Whether the banner shows, when the app controls it. With false, the component draws nothing. */
     open?: boolean
-    /** Called with false from its dismiss button, which it draws only when given this. */
+    /** Called with false from the dismiss button. The button shows only with this prop. */
     onOpenChange?: (open: boolean) => void
     className?: string
     words?: Partial<BannerWords>
@@ -40,11 +40,17 @@ export interface BannerProps {
 }
 
 /**
- * A strip across the top of a screen or the app for a state that holds until it changes: the
- * server is not answering, a read-only instance, a pending upgrade. One line where it fits; on a
- * phone the words wrap rather than lose what is needed to act, and the actions move under them.
- * A failed read of the page's own data is a `PageState`, one thing gone wrong beside what it is
- * about a `Problem`, a note about the content a `Callout`, and what an action just did a toast.
+ * A strip across the top of a screen or the app for a state that continues until it changes.
+ * Examples are a server that does not answer, a read-only instance and a pending upgrade. It is one
+ * line where that fits. On a phone the words wrap, so that no necessary text is lost, and the
+ * actions move below them.
+ *
+ * For other messages, use a different part:
+ *
+ * - for a failed read of the page's own data, a `PageState`
+ * - for one failure, beside the thing that it is about, a `Problem`
+ * - for a note about the content, a `Callout`
+ * - for the result of an action, a toast
  */
 export function Banner({ tone = 'info', icon, actions, open = true, onOpenChange, className, words: given, children }: BannerProps) {
     const words = useWords(BANNER_PART, given)

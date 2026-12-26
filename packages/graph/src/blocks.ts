@@ -2,49 +2,55 @@ import type { ComponentType } from 'react'
 
 import type { ChipHue, ChipTone } from '@winterop-com/sokkel-ui/Chip'
 
-/** A kind of step a pipeline can be built from, as a palette or a picker offers it. */
+/** One kind of step for a pipeline, as a palette or a picker shows it. */
 export interface PipelineBlock {
-    /** The block's key, drawn in the code face: the kind a step made from it carries. */
+    /** The key of the block, in the code face. It is the kind of a step made from the block. */
     kind: string
-    /** A human title; without one, the kind is the title. */
+    /** A title for people. The default title is the kind. */
     name?: string
     description?: string
-    /** The id of the group it is listed under. */
+    /** The id of the group that contains the block. */
     group: string
     icon?: ComponentType<{ className?: string }>
-    /** A short word at the row's end, such as what sort of block it is: plain words in a neutral chip, or a label in a tone or a category's hue. */
+    /**
+     * A short word at the end of the row, such as the type of block. A string shows in a neutral chip. An
+     * object gives the label a tone or the hue of a category.
+     */
     badge?: string | PipelineBlockBadge
-    /** Other words a search finds the block by. */
+    /** Other words by which a search finds the block. */
     keywords?: readonly string[]
 }
 
-/** A block's badge in a tone or a category's hue, as a chip wears it. */
+/** The badge of a block in a tone or the hue of a category, as on a chip. */
 export interface PipelineBlockBadge {
     label: string
-    /** Neutral by default. */
+    /** The default is neutral. */
     tone?: ChipTone
-    /** The hue of the block's category, from the chart palette or a kind color, worn in place of the tone: the same hue for every block of one category. */
+    /**
+     * The hue of the block's category, from the chart palette or a kind color, in place of the tone. Use the
+     * same hue for all blocks of one category.
+     */
     hue?: ChipHue
-    /** What pointing at the badge says. */
+    /** The text on hover over the badge. */
     title?: string
 }
 
-/** A block's badge as a label, a tone and a title; null when it has none. */
+/** The badge of a block as a label, a tone and a title, or null when it has none. */
 export function blockBadge(block: PipelineBlock): PipelineBlockBadge | null {
     const badge = typeof block.badge === 'string' ? { label: block.badge } : block.badge
     return badge === undefined || badge.label === '' ? null : badge
 }
 
-/** A heading blocks are listed under, in the order given. */
+/** A heading above a list of blocks. The groups show in the given order. */
 export interface BlockGroup {
     id: string
     label: string
 }
 
-/** The type a dragged block's kind travels under, from a palette to a canvas. */
+/** The data type under which a drag contains the kind of a block, from a palette to a canvas. */
 export const GRAPH_DRAG_TYPE = 'application/x-graph-item'
 
-/** Whether a block matches what was typed: every word found in its kind, name, description, badge or keywords. */
+/** Whether a block matches the typed text. Every word must be in its kind, name, description, badge or keywords. */
 export function blockMatches(block: PipelineBlock, query: string): boolean {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
     if (words.length === 0) return true
@@ -54,7 +60,10 @@ export function blockMatches(block: PipelineBlock, query: string): boolean {
     return words.every((word) => text.includes(word))
 }
 
-/** The blocks that match a query, under their groups in the groups' order; a group with none is left out. */
+/**
+ * The blocks that match a query, in their groups and in the order of the groups. A group without a match is
+ * not in the result.
+ */
 export function groupBlocks(
     blocks: readonly PipelineBlock[],
     groups: readonly BlockGroup[],

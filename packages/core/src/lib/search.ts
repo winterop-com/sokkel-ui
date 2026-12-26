@@ -4,50 +4,51 @@ import type { ReactNode } from 'react'
 import type { HighlightRange } from '../components/Highlight'
 import type { WordsPart } from './words'
 
-/** One thing a search found: a job, a person, a run, a file. */
+/** One result of a search: a job, a person, a run, a file. */
 export interface SearchResult {
     id: string
     title: string
-    /** The line under the title: where it lives, what it is, when it last changed. */
+    /** The line below the title: its place, its type, or the time of its last change. */
     detail?: string
     /** A quiet fact at the row's end, such as a state or a time. */
     meta?: string
-    /** The address of a small picture drawn before the title. */
+    /** The address of a small picture before the title. */
     thumbnail?: string
-    /** A picture drawn in the thumbnail's place, such as a drawn cover or a placeholder made from the record. */
+    /** A picture in place of the thumbnail, such as a drawn cover or a placeholder made from the record. */
     artwork?: ReactNode
-    /** Draws the thumbnail or the artwork round, as a person's picture. */
+    /** Makes the thumbnail or the artwork round, as for the picture of a person. */
     round?: boolean
-    /** An icon before the title where there is no thumbnail. */
+    /** An icon before the title when there is no thumbnail. */
     icon?: LucideIcon
-    /** The spans of the title to mark; the query's words wherever they occur in it otherwise. */
+    /** The parts of the title to mark. The default is each place in it with a word of the query. */
     matches?: readonly HighlightRange[]
-    /** The result's value for each of the app's facets, such as `{ project: 'harbor' }`. */
+    /** The value of the result for each facet of the app, such as `{ project: 'harbor' }`. */
     facets?: Readonly<Record<string, string>>
 }
 
-/** The results of one kind, under that kind's heading. */
+/** The results of one kind, below the heading of that kind. */
 export interface SearchGroup {
-    /** The kind's key, the value the kind facet filters on: `jobs`, `people`. */
+    /** The key of the kind, which is also its value in the kind facet: `jobs`, `people`. */
     kind: string
-    /** The kind's heading: Jobs, People. */
+    /** The heading of the kind: Jobs, People. */
     title: string
     results: readonly SearchResult[]
-    /** How many of this kind match in all, when more match than are listed. */
+    /** The total number of matches of this kind, when it is more than the number in the list. */
     total?: number
 }
 
 /**
- * Answers a query with its results grouped by kind, at once or as a promise. The signal aborts
- * when a newer query replaces this one, so an app can cancel its own request.
+ * Returns the results for a query, grouped by kind, immediately or as a promise. The signal aborts when a newer query
+ * replaces this one, so that an app can cancel its own request.
  */
 export type SearchSource = (query: string, signal: AbortSignal) => readonly SearchGroup[] | Promise<readonly SearchGroup[]>
 
 /**
- * Where a search for `query` stands: not asked, waiting, answered, or failed. Groups belong to the
- * query they answer: `done` holds the query's own and `failed` none, while `loading` holds only an
- * earlier query's, kept so the list does not jump while the answer comes, to be drawn as stale and
- * never opened.
+ * The state of a search for `query`: idle, loading, done, or failed. The groups belong to the query that they answer.
+ *
+ * - `done` holds the groups of the query itself, and `failed` holds none.
+ * - `loading` holds only the groups of an earlier query, so that the list does not jump during the wait. Draw them as
+ *   stale, and never open them.
  */
 export type SearchState =
     | { state: 'idle'; query: string; groups: readonly SearchGroup[] }
@@ -55,34 +56,36 @@ export type SearchState =
     | { state: 'done'; query: string; groups: readonly SearchGroup[] }
     | { state: 'failed'; query: string; groups: readonly SearchGroup[]; reason: string }
 
-/** A search not asked yet. */
+/** A search without a query. */
 export const SEARCH_IDLE: SearchState = { state: 'idle', query: '', groups: [] }
 
 /**
- * What a search held so far stands as for `query`: itself when it is about that query, or else the
- * query loading with the held groups kept as stale. So an older query's results, or a failure's,
- * never stand as the query's own, not even while the next ask waits out the pause in typing.
- * `asking` is the step as the query is asked: it keeps only an answer the query already has.
+ * The state for `query` from the state `held`. If `held` is about that query, it is the result. If not, the query is
+ * loading, and the groups from `held` stay as stale. Thus the results of an older query, or of a failure, never show as
+ * those of the query. This also applies during the pause in the typing.
+ *
+ * `asking` is true at the moment when the query is sent. Then `held` stays only if it already has the results of the
+ * query.
  */
 export function searchFor(held: SearchState, query: string, asking = false): SearchState {
     return held.query === query && (!asking || held.state === 'done') ? held : { state: 'loading', query, groups: held.groups }
 }
 
-/** How a list of a search's results draws its wait. */
+/** How a list of search results shows its wait. */
 export interface SearchWait {
-    /** An earlier query's results stand for the one waited on: out of reach, so none opens as the new query's. */
+    /** The results are from an earlier query. The user cannot open them, so none opens as a result of the new query. */
     stale: boolean
-    /** The list says it is searching: the wait is slow and nothing earlier is listed. */
+    /** The list says that it searches: the wait is slow and there are no earlier results in the list. */
     searching: boolean
-    /** The earlier results are dimmed: the wait is slow and they are listed. */
+    /** The earlier results are dim: the wait is slow and they are in the list. */
     dimmed: boolean
 }
 
 /**
- * How a list draws where its search stands, given whether the wait has run `wait-shown` (`slow`).
- * An earlier query's results go out of reach the moment the next query waits, but the wait is shown
- * only once it is slow: then the list says it is searching where nothing is listed, and dims what
- * is. An answer that comes sooner draws neither, so a quick search never flickers.
+ * How a list shows the state of its search. `slow` tells whether the wait was `wait-shown` long. The user cannot open
+ * the results of an earlier query from the moment when the next query waits. But the list shows the wait only when it
+ * is slow. It then says that it searches when it is empty, or dims its results. If the results arrive before that, the
+ * list shows neither, so a quick search never flickers.
  */
 export function searchWait(state: SearchState, slow: boolean): SearchWait {
     const stale = state.state === 'loading'
@@ -90,14 +93,14 @@ export function searchWait(state: SearchState, slow: boolean): SearchWait {
     return { stale, searching: stale && slow && !listed, dimmed: stale && slow && listed }
 }
 
-/** A result in the order the keyboard moves through them, with its group and its place in the list. */
+/** A result with its group and its place in the list, in the order in which the keyboard moves through them. */
 export interface SearchEntry {
     group: SearchGroup
     result: SearchResult
     index: number
 }
 
-/** The groups' results in one list, in the order they are drawn, skipping empty groups. */
+/** The results of the groups in one list, in the order on the screen, without the empty groups. */
 export function searchEntries(groups: readonly SearchGroup[]): SearchEntry[] {
     const entries: SearchEntry[] = []
     for (const group of groups) {
@@ -106,13 +109,13 @@ export function searchEntries(groups: readonly SearchGroup[]): SearchEntry[] {
     return entries
 }
 
-/** The words of a query, lower-cased, without repeats; a word inside another is dropped. */
+/** The words of a query in lower case, without repeats. A word inside another word is left out. */
 export function queryWords(query: string): string[] {
     const words = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
     return words.filter((word) => !words.some((other) => other !== word && other.includes(word)))
 }
 
-/** Where a term occurs in a text, every time and in any case, for `Highlight`; a blank term occurs nowhere. */
+/** Every place of a term in a text, in upper or lower case, for `Highlight`. A blank term gives no place. */
 export function literalRanges(text: string, term: string): HighlightRange[] {
     const needle = term.trim().toLowerCase()
     if (needle === '') return []
@@ -123,21 +126,21 @@ export function literalRanges(text: string, term: string): HighlightRange[] {
     return ranges
 }
 
-/** Where the query's words occur in a text, in any case, for `Highlight`. */
+/** Every place of the words of a query in a text, in upper or lower case, for `Highlight`. */
 export function queryRanges(text: string, query: string): HighlightRange[] {
     return queryWords(query)
         .flatMap((word) => literalRanges(text, word))
         .sort((a, b) => a.start - b.start)
 }
 
-/** What a key does in a search's list: move the highlight, open the highlighted entry, or close the list. */
+/** The effect of a key in the list of a search: move the highlight, open the highlighted entry, or close the list. */
 export type SearchKeyAction = { type: 'move'; index: number } | { type: 'open'; index: number } | { type: 'close' }
 
 /**
- * What a key pressed in the search field does, given the highlighted entry (-1 for none) and the
- * number of entries. The arrows move and stop at the first and last entries, as every list of
- * choices does, Home and End jump to them, Enter opens the highlighted entry, and Escape closes the list. Any other key, or a move with nothing
- * listed, does nothing here.
+ * The effect of a key in the search field, from the highlighted entry (-1 for none) and the number of entries. The
+ * arrows move and stop at the first and last entries, as in every list of choices. Home and End go to the first and the
+ * last. Enter opens the highlighted entry, and Escape closes the list. Any other key, or a move in an empty list, has
+ * no effect here.
  */
 export function searchKey(key: string, highlighted: number, count: number, open: boolean): SearchKeyAction | null {
     if (key === 'Escape') return open ? { type: 'close' } : null
@@ -158,25 +161,28 @@ export function searchKey(key: string, highlighted: number, count: number, open:
     }
 }
 
-/** One value of a facet with how many results carry it. */
+/** One value of a facet with the number of its results. */
 export interface SearchFacetValue {
     value: string
-    /** What the value is called; the value itself otherwise. */
+    /** The label of the value. The default is the value itself. */
     label?: string
     count: number
 }
 
-/** A facet the results page filters by: the kind, or one of the app's, such as the project. */
+/** A facet that filters the results page: the kind, or one from the app, such as the project. */
 export interface SearchFacet {
     id: string
     title: string
     values: readonly SearchFacetValue[]
 }
 
-/** The facet a results page builds from the groups themselves: one value per kind, counted by its total. */
+/**
+ * The facet that a results page builds from the groups themselves. It has one value for each kind, with the total of
+ * the kind as its count.
+ */
 export const KIND_FACET = 'kind'
 
-/** The values chosen in each facet, by the facet's id; a facet with none chosen keeps every result. */
+/** The chosen values in each facet, by the id of the facet. A facet without a choice keeps every result. */
 export type SearchChosen = Readonly<Record<string, readonly string[]>>
 
 /** Whether a result in a group is kept by the chosen facet values. */
@@ -188,7 +194,7 @@ function kept(group: SearchGroup, result: SearchResult, chosen: SearchChosen, sk
     })
 }
 
-/** The groups narrowed to the results the chosen facet values keep, dropping groups left empty. */
+/** Filters the groups to the results that match the chosen facet values, and drops the empty groups. */
 export function filterGroups(groups: readonly SearchGroup[], chosen: SearchChosen): SearchGroup[] {
     if (Object.values(chosen).every((values) => values.length === 0)) return groups.filter((group) => group.results.length > 0)
     return groups
@@ -199,20 +205,20 @@ export function filterGroups(groups: readonly SearchGroup[], chosen: SearchChose
         .filter((group) => group.results.length > 0)
 }
 
-/** The words the facets `countFacets` makes say: the kind facet's title, unless it is given one. */
+/** The words of the facets from `countFacets`: the title of the kind facet, unless the app gives one. */
 export interface FacetWords {
     kind: string
 }
 
 export const FACET_WORDS: FacetWords = { kind: 'Kind' }
 
-/** Where a catalog holds the words of the facets `countFacets` makes. */
+/** Where a catalog holds the words of the facets from `countFacets`. */
 export const FACET_PART: WordsPart<FacetWords> = { id: 'facet', words: FACET_WORDS }
 
 /**
- * Counts the facets over results held in the browser: the kind, then each of `facets` (id and
- * title), each value counted under the choices made in the other facets, so a count says what
- * choosing that value would show. An app whose server counts gives its facets to the page instead.
+ * Counts the facets for results in the browser: the kind, and then each of `facets` (id and title). The count of a
+ * value follows the choices in the other facets. Thus a count tells how many results the choice of that value shows. An
+ * app with counts from its server gives its facets to the page itself.
  */
 export function countFacets(
     groups: readonly SearchGroup[],
@@ -244,7 +250,7 @@ export function countFacets(
     return [kind, ...own]
 }
 
-/** The chosen values with one value of one facet turned on or off. */
+/** The chosen values after one value of one facet is turned on or off. */
 export function toggleChosen(chosen: SearchChosen, facet: string, value: string): SearchChosen {
     const values = chosen[facet] ?? []
     return { ...chosen, [facet]: values.includes(value) ? values.filter((other) => other !== value) : [...values, value] }

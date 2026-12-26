@@ -29,5 +29,5 @@ export const COMMENT_THREAD_MESSAGES: WordMessages<CommentThreadWords> = {
 
 export const COMMENT_COMPOSER_WORDS: CommentComposerWords = { placeholder: 'Add a comment', submit: 'Comment', cancel: 'Cancel' }
 
-/** Where a catalog holds a comment thread's composer's words. */
+/** Where a catalog holds the words of the composer in a comment thread. */
 export const COMMENT_COMPOSER_PART: WordsPart<CommentComposerWords> = { id: 'commentComposer', words: COMMENT_COMPOSER_WORDS }

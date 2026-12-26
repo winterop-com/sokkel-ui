@@ -5,28 +5,31 @@ import { useContext, useLayoutEffect, useRef, type RefObject } from 'react'
 import { ShellScroller } from '../components/shell-context'
 import { followScroll } from '../lib/scroll-memory'
 
-/** What `useScrollMemory` waits for. */
+/** The options for how `useScrollMemory` waits for the content. */
 export interface ScrollMemoryOptions {
-    /** Whether the scroller holds what it scrolls yet; the place is put back once it does. On unless given. */
+    /** Whether the scroller already has its content. The hook restores the place after that. On by default. */
     ready?: boolean
-    /** How long, in milliseconds, the place waits for what the scroller holds to load; ten seconds unless given. */
+    /** How long the hook waits for the content to load, in milliseconds. The default is ten seconds. */
     wait?: number
 }
 
 /**
- * Keeps where a scroller is left under `key` for the session, and puts it back there when a screen
- * with the same key returns: back to a list is back where it was left, and a key never left starts
- * at the top. The place is noted as the scroller moves, so it is right even once the scroller holds
- * the next screen, and kept in session storage, so a reload finds it, or in memory where storage is
- * refused.
+ * Keeps the position of a scroller under `key` for the session, and restores it when a screen with
+ * the same key returns. Thus a user who goes back to a list finds the same place. A key without a
+ * stored position starts at the top.
  *
- * `ref` is the scroller; without one it is the content of the `Shell` around, the one thing that
- * scrolls there. While what it scrolls is still loading, the place is put back as it grows, until
- * it is reached, the person scrolls, or `wait` runs out. It counts as grown when anything below it
- * changes, so a page of fixed height whose rows load after it is drawn finds its place too;
- * `ready: false` holds it back until the rows are there. What it held being dropped later, `ready`
- * turning false again as a search reloads them, notes where it stands then, so the rows that come
- * start at the top rather than at the place left before.
+ * The hook stores the position while the scroller moves, so it is correct also after the scroller
+ * holds the next screen. It uses the session storage, so a reload finds the position. If the
+ * browser refuses that storage, it uses memory.
+ *
+ * `ref` is the scroller. Without it, the scroller is the content of the `Shell` around the
+ * component. While the content loads, the hook restores the position as the content grows. It stops
+ * when it reaches the position, when the person scrolls, or when `wait` ends. Any change in the
+ * content counts as growth, so this also works for a page of fixed height whose rows load later.
+ *
+ * `ready: false` holds the position until the rows are there. If `ready` becomes false again later,
+ * such as when a search loads the rows again, the hook stores the position of that moment. Thus the
+ * new rows start at the top, and not at the earlier position.
  */
 export function useScrollMemory(key: string, ref?: RefObject<HTMLElement | null>, { ready = true, wait }: ScrollMemoryOptions = {}): void {
     const shell = useContext(ShellScroller)

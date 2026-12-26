@@ -12,28 +12,28 @@ export { MENTION_PART, MENTION_WORDS } from './Mentions.shared'
 
 export type { MentionPerson } from '../lib/mentions'
 
-/** The app's search for people to mention, run for each query typed after an `@`. */
+/** The app's search for people to mention. It runs for each query that a person types after an `@`. */
 export type MentionSearch = (query: string, context: { signal: AbortSignal }) => Promise<readonly MentionPerson[]>
 
-/** How a composer suggests people as an `@` is typed. */
+/** How a composer suggests people when a person types an `@`. */
 export interface ComposerMentions {
-    /** The people to suggest: a list matched by name and handle as it is typed, or the app's own search. */
+    /** The people to suggest. It is a list, which the composer searches by name and handle during typing, or the app's own search. */
     people: readonly MentionPerson[] | MentionSearch
-    /** Hears the ids of the people the text mentions, each once, as they change. */
+    /** Called with the ids of the people in the text's mentions, each only once, when they change. */
     onMentionedChange?: (ids: string[]) => void
-    /** How many suggestions show at once; 8 by default. */
+    /** The maximum number of suggestions that show at one time. The default is 8. */
     limit?: number
-    /** Opens the suggestions for a mention the text ends with on the first render, for a still view of them. */
+    /** Opens the suggestions on the first render for a mention at the end of the text, for a static view of them. */
     defaultOpen?: boolean
 }
 
-/** The words the suggestions say. */
+/** The words of the suggestions. */
 export interface MentionWords {
     /** The list's name for a screen reader. */
     label: string
-    /** Said when no one matches what is typed. */
+    /** The text when nobody matches the typed text. */
     empty: string
-    /** Said while the app's search answers. */
+    /** The text while the app's search runs. */
     searching: string
 }
 

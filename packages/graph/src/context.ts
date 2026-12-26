@@ -46,21 +46,21 @@ export interface GraphBox {
 }
 
 /**
- * What moves the view of a canvas: what its zoom buttons do, for a toolbar of the app's, and where
- * things stand on it, for placing what the app adds.
+ * The controls of a canvas's view, for a toolbar of the app. They do the same as the zoom buttons. They also
+ * give the positions on the canvas, so that the app can put its own items there.
  */
 export interface GraphControls {
     zoomIn: () => void
     zoomOut: () => void
-    /** Fits the whole graph, and keeps it fitted again as it changes. */
+    /** Fits the full graph, and fits it again when it changes. */
     fit: () => void
-    /** The canvas has nothing on it to zoom or fit. */
+    /** Whether the canvas has nothing to zoom or fit. */
     empty: boolean
-    /** Which way the graph runs, so a box the app adds after another goes on the side its edges leave from. */
+    /** The direction of the graph. With it, the app can put a new box on the side where the edges leave the box before it. */
     direction: GraphDirection
-    /** Where a node's box stands as drawn, in the graph's pixels, or null for a node not on the canvas. */
+    /** Gives the box of a node as drawn, in the graph's pixels, or null for a node that is not on the canvas. */
     nodeBox: (id: string) => GraphBox | null
-    /** A point on the screen, such as a pointer's, as a point in the graph's coordinates. */
+    /** Changes a point on the screen, such as that of the pointer, into a point in the graph's coordinates. */
     toGraph: (point: { clientX: number; clientY: number }) => GraphPoint
 }
 

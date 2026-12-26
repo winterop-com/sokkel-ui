@@ -12,7 +12,7 @@ import { DOCK_PART } from './Dock.shared'
 
 export { DOCK_PART, DOCK_WORDS } from './Dock.shared'
 
-/** The words a dock says. */
+/** The words of a dock. */
 export interface DockWords {
     fold: string
     unfold: string
@@ -20,58 +20,64 @@ export interface DockWords {
 }
 
 export interface DockProps extends Omit<ComponentProps<'section'>, 'title' | 'children' | 'ref' | 'style' | 'defaultValue'> {
-    /** The dock's title, in its head bar; with `tabs` the tabs stand in its place. */
+    /** The dock's title, in its head bar. With `tabs`, the tabs replace the title. */
     title?: ReactNode
-    /** The dock's tabs, drawn as a pane's tab strip (`PaneTabs`) in its head bar, each with the content it shows. */
+    /** The dock's tabs, each with the content that it shows. The head bar draws them as a pane's tab strip (`PaneTabs`). */
     tabs?: readonly PaneTab[]
-    /** The shown tab, held from outside with `onValueChange`. */
+    /** The shown tab, when the app controls it with `onValueChange`. */
     value?: string
-    /** The tab shown at the start when `value` is not given: the first unless it says otherwise. */
+    /** The tab shown at the start when `value` is not given. The default is the first tab. */
     defaultValue?: string
     onValueChange?: (id: string) => void
-    /** With `tabs`: draws the strip's add button, which calls it. */
+    /** With `tabs`: draws the strip's add button. A press on the button calls it. */
     onAdd?: () => void
     /** With `tabs`: closes a closable tab. */
     onRemove?: (id: string) => void
     /** With `tabs`: dropdown menu items for the dock, behind the strip's more button. */
     menu?: ReactNode
     tools?: ReactNode
-    /** A row under the head bar, held while the content scrolls: filters that need more room than the head has. */
+    /** A row under the head bar that does not scroll with the content. Use it for filters that need more room than the head has. */
     bar?: ReactNode
     open?: boolean
     onOpenChange?: (open: boolean) => void
-    /** A CSS height the dock starts at and returns to, when `defaultSize` is not given. */
+    /** The CSS height that the dock starts at and returns to, when `defaultSize` is not given. */
     height?: string
-    /** The height in pixels, held from outside with `onSizeChange`. */
+    /** The height in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the top edge drags to resize the dock. */
+    /** Whether a person can drag the top edge to resize the dock. */
     resizable?: boolean
     minSize?: number
     maxSize?: number
-    /** The height in pixels the dock starts at and a double click on the edge returns to: 256 unless `height` is given. */
+    /**
+     * The height in pixels that the dock starts at. A double click on the edge returns to it. The
+     * default is 256 unless `height` is given.
+     */
     defaultSize?: number
     className?: string
     words?: Partial<DockWords>
-    /** The content under the head; with `tabs`, what shows while the shown tab has no content of its own. */
+    /** The content under the head. With `tabs`, it shows while the shown tab has no content of its own. */
     children?: ReactNode
 }
 
 /**
- * A panel along the bottom of the content, for a log, a terminal or a result: a head bar with the
- * title, tools and a fold control, and its content scrolling under it. Folded, only the head bar
- * shows.
+ * A panel along the bottom of the content, for a log, a terminal or a result. It has a head bar
+ * with the title, tools and a fold control. Its content scrolls under the head bar. When the dock
+ * is folded, only the head bar shows.
  *
- * With `tabs` the head bar is a pane's tab strip at the bottom (`PaneTabs`), the tabs in the title's
- * place and the tools and fold control at its end, and the content is the shown tab's, as their
- * tabpanel. Left to itself it holds the shown tab, starting at `defaultValue` or the first; `value`
- * with `onValueChange` holds it from outside. `onAdd`, `onRemove` and `menu` are the strip's.
+ * With `tabs`, the head bar is a pane's tab strip at the bottom (`PaneTabs`). The tabs replace the
+ * title, and the tools and the fold control are at the strip's end. The content is that of the
+ * shown tab, as its tabpanel. Without `value`, the dock keeps the shown tab itself and starts at
+ * `defaultValue` or the first tab. With `value` and `onValueChange`, the app controls the shown
+ * tab. `onAdd`, `onRemove` and `menu` are those of the strip.
  *
- * While open, its top edge drags to resize it, and a double click on the edge puts it back. Left
- * to itself it holds its own height, starting at `defaultSize`, or at `height` when that is given
- * alone; `size` with `onSizeChange` holds it from outside, and `resizable={false}` keeps it fixed.
- * Its head wraps when its tools need more room than one line, `bar` adds a row of its own under the
- * head for filters, and the section takes the rest of a section's props, an `aria-label` among them.
+ * While the dock is open, a person can drag its top edge to resize it. A double click on the edge
+ * resets the height. Without `size`, the dock keeps its own height. It starts at `defaultSize`, or
+ * at `height` when only that is given. With `size` and `onSizeChange`, the app controls the height.
+ * `resizable={false}` keeps the height fixed.
+ *
+ * The head wraps when its tools need more room than one line. `bar` adds a row under the head for
+ * filters. The section takes all other props of a section, such as an `aria-label`.
  */
 export function Dock({
     title,

@@ -20,27 +20,27 @@ import { FILTER_CHIP_PART, saidOptions } from './FilterChip.shared'
 
 export { FILTER_CHIP_MESSAGES, FILTER_CHIP_PART, FILTER_CHIP_WORDS, saidOptions } from './FilterChip.shared'
 
-/** One value a filter can take. */
+/** One value that a filter can have. */
 export interface FilterOption {
     value: string
-    /** Said in the menu and on the chip, and matched by the menu's search; the value itself when absent. */
+    /** The text in the menu and on the chip, which the menu's search also uses. Without it, the value itself is the text. */
     label?: string
-    /** Drawn before the label in the menu, such as a status dot or an avatar. */
+    /** The icon before the label in the menu, such as a status dot or an avatar. */
     icon?: ReactNode
-    /** Drawn as the menu row in place of the icon and label, such as a colored label. */
+    /** The menu row to draw in place of the icon and label, such as a colored label. */
     row?: ReactNode
 }
 
 export interface FilterChipWords {
     /** The remove button's label. */
     clear: (facet: string) => string
-    /** The single-choice menu's first row, which unsets the filter. */
+    /** The first row of the single-choice menu, which clears the filter. */
     any: string
-    /** Said after the first label when more than two are chosen: `failed +2`. */
+    /** The text after the first label when more than two are chosen: `failed +2`. */
     more: (count: number) => string
-    /** The search box over a long menu. */
+    /** The search field over a long menu. */
     search: string
-    /** Said when the search matches no value. */
+    /** The text when the search matches no value. */
     empty: string
 }
 
@@ -57,38 +57,38 @@ function focusMarked(popup: { current: HTMLElement | null }) {
 
 export interface FilterChipProps {
     facet: string
-    /** How the filter compares, said in the quiet ink between the facet and the value: `is`, `at least`. */
+    /** How the filter compares, such as `is` or `at least`. The chip shows it in the quiet ink between the facet and the value. */
     operator?: ReactNode
-    /** What the chip says it is set to, in place of the chosen labels; unset when absent and nothing is chosen. */
+    /** The value that the chip shows, in place of the chosen labels. Without it, and with no chosen value, the chip is not set. */
     value?: ReactNode
-    /** The facet's values, which give the chip its own menu. */
+    /** The facet's values. With them, the chip has its own menu. */
     options?: readonly FilterOption[]
-    /** Whether several values can be chosen at once. */
+    /** Whether a person can choose more than one value. */
     multiple?: boolean
-    /** A search box over the menu's values, matching their labels; on past eight values. */
+    /** Shows a search field over the menu's values, which searches in their labels. The default is on for more than eight values. */
     search?: boolean
-    /** The chosen values, held by the app; at most one without `multiple`. */
+    /** The chosen values, when the app controls them. Without `multiple`, there is a maximum of one. */
     selected?: readonly string[]
-    /** The chosen values the chip starts from when it holds them itself. */
+    /** The chosen values at the start, when the chip keeps them itself. */
     defaultSelected?: readonly string[]
     onSelectedChange?: (selected: string[]) => void
     /**
-     * The order of the chosen values, in `onSelectedChange` and on the chip: the options' order, or
-     * `picked`, the order they were ticked in.
+     * The order of the chosen values, in `onSelectedChange` and on the chip. `options` is the order
+     * of the options, and `picked` is the order in which a person chose them.
      */
     order?: 'options' | 'picked'
     /**
-     * What a press opens in a popover under the chip, in place of a menu of options: the app's own
-     * editor of the filter. A field in it marked `data-autofocus` takes focus as it opens.
+     * The app's own editor of the filter. A press opens it in a popover under the chip, in place of
+     * a menu of options. A field in it with `data-autofocus` gets the focus when it opens.
      */
     editor?: ReactNode
-    /** The editor's accessible name; the facet by default. */
+    /** The editor's accessible name. The default is the facet. */
     editorLabel?: string
-    /** Holds the menu or the editor open or shut. */
+    /** Keeps the menu or the editor open or closed. */
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
-    /** Called on a press when the chip has neither options nor an editor of its own. */
+    /** Called on a press when the chip has no options and no editor. */
     onOpen?: () => void
     onClear?: () => void
     icon?: ReactNode
@@ -97,25 +97,27 @@ export interface FilterChipProps {
 }
 
 /**
- * One filter in a toolbar: the facet it filters on, how it compares, and what it is set to.
+ * One filter in a toolbar: the facet that it filters on, how it compares, and its value.
  *
- * Unset, it reads as an offer: the facet and a chevron, on the field's ground with a solid edge
- * and the ordinary ink, so it is plainly a control. Set, it says the value in the full ink on
- * the accent's wash, and carries a remove button.
+ * A chip without a value shows the facet and a chevron. It has a field's background, a solid edge
+ * and the normal ink, so that it clearly is a control. A chip with a value shows the value in the
+ * full ink on the accent's light tint, and has a remove button.
  *
- * Given `options`, it owns its menu: pressing it opens the facet's values, one to pick (headed by
- * Any, which unsets it) or several to tick with `multiple`, and the chip says what is chosen. Past
- * eight values, or with `search`, the menu holds a search box that narrows the values as it is
- * typed in. The choice is held by the app through `selected`, or by the chip from
- * `defaultSelected`. Given an `editor` instead, a press opens it in a popover under the chip, as
- * `FilterBar` opens a filter's operator and value. With neither, pressing it calls `onOpen` and the
- * app opens what it likes.
+ * With `options`, the chip has its own menu. A press opens the facet's values, and the chip shows
+ * the chosen ones. A person picks one value, and the first row, Any, clears it. With `multiple`, a
+ * person can pick more than one value. With more than eight values, or with `search`, the menu has
+ * a search field that filters the values during typing. The app controls the choice through
+ * `selected`, or the chip keeps it from `defaultSelected`.
  *
- * The chip keeps its label on one line and never shrinks in a row of filters; a long value ends
- * in an ellipsis, and the remove button keeps its width.
+ * With an `editor`, a press opens it in a popover under the chip, as `FilterBar` does for a
+ * filter's operator and value. With no options and no editor, a press calls `onOpen`, and the app
+ * decides what to open.
  *
- * Keyboard focus on the face rings the whole chip, outside its edge, as a button's ring; on the
- * remove button, the ring is drawn inside the button.
+ * The chip keeps its label on one line and never shrinks in a row of filters. A long value ends in
+ * an ellipsis, and the remove button keeps its width.
+ *
+ * When the chip's main button has the keyboard focus, the ring is around the full chip, outside its
+ * edge, as for a button. When the remove button has the focus, the ring is inside that button.
  */
 export function FilterChip({
     facet,

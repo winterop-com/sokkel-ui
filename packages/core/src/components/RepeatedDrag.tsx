@@ -9,10 +9,11 @@ import { SortableGrip, SortableGroup, SortableItem } from './Sortable'
 export type RepeatedDragProps = DragDropProps
 
 /**
- * One drag scope over a form whose repeated groups put their rows in order by drag: inside it, each
- * row of a `RepeatedGroup` with `onMove`, `SchemaForm`'s lists among them, has a grip that drags it
- * and moves it with the arrow keys. Its handlers hear every drag in the scope, as a `DragDrop`'s do.
- * A group outside one moves its rows by its Move buttons alone, and never loads the drag engine.
+ * One drag area for a form in which a person can drag the rows of the repeated groups into another
+ * order. Inside it, each row of a `RepeatedGroup` with `onMove` has a grip, also in the lists of
+ * `SchemaForm`. The grip drags the row, and moves it with the arrow keys. The handlers get every
+ * drag in the area, as those of a `DragDrop` do. A group outside a `RepeatedDrag` moves its rows
+ * only with its Move buttons, and never loads the drag engine.
  */
 export function RepeatedDrag({ children, ...props }: RepeatedDragProps) {
     const outer = useContext(DragPartsContext)

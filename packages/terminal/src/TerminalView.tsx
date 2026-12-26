@@ -19,26 +19,26 @@ import { TERMINAL_VIEW_PART } from './TerminalView.shared'
 
 export { TERMINAL_VIEW_PART, TERMINAL_VIEW_WORDS } from './TerminalView.shared'
 
-/** A terminal's size in character cells. */
+/** The size of a terminal in character cells. */
 export interface TerminalSize {
     cols: number
     rows: number
 }
 
-/** What an app does to a terminal from outside: write the bytes its connection brings, and the rest. */
+/** The functions of a terminal for the app, such as to write the bytes from its connection. */
 export interface TerminalHandle {
     /**
-     * Writes output, with its escape sequences, as a program writes to its terminal. `done` is
-     * called once the terminal has parsed it, so an app can hold its connection back while output
-     * waits, as a fast stream needs.
+     * Writes output with its escape sequences, as a program writes to its terminal. The terminal calls `done`
+     * after it has parsed the output. For a fast stream, an app can use this to stop its connection while
+     * output waits.
      */
     write: (data: string | Uint8Array, done?: () => void) => void
-    /** Clears the scrollback and the screen but the cursor's line, as Ctrl+L does in a shell. */
+    /** Clears the scrollback and the screen, but not the line of the cursor, as Ctrl+L does in a shell. */
     clear: () => void
-    /** Clears everything and puts the terminal back as it started. */
+    /** Clears everything, and sets the terminal back to its state at the start. */
     reset: () => void
     focus: () => void
-    /** The text in the scrollback and on the screen, a line wrapped to the width joined back into one. */
+    /** Gives the text in the scrollback and on the screen. A line that wrapped at the width is one line again. */
     text: () => string
     size: () => TerminalSize
 }
@@ -52,26 +52,32 @@ export interface TerminalViewWords {
 
 export interface TerminalViewProps {
     ref?: Ref<TerminalHandle>
-    /** Keystrokes and paste, as the bytes to send to the program on the other end. */
+    /** Called with keystrokes and pasted text, as the bytes for the program on the other end. */
     onData?: (data: string) => void
-    /** The size in cells, once it is first known and whenever the box it fills changes. */
+    /** Called with the size in cells, when it is first known and each time that the box changes. */
     onResize?: (size: TerminalSize) => void
-    /** The title a program set with an escape sequence. */
+    /** Called with the title that a program sets with an escape sequence. */
     onTitleChange?: (title: string) => void
-    /** A link in the output was opened, found in the text or marked by the program; without it the link opens in a new tab. */
+    /**
+     * Called when the user opens a link in the output, which the terminal found in the text or the program
+     * marked. Without it, the link opens in a new tab.
+     */
     onLink?: (uri: string, event: MouseEvent) => void
-    /** What runs here, in a title bar with copy: a host, a job, a shell. Without it, and without `actions` or `onClear`, there is no bar. */
+    /**
+     * The text in a title bar with copy, which tells what runs here: a host, a job, a shell. Without it, and
+     * without `actions` or `onClear`, there is no bar.
+     */
     title?: ReactNode
     /** More controls in the title bar. */
     actions?: ReactNode
-    /** Shows a clear button in the title bar, which clears the screen and then calls this. */
+    /** Called after the clear button in the title bar clears the screen. The button shows only with this handler. */
     onClear?: () => void
-    /** Takes no keystrokes and draws no cursor of its own; output only. */
+    /** Makes the terminal show only output. It accepts no keystrokes and draws no cursor of its own. */
     readOnly?: boolean
     cursorBlink?: boolean
-    /** Lines kept above the screen. */
+    /** The number of lines that stay above the screen. */
     scrollback?: number
-    /** A fixed number of rows, so the terminal is as tall as they are; without it, it fills the height it is given. */
+    /** A fixed number of rows, which sets the height of the terminal. Without it, the terminal fills its given height. */
     rows?: number
     autoFocus?: boolean
     className?: string
@@ -100,12 +106,17 @@ function bufferText(term: Xterm): string {
 }
 
 /**
- * An interactive terminal, drawn by xterm.js on the terminal ground in the theme's colors and the
- * terminal face, `--typeface-terminal`. It fills its box and reports its size in cells as the box changes, sends keystrokes and
- * paste through `onData`, and takes output through its handle's `write`; the connection to the
- * program on the other end stays the app's. Full emulation, so a program that moves the cursor or
- * takes the whole screen draws as it would in any terminal, with a scrollback, selection and copy.
- * Scrolled up while output arrives, the view stays put and a button brings it back.
+ * An interactive terminal that xterm.js draws. It has the terminal background with the theme's colors, and
+ * the terminal face, `--typeface-terminal`. It fills its box, and reports its size in cells when the box
+ * changes.
+ *
+ * It sends keystrokes and pasted text through `onData`, and gets output through the `write` of its handle.
+ * The app controls the connection to the program on the other end. The emulation is full, so a program that
+ * moves the cursor or uses the full screen looks the same as in any terminal. There is a scrollback, a
+ * selection and copy.
+ *
+ * When the user scrolled up while output arrives, the view does not move, and a button goes back to the
+ * newest line.
  */
 export function TerminalView({
     ref,

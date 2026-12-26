@@ -9,13 +9,16 @@ export const THRESHOLD_LEGEND_WORDS: ThresholdWords = {
     noData: 'No data',
 }
 
-/** Where a catalog holds a threshold legend's words; `{value}`, `{from}` and `{to}` in them are filled by the legend, so a catalog quotes their braces. */
+/**
+ * Where a catalog holds a threshold legend's words. The legend itself fills `{value}`, `{from}` and
+ * `{to}` in them, so a catalog must quote their braces.
+ */
 export const THRESHOLD_LEGEND_PART: WordsPart<ThresholdWords> = { id: 'thresholdLegend', words: THRESHOLD_LEGEND_WORDS }
 
 const fill = (template: string, values: Record<string, string>) =>
     template.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole)
 
-/** Each band of a threshold scale written out: its color token and the range it covers. */
+/** The text of each band of a threshold scale: its color token and its range. */
 export function thresholdBands(
     thresholds: readonly Threshold[],
     write: (value: number) => string,

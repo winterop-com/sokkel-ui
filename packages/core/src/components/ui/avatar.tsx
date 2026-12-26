@@ -7,7 +7,7 @@ export type AvatarProps = AvatarPrimitive.Root.Props & {
     shape?: 'round' | 'square'
 }
 
-/** A face or initials; `square` takes the control radius in place of the circle, for an app or an agent rather than a person. */
+/** A face or initials. `square` uses the control radius in place of the circle, for an app or an agent and not a person. */
 function Avatar({ className, size = 'md', shape = 'round', ...props }: AvatarProps) {
     return (
         <AvatarPrimitive.Root

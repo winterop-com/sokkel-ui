@@ -8,38 +8,37 @@ import { THRESHOLD_LEGEND_PART, thresholdBands } from './ThresholdLegend.shared'
 export { THRESHOLD_LEGEND_PART, THRESHOLD_LEGEND_WORDS, thresholdBands } from './ThresholdLegend.shared'
 
 export interface ThresholdWords {
-    /** The first band's range; `{value}` is where the second band starts. */
+    /** The range of the first band. `{value}` is the start of the second band. */
     below: string
-    /** A middle band's range. */
+    /** The range of a band in the middle. */
     range: string
-    /** The last band's range. */
+    /** The range of the last band. */
     atLeast: string
     noData: string
 }
 
 export interface ThresholdLegendProps {
     thresholds: readonly Threshold[]
-    /** A name per band, in order. */
+    /** A name for each band, in order. */
     labels?: readonly string[]
     title?: string
     layout?: 'list' | 'bar'
-    /** Written after each value. */
+    /** The text after each value. */
     unit?: string
     decimals?: number
     format?: (value: number) => string
-    /** Shows the no-data swatch, with this label or the default. */
+    /** Shows the swatch for no data, with this label or the default one. */
     noData?: boolean | string
     words?: Partial<ThresholdWords>
     className?: string
 }
 
 /**
- * The key to a threshold scale, the same one that colors a stat tile, a gauge or a scorecard's
- * cells. As a list, each band is a swatch with its name and the range it covers. As a bar, the
- * bands sit end to end in one strip with the values where they meet written under the joins and
- * the bands' names under them.
- * `labels` names the bands in order, such as "Behind", "Close" and "On target"; `noData` adds the
- * swatch for a missing value.
+ * The legend of a threshold scale, which also colors a stat tile, a gauge or the cells of a
+ * scorecard. As a list, each band is a swatch with its name and its range. As a bar, the bands are
+ * end to end in one strip. The values where they meet are below the joins, and the names of the
+ * bands are below them. `labels` names the bands in order, such as "Behind", "Close" and "On
+ * target". `noData` adds the swatch for a missing value.
  */
 export function ThresholdLegend({
     thresholds,

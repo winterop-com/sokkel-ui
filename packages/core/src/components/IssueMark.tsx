@@ -19,18 +19,18 @@ export {
     ISSUE_EDGE,
 } from './IssueMark.shared'
 
-/** Something a person can press to put an issue right: use a value, check again. */
+/** An action that corrects an issue, such as a button to use a value or to check again. */
 export interface IssueAction {
     label: ReactNode
     icon?: ReactNode
     onClick: () => void
 }
 
-/** What a field says is wrong with its value. A `warning` is allowed; a `critical` one stops the submit. */
+/** A problem with a field's value. A `warning` is permitted. A `critical` issue stops the submit. */
 export interface Issue {
     tone: 'critical' | 'warning'
     text: string
-    /** What to do, when the message alone does not say it. */
+    /** What to do, when the message alone does not explain it. */
     detail?: string
     actions?: readonly IssueAction[]
 }
@@ -38,12 +38,7 @@ export interface Issue {
 const INK = { critical: 'text-critical-ink', warning: 'text-warning-ink' } as const
 const ICON = { critical: CircleAlert, warning: TriangleAlert } as const
 
-/**
- * An input's edge for the worst of its issues, in the same tints a primitive draws from its own
- * `aria-invalid` and `Field` draws on its control.
- */
-
-/** The words a screen reader hears before an issue's message, so it is not taken for a hint. */
+/** The words that a screen reader reads before the message of an issue, so that a person does not mistake it for a hint. */
 export interface IssueWords {
     /** Before a critical issue, as "Error: ". */
     issueCritical: string
@@ -56,15 +51,17 @@ export interface IssueMarkProps {
     open?: boolean
     onOpenChange?: (open: boolean) => void
     className?: string
-    /** What a screen reader hears before each message, in English unless an app passes its own. */
+    /** The words that a screen reader reads before each message, in English unless an app gives its own. */
     words?: Partial<IssueWords>
 }
 
 /**
- * The mark at the end of an input whose value has issues: pressing it opens what is wrong, what
- * to do, and the actions that put it right. It sits inside the input's box, which takes `pr-9`,
- * so a form keeps its height whatever it has to say. Nothing renders without an issue. Its name
- * says every issue, each after `words.issueCritical` ("Error: ") or `words.issueWarning`.
+ * The mark at the end of an input whose value has issues. A press on it opens the problem, what to
+ * do, and the actions that correct it. Without an issue, nothing renders.
+ *
+ * The mark is inside the input's box, which takes `pr-9`. Thus a form keeps its height with or
+ * without issues. The mark's name gives all the issues, each after `words.issueCritical` ("Error:
+ * ") or `words.issueWarning`.
  */
 export function IssueMark({ issues, open, onOpenChange, className, words: given }: IssueMarkProps) {
     const words = useWords(ISSUE_PART, given)
@@ -136,19 +133,19 @@ export function IssueMark({ issues, open, onOpenChange, className, words: given 
 }
 
 export interface IssueCountWords {
-    /** How many issues stop the submit, said to a screen reader: `2 errors`. */
+    /** The number of issues that stop the submit, for a screen reader: `2 errors`. */
     errors: (count: number) => string
-    /** How many warnings, said to a screen reader: `1 warning`. */
+    /** The number of warnings, for a screen reader: `1 warning`. */
     warnings: (count: number) => string
 }
 
-/** One issue in a form's list: the field it belongs to, what it says, and how to go to it. */
+/** One issue in a form's list: its field, its message, and how to go to the field. */
 export interface IssueEntry {
     label: string
     issue: Issue
-    /** Takes the person to the field and opens its mark. */
+    /** Moves to the field and opens its mark. */
     onGo: () => void
-    /** The id of the field's control, so `IssueMarks` can place the issue beside the scroll bar. */
+    /** The id of the field's control, so that `IssueMarks` can put the issue beside the scroll bar. */
     target?: string
 }
 
@@ -167,10 +164,13 @@ export interface IssueCountProps {
 }
 
 /**
- * A form's issues as one control beside the verb: a figure for each kind, the errors that stop the
- * submit in the critical ink and the warnings in the warning ink, on the tint of the worst. Pressing
- * it opens the issues right there, each naming its field, and choosing one goes to that field and
- * opens its mark. Nothing renders at zero. A dialog takes it in its `count` slot, beside its verbs.
+ * A form's issues as one control beside the submit button. It shows a number for each kind, on the
+ * tint of the worst kind. The errors, which stop the submit, are in the critical ink, and the
+ * warnings are in the warning ink.
+ *
+ * A press opens the list of issues, each with the name of its field. The choice of an issue goes to
+ * that field and opens its mark. With no issues, nothing renders. A dialog takes it in its `count`
+ * slot, beside its buttons.
  */
 export function IssueCount({ critical, warning = 0, list, defaultOpen = false, words: given }: IssueCountProps) {
     const words = useWords(ISSUE_COUNT_PART, given)

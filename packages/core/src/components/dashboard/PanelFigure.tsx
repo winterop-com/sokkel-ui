@@ -4,25 +4,26 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { deltaDirection } from '../Stat'
 
-/** A panel head's headline figure: its value, the change with its arrow, and what the change is against. */
+/** The main figure in the head of a panel: its value, the change with its arrow, and the basis of the comparison. */
 export interface PanelFigureProps {
     value: ReactNode
     unit?: ReactNode
-    /** The change written for a reader: `+40%`, `-3`, or as a locale writes it (`−3`). */
+    /** The change as text: `+40%`, `-3`, or in the form of a locale (`−3`). */
     change?: string
-    /** Which way the change goes, for its arrow; by its sign when omitted, as `Stat`'s `direction`. */
+    /** The direction of the change, for its arrow. By default it comes from the sign, as with the `direction` of `Stat`. */
     direction?: 'up' | 'down' | 'flat'
-    /** Whether the change is good news (its ink good) or bad (critical); muted when omitted. */
+    /** Whether the change is good (in the good ink) or bad (in the critical ink). Without it, the change is muted. */
     good?: boolean
-    /** What the change is against, such as `vs. yesterday at this time`. */
+    /** What the change is compared with, such as `vs. yesterday at this time`. */
     compared?: ReactNode
     className?: string
 }
 
 /**
- * The figure a dashboard panel writes in its head beside the title, on one line at the title's
- * height: the value at the head's text size and weight, its unit, the change with an arrow in good
- * or critical ink, then what the change is against, quiet and cut short.
+ * The figure in the head of a dashboard panel, beside the title. It is on one line at the height of
+ * the title. The value has the text size and weight of the head. Then come its unit, the change
+ * with an arrow in the good or critical ink, and what the change is compared with. This last part
+ * is quiet, and is cut when it does not fit.
  */
 export function PanelFigure({ value, unit, change, direction, good, compared, className }: PanelFigureProps) {
     const way = direction ?? deltaDirection(change)

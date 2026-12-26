@@ -27,27 +27,29 @@ const HIDE_CURSOR = '\u001b[?25l'
 
 export interface TerminalProps {
     entries: readonly TerminalEntry[]
-    /** What runs here, in the title bar: a host, a job, a shell. */
+    /** The text in the title bar, which tells what runs here: a host, a job, a shell. */
     title?: ReactNode
     prompt?: string
     streaming?: boolean
     onClear?: () => void
     /** More controls in the title bar. */
     actions?: ReactNode
-    /** A fixed number of rows, so the terminal is as tall as they are; without it, it fills the height it is given. */
+    /** A fixed number of rows, which sets the height of the terminal. Without it, the terminal fills its given height. */
     rows?: number
     className?: string
     words?: Partial<TerminalWords>
 }
 
 /**
- * A terminal that shows commands and what they wrote: a title bar with copy and clear, then each
- * command after its prompt and its output with escape codes drawn as colors, on the same engine as
- * `TerminalView`. While `streaming`, output may arrive a piece at a time: only what was added is
- * written, the view follows the newest line unless the reader has scrolled up, when a button brings
- * it back, and a cursor stands after the last character. A carriage return redraws its line, as a
- * progress bar does. An entry kept as the same object is not read again, so a chunk streamed into a
- * long session costs only the entry it changed.
+ * A terminal that shows commands and their output. It has a title bar with copy and clear. Each command comes
+ * after its prompt, and its output shows escape codes as colors. It uses the same engine as `TerminalView`.
+ *
+ * While `streaming`, the output can arrive in parts, and the terminal writes only the new part. The view
+ * follows the newest line, unless the user scrolled up. A button then goes back to the newest line. A cursor
+ * is after the last character. A carriage return draws its line again, as for a progress bar.
+ *
+ * The terminal does not read an entry again when it is the same object. Thus a new part in a long session
+ * needs work only for the entry that changed.
  */
 export function Terminal({
     entries,

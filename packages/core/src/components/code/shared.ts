@@ -7,33 +7,34 @@ import { controlDocument, createSharedDocument } from './shared.shared'
 export { controlDocument, createSharedDocument, differingSpan, sharedLink } from './shared.shared'
 
 /**
- * One document edited in several editors at once, as a pane and the window it pops out into: an
- * edit in any of them shows in all, one undo history serves them all, and each keeps its own caret
- * and selection. A new editor opens at the caret the last one used left, so a pane opened again in
- * a window goes on where it was.
+ * One document that several editors edit at the same time, such as a pane and its separate window.
+ * An edit in one editor shows in all of them, and they share one undo history. Each editor keeps its
+ * own caret and selection. A new editor opens at the last caret of the editor that was used last.
+ * Thus a pane that opens again in a window continues from the same place.
  */
 export interface SharedDocument {
-    /** The document's text now. */
+    /** The current text of the document. */
     readonly text: string
-    /** The text's length, without reading the text out. */
+    /** The length of the text. It does not read the text. */
     readonly length: number
-    /** Replaces the whole text, such as with a file loaded again; it cannot be undone. */
+    /** Replaces the full text, for example with a file that loads again. The user cannot undo this. */
     setText: (text: string) => void
     /**
-     * Puts in `text` as an edit to undo, as a form or a graph drawn from the text writes its change
-     * back: only the span that differs changes, so the carets and folds elsewhere stay. It is a step
-     * of its own unless `join` lets it join the edit just before, as typed keys join.
+     * Changes the document to `text` as an edit that the user can undo. Use it when a form or a
+     * graph of the text writes its change back. Only the part that is different changes, so the
+     * carets and folds elsewhere stay. The edit is a separate undo step. With `join`, it can join
+     * the edit immediately before it, as typed keys do.
      */
     replace: (text: string, options?: { join?: boolean }) => void
     /** Whether there is an edit to undo. */
     readonly canUndo: boolean
-    /** Whether there is an undone edit to do again. */
+    /** Whether there is an edit to redo. */
     readonly canRedo: boolean
-    /** Called with the text after every change; returns the way to stop. */
+    /** Calls the listener with the text after every change. Returns a function that stops this. */
     subscribe: (listener: (text: string) => void) => () => void
-    /** Undoes the last edit made in any of its editors; false when there is none. */
+    /** Undoes the last edit from any of its editors. Returns false when there is none. */
     undo: () => boolean
-    /** Does again the last edit undone; false when there is none. */
+    /** Redoes the last edit that was undone. Returns false when there is none. */
     redo: () => boolean
 }
 
@@ -49,12 +50,12 @@ export interface SharedDocumentLink {
     history: (which: 'undo' | 'redo', view: EditorView | null) => boolean
 }
 
-/** A shared document made once for the component, starting with `text`. */
+/** Makes one shared document for the life of the component, with `text` at the start. */
 export function useSharedDocument(text = ''): SharedDocument {
     return useState(() => createSharedDocument(text))[0]
 }
 
-/** The text of a shared document, drawn again as any of its editors changes it. */
+/** The text of a shared document. The component renders again when any of the editors changes it. */
 export function useSharedText(doc: SharedDocument): string {
     return useSyncExternalStore(
         doc.subscribe,
@@ -72,9 +73,10 @@ export interface DocumentControl {
 }
 
 /**
- * A shared document held by a controlled `value` and `onChange`, for editors in a pane and its
- * window over a value the app keeps: a `value` that differs from the text replaces it without
- * calling `onChange`, and an edit in any of the editors calls `onChange` once with the new text.
+ * A shared document for a controlled `value` and `onChange`. Use it for editors in a pane and its
+ * window when the app keeps the value. A `value` that is different from the text replaces the text
+ * and does not call `onChange`. An edit in any of the editors calls `onChange` one time with the new
+ * text.
  */
 export function useControlledDocument(value: string, onChange: (text: string) => void): SharedDocument {
     const doc = useSharedDocument(value)

@@ -31,9 +31,9 @@ import { FILE_LIST_PART, formatSize } from './FileList.shared'
 export { FILE_LIST_MESSAGES, FILE_LIST_PART, FILE_LIST_WORDS, formatSize, sortFiles } from './FileList.shared'
 
 /**
- * What a file is, which picks its icon and how it previews. Beside documents, the asset kinds of a
- * project such as a scene's: a `material`, an `audio` clip, a `script`, a `scene`, a `prefab` (an
- * object kept to place again) and a `sky`.
+ * The type of a file, which decides its icon and its preview. Beside documents, there are the asset
+ * kinds of a project such as a scene. These are a `material`, an `audio` clip, a `script`, a
+ * `scene`, a `prefab` (a stored object to place again) and a `sky`.
  */
 export type FileKind =
     | 'folder'
@@ -57,29 +57,29 @@ export interface FileEntry {
     id: string
     name: string
     kind: FileKind
-    /** The size in bytes; a folder has none. */
+    /** The size in bytes. A folder has none. */
     size?: number
-    /** When it last changed, as the reader sees it: `Nov 4, 14:02`, `yesterday`. */
+    /** When it last changed, in the format that the reader sees: `Nov 4, 14:02`, `yesterday`. */
     modified: string
-    /** A value that sorts in time order, such as an ISO timestamp; `modified` sorts when absent. */
+    /** A value that sorts in time order, such as an ISO timestamp. Without it, the listing sorts by `modified`. */
     modifiedAt?: string
     owner?: string
     /** A picture of the file for the grid, as a URL or a data URI. */
     thumbnail?: string
-    /** What sets the file apart, such as not read yet or flagged, drawn after its name. */
+    /** Marks after the file's name that show a special state, such as not read yet or flagged. */
     marks?: readonly FileMark[]
 }
 
-/** The color a file's mark is drawn in. */
+/** The color of a file's mark. */
 export type FileMarkTone = 'accent' | 'info' | 'good' | 'warning' | 'critical' | 'muted'
 
 /**
- * One thing that sets a file apart, such as not read yet or flagged: a dot in its tone, or its icon
- * when it has one, named by its label to a screen reader and in a tooltip.
+ * One mark for a file, such as not read yet or flagged. It is a dot in its tone, or its icon when
+ * it has one. Its label names it for a screen reader and in a tooltip.
  */
 export interface FileMark {
     label: string
-    /** `accent` when left out. */
+    /** The default is `accent`. */
     tone?: FileMarkTone
     icon?: LucideIcon
 }
@@ -107,7 +107,7 @@ export interface FileMarksProps {
     className?: string
 }
 
-/** A file's marks in a row, each a dot or an icon in its tone, named by its label. */
+/** A file's marks in a row. Each is a dot or an icon in its tone, and its label names it. */
 export function FileMarks({ marks, className }: FileMarksProps) {
     if (marks === undefined || marks.length === 0) return null
     return (
@@ -133,10 +133,10 @@ export function FileMarks({ marks, className }: FileMarksProps) {
     )
 }
 
-/** The listing's own columns besides the name, which is always drawn. */
+/** The listing's own columns. The name is not one of them, because it always shows. */
 export type FileListColumn = 'size' | 'modified' | 'owner'
 
-/** A column a listing sorts by: its own, or the id of one of the app's `columns`. */
+/** A column that sorts a listing: one of its own, or the id of one of the app's `columns`. */
 export type FileSortKey = 'name' | FileListColumn | (string & {})
 
 export interface FileSort {
@@ -154,7 +154,7 @@ export interface FileListWords {
     /** A tile's checkbox, for the file it selects. */
     selectEntry: (name: string) => string
     empty: string
-    /** A tile's grip, with `dragKind`: what the keyboard picks the file up by. */
+    /** A tile's grip, with `dragKind`. It picks the file up from the keyboard. */
     drag: (name: string) => string
 }
 
@@ -208,76 +208,80 @@ function pressable(onPress: (() => void) | undefined) {
 }
 
 export interface FileListProps<T extends FileEntry = FileEntry> {
-    /** The rows in the order to draw them; `sortFiles` orders them by `sort`. */
+    /** The rows in the order to draw them. `sortFiles` puts them in the order of `sort`. */
     entries: readonly T[]
     sort?: FileSort
     onSortChange?: (sort: FileSort) => void
     selected?: readonly string[]
-    /** Draws the checkboxes; without it the listing has no selection. */
+    /** Draws the checkboxes. Without it, the listing has no selection. */
     onSelectedChange?: (ids: string[]) => void
     /** The row whose file is open, as in a preview beside the listing. */
     active?: string
     onOpen?: (entry: T) => void
     /**
-     * Columns of the app's own after the listing's, such as where a file came from or who checked
-     * it, each reading its entry: an entry may carry fields of the app's beside `FileEntry`'s. A
-     * column with a `sortValue` sorts from its head as the listing's own do, and `onSortChange`
-     * hears its id as the key.
+     * The app's own columns, after the listing's columns, such as the source of a file or the
+     * person who checked it. Each column reads its entry, and an entry can have the app's own
+     * fields beside those of `FileEntry`. A column with a `sortValue` sorts from its head like the
+     * listing's own columns, and `onSortChange` gets its id as the key.
      */
     columns?: readonly DataColumn<T>[]
-    /** The listing's own columns left out, such as the owner of files that all have one. */
+    /** The listing's own columns to omit, such as the owner when all files have the same one. */
     hide?: readonly FileListColumn[]
     /** What an empty folder shows in place of the rows. */
     empty?: ReactNode
     /**
-     * Puts the rows in the reader's order: each row dragged by the grip at its start, a line
-     * showing where it lands, and Alt (Option) with the up and down arrows moving the active row.
-     * Hears where the entry at `from` goes, both places among `entries`; the rows reorder only
-     * while they are not sorted.
+     * Lets a person put the rows in their own order. A person drags a row by the grip at its start,
+     * and a line shows where it will go. Alt (Option) with the up and down arrow keys moves the
+     * active row. The callback gets the old and the new place of the entry in `entries`. The rows
+     * can move only while they are not sorted.
      */
     onReorder?: (from: number, to: number) => void
-    /** What a row is called by its grip and to a screen reader as it moves; its name without it. */
+    /** The name of a row for its grip and for a screen reader while the row moves. Without it, the entry's name is used. */
     rowLabel?: (entry: T) => string
     /**
-     * What a target elsewhere on the page, such as a tree's folders, takes the rows as, each
-     * carrying its entry as `row`; given, the rows drag out by their grips whether or not they
-     * reorder here.
+     * The kind that a target elsewhere on the page, such as a tree's folders, takes the rows as.
+     * Each row gives its entry as `row`. With it, a person can drag the rows out by their grips,
+     * also when they cannot be reordered here.
      */
     dragKind?: string
-    /** What a row's menu offers, opened from a button at its end or a right-click: rename, move, delete. */
+    /** The items of a row's menu, such as rename, move and delete. A button at the row's end or a right-click opens it. */
     rowActions?: DataTableProps<T>['rowActions']
-    /** The folder's entries are on their way: placeholder rows stand in for them. */
+    /** The folder's entries are not loaded yet. Placeholder rows show in their place. */
     loading?: boolean
-    /** Why the folder did not load, said in place of its rows. */
+    /** Why the folder did not load, shown in place of its rows. */
     error?: DataTableProps<T>['error']
-    /** How the failed read ended, as the table says it. */
+    /** The status of the failed read, as the table shows it. */
     status?: DataTableProps<T>['status']
-    /** Tries the read again, from a button under the failure. */
+    /** Tries the read again. A button under the failure calls it. */
     onRetry?: () => void
-    /** Keeps where the rows are scrolled under this key, and puts it back when a listing with the same key returns. */
+    /**
+     * The key under which the listing keeps the scroll position of its rows. A listing with the
+     * same key restores the position when it returns.
+     */
     scrollKey?: string
     className?: string
     words?: Partial<FileListWords>
-    /** The words of the table the rows are drawn in: how many are selected, the column menu, a row moved. */
+    /** The words of the table that draws the rows, such as the number of selected rows, the column menu and a moved row. */
     tableWords?: Partial<DataTableWords>
 }
 
 /**
- * A folder's contents as rows of a `DataTable` list: a checkbox, the name with its kind's icon, the
- * size, when it changed, and who owns it. A column header sorts by that column and a second press
- * reverses it; the app orders the entries (`sortFiles` keeps folders above files whichever way it
- * sorts). A press on a row opens it (`onOpen`), the checkbox adds it to the selection, and the
- * head's checkbox selects or clears every row.
+ * A folder's contents as rows of a `DataTable` list. A row has a checkbox, the name with its kind's
+ * icon, the size, the time of the last change and the owner. A press on a column header sorts by
+ * that column, and a second press reverses the order. The app puts the entries in order, and
+ * `sortFiles` always keeps folders above files. A press on a row opens it (`onOpen`). The checkbox
+ * adds the row to the selection, and the head's checkbox selects or clears all rows.
  *
- * On a narrow box each row is its name over a quiet line of its size and time, so a listing beside
- * an open panel or on a phone still reads.
+ * In a narrow box, each row is its name above a quiet line with its size and time. Thus a listing
+ * beside an open panel or on a phone is still easy to read.
  *
- * An entry's `marks` stand after its name, such as a dot for a file not read yet or a flag; the
- * app's own `columns` follow the listing's, and `hide` leaves out the listing's it has no use for.
+ * An entry's `marks` are after its name, such as a dot for a file that is not read yet, or a flag.
+ * The app's own `columns` are after the listing's columns. `hide` omits those columns of the
+ * listing that the app does not need.
  *
- * With `onReorder` the folder is in the reader's order, its rows dragged by their grips, and with
- * `dragKind` its rows drag out to targets elsewhere on the page, such as a tree's folders, as
- * `DataTable`'s do.
+ * With `onReorder`, a person puts the folder in their own order and drags the rows by their grips.
+ * With `dragKind`, a person can drag the rows to targets elsewhere on the page, such as a tree's
+ * folders, as in `DataTable`.
  */
 export function FileList<T extends FileEntry = FileEntry>({
     entries,
@@ -394,23 +398,25 @@ export function FileList<T extends FileEntry = FileEntry>({
 export interface FileTileProps {
     entry: FileEntry
     selected?: boolean
-    /** Draws the checkbox; without it the tile has no selection. */
+    /** Draws the checkbox. Without it, the tile has no selection. */
     onSelectedChange?: (selected: boolean) => void
-    /** Whether anything in the grid is selected, which keeps every checkbox in view. */
+    /** Whether something in the grid is selected, which keeps all checkboxes in view. */
     selecting?: boolean
     active?: boolean
     onOpen?: (entry: FileEntry) => void
-    /** What the tile carries when it is dragged to a target elsewhere on the page; it does not drag without it. */
+    /** The data of the tile when a person drags it to a target elsewhere on the page. Without it, the tile does not drag. */
     drag?: DragData
     words?: Partial<Pick<FileListWords, 'selectEntry' | 'drag'>>
 }
 
 /**
- * One file as a tile: its picture when it has one, its kind's icon on a wash when not, then the
- * name with its marks and the size. The checkbox in its corner shows on hover, on focus, and whenever anything
- * is selected, so a selection grows by pressing boxes rather than hunting for them. With `drag`
- * the tile drags as a whole to a target elsewhere on the page, and from the keyboard by the grip
- * in its corner, shown on hover or focus.
+ * One file as a tile. It shows the file's picture, or its kind's icon on a light tint when there is
+ * no picture. Below are the name with its marks, and the size. The checkbox in the tile's corner
+ * shows on hover, on focus, and while something is selected. Thus a person can easily add more
+ * files to a selection.
+ *
+ * With `drag`, a person can drag the full tile to a target elsewhere on the page. From the
+ * keyboard, a person uses the grip in the tile's corner, which shows on hover or focus.
  */
 export function FileTile({
     entry,
@@ -521,24 +527,24 @@ export interface FileGridProps {
     active?: string
     onOpen?: (entry: FileEntry) => void
     empty?: ReactNode
-    /** The narrowest a tile gets before the row holds one fewer. */
+    /** The minimum width of a tile. If the tiles do not fit at that width, the row has one tile less. */
     minTile?: string
     /**
-     * What a target elsewhere on the page, such as a tree's folders, takes the tiles as, each
-     * carrying its entry as `row`, as `FileList`'s rows do; given, a tile drags out as a whole, and
-     * from the keyboard by the grip in its corner.
+     * The kind that a target elsewhere on the page, such as a tree's folders, takes the tiles as.
+     * Each tile gives its entry as `row`, as the rows of `FileList` do. With it, a person can drag
+     * the full tile, and use the grip in its corner from the keyboard.
      */
     dragKind?: string
-    /** What a tile is called to a screen reader as it moves; its name without it. */
+    /** The name of a tile for a screen reader while the tile moves. Without it, the entry's name is used. */
     rowLabel?: (entry: FileEntry) => string
     className?: string
     words?: Partial<FileListWords>
 }
 
 /**
- * A folder's contents as tiles, as many to a row as the box holds: pictures for images, icons for
- * everything else. Selection and opening work as in `FileList`, and with `dragKind` a tile drags to
- * a target elsewhere on the page.
+ * A folder's contents as tiles, with as many in a row as the box has room for. Images show as
+ * pictures, and all other files show as icons. Selection and opening work as in `FileList`. With
+ * `dragKind`, a person can drag a tile to a target elsewhere on the page.
  */
 export function FileGrid({
     entries,

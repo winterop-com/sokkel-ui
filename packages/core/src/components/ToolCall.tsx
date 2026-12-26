@@ -22,18 +22,19 @@ export { TOOL_CALLS_PART, TOOL_CALLS_WORDS, digest } from './ToolCall.shared'
 
 export type ToolCallStatus = 'pending' | 'running' | 'done' | 'error'
 
-/** A tool an assistant called. */
+/** A tool that an assistant called. */
 export interface ToolCallEntry {
     id: string
     name: string
     args?: unknown
     result?: unknown
     status: ToolCallStatus
-    /** How long it took, already written for a reader: `1.2s`. */
+    /** The duration of the call, as text for a reader: `1.2s`. */
     duration?: string
     /**
-     * What the call did, said for a reader: "Read latest run", or what it found: "37 rows rejected".
-     * A labeled call reads as that sentence in the text face; its name and payload wait inside it.
+     * What the call did, as text for a reader: "Read latest run", or what it found: "37 rows
+     * rejected". A call with a label shows this sentence in the text face, and its name and payload
+     * are inside it.
      */
     label?: string
 }
@@ -119,20 +120,20 @@ function Calls({ calls, words, openFailed }: { calls: readonly ToolCallEntry[]; 
 
 export interface ToolCallsProps {
     calls: readonly ToolCallEntry[]
-    /** One line that stands for every call and opens into them, written from the calls' state. */
+    /** One line for all the calls, which opens to show them. Write it from the state of the calls. */
     summary?: ReactNode
-    /** Whether the folded calls start open; by default only when one has failed. */
+    /** Whether the folded calls are open at the start. By default, they are open only when one failed. */
     defaultOpen?: boolean
     words?: Partial<ToolCallsWords>
 }
 
 /**
- * The tools an assistant called, one line each: the name, its arguments in one line, and how long
- * it took. A call that has finished opens into its arguments and its result in full.
+ * The tools that an assistant called, with one line for each: the name, its arguments in one line,
+ * and its duration. A complete call opens to show its full arguments and its full result.
  *
- * Given a `summary`, the calls fold behind that one quiet line, which opens into them: "Checked the
- * run, log, and sample · 3 tools". The line takes a spinner while a call runs and the destructive
- * ink once one has failed; then it starts open, with the failed call open inside it.
+ * With a `summary`, the calls fold behind that one muted line, which opens to show them: "Checked
+ * the run, log, and sample · 3 tools". The line has a spinner while a call runs, and the destructive
+ * color after one fails. After a failure, it starts open, with the failed call open inside it.
  */
 export function ToolCalls({ calls, summary, defaultOpen, words: given }: ToolCallsProps) {
     const words = useWords(TOOL_CALLS_PART, given)

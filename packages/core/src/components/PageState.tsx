@@ -12,20 +12,20 @@ import { PAGE_STATE_PART, pageStateHeading } from './PageState.shared'
 
 export { PAGE_STATE_PART, PAGE_STATE_WORDS, pageStateHeading } from './PageState.shared'
 
-/** How a failed read is drawn: as the page's failure, or as a warning over data the page can do without. */
+/** The look of a failed read: the failure of the page, or a warning above data that the page can do without. */
 export type PageStateTone = 'critical' | 'warning'
 
-/** How a read came back, when the caller kept it: an HTTP status, or no answer at all. */
+/** The result of a read, when the caller kept it: an HTTP status, or no answer. */
 export type ReadOutcome = number | 'unreachable'
 
-/** The headings a failed read is given, by what the server answered. */
+/** The headings of a failed read, for each answer of the server. */
 export interface PageStateWords {
     loading: string
-    /** The heading over a refused read of the page's own data. */
+    /** The heading for a refused read of the page's own data. */
     refused: string
     missing: string
     unreachable: string
-    /** The heading over a refused read in the `warning` tone, of data the page stands without. */
+    /** The heading for a refused read in the `warning` tone, for data that the page can do without. */
     partRefused: string
     /** The button that reads again after a failure. */
     retry: string
@@ -53,59 +53,66 @@ function Frame({ children, framed, line, className }: { children: ReactNode; fra
 
 export interface PageStateProps {
     loading: boolean
-    /** What the server said when it refused, or a sentence the caller wrote in its place. */
+    /** The server's message for the refusal, or a sentence from the caller in its place. */
     error?: ReactNode
-    /** Each failure a refusal named, listed under the diagnostic, such as a problem document's errors. */
+    /** Each failure that a refusal names, in a list under the diagnostic, such as the errors of a problem document. */
     problems?: readonly ReactNode[]
     status?: ReadOutcome | null
     empty?: boolean
-    /** The one line an empty read states. */
+    /** The line of text for an empty read. */
     emptyMessage?: ReactNode
-    /** An empty state that is more than a sentence, such as a way to make the first one. */
+    /** The content of an empty state when one sentence is not sufficient, such as a button to make the first item. */
     emptyRender?: ReactNode
-    /** Reads again after a failure, from a button under the diagnostic. */
+    /** Reads again after a failure. A button under the diagnostic calls it. */
     onRetry?: () => void
     /**
-     * How a failure is drawn: `critical`, the page's own read failing, or `warning`, a read of
-     * secondary data the page stands without, in the warning tone.
+     * The look of a failure. `critical` is for the page's own read. `warning`, in the warning tone,
+     * is for a read of secondary data that the page can do without.
      */
     tone?: PageStateTone
     /**
-     * The element a failure's heading is: `h1` where the state stands in for a whole page, such as a
-     * detail page whose record failed to load, so the page still has its heading; `h2` for a part
-     * under the page's own; a plain line (`p`) otherwise.
+     * The element of a failure's heading. Use `h1` when the state replaces a full page, such as a
+     * detail page whose record failed to load. The page then still has its heading. Use `h2` for a
+     * part under the page's own heading. In all other cases, it is a plain line (`p`).
      */
     headingLevel?: PageStateHeadingLevel
     /**
-     * Draws the state in its own box (the default). `false` drops the box, with no ground or edge in
-     * any tone, for a state that sits in a panel already: a table's `empty`, a section's body.
+     * Draws the state in its own box (the default). `false` removes the box, with no background or
+     * edge in any tone. Use it for a state that is already in a panel, such as a table's `empty` or
+     * a section's body.
      */
     frame?: boolean
     /**
-     * Drops the box and the padding too: one quiet line where a section's rows would be, under a
-     * heading that is there already, such as a side panel's list of links with none.
+     * Removes the box and also the padding. The state is then one quiet line in place of a
+     * section's rows, under a heading that is already there. An example is an empty list of links
+     * in a side panel.
      */
     line?: boolean
     words?: Partial<PageStateWords>
     children: ReactNode
 }
 
-/** The element a failed read's heading is drawn as. */
+/** The element of a failed read's heading. */
 export type PageStateHeadingLevel = 'h1' | 'h2' | 'p'
 
 /**
- * The states a read lands in, kept distinct all the way to the screen: loading, failed, empty, and
- * the content. A failure is headed by what the server answered, with its own diagnostic under the
- * heading; a string diagnostic has its backticked parts drawn in the code face. `onRetry` puts a
- * button that reads again under the diagnostic, as a dashboard panel's failure has one. `tone`
- * `warning` draws a failed read of secondary data, such as a side list beside the page's own
- * content, as a warning rather than the page's failure, announced politely rather than as an alert,
- * and a refusal headed as a part of the page that could not be read (`partRefused`).
- * `headingLevel="h1"` makes a failure's heading the page's own where the state stands in for the
- * whole page, so `Shell`'s `routeKey` has a heading to move the focus to. `problems` lists each
- * failure a refusal named under its diagnostic, and `frame={false}` drops the box for a state inside
- * a panel, such as a table's `empty`. It speaks for a read alone: a state of the whole screen that
- * holds is a `Banner`, one thing gone wrong beside what it is about (a refused save) a `Problem`.
+ * The states of a read, each with its own look on the screen: loading, failed, empty, and the
+ * content. The heading of a failure depends on the server's answer, and the server's own diagnostic
+ * is under it. In a diagnostic that is a string, the parts in backticks show in the code face.
+ * `onRetry` adds a button under the diagnostic that reads again, as for a failure of a dashboard
+ * panel. `problems` lists each failure that a refusal names, under the diagnostic.
+ *
+ * With `tone` `warning`, a failed read of secondary data is a warning and not the page's failure.
+ * An example is a side list beside the page's own content. A screen reader reads it politely and
+ * not as an alert. The heading for a refusal then tells that a part of the page could not be read
+ * (`partRefused`).
+ *
+ * `headingLevel="h1"` makes a failure's heading that of the page, when the state replaces the full
+ * page. Thus `Shell`'s `routeKey` has a heading to move the focus to. `frame={false}` removes the
+ * box, for a state inside a panel, such as a table's `empty`.
+ *
+ * Use it only for a read. For a state of the full screen that continues, use a `Banner`. For one
+ * failure beside its subject, such as a refused save, use a `Problem`.
  */
 export function PageState({
     loading,

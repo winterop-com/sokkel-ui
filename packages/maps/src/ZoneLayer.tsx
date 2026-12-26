@@ -24,57 +24,64 @@ import { ZONE_FILL, ZONE_GLOW, zoneData, zoneLabelBox } from './ZoneLayer.shared
 
 export { ZONE_FILL, ZONE_GLOW, zoneCenter, zoneData, zoneGeometry, zoneLabelBox, zoneLegendEntry, zoneOutward } from './ZoneLayer.shared'
 
-/** How a zone's inside is drawn: a light wash of its tone, diagonal lines in it, or nothing. */
+/** The fill of a zone: a light tint of its tone, diagonal lines in its tone, or nothing. */
 export type ZoneFill = 'solid' | 'hatched' | 'none'
 
-/** How a zone's edge is drawn: a line, or a dashed line. */
+/** The edge of a zone: a solid line or a dashed line. */
 export type ZoneEdge = 'solid' | 'dashed'
 
-/** One area on the map: a restricted water, a patrol box, an exercise area. */
+/** One area on the map, such as a restricted water, a patrol box or an exercise area. */
 export interface Zone {
-    /** Unique among the layer's zones; what the map's selection names. */
+    /** The id of the zone. It is unique among the zones of the layer, and the selection of the map uses it. */
     id: string
-    /** Its outline as positions (longitude, latitude), closed or not, or a GeoJSON polygon or multipolygon, holes included. */
+    /**
+     * The outline of the zone as positions (longitude, latitude), closed or not closed. It can also be a
+     * GeoJSON polygon or multipolygon, with holes.
+     */
     area: readonly LngLat[] | Polygon | MultiPolygon
-    /** The color it is drawn in; plain unless given. */
+    /** The color of the zone. The default is plain. */
     tone?: MapTone
-    /** How its inside is drawn, in place of the layer's. */
+    /** The fill of the zone, in place of the layer's fill. */
     fill?: ZoneFill
-    /** How its edge is drawn, in place of the layer's. */
+    /** The edge of the zone, in place of the layer's edge. */
     edge?: ZoneEdge
-    /** Written at its middle. */
+    /** The text at the middle of the zone. */
     label?: string
     /**
-     * The id of the thing it is a part of: features of this and other layers that name the same thing
-     * are selected as one, a press on any of them selecting the thing, and all take the selection's look.
+     * The id of the thing that the zone is a part of. Features of this layer and other layers with the same
+     * id are selected as one. A press on one of them selects the thing, and all its features get the look of
+     * the selection.
      */
     group?: string
 }
 
-/** Zones as the map draws them: one feature each carrying its tone, fill and edge, and the labels at their middles. */
+/**
+ * The zones, prepared for the map. Each zone is one feature with its tone, fill and edge. The labels are at
+ * the middles of the zones.
+ */
 export interface ZoneData {
     zones: PreparedData
     labels: PlacedText[]
 }
 
 export interface ZoneLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     zones: readonly Zone[]
-    /** How each zone's inside is drawn unless the zone says. */
+    /** The fill of every zone that does not have its own. */
     fill?: ZoneFill
-    /** How each zone's edge is drawn unless the zone says. */
+    /** The edge of every zone that does not have its own. */
     edge?: ZoneEdge
-    /** Writes each zone's label at its middle. */
+    /** Shows the label of each zone at its middle. */
     labels?: boolean
     /** The colors of the tones, in place of their tokens. */
     colors?: Partial<Record<MapTone, string>>
-    /** How opaque the whole layer is, from 0 to 1. */
+    /** The opacity of the full layer, from 0 to 1. */
     opacity?: number
     visible?: boolean
-    /** Whether zones answer hover and clicks; a click selects one as the map's selection. */
+    /** Whether the zones react to hover and clicks. A click makes a zone the selection of the map. */
     interactive?: boolean
-    /** A soft glow in each zone's tone just outside its edge. */
+    /** A soft glow in the tone of each zone, just outside its edge. */
     glow?: boolean
 }
 
@@ -85,13 +92,16 @@ const FILLED: Record<ZoneFill, ExpressionSpecification> = {
 }
 
 /**
- * Areas on the map, each in its tone (a track affiliation's color, primary for the app's own, or
- * plain): its inside a light wash of the tone, diagonal lines in it (a pattern made in code) or
- * nothing, inside a solid or a dashed edge, and its label written at its middle, unless it would
- * cover another zone's label or a track's label (the selected zone's is placed first, and always).
- * The zone under the pointer deepens; the selected one (the map's `selected`, picked by a click) is
- * edged in the selection color. With `glow`, a soft blurred line in the zone's tone stands just
- * outside its edge, one more line layer and no animation.
+ * Areas on the map, each in its tone: the color of a track affiliation, primary for the app's own areas, or
+ * plain. The fill is a light tint of the tone, diagonal lines (a pattern made in code) or nothing. The edge
+ * is solid or dashed.
+ *
+ * The label is at the middle of the zone. It does not show when it would cover the label of another zone or
+ * of a track. The label of the selected zone is placed first, and always shows.
+ *
+ * The zone below the pointer has a stronger fill. The selected zone (the map's `selected`, or a click) has an
+ * edge in the selection color. With `glow`, a soft blurred line in the tone of the zone is just outside its
+ * edge. This is only one more line layer, without animation.
  */
 export function ZoneLayer({
     id,

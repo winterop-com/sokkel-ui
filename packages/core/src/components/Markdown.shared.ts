@@ -8,9 +8,9 @@ let engine: Promise<MathEngine> | undefined
 let ready: MathEngine | undefined
 
 /**
- * Loads the math engine `Markdown` draws formulas with, once, and resolves when it is ready. Markdown
- * calls it itself the first time a message holds math; an app that knows formulas are coming can call
- * it ahead, so the first one draws at once.
+ * Loads the math engine that `Markdown` draws formulas with, once, and resolves when it is ready.
+ * Markdown calls it itself the first time that a message has math. If an app knows that formulas
+ * are coming, it can call this first, so that the first formula shows immediately.
  */
 export function loadMath(): Promise<void> {
     engine ??= import('../lib/katex').then(
@@ -26,7 +26,7 @@ export function loadMath(): Promise<void> {
     return engine.then(() => undefined)
 }
 
-/** The math engine, once it has loaded. */
+/** The math engine, after it has loaded. */
 export function loadedMath(): MathEngine | undefined {
     return ready
 }

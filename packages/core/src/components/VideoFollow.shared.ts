@@ -25,8 +25,9 @@ export const VIDEO_FOLLOW_MESSAGES: WordMessages<VideoFollowWords> = {
 const CLOSEST = 0.2
 
 /**
- * The part of the picture a view holds around a box: `room` times its larger side (never less than
- * a fifth of the picture, never more than the whole), centered on it and kept inside the picture.
+ * The part of the picture that a view shows around a box. It is `room` times the larger side of the
+ * box, but at least a fifth of the picture and at most the full picture. The box is in its center,
+ * and the part stays inside the picture.
  */
 export function followRegion(box: PictureRegion, room: number): PictureRegion {
     const size = Math.min(1, Math.max(CLOSEST, Math.max(box.w, box.h) * room))

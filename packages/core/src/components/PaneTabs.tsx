@@ -17,23 +17,26 @@ export { PANE_TABS_MESSAGES, PANE_TABS_PART, PANE_TABS_WORDS, paneTabId } from '
 export interface PaneTab {
     id: string
     label: string
-    /** Stands in for the label, named by it and showing it in a tooltip, when the labels do not fit the strip and every tab has one. */
+    /**
+     * Replaces the label when the labels do not fit in the strip and every tab has an icon. The
+     * label names the icon and shows in its tooltip.
+     */
     icon?: LucideIcon
-    /** Draws a close button on the tab, and Delete or Backspace on it closes it, through `onRemove`. */
+    /** Adds a close button to the tab. Delete or Backspace on the tab also closes it, through `onRemove`. */
     closable?: boolean
-    /** How many the tab holds, after its label in figures: the problems found, the lines logged. */
+    /** The number of items in the tab, after its label, such as the problems found or the lines in a log. */
     count?: number
-    /** The tab shows but cannot be shown. It still takes focus, so its `hint` can say why. */
+    /** The tab is visible, but a person cannot open it. It still takes the focus, so that its `hint` can give the reason. */
     disabled?: boolean
-    /** A tooltip on hover and focus, such as why the tab is off. */
+    /** A tooltip on hover and focus, such as why the tab is disabled. */
     hint?: string
-    /** What the tab shows, drawn under the strip as its tabpanel while the tab is shown. */
+    /** The content of the tab. It is under the strip, as the tab's tabpanel, while the tab is shown. */
     content?: ReactNode
-    /** Buttons that act on what the tab shows, at the strip's end before the add and more buttons while the tab is shown. */
+    /** Buttons that act on the content of the tab. While the tab is shown, they are at the strip's end, before the add and more buttons. */
     actions?: ReactNode
 }
 
-/** The words a pane's tabs say. */
+/** The words of a pane's tabs. */
 export interface PaneTabsWords {
     /** The add button. */
     add: string
@@ -43,43 +46,48 @@ export interface PaneTabsWords {
     close: (label: string) => string
 }
 
-/** Which side of the workspace the pane stands on. */
+/** The side of the workspace that has the pane. */
 export type PaneSide = 'left' | 'right' | 'bottom'
 
-/** A pane's tab strip's step on the size scale. */
+/** The step on the size scale of a pane's tab strip. */
 export type PaneTabsSize = 'xs' | 'sm' | 'md'
 
 export interface PaneTabsProps {
     tabs: readonly PaneTab[]
-    /** The shown tab, held from outside with `onValueChange`. */
+    /** The shown tab, when the app controls it with `onValueChange`. */
     value?: string
-    /** The tab shown at the start when `value` is not given: the first tab unless it says otherwise. */
+    /** The tab shown at the start when `value` is not given. The default is the first tab. */
     defaultValue?: string
-    /** Hears every change of the shown tab, whoever made it. */
+    /** Called at each change of the shown tab, from any source. */
     onValueChange?: (id: string) => void
-    /** Draws the add button at the strip's end, which calls it. */
+    /** Adds the add button at the strip's end, which calls it. */
     onAdd?: () => void
-    /** Dropdown menu items behind the add button, which opens them in place of calling `onAdd`, such as the panels a person may bring back. */
+    /**
+     * Dropdown menu items for the add button, such as the panels that a person can bring back. The
+     * button then opens them and does not call `onAdd`.
+     */
     addMenu?: ReactNode
     /** Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it. */
     onRemove?: (id: string) => void
-    /** Dropdown menu items for the whole pane, behind the more button at the strip's end. */
+    /** Dropdown menu items for the full pane, behind the more button at the strip's end. */
     menu?: ReactNode
-    /** Controls at the strip's end after the add and more buttons, outside the tabs' scrolling, such as a fold control. */
+    /** Controls at the strip's end after the add and more buttons, such as a fold control. They do not scroll with the tabs. */
     end?: ReactNode
-    /** Which side of the workspace the pane stands on: the menu and the tooltips open toward the workspace's middle. */
+    /** The side of the workspace that has the pane. The menu and the tooltips open toward the middle of the workspace. */
     side?: PaneSide
     size?: PaneTabsSize
     /** The name of the tab list, for a screen reader. */
     label?: string
     /**
-     * Draws each tab in what it returns, given the tab and its drawn element (the tab and its close
-     * button), such as a wrapper that lets it be dragged; the element must be in what it returns.
+     * Puts each tab in the element that it returns, such as a wrapper that lets a person drag the
+     * tab. It gets the tab and its drawn element, which is the tab with its close button. The
+     * result must contain that element.
      */
     renderTab?: (tab: PaneTab, drawn: ReactElement) => ReactNode
     /**
-     * The id of a panel the app draws the shown tab's content in, when the tabs carry no `content`:
-     * every tab controls it, and the app labels it by the shown tab, whose id is `paneTabId(panelId, id)`.
+     * The id of a panel in which the app draws the shown tab's content, when the tabs have no
+     * `content`. Every tab controls the panel. The app labels the panel by the shown tab, whose id
+     * is `paneTabId(panelId, id)`.
      */
     panelId?: string
     className?: string
@@ -97,27 +105,29 @@ const TAB_CLASS =
     'relative inline-flex shrink-0 items-center gap-1.5 font-medium tracking-wide whitespace-nowrap uppercase outline-none focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid'
 
 /**
- * A pane's own tab strip, on any side of a workspace: its tabs in small capitals, the shown one in
- * the foreground over a line in the primary ink, then at the strip's end an add button (`onAdd`, or a
- * menu of `addMenu`), a
- * more button with the pane's `menu`, and `end`. The shown tab's own `actions`, buttons that act on
- * what it shows, stand before the add button. Left to itself it holds the shown tab, starting at
- * `defaultValue` or the first; `value` with `onValueChange` holds it from outside.
+ * A pane's own tab strip, on any side of a workspace. Its tabs are in small capitals, and the shown
+ * one is in the foreground color above a line in the primary ink. At the strip's end are an add
+ * button (`onAdd`, or a menu of `addMenu`), a more button with the pane's `menu`, and `end`. The
+ * shown tab's own `actions`, which act on its content, are before the add button. Without `value`,
+ * the strip keeps the shown tab itself and starts at `defaultValue` or the first tab. With `value`
+ * and `onValueChange`, the app controls it.
  *
- * The tabs are a tablist: the arrows, Home and End move between them, wrapping, and Enter or Space
- * shows one, as `Tabs` does. A `closable` tab draws a close button, and a middle click, Delete or
- * Backspace on it closes it through `onRemove`. A tab says how many it holds with `count`, after its
- * label in figures ("Problems 3"), and a `disabled` tab shows but cannot be shown, still taking focus
- * so its `hint` can say why in a tooltip ("Not run yet").
+ * The tabs are a tablist. The arrow keys, Home and End move between them, and go from one end to
+ * the other. Enter or Space shows a tab, as in `Tabs`. A `closable` tab has a close button. A
+ * middle click, Delete or Backspace on it closes it through `onRemove`.
  *
- * Tabs with `content` are drawn with it: the strip, then the shown tab's content as its tabpanel,
- * filling the rest and scrolling. Without content the strip stands alone and composes with a panel
- * the app draws, named by `panelId`, as `SidePanel` and `Dock` do.
+ * `count` shows the number of items in a tab after its label ("Problems 3"). A `disabled` tab is
+ * visible, but a person cannot open it. It still takes the focus, so that its `hint` can give the
+ * reason in a tooltip ("Not run yet").
  *
- * When the labels do not fit the strip and every tab has an `icon`, each tab stands as its icon,
- * named by its label, which its tooltip shows; otherwise the tabs keep their labels and scroll
- * sideways. `side` says where the pane stands, so the menu and the tooltips open toward the
- * workspace's middle: up from a bottom pane, inward from a side one.
+ * If the tabs have `content`, the shown tab's content is under the strip as its tabpanel, which
+ * fills the rest and scrolls. Without content, there is only the strip. Use it with a panel that
+ * the app draws, with the id `panelId`, as `SidePanel` and `Dock` do.
+ *
+ * If the labels do not fit in the strip and every tab has an `icon`, each tab shows only its icon.
+ * The label names the icon and shows in its tooltip. Otherwise, the tabs keep their labels and
+ * scroll sideways. `side` is the side of the pane, so that the menu and the tooltips open toward
+ * the middle of the workspace. They open up from a bottom pane, and inward from a side pane.
  */
 export function PaneTabs({
     tabs,

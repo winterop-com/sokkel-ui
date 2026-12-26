@@ -7,29 +7,29 @@
  */
 import { seedHash } from './cover-seed'
 
-/** How a queue repeats: not at all, the whole queue, or the one item playing. */
+/** How a queue repeats: not at all, the full queue, or only the current item. */
 export type RepeatMode = 'off' | 'all' | 'one'
 
-/** The modes in the order a repeat button steps through them. */
+/** The modes, in the order of the steps of a repeat button. */
 export const REPEAT_MODES: readonly RepeatMode[] = ['off', 'all', 'one']
 
-/** The mode after `mode`: off, then the whole queue, then the one item, then off again. */
+/** The mode after `mode`: off, then the full queue, then the one item, then off again. */
 export function nextRepeat(mode: RepeatMode): RepeatMode {
     return REPEAT_MODES[(REPEAT_MODES.indexOf(mode) + 1) % REPEAT_MODES.length]
 }
 
 export interface Queue<T> {
-    /** The items in the list's own order. */
+    /** The items in the order of the list. */
     readonly items: readonly T[]
-    /** The play order, each entry an index into `items`: the list's own order unless shuffled. */
+    /** The play order. Each entry is an index in `items`. It is the order of the list, unless the queue is shuffled. */
     readonly order: readonly number[]
-    /** Where the current item stands in `order`, or -1 in an empty queue. */
+    /** The position of the current item in `order`, or -1 in an empty queue. */
     readonly at: number
     readonly shuffle: boolean
     readonly repeat: RepeatMode
 }
 
-/** One item of a queue with its index in the list and its position in the play order. */
+/** One item of a queue, with its index in the list and its position in the play order. */
 export interface QueueEntry<T> {
     item: T
     index: number
@@ -37,19 +37,19 @@ export interface QueueEntry<T> {
 }
 
 export interface QueueOptions {
-    /** The index in the list of the item to start on, the first in the play order by default. */
+    /** The index in the list of the first item to play. The default is the first in the play order. */
     start?: number
     shuffle?: boolean
     repeat?: RepeatMode
-    /** What a shuffle is drawn from, so the same seed gives the same order; a random one by default. */
+    /** The seed of a shuffle. The same seed gives the same order. The default is a random seed. */
     seed?: number | string
-    /** A play order given whole, each entry an index into the list, such as one kept from before. */
+    /** A full play order, such as a stored one. Each entry is an index in the list. */
     order?: readonly number[]
 }
 
 /**
- * A generator of numbers from 0 up to 1 that gives the same run for the same seed (mulberry32), so
- * a shuffle can be told again. A string seed is hashed first.
+ * A generator of numbers from 0 up to 1, with the same sequence for the same seed (mulberry32). Thus a
+ * shuffle can be repeated. A string seed is first changed into a hash.
  */
 export function seededRandom(seed: number | string): () => number {
     let state = (typeof seed === 'string' ? seedHash(seed) : Math.floor(seed)) >>> 0
@@ -67,8 +67,8 @@ function inOrder(count: number): number[] {
 }
 
 /**
- * A shuffled play order of `count` items with `first` leading it and the rest in a Fisher-Yates
- * shuffle drawn from `random`: shuffle says what comes after the item playing, not what plays.
+ * A shuffled play order of `count` items, with `first` at the start. The other items are in a Fisher-Yates
+ * shuffle from `random`. Thus a shuffle changes the items after the current one, and not the current item.
  */
 export function shuffledOrder(count: number, first: number, random: () => number = Math.random): number[] {
     if (count <= 0) return []
@@ -97,8 +97,9 @@ function randomOf(seed: number | string | undefined): () => number {
 }
 
 /**
- * A queue of `items`. Shuffled, the play order is drawn from `seed` with the `start` item first,
- * unless `order` gives it whole; a given order that is not one of the items is drawn instead.
+ * A queue of `items`. When it is shuffled, the play order comes from `seed`, with the `start` item first.
+ * `order` gives a full play order in its place. If that is not an order of the items, the queue makes its
+ * own.
  */
 export function createQueue<T>(items: readonly T[], options: QueueOptions = {}): Queue<T> {
     const count = items.length
@@ -117,33 +118,34 @@ export function createQueue<T>(items: readonly T[], options: QueueOptions = {}):
     return { items, order: inOrder(count), at: start ?? 0, shuffle, repeat }
 }
 
-/** The current item's index in the list, or -1 in an empty queue. */
+/** The index of the current item in the list, or -1 in an empty queue. */
 export function queueIndex<T>(queue: Queue<T>): number {
     return queue.order[queue.at] ?? -1
 }
 
-/** The current item, or nothing in an empty queue. */
+/** The current item, or undefined in an empty queue. */
 export function queueItem<T>(queue: Queue<T>): T | undefined {
     const index = queueIndex(queue)
     return index < 0 ? undefined : queue.items[index]
 }
 
-/** The items in the order they play, as a view of what comes next draws them; slice after `at` for the ones to come. */
+/** The items in the play order, for a view of the next items. Take a slice after `at` for the items that are next. */
 export function queueOrdered<T>(queue: Queue<T>): QueueEntry<T>[] {
     return queue.order.map((index, position) => ({ item: queue.items[index], index, position }))
 }
 
-/** The queue with the item at `index` in the list current, where it stands in the play order. */
+/** The queue with the item at `index` in the list as the current item, at its position in the play order. */
 export function queuePlay<T>(queue: Queue<T>, index: number): Queue<T> {
     const at = queue.order.indexOf(index)
     return at < 0 || at === queue.at ? queue : { ...queue, at }
 }
 
 /**
- * The queue after a press of next: the item after this one in the play order. At its end the
- * order starts over while it repeats all or one, and there is nowhere to go when it does not.
- * Repeating one item does not hold next on it: a press means enough of this one, and at the end
- * of the order it goes round rather than leave the listener in the loop.
+ * The queue after a press of next, with the item after this one in the play order. At the end, the order
+ * starts again when the queue repeats all or one. When it does not repeat, the result is undefined.
+ *
+ * When the queue repeats one item, next still goes to another item. The press shows that the user does not
+ * want to play this item again.
  */
 export function queueNext<T>(queue: Queue<T>): Queue<T> | undefined {
     const { at, order, repeat } = queue
@@ -153,10 +155,9 @@ export function queueNext<T>(queue: Queue<T>): Queue<T> | undefined {
 }
 
 /**
- * The queue after a press of previous: the item before this one in the play order. At its start
- * the order goes round to its end only while it repeats all, as a queue that repeats has no first
- * item; otherwise, repeating one item or none, there is nowhere to go, which a player takes as
- * starting this item again.
+ * The queue after a press of previous, with the item before this one in the play order. At the start, it goes
+ * to the end of the order only when the queue repeats all. When the queue repeats one item or none, the
+ * result is undefined. A player then starts this item again.
  */
 export function queuePrevious<T>(queue: Queue<T>): Queue<T> | undefined {
     const { at, order, repeat } = queue
@@ -166,9 +167,9 @@ export function queuePrevious<T>(queue: Queue<T>): Queue<T> | undefined {
 }
 
 /**
- * The queue once the current item has played to its end: the same item again while it repeats
- * one, the next in the play order, the first again at the end while it repeats all, and nothing
- * when it is finished.
+ * The queue after the current item has played to its end. When the queue repeats one, it is the same item
+ * again. In other cases it is the next item in the play order. At the end, it is the first item when the
+ * queue repeats all, and undefined when it does not repeat.
  */
 export function queueEnded<T>(queue: Queue<T>): Queue<T> | undefined {
     const { at, order, repeat } = queue
@@ -179,9 +180,9 @@ export function queueEnded<T>(queue: Queue<T>): Queue<T> | undefined {
 }
 
 /**
- * The queue shuffled or put back in the list's order, the current item playing on. Shuffled, the
- * current item leads an order drawn from `seed` (or `random`), unless `order` gives it whole;
- * unshuffled, the order is the list's and the current item keeps its place in it.
+ * The queue after a shuffle, or after a return to the order of the list. The current item does not change. In
+ * a shuffle, the current item is first, and the order comes from `seed` (or `random`), unless `order` gives
+ * all of it. Without a shuffle, the order is that of the list, and the current item has its position in it.
  */
 export function queueShuffle<T>(
     queue: Queue<T>,
@@ -197,14 +198,15 @@ export function queueShuffle<T>(
     return { ...queue, order, at: order.indexOf(current), shuffle }
 }
 
-/** The queue repeating by `repeat`. */
+/** The queue with the given `repeat` mode. */
 export function queueRepeat<T>(queue: Queue<T>, repeat: RepeatMode): Queue<T> {
     return repeat === queue.repeat ? queue : { ...queue, repeat }
 }
 
 /**
- * The queue with `added` put in: right after the current item, in the list and in the play order,
- * when `where` is `next`, or at the end of both. In an empty queue the first added becomes current.
+ * The queue with the `added` items. With `next` for `where`, they are immediately after the current item, in
+ * the list and in the play order. With `end`, they are at the end of both. In an empty queue, the first added
+ * item becomes the current item.
  */
 export function queueAdd<T>(queue: Queue<T>, added: readonly T[], where: 'next' | 'end' = 'end'): Queue<T> {
     const count = added.length
@@ -223,8 +225,8 @@ export function queueAdd<T>(queue: Queue<T>, added: readonly T[], where: 'next' 
 }
 
 /**
- * The queue without the items at `indexes` in the list. The current item stays current; when it is
- * removed, the item after it in the play order takes its place, or the one before it at the end.
+ * The queue without the items at `indexes` in the list. The current item does not change. If it is removed,
+ * the item after it in the play order becomes the current item, or the item before it at the end.
  */
 export function queueRemove<T>(queue: Queue<T>, indexes: number | readonly number[]): Queue<T> {
     const gone = new Set((typeof indexes === 'number' ? [indexes] : indexes).filter((index) => index >= 0 && index < queue.items.length))
@@ -254,9 +256,9 @@ function moved<V>(list: readonly V[], from: number, to: number): V[] {
 }
 
 /**
- * The queue with the item at position `from` in the play order moved to position `to`, as a view
- * of what comes next reorders it. In the list's order the list moves with it; shuffled, only the
- * play order does. The current item stays current.
+ * The queue after a move of an item in the play order, from position `from` to position `to`. It is for a
+ * view that reorders the next items. When the queue has the order of the list, the list also changes. When it
+ * is shuffled, only the play order changes. The current item does not change.
  */
 export function queueMove<T>(queue: Queue<T>, from: number, to: number): Queue<T> {
     const count = queue.order.length

@@ -29,28 +29,28 @@ export { type EmojiData, type EmojiGroup, type EmojiItem, type SkinTone } from '
 /** A place in the picker's grid: Recent, or a group of the full list. */
 export type EmojiSection = 'recent' | EmojiGroup
 
-/** The words an emoji picker says. */
+/** The words of an emoji picker. */
 export interface EmojiPickerWords {
-    /** The search field's hint. */
+    /** The placeholder of the search field. */
     search: string
     /** The search field's name for assistive technology. */
     searchLabel: string
     /** Each group's heading and its tab's name. */
     groups: Record<EmojiSection, string>
-    /** The heading over what a search found. */
+    /** The heading over the search results. */
     results: string
-    /** Said when a search finds nothing. */
+    /** The text when a search finds nothing. */
     empty: string
     loading: string
     failed: string
     retry: string
     /** The skin tone button's name. */
     skinTone: string
-    /** The tones by name: the default, then light to dark. */
+    /** The names of the tones: the default, then light to dark. */
     tones: readonly [string, string, string, string, string, string]
     /** The name of the row of group tabs. */
     tabs: string
-    /** The picker's own name, as a popover says it. */
+    /** The picker's own name, which a popover uses. */
     label: string
 }
 
@@ -109,25 +109,24 @@ interface Shown {
 }
 
 export interface EmojiPickerProps {
-    /** Called with the emoji picked, in the chosen skin tone, and its English name. */
+    /** Called with the chosen emoji, in the chosen skin tone, and its English name. */
     onSelect: (emoji: string, name: string) => void
-    /** The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under `storeKey`. */
+    /** The recent emoji, newest first, when the app keeps them. Without it, the picker keeps them for each person under `storeKey`. */
     recent?: readonly string[]
-    /** Hears the new list of recent emoji after each pick. */
+    /** Called with the new list of recent emoji after each pick. */
     onRecentChange?: (recent: string[]) => void
-    /** How many recent emoji are kept. */
+    /** The number of recent emoji to keep. */
     recentLimit?: number
-    /** The skin tone, when the app holds it; otherwise the picker keeps it per person under `storeKey`. */
+    /** The skin tone, when the app keeps it. Without it, the picker keeps it for each person under `storeKey`. */
     skinTone?: SkinTone
     onSkinToneChange?: (tone: SkinTone) => void
-    /** Offers the skin tone button beside the search. */
+    /** Shows the skin tone button beside the search. */
     skinTones?: boolean
-    /** The key the recent emoji and the skin tone are kept under, through `useStored`: `<key>.recent` and `<key>.tone`. */
+    /** The key under which `useStored` keeps the recent emoji and the skin tone: `<key>.recent` and `<key>.tone`. */
     storeKey?: string
     /** Focuses the search field when the picker is drawn. */
     autoFocus?: boolean
-    /** Called by Escape, for a picker drawn inline. */
-    /** Called with false when a person closes it. */
+    /** Called with false when a person closes the picker. In a picker drawn inline, Escape closes it. */
     onOpenChange?: (open: boolean) => void
     /** The search the picker opens with. */
     defaultQuery?: string
@@ -136,16 +135,21 @@ export interface EmojiPickerProps {
 }
 
 /**
- * The full list of emoji to pick one from: a search on top (names and keywords), a grid grouped
- * by kind under headings that stay at the top as it scrolls, Recent first, and a tab per group
- * along the bottom that scrolls to it and shows which group is in view. The data set loads the
- * first time a picker is drawn (`loadEmojiData` loads it ahead), a spinner meanwhile, and keeps
- * only the emoji the page's fonts draw.
+ * The full list of emoji, to pick one from. A search field for names and keywords is at the top.
+ * Below it is a grid with a heading for each group, and Recent is first. Each heading stays at the
+ * top while its group scrolls. A row of tabs at the bottom has one tab for each group, which
+ * scrolls to that group and shows which group is in view.
  *
- * The arrow keys move through the grid, Enter or Space picks, Home and End go to the first and
- * the last; Down from the search enters the grid and Enter there picks the first found. Escape
- * clears the search, then calls `onOpenChange(false)`. The recent emoji and the skin tone are kept per person
- * through `useStored`, or held by the app through `recent` and `skinTone`.
+ * The data set loads the first time a picker is drawn, and a spinner shows during the load.
+ * `loadEmojiData` loads it before that. The picker keeps only the emoji that the page's fonts can
+ * draw.
+ *
+ * The arrow keys move through the grid, Enter or Space picks, and Home and End go to the first and
+ * the last emoji. Down in the search field moves into the grid, and Enter there picks the first
+ * result. Escape clears the search. If the search is empty, Escape calls `onOpenChange(false)`.
+ *
+ * `useStored` keeps the recent emoji and the skin tone for each person, or the app keeps them with
+ * `recent` and `skinTone`.
  */
 export function EmojiPicker({
     onSelect,
@@ -497,26 +501,26 @@ export function EmojiPicker({
 }
 
 export interface EmojiPickerPopoverProps extends Omit<EmojiPickerProps, 'onOpenChange' | 'className' | 'autoFocus'> {
-    /** The button that opens the picker; leave it out to open the picker at `anchor` from outside. */
+    /** The button that opens the picker. Without it, the app opens the picker at `anchor`. */
     trigger?: ReactElement
-    /** What the picker opens beside, when it is not the trigger. */
+    /** The element that the picker opens beside, when it is not the trigger. */
     anchor?: PopoverContentProps['anchor']
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     side?: PopoverContentProps['side']
     align?: PopoverContentProps['align']
-    /** How far the picker stands from what it opens beside. */
+    /** The distance between the picker and the element that it opens beside. */
     sideOffset?: PopoverContentProps['sideOffset']
-    /** Closes the picker once an emoji is picked; off to pick several in a row. */
+    /** Closes the picker after a person picks an emoji. Turn it off to let a person pick more than one. */
     closeOnPick?: boolean
     className?: string
 }
 
 /**
- * The emoji picker in a popover, opened by `trigger` or held open from outside at `anchor`. It
- * loads the data set as the pointer reaches the trigger or the trigger is focused, closes once an
- * emoji is picked (unless `closeOnPick` is off) and on Escape, and hands focus back to the trigger.
+ * The emoji picker in a popover. The `trigger` opens it, or the app opens it at `anchor`. It loads
+ * the data set when the pointer reaches the trigger or the trigger gets the focus. It closes on
+ * Escape and after a pick, unless `closeOnPick` is off. The focus then returns to the trigger.
  */
 export function EmojiPickerPopover({
     trigger,

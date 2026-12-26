@@ -36,43 +36,43 @@ export { type CheckedFiles, type CheckedRefusal, type RefusalReason } from '../l
 export interface FileRefusal {
     file: File
     reason: RefusalReason
-    /** The reason said in words, as the field says it: "too large: 12 MB, at most 10 MB". */
+    /** The reason in words, as the field shows it: "too large: 12 MB, at most 10 MB". */
     message: string
 }
 
-/** The words a file field says. */
+/** The words of a file field. */
 export interface FileFieldWords extends FieldWords {
-    /** The button that opens the picker, by how many files the field takes. */
+    /** The button that opens the picker. The argument is whether the field takes more than one file. */
     choose: (many: boolean) => string
     /** The button that opens the camera, on a touch screen. */
     photo: string
-    /** What the zone says it takes, by how many files the field takes. */
+    /** The text in the zone that asks for files. The argument is whether the field takes more than one file. */
     drop: (many: boolean) => string
-    /** Said over the zone while files are dragged over it. */
+    /** The text over the zone while a person drags files over it. */
     dropping: string
     /** A family of types in `accept`, such as `image/*`: "image files". */
     family: (family: string) => string
     /** The accepted types as one phrase: "CSV or YAML". */
     either: (types: readonly string[]) => string
-    /** The size limit under the zone, each file's when the field takes several. */
+    /** The size limit under the zone. `each` is true when the field takes more than one file, and the limit is then for each file. */
     sizeLimit: (limit: string, each: boolean) => string
     /** The count limit under the zone. */
     countLimit: (limit: number) => string
-    /** A file of a type not taken. */
+    /** The refusal of a file whose type the field does not take. */
     type: (types: string) => string
-    /** A file larger than the limit, with its size and the limit. */
+    /** The refusal of a file larger than the limit, with its size and the limit. */
     size: (size: string, limit: string) => string
-    /** A file past the count limit. */
+    /** The refusal of a file above the count limit. */
     count: (limit: number) => string
-    /** The button that forgets a refused file, once read. */
+    /** The button that dismisses a refused file. */
     dismiss: (name: string) => string
-    /** The chosen files' words: remove, cancel and uploading. */
+    /** The words of the chosen files: remove, cancel and uploading. */
     files: Partial<AttachmentListWords>
 }
 
-/** The limits the field holds files to. */
+/** The limits that the field applies to files. */
 export interface FileLimits {
-    /** The accepted types as said, such as "CSV or YAML". */
+    /** The accepted types in words, such as "CSV or YAML". */
     types?: string
     maxSize?: number
     maxFiles?: number
@@ -124,19 +124,20 @@ function useFileIds() {
     }
 }
 
-/** A file the field already holds on the server, such as an attachment of a record being edited. */
+/** A file that the field already has on the server, such as an attachment of a record that a person edits. */
 export interface StoredFile {
     id: string
     name: string
-    /** Its size in bytes, said beside its name. */
+    /** Its size in bytes, shown beside its name. */
     size?: number
-    /** A picture of it, for an image. */
+    /** A picture of the file, if it is an image. */
     image?: string
 }
 
 /**
- * How a file field is drawn: `zone`, a zone files are dropped on with the files listed under it;
- * `compact`, a button and the files as chips beside it, for a message being written.
+ * How a file field looks. `zone` is a zone where a person drops files, with the files in a list
+ * under it. `compact` is a button with the files as chips beside it, for a message that a person
+ * writes.
  */
 export type FileFieldVariant = 'zone' | 'compact'
 
@@ -145,67 +146,69 @@ export interface FileFieldProps {
     label: string
     /** A short note beside the label. */
     hint?: string
-    /** A sentence between the label and the zone: what the question asks. */
+    /** A sentence between the label and the zone that explains the question. */
     description?: ReactNode
     /** A sentence under the zone. */
     help?: ReactNode
     required?: boolean
-    /** Why the files are refused, as one critical issue, such as a required field left empty. */
+    /** Why the files are refused, as one critical issue, such as an empty field that is required. */
     error?: string | null
     issues?: readonly Issue[]
     /**
-     * Where the issues are said: behind the issue mark at the zone's end (`mark`, the default), or as
-     * lines under the zone in their ink (`below`), with the refused files.
+     * Where the issues show. `mark`, the default, puts them behind the issue mark at the zone's
+     * end. `below` puts them as lines under the zone, in their ink, with the refused files.
      */
     issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
-    /** The files chosen. */
+    /** The chosen files. */
     value: readonly File[]
     onValueChange: (files: File[]) => void
     /**
-     * What is taken, as a file input's `accept` says it: MIME types (`image/png`), families
-     * (`image/*`) and extensions (`.csv`), as a list or comma-separated. Everything without it.
+     * The files that the field takes, in the format of a file input's `accept`: MIME types
+     * (`image/png`), families (`image/*`) and extensions (`.csv`). Give a list or a comma-separated
+     * string. Without it, the field takes all files.
      */
     accept?: string | readonly string[]
-    /** How the accepted types are said under the zone and in a refusal; made from `accept` without it. */
+    /** The words for the accepted types under the zone and in a refusal. Without it, the field makes them from `accept`. */
     types?: string
-    /** The largest file taken, in bytes. */
+    /** The size of the largest file that the field takes, in bytes. */
     maxSize?: number
-    /** The most files held at once; with 1, a file chosen takes the place of the one held. */
+    /** The maximum number of files. With 1, a new file replaces the current one. */
     maxFiles?: number
-    /** How much of a file has gone up, from 0 to 1, while the app sends it; undefined for one not under way. */
+    /** The uploaded share of a file, from 0 to 1, while the app sends it. It is undefined for a file without an upload in progress. */
     progress?: (file: File) => number | undefined
-    /** Shows a picture of each image file chosen. On by default. */
+    /** Shows a picture of each chosen image file. The default is on. */
     previews?: boolean
-    /** Hears the files refused by a pick or a drop, with why. */
+    /** Called with the files that a pick or a drop refused, and the reasons. */
     onRefuse?: (refused: FileRefusal[]) => void
-    /** Files the field holds already, listed before the new ones and counted against `maxFiles`. */
+    /** Files that the field already has. They are listed before the new files and count toward `maxFiles`. */
     stored?: readonly StoredFile[]
-    /** Takes a stored file out; with `maxFiles` of 1, a new file chosen takes it out too. */
+    /** Removes a stored file. With `maxFiles` of 1, the choice of a new file also removes it. */
     onRemoveStored?: (id: string) => void
-    /** Stops a file going up, its upload aborted, in place of removing it. */
+    /** Stops the upload of a file. During an upload, it replaces the removal of the file. */
     onCancel?: (file: File) => void
-    /** Why a file failed to go up, said in place of its size; nothing while it has not. */
+    /** Why the upload of a file failed, shown in place of its size. It returns undefined for a file that did not fail. */
     failed?: (file: File) => string | undefined
-    /** Files said as refused on the first render, for a still view of a refusal. */
+    /** Files shown as refused on the first render, for a static view of a refusal. */
     defaultRefused?: readonly CheckedRefusal[]
     /**
-     * The files said as refused, held from outside with `onRefusedChange`, as when a page-wide
-     * `DropZone` hands the field a drop with what it refused, or a server refuses a file the field
-     * took: a refusal with a `message` is said in those words.
+     * The files shown as refused, when the app controls them with `onRefusedChange`. Use it when a
+     * page-wide `DropZone` passes a drop and its refusals to the field. Use it also when a server
+     * refuses a file that the field took. A refusal with a `message` shows that text.
      */
     refused?: readonly CheckedRefusal[]
-    /** Hears the refused files change: a pick or a drop on the field, or one dismissed. */
+    /** Called when the refused files change, after a pick or a drop on the field, or when a person dismisses one. */
     onRefusedChange?: (refused: CheckedRefusal[]) => void
     disabled?: boolean
     /**
-     * On a touch screen, offers to take a photo beside choosing a file, when the field takes images
-     * (`accept` empty, `image/*`, or JPEG): `environment` (or `true`, the default) opens the camera
-     * that faces away, `user` the one that faces the person; `false` offers none.
+     * On a touch screen, adds a button to take a photo beside the button to choose a file. It shows
+     * only when the field takes images (`accept` empty, `image/*`, or JPEG). `environment` (or
+     * `true`, the default) opens the camera that faces away, and `user` opens the camera that faces
+     * the person. `false` adds no button.
      */
     camera?: boolean | 'user' | 'environment'
-    /** `zone` by default; `compact` for an attach button with the files as chips. */
+    /** `zone` by default. `compact` is an attach button with the files as chips. */
     variant?: FileFieldVariant
     /** Classes for the field, such as its span in a grid. */
     className?: string
@@ -213,33 +216,43 @@ export interface FileFieldProps {
 }
 
 /**
- * A field that takes files: a zone they are dropped on, with a button that opens the picker, and
- * under it the limits it holds them to (the types in `accept`, `maxSize` and `maxFiles`). A file
- * that breaks a limit is not taken, and is said under the zone with why ("too large: 12 MB, at most
- * 10 MB") until it is dismissed or the next files come; the files taken are listed under that, each
- * with its size, a picture when it is an image, and a remove button.
+ * A field that takes files, with a zone where a person drops them and a button that opens the
+ * picker. Under the zone it shows the limits: the types in `accept`, `maxSize` and `maxFiles`.
  *
- * It sits in a `Field` as the other inputs do, with its label, description, help and issue mark
- * (or its issues as lines under the zone, `issuePlacement="below"`); the label names the button.
- * With `maxFiles` of 1 a file chosen takes the place of the one held.
+ * The field does not take a file that breaks a limit. It shows the file under the zone with the
+ * reason ("too large: 12 MB, at most 10 MB"). The file stays there until a person dismisses it or
+ * adds other files. Below that, it lists the files that it took. Each one has its size, a picture
+ * when it is an image, and a remove button.
  *
- * On a touch screen, where nothing is dropped, the zone leaves out "Drop a file here" and offers to
- * take a photo beside choosing a file, when the field takes images (`camera`).
+ * It is in a `Field` like the other inputs, with its label, description, help and issue mark. With
+ * `issuePlacement="below"`, its issues are lines under the zone. The label names the button. With
+ * `maxFiles` of 1, a new file replaces the current one.
  *
- * The field holds `File`s and sends none: an app that sends them as they are chosen says how far
- * each has got through `progress`, and the list draws a ring for it, its button then cancelling
- * (`onCancel`); `useUploads` runs such uploads, and `useAttachmentField` ties both to the field.
- * Files held already, as when a record is edited, come as `stored`, listed first and removed
- * through `onRemoveStored`. `refused` with `onRefusedChange` holds the refused files from outside,
- * so files dropped on a page-wide `DropZone` with the field's limits reach it with what it refused,
- * and a file a server refused is said under the zone in the app's words (a refusal's `message`).
+ * On a touch screen, a person cannot drop files, so the zone does not show "Drop a file here". If
+ * the field takes images, the zone has a button to take a photo beside the button to choose a file
+ * (`camera`).
  *
- * `variant="compact"` draws it small, for a message being written: a button with a paperclip,
- * named by the label, and the files as chips in a row after it, each with its size on hover and a
- * remove button (or a cancel one, with a spinner or a ring, while it goes up). It still takes
- * files dropped on it, ringed while they are over it, and says a refused file under it. It has no
- * `Field` around it, so the description, the hint and the issues are not drawn; `help` is the
- * button's tooltip.
+ * The field contains `File`s and does not send them. An app that sends each file when a person
+ * chooses it gives the progress of the upload through `progress`. The list then draws a ring for
+ * the file, and the file's button cancels the upload (`onCancel`). `useUploads` runs such uploads,
+ * and `useAttachmentField` connects both to the field.
+ *
+ * If the field already has files, for example when a person edits a record, give them as `stored`.
+ * The list shows them first, and `onRemoveStored` removes them.
+ *
+ * With `refused` and `onRefusedChange`, the app controls the refused files. Use them for a
+ * page-wide `DropZone` with the field's limits: the field then gets the dropped files and also the
+ * refused ones. If a server refuses a file, the field shows it under the zone in the app's words (a
+ * refusal's `message`).
+ *
+ * `variant="compact"` is small, for a message that a person writes. It is a button with a
+ * paperclip, which the label names, and a row of chips after it for the files. Each chip shows the
+ * file's size on hover and has a remove button. During an upload, the chip has a cancel button with
+ * a spinner or a ring. A person can also drop files on it, and a ring shows around it while the
+ * files are over it. A refused file shows under it.
+ *
+ * The compact field has no `Field` around it, so it does not show the description, the hint and the
+ * issues. `help` is the button's tooltip.
  */
 export function FileField({
     id,

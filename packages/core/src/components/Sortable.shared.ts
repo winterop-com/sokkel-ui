@@ -20,8 +20,9 @@ export const SORTABLE_MESSAGES: WordMessages<SortableWords> = {
 }
 
 /**
- * Where a key moves the focused item: back (-1) on ArrowUp, and on ArrowLeft in a grid; on (1) on
- * ArrowDown, and on ArrowRight in a grid; nowhere (0) on any other key.
+ * The step of the focused item for a key. ArrowUp, and in a grid also ArrowLeft, moves it back
+ * (-1). ArrowDown, and in a grid also ArrowRight, moves it forward (1). Any other key does not move
+ * it (0).
  */
 export function sortableStep(key: string, layout: SortableLayout): -1 | 0 | 1 {
     if (key === 'ArrowUp' || (layout === 'grid' && key === 'ArrowLeft')) return -1

@@ -18,7 +18,7 @@ import type {
     LoadedChildren,
 } from './DataTable'
 
-/** The controls a cell may hold whose press is their own, never the row's open. */
+/** The controls in a cell that handle their own press, so that the press never opens the row. */
 export const CELL_CONTROL = 'button, a[href], input, select, textarea, label, [role="switch"], [role="checkbox"], [role="combobox"]'
 
 /** Controls that take typed keys: every key pressed in one is the control's. */
@@ -26,11 +26,13 @@ const TYPES_INTO =
     'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="searchbox"], [role="spinbutton"]'
 
 /**
- * Whether a key pressed on `target` is the table's to act on: one pressed on the grid itself, or on
- * the sortable head the keys are on (`head`). A key from outside the grid in the page, as from a
- * menu drawn in a portal, is never the table's; one in a control that types is the control's; Space
- * and Enter on another control in the table, a checkbox, a button or a link, are the control's, and
- * its other keys move the table.
+ * Whether the table must handle a key that the user presses on `target`.
+ *
+ * - The table handles a key on the grid itself, or on the sortable head that has the keys (`head`).
+ * - The table never handles a key from outside the grid in the page, such as from a menu in a portal.
+ * - A control that accepts typed text handles all its own keys.
+ * - Any other control in the table, such as a checkbox, a button or a link, handles Space and Enter.
+ *   Its other keys move in the table.
  */
 export function keyForTable<E extends { closest(selector: string): unknown; contains(other: E): boolean }>(
     grid: E,
@@ -45,7 +47,7 @@ export function keyForTable<E extends { closest(selector: string): unknown; cont
     return target.closest(CELL_CONTROL) === null || (key !== ' ' && key !== 'Enter')
 }
 
-/** Whether a key opens the active row's menu: Shift+F10, or the menu key. */
+/** Whether a key opens the menu of the active row: Shift+F10, or the menu key. */
 export function opensRowMenu(event: { key: string; shiftKey: boolean; altKey: boolean; ctrlKey: boolean; metaKey: boolean }): boolean {
     if (event.altKey || event.ctrlKey || event.metaKey) return false
     return event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
@@ -61,7 +63,7 @@ export function rowDomId(table: string, key: string, column?: string): string {
     return column === undefined ? `${table}-row-${part(key)}` : `${table}-cell-${part(key)}-${part(column)}`
 }
 
-/** A data table's English words, their counts written in `locale`'s figures ("1 234 rows" in `nb-NO`). */
+/** The English words of a data table, with the counts in the figures of `locale` ("1 234 rows" in `nb-NO`). */
 export function dataTableWords(locale: string): DataTableWords {
     const figures = new Intl.NumberFormat(locale)
     const n = (value: number) => figures.format(value)
@@ -109,7 +111,7 @@ export function dataTableWords(locale: string): DataTableWords {
     }
 }
 
-/** A data table's own words in English; a table with words of its own starts from these. */
+/** The English words of a data table. A table with its own words starts from these. */
 export const DATA_TABLE_WORDS: DataTableWords = dataTableWords('en-US')
 
 /** Where a catalog holds a data table's words, and the arguments its phrases name. */
@@ -156,7 +158,7 @@ export const DATA_TABLE_MESSAGES: WordMessages<DataTableWords> = {
 
 const collators = new Map<string, Intl.Collator>()
 
-/** The rows in a column's order, stable, so rows that compare equal keep the order they came in. */
+/** The rows in the order of a column. The sort is stable, so equal rows keep their order. */
 export function sortRows<T>(rows: readonly T[], value: (row: T) => string | number, direction: 'asc' | 'desc', locale = 'en-US'): T[] {
     let collator = collators.get(locale)
     if (collator === undefined) {
@@ -175,7 +177,7 @@ export function sortRows<T>(rows: readonly T[], value: (row: T) => string | numb
     return keyed.map((entry) => entry.row)
 }
 
-/** The rows as drawn, top to bottom: each level in order, an open row's children right under it. */
+/** The rows in the order on the screen, from top to bottom. Each level is in order, with the children of an open row directly below it. */
 export function flattenRows<T>({
     rows,
     rowKey,
@@ -188,9 +190,9 @@ export function flattenRows<T>({
     rows: readonly T[]
     rowKey: (row: T) => string
     childRows?: (row: T) => readonly T[] | undefined
-    /** Whether a row whose children are not known yet has any. */
+    /** Whether a row has children, when the table does not know the children yet. */
     hasChildren?: (row: T) => boolean
-    /** Whether a row has a detail of its own to draw under it, which opens it as children do. */
+    /** Whether a row has its own detail to show below it. The detail opens as children do. */
     hasDetail?: (row: T) => boolean
     expanded: ReadonlySet<string>
     order: (rows: readonly T[]) => readonly T[]
@@ -224,7 +226,7 @@ export function isRowLine<T>(line: TableLine<T>): line is FlatRow<T> {
     return !isGroupHead(line) && !isRefusedLine(line)
 }
 
-/** The lines with a refused line under each open branch whose children did not load, as `refused` says. */
+/** The lines, with a refused line below each open branch whose children did not load. `refused` tells which. */
 export function withRefusedLines<T>(lines: readonly TableLine<T>[], refused: (entry: FlatRow<T>) => boolean): readonly TableLine<T>[] {
     if (!lines.some((line) => isRowLine(line) && line.waiting && refused(line))) return lines
     return lines.flatMap((line) =>
@@ -235,8 +237,8 @@ export function withRefusedLines<T>(lines: readonly TableLine<T>[], refused: (en
 }
 
 /**
- * The rows gathered by their group key: the keys `order` names first, in its order, then the rest
- * in the order their first row came. Rows keep their order inside a group.
+ * The rows in groups, by their group key. The keys in `order` come first, in its order. The others
+ * follow in the order of their first row. Rows keep their order inside a group.
  */
 export function groupRows<T>(rows: readonly T[], groupOf: (row: T) => string, order: readonly string[] = []): RowGroup<T>[] {
     const byKey = new Map<string, T[]>()
@@ -255,8 +257,9 @@ export function groupRows<T>(rows: readonly T[], groupOf: (row: T) => string, or
 }
 
 /**
- * A grouped table's lines, top to bottom: each group's head, then its rows as `flatten` draws them
- * unless it is folded; and the rows alone, for selection and the keyboard.
+ * The lines of a grouped table, from top to bottom. For each group, this is its head, then its rows
+ * from `flatten`, unless the group is folded. The result also has the rows alone, for the selection and
+ * the keyboard.
  */
 export function groupLines<T>(
     groups: readonly RowGroup<T>[],
@@ -277,7 +280,7 @@ export function groupLines<T>(
     return { heads, lines, rows }
 }
 
-/** A row's key and every key under it. */
+/** The key of a row and every key below it. */
 export function branchKeys<T>(row: T, rowKey: (row: T) => string, childRows?: (row: T) => readonly T[] | undefined): string[] {
     const keys: string[] = []
     const walk = (node: T) => {
@@ -288,7 +291,7 @@ export function branchKeys<T>(row: T, rowKey: (row: T) => string, childRows?: (r
     return keys
 }
 
-/** The key of every row with children, at any depth: what opening every branch opens. */
+/** The key of every row with children, at any depth. These are the keys to open all the branches. */
 export function treeBranchKeys<T>(
     rows: readonly T[],
     rowKey: (row: T) => string,
@@ -308,9 +311,10 @@ export function treeBranchKeys<T>(
 }
 
 /**
- * A tree cut down to what matches: every matching row, its whole branch, and the rows on the way
- * to it. `childRows` gives the cut tree's children and `open` the branches that lead to a match,
- * so passing both to the table shows every match. With nothing to match, the tree is given back.
+ * A tree that contains only the matches: every row that matches, its full branch, and the rows above
+ * it. `childRows` gives the children in this smaller tree, and `open` gives the branches that lead to a
+ * match. If the app passes both to the table, it shows every match. When there is nothing to match, the
+ * result is the original tree.
  */
 export function findInTree<T>({
     rows,
@@ -321,7 +325,7 @@ export function findInTree<T>({
     rows: readonly T[]
     rowKey: (row: T) => string
     childRows: (row: T) => readonly T[] | undefined
-    /** Whether a row matches; undefined matches nothing and leaves the tree as it is. */
+    /** Whether a row matches. When it is undefined, there is nothing to match and the tree does not change. */
     match: ((row: T) => boolean) | undefined
 }): { rows: readonly T[]; childRows: (row: T) => readonly T[] | undefined; open: Set<string> } {
     if (match === undefined) return { rows, childRows, open: new Set() }
@@ -350,7 +354,7 @@ export function findInTree<T>({
     }
 }
 
-/** The columns in the order drawn, by `columnOrder`: those `order` names first, the first column staying first. */
+/** The columns in the order on the screen, by `columnOrder`. The columns in `order` come first, but the first column always stays first. */
 export function orderColumns<C extends { id: string }>(columns: readonly C[], order: readonly string[]): C[] {
     if (order.length === 0) return [...columns]
     const byId = new Map(columns.map((column) => [column.id, column]))
@@ -360,7 +364,10 @@ export function orderColumns<C extends { id: string }>(columns: readonly C[], or
     ).flatMap((id) => byId.get(id) ?? [])
 }
 
-/** The column ids in order after moving one a place earlier or later; the first column never moves, nor does another past it. */
+/**
+ * The ids of the columns in order, after one column moves one place earlier or later. The first column
+ * never moves, and no other column moves before it.
+ */
 export function movedColumn(columns: readonly { id: string }[], id: string, by: -1 | 1): string[] {
     const ids = columns.map((column) => column.id)
     const at = ids.indexOf(id)
@@ -371,10 +378,16 @@ export function movedColumn(columns: readonly { id: string }[], id: string, by: 
 }
 
 /**
- * The columns of a stacked row by where they go: the leads before the title, the title (the first
- * column that is neither a lead nor an end value), the end values at the end of the title's line,
- * the primary values under it, the labeled lines, and the facts that share one quiet line. Compact,
- * every line is a fact.
+ * The columns of a stacked row, by their place:
+ *
+ * - the leads, before the title
+ * - the title, which is the first column that is not a lead or an end value
+ * - the end values, at the end of the title's line
+ * - the primary values, below the title
+ * - the lines with a name
+ * - the facts, which share one quiet line
+ *
+ * In the compact layout, every line is a fact.
  */
 export function stackColumns<C extends { stack?: DataColumn<unknown>['stack'] }>(shown: readonly C[], layout: 'labeled' | 'compact') {
     const title = shown.find((column) => column.stack !== 'lead' && column.stack !== 'end')
@@ -391,11 +404,14 @@ export function stackColumns<C extends { stack?: DataColumn<unknown>['stack'] }>
 }
 
 /**
- * A stacked card's height in pixels, which the virtualized cards are placed by: its padding and
- * edge, its title, each primary value over its lines, each labeled line and the line of facts. A
- * line that holds a field to edit in is `editLine` tall, the height `STACK_EDIT_HEIGHT` draws there,
- * and so are a compact card's editable title and facts, as their editor opens in their place. With
- * `least`, each primary value counts one line: the least a card takes that grows to its own height.
+ * The height of a stacked card in pixels, which sets the places of the virtualized cards. It is the sum
+ * of the padding and the edge, the title, the primary values on their lines, the lines with a name, and
+ * the line of facts.
+ *
+ * A line with an edit field has the height `editLine`, which is the height that `STACK_EDIT_HEIGHT`
+ * draws there. In a compact card, this is also the height of an editable title and of editable facts,
+ * because their editor opens in their place. With `least`, each primary value counts as one line. This
+ * is the minimum height of a card that grows to its own height.
  */
 export function stackedCardPixels<C extends { stackLines?: number }>(
     parts: { title?: C; primary: readonly C[]; lines: readonly C[]; facts: readonly C[] },
@@ -417,8 +433,8 @@ export function stackedCardPixels<C extends { stackLines?: number }>(
 }
 
 /**
- * A track widened by `by` at its floor: a length grows by it, a `minmax` floor grows by it, and a
- * fraction or `auto` is left, having room to give.
+ * A track with a minimum that is wider by `by`. A length or the minimum of a `minmax` grows by it. A
+ * fraction or `auto` does not change, because it has free space.
  */
 export function widenTrack(width: string, by: string): string {
     const [, floor, max] = /^minmax\(([^,]*),(.*)\)$/.exec(width) ?? []
@@ -433,9 +449,10 @@ function trackMin(width: string): string {
 }
 
 /**
- * A `content` column's track once its cells are measured: the widest cell (`need`, in pixels), no
- * narrower than its `minWidth` and no wider than its `maxWidth`, but never narrower than its head's
- * longest word (`word`, in pixels), so a head wraps between words. With no measure yet it is the floor.
+ * The track of a `content` column after the table measures its cells. It is the width of the widest
+ * cell (`need`, in pixels), within its `minWidth` and its `maxWidth`. It is never narrower than the
+ * longest word in its head (`word`, in pixels), so that a head wraps between words. Before the first
+ * measurement, it is the minimum.
  */
 export function contentTrack(need: number | undefined, column: { minWidth?: string; maxWidth?: string }, word?: number): string {
     const most = column.maxWidth ?? CONTENT_MAX
@@ -446,8 +463,9 @@ export function contentTrack(need: number | undefined, column: { minWidth?: stri
 }
 
 /**
- * The width a column's head takes at its name's longest word, its padding and marks included, read
- * while the name lies on one line; 0 for a head drawn from `head` or where no text is laid out.
+ * The width of a column's head for the longest word of its name, with its padding and marks included.
+ * The table reads it while the name is on one line. It is 0 for a head from `head`, or where there is
+ * no text layout.
  */
 export function headWordWidth(head: HTMLElement): number {
     const name = head.querySelector<HTMLElement>('[data-head-name]')
@@ -467,9 +485,9 @@ export function headWordWidth(head: HTMLElement): number {
 }
 
 /**
- * The least width of each drawn column, which the row's least width adds up: a dragged width, a
- * `content` column's measured need (kept while the rows are stacked, so it still counts toward
- * stacking), or a track's own floor.
+ * The minimum width of a column on the screen. The minimum width of the row is the sum of these. It is
+ * the dragged width, the measured need of a `content` column, or the minimum of the track. The measured
+ * need stays while the rows are stacked, so it still counts toward the decision to stack.
  */
 export function columnLeast(
     column: { id: string; width: string; minWidth?: string; maxWidth?: string },
@@ -481,24 +499,27 @@ export function columnLeast(
     return column.width === 'content' ? contentTrack(needs[column.id], column, words[column.id]) : trackMin(column.width)
 }
 
-/** The width a table stacks below when it names none: a phone's for a list, which also stacks once its columns no longer fit, and a little wider for a table. */
+/**
+ * The width below which a table stacks, when the app sets none. For a list, it is the width of a phone,
+ * and a list also stacks when its columns no longer fit. For a table, it is a little wider.
+ */
 export function stackDefault(auto: boolean): number {
     return auto ? 480 : 576
 }
 
 /**
- * Whether the rows stack as cards: below `stackBelow` (`stackWidth`, in pixels) once the columns'
- * least width (`columnsWidth`) no longer fits too, or with `minWidth="auto"` below `stackBelow` or
- * once the columns no longer fit, whichever is wider, so a list never scrolls sideways.
+ * Whether the rows stack as cards. This is so when the box is narrower than `stackBelow` (`stackWidth`,
+ * in pixels) and also narrower than the minimum width of the columns (`columnsWidth`). With
+ * `minWidth="auto"`, one of the two is sufficient, so a list never scrolls sideways.
  */
 export function stacksAt(width: number, stackWidth: number, columnsWidth: number, auto: boolean): boolean {
     return width > 0 && width < (auto ? Math.max : Math.min)(stackWidth, columnsWidth)
 }
 
 /**
- * Calls `onLoad` once the fonts already asked for have loaded, and again each time more finish
- * loading, so widths measured in a fallback face are measured again in the real one. Returns the
- * function that stops listening.
+ * Calls `onLoad` after the requested fonts load, and again each time more fonts load. Thus the table
+ * measures again, in the real font, the widths that it measured in a fallback font. Returns the
+ * function that stops this.
  */
 export function watchFonts(fonts: FontLoads | undefined, onLoad: () => void): () => void {
     let live = true
@@ -512,9 +533,9 @@ export function watchFonts(fonts: FontLoads | undefined, onLoad: () => void): ()
 }
 
 /**
- * Whether a `content` column's cells have outgrown its measured width: some cell's content is cut
- * (`scrollWidth` past `clientWidth`) in a column that was not already cut at its `maxWidth` when
- * measured.
+ * Whether the cells of a `content` column became wider than its measured width. This is so when the
+ * content of a cell is cut (`scrollWidth` more than `clientWidth`). It does not count a column that was
+ * already cut at its `maxWidth` during the measurement.
  */
 export function outgrown(
     cells: readonly { column: string; clientWidth: number; scrollWidth: number }[],
@@ -524,8 +545,8 @@ export function outgrown(
 }
 
 /**
- * Each column's room with the widths just measured: the same object when none changed, so a measure
- * that finds nothing new draws nothing again.
+ * The space of each column with the new measured widths. When no width changed, the result is the same
+ * object, so the table does not render again.
  */
 export function roomsWith(
     before: Readonly<Record<string, number>>,
@@ -536,7 +557,7 @@ export function roomsWith(
         : { ...before, ...Object.fromEntries(measured.map(({ column, width }) => [column, width])) }
 }
 
-/** The widest of each column's measured widths across the tables of a group. */
+/** The widest measured width of each column in the tables of a group. */
 export function widestOf(tables: readonly Readonly<Record<string, number>>[]): Record<string, number> {
     const widest: Record<string, number> = {}
     for (const widths of tables) for (const [id, width] of Object.entries(widths)) widest[id] = Math.max(widest[id] ?? 0, width)
@@ -544,8 +565,8 @@ export function widestOf(tables: readonly Readonly<Record<string, number>>[]): R
 }
 
 /**
- * The width of a stacked line's name: the widest name, at most `most` pixels, and the columns whose
- * name is cut short at it.
+ * The width of the names in the lines of a stacked card, and the columns whose name is cut at it. It is
+ * the width of the widest name, with a maximum of `most` pixels.
  */
 export function stackLabels(most: number, names: readonly { id: string; width: number }[]): { width: number; cut: Set<string> } {
     return {
@@ -554,7 +575,7 @@ export function stackLabels(most: number, names: readonly { id: string; width: n
     }
 }
 
-/** The keys of the drawn rows from one key to another, either way round. */
+/** The keys of the rows on the screen from one key to another, in either direction. */
 export function rangeKeys<T>(flat: readonly FlatRow<T>[], from: string, to: string): string[] {
     const a = flat.findIndex((entry) => entry.key === from)
     const b = flat.findIndex((entry) => entry.key === to)
@@ -564,8 +585,8 @@ export function rangeKeys<T>(flat: readonly FlatRow<T>[], from: string, to: stri
 }
 
 /**
- * The head Up from the first row lands on: the head of the column the rows are sorted by, else the
- * first sortable head; none where no head sorts.
+ * The head that Up from the first row goes to. It is the head of the sorted column, or else the first
+ * sortable head. There is none where no head sorts.
  */
 export function headEntered(heads: readonly string[], sorted: string | undefined): string | undefined {
     if (heads.length === 0) return undefined
@@ -573,10 +594,14 @@ export function headEntered(heads: readonly string[], sorted: string | undefined
 }
 
 /**
- * A key pressed in a table's head row, where the arrows choose among the sortable heads: Left and
- * Right the head before or after (stopping at the first and the last), Enter or Space turns the
- * chosen head's order, Down goes back to the rows, and the rows' other keys stay in the head row.
- * A key the rows do not bind is left to the browser (undefined).
+ * The effect of a key in the head row of a table, where the arrows move between the sortable heads.
+ *
+ * - Left and Right go to the head before or after, and stop at the first and the last.
+ * - Enter or Space changes the order of the current head.
+ * - Down goes back to the rows.
+ * - The other keys of the rows stay in the head row.
+ *
+ * For a key that the rows do not use, the result is undefined and the browser handles it.
  */
 export function headStep(heads: readonly string[], at: string, key: string): HeadStep | undefined {
     const index = heads.indexOf(at)
@@ -588,25 +613,27 @@ export function headStep(heads: readonly string[], at: string, key: string): Hea
 }
 
 /**
- * Whether a table asks for more rows now: only while more exist and none are on their way, as the
- * end of what has loaded comes near unless the reader asks by the button, and, by either way, while
- * the place it was left at lies past where the rows loaded can scroll, so a return to a long
- * listing loads the pages that reach its place.
+ * Whether a table asks for more rows now. It asks only when more rows exist and no load is in progress.
+ *
+ * - Without the button, it asks when the end of the loaded rows is near.
+ * - With or without the button, it asks while the table returns to its earlier place and the loaded
+ *   rows do not reach that place. Thus a return to a long listing loads the necessary pages.
  */
 export function asksForMore({ hasMore, busy, byButton, nearEnd, seeking, reach }: MoreAsked): boolean {
     if (!hasMore || busy) return false
     return (!byButton && nearEnd) || (seeking !== undefined && reach < seeking - 1)
 }
 
-/** A scroller's view as it stands now. */
+/** The current view of a scroller. */
 export function viewOf(box: HTMLElement): ScrollView {
     return { top: box.scrollTop, height: box.clientHeight, width: box.clientWidth, full: box.scrollHeight }
 }
 
 /**
- * Whether a table asks for more rows with its view at `at`: near the end of what has loaded, or
- * while the place it was left at lies past where those rows can scroll. A table that draws its rows
- * whole ends where its scroller measures; one of fixed rows ends at their count times their height.
+ * Whether a table asks for more rows with its view at `at`. It asks near the end of the loaded rows, or
+ * while its earlier place is past the end of those rows. For a table that draws all its rows, the end
+ * is the measured end of the scroller. For a table with fixed rows, the end is their count times their
+ * height.
  */
 export function asksAt(at: ScrollView, { hasMore, busy, byButton, end = at.full, margin, seeking }: MoreRows): boolean {
     const arrived = seeking !== undefined && (!hasMore || at.top >= seeking - 1)
@@ -620,7 +647,7 @@ export function asksAt(at: ScrollView, { hasMore, busy, byButton, end = at.full,
     })
 }
 
-/** The lines a table draws with its view at `at`: from `firstLine`, up to but not including `lastLine`. */
+/** The lines that a table draws with its view at `at`: from `firstLine`, up to but not including `lastLine`. */
 export function drawnLines(at: ScrollView, { lineHeight, over, whole, lines }: LineWindow): { firstLine: number; lastLine: number } {
     if (whole) return { firstLine: 0, lastLine: lines }
     return {
@@ -630,10 +657,15 @@ export function drawnLines(at: ScrollView, { lineHeight, over, whole, lines }: L
 }
 
 /**
- * Whether a table draws anything new with its view moved from `before` to `next`: its box changed
- * size, the lines it draws changed, whether it asks for more changed, or it reached the place it was
- * on its way to. A scroll within the lines already drawn changes none of these, nor does a scroll
- * sideways.
+ * Whether a table draws anything new when its view moves from `before` to `next`. This is so in these
+ * cases:
+ *
+ * - The size of its box changed.
+ * - The lines that it draws changed.
+ * - Whether it asks for more rows changed.
+ * - It got to the place that it returned to.
+ *
+ * A scroll within the drawn lines changes none of these, and neither does a scroll sideways.
  */
 export function redraws(before: ScrollView, next: ScrollView, frame: LineWindow, rows: MoreRows): boolean {
     if (before.width !== next.width || before.height !== next.height) return true
@@ -646,9 +678,9 @@ export function redraws(before: ScrollView, next: ScrollView, frame: LineWindow,
 }
 
 /**
- * The row at the top of a table's view, scrolled `top` down: in a grid of cards the first card of
- * the line there, and in a table the row of the line there, or the first row below it where that
- * line is a group's head. The first row when the view lies past them all.
+ * The row at the top of the view of a table, with a scroll position of `top`. In a grid of cards, it is
+ * the first card of the line there. In a table, it is the row of the line there, or the first row below
+ * it when that line is the head of a group. When the view is past all the rows, it is the first row.
  */
 export function topRow<T>(
     lines: readonly TableLine<T>[],
@@ -668,8 +700,9 @@ export function topRow<T>(
 const WHEEL_LINE = 16
 
 /**
- * How far a wheel moves a scroller, in pixels, held to how far it can go each way: nothing on an
- * axis it cannot scroll further on. A wheel counted in lines or pages is turned into pixels.
+ * How far a wheel moves a scroller, in pixels, within the limits of the scroller in each direction. The
+ * result is zero on an axis that cannot scroll further. The function changes a wheel value in lines or
+ * pages into pixels.
  */
 export function wheelBy(
     box: Pick<HTMLElement, 'scrollTop' | 'scrollLeft' | 'scrollHeight' | 'scrollWidth' | 'clientHeight' | 'clientWidth'>,
@@ -684,17 +717,18 @@ export function wheelBy(
 }
 
 /**
- * Whether a press lands on a table's empty ground, which leaves the table as a press outside would:
- * outside its rows, and outside what it says in their place, a failed read or its empty words.
+ * Whether a press is on the empty area of a table, which leaves the table as a press outside does. The
+ * area is outside the rows, and outside the content in their place: a failed read or the text for an
+ * empty table.
  */
 export function onGround(target: { closest: (selectors: string) => unknown } | null): boolean {
     return target !== null && target.closest('[role=row], [data-table-says]') === null
 }
 
 /**
- * The page a paged table moves to when the page held lies past its last, as a filter or a smaller
- * total leaves it there; undefined while it does not, or while what it pages is not known yet: rows
- * on their way, or a server's total not given.
+ * The page that a paged table moves to when its current page is past the last one. This occurs after a
+ * filter or with a smaller total. The result is undefined when the page is valid. It is also undefined
+ * when the pages are not known yet, because rows still load or the server gave no total.
  */
 export function pageInRange({
     page,
@@ -714,9 +748,9 @@ export function pageInRange({
 }
 
 /**
- * What client pages count among the rows as drawn: each row, or in a tree each top-level row with
- * the open rows under it, so a page never parts a row from its children. `count` is how many there
- * are, and `startOf` where the one at a place starts among the rows as drawn.
+ * The units that client pages count in the rows on the screen. A unit is a row, or in a tree a
+ * top-level row with the open rows below it. Thus a page never separates a row from its children.
+ * `count` is the number of units, and `startOf` gives the place where a unit starts among the rows.
  */
 export function clientPages<T>(all: readonly FlatRow<T>[], tree: boolean): { count: number; startOf: (unit: number) => number } {
     if (!tree) return { count: all.length, startOf: (unit) => Math.min(unit, all.length) }
@@ -727,7 +761,7 @@ export function clientPages<T>(all: readonly FlatRow<T>[], tree: boolean): { cou
     return { count: roots.length, startOf: (unit) => roots[unit] ?? all.length }
 }
 
-/** The client page a row drawn at `index` among `all` is on. */
+/** The client page of the row at `index` among `all`. */
 export function pageOfRow<T>(all: readonly FlatRow<T>[], index: number, pageSize: number, tree: boolean): number {
     if (!tree) return Math.floor(index / pageSize)
     let roots = -1
@@ -735,22 +769,23 @@ export function pageOfRow<T>(all: readonly FlatRow<T>[], index: number, pageSize
     return Math.floor(Math.max(0, roots) / pageSize)
 }
 
-/** Whether a table turned to another page, page size or view since `before`, which starts it at the top; not on its first drawing. */
+/** Whether a table changed its page, page size or view since `before`, which moves it to the top. It is false on the first render. */
 export function turnedPage(before: PageShown | undefined, now: PageShown): boolean {
     return before !== undefined && (before.page !== now.page || before.pageSize !== now.pageSize || before.view !== now.view)
 }
 
-/** Loaded children while they are still current: undefined once the row's `version` has moved on, so they load again. */
+/** The loaded children while they are current. The result is undefined after the `version` of the row changes, so that they load again. */
 export function currentChildren<T>(held: LoadedChildren<T> | undefined, version: string | number | undefined): readonly T[] | undefined {
     return held === undefined || held.version !== version ? undefined : held.children
 }
 
 /**
- * Whether a table that asked for more still does once the rows it asked with are on the page. A
- * table that draws its rows whole ends where its scroller measures, and rows just drawn move that
- * end before its view hears of it, so the scroller is measured again: `onView` hears the view as it
- * stands where it no longer asks, and a loader that answers at once is not asked again until the
- * reader nears the new end. A table of fixed rows knows its end and keeps the answer it drew with.
+ * Whether a table that asked for more rows still asks after those rows are on the page.
+ *
+ * A table that draws all its rows ends at the measured end of its scroller. New rows move that end
+ * before the view reports it, so this function measures the scroller again. `onView` gets the current
+ * view when the table no longer asks. Thus a loader that answers immediately is not asked again until
+ * the user gets near the new end. A table with fixed rows knows its end and keeps its earlier answer.
  */
 export function stillAsks(box: HTMLElement | null, rows: MoreRows, onView: (view: ScrollView) => void): boolean {
     if (rows.end !== undefined || box === null) return true
@@ -761,9 +796,9 @@ export function stillAsks(box: HTMLElement | null, rows: MoreRows, onView: (view
 }
 
 /**
- * Watches what a scroller holds for changes to how tall it is that no scroll reports: rows coming,
- * a row growing to its content, a placeholder or a button coming or going. Calls `onChange` after
- * each; returns what stops it.
+ * Watches the content of a scroller for changes to its height that no scroll reports. Examples are new
+ * rows, a row that grows with its content, or a placeholder or button that appears or goes. Calls
+ * `onChange` after each one. Returns the function that stops this.
  */
 export function watchContent(box: HTMLElement, onChange: () => void): () => void {
     if (typeof ResizeObserver === 'undefined') return () => undefined

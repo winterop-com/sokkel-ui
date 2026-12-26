@@ -1,21 +1,26 @@
 /**
- * Links between notes and tags on them, as linked notes are written: `[[Note]]` links to the note
- * of that name, `[[Note|the words shown]]` shows other words, `[[Note#Heading]]` points at a
- * heading in it, and `#tag` tags the note. `Markdown` draws both as links through its `links`, the
- * code editor completes a link's name as it is typed, and an app reads them back with
- * `wikiLinksIn` and `tagsIn` to list a note's backlinks and its tags. Neither is read inside code.
+ * Links between notes, and tags on them, in the syntax of linked notes:
+ *
+ * - `[[Note]]` links to the note with that name.
+ * - `[[Note|the words shown]]` shows other words.
+ * - `[[Note#Heading]]` links to a heading in the note.
+ * - `#tag` adds a tag to the note.
+ *
+ * `Markdown` draws both as links through its `links`. The code editor completes the name of a link
+ * during the typing. An app reads them with `wikiLinksIn` and `tagsIn`, to list the backlinks and
+ * the tags of a note. Links and tags inside code are ignored.
  */
 
-/** One `[[link]]` in a text: the note it names, the heading after `#`, the words shown after `|`, and where it stands. */
+/** One `[[link]]` in a text: the name of the note, the heading after `#`, the words after `|`, and its place. */
 export interface WikiLink {
-    /** The note's name, trimmed: `Nightly export` in `[[Nightly export#Steps|the steps]]`. */
+    /** The name of the note, without spaces at its ends: `Nightly export` in `[[Nightly export#Steps|the steps]]`. */
     target: string
     heading?: string
-    /** The words drawn in the link's place, when they are not the name. */
+    /** The words in place of the link, when they are not the name. */
     label?: string
-    /** Where `[[` starts in the text, counted from 0. */
+    /** The place of `[[` in the text, counted from 0. */
     from: number
-    /** Where the text goes on after `]]`. */
+    /** The place in the text after `]]`. */
     to: number
 }
 
@@ -28,8 +33,8 @@ const TAG = /(^|[\s([{"'“‘])#([\p{L}\p{M}\p{N}_/-]*[\p{L}_][\p{L}\p{M}\p{N}_
 const blank = (part: string) => ' '.repeat(part.length)
 
 /**
- * The text with its code blanked out, fenced blocks and spans between backticks on one line, so
- * nothing in it is read and every offset still holds.
+ * The text with blanks in place of its code: fenced blocks, and spans between backticks on one
+ * line. Thus nothing in the code is read, and every offset stays correct.
  */
 export function withoutCode(text: string): string {
     let fence: string | null = null
@@ -72,7 +77,7 @@ function withoutSpans(line: string): string {
     return out + line.slice(at)
 }
 
-/** One link's inside, `Note#Heading|words`, read into its parts. */
+/** Splits the content of one link, `Note#Heading|words`, into its parts. */
 export function readWikiLink(inside: string): Pick<WikiLink, 'target' | 'heading' | 'label'> {
     const bar = inside.indexOf('|')
     const name = bar === -1 ? inside : inside.slice(0, bar)
@@ -87,7 +92,7 @@ export function readWikiLink(inside: string): Pick<WikiLink, 'target' | 'heading
     }
 }
 
-/** Every `[[link]]` in a text outside its code, in order, a link to nowhere (`[[#Heading]]`) left out. */
+/** Every `[[link]]` in a text outside its code, in order. A link without a note (`[[#Heading]]`) is left out. */
 export function wikiLinksIn(text: string): WikiLink[] {
     const links: WikiLink[] = []
     for (const match of withoutCode(text).matchAll(LINK)) {
@@ -97,14 +102,17 @@ export function wikiLinksIn(text: string): WikiLink[] {
     return links
 }
 
-/** One `#tag` in a text: the tag without its `#`, and where the `#` stands. */
+/** One `#tag` in a text: the tag without its `#`, and the place of the `#`. */
 export interface TagMatch {
     tag: string
     from: number
     to: number
 }
 
-/** Every `#tag` in a text outside its code and its links, in order. A heading's `# ` is not a tag, nor is `#1`. */
+/**
+ * Every `#tag` in a text outside its code and its links, in order. The `# ` of a heading is not a
+ * tag, and `#1` is not a tag.
+ */
 export function tagMatches(text: string): TagMatch[] {
     const plain = withoutCode(text).replace(LINK, blank)
     return [...plain.matchAll(TAG)].map((match) => {
@@ -113,14 +121,15 @@ export function tagMatches(text: string): TagMatch[] {
     })
 }
 
-/** The tags of a text, each once, in the order they first appear, without their `#`. */
+/** The tags of a text without their `#`. Each tag is in the list one time, in the order in which it first appears. */
 export function tagsIn(text: string): string[] {
     return [...new Set(tagMatches(text).map((match) => match.tag))]
 }
 
 /**
- * The places a name is written in a text without being linked: whole words, in any case, outside
- * code and outside `[[links]]`, for the mentions a note could turn into links.
+ * The places in a text with a name that is not a link, for the mentions that a note can change into
+ * links. The function finds full words in upper or lower case, outside code and outside
+ * `[[links]]`.
  */
 export function mentionsOf(text: string, name: string): { from: number; to: number }[] {
     const needle = name.trim().toLowerCase()
@@ -137,7 +146,7 @@ export function mentionsOf(text: string, name: string): { from: number; to: numb
     return found
 }
 
-/** The `[[link]]` being typed at the caret, if any: where its name starts and what is typed of it so far. */
+/** The `[[link]]` that the user types at the caret, or null: the start of its name and the typed text up to now. */
 export function wikiLinkQuery(text: string, caret: number): { start: number; query: string } | null {
     const line = text.slice(text.lastIndexOf('\n', caret - 1) + 1, caret)
     const open = line.lastIndexOf('[[')

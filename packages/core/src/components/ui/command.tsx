@@ -11,9 +11,9 @@ import { SearchIcon } from 'lucide-react'
 export type CommandProps = React.ComponentProps<typeof CommandPrimitive.CommandRoot>
 
 /**
- * The library's list of commands (`ui/cmdk`). Its own Ctrl+N, Ctrl+J, Ctrl+P and Ctrl+K are off (`vimBindings`), so
- * Ctrl+K means one thing, the palette's key; the arrows stop at the first and last rows, and Home
- * and End reach them.
+ * The library's list of commands (`ui/cmdk`). Its own Ctrl+N, Ctrl+J, Ctrl+P and Ctrl+K are off
+ * (`vimBindings`), so that Ctrl+K is only the key of the palette. The arrow keys stop at the first
+ * and last rows, and Home and End go to them.
  */
 function Command({ className, vimBindings = false, ...props }: CommandProps) {
     return (
@@ -27,9 +27,9 @@ function Command({ className, vimBindings = false, ...props }: CommandProps) {
 }
 
 export type CommandDialogProps = Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
-    /** What the dialog is called to a screen reader, as Command palette. */
+    /** The name of the dialog for a screen reader, such as Command palette. */
     title: string
-    /** What it is for, read after the title. */
+    /** The purpose of the dialog, which a screen reader reads after the title. */
     description: string
     className?: string
     showCloseButton?: boolean
@@ -54,7 +54,7 @@ function CommandDialog({ title, description, children, className, showCloseButto
 }
 
 export type CommandInputProps = React.ComponentProps<typeof CommandPrimitive.CommandInput> & {
-    /** In the search icon's place at its start. */
+    /** The content at the start, in place of the search icon. */
     icon?: React.ReactNode
 }
 

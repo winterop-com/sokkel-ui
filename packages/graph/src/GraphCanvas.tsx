@@ -81,29 +81,32 @@ export {
 export type { GraphBox, GraphControls } from './context'
 
 /**
- * Where a canvas stands. A `stage` fills its box and the wheel zooms it. A `fitted` canvas is as
- * tall as its drawing at the width it has, the wheel scrolls the page past it, and the wheel with
- * ctrl or cmd held, or a pinch, zooms it. A `filled` canvas fills its box on the panel's own ground,
- * with no dots, at least as tall as its drawing up to a floor; each notch of the wheel zooms one
- * step about the pointer, a pinch zooms smoothly, and on a phone a finger scrolls the page past it.
+ * How a canvas fits in its place.
+ *
+ * - A `stage` fills its box, and the wheel zooms it.
+ * - A `fitted` canvas is as tall as its drawing at the available width. The wheel scrolls the page past it.
+ *   The wheel with ctrl or cmd zooms the canvas, and a pinch also does.
+ * - A `filled` canvas fills its box on the background of the panel, with no dots. It is at least as tall as
+ *   its drawing, up to a limit (`fillFloor`). Each notch of the wheel zooms one step at the pointer, and a
+ *   pinch zooms smoothly. On a phone, one finger scrolls the page past the canvas.
  */
 export type GraphFrame = 'stage' | 'fitted' | 'filled'
 
-/** The words a canvas says. */
+/** The words of a canvas. */
 export interface GraphWords extends GraphViewWords {
-    /** The canvas's accessible name. */
+    /** The accessible name of the canvas. */
     label: string
-    /** What an empty canvas says. */
+    /** The text of an empty canvas. */
     empty: string
-    /** What a node tells a keyboard reader. */
+    /** The instruction on a node for a person who uses the keyboard. */
     select: string
-    /** The add button at a node's output, on an editor. */
+    /** The name of the add button at the output of a node, on an editor. */
     append: string
-    /** The add button at an edge's middle, on an editor. */
+    /** The name of the add button at the middle of an edge, on an editor. */
     insert: string
 }
 
-/** A point a gesture ended at: on the screen, and in the graph's own coordinates. */
+/** The point where a gesture ended, on the screen and in the graph's own coordinates. */
 export interface GraphPointer {
     clientX: number
     clientY: number
@@ -111,59 +114,77 @@ export interface GraphPointer {
     y: number
 }
 
-/** A menu a canvas opens at a right click: its rows, and a line in the code face over them naming what it acts on. */
+/** The menu that a canvas opens on a right click: its rows, and a line above them in the code face that names the target. */
 export interface GraphMenu {
     head?: ReactNode
     items: readonly PointMenuItem[]
 }
 
-/** What a canvas's menu gives for a right click: the rows alone, a menu with its head, or null for none. */
+/** The menu for a right click on a canvas: only the rows, a menu with its head, or null for no menu. */
 export type GraphMenuItems = GraphMenu | readonly PointMenuItem[] | null
 
 /**
- * The menus a canvas opens at a right click (or the menu key on a chosen box), on any canvas, editable
- * or not: each is asked for its rows when it opens and drawn by the canvas as a `PointMenu`.
+ * The menus that a canvas opens on a right click, or on the menu key with a chosen box. The canvas can be
+ * editable or not. The canvas asks for the rows when it opens a menu, and shows them in a `PointMenu`.
  */
 export interface GraphMenus {
-    /** The rows a box's menu offers, such as Run from here or Remove; null or none leaves the browser's own menu. */
+    /**
+     * Gives the rows in the menu of a box, such as Run from here or Remove. With null or no rows, the browser
+     * shows its own menu.
+     */
     nodeMenu?: (node: string, at: GraphPointer) => GraphMenuItems
-    /** The rows the ground's menu offers, such as Add a step here; null or none leaves the browser's own menu. */
+    /**
+     * Gives the rows in the menu of the background, such as Add a step here. With null or no rows, the
+     * browser shows its own menu.
+     */
     paneMenu?: (at: GraphPointer) => GraphMenuItems
 }
 
 /**
- * What the gestures of an editable canvas report. The canvas changes nothing itself: the app owns
- * the graph, applies what it accepts, and hands the canvas the result.
+ * The handlers for the gestures of an editable canvas. The canvas itself changes nothing. The app owns the
+ * graph, applies the changes that it accepts, and gives the result to the canvas.
  */
 export interface GraphEditing {
-    /** An edge was drawn from one node's port to another's. */
+    /** Called when the user draws an edge from the port of one node to the port of another node. */
     onConnect: (source: string, target: string) => void
-    /** A chosen edge was deleted. */
+    /** Called when the user deletes a chosen edge. */
     onDisconnect: (edge: string, source: string, target: string) => void
-    /** A chosen node was deleted; its edges go with it and are not reported apart. */
+    /**
+     * Called when the user deletes a chosen node. The edges of the node go with it, and the canvas does not
+     * report them separately.
+     */
     onRemove: (node: string) => void
-    /** A box was dragged and let go at `position`, its top-left corner in the graph's coordinates. */
+    /** Called when the user drags a box and drops it at `position`, its top-left corner in the graph's coordinates. */
     onMove?: (node: string, position: { x: number; y: number }) => void
-    /** A box was right-clicked. */
+    /** Called on a right click on a box. */
     onNodeMenu?: (node: string, at: GraphPointer) => void
-    /** The ground was right-clicked, such as to add a step where the pointer is. */
+    /** Called on a right click on the background, for example to add a step at the pointer. */
     onPaneMenu?: (at: GraphPointer) => void
-    /** A connection drawn from a node's output was let go over empty ground. */
+    /** Called when the user drops a connection from the output of a node on the empty background. */
     onDrop?: (source: string, at: GraphPointer) => void
     /**
-     * Why an edge from `source` to `target` is refused, or null to allow it. It is asked while a
-     * connection is drawn, and the canvas says the reason beside the pointer.
+     * Gives the reason to refuse an edge from `source` to `target`, or null to allow it. The canvas calls it
+     * while the user draws a connection, and shows the reason beside the pointer.
      */
     canConnect?: (source: string, target: string) => string | null
-    /** A connection was let go over a node it may not join, for the reason `canConnect` gave. */
+    /** Called when the user drops a connection on a node that it cannot connect to, with the reason from `canConnect`. */
     onRefuse?: (source: string, target: string, reason: string) => void
-    /** The add button at the middle of an edge was pressed; given this, an edge shows one while hovered or chosen. */
+    /**
+     * Called on a press of the add button at the middle of an edge. With this handler, an edge shows the
+     * button while it is hovered or chosen.
+     */
     onInsert?: (edge: { id: string; source: string; target: string }, at: GraphPointer) => void
-    /** The add button at a node's output was pressed; given this, a hovered or chosen node shows one. */
+    /**
+     * Called on a press of the add button at the output of a node. With this handler, a hovered or chosen
+     * node shows the button.
+     */
     onAppend?: (node: string, at: GraphPointer) => void
-    /** Whether a node carries the add button at its output; every node does without this. */
+    /** Whether a node has the add button at its output. The default is that every node has it. */
     canAppend?: (node: string) => boolean
-    /** Something dragged in from outside, carrying `GRAPH_DRAG_TYPE` data such as a palette's block, was dropped on the canvas. */
+    /**
+     * Called when the user drops an item from outside on the canvas. The drag must contain `GRAPH_DRAG_TYPE`
+     * data, such as a block from a palette.
+     */
     onDropItem?: (item: string, at: GraphPointer) => void
 }
 
@@ -171,40 +192,49 @@ export interface GraphEditing {
 const RELAYOUT_AFTER_RESIZE_MS = 1000
 
 /**
- * What every ready-made graph view takes besides its data: the choice, the direction and frame, how
- * edges are routed and how much room the layout keeps (`routing`, `spacing`), and the bounds each
- * node box is sized from its words between (`minNodeWidth`, `maxNodeWidth`).
+ * The props that all ready-made graph views have, other than their data. They are for the choice, the
+ * direction, the frame, the routes of the edges and the space in the layout (`routing`, `spacing`). They also
+ * limit the width of each node box, which comes from its words (`minNodeWidth`, `maxNodeWidth`).
  */
 export interface GraphViewProps extends GraphLayoutStyle, GraphSizing, GraphMenus {
     /** The id of the chosen node, or null for none. */
     selected?: string | null
-    /** Called with the node chosen, or null when the ground was clicked. */
+    /** Called with the id of the chosen node, or with null on a click on the background. */
     onSelect?: (id: string | null) => void
-    /** Given, the graph runs this way at every width; left out, it runs down below 560px and right above. */
+    /**
+     * The direction of the graph at every width. Without it, the graph runs down when the canvas is narrower
+     * than 560px, and right when it is wider.
+     */
     direction?: GraphDirection
     frame?: GraphFrame
-    /** The least zoom a fit goes to: 0.75 when left out. */
+    /** The minimum zoom of a fit. The default is 0.75. */
     fitMinZoom?: number
-    /** False keeps a narrow canvas's fit at `fitMinZoom`, rather than letting it go to 0.6 so the width fits. */
+    /**
+     * With false, the fit of a narrow canvas stays at or above `fitMinZoom`. By default, it can go down to
+     * 0.6 so that the width fits.
+     */
     narrowFit?: boolean
     /**
-     * The least zoom a fit goes to when the drawing is as wide as the canvas holds and only its height
-     * is short, so a drawing a little too tall is seen whole rather than hung off the foot; `fitMinZoom`
-     * when left out.
+     * The minimum zoom of a fit when the width of the drawing fits and only the height does not. With it, a
+     * drawing that is a little too tall shows in full, and does not continue past the bottom. The default is
+     * `fitMinZoom`.
      */
     tallFit?: number
-    /** False hides the canvas's own zoom buttons, for controls drawn elsewhere through `onControls`. */
+    /** With false, hides the canvas's own zoom buttons, for controls that the app shows elsewhere through `onControls`. */
     controls?: boolean
-    /** The tallest a `filled` frame insists on for its drawing, which is less when the drawing is: 360 when left out. */
+    /** The maximum height that a `filled` frame reserves for its drawing. A shorter drawing reserves less. The default is 360. */
     fillFloor?: number
     /**
-     * Cuts a graph running right into rows as wide as its canvas holds at the least fit zoom, so it
-     * fits without hanging off the edges; `wrapWidth`, given too, is the widest a row is let be.
+     * Cuts a graph that runs right into rows. Each row is as wide as the canvas permits at the minimum zoom
+     * of a fit, so the graph does not go past the edges. `wrapWidth` also limits the width of a row.
      */
     wrapToCanvas?: boolean
-    /** Called with what moves the view once the canvas is drawn, and null as it goes, so a section's head can zoom and fit it. */
+    /**
+     * Called with the controls of the view after the canvas is drawn, and with null when the canvas goes
+     * away. The head of a section can then zoom and fit the view.
+     */
     onControls?: (controls: GraphControls | null) => void
-    /** A double click or tap zooms in a step about the point, on a stage; off when left out. */
+    /** With this, a double click or a double tap on a stage zooms in one step at that point. The default is off. */
     zoomOnDoubleClick?: boolean
     words?: Partial<GraphWords>
     className?: string
@@ -314,69 +344,85 @@ function placementKey(nodes: readonly Node[]): string {
 export interface GraphCanvasProps<N extends Node = Node, E extends Edge = Edge> extends GraphMenus {
     nodes: N[]
     edges: E[]
-    /** Node kinds beyond `box`, the node box. */
+    /** Node kinds in addition to `box`, the node box. */
     nodeTypes?: NodeTypes
-    /** Edge kinds beyond `graph`, the routed edge every edge is drawn as by default. */
+    /** Edge kinds in addition to `graph`, the routed edge that is the default for every edge. */
     edgeTypes?: EdgeTypes
     direction?: GraphDirection
     frame?: GraphFrame
     settled?: boolean
-    /** Called with the canvas's size as it changes, so a view can lay its graph out to fit. */
+    /** Called with the size of the canvas when it changes, so that a view can lay out its graph to fit. */
     onSize?: (size: { width: number; height: number }) => void
-    /** What an empty canvas offers under its words, such as a button that adds the first step. */
+    /** The content below the words of an empty canvas, such as a button that adds the first step. */
     emptyAction?: ReactNode
-    /** Called with the node chosen, or null when the ground was clicked. */
+    /** Called with the id of the chosen node, or with null on a click on the background. */
     onSelect?: (id: string | null) => void
-    /** Called with every chosen node when the choice changes; given this, several can be chosen at once. */
+    /** Called with all chosen nodes when the choice changes. With this handler, the user can choose more than one node. */
     onSelectedChange?: (ids: string[]) => void
-    /** Makes the canvas an editor: ports to connect, boxes to drag, Delete to remove. Without it the canvas only selects. */
+    /**
+     * Makes the canvas an editor: ports to connect, boxes to drag, and Delete to remove. Without it, the user
+     * can only choose nodes.
+     */
     editing?: GraphEditing
     /**
-     * Lets the nodes be dragged on a canvas that is no editor, such as a live layout's, which moves
-     * the rest around the one held: told as a drag starts, as it moves and as it ends, with the
-     * node's top-left corner in the graph's coordinates. The canvas moves nothing itself.
+     * Lets the user drag the nodes on a canvas that is not an editor. An example is a live layout, which
+     * moves the other nodes around the dragged one. Called when a drag starts, when it moves and when it
+     * ends, with the top-left corner of the node in the graph's coordinates. The canvas itself moves nothing.
      */
     onNodeDrag?: (node: string, position: GraphPoint, phase: 'start' | 'move' | 'end') => void
-    /** False hides the zoom buttons, for a toolbar that carries them. */
+    /** With false, hides the zoom buttons, for a toolbar that has them. */
     controls?: boolean
-    /** The app's own buttons after the zoom buttons, in their cluster, such as `GraphControlButton`s; they stay while the canvas is empty. */
+    /**
+     * The app's own buttons after the zoom buttons, in the same group, such as `GraphControlButton`s. They
+     * stay while the canvas is empty.
+     */
     extraControls?: ReactNode
-    /** A bar over the canvas's top-left corner; inside it, `useGraphControls` reaches the view. */
+    /** A bar on top of the canvas at its top-left corner. In the bar, `useGraphControls` gives the controls of the view. */
     toolbar?: ReactNode
     /**
-     * The least zoom a fit goes to, past which a graph too big hangs off the far edges: 0.75 so a
-     * box's words stay legible, lower for a view of small marks that should be seen whole.
+     * The minimum zoom of a fit. A graph that is too large at this zoom continues past the far edges. The
+     * default is 0.75, so that the words of a box stay legible. Use a lower value for a view of small marks
+     * that must show in full.
      */
     fitMinZoom?: number
-    /** False keeps a narrow canvas's fit at `fitMinZoom`, rather than letting it go to 0.6 so the width fits. */
+    /**
+     * With false, the fit of a narrow canvas stays at or above `fitMinZoom`. By default, it can go down to
+     * 0.6 so that the width fits.
+     */
     narrowFit?: boolean
-    /** The least zoom a fit goes to when only the drawing's height is short of the room; `fitMinZoom` when left out. */
+    /** The minimum zoom of a fit when only the height of the drawing does not fit. The default is `fitMinZoom`. */
     tallFit?: number
-    /** Called with what moves the view once the canvas is drawn, and null as it goes. */
+    /** Called with the controls of the view after the canvas is drawn, and with null when the canvas goes away. */
     onControls?: (controls: GraphControls | null) => void
-    /** The tallest a `filled` frame insists on for its drawing, which is less when the drawing is: 360 when left out. */
+    /** The maximum height that a `filled` frame reserves for its drawing. A shorter drawing reserves less. The default is 360. */
     fillFloor?: number
-    /** A value that changes with the layout chosen (routing, spacing): the view fits again, even after the reader moved it. */
+    /**
+     * A value that changes with the chosen layout (routing, spacing). When it changes, the view fits again,
+     * also after the user moved it.
+     */
     layoutKey?: string
-    /** A double click or tap zooms in a step about the point, on a stage; off when left out. */
+    /** With this, a double click or a double tap on a stage zooms in one step at that point. The default is off. */
     zoomOnDoubleClick?: boolean
     words?: Partial<GraphWords>
     className?: string
-    /** What the canvas holds over the drawing. */
+    /** The content on top of the drawing. */
     children?: ReactNode
 }
 
 /**
- * The canvas a graph is drawn on: React Flow in the library's tokens, in either scheme. It fits the
- * whole graph whenever its nodes or its own size change, until the reader pans or zooms it; the fit
- * button gives the view back. A canvas selects and does nothing else: nodes are not dragged,
- * connected or deleted, unless `editing` makes it an editor or `onNodeDrag` hears a node dragged,
- * which stops the fit as a pan does. `settled` says the nodes stand where they will stay; once they do and the
- * view has fitted them (or the reader has moved it), the frame carries `data-graph-settled`, which a
- * test waits on before it reads where a node stands.
+ * The canvas for a graph: React Flow with the library's tokens, in either color scheme.
  *
- * Given `onSelectedChange`, several nodes are chosen at once: Shift and a drag on the ground draws
- * a box around them, and Shift, Cmd or Ctrl with a click adds one or takes it out.
+ * The canvas fits the full graph when the nodes or the size of the canvas change, until the user pans or
+ * zooms. The fit button starts this again. By default, the user can only choose nodes, and cannot drag,
+ * connect or delete them. `editing` makes the canvas an editor. `onNodeDrag` lets the user drag a node, and a
+ * drag stops the fit as a pan does.
+ *
+ * `settled` tells that the nodes are at their final positions. When this is so and the view has fitted them,
+ * the frame has the attribute `data-graph-settled`. The frame also gets it when the user has moved the view.
+ * A test waits for this attribute before it reads the position of a node.
+ *
+ * With `onSelectedChange`, the user can choose more than one node. Shift and a drag on the background draws a
+ * box around nodes. A click with Shift, Cmd or Ctrl adds a node to the choice, or removes it.
  */
 export function GraphCanvas<N extends Node = Node, E extends Edge = Edge>({
     nodes,

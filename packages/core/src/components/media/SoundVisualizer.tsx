@@ -48,91 +48,95 @@ export type { SoundSource } from './sound-source'
 
 export interface SoundVisualizerProps {
     /**
-     * What to listen to: a media element (audio or video) or a live stream such as a microphone's.
-     * An element is wired to Web Audio on its first play and is heard through it from then on, so
-     * a cross-origin one needs `crossOrigin` and a server that allows it; one without is never
-     * wired and draws at rest. An app that wires its element into its own audio graph passes an
-     * `AnalyserNode` from that graph instead, as an element can be wired only once.
+     * The source of the sound: a media element (audio or video), or a live stream such as that of a
+     * microphone. The part connects an element to Web Audio at its first play, and from then on a
+     * person hears the element through Web Audio. Thus a cross-origin element needs `crossOrigin`
+     * and a server that permits it. Without them, the part never connects the element, and the
+     * drawing stays at rest.
+     *
+     * An element can be connected only once. If an app connects the element to its own audio graph,
+     * it must pass an `AnalyserNode` from that graph.
      */
     source?: SoundSource | null
-    /** For an analyser source, whether what it hears is playing; an element or a stream says so itself. */
+    /** For an analyser source, whether its sound plays. An element or a stream gives this information itself. */
     playing?: boolean
-    /** A still picture drawn instead of listening: levels for a spectrum, an area or a ring, samples for a wave. */
+    /** A static picture to draw in place of a live source: levels for a spectrum, an area or a ring, or samples for a wave. */
     frame?: SoundFrame
     kind?: SoundKind
-    /** Where a spectrum's bars and an area's curve stand: on the floor, or about the middle. */
+    /** The place of a spectrum's bars and an area's curve: at the bottom, or around the middle. */
     align?: SoundAlign
-    /** How many bands; by default as many as the box holds. A frame's levels are stretched to fit. */
+    /** The number of bands. The default is as many as the box has room for. The levels of a frame are stretched to fit. */
     bands?: number
-    /** The frequencies the bands spread over, in hertz; music's range by default, `VOICE_RANGE` for speech. */
+    /** The frequency range of the bands, in hertz. The default is the range of music. Use `VOICE_RANGE` for speech. */
     range?: SoundRange
-    /** The least a band stands, as a share of its reach, so a quiet band still shows. */
+    /** The minimum height of a band, as a share of its reach, so that a quiet band still shows. */
     floor?: number
-    /** The most a band stands, as a share of its reach. */
+    /** The maximum height of a band, as a share of its reach. */
     ceiling?: number
-    /** The widest a bar is drawn, in pixels; a row of narrower bars is centered. */
+    /** The maximum width of a bar, in pixels. A row of narrower bars is centered. */
     barWidth?: number
-    /** The color token the drawing is inked in, by name: `primary`, `chart-3`, `kind-teal`. A `ramp` takes its place. */
+    /** The color token of the drawing, by name: `primary`, `chart-3`, `kind-teal`. A `ramp` replaces it. */
     color?: string
     /**
-     * The colors the drawing runs through from quiet to loud, in place of the one `color`: a named
+     * The colors of the drawing from quiet to loud, in place of the single `color`. It is a named
      * ramp of the theme's tokens (`heat`, `cool`, `lagoon`, `ink`, `primary`, listed in
-     * `SOUND_RAMPS`), or stops, each a token by name or a CSS color, such as
-     * `['warning', 'primary', 'critical']` for amber through the theme's primary to red.
+     * `SOUND_RAMPS`), or a list of stops. Each stop is a token by name or a CSS color. For example,
+     * `['warning', 'primary', 'critical']` goes from amber through the theme's primary to red.
      */
     ramp?: SoundRamp
-    /** What places a bar or a spoke on the ramp: its height in the box, or its level. */
+    /** What decides the place of a bar or a spoke on the ramp: its height in the box, or its level. */
     rampBy?: SoundRampBy
     /**
-     * A reflection of a spectrum's bars or an area's curve below their baseline, fading toward the
-     * foot; for a drawing standing on the floor.
+     * Adds a reflection of a spectrum's bars or an area's curve below their baseline, which fades
+     * toward the bottom. Use it for a drawing that is at the bottom.
      */
     mirror?: boolean
     /**
-     * `glow` blooms what is lit in its own colors; `trails` leaves a short fading afterimage of the
-     * frames before, while live or as an app's `frame` changes. Both are off while motion is reduced.
+     * `glow` adds a glow in the drawing's own colors. `trails` leaves a short afterimage of the
+     * previous frames, which fades, during live sound or when an app's `frame` changes. Both are
+     * off when a person prefers reduced motion.
      */
     effect?: SoundEffect
-    /** Drawn faint, to stand behind text such as a player's title. */
+    /** Draws a faint picture, for use behind text such as a player's title. */
     backdrop?: boolean
     /**
-     * How long the picture is held back behind the sound it reads, in milliseconds, so it moves
-     * with what is heard: an analyser reads the sound before the output plays it, and a Bluetooth
-     * output is 150 to 500 milliseconds behind. `auto` holds it back by the latency the browser
-     * reports for the source's audio context, and by nothing where it reports none. At most a
+     * The delay of the picture behind the sound that it reads, in milliseconds, so that it moves
+     * with what a person hears. An analyser reads the sound before the output plays it, and a
+     * Bluetooth output is 150 to 500 milliseconds behind. `auto` uses the latency that the browser
+     * reports for the source's audio context, or no delay when it reports none. The maximum is one
      * second.
      */
     delay?: number | 'auto'
-    /** Milliseconds added to `delay`, such as a hand-set correction on top of `auto` for an output whose latency the browser under-reports. */
+    /** Milliseconds to add to `delay`, such as a manual correction to `auto` for an output whose latency the browser reports too low. */
     delayOffset?: number
-    /** What the picture is called, for a screen reader. */
+    /** The name of the picture, for a screen reader. */
     label?: string
-    /** Drawn over the picture in the same box, such as a title before a backdrop. */
+    /** Content over the picture in the same box, such as a title in front of a backdrop. */
     children?: ReactNode
-    /** Drawn in a ring's middle, clipped to a circle inside it: a cover, a play button. */
+    /** Content in the middle of a ring, clipped to a circle inside it, such as a cover or a play button. */
     middle?: ReactNode
     className?: string
 }
 
-/** The words a sound visualizer says; `label` gives its own. */
+/** The words of a sound visualizer. The `label` prop overrides its word. */
 export interface SoundVisualizerWords {
     label: string
 }
 
 /**
- * A live picture of what is playing, read from a media element or a stream through Web Audio and
- * drawn on a canvas: a spectrum of bars, an area, a wave or a ring. It fills the box it is given,
- * draws in the theme's colors and follows the scheme as it changes.
+ * A live picture of the sound that plays: a spectrum of bars, an area, a wave or a ring. It reads a
+ * media element or a stream through Web Audio and draws on a canvas. It fills its box, uses the
+ * theme's colors, and changes with the color scheme.
  *
- * It draws in one color token, or along a `ramp` of tokens or CSS colors by height or by level; a
- * spectrum or an area can stand over its faded reflection (`mirror`), and `effect` adds a glow or
- * trails, both off while motion is reduced.
+ * It draws in one color token, or along a `ramp` of tokens or CSS colors by height or by level. A
+ * spectrum or an area can have a faded reflection under it (`mirror`). `effect` adds a glow or
+ * trails, and both are off when a person prefers reduced motion.
  *
- * It moves only while the source sounds and the box is in view. When the sound stops it falls to
- * rest and holds still, with no frame loop running; hidden or unmounted, it stops at once. A
- * `frame` draws without any audio.
+ * It moves only while the source makes a sound and the box is in view. When the sound stops, the
+ * drawing falls to rest, and no frame loop runs. When the box is hidden or unmounted, the drawing
+ * stops immediately. A `frame` shows without audio.
  *
- * `data-state` on the box says what it is doing: `still`, `live`, or `unreadable` for a source Web
+ * `data-state` on the box gives the state: `still`, `live`, or `unreadable` for a source that Web
  * Audio cannot read.
  */
 export function SoundVisualizer({

@@ -5,22 +5,27 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 export interface WatchLayoutProps {
     /** The player, such as `VideoPlayer`. */
     player: ReactNode
-    /** What stands under the player: the title, the channel, the description and the comments. */
+    /** The content below the player: the title, the channel, the description and the comments. */
     children?: ReactNode
-    /** What stands beside them, such as what plays next. */
+    /** The content beside the player and its details, such as the next videos. */
     aside?: ReactNode
-    /** Spans the player across the aside's column too, no taller than the window, the aside starting under it. */
+    /**
+     * Extends the player across the column of the aside, up to the height of the window. The aside then
+     * starts below the player.
+     */
     theater?: boolean
     className?: string
 }
 
 /**
- * A watch page: the player, what is under it, and an aside beside both, such as what plays next.
- * On a wide page the aside stands to the right of the player and runs down beside what is under
- * it; in `theater` the player spans the aside's column too, as tall as the window lets it be, and
- * the aside starts under it. On a narrow page the three stack, the aside last. The width is the
- * page's own, measured on the layout, and the player keeps its place in the page as the layout
- * changes, so a video plays on through it.
+ * A watch page: the player, the content below it, and an aside beside both, such as the next videos.
+ *
+ * On a wide page, the aside is at the right of the player and continues beside the content below it. With
+ * `theater`, the player also uses the column of the aside, up to the height of the window, and the aside
+ * starts below it. On a narrow page, the three parts are one below the other, with the aside last.
+ *
+ * The layout measures its own width. The player keeps its place in the page when the layout changes, so a
+ * video continues to play.
  */
 export function WatchLayout({ player, children, aside, theater = false, className }: WatchLayoutProps) {
     const beside = aside !== undefined && aside !== null && aside !== false

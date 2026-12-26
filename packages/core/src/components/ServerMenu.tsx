@@ -27,100 +27,105 @@ import { SERVER_MENU_PART, SERVER_WELL, serverStates } from './ServerMenu.shared
 export { SERVER_MENU_MESSAGES, SERVER_MENU_PART, SERVER_MENU_WORDS, SERVER_WELL, serverStates } from './ServerMenu.shared'
 
 /**
- * Whether the server answers: it does, it does not, or the app is asking it now; or a state the app
- * names in `states`, such as `degraded`.
+ * Whether the server answers: `up`, `down`, or `checking` while the app asks it. It can also be a
+ * state that the app names in `states`, such as `degraded`.
  */
 export type ServerState = 'up' | 'down' | 'checking' | (string & {})
 
-/** The words a server menu says. */
+/** The words of a server menu. */
 export interface ServerMenuWords {
     up: string
     down: string
     checking: string
     /** The item that asks the server again. */
     check: string
-    /** The trigger's name for a screen reader, before the state. */
+    /** The name of the trigger for a screen reader, before the state. */
     label: string
-    /** The tooltip's line saying when the server was last asked, given how long ago in words. */
+    /** The line in the tooltip that tells when the app last asked the server. It gets the time since then in words. */
     checkedAt: (ago: string) => string
 }
 
-/** One thing the app checks on the server, such as a service it depends on. */
+/** One thing that the app checks on the server, such as a service that the server needs. */
 export interface ServerCheck {
     name: string
-    /** Its state, looked up as the server's own is: in `states`, then up, down and checking, then the run states. */
+    /**
+     * The state of the check. The menu finds it as it finds the server's own state: in `states`, then
+     * in up, down and checking, then in the run states.
+     */
     state: string
-    /** A line after the state, such as how long it took to answer or why it failed. */
+    /** A line after the state, such as the time of the answer or the reason for the failure. */
     detail?: ReactNode
 }
 
 export interface ServerMenuProps {
-    /** What the server is called, such as the deployment's name. */
+    /** The name of the server, such as the name of the deployment. */
     name: string
-    /** The version it answers with, drawn in the code face beside the name. */
+    /** The version that the server answers with. It shows in the code face beside the name. */
     version?: string
-    /** Which deployment it is, such as `production` or `staging`, said beside the name in the tooltip and the menu. */
+    /** The type of the deployment, such as `production` or `staging`. It shows beside the name in the tooltip and the menu. */
     environment?: string
-    /** `up`, `down`, `checking`, or a state named in `states`. */
+    /** `up`, `down`, `checking`, or a state from `states`. */
     state: ServerState
     /**
      * The app's own states with their words and colors, such as `degraded` in warning and `unhealthy`
-     * in critical; one named `up`, `down` or `checking` changes that state's words or color.
+     * in critical. A state with the name `up`, `down` or `checking` changes the words or the color of
+     * that state.
      */
     states?: StatusMap
     /**
-     * A face that is the dot alone while the server is well (its state drawn good or succeeded) or
-     * being asked, and the dot with the state's words when it is not. The name and the version stay
-     * in the menu and in the face's accessible name.
+     * Shows only the dot while the server is healthy (its state has the color good or succeeded) or
+     * while the app asks it. In other states, the face shows the dot with the words of the state. The
+     * name and the version stay in the menu and in the accessible name of the face.
      */
     quiet?: boolean
     /**
-     * Every check behind the state, each with its dot, name, state and detail, listed in a tooltip on
-     * the face, under a head with the name, the environment and the version, and in the menu.
+     * Every check behind the state, each with its dot, name, state and detail. They are in the menu,
+     * and in a tooltip on the face below a head with the name, the environment and the version.
      */
     checks?: readonly ServerCheck[]
-    /** When the server was last asked, said in the tooltip relative to `now`, "Checked 2 minutes ago". */
+    /** When the app last asked the server. The tooltip shows it relative to `now`, "Checked 2 minutes ago". */
     checkedAt?: Date | number
-    /** The moment `checkedAt` is said against; without it, the clock as the tooltip opens. */
+    /** The time that `checkedAt` is relative to. The default is the clock when the tooltip opens. */
     now?: Date
-    /** The locale the time is said in; without it, the reader's. */
+    /** The locale of the time. The default is the reader's locale. */
     locale?: string
-    /** How the time is said, as `RelativeTime` takes it, so it reads as the app's other times do. */
+    /** The format of the time, as for `RelativeTime`, so that it reads as the other times in the app. */
     relative?: Omit<RelativeTimeOptions, 'locale'>
     /**
-     * Called as the tooltip opens, while the server is not being asked already, so the app can ask
-     * again and the tooltip shows a fresh answer.
+     * Called when the tooltip opens, unless the app already asks the server. The app can then ask
+     * again, and the tooltip shows a new answer.
      */
     recheck?: () => void
     /**
-     * Pressing the face calls this in place of opening the menu, as for an app that opens its own
-     * pane about the server; the menu, and with it `facts`, `onCheck` and `children`, is not drawn.
+     * A press on the face calls this and does not open the menu. Use it for an app that opens its own
+     * pane about the server. There is then no menu, and thus no `facts`, `onCheck` or `children`.
      */
     onPress?: () => void
-    /** Lines under the name in the menu: its address, what it serves, how it stores. */
+    /** Lines under the name in the menu: the address of the server, what it serves, how it stores data. */
     facts?: readonly ReactNode[]
-    /** Asks the server again; adds Check again to the menu, its icon turning while `checking`. */
+    /** Asks the server again. It adds Check again to the menu, with an icon that turns while `checking`. */
     onCheck?: () => void
     /** The app's own items after Check again, as `DropdownMenuItem`s, such as a link to a page about the server. */
     children?: ReactNode
-    /** Whether the menu starts open. */
+    /** Whether the menu is open at the start. */
     defaultOpen?: boolean
     className?: string
     words?: Partial<ServerMenuWords>
 }
 
 /**
- * The server an app talks to, for the top bar's actions: a dot in the state's color (pulsing while
- * the app asks), the server's name and its version in the code face, opening a menu that says the
- * state in words with the server's facts under it, Check again, and the app's own items. On a phone
- * the name gives way and the dot and the version stay.
+ * The server that an app uses, for the actions of the top bar. It shows a dot in the color of the
+ * state, the name of the server, and its version in the code face. The dot pulses while the app asks
+ * the server. It opens a menu with the state in words, the facts about the server, Check again, and
+ * the app's own items. On a phone, the name does not show, and the dot and the version stay.
  *
- * `states` adds the app's own states, such as degraded and unhealthy; `quiet` draws a face that is a
- * silent dot until something is wrong; `checks` lists every check behind the state in a tooltip on
- * the face and in the menu, the tooltip headed by the name, `environment` and version and, given
- * `checkedAt`, when the server was last asked; `recheck` lets the app ask again as the tooltip
- * opens; and `onPress` makes the face a button that calls the app, in place of
- * the menu.
+ * - `states` adds the app's own states, such as degraded and unhealthy.
+ * - `quiet` shows only a dot until there is a problem.
+ * - `checks` lists every check behind the state, in the menu and in a tooltip on the face. The head
+ *   of the tooltip has the name, `environment` and version. With `checkedAt`, it also shows when the
+ *   app last asked the server.
+ * - `recheck` lets the app ask again when the tooltip opens.
+ * - `onPress` makes the face a button that calls the app, in place of the menu.
  */
 export function ServerMenu({
     name,

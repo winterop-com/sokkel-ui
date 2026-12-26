@@ -1,9 +1,9 @@
 /**
- * Numbers as a field writes them and reads them back, and stepped up and down by a fixed amount
- * within bounds.
+ * Functions for the numbers in a field: they write a number, read it from text, and step it up and
+ * down by a fixed amount inside bounds.
  */
 
-/** How a number field writes its value and reads back what is typed; `parse` gives null for text that is not a number. */
+/** How a number field writes its value and reads typed text. `parse` returns null for text that is not a number. */
 export interface NumberFormat {
     format: (value: number) => string
     parse: (text: string) => number | null
@@ -13,9 +13,10 @@ export interface NumberFormat {
 export const NUMBER_PATTERN = /^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i
 
 /**
- * The number typed in `text`, or null when it is not a finite one: digits with an optional sign, a
- * point before the decimals and an optional exponent (`1e-7`), as `writeNumber` writes them. Spaces
- * and underscores between the digits are dropped, and the minus sign (−) reads as a hyphen.
+ * Reads the number in `text`, or returns null when it is not a finite number. The text is digits
+ * with an optional sign, a point before the decimals and an optional exponent (`1e-7`), as
+ * `writeNumber` writes them. The function drops spaces and underscores between the digits, and
+ * reads the minus sign (−) as a hyphen.
  */
 export function readNumber(text: string): number | null {
     const typed = text.replace(/[\s_]/g, '').replace(/^−/, '-')
@@ -24,12 +25,15 @@ export function readNumber(text: string): number | null {
     return Number.isFinite(value) ? value : null
 }
 
-/** A number written plainly, with a point before its decimals and no digit groups. */
+/** Writes a number in a plain form, with a point before its decimals and without groups of digits. */
 export function writeNumber(value: number): string {
     return String(value)
 }
 
-/** A count or a place in an English default word: its thousands grouped, as the catalogs' ICU messages write it ("1,200"); a string is said as it is. */
+/**
+ * Writes a count or a place for an English default word. A number has grouped thousands, as in the
+ * ICU messages of the catalogs ("1,200"). A string stays as it is.
+ */
 export function writeCount(value: number | string): string {
     return typeof value === 'number' ? value.toLocaleString('en-US') : value
 }
@@ -41,11 +45,13 @@ export const PLAIN_NUMBER: NumberFormat = { format: writeNumber, parse: readNumb
 const DIRECTION_MARKS = /[\u061c\u200e\u200f]/g
 
 /**
- * A number written and read the way a locale writes it, with its decimal mark, its digit groups
- * and its digits: `3 600,5` in `nb-NO`. Reading takes the locale's decimal mark and drops its
- * groups where they stand between whole digits, so in `de-DE` `1.250,5` and `1250,5` read as
- * 1250.5 and `3.5` reads as no number; a locale that writes groups with a space also reads a plain
- * space. Reading takes the locale's own digits (`١٢٫٥` in `ar-EG`) as well as 0 to 9.
+ * Writes and reads a number in the form of a locale, with its decimal mark, its digit groups and
+ * its digits: `3 600,5` in `nb-NO`.
+ *
+ * To read a number, the function uses the decimal mark of the locale. It drops the group marks when
+ * they are between complete groups of digits. Thus in `de-DE`, `1.250,5` and `1250,5` give 1250.5,
+ * and `3.5` gives no number. For a locale that groups digits with a space, it also reads a plain
+ * space. It reads the digits of the locale (`١٢٫٥` in `ar-EG`) and also 0 to 9.
  */
 export function localeNumber(locale: string, options: Intl.NumberFormatOptions = {}): NumberFormat {
     const writer = new Intl.NumberFormat(locale, { maximumFractionDigits: 20, ...options })
@@ -82,8 +88,9 @@ function decimals(value: number): number {
 }
 
 /**
- * A number with its point moved `places` to the right (to the left when negative), through its
- * written form, so 1.005 moved 2 is 100.5 and not 100.49999: whole units to minor units and back.
+ * Moves the point of a number `places` to the right, or to the left when negative. It uses the
+ * written form, so 1.005 moved 2 is 100.5 and not 100.49999. Use it to change full units into minor
+ * units and back.
  */
 export function movePoint(value: number, places: number): number {
     if (places === 0 || !Number.isFinite(value)) return value
@@ -91,20 +98,20 @@ export function movePoint(value: number, places: number): number {
     return Number(`${digits}e${String(Number(power) + places)}`)
 }
 
-/** Whether a number has no more than `places` decimals. */
+/** Whether a number has a maximum of `places` decimals. */
 export function withinPlaces(value: number, places: number): boolean {
     return Number.isInteger(movePoint(value, places))
 }
 
-/** A number kept within `min` and `max`, either of which may be missing. */
+/** Keeps a number between `min` and `max`. Each of the two is optional. */
 export function clampNumber(value: number, min?: number, max?: number): number {
     return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value))
 }
 
 /**
- * The number `by` steps of `step` from `value`, on the grid of steps that starts at `min` (or 0),
- * kept within the bounds. A value between two steps moves to the next one in that direction, so
- * 7 steps up to 10 and down to 5 by fives; no value starts from 0, kept within the bounds.
+ * The number that is `by` steps of `step` from `value`, inside the bounds. The grid of steps starts
+ * at `min` (or 0). A value between two steps moves to the next step in that direction. With a step
+ * of five, 7 goes up to 10 and down to 5. Without a value, the start is 0, inside the bounds.
  */
 export function stepNumber(
     value: number | null,

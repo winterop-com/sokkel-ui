@@ -13,8 +13,8 @@ export const DEFAULT_PRESETS: RangePreset[] = [
 const atMidnight = (date: Date) => date.getHours() === 0 && date.getMinutes() === 0 && date.getSeconds() === 0
 
 /**
- * A custom range said for a reader: `Oct 3 to Oct 17, 2026`, and with its times where either end is
- * not at midnight, on a 24 or a 12-hour clock: `Oct 3, 09:00 to Oct 17, 2026, 17:30`, or
+ * A custom range as text: `Oct 3 to Oct 17, 2026`. If one of its ends is not at midnight, the text
+ * includes the times, on a 24 or a 12-hour clock: `Oct 3, 09:00 to Oct 17, 2026, 17:30`, or
  * `Oct 3, 2026, 09:00 to 17:30` within one day.
  */
 export function rangeLabel(
@@ -32,7 +32,7 @@ export function rangeLabel(
     return between(`${short.format(from)}, ${time.format(from)}`, `${year.format(to)}, ${time.format(to)}`)
 }
 
-/** A moment's time of day on the wall clock, `HH:mm`. */
+/** The time of day of a moment on the wall clock, `HH:mm`. */
 export function timeOfDay(date: Date): string {
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
@@ -43,7 +43,7 @@ export function atTime(day: Date, time: string): Date {
     return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes, seconds)
 }
 
-/** Whether two ranges cover the same: the same preset, or a custom span of the same days. */
+/** Whether two ranges are the same: the same preset, or a custom range of the same days. */
 export function sameRange(a: TimeRangeValue, b: TimeRangeValue): boolean {
     if ('preset' in a || 'preset' in b) return 'preset' in a && 'preset' in b && a.preset === b.preset
     return a.from.getTime() === b.from.getTime() && a.to.getTime() === b.to.getTime()
@@ -55,19 +55,19 @@ const dayOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date
 /** A day moved by whole days on the wall clock, the same at a change to or from summer time. */
 const addDays = (day: Date, days: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
 
-/** How many days a span touches, its first and last day each counted whole: 1 for a span within one day. */
+/** The number of days that a range touches. Its first and last day each count as a full day, so a range within one day is 1. */
 export function daysSpanned(from: Date, to: Date): number {
     return Math.round((dayOf(to).getTime() - dayOf(from).getTime()) / 86_400_000) + 1
 }
 
-/** The days a custom range may cover: from `min` to `max`, and at most `maxDays` of them. */
+/** The limits of a custom range: the days from `min` to `max`, and a maximum of `maxDays` days. */
 export interface RangeLimits {
     min?: Date
     max?: Date
     maxDays?: number
 }
 
-/** Whether a span keeps to the limits: no day before `min` or after `max`, and no more than `maxDays` days. */
+/** Whether a range is within the limits: no day before `min` or after `max`, and no more than `maxDays` days. */
 export function rangeFits(from: Date, to: Date, { min, max, maxDays }: RangeLimits): boolean {
     if (min !== undefined && dayOf(from) < dayOf(min)) return false
     if (max !== undefined && dayOf(to) > dayOf(max)) return false
@@ -75,8 +75,9 @@ export function rangeFits(from: Date, to: Date, { min, max, maxDays }: RangeLimi
 }
 
 /**
- * The days the calendar turns off: those before `min` and after `max`, and, once a range's first day
- * is picked alone, every day further from it than `maxDays` reach, on either side.
+ * The days that the calendar disables. These are the days before `min` and after `max`. After the user
+ * picks only the first day of a range, more days are disabled. These are the days on each side that
+ * would make the range longer than `maxDays`.
  */
 export function closedDays(start: Date | undefined, { min, max, maxDays }: RangeLimits): ({ before: Date } | { after: Date })[] {
     const closed: ({ before: Date } | { after: Date })[] = []
@@ -88,7 +89,7 @@ export function closedDays(start: Date | undefined, { min, max, maxDays }: Range
     return closed
 }
 
-/** The default presets' spans: what each names, and how many days it reaches back. */
+/** The range of each default preset: the word for its name, the count in the name, and its number of days. */
 export const PRESET_SPANS: Readonly<Record<string, readonly [word: 'lastHours' | 'lastDays', count: number, days: number]>> = {
     '1h': ['lastHours', 1, 1 / 24],
     '24h': ['lastHours', 24, 1],
@@ -98,8 +99,9 @@ export const PRESET_SPANS: Readonly<Record<string, readonly [word: 'lastHours' |
 }
 
 /**
- * How many days a preset covers: an absolute one's days from `from` to `to`, both counted whole, a
- * relative one's own `days`, a default preset's span, or unknown.
+ * The number of days that a preset covers. For an absolute preset, it is the days from `from` to `to`,
+ * and both count as full days. For a relative preset, it is its own `days`. For a default preset, it is
+ * the range of that preset. If none of these applies, it is unknown.
  */
 export function presetDays(preset: RangePreset): number | undefined {
     if (preset.from !== undefined && preset.to !== undefined) return daysSpanned(preset.from, preset.to)
@@ -107,11 +109,13 @@ export function presetDays(preset: RangePreset): number | undefined {
 }
 
 /**
- * The days a preset covers, each counted whole: an absolute preset's own `from` to `to`; a relative
- * one's days (a part of one counting as its day) ending on `today`, or on `max` where that falls
- * before today, so it reaches no day after `max`. Unknown for a relative preset whose days are not
- * known. Its ends are days at midnight, as a custom range of whole days, so an app can resolve a
- * preset the picker applied to the same days it measured.
+ * The days that a preset covers, each as a full day. An absolute preset covers its own `from` to `to`. A
+ * relative one covers its days up to `today`, or up to `max` when that is before today, so it never goes
+ * past `max`. A part of a day counts as its full day. The result is unknown for a relative preset whose
+ * days are not known.
+ *
+ * The ends are days at midnight, as in a custom range of whole days. Thus an app can resolve a chosen
+ * preset to the same days that the picker measured.
  */
 export function presetSpan(preset: RangePreset, today: Date, max?: Date): { from: Date; to: Date } | undefined {
     if (preset.from !== undefined && preset.to !== undefined) return { from: dayOf(preset.from), to: dayOf(preset.to) }
@@ -122,8 +126,8 @@ export function presetSpan(preset: RangePreset, today: Date, max?: Date): { from
 }
 
 /**
- * Whether a preset keeps to the limits, measured by the days it covers (`presetSpan`): none before
- * `min` or after `max`, and no more than `maxDays`. One whose days are unknown is taken to keep to them.
+ * Whether a preset is within the limits, by the days that it covers (`presetSpan`): none before `min` or
+ * after `max`, and no more than `maxDays`. A preset whose days are unknown counts as within the limits.
  */
 export function presetFits(preset: RangePreset, today: Date, limits: RangeLimits): boolean {
     const span = presetSpan(preset, today, limits.max)
@@ -141,7 +145,7 @@ export const TIME_RANGE_WORDS: Omit<TimeRangeWords, 'range'> = {
     longest: (count) => (count === 1 ? 'At most 1 day' : `At most ${writeCount(count)} days`),
 }
 
-/** Where a catalog holds a time range picker's words, and the arguments its phrases name; `range` writes a span in the locale. */
+/** Where a catalog holds a time range picker's words, and the arguments its phrases name. `range` writes a range in the locale. */
 export const TIME_RANGE_PART: WordsPart<Omit<TimeRangeWords, 'range'>> = {
     id: 'timeRange',
     words: TIME_RANGE_WORDS,
@@ -156,10 +160,10 @@ export const TIME_RANGE_MESSAGES: WordMessages<Omit<TimeRangeWords, 'range'>> = 
     longest: '{count, plural, one {At most # day} other {At most # days}}',
 }
 
-/** How often a dashboard refreshes itself, in seconds; 0 is never. */
+/** The intervals, in seconds, at which a dashboard can refresh itself. 0 means never. */
 export const REFRESH_INTERVALS = [0, 10, 30, 60, 300] as const
 
-/** An interval in seconds as `seconds` takes it: seconds under a minute, minutes from one. */
+/** An interval in seconds in the form that `seconds` takes: seconds below one minute, and minutes from one minute up. */
 export function refreshInterval(seconds: number): [value: number, unit: 'second' | 'minute'] {
     return seconds < 60 ? [seconds, 'second'] : [seconds / 60, 'minute']
 }

@@ -5,7 +5,7 @@ import type { ToolSummary, AssistantReplyWords } from './AssistantReply'
 
 export { wordCount } from './reasoning.shared'
 
-/** The tool calls read for `summary`: their state, the count it says (failed, or done) and how many there are. */
+/** The tool calls as `summary` needs them: their state, a count (of the failed calls or of the complete calls) and the total. */
 export function toolSummary(calls: readonly ToolCallEntry[]): [state: ToolSummary, count: number, total: number] {
     const failed = calls.filter((call) => call.status === 'error').length
     if (failed > 0) return ['failed', failed, calls.length]

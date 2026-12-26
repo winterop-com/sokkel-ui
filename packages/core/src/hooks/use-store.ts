@@ -8,16 +8,17 @@ export { createStore } from './use-store.shared'
 
 export { type Store } from '../lib/stored'
 
-/** A store's value in a component, drawn again whenever it changes. */
+/** The value of a store in a component, which renders again on each change. */
 export function useStore<V>(store: Store<V>): V {
     return useSyncExternalStore(store.subscribe, store.get, store.getServer ?? store.get)
 }
 
 /**
- * One fact read out of a store, drawn again only when that fact changes: a store that changes
- * often (a player's position, four times a second) leaves alone the components that read
- * something else from it. The fact is compared with `Object.is`, so `select` returns one value
- * (a number, a string, an object the store already holds), never a new object made each call.
+ * One fact from a store. The component renders again only when that fact changes. Thus a store that
+ * changes often (the position of a player, four times a second) does not affect the components that
+ * read another fact. The hook compares the fact with `Object.is`. Thus `select` must return one
+ * value (a number, a string, an object that the store already holds), and never a new object for
+ * each call.
  */
 export function useStoreValue<V, S>(store: Store<V>, select: (value: V) => S): S {
     const held = useRef<{ from: V; value: S } | null>(null)

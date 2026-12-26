@@ -43,8 +43,9 @@ export const API_PLAYGROUND_MESSAGES: WordMessages<ApiPlaygroundWords> = {
 }
 
 /**
- * The path with its parameters as a query, each name and value encoded. It always starts with `/`,
- * so put after a base it stays under the base: a path such as `@host/x` cannot name another host.
+ * The path with its parameters as a query, with each name and value encoded. It always starts with
+ * `/`, so that after a base it stays below the base. Thus a path such as `@host/x` cannot name
+ * another host.
  */
 export function requestTarget(request: ApiRequest): string {
     const path = request.path.startsWith('/') ? request.path : `/${request.path}`
@@ -56,7 +57,7 @@ export function requestTarget(request: ApiRequest): string {
     return `${path}${path.includes('?') ? '&' : '?'}${query}`
 }
 
-/** The whole address a request goes to: the base, then the request's target. */
+/** The full address of a request: the base, then the request's target. */
 export function requestAddress(base: string, request: ApiRequest): string {
     let end = base.length
     while (end > 0 && base[end - 1] === '/') end -= 1
@@ -65,7 +66,10 @@ export function requestAddress(base: string, request: ApiRequest): string {
 
 const quoted = (text: string) => `'${text.replaceAll("'", "'\\''")}'`
 
-/** The request as a curl command, with the headers every request carries and its body, sent as written (a leading `@` names no file). */
+/**
+ * The request as a curl command, with the headers that every request has and with its body. The
+ * command sends the body as written, so a leading `@` names no file.
+ */
 export function curlOf(base: string, request: ApiRequest, headers: Readonly<Record<string, string>> = {}): string {
     // A method that is not a plain word is quoted too, so a preset's method cannot run as a second command.
     const method = /^[A-Za-z]+$/.test(request.method) ? request.method : quoted(request.method)

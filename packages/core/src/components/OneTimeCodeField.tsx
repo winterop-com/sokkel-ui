@@ -16,42 +16,44 @@ export { codeFromPaste, codeGroups } from './OneTimeCodeField.shared'
 export interface OneTimeCodeFieldProps {
     id: string
     label: string
-    /** A short note beside the label, such as where the code was sent. */
+    /** A short note beside the label, such as the address that got the code. */
     hint?: string
-    /** A sentence between the label and the places: what the question asks. */
+    /** A sentence between the label and the places that explains the question. */
     description?: string
     /** A sentence under the places. */
     help?: string
     required?: boolean
     /** How `required` is marked: a star in the label, or the word after it. */
     requiredMark?: RequiredMark
-    /** Why the code is refused, as one critical issue, such as the server's word that it is wrong. */
+    /** Why the code is refused, as one critical issue, such as the server's message that it is wrong. */
     error?: string | null
     issues?: readonly Issue[]
     /**
-     * Where the issues are said: as lines under the places in their ink (`below`, the default, as the
-     * places stand narrower than the row), or behind the issue mark at the row's end (`mark`).
+     * Where the issues show. `below`, the default, puts them as lines under the places in their
+     * ink, because the places are narrower than the row. `mark` puts them behind the issue mark at
+     * the row's end.
      */
     issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
-    /** The code typed so far, held from outside with `onValueChange`. */
+    /** The code typed until now, when the app controls it with `onValueChange`. */
     value?: string
-    /** The code it starts with when `value` is not given. */
+    /** The code at the start when `value` is not given. */
     defaultValue?: string
-    /** Called with the code each time a character is typed, pasted or taken away. */
+    /** Called with the code each time that a person types, pastes or removes a character. */
     onValueChange?: (value: string) => void
-    /** Called with the code once every place is filled, such as to send it. */
+    /** Called with the code when every place is filled, for example to send it. */
     onComplete?: (value: string) => void
-    /** How many characters the code has. */
+    /** The number of characters in the code. */
     length?: number
-    /** How the places are grouped, as `[3, 3]` for two groups of three with a dash between; one group by default. */
+    /** The groups of places, such as `[3, 3]` for two groups of three with a dash between them. The default is one group. */
     groups?: readonly number[]
-    /** What a place takes: `digits`, drawn with the number keyboard, or letters and digits. */
+    /** The characters that a place takes: `digits`, with the number keyboard, or letters and digits. */
     characters?: 'digits' | 'alphanumeric'
     /**
-     * Why the code cannot be typed now: given, the field is shut and says why on hover, focus and a
-     * tap, and the reason is its description, as a shut button's is.
+     * Why a person cannot type the code now. With a reason, the field is disabled and shows the
+     * reason on hover, on focus and on a tap. The reason is also the field's description, as for a
+     * disabled button.
      */
     reason?: ReactNode
     disabled?: boolean
@@ -62,14 +64,16 @@ export interface OneTimeCodeFieldProps {
 }
 
 /**
- * A short code typed into its places, such as the one-time code a sign-in sends: a `Field` with
- * the places inside, wired as `TextField` is. The label names it, the help describes it, and an
- * issue (the server's refusal as `error`) edges every place and is said under them, the reason
- * being the one thing to read on such a form. It takes digits
- * only by default, with the number keyboard on a phone, and says `autocomplete="one-time-code"`, so
- * a phone offers the code from a message; a code pasted whole fills every place, the spaces and dashes
- * it is written with left out. `groups` splits the places with a dash, `onComplete` hears the code
- * once every place is filled, and `reason` shuts it and says why.
+ * A short code that a person types into its places, such as the one-time code of a sign-in. It is a
+ * `Field` with the places inside, connected in the same way as `TextField`. The label names it, and
+ * the help describes it. An issue, such as the server's refusal as `error`, colors the edge of
+ * every place. Its text shows under the places, because the reason is the only thing to read on
+ * such a form.
+ *
+ * By default, it takes only digits and uses the number keyboard on a phone. It has
+ * `autocomplete="one-time-code"`, so that a phone offers the code from a message. A pasted code
+ * fills every place, without its spaces and dashes. `groups` divides the places with a dash.
+ * `onComplete` gets the code when every place is filled. `reason` disables the field and shows why.
  */
 export function OneTimeCodeField({
     id,

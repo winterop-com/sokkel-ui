@@ -1,7 +1,7 @@
 import type { WordsPart, WordMessages } from '../lib/words'
 import type { StepState, StepIndicatorWords, WizardWords, WizardViewWords, WizardFinish, WizardMoves } from './StepIndicator'
 
-/** Whether the step at `index` is done, the current one, or still to come. */
+/** Whether the step at `index` is done, the current one, or a later one. */
 export function stepState(index: number, current: number): StepState {
     if (index < current) return 'done'
     return index === current ? 'current' : 'upcoming'
@@ -21,22 +21,23 @@ export const STEP_INDICATOR_PART: WordsPart<StepIndicatorWords> = {
 /** A step indicator's phrases as ICU messages in English, for the catalog. */
 export const STEP_INDICATOR_MESSAGES: WordMessages<StepIndicatorWords> = { step: 'Step {number, number} of {total, number}' }
 
-/** A wizard's own words in English. */
+/** The English words of a wizard. */
 export const WIZARD_WORDS: WizardWords = { ...STEP_INDICATOR_WORDS, next: 'Next', back: 'Back', cancel: 'Cancel' }
 
 /** Where a catalog holds a wizard's words; its step's are the step indicator's own. */
 export const WIZARD_PART: WordsPart<WizardWords> = { id: 'wizard', words: WIZARD_WORDS, from: [STEP_INDICATOR_PART] }
 
-/** A wizard view's own words in English. */
+/** The English words of a wizard view. */
 export const WIZARD_VIEW_WORDS: WizardViewWords = { ...WIZARD_WORDS, resize: 'Resize the column' }
 
 /** Where a catalog holds a wizard view's words; the wizard's are the wizard's own. */
 export const WIZARD_VIEW_PART: WordsPart<WizardViewWords> = { id: 'wizardView', words: WIZARD_VIEW_WORDS, from: [WIZARD_PART] }
 
 /**
- * The moves at step `current` of `count`: Back from the second step on, Next until the last step
- * and the finish there, each shut with `why` while the step is not ready, and no jumping back to a
- * done step while the finish is busy.
+ * The possible moves at step `current` of `count`. Back is available from the second step. Next is
+ * available until the last step, which has the finish button in its place. Next and the finish are
+ * disabled with `why` while the step is not ready. While the finish is busy, the user cannot go
+ * back to a done step.
  */
 export function wizardMoves({
     count,

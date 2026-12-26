@@ -1,6 +1,9 @@
 import type { FocusEvent } from 'react'
 
-/** Parts fetched once and shared by every part after: undefined until they arrive, a failed fetch tried again on the next ask. */
+/**
+ * Parts that load one time and that every later part shares. They are undefined until they arrive,
+ * and the next request tries a failed load again.
+ */
 export interface Fetched<T> {
     load: () => void
     get: () => T | undefined
@@ -34,9 +37,9 @@ export function fetched<T>(fetch: () => Promise<T>): Fetched<T> {
 }
 
 /**
- * What a stand-in trigger was given before the parts arrived, done again on the real trigger: the
- * focus it held, a press that opens it, a right click at a point. Held by the root, which outlives
- * the swap from stand-in to real trigger.
+ * What the user did on a stand-in trigger before the parts arrived, to repeat it on the real
+ * trigger. It is the focus, a press that opens the popup, or a right-click at a point. The root
+ * keeps it, because the root stays when the real trigger replaces the stand-in.
  */
 export interface Missed {
     focus: boolean
@@ -45,7 +48,7 @@ export interface Missed {
     disabled: boolean
 }
 
-/** Keeps the stand-in's focus in the record; a blur waits a beat, as the swap's removal blurs it too. */
+/** Keeps the focus of the stand-in in the record. A blur waits a moment, because the removal of the stand-in also causes a blur. */
 export function focusHandlers(missed: Missed | undefined, load: () => void) {
     return {
         onFocus: (event: FocusEvent) => {

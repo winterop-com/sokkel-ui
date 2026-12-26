@@ -26,7 +26,7 @@ export function measure(from: LngLat, to: LngLat): Measurement {
     return { from, to, meters: distance(from, to), bearing: bearing(from, to) }
 }
 
-/** The ruler's line along the great circle, and its two ends as points. */
+/** The line of the ruler along the great circle, and its two ends as points. */
 export function rulerShape(from: LngLat, to: LngLat | null): FeatureCollection {
     const ends: Feature[] = [from, ...(to === null ? [] : [to])].map((at) => ({
         type: 'Feature',

@@ -15,75 +15,83 @@ import { ACCOUNT_MENU_PART } from './AccountMenu.shared'
 
 export { ACCOUNT_MENU_PART, ACCOUNT_MENU_WORDS } from './AccountMenu.shared'
 
-/** A row an app adds to the account menu: its words, its icon and what choosing it does. */
+/** A row that an app adds to the account menu: its words, its icon and its action. */
 export interface AccountMenuRow {
     id: string
     label: string
     icon?: LucideIcon
-    /** The keys that do the same outside the menu, drawn at the row's end. */
+    /** The keys that do the same outside the menu, shown at the end of the row. */
     keys?: string
     onSelect: () => void
 }
 
 export interface AccountMenuProps {
     name: string
-    /** The person's picture, drawn over the initial once it has loaded. */
+    /** The person's picture. It replaces the initial after it loads. */
     image?: string
     /**
-     * A short word about the account in the muted face beside the name, such as its role ("admin"),
-     * in the expanded face and the menu's head. The name keeps its room: the face gives the word up
-     * first, and leaves it to the menu's head where the row is narrower than 13rem, as in a narrow
-     * rail; a collapsed face, the avatar alone, leaves it out.
+     * A short word about the account, such as its role ("admin"). It shows in the muted color beside the
+     * name, in the expanded face and in the head of the menu.
+     *
+     * The name has priority for the space. Where the row is narrower than 13rem, as in a narrow rail, the
+     * face leaves the word out and only the menu's head shows it. A collapsed face is the avatar alone, and
+     * never shows the word.
      */
     detail?: string
-    /** Where they are signed in: a host, an instance, a version, in the code face. */
+    /** Where the person is signed in: a host, an instance or a version, in the code face. */
     where?: string
     collapsed?: boolean
-    /** No one is signed in: the avatar is a neutral figure in place of an initial or picture, and there is no sign-out. */
+    /** No one is signed in. The avatar is a neutral figure in place of an initial or picture, and there is no sign-out. */
     local?: boolean
     onSettings?: () => void
     /**
-     * Opens the appearance settings: the theme, the scheme, the density. The menu has no scheme of
-     * its own; light and dark are chosen in Settings and the command palette.
+     * Opens the appearance settings: the theme, the scheme and the density. The menu itself has no scheme
+     * choice. The user chooses light or dark in Settings and in the command palette.
      */
     onAppearance?: () => void
     /**
-     * Opens the app's own keyboard shortcuts from the menu, and outside a `Shell` on `?` outside a
-     * field too. In a `Shell` given `shortcuts`, the menu opens the shell's without it, and the shell
-     * binds `?` once, however many account menus the frame draws.
+     * Opens the app's own keyboard shortcuts from the menu. Outside a `Shell`, the `?` key also opens them
+     * when no field has the focus.
+     *
+     * In a `Shell` with `shortcuts`, the menu opens the shell's shortcuts without this prop. The shell binds
+     * `?` one time, for any number of account menus in the frame.
      */
     onShortcuts?: () => void
     onSignOut?: () => void
-    /** Signing in, offered in Sign out's place where no one is signed in: `local`, or where there is no `onSignOut`. */
+    /**
+     * Signs the person in. The menu shows it in place of Sign out where no one is signed in: with `local`, or
+     * where there is no `onSignOut`.
+     */
     onSignIn?: () => void
-    /** More rows, each with its icon, placed before Sign out. */
+    /** More rows, each with its icon, before Sign out. */
     extra?: readonly AccountMenuRow[]
-    /** Whether the menu starts open. */
+    /** Whether the menu is open at the start. */
     defaultOpen?: boolean
     words?: Partial<AccountMenuWords>
 }
 
 /**
- * The account control in the rail's foot cell: a full-cell row with the initial, the name (with
- * `detail`, such as a role, muted beside it) and a chevron, opening upward into a menu headed by who is signed in and where. Given `image`, the
- * picture takes the initial's place once it has loaded; until then, or when it fails, the initial
- * stays.
+ * The account control in the foot cell of the rail. It is a full-cell row with the initial, the name and a
+ * chevron, and `detail`, such as a role, shows muted beside the name. The row opens a menu upward, and the
+ * head of the menu shows who is signed in and where. With `image`, the picture replaces the initial after it
+ * loads. The initial stays if the picture fails.
  *
- * Expanded, it fills the cell edge to edge; collapsed, it is the picture or the initial alone. In
- * a strip's foot (`Rail` `variant="strip"`, with or without its labels) it draws its compact face,
- * whatever `collapsed` says: the avatar alone, centered on a square tile as large as the strip's
- * other foot controls, its name in the library's tooltip beside it, the same menu opening beside the
- * strip. In
- * the shell's drawer on a narrow window it is drawn expanded, as the rail there is, and a row
- * chosen in its menu closes the drawer as well.
+ * - Expanded, the control fills the cell from edge to edge.
+ * - Collapsed, it is the picture or the initial alone.
+ * - In the foot of a strip (`Rail` `variant="strip"`, with or without its labels), it shows its compact face
+ *   for any value of `collapsed`. This is the avatar alone, in the center of a square tile as large as the
+ *   strip's other foot controls. The library's tooltip shows the name, and the same menu opens beside the
+ *   strip.
+ * - In the shell's drawer on a narrow window, it is expanded, as the rail is there. A row that the user
+ *   chooses in the menu also closes the drawer.
  *
- * Appearance (`onAppearance`) opens the appearance settings; the scheme is chosen there and in the
- * command palette, never in the menu itself. On a phone its rows are as tall as a finger needs, and
- * Keyboard shortcuts is left out, a phone having no keyboard.
+ * Appearance (`onAppearance`) opens the appearance settings. The user chooses the scheme there and in the
+ * command palette, never in the menu itself. On a phone, the rows are tall enough for a finger. Keyboard
+ * shortcuts is left out there, because a phone has no keyboard.
  *
- * Every app has it in the rail's foot, before it has sign-in too: then it is `local`, named for
- * the local user or as "Local", with a neutral figure for the avatar and no sign-out, so the place
- * is held and the frame looks the same in every app; `onSignIn` offers Sign in there.
+ * Every app has this control in the foot of the rail, also before the app has sign-in. Then it is `local`:
+ * its name is the local user or "Local", its avatar is a neutral figure, and it has no sign-out. Thus the
+ * frame looks the same in every app. `onSignIn` adds Sign in there.
  */
 export function AccountMenu({
     name,

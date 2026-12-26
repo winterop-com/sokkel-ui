@@ -26,36 +26,37 @@ import {
 export type { FeatureAccessor } from './layer'
 
 export interface BoundaryLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     /** Polygons and multipolygons. */
     data: FeatureCollection
-    /** Colors each area by its value; without one the areas are drawn as plain boundaries. */
+    /** The color scale for the value of each area. Without it, the areas are plain boundaries. */
     scale?: ColorScale
-    /** Where each area's value is read, for the scale. */
+    /** The place of each area's value in the feature, for the scale. */
     value?: FeatureAccessor
-    /** The property a feature's id is read from when it has no `id` of its own. */
+    /** The property that contains the id of a feature, when the feature has no `id` of its own. */
     idProperty?: string
-    /** The area color without a scale. */
+    /** The color of the areas without a scale. */
     color?: string
-    /** How opaque the whole layer is, from 0 to 1, so tiles under it can show through. */
+    /** The opacity of the full layer, from 0 to 1, so that the tiles below it can show through. */
     opacity?: number
     visible?: boolean
-    /** Whether areas answer hover and clicks. */
+    /** Whether the areas react to hover and clicks. */
     interactive?: boolean
     /**
-     * The ids of areas drawn at the middle emphasis, between the selected area and the rest: the
-     * areas under the selected one in a hierarchy, or any set the selection brings with it.
+     * The ids of the areas with the middle emphasis, between the selected area and the others. They can be
+     * the areas below the selected area in a hierarchy, or any set that belongs to the selection.
      */
     highlighted?: readonly string[]
     /**
-     * The name drawn inside each area. Names that would collide are left out, the smaller areas'
-     * first, and come back as the map zooms in. Drawn over a basemap with fonts (a vector style).
+     * The name in each area. When names would overlap, the names of the smaller areas are removed first, and
+     * they show again when the map zooms in. The names show only on a basemap with fonts (a vector style).
      */
     label?: FeatureAccessor
     /**
-     * Simplifies heavy geometry once, as the data arrives: a tolerance in degrees, or `true` to
-     * simplify only past a couple of hundred thousand positions, to a five-thousandth of the extent.
+     * Simplifies large geometry one time, when the data arrives. A number is the tolerance in degrees. `true`
+     * simplifies only data with more than approximately 200,000 positions, with a tolerance of 1/5000 of the
+     * extent.
      */
     simplify?: boolean | number
 }
@@ -66,15 +67,17 @@ const LABEL_PROPERTY = '__label'
 const RANK_PROPERTY = '__rank'
 
 /**
- * Areas on the map: a choropleth when given a scale and a value, plain boundaries otherwise. An
- * area without a value is hatched. The area under the cursor is outlined; the selected one is
- * outlined heavier in the selection color over a halo in the card color, and the `highlighted`
- * ones in the highlight color. Plain boundaries also fill the selected area and the highlighted
- * ones in those colors, as `AREA_EMPHASIS` keys them for a legend. A feature whose geometry cannot
- * be read is left out and counted in the map's note.
+ * Areas on the map. With a scale and a value it is a choropleth, and without them it shows plain boundaries.
+ * An area without a value is hatched.
  *
- * Every area is one feature of a single source, and hover and selection are feature state, so
- * thousands of areas draw and answer the cursor without any work per area in React.
+ * The area below the pointer has an outline. The selected area has a heavier outline in the selection color,
+ * with a halo in the card color. The `highlighted` areas have an outline in the highlight color. With plain
+ * boundaries, these colors also fill the selected area and the highlighted areas. `AREA_EMPHASIS` gives their
+ * keys for a legend. The layer does not draw a feature whose geometry it cannot read, and the note of the map
+ * counts it.
+ *
+ * Each area is one feature of a single source, and hover and selection are feature state. Thus thousands of
+ * areas can show and react to the pointer, and React does no work for each area.
  */
 export function BoundaryLayer({
     id,

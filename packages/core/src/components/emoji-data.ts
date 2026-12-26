@@ -1,4 +1,4 @@
-/** The groups the emoji are sorted into, in the order a picker shows them. */
+/** The groups of the emoji, in the order that a picker shows them. */
 export const EMOJI_GROUPS = ['smileys', 'people', 'animals', 'food', 'activities', 'travel', 'objects', 'symbols', 'flags'] as const
 
 export type EmojiGroup = (typeof EMOJI_GROUPS)[number]
@@ -9,14 +9,14 @@ export interface EmojiItem {
     name: string
     keywords: readonly string[]
     group: EmojiGroup
-    /** The same emoji in the five skin tones, lightest first, where it takes one. */
+    /** The same emoji in the five skin tones, lightest first, if it has them. */
     skins?: readonly string[]
 }
 
-/** A skin tone: 0 is the default yellow, 1 to 5 the tones from light to dark. */
+/** A skin tone: 0 is the default yellow, and 1 to 5 are the tones from light to dark. */
 export type SkinTone = 0 | 1 | 2 | 3 | 4 | 5
 
-/** The emoji data set as loaded: every emoji in the picker's order, and each one by its character. */
+/** The loaded emoji data set: all emoji in the picker's order, and each one by its character. */
 export interface EmojiData {
     list: readonly EmojiItem[]
     byEmoji: ReadonlyMap<string, EmojiItem>
@@ -88,8 +88,8 @@ function shape(rows: readonly EmojiRow[]): EmojiData {
 let loading: Promise<EmojiData> | undefined
 
 /**
- * Loads the full emoji list, its English names and keywords, the first time it is asked for, and
- * hands back the same list after. Only emoji the page's fonts can draw are kept.
+ * Loads the full emoji list, with its English names and keywords, at the first call. Later calls
+ * return the same list. The list has only emoji that the page's fonts can draw.
  */
 export function loadEmojiData(): Promise<EmojiData> {
     loading ??= import('../data/emoji-en.json').then(
@@ -102,7 +102,11 @@ export function loadEmojiData(): Promise<EmojiData> {
     return loading
 }
 
-/** The emoji whose name or keywords hold every word of `query`: those named by it first, then those whose name starts with it, shorter names first. */
+/**
+ * The emoji whose name or keywords contain every word of `query`. An emoji with that exact name is
+ * first. Then come those whose name has the first word as a full word, and those whose name starts
+ * with it. Shorter names are first in each step.
+ */
 export function searchEmoji(list: readonly EmojiItem[], query: string): EmojiItem[] {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
     if (words.length === 0) return []

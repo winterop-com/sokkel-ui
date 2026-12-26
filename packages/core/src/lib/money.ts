@@ -1,36 +1,48 @@
 /**
- * Sums of money held as whole minor units of a currency (cents, øre, yen), written in a locale with
- * the currency's own decimals, a true minus sign and the currency's symbol or code, and read back
- * from what is typed.
+ * Sums of money as integer minor units of a currency (cents, øre, yen). The functions write a sum in
+ * a locale, with the currency's own decimals, a true minus sign and the currency's symbol or code.
+ * They also read a sum from typed text.
  */
 import { localeNumber, movePoint, type NumberFormat } from './numbers'
 
-/** How a sum names its currency: its symbol (`$`, `kr`, `NOK` where a locale has no symbol for it), a narrow symbol, its code, its name, or nothing. */
+/**
+ * How a sum shows its currency: its symbol, a narrow symbol, its code, its name, or nothing. The
+ * symbol is `$` or `kr`, or `NOK` where a locale has no symbol for it.
+ */
 export type MoneyDisplay = 'symbol' | 'narrowSymbol' | 'code' | 'name' | 'none'
 
-/** When a sum is written with a sign: a minus alone (`auto`), a plus before a gain too (`always`), or a plus before a gain and none on nothing (`exceptZero`). */
+/**
+ * The sign of a sum: only a minus (`auto`), also a plus before a gain (`always`), or a plus before a
+ * gain and no sign on zero (`exceptZero`).
+ */
 export type MoneySign = 'auto' | 'always' | 'exceptZero'
 
-/** How a sum is written. */
+/** How to write a sum. */
 export interface MoneyOptions {
-    /** The locale, a BCP 47 tag; `en-US` by default. */
+    /** The locale, a BCP 47 tag. The default is `en-US`. */
     locale?: string
-    /** The digits after the decimal mark, and so the minor units in one: the currency's own when left out (2 for NOK, 0 for JPY, 3 for KWD). */
+    /**
+     * The number of digits after the decimal mark, which also sets the number of minor units in one
+     * unit. The default is that of the currency (2 for NOK, 0 for JPY, 3 for KWD).
+     */
     exponent?: number
-    /** How the currency is named; its symbol by default. */
+    /** How the sum shows its currency. The default is its symbol. */
     display?: MoneyDisplay
-    /** When the sum is written with a sign; a minus alone by default. */
+    /** The sign of the sum. The default is only a minus. */
     sign?: MoneySign
-    /** A whole sum without its decimals: `kr 50` rather than `kr 50,00`. */
+    /** Writes a sum in full units without its decimals: `kr 50` and not `kr 50,00`. */
     trim?: boolean
 }
 
-/** The minus sign (U+2212) a sum is written with, in place of a hyphen. */
+/** The minus sign (U+2212) of a sum, in place of a hyphen. */
 export const MINUS = '−'
 
 const exponents = new Map<string, number>()
 
-/** The digits after the decimal mark a currency is written with, from ISO 4217 as `Intl` knows it: 2 for NOK and USD, 0 for JPY, 3 for KWD. */
+/**
+ * The number of digits after the decimal mark for a currency, from ISO 4217 as in `Intl`: 2 for NOK
+ * and USD, 0 for JPY, 3 for KWD.
+ */
 export function currencyExponent(currency: string): number {
     const code = currency.toUpperCase()
     let exponent = exponents.get(code)
@@ -41,12 +53,15 @@ export function currencyExponent(currency: string): number {
     return exponent
 }
 
-/** A sum in minor units as a number of whole units: 7250 with exponent 2 is 72.5. */
+/** Changes a sum in minor units into a number of full units: 7250 with exponent 2 is 72.5. */
 export function toMajor(minor: number, exponent: number): number {
     return movePoint(minor, -exponent)
 }
 
-/** A number of whole units in minor units, unrounded: 72.5 with exponent 2 is 7250, and 0.125 is 12.5, finer than one minor unit. */
+/**
+ * Changes a number of full units into minor units, without rounding: 72.5 with exponent 2 is 7250.
+ * 0.125 is 12.5, which is finer than one minor unit.
+ */
 export function toMinor(major: number, exponent: number): number {
     return movePoint(major, exponent)
 }
@@ -79,9 +94,9 @@ function partsOf(minor: number, currency: string, options: MoneyOptions): Intl.N
 }
 
 /**
- * A sum given in minor units written in a locale (`en-US` by default) with its currency's decimals:
- * 7250 NOK is `NOK 72.50` in `en-US` and `72,50 kr` in `nb-NO`, and -1500 USD is `−$15.00`, with
- * the minus sign (U+2212) where `Intl` writes a hyphen.
+ * Writes a sum in minor units in a locale (the default is `en-US`) with the decimals of its
+ * currency. 7250 NOK is `NOK 72.50` in `en-US` and `72,50 kr` in `nb-NO`. -1500 USD is `−$15.00`,
+ * with the minus sign (U+2212) where `Intl` writes a hyphen.
  */
 export function formatMoney(minor: number, currency: string, options: MoneyOptions = {}): string {
     return partsOf(minor, currency, options)
@@ -89,7 +104,10 @@ export function formatMoney(minor: number, currency: string, options: MoneyOptio
         .join('')
 }
 
-/** Where a locale writes a currency's mark against the number, and the mark itself: `$` before in `en-US`, `kr` after in `nb-NO`. */
+/**
+ * The mark of a currency in a locale, and whether it is before the number: `$` is before it in
+ * `en-US`, and `kr` is after it in `nb-NO`.
+ */
 export function currencyMark(
     currency: string,
     { locale = 'en-US', display = 'symbol' }: { locale?: string; display?: MoneyDisplay } = {},
@@ -103,10 +121,10 @@ export function currencyMark(
 }
 
 /**
- * How a money field writes and reads a sum in minor units, without the currency's mark: in a
- * locale's marks and groups (`en-US` by default) with the currency's decimals, `1,250.50` in `en-US`
- * and `1 250,50` in `nb-NO`. What is typed is read back unrounded, so text finer than one minor unit
- * reads as a fraction of one, which the field refuses.
+ * How a money field writes and reads a sum in minor units, without the mark of the currency. It uses
+ * the marks and groups of a locale (the default is `en-US`) and the decimals of the currency:
+ * `1,250.50` in `en-US` and `1 250,50` in `nb-NO`. It reads typed text without rounding. Thus text
+ * finer than one minor unit gives a fraction of a unit, which the field refuses.
  */
 export function moneyNumber(currency: string, { locale = 'en-US', exponent }: { locale?: string; exponent?: number } = {}): NumberFormat {
     const places = exponent ?? currencyExponent(currency)

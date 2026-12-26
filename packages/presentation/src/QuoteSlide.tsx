@@ -5,20 +5,21 @@ import { Kicker } from './Kicker'
 import { SLIDE_FRAME } from './slide-look'
 
 export interface QuoteSlideProps {
-    /** What was said, without quotation marks: the slide draws its own. */
+    /** The words of the quotation, without quotation marks. The slide draws its own marks. */
     quote: ReactNode
-    /** Who said it. */
+    /** The name of the speaker. */
     name?: ReactNode
-    /** What they are, or where they said it, muted after the name. */
+    /** The role of the speaker, or the place of the quotation. It is muted, after the name. */
     role?: ReactNode
-    /** The small line over it, in the accent. */
+    /** The small line above the quotation, in the accent color. */
     kicker?: ReactNode
     className?: string
 }
 
 /**
- * A quotation on its own slide: a large opening mark in the accent, the words as large as a headline
- * over most of the stage's width, and who said it under them, the name strong and the role muted.
+ * A quotation on its own slide. A large opening mark in the accent color comes before the words. The words
+ * are as large as a headline, and use most of the width of the stage. The speaker is below them, with a
+ * strong name and a muted role.
  */
 export function QuoteSlide({ quote, name, role, kicker, className }: QuoteSlideProps) {
     const named = name !== undefined && name !== null

@@ -14,7 +14,7 @@ export type DragGripProps = Omit<IconButtonProps, 'children'> & {
     handle: DragHandleProps
 }
 
-/** The grip a thing is dragged by: a quiet button with the grip glyph, named for what it moves. */
+/** The grip that drags a thing: a quiet button with the grip icon, named for the thing that it moves. */
 export function DragGrip({ handle, className, ...props }: DragGripProps) {
     const { ref, ...rest } = handle
     return (
@@ -24,36 +24,41 @@ export function DragGrip({ handle, className, ...props }: DragGripProps) {
     )
 }
 
-/** What a thing that drags spreads on itself, from `DragSource`. */
+/** The props from `DragSource` that a draggable thing spreads on itself. */
 export interface DragSourceState {
-    /** Goes on the element that drags; undefined while it does not drag. */
+    /** The ref for the element that drags. It is undefined while the element does not drag. */
     ref?: (element: HTMLElement | null) => void
-    /** The press and touch handlers to spread on what drags as a whole. */
+    /** The press and touch handlers to spread on the element that drags as one piece. */
     press: Pick<DragHandleProps, 'onPointerDown' | 'onTouchStart'>
-    /** What `DragSourceGrip` spreads: the grip the keyboard picks the thing up by; undefined until the engine is here. */
+    /** The props for `DragSourceGrip`, the grip that picks the thing up from the keyboard. It is undefined until the engine is loaded. */
     grip?: DragHandleProps
-    /** Whether it is being dragged now, to fade it in its place. */
+    /** Whether a person drags it now, so that you can fade it in its place. */
     dragging: boolean
-    /** Whether it drags at all: given a `drag`, inside a `DragDrop`. */
+    /** Whether it can drag: it has a `drag` and is inside a `DragDrop`. */
     enabled: boolean
 }
 
 const IDLE: DragSourceState = { press: {}, dragging: false, enabled: false }
 
 export interface DragSourceProps {
-    /** What it carries, and what a target takes it as; without it nothing drags and the drag engine is never loaded. */
+    /**
+     * The data of the thing, which a target uses to decide if it takes it. Without it, nothing
+     * drags and the drag engine is never loaded.
+     */
     drag?: DragData
-    /** Draws the thing with what makes it drag. */
+    /** Draws the thing, with the props that make it drag. */
     children: (source: DragSourceState) => ReactNode
 }
 
 /**
- * A thing dragged to a target elsewhere on the page, such as a message onto a folder in the rail:
- * it drags as a whole once a mouse moves a few pixels or a finger holds still a moment, and from
- * the keyboard by its `DragSourceGrip`, the arrows carrying it to a target and Space or Enter
- * dropping it. It drags inside a `DragDrop` the app draws around it and the targets, such as
- * `RailDrops`; the engine is loaded the first time one is drawn with a `drag`, so a part that
- * drags nothing never carries it.
+ * A thing that a person can drag to a target elsewhere on the page, such as a message to a folder
+ * in the rail. It drags as one piece when a mouse moves a few pixels or a finger holds still for a
+ * moment. From the keyboard, a person picks it up with its `DragSourceGrip`. The arrow keys move it
+ * to a target, and Space or Enter drops it.
+ *
+ * It drags inside a `DragDrop` that the app draws around it and the targets, such as `RailDrops`.
+ * The engine loads the first time that a source with a `drag` is drawn. Thus a part that drags
+ * nothing never loads it.
  */
 export function DragSource({ drag, children }: DragSourceProps) {
     const id = useId()
@@ -71,7 +76,7 @@ export type DragSourceGripProps = Omit<DragGripProps, 'handle'> & {
     source: DragSourceState
 }
 
-/** The grip of a `DragSource`, drawn the same before the engine is here; nothing for one that does not drag. */
+/** The grip of a `DragSource`. It looks the same before the engine is loaded. It draws nothing for a source that does not drag. */
 export function DragSourceGrip({ source, ...props }: DragSourceGripProps) {
     if (!source.enabled) return null
     return <DragGrip data-no-drag={source.grip === undefined || undefined} {...props} handle={source.grip ?? {}} />

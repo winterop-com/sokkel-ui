@@ -16,9 +16,9 @@ export { CONFIRM_PART, CONFIRM_WORDS } from './ConfirmCard.shared'
 export type ConfirmState = 'pending' | 'approved' | 'denied' | 'expired'
 
 /**
- * How the card sits among an answer: `warning` is washed in the warning color; `card` is a plain
- * card under a warning-ink heading; `section` drops its own frame for a rule above it, for a
- * card already inside a framed reply.
+ * How the card looks in an answer. `warning` has a ground in the warning color. `card` is a plain
+ * card below a heading in the warning ink. `section` has a rule above it in place of its own frame,
+ * for a card inside a reply that has a frame.
  */
 export type ConfirmAppearance = 'warning' | 'card' | 'section'
 
@@ -28,9 +28,9 @@ export interface ConfirmWords {
     approved: string
     denied: string
     expired: string
-    /** The heading over the action, in the `card` and `section` appearances. */
+    /** The heading above the action, in the `card` and `section` appearances. */
     heading: string
-    /** The control that opens the call, when `details` folds it away. */
+    /** The control that opens the call, when `details` folds it. */
     details: string
 }
 
@@ -46,9 +46,9 @@ const FRAME: Record<ConfirmAppearance, { pending: string; settled: string }> = {
     section: { pending: 'gap-3 border-t border-border pt-4', settled: 'gap-3 border-t border-border pt-4' },
 }
 
-/** What a held action says and does, as `ConfirmCard` takes it. */
+/** The props of a held action, for `ConfirmCard`. */
 export interface ConfirmCardProps {
-    /** What approving does, said plainly: "Delete the job import-orders". */
+    /** What the approval does, in plain words: "Delete the job import-orders". */
     action: ReactNode
     tool: string
     args?: unknown
@@ -56,18 +56,19 @@ export interface ConfirmCardProps {
     onApprove?: () => void
     onDeny?: () => void
     appearance?: ConfirmAppearance
-    /** Folds the call away behind a control that opens it in full. */
+    /** Folds the call behind a control that opens it in full. */
     details?: boolean
     words?: Partial<ConfirmWords>
 }
 
 /**
- * An action an assistant holds until a person answers: what it will do in a sentence, the call in
- * the code face, and Approve and Deny. Once answered it keeps its place and states the outcome.
+ * An action that an assistant holds until a person approves or denies it. The card shows what the
+ * action does in a sentence, the call in the code face, and Approve and Deny. After the decision,
+ * the card stays in its place and shows the result.
  *
- * In the `card` and `section` appearances a warning-ink heading says an answer is needed, the
- * buttons take the default size, and `details` folds the call behind "View change", where it
- * opens in full.
+ * In the `card` and `section` appearances, a heading in the warning ink says that a decision is
+ * necessary, and the buttons have the default size. `details` folds the call behind "View change",
+ * where it opens in full.
  */
 export function ConfirmCard({
     action,

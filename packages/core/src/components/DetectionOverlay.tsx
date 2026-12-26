@@ -15,57 +15,62 @@ export { DETECTION_OVERLAY_PART, DETECTION_OVERLAY_WORDS } from './DetectionOver
 export type { Detection, DetectionSample }
 
 /**
- * How a detection is drawn: `box`, its whole outline; `brackets`, only its four corners, which hide
- * less of what is inside; `marker`, a dot at its center, for a crowd too dense for outlines.
+ * How a detection looks. `box` is its full outline. `brackets` are only its four corners, which hide
+ * less of the content. `marker` is a dot at its center, for a crowd that is too dense for outlines.
  */
 export type DetectionLook = 'box' | 'brackets' | 'marker'
 
 export interface DetectionOverlayWords {
-    /** What the layer is called to a screen reader. */
+    /** The name of the layer for a screen reader. */
     detections: string
-    /** A detection's name when it has no label. */
+    /** The name of a detection that has no label. */
     detection: string
 }
 
 export interface DetectionOverlayProps {
     detections: readonly Detection[]
     /**
-     * The moment to draw, in seconds of the video. Inside a `VideoPlayer`'s `picture` it follows the
-     * video frame by frame without it; give it to draw over a still, or to drive it from outside.
+     * The moment to draw, in seconds of the video. In the `picture` of a `VideoPlayer`, the overlay
+     * follows the video frame by frame without this prop. Give it to draw on a still image, or to
+     * control the overlay from outside.
      */
     time?: number
-    /** Seconds added to the time before the samples are read, for detections timed against another stream than the one shown. */
+    /**
+     * The seconds to add to the time before the overlay reads the samples. Use it when the times of
+     * the detections come from another stream than the one on the screen.
+     */
     offset?: number
     /** How long a box stays after its last sample, in seconds. */
     hold?: number
-    /** The longest gap between two samples a box glides across, in seconds. */
+    /** The maximum gap between two samples, in seconds, across which a box moves smoothly. */
     gap?: number
-    /** How many seconds of its path each detection draws behind it, as a fading line; none at 0. */
+    /** The number of seconds of its path that each detection shows behind it, as a line that fades. With 0 there is no line. */
     trail?: number
     look?: DetectionLook
-    /** Each tag also says the detection's id after its label. */
+    /** Also shows the id of the detection after the label in each tag. */
     ids?: boolean
-    /** How a confidence is written; a whole percent in the locale by default. */
+    /** Writes a confidence. The default is a whole percent in the locale. */
     format?: (value: number) => string
-    /** The id of the detection drawn as selected; the rest step back. */
+    /** The id of the selected detection. The others are less strong. */
     selected?: string
-    /** Makes each detection pressable: a press selects it, and a press on the selected one lets it go (`undefined`). */
+    /** Makes each detection a button. A press selects the detection, and a press on the selected one clears the selection (`undefined`). */
     onSelect?: (id: string | undefined) => void
     words?: Partial<DetectionOverlayWords>
     className?: string
 }
 
 /**
- * What a finder sees in a video, drawn over the picture: each detection's box at the moment shown,
- * with a tag at its top edge saying what it is and how sure the finder was, in the color of its
- * affiliation as a map draws its track (the primary color without one). Inside a `VideoPlayer`'s
- * `picture` it reads the video's time on every frame, so the boxes move with what they hold, gliding
- * between samples and holding briefly after the last one.
+ * The detections of a finder on top of a video. Each detection has its box at the current moment,
+ * with a tag at its top edge. The tag tells what it is and the confidence of the finder. The color
+ * is that of its affiliation, as for a track on a map, or the primary color without one. In the
+ * `picture` of a `VideoPlayer`, the overlay reads the time of the video on every frame. Thus the
+ * boxes move with their content. They move smoothly between samples, and stay for a short time after
+ * the last one.
  *
- * The app finds the detections, with whatever finder it runs, and hands them here as samples; the
- * overlay never looks at the picture. The selected detection is drawn heavier, on a tint, and the
- * rest step back; with `onSelect` each is a button, so a list or a map beside the video can follow
- * the same one.
+ * The app finds the detections with its own finder and gives them as samples. The overlay never
+ * looks at the picture. The selected detection has a stronger line and a tint, and the others are
+ * less strong. With `onSelect` each detection is a button, so that a list or a map beside the video
+ * can select the same one.
  */
 export function DetectionOverlay({
     detections,

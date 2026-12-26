@@ -2,7 +2,7 @@ import type { WordsPart } from '../lib/words'
 import type { StatusMap } from '../lib/status'
 import type { TaskState, TaskCardWords } from './TaskCard'
 
-/** Every task state, in the order a task moves through them. */
+/** Every task state, in the usual order of a task. */
 export const TASK_STATES: readonly TaskState[] = ['pending', 'executing', 'paused', 'done', 'failed']
 
 export const TASK_CARD_WORDS: TaskCardWords = {
@@ -19,7 +19,10 @@ export const TASK_CARD_WORDS: TaskCardWords = {
 /** Where a catalog holds a task card's words. */
 export const TASK_CARD_PART: WordsPart<TaskCardWords> = { id: 'taskCard', words: TASK_CARD_WORDS }
 
-/** The task states as a status map, each in its tone: pending quiet, executing live, paused warning, done good, failed critical. */
+/**
+ * The task states as a status map, each in its tone. Pending is quiet, executing is live, paused is
+ * warning, done is good and failed is critical.
+ */
 export function taskStatuses(words: TaskCardWords = TASK_CARD_WORDS): StatusMap {
     return {
         pending: { label: words.pending, color: 'pending' },
@@ -30,7 +33,7 @@ export function taskStatuses(words: TaskCardWords = TASK_CARD_WORDS): StatusMap 
     }
 }
 
-/** An elapsed time as a clock reads it: `4:07` under an hour, `1:04:07` past one, never below zero. */
+/** An elapsed time as on a clock: `4:07` below an hour, `1:04:07` above one. It is never below zero. */
 export function formatElapsed(ms: number): string {
     const total = Math.max(0, Math.floor(ms / 1000))
     const hours = Math.floor(total / 3600)

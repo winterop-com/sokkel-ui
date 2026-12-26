@@ -46,7 +46,7 @@ function useCarousel() {
 
 export type CarouselProps = React.ComponentProps<'div'> & CarouselSettings
 
-/** The words a carousel says to a screen reader: what it and each slide are, and its two steps. */
+/** The words of a carousel for a screen reader: the names of the carousel and of each slide, and its two step buttons. */
 export interface CarouselWords {
     carousel: string
     slide: string

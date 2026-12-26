@@ -11,21 +11,22 @@
  */
 import { KNOT, type LonLat, type Track, type TrackClassifier, type TrackProperties } from './track'
 
-/** One NMEA sentence, read but not yet put together with the other fragments of its message. */
+/** One NMEA sentence, before it is combined with the other fragments of its message. */
 export interface AisSentence {
     /**
-     * The talker and the sentence, as sent: two letters for who relays it (`AI` a receiver on board,
-     * `BS` and `AB` a base station), then `VDM` for another vessel or `VDO` for the receiving vessel itself.
+     * The talker and the sentence, as sent. The first two letters are the station that relays it (`AI` for a
+     * receiver on board, `BS` and `AB` for a base station). Then comes `VDM` for another vessel, or `VDO` for
+     * the receiving vessel itself.
      */
     talker: string
     fragments: number
     fragment: number
-    /** Ties the fragments of one message together; empty for a message of one sentence. */
+    /** The id that connects the fragments of one message. It is empty for a message of one sentence. */
     sequence: string
     /** The radio channel, `A` or `B`, or empty. */
     channel: string
     payload: string
-    /** The bits of padding at the end of the payload. */
+    /** The number of padding bits at the end of the payload. */
     fill: number
 }
 
@@ -33,20 +34,20 @@ export interface AisSentence {
 export interface AisPosition {
     type: 1 | 2 | 3 | 18
     mmsi: number
-    /** The navigation status (class A only): 0 under way using engine, 1 at anchor, 5 moored, 15 not defined. */
+    /** The navigation status (class A only). 0 is under way using engine, 1 is at anchor, 5 is moored, and 15 is not defined. */
     status?: number
-    /** Speed over ground in knots, when known. */
+    /** The speed over ground in knots, when known. */
     speed?: number
-    /** Course over ground in degrees, when known. */
+    /** The course over ground in degrees, when known. */
     course?: number
-    /** True heading in degrees, when known. */
+    /** The true heading in degrees, when known. */
     heading?: number
     /** The position, when known. */
     lon?: number
     lat?: number
-    /** Whether the position is accurate to better than 10 m. */
+    /** Whether the error of the position is less than 10 m. */
     accurate: boolean
-    /** The second of the minute the report was made, or 60 and above when not known. */
+    /** The second of the minute at which the report was made. It is 60 or more when not known. */
     second: number
 }
 
@@ -54,22 +55,25 @@ export interface AisPosition {
 export interface AisStatic {
     type: 5 | 24
     mmsi: number
-    /** Type 24's part: 0 carries the name, 1 the ship type and callsign. */
+    /** The part of a type 24 message. Part 0 contains the name, and part 1 contains the ship type and the callsign. */
     part?: 0 | 1
     name?: string
     callsign?: string
-    /** The ship and cargo type, 0 to 99: 30 fishing, 36 sailing, 37 pleasure craft, 60s passenger, 70s cargo, 80s tanker. */
+    /**
+     * The ship and cargo type, 0 to 99. For example, 30 is fishing, 36 is sailing and 37 is pleasure craft.
+     * The 60s are passenger, the 70s are cargo, and the 80s are tanker.
+     */
     shipType?: number
     imo?: number
     destination?: string
-    /** Draught in meters. */
+    /** The draught in meters. */
     draught?: number
-    /** Length and beam in meters, from the reference point's distances to bow, stern, port and starboard. */
+    /** The length and beam in meters, from the distances between the reference point and the bow, stern, port and starboard. */
     length?: number
     beam?: number
 }
 
-/** Any other message, decoded for its type and MMSI. */
+/** Any other message. Only its type and MMSI are decoded. */
 export interface AisOther {
     type: number
     mmsi: number
@@ -77,7 +81,7 @@ export interface AisOther {
 
 export type AisMessage = AisPosition | AisStatic | AisOther
 
-/** The NMEA checksum of a sentence's body, the characters between `!` and `*`, as two hex digits. */
+/** The NMEA checksum of the body of a sentence, as two hex digits. The body is the characters between `!` and `*`. */
 export function aisChecksum(body: string): string {
     let sum = 0
     for (let at = 0; at < body.length; at++) sum ^= body.charCodeAt(at)
@@ -85,8 +89,8 @@ export function aisChecksum(body: string): string {
 }
 
 /**
- * One line read as an AIS sentence, or undefined when it is not one or its checksum is wrong. A tag
- * block (`\s:station,c:1700000000*5A\`) or anything else before the `!` is skipped.
+ * Reads one line as an AIS sentence. The result is undefined when it is not one, or when its checksum is
+ * wrong. The function ignores a tag block (`\s:station,c:1700000000*5A\`) or any other text before the `!`.
  */
 export function parseAisSentence(line: string): AisSentence | undefined {
     const start = line.indexOf('!')
@@ -169,7 +173,10 @@ function motion(bits: Bits, speedAt: number, positionAt: number, courseAt: numbe
 const defined = <T extends object>(value: T): T =>
     Object.fromEntries(Object.entries(value).filter(([, inner]) => inner !== undefined && inner !== '')) as T
 
-/** A whole message's payload decoded, or undefined when it is too short to hold its type and MMSI. */
+/**
+ * Decodes the payload of a complete message. The result is undefined when the payload is too short to contain
+ * its type and MMSI.
+ */
 export function decodeAisPayload(payload: string, fill = 0): AisMessage | undefined {
     const bits = new Bits(bitsOf(payload, fill))
     if (bits.length < 38) return undefined
@@ -240,7 +247,7 @@ function dimensions(bits: Bits, at: number): { length?: number; beam?: number } 
 const isPosition = (message: AisMessage): message is AisPosition => [1, 2, 3, 18].includes(message.type)
 const isStatic = (message: AisMessage): message is AisStatic => message.type === 5 || message.type === 24
 
-/** What the decoder knows of one vessel, from every message it has read for its MMSI. */
+/** The data that the decoder has about one vessel, from all messages with its MMSI. */
 export interface AisVessel {
     mmsi: number
     name?: string
@@ -251,9 +258,9 @@ export interface AisVessel {
     draught?: number
     length?: number
     beam?: number
-    /** The class of its transponder, from the messages it sends. */
+    /** The class of the vessel's transponder, from the messages that it sends. */
     class?: 'A' | 'B'
-    /** Whether it is the receiving vessel itself, from a `VDO` sentence. */
+    /** Whether this is the receiving vessel itself, from a `VDO` sentence. */
     own?: boolean
     lon?: number
     lat?: number
@@ -266,28 +273,31 @@ export interface AisVessel {
 }
 
 export interface AisDecoderOptions {
-    /** Gives each vessel its affiliation from its MMSI, name, ship type and the rest; `unknown` when it gives none. */
+    /**
+     * Gives the affiliation of each vessel from its MMSI, name, ship type and other data. When it gives none,
+     * the affiliation is `unknown`.
+     */
     classify?: TrackClassifier
-    /** How many past positions a track's trail keeps; 0 keeps none. 20 by default. */
+    /** The number of past positions in the trail of a track. With 0, there is no trail. The default is 20. */
     trail?: number
-    /** How long the fragments of a message wait for the rest, in milliseconds. 10 seconds by default. */
+    /** The time that the fragments of a message wait for the other fragments, in milliseconds. The default is 10 seconds. */
     fragmentTimeout?: number
-    /** The tracks' `source`; `ais` by default. */
+    /** The `source` of the tracks. The default is `ais`. */
     source?: string
 }
 
 export interface AisDecoder {
     /**
-     * Reads one line, or many apart by newlines, and gives the tracks it changed: a position moves a
-     * vessel, and static data renames one already placed. `at` is when the line was received, in
-     * milliseconds since the epoch, now by default.
+     * Reads one line, or many lines with newlines between them, and gives the tracks that changed. A position
+     * moves a vessel, and static data gives a new name to a vessel that already has a position. `at` is the
+     * time when the line was received, in milliseconds since the epoch. The default is now.
      */
     push(lines: string, at?: number): Track[]
-    /** Every vessel the decoder knows, placed or not, by MMSI. */
+    /** All vessels that the decoder knows, by MMSI, with or without a position. */
     vessels(): ReadonlyMap<number, AisVessel>
-    /** Every placed vessel as a track. */
+    /** All vessels with a position, as tracks. */
     tracks(): Track[]
-    /** Forgets every vessel and every fragment waiting for the rest of its message. */
+    /** Removes all vessels, and all fragments that wait for the other parts of their message. */
     clear(): void
 }
 
@@ -329,8 +339,8 @@ function trackOf(vessel: AisVessel, options: AisDecoderOptions): Track | undefin
 }
 
 /**
- * A decoder that reads AIS lines as they come and keeps every vessel it has heard of by MMSI, giving
- * the tracks each line changes. It holds what it has read, so one decoder serves one feed.
+ * Makes a decoder that reads AIS lines when they arrive. It stores every vessel by MMSI, and gives the tracks
+ * that each line changes. It keeps the data that it has read, so use one decoder for each feed.
  */
 export function createAisDecoder(options: AisDecoderOptions = {}): AisDecoder {
     const keep = Math.max(0, options.trail ?? 20)

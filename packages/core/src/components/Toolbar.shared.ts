@@ -12,8 +12,8 @@ export const TOOLBAR_WORDS: ToolbarWords = {
 export const TOOLBAR_PART: WordsPart<ToolbarWords> = { id: 'toolbar', words: TOOLBAR_WORDS }
 
 /**
- * The tools the row has room for, in order, and the rest for More: as many as fit `room` with the
- * gap between each two, keeping room for More whenever any are left out.
+ * The tools that fit the row, in order, and the others for More. As many as possible fit in `room`
+ * with the gap between them. If some do not fit, it keeps space for More.
  */
 export function toolbarSplit<T>(
     items: readonly T[],
@@ -26,12 +26,12 @@ export function toolbarSplit<T>(
     return { inline: items.slice(0, count), overflow: items.slice(count) }
 }
 
-/** A reason that says something, as `reason` props are read across the library. */
+/** Whether a reason has content, as the library reads all `reason` props. */
 export function said(reason: ReactNode): boolean {
     return reason !== undefined && reason !== null && reason !== false
 }
 
-/** What More lists for a tool: its own entry, then its related ways in order, all shut with it. */
+/** The entries in More for a tool: its own entry, then its related actions in order. If the tool is disabled, all are disabled. */
 export function toolbarEntries(item: ToolbarItem): ToolbarEntry[] {
     const shut = said(item.reason) || item.disabled === true
     const own: ToolbarEntry = {

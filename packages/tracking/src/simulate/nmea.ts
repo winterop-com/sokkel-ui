@@ -56,20 +56,20 @@ function sentences(payload: string, fill: number, sequence: number, channel = 'A
     })
 }
 
-/** What a vessel reports of where it is and how it goes. */
+/** The position and the motion that a vessel reports. */
 export interface AisPositionReport {
     mmsi: number
     lon: number
     lat: number
-    /** Knots over ground. */
+    /** The speed over ground, in knots. */
     speed: number
-    /** Degrees true over ground. */
+    /** The course over ground, in degrees from true north. */
     course: number
-    /** Degrees true the bow points; not known when left out. */
+    /** The direction of the bow, in degrees from true north. Leave it out when it is not known. */
     heading?: number
-    /** The navigational status: 0 under way, 1 at anchor, 5 moored, 15 not defined. */
+    /** The navigation status. 0 is under way, 1 is at anchor, 5 is moored, and 15 is not defined. */
     status?: number
-    /** The second of the minute the position was taken. */
+    /** The second of the minute at which the position was measured. */
     second: number
 }
 
@@ -99,7 +99,7 @@ export function encodeAisPosition(report: AisPositionReport): string {
     return sentences(payload, fill, 0)[0]
 }
 
-/** What a vessel says of itself: its name, callsign, type, size and where it is bound. */
+/** The static data that a vessel reports: its name, callsign, type, size and destination. */
 export interface AisStaticReport {
     mmsi: number
     imo?: number
@@ -107,17 +107,17 @@ export interface AisStaticReport {
     name: string
     /** The ITU ship type: 30 fishing, 52 tug, 50 pilot, 55 law enforcement, 60 passenger, 70 cargo. */
     shipType: number
-    /** Meters. */
+    /** The length in meters. */
     length: number
     beam: number
-    /** Meters. */
+    /** The draught in meters. */
     draught?: number
     destination?: string
 }
 
 /**
- * Static and voyage data (message type 5) as two `!AIVDM` sentences under one sequence id, 0 to 9,
- * which tells a receiver the fragments of one message from another's sent at the same time.
+ * Static and voyage data (message type 5) as two `!AIVDM` sentences with one sequence id, 0 to 9. With the
+ * id, a receiver can identify the fragments of one message among other messages sent at the same time.
  */
 export function encodeAisStatic(report: AisStaticReport, sequence = 0): string[] {
     const bow = Math.round(report.length * 0.6)

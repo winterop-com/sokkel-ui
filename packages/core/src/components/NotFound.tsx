@@ -8,28 +8,28 @@ import { NOT_FOUND_PART } from './NotFound.shared'
 
 export { NOT_FOUND_MESSAGES, NOT_FOUND_PART, NOT_FOUND_WORDS } from './NotFound.shared'
 
-/** What a not-found page says. */
+/** The words of a not-found page. */
 export interface NotFoundWords {
     title: string
-    /** The line under the title, given the address that leads nowhere. */
+    /** The line under the title. It gets the address that has no page. */
     detail: (address: string) => string
     /** The link back to the app's first page. */
     home: string
 }
 
 export interface NotFoundProps {
-    /** The address that leads nowhere, as the reader sees it; the location's hash (`#/jobs/gone`) by default. */
+    /** The address that has no page, in the form that the reader sees. The default is the hash of the location (`#/jobs/gone`). */
     address?: string
-    /** Where the way back goes: the app's first page, `#/` by default. */
+    /** The address of the link back, which is the app's first page. The default is `#/`. */
     homeHref?: string
     words?: Partial<NotFoundWords>
     className?: string
 }
 
 /**
- * The page an app draws for an address none of its pages answers, in place of drawing its first
- * page as if nothing were wrong: what the address was, and a link to the first page. Its title is
- * the page's `h1`, so `Shell`'s `routeKey` moves the focus to it.
+ * The page for an address that has no page in the app. Use it so that the app does not show its
+ * first page as if the address were correct. It shows the address and a link to the first page. Its
+ * title is the page's `h1`, so that `Shell`'s `routeKey` moves the focus to it.
  */
 export function NotFound({ address, homeHref = '#/', words: given, className }: NotFoundProps) {
     const words = useWords(NOT_FOUND_PART, given)

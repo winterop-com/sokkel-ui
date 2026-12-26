@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-/** Where a screen wake lock stands: held, given up by the page going out of view, refused by the browser, or not offered. */
+/** The state of a screen wake lock: held, off while the page is out of view, refused by the browser, or not available. */
 export type WakeLockState = 'off' | 'held' | 'refused' | 'unsupported'
 
 interface Sentinel {
@@ -19,10 +19,13 @@ function wakeLock(): WakeLock | undefined {
 }
 
 /**
- * Keeps the screen awake while `active`, as a wall nobody touches needs: it holds a screen wake lock,
- * takes it again each time the page comes back into view (a browser lets it go when the page is
- * hidden), and lets it go when `active` turns false or the part leaves. It answers where the lock
- * stands, so a kiosk can say quietly when the browser refuses it or does not offer it.
+ * Keeps the screen on while `active`, for a screen on a wall that nobody touches. The hook holds a
+ * screen wake lock. The browser releases the lock when the page is hidden, and the hook gets it again
+ * when the page comes back into view. The hook releases it when `active` becomes false or the
+ * component unmounts.
+ *
+ * The hook returns the state of the lock. Thus a kiosk can show a quiet message when the browser
+ * refuses the lock or does not have it.
  */
 export function useWakeLock(active = true): WakeLockState {
     const [state, setState] = useState<WakeLockState>('off')

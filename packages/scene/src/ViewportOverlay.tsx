@@ -12,33 +12,34 @@ export type { OverlayPlace, ViewportPlacement } from './ViewportOverlay.shared'
 /** The bar a piece stands in: the side its tooltips open toward and the way it runs. */
 const ViewportOverlayContext = createContext<Pick<OverlayPlace, 'inward' | 'orientation'> | null>(null)
 
-/** The bar a piece stands in, or null outside one. */
+/** The bar that contains the component, or null outside a bar. */
 export function useViewportOverlay(): Pick<OverlayPlace, 'inward' | 'orientation'> | null {
     return useContext(ViewportOverlayContext)
 }
 
 export interface ViewportOverlayProps {
-    /** The corner or edge it is pinned to; the top left by default. */
+    /** The corner or edge of the overlay. The default is the top left. */
     placement?: ViewportPlacement
     /**
-     * Draws a floating bar around its pieces, on the popover's ground with its edge and shadow, as a
-     * tool bar is. Without it the pieces stand bare, as the axis gizmo does.
+     * Draws a floating bar around the items, with the background, edge and shadow of a popover, as for a tool
+     * bar. Without it, the items have no bar, as for the axis gizmo.
      */
     bar?: boolean
-    /** The way its pieces run; down a corner or a side edge and across the top or bottom edge by default. */
+    /** The direction of the items. The default is down at a corner or a side edge, and across at the top or bottom edge. */
     orientation?: 'horizontal' | 'vertical'
-    /** What the bar is called, for a screen reader; a bar with a label is a toolbar. */
+    /** The name of the bar, for a screen reader. A bar with a label is a toolbar. */
     label?: string
     className?: string
     children: ReactNode
 }
 
 /**
- * Floating pieces pinned to a corner or the middle of an edge of the box it stands in: a
- * `SceneCanvas`'s children, or any positioned box. `placement` picks where; the pieces keep two
- * spacing steps from the edges and never take more room than the box less that inset. With `bar` they
- * are drawn as one floating bar, a toolbar when it has a `label`. Pieces in it open their tooltips
- * into the viewport, away from the edge.
+ * Floating items at a corner or the middle of an edge of a box, such as the children of a `SceneCanvas`. The
+ * box can be any positioned box. `placement` sets the place. The items stay two spacing steps from the edges,
+ * and never go past the box without that inset.
+ *
+ * With `bar`, the items are in one floating bar, which is a toolbar when it has a `label`. The tooltips of
+ * the items open toward the inside of the viewport.
  */
 export function ViewportOverlay({ placement = 'top-left', bar = false, orientation, label, className, children }: ViewportOverlayProps) {
     const place = placeViewportOverlay(placement)

@@ -26,7 +26,7 @@ export const MESSAGE_ROW_MESSAGES: WordMessages<MessageRowWords> = {
     drag: 'Drag {subject}',
 }
 
-/** The text from a few words before the first match on, so a match deep in a long text stays in view. */
+/** The text from a few words before the first match, so that a match deep in a long text stays in view. */
 export function excerpt(text: string, term?: string, lead = 24): string {
     const at = term === undefined || term.trim() === '' ? -1 : text.toLowerCase().indexOf(term.trim().toLowerCase())
     if (at <= lead) return text

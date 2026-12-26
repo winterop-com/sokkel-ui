@@ -8,9 +8,9 @@ import { SPINNER_PART } from './spinner.shared'
 
 export { SPINNER_PART, SPINNER_WORDS } from './spinner.shared'
 
-/** The words a spinner says to a screen reader. */
+/** The words of a spinner for a screen reader. */
 export interface SpinnerWords {
-    /** Its name, unless `aria-label` gives one. */
+    /** The name of the spinner, when there is no `aria-label`. */
     label: string
 }
 

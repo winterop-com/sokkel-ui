@@ -26,7 +26,10 @@ export const FILE_PREVIEW_MESSAGES: WordMessages<FilePreviewWords> = {
     firstRows: 'First {shown} rows',
 }
 
-/** The cells of a CSV text: commas split, double quotes hold commas and doubled quotes. With `limit`, it stops after that many rows. */
+/**
+ * The cells of a CSV text. Commas separate the cells. Double quotes enclose a cell that contains
+ * commas or doubled quotes. With `limit`, it stops after that number of rows.
+ */
 export function parseCsv(text: string, limit = Infinity): string[][] {
     const rows: string[][] = []
     let row: string[] = []
@@ -61,9 +64,9 @@ export function parseCsv(text: string, limit = Infinity): string[][] {
 }
 
 /**
- * Whether an address may be shown in a frame and opened in a tab: a relative URL, or one on http,
- * https or blob. Read as the browser reads it, so a tab or a newline inside `javascript:` does not
- * hide it.
+ * Whether an address is safe to show in a frame and to open in a tab. It must be a relative URL, or
+ * a URL on http, https or blob. The function reads the address as the browser does, so a tab or a
+ * newline inside `javascript:` does not hide it.
  */
 export function framable(src: string): boolean {
     try {

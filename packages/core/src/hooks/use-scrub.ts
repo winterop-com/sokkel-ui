@@ -7,7 +7,7 @@ import { SCRUB_SLOP, scrubbed, scrubBy, type ScrubOptions } from './use-scrub.sh
 
 export { SCRUB_HANDLE, SCRUB_SLOP, scrubbed, scrubBy, type ScrubOptions } from './use-scrub.shared'
 
-/** The props that make an element a scrub handle: spread them on a label or a tag. */
+/** The props that make an element a scrub handle. Spread them on a label or a tag. */
 export interface ScrubHandleProps {
     onPointerDown: (event: PointerEvent<HTMLElement>) => void
     onPointerMove: (event: PointerEvent<HTMLElement>) => void
@@ -18,20 +18,23 @@ export interface ScrubHandleProps {
 }
 
 export interface UseScrubOptions extends Omit<ScrubOptions, 'fine'> {
-    /** The value the drag starts from; none starts from 0, kept within the bounds. */
+    /** The value at the start of the drag. Null starts from 0, inside the bounds. */
     value: number | null
-    /** Called with each value the drag reaches, once per change. */
+    /** Called with each value of the drag, one time for each change. */
     onScrub: (value: number) => void
-    /** No handle: the field cannot be changed. */
+    /** Removes the handle, for a field that the user cannot change. */
     disabled?: boolean
 }
 
 /**
- * Turns a drag across an element into a number, as a label in a 3D tool's inspector does: each
- * pixel to the right adds `step` and each to the left takes it away, a tenth of it while Shift is
- * held, on the grid of steps from `min` and kept within the bounds. The drag starts once the pointer
- * has moved a few pixels, so a click stays a click; the click that ends a drag is swallowed. Gives
- * the handle's props, the same object for as long as `disabled` holds, or undefined when disabled.
+ * Changes a number with a drag on an element, as on a label in the inspector of a 3D tool. Each
+ * pixel to the right adds `step`, and each pixel to the left subtracts it. While the user holds
+ * Shift, the change is a tenth of that. The value is on the grid of steps from `min` and stays
+ * inside the bounds.
+ *
+ * The drag starts after the pointer moves a few pixels, so a click stays a click. The click at the
+ * end of a drag has no effect. The hook returns the props of the handle, or undefined when disabled.
+ * The object stays the same while `disabled` does not change.
  */
 export function useScrub({ value, step = 1, min, max, onScrub, disabled = false }: UseScrubOptions): ScrubHandleProps | undefined {
     const latest = useRef({ value, step, min, max, onScrub })

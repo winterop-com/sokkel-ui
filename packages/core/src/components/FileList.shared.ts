@@ -28,8 +28,9 @@ export const FILE_LIST_MESSAGES: WordMessages<FileListWords> = {
 }
 
 /**
- * A byte count in the largest unit that keeps it at one or more as shown, a tenth below ten and
- * whole above: `812 B`, `14 KB`, `3.1 MB`; 999,600 bytes are `1.0 MB`, never `1000 KB`.
+ * A byte count in the largest unit that shows a value of one or more. It has one decimal below ten
+ * and none above: `812 B`, `14 KB`, `3.1 MB`. For example, 999,600 bytes are `1.0 MB`, never
+ * `1000 KB`.
  */
 export function formatSize(bytes: number): string {
     const units = ['B', 'KB', 'MB', 'GB', 'TB']
@@ -45,8 +46,9 @@ export function formatSize(bytes: number): string {
 }
 
 /**
- * The entries in the order a sort asks for, folders always before files. A key that is none of the
- * listing's own sorts by the `sortValue` of the app's column with that id, given its `columns`.
+ * The entries in the order of a sort, with folders always before files. If the key is not one of
+ * the listing's own, it is the id of a column in the given `columns`. The entries then sort by the
+ * `sortValue` of that column.
  */
 export function sortFiles<T extends FileEntry>(
     entries: readonly T[],

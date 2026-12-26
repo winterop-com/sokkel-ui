@@ -21,18 +21,21 @@ import { MINI_SCALE, miniGraphShape, placeMiniGraph, placements } from './MiniGr
 
 export { MINI_NODE, MINI_SCALE, miniGraphShape, placeMiniGraph } from './MiniGraph.shared'
 
-/** One step of a mini graph: its code, an optional name, the steps it needs and its state. A `RunStep` or a `PipelineStep` is one. */
+/**
+ * One step of a mini graph: its code, an optional name, the steps that it needs and its state. A `RunStep` or
+ * a `PipelineStep` is also such a step.
+ */
 export interface MiniGraphStep {
     code: string
     name?: string
     needs: readonly string[]
-    /** A run state, or a state the app names in the status map, filling the step's box in its color. */
+    /** A run state, or a state that the app names in the status map. Its color fills the box of the step. */
     status?: Status | (string & {})
-    /** The step fans out into many runs: a second box is drawn behind its own. */
+    /** The step fans out into many runs. A second box shows behind its own box. */
     fanOut?: boolean
-    /** The step is where the pipeline's data comes from: its box is drawn dashed and unfilled, apart from any state. */
+    /** The step is the source of the pipeline's data. Its box is dashed and has no fill, whatever its state is. */
     source?: boolean
-    /** What pointing at the step says in place of its name, such as its code and what it runs. */
+    /** The text on hover over the step in place of its name, such as its code and what it runs. */
     hint?: string
 }
 
@@ -76,38 +79,42 @@ function useMiniPlacement(shape: GraphShape, direction: GraphDirection, routing:
 
 export interface MiniGraphProps {
     steps: readonly MiniGraphStep[]
-    /** `right` when left out. */
+    /** The default is `right`. */
     direction?: GraphDirection
-    /** How the edges are routed, as on the full graph: `orthogonal` when left out. */
+    /** The routes of the edges, as on the full graph. The default is `orthogonal`. */
     routing?: GraphRouting
     /**
-     * `fill` (the default) scales the drawing to fill its box, small pipelines drawn large. `natural`
-     * draws every pipeline at one scale, so a longer strip is a longer pipeline, and only shrinks one
-     * too large for the box.
+     * The scale of the drawing. `fill` (the default) scales it to fill its box, so a small pipeline is large.
+     * `natural` uses one scale for all pipelines, so a longer strip is a longer pipeline. It only makes a
+     * drawing smaller when it is too large for the box.
      */
     scale?: 'fill' | 'natural'
     /**
-     * At the natural scale, the least a drawing is shrunk to along the way it reads, as a share of
-     * its natural size: 0.5 when left out. A pipeline longer than that leaves its box with its end
-     * cut off, rather than drawing boxes too small to see.
+     * The minimum size of a drawing at the natural scale along its direction, as a share of its natural size.
+     * The default is 0.5. The box cuts off the end of a longer pipeline, because smaller boxes would be too
+     * small to see.
      */
     minScale?: number
-    /** Where the drawing stands in its box across the direction it reads: `center` when left out, or `start`. */
+    /** The position of the drawing in its box, across its direction: `center` (the default) or `start`. */
     align?: 'center' | 'start'
-    /** Leave out an edge another path already implies. */
+    /** Removes an edge when another path already gives the same order. */
     reduce?: boolean
-    /** The drawing's accessible name, such as the pipeline's. */
+    /** The accessible name of the drawing, such as the name of the pipeline. */
     label?: string
     className?: string
 }
 
 /**
- * A pipeline drawn small, for a list row, a card or a preview: a box per step, filled in its state's
- * color, and the edges between them, laid out by elk as the full graph is and scaled to fit its box.
- * It is a still drawing in SVG with nothing to pan, zoom or press, so a list draws many at the cost
- * of one layout per shape; pointing at a step names it. It is a box as wide as its container and
- * `h-8` tall unless a class sizes it. Its root carries `data-slot="mini-graph"` and the class: the
- * drawing itself at the fill scale, and a box holding the drawing at the natural one.
+ * A small drawing of a pipeline, for a list row, a card or a preview. It has one box for each step, in the
+ * color of its state, and the edges between the steps. elk lays it out as it does the full graph, and the
+ * drawing is scaled to fit its box.
+ *
+ * It is a static SVG drawing, without pan, zoom or press. Thus a list can show many, with one layout for each
+ * shape. The name of a step shows on hover. The box is as wide as its container and `h-8` tall, unless a
+ * class sets its size.
+ *
+ * The root has `data-slot="mini-graph"` and the class. At the `fill` scale, the root is the drawing itself.
+ * At the `natural` scale, it is a box that contains the drawing.
  */
 export function MiniGraph({
     steps,

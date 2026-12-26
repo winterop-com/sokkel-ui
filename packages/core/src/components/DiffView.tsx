@@ -10,19 +10,19 @@ import { DIFF_VIEW_PART, diffLines, foldDiff } from './DiffView.shared'
 
 export { DIFF_VIEW_MESSAGES, DIFF_VIEW_PART, DIFF_VIEW_WORDS, diffLines, foldDiff } from './DiffView.shared'
 
-/** One line of a line diff: kept, added in the new text, or removed from the old. */
+/** One line of a line diff: kept, added in the new text, or removed from the old one. */
 export interface DiffLine {
     kind: 'same' | 'added' | 'removed'
     text: string
 }
 
-/** A row of a folded diff: a line drawn, with its place among the lines, or a run of unchanged lines folded into one row. */
+/** A row of a folded diff. It is a line with its place among the lines, or a sequence of unchanged lines that is folded into one row. */
 export type DiffRow = { kind: 'line'; line: DiffLine; index: number } | { kind: 'fold'; start: number; count: number }
 
 export interface DiffViewWords {
-    /** Said in the header in place of the counts when the two texts are the same. */
+    /** The text in the header in place of the counts, when the two texts are the same. */
     unchanged: string
-    /** The row that stands for a folded run of unchanged lines, which opens it on a press. */
+    /** The row for a folded sequence of unchanged lines. A press opens the sequence. */
     folded: (count: number) => string
 }
 
@@ -31,22 +31,23 @@ export interface DiffViewProps {
     after: string
     title?: string
     size?: 'md' | 'sm'
-    /** How many unchanged lines stay drawn on each side of a change; the rest fold. `Infinity` draws every line. */
+    /** The number of unchanged lines that show on each side of a change. The others fold. `Infinity` shows every line. */
     context?: number
-    /** Drawn at the header's end, after the counts: a copy or an open button. */
+    /** Content at the end of the header, after the counts: a copy or an open button. */
     actions?: ReactNode
     className?: string
     words?: Partial<DiffViewWords>
 }
 
 /**
- * Two versions of a text as one list of lines, the removed ones marked `-` and the added ones `+`:
- * a job definition before and after an edit, a config against the one it replaces. A count of each heads
- * it beside the title, a side with none left out, and the words' `unchanged` said when nothing changed.
- * With no `title`, as in a window whose own title names the text, the counts and actions take no row of
- * their own: they float at the block's top end.
- * Unchanged lines further than `context` from a change fold into a row that opens them on a press,
- * so a long text opens on its changes.
+ * Two versions of a text as one list of lines, with `-` on the removed ones and `+` on the added ones.
+ * Examples are a job definition before and after an edit, or a config and the one that it replaces. The
+ * header shows the title and the count of each kind, without a count of zero. When nothing changed, it
+ * shows the `unchanged` text from the words.
+ *
+ * With no `title`, as in a window whose own title names the text, the counts and actions have no row of
+ * their own. They float at the top end of the block. Unchanged lines that are further than `context`
+ * from a change fold into a row, which opens them on a press. Thus a long text opens at its changes.
  */
 export function DiffView({ before, after, title, size = 'md', context = 3, actions, className, words: given }: DiffViewProps) {
     const words = useWords(DIFF_VIEW_PART, given)

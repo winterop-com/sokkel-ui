@@ -1,7 +1,7 @@
 /**
- * Writes text to the clipboard and resolves whether it landed. A page with no clipboard (one served
- * over plain http from a host other than localhost has none), a write that throws and a refused
- * write all resolve false.
+ * Writes text to the clipboard and resolves to true if the write succeeds. It resolves to false
+ * when the page has no clipboard, when the write throws, and when the browser refuses it. A page on
+ * plain http from a host other than localhost has no clipboard.
  */
 export async function writeClipboard(text: string): Promise<boolean> {
     const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard

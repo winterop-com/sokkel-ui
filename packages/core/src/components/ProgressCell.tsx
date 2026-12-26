@@ -18,31 +18,38 @@ export {
     type ProgressCellTone,
 } from './ProgressCell.shared'
 
-/** The words a progress cell says, both another part's: `progressRing.label` and `downloadButton.progress`. */
+/** The words of a progress cell. Both come from other parts: `progressRing.label` and `downloadButton.progress`. */
 export interface ProgressCellWords {
-    /** Its name to a screen reader: "Progress". */
+    /** Its name for a screen reader: "Progress". */
     label: string
-    /** Its value to a screen reader: "2 of 3". */
+    /** Its value for a screen reader: "2 of 3". */
     value: (count: number, total: number) => string
 }
 
 export interface ProgressCellProps {
-    /** The steps done. Past `max` it reads as `max`. */
+    /** The number of steps done. A value above `max` counts as `max`. */
     value: number
-    /** The steps in all. */
+    /** The total number of steps. */
     max: number
-    /** The bar's paint while partial: `primary` (the default) or `good`. A done bar is good and a failed one critical either way. */
+    /**
+     * The color of the bar while it is partial: `primary` (the default) or `good`. A complete bar
+     * is always good, and a failed one is always critical.
+     */
     tone?: ProgressCellTone
-    /** It stopped where it failed: the bar in critical and the count in critical-ink, at any count. */
+    /** The work stopped because it failed. The bar is in critical and the count in critical-ink, at every count. */
     failed?: boolean
-    /** Faded to the disabled opacity, for a row that is no longer going (cancelled, older); a quiet done bar still reads as done. */
+    /**
+     * Fades the cell to the disabled opacity, for a row that no longer runs (cancelled, older). A
+     * quiet bar that is complete still looks complete.
+     */
     quiet?: boolean
     /**
-     * The count's room in figures, so the bars in a column line up when the counts differ: the widest
-     * count the column holds (`12/12` is 5). By default the room `max/max` takes.
+     * The width of the count in characters, so that the bars in a column align when the counts
+     * differ. Use the widest count in the column (`12/12` is 5). The default is the width of
+     * `max/max`.
      */
     countChars?: number
-    /** Its words, over the catalog's. */
+    /** The words of this cell, which override those of the catalog. */
     words?: Partial<ProgressCellWords>
     className?: string
 }
@@ -66,11 +73,13 @@ const INK: Record<ProgressCellState, string> = {
 }
 
 /**
- * How far a thing with counted steps has come, small enough for a table's cell: a thin bar on its
- * track and the count after it (`2/3`) in the code face. Partial in primary (or good with
- * `tone="good"`), good once every step is done, critical when `failed`; the count fainter with
- * nothing done; faded when `quiet`. A progressbar to a screen reader, its value said "2 of 3". A
- * column of them sorts by `progressShare`.
+ * The progress of a thing with counted steps, small enough for a table's cell. It is a thin bar on
+ * its track, with the count after it (`2/3`) in the code face. A partial bar is primary, or good
+ * with `tone="good"`. It is good when all the steps are done, and critical when `failed`. The count
+ * is fainter when no step is done, and `quiet` fades the cell.
+ *
+ * For a screen reader, it is a progressbar with the value "2 of 3". A column of cells sorts by
+ * `progressShare`.
  */
 function ProgressCell({
     value,

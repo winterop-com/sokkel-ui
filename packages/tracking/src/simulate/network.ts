@@ -11,7 +11,7 @@
  */
 import { normalizeAddress, type ConnectionRecord, type Location } from '../network'
 
-/** The processes the machine runs from the start, each with its process id. */
+/** The processes that the machine runs from the start, each with its process id. */
 export const NETWORK_PROCESSES = {
     browser: 4211,
     mail: 3302,
@@ -21,10 +21,10 @@ export const NETWORK_PROCESSES = {
     shell: 6034,
 } as const
 
-/** The process that turns up later, unknown to the machine. */
+/** The process that starts later. The machine does not know it. */
 export const NETWORK_NEWCOMER = { name: 'nightly-export', pid: 7408 } as const
 
-/** Where a simulated host is: its position, what a map writes for it, and its country. */
+/** The location of a simulated host: its position, its text on a map, and its country. */
 export interface NetworkPlace extends Location {
     country: string
 }
@@ -71,7 +71,7 @@ const RARE: readonly City[] = [
 
 const place = ([city, country, lon, lat]: City): NetworkPlace => ({ lon, lat, label: `${city}, ${country}`, country })
 
-/** Where a documentation address is placed, or undefined for any other address. */
+/** The location of a documentation address. It is undefined for any other address. */
 export function networkPlace(address: string): NetworkPlace | undefined {
     const plain = normalizeAddress(address)
     const four = /^(203\.0\.113|198\.51\.100|192\.0\.2)\.(\d{1,3})$/.exec(plain)
@@ -89,13 +89,13 @@ export function networkPlace(address: string): NetworkPlace | undefined {
     return undefined
 }
 
-/** The remote hosts a simulated machine reaches: those of every day, and those only the newcomer reaches. */
+/** The remote hosts of a simulated machine: the usual hosts, and the hosts to which only the newcomer connects. */
 export interface NetworkHosts {
     common: readonly string[]
     rare: readonly string[]
 }
 
-/** The hosts the machine reaches unless it is given others: documentation addresses only, each one `networkPlace` places. */
+/** The default hosts of the machine. They are only documentation addresses, and `networkPlace` has a location for each. */
 export function networkHosts(): { common: string[]; rare: string[] } {
     const common = [
         ...Array.from({ length: 60 }, (_, index) => `203.0.113.${String(index + 10)}`),
@@ -142,18 +142,18 @@ interface Connection {
 }
 
 export interface NetworkSimOptions {
-    /** What the machine's connections, paces and rates are drawn from. The same seed, the same machine. */
+    /** The seed for the connections and the rates of the machine. The same seed gives the same machine. */
     seed?: number
-    /** The remote hosts it reaches; `networkHosts()` by default. */
+    /** The remote hosts. The default is `networkHosts()`. */
     hosts?: NetworkHosts
-    /** The second, counted from the machine's first, the newcomer first starts at. 60 by default. */
+    /** The second at which the newcomer first starts, counted from the first second of the machine. The default is 60. */
     newcomerAt?: number
 }
 
 export interface NetworkSimulation {
-    /** Moves the machine on by a second and reads its connection table, each record stamped `at`. */
+    /** Moves the machine one second forward, and reads its connection table. Each record has the time `at`. */
     tick: (at: number) => ConnectionRecord[]
-    /** The seconds it has run, counted from its start. */
+    /** The number of seconds that the machine has run since its start. */
     readonly ticks: number
 }
 
@@ -165,8 +165,8 @@ const MEGA = 1_000_000
 const DEFAULT_SEED = 20261120
 
 /**
- * A simulated machine, moved on a second at a time. It holds what it has done so far, so one
- * machine serves one run; a second machine made from the same options does the same from its start.
+ * Makes a simulated machine that moves one second at a time. The machine keeps its state, so use one machine
+ * for one run. A second machine with the same options does the same from its start.
  */
 export function createNetworkSimulation(options: NetworkSimOptions = {}): NetworkSimulation {
     const hosts = options.hosts ?? networkHosts()
@@ -368,9 +368,9 @@ export function createNetworkSimulation(options: NetworkSimOptions = {}): Networ
 }
 
 /**
- * The machine's connection table at each of its first `seconds` seconds, the first read at `start`
- * and each a second after the last, in milliseconds since the epoch. A machine is made and run
- * afresh, so the same options give the same tables however often they are asked for.
+ * The connection table of the machine at each of its first `seconds` seconds. The first is at `start`, in
+ * milliseconds since the epoch, and each of the others is one second later. Each call makes and runs a new
+ * machine, so the same options always give the same tables.
  */
 export function simulateNetwork(options: NetworkSimOptions & { start: number }, seconds: number): ConnectionRecord[][] {
     const machine = createNetworkSimulation(options)

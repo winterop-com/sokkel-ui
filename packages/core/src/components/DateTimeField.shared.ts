@@ -38,7 +38,7 @@ function toWall<T extends string | null | undefined>(instant: T, zone: string, s
     return typeof instant === 'string' ? wallClockOf(instant, zone, seconds) : (instant as Exclude<T, string>)
 }
 
-/** A field's value, bounds and handler moved from instants to the wall clock in `zone` and back. */
+/** The value, limits and handler of a field, changed from instants to the wall clock in `zone` and back. */
 export function zoned(field: EntryFieldProps<string>, zone: string, seconds: boolean, day = false): Partial<EntryFieldProps<string>> {
     const wall = <T extends string | null | undefined>(instant: T) => {
         const moment = toWall(instant, zone, seconds)

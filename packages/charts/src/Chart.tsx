@@ -22,19 +22,25 @@ export type ChartProps = ChartSpec & {
     hidden?: ReadonlySet<string>
     hovered?: string | null
     handle?: Ref<ChartHandle | null>
-    /** Whether a frame draws the chart in its expanded window, as its state says; the chart draws the same either way. */
+    /**
+     * Whether the chart is in the expanded window of a frame, from the state of the frame. The chart looks
+     * the same in both places.
+     */
     windowed?: boolean
     animate?: boolean
     className?: string
 }
 
 /**
- * A chart drawn from rows: `kind` names how, and the spec's fields say which columns it reads, as
- * a table's columns would be picked. The same rows can be drawn as another kind by changing
- * `kind` and the fields alone, so a view of data is a choice, not code. Inside a `ChartFrame`,
- * pass the frame's state through so its legend hides and highlights series; `chartLegend` gives
- * the frame its legend for the same spec. Keep `rows` stable between renders, as the chart is
- * built again when they change. A kind's builder loads with the first chart of that kind, beside the engine.
+ * A chart drawn from rows. `kind` is the type of chart, and the fields of the spec name the columns that the
+ * chart reads.
+ *
+ * To draw the same rows as another kind, change only `kind` and the fields. Inside a `ChartFrame`, pass the
+ * state of the frame to the chart, so that the legend can hide and highlight series. `chartLegend` gives the
+ * frame its legend for the same spec.
+ *
+ * Keep `rows` stable between renders, because the chart is built again when they change. The builder of a
+ * kind loads with the first chart of that kind, together with the engine.
  */
 export function Chart({ kind, label, hidden, hovered, handle, windowed: _windowed, animate, className, ...spec }: ChartProps) {
     const kept = useSpec(spec)
@@ -48,8 +54,9 @@ export function Chart({ kind, label, hidden, hovered, handle, windowed: _windowe
 }
 
 /**
- * The spec, kept as the same object while every field holds the same value, so a chart is built again
- * only when one changes; its words over the provider's, and the provider's locale where it names none.
+ * The spec as one stable object while every field holds the same value. Thus the chart is built again only
+ * when a field changes. The words of the spec replace those of the provider. Without a `locale` in the spec,
+ * the locale is that of the provider.
  */
 export function useSpec(given: ChartSpec): ChartSpec {
     const locale = useLocale()

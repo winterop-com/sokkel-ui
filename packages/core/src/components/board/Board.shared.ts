@@ -2,8 +2,9 @@ import type { WordsPart, WordMessages } from '../../lib/words'
 import type { BoardGripWords, BoardLaneWords } from './Board'
 
 /**
- * Where a card held over another lands: before it, or before the card after it once it is past the
- * other's middle. `others` are the zone's cards in order without the one held.
+ * Where a dragged card lands when it is over another card. It lands before that card, or before the
+ * next card when it is past the middle. `others` are the zone's cards in order, without the dragged
+ * card.
  */
 export function landingBefore(others: readonly string[], over: string, below: boolean): string | null {
     if (!below) return over
@@ -12,8 +13,9 @@ export function landingBefore(others: readonly string[], over: string, below: bo
 }
 
 /**
- * Where a column dragged beside another lands, as places among the columns in their order; undefined
- * where it would land where it was, or would cross a locked column, which keeps its place.
+ * Where a dragged column lands beside another column, as places among the columns in their order.
+ * The result is undefined where the column would stay in its place. It is also undefined where the
+ * column would cross a locked column, which keeps its place.
  */
 export function columnLanding(
     order: readonly string[],
@@ -48,6 +50,6 @@ export const BOARD_LANE_WORDS: BoardLaneWords = {
 /** Where a catalog holds a board lane's words. */
 export const BOARD_LANE_PART: WordsPart<BoardLaneWords> = { id: 'boardLane', words: BOARD_LANE_WORDS }
 
-/** How a board's columns stand on its height. */
+/** How the columns of a board use its height. */
 export const BOARD_ALIGN = { stretch: 'items-stretch', start: 'items-start' } as const
 export type BoardAlign = keyof typeof BOARD_ALIGN

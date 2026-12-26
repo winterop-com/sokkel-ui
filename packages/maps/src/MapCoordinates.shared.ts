@@ -18,8 +18,8 @@ export const MAP_COORDINATES_PART: WordsPart<MapCoordinatesWords> = { id: 'mapCo
 const SCALE_WIDTH = 96
 
 /**
- * The scale bar for a map whose `meters` span `pixels` across its middle: the longest round length
- * that fits in `maxWidth` pixels, written in the unit, or in meters below a kilometer.
+ * The scale bar for a map on which `meters` are `pixels` wide across its middle. It is the longest round
+ * length that fits in `maxWidth` pixels. The text is in the unit, or in meters below one kilometer.
  */
 export function scaleBar(meters: number, pixels: number, unit: DistanceUnit, locale = 'en-US', maxWidth = SCALE_WIDTH): ScaleBar | null {
     if (!(meters > 0) || !(pixels > 0)) return null

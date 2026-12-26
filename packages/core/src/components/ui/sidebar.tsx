@@ -46,7 +46,10 @@ function useSidebar() {
     return context
 }
 
-/** The words a sidebar says: its toggle's name (and the shortcut's, in the shortcuts dialog), and what its sheet is on a phone. */
+/**
+ * The words of a sidebar. `toggle` names its toggle, and also the shortcut in the shortcuts dialog.
+ * The others name its sheet on a phone.
+ */
 export interface SidebarWords {
     toggle: string
     title: string
@@ -57,9 +60,9 @@ export type SidebarProviderProps = React.ComponentProps<'div'> & {
     defaultOpen?: boolean
     open?: boolean
     onOpenChange?: (open: boolean) => void
-    /** Whether Mod+B folds and unfolds the sidebar, through the shortcut registry; on by default. */
+    /** Whether Mod+B folds and unfolds the sidebar, through the shortcut registry. The default is true. */
     shortcut?: boolean
-    /** What the shortcuts dialog lists Mod+B as; the sidebar's `toggle` word without it. */
+    /** The text for Mod+B in the shortcuts dialog. The default is the sidebar's word `toggle`. */
     shortcutLabel?: string
 }
 

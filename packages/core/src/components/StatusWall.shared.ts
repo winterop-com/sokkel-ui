@@ -8,7 +8,7 @@ export const STATUS_WALL_WORDS: StatusWallWords = { up: 'Up', degraded: 'Degrade
 /** Where a catalog holds a status wall's words. */
 export const STATUS_WALL_PART: WordsPart<StatusWallWords> = { id: 'statusWall', words: STATUS_WALL_WORDS }
 
-/** Each status's color as a CSS color, the token its dot, edge, glow and series are drawn in. */
+/** The color of each status as a CSS color. It is the token for the dot, edge, glow and series. */
 export const WALL_STATUS_CSS: Readonly<Record<WallStatus, string>> = {
     up: 'var(--good)',
     degraded: 'var(--warning)',
@@ -16,15 +16,15 @@ export const WALL_STATUS_CSS: Readonly<Record<WallStatus, string>> = {
     unknown: 'var(--faint)',
 }
 
-/** The series drawn on a box this wide and tall, stretched to the tile's width. */
+/** The width and height of the box in which the series is drawn. It stretches to the width of the tile. */
 export const SERIES_WIDTH = 100
 
 export const SERIES_HEIGHT = 32
 
 /**
- * A series as the line along a tile's foot: values spaced evenly across the width, the lowest at
- * the foot and the highest a stroke below the top; a series of one value, or of equal values, is a
- * level line through the middle.
+ * A series as the line along the foot of a tile. The space between the values is equal across the
+ * width. The lowest value is at the foot, and the highest is one line width below the top. A series
+ * with one value, or with equal values, is a level line through the middle.
  */
 export function wallSeriesPath(values: readonly number[], width: number = SERIES_WIDTH, height: number = SERIES_HEIGHT): string {
     if (values.length === 0) return ''
@@ -38,8 +38,9 @@ export function wallSeriesPath(values: readonly number[], width: number = SERIES
 }
 
 /**
- * A status wall's grid columns: as many as fit at `narrowest`, at most `columns` (each then at least
- * its share of the row less the gaps, 0.75rem each), keeping empty places at a row's end unless `fill`.
+ * The grid columns of a status wall: as many as fit at `narrowest`. With `columns`, there are at most
+ * that many, and each one has at least its share of the row without the gaps of 0.75rem. The row keeps
+ * empty places at its end unless `fill`.
  */
 export function statusWallColumns(narrowest: string, fill: boolean, columns?: number): string {
     const repeat = fill ? 'auto-fit' : 'auto-fill'

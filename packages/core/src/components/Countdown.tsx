@@ -17,32 +17,32 @@ export {
     type CountdownTime,
 } from './Countdown.shared'
 
-/** The words a countdown says. */
+/** The words of a countdown. */
 export interface CountdownWords {
-    /** The time left, as a screen reader hears the bar's value: "0:42 left". */
+    /** The time that is left, as the value of the bar for a screen reader: "0:42 left". */
     left: (remaining: string) => string
-    /** In place of the time once the end has passed. */
+    /** The text in place of the time after the end. */
     ended: string
 }
 
 export interface CountdownProps {
-    /** When the time began: the bar is full here. */
+    /** The start of the time. The bar is full here. */
     start: CountdownTime
-    /** The deadline: the bar is empty here. */
+    /** The deadline. The bar is empty here. */
     end: CountdownTime
     /**
-     * The moment to draw it at. Without it the countdown keeps time itself, a few times a second,
-     * until the end; with it, it is drawn at that moment and moves only when `now` does, as a story
-     * or a test holds it still.
+     * The moment to show. Without it, the countdown updates itself a few times per second until the
+     * end. With it, the countdown shows that moment and changes only when `now` changes, as for a
+     * story or a test.
      */
     now?: CountdownTime
-    /** The seconds before the end at which it turns to the critical tone. */
+    /** The number of seconds before the end at which the countdown changes to the critical tone. */
     critical?: number
-    /** What it counts down to, before the time: "Offer ends", "Code works for". */
+    /** What the countdown is for, before the time: "Offer ends", "Code works for". */
     label?: ReactNode
-    /** `bar`, a line under the label and the time; `ring`, a small ring before the time. */
+    /** `bar` is a line below the label and the time. `ring` is a small ring before the time. */
     shape?: 'bar' | 'ring'
-    /** Called once when the time runs out, or at once when it has run out already. */
+    /** Called one time when the time ends, or immediately when it is already past. */
     onExpire?: () => void
     words?: Partial<CountdownWords>
     className?: string
@@ -52,10 +52,10 @@ export interface CountdownProps {
 const TICK = 250
 
 /**
- * The time left before a deadline: a bar (or a small ring) that empties by itself from `start` to
- * `end`, and the time left as a clock writes it, in the critical tone for its last `critical`
- * seconds and quiet once the time is up, when it says so and calls `onExpire`. The app gives the two
- * moments and never ticks a clock of its own; `now` draws it at a fixed moment instead.
+ * The time that is left before a deadline. A bar (or a small ring) empties by itself from `start` to
+ * `end`, and the time is in the form of a clock. It is in the critical tone for its last `critical`
+ * seconds. When the time ends, the countdown is quiet, says so and calls `onExpire`. The app gives
+ * the two moments and needs no clock of its own. With `now`, the countdown shows a fixed moment.
  */
 export function Countdown({
     start,

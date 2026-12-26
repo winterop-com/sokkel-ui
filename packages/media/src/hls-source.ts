@@ -3,68 +3,71 @@ import type { ErrorData, FragLoadedData, HlsConfig, LoaderConfig, LoaderResponse
 
 import type { VideoErrorKind, VideoSource, VideoSourceStats } from '@winterop-com/sokkel-ui/media/video-source'
 
-/** hls.js as its module hands it over. */
+/** The hls.js module, as an import gives it. */
 export interface HlsModule {
     default: typeof Hls
 }
 
 export interface HlsSourceOptions {
-    /** hls.js's own settings, passed to it as given. */
+    /** The settings of hls.js itself, given to it without a change. */
     config?: Partial<HlsConfig>
     /**
-     * Whether Apple's WebKit plays the stream with its own HLS, without hls.js (Safari, the WKWebView
-     * a desktop shell draws on macOS, every browser on an iPhone or iPad), as does a browser that
-     * plays HLS but has no Media Source Extensions for hls.js. Off, hls.js plays it wherever the
-     * browser has Media Source Extensions. Chromium, which says it plays HLS too, plays it through
-     * hls.js either way (`playsHlsNatively`).
+     * Whether Apple's WebKit plays the stream with its own HLS and without hls.js. This is Safari, the
+     * WKWebView of a desktop shell on macOS, and every browser on an iPhone or iPad. A browser that plays HLS
+     * but has no Media Source Extensions for hls.js does the same.
+     *
+     * When this is off, hls.js plays the stream in every browser with Media Source Extensions. Chromium also
+     * says that it plays HLS, but it always uses hls.js (`playsHlsNatively`).
      */
     native?: boolean
     /**
-     * How many times hls.js recovers from a fatal network or media error before the source gives up
-     * and leaves the next try to the player. Each kind counts its own, from zero again once a
-     * fragment is buffered.
+     * The number of times that hls.js recovers from a fatal network or media error. After that, the source
+     * stops, and the player makes the next try. Each kind of error has its own count, which starts again from
+     * zero after a fragment is in the buffer.
      */
     recoveries?: number
     /**
-     * Whether hls.js skips a segment a live stream lists but its server answers missing (a 4xx), as
-     * hls.js does by itself. Off by default: the segment is fetched again as hls.js backs off, the
-     * player waits on it and its own tries take over when it stands too long, and playback goes on
-     * from where it stood once the segment is there. An app's own `shouldRetry` in
-     * `config.fragLoadPolicy` stands over this.
+     * Whether to skip a segment that is in the list of a live stream but missing on the server (a 4xx). The
+     * default is off, but hls.js alone skips such a segment.
+     *
+     * When it is off, hls.js requests the segment again with longer and longer waits, and the player waits
+     * for it. If this takes too long, the player's own tries start. The playback continues from its position
+     * when the segment is there. An app's own `shouldRetry` in `config.fragLoadPolicy` has priority over this
+     * option.
      */
     skipMissing?: boolean
-    /** Loads hls.js: by default a dynamic import of `hls.js`, fetched only when a stream needs it. */
+    /** Loads hls.js. The default is a dynamic import of `hls.js`, which loads only when a stream needs it. */
     load?: () => Promise<HlsModule>
 }
 
-/** The type a browser that plays HLS itself answers to. */
+/** The media type to ask a browser whether it plays HLS itself. */
 export const HLS_TYPE = 'application/vnd.apple.mpegurl'
 
-/** Whether the browser has Media Source Extensions, which hls.js plays through. */
+/** Whether the browser has Media Source Extensions, which hls.js needs. */
 export function hasMediaSource(scope: object = globalThis): boolean {
     return 'MediaSource' in scope || 'ManagedMediaSource' in scope || 'WebKitMediaSource' in scope
 }
 
 /**
- * Whether a user agent is Apple's WebKit, whose own HLS is Apple's media stack: Safari, a WKWebView
- * (whose user agent names no Safari), and every browser on an iPhone or iPad. Not Chromium, which
- * names AppleWebKit too, nor WebKit on Linux.
+ * Whether a user agent is Apple's WebKit, whose own HLS is Apple's media software. This is Safari, a
+ * WKWebView (its user agent does not contain Safari), and every browser on an iPhone or iPad. It is not
+ * Chromium, whose user agent also contains AppleWebKit, and not WebKit on Linux.
  */
 export function isAppleWebKit(userAgent: string): boolean {
     return /AppleWebKit\//.test(userAgent) && /Macintosh|iPhone|iPad|iPod/.test(userAgent) && !/Chrome\/|Chromium\/|Android/.test(userAgent)
 }
 
-/** What decides whether a browser plays HLS itself, read from the page unless given. */
+/** The data that decides whether a browser plays HLS itself. The default is that of the page. */
 export interface NativeHlsContext {
     userAgent?: string
-    /** Where Media Source Extensions would be: the window. */
+    /** The object that has the Media Source Extensions, if there are any. It is the window. */
     scope?: object
 }
 
 /**
- * Whether the element plays HLS itself rather than through hls.js: where it says it can, in Apple's
- * WebKit, and in a browser with no Media Source Extensions for hls.js. Chromium says it can too, but
- * its own player fails a live stream played after loading paused, so hls.js plays it there.
+ * Whether the element plays HLS itself and not through hls.js. This is so when the element says that it can,
+ * in Apple's WebKit or in a browser without Media Source Extensions. Chromium also says that it can. But its
+ * own player fails when a live stream loads paused and then plays, so hls.js plays the stream there.
  */
 export function playsHlsNatively(
     video: Pick<HTMLVideoElement, 'canPlayType'>,
@@ -85,10 +88,16 @@ const loadHls = () => import('hls.js')
 const PLAYLIST_ERRORS: ReadonlySet<string> = new Set(['manifestLoadError', 'manifestLoadTimeOut'])
 
 /**
- * What the source does about a fatal hls.js error, given the tries of each kind so far: fetch the
- * playlist again (`reload`), go on loading fragments (`load`), recover the decoder (`recover`), or
- * give up and tell the player. A playlist that cannot be parsed is given up on at once, as fetching
- * it again brings the same one.
+ * The action of the source after a fatal hls.js error, from the number of tries for each kind of error until
+ * now:
+ *
+ * - `reload`: load the playlist again
+ * - `load`: continue to load fragments
+ * - `recover`: recover the decoder
+ * - or stop, and tell the player
+ *
+ * When a playlist cannot be parsed, the source stops immediately, because a new request would give the same
+ * playlist.
  */
 export function hlsRecovery(
     data: Pick<ErrorData, 'type' | 'details'>,
@@ -103,10 +112,13 @@ export function hlsRecovery(
 }
 
 /**
- * Whether hls.js fetches a fragment again after an error: its own answer (`retry`), or, on a live
- * stream, yes for a fragment its server answers missing (a 4xx, as a segment listed before it is
- * written), while `retryCount` is under the policy's `maxNumRetry`. hls.js retries no 4xx and skips
- * such a fragment on a live stream, so playback jumps past what was not there yet.
+ * Whether hls.js requests a fragment again after an error. The result is hls.js's own answer (`retry`). On a
+ * live stream, it is also true for a fragment that is missing on the server (a 4xx). This is so while
+ * `retryCount` is below the `maxNumRetry` of the policy. Such a segment can be in the list before the server
+ * writes it.
+ *
+ * hls.js itself does not retry a 4xx, and skips such a fragment on a live stream. The playback would then
+ * jump past the missing part.
  */
 export function retriesMissing(
     retry: boolean,
@@ -126,9 +138,9 @@ function missingLive(response: Pick<LoaderResponse, 'code'> | undefined, live: b
 }
 
 /**
- * hls.js's settings with its fragment policy answering through `retriesMissing`, from the app's own
- * policy or hls.js's default. An app's own `shouldRetry`, or a policy that never retries, is kept.
- * `exhausted` hears of a missing live fragment whose tries are spent.
+ * The settings of hls.js, with a fragment policy that uses `retriesMissing`. The policy is the app's own, or
+ * the default of hls.js. An app's own `shouldRetry`, or a policy that never retries, does not change.
+ * `exhausted` is called for a missing live fragment that has no tries left.
  */
 export function waitingConfig(
     config: Partial<HlsConfig> | undefined,
@@ -151,17 +163,17 @@ export function waitingConfig(
 const measured = (value: number | undefined): number | undefined =>
     value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined
 
-/** What the fragments hls.js has loaded weigh and last, for a bitrate where the playlist declares none. */
+/** The size and the length of the fragments that hls.js has loaded. They give a bitrate when the playlist contains none. */
 export interface HlsLoaded {
     bytes: number
-    /** Seconds of media. */
+    /** The number of seconds of media. */
     duration: number
 }
 
 /**
- * What hls.js knows of the playback it drives, for a stats overlay. A rendition's bitrate is what
- * its playlist declares, or, for a lone media playlist that declares none (as an encoder writes
- * one), what the fragments loaded so far weigh per second.
+ * The data that hls.js has about the playback, for a stats overlay. The bitrate of a rendition comes from its
+ * playlist. A single media playlist, as an encoder writes it, contains none. The bitrate is then the size of
+ * the loaded fragments divided by their length.
  */
 export function hlsStats(
     hls: Pick<Hls, 'bandwidthEstimate' | 'currentLevel' | 'levels' | 'mainForwardBufferInfo' | 'latestLevelDetails'>,
@@ -189,23 +201,31 @@ export function hlsStats(
 }
 
 /**
- * An HTTP live stream (HLS) for `VideoPlayer`'s `source`, from the URL of its playlist.
+ * An HTTP live stream (HLS) for the `source` of `VideoPlayer`, from the URL of its playlist.
  *
- * Apple's WebKit, and a browser with no Media Source Extensions that plays HLS itself, is given the
- * URL (`playsHlsNatively`); any other browser, Chromium included, loads hls.js the first time a
- * stream plays, by a dynamic import, and plays it through Media Source Extensions. hls.js is an
- * optional peer dependency of this package, installed by the app that plays streams. hls.js starts
- * loading where the player picks up (`startAt`, or where a try resumes), so the first fragment fetched is
- * the one played, and a live stream with no such point starts at its live edge. A fatal network
- * error loads again (the playlist itself when it was the playlist that failed) and a fatal media
- * error recovers the decoder, `recoveries` times each, before the source gives up and the player's
- * own tries take over; a playlist that cannot be parsed is given up on at once (`hlsRecovery`). A
- * live stream's segment its server answers missing is fetched again rather than skipped
- * (`retriesMissing`), so the player waits on it, as on any stall, and plays on from where it stood
- * once it is there; with its fetches spent the source gives up for the player to try again.
- * Every fatal error is told to the player's `onError`, and the errors hls.js recovers from by
- * itself are not. Its `stats` give the player's handle hls.js's bandwidth estimate, the rendition
- * playing and the buffer ahead.
+ * **Engine.** Apple's WebKit gets the URL itself, and so does a browser that plays HLS but has no Media
+ * Source Extensions (`playsHlsNatively`). Every other browser, also Chromium, loads hls.js with a dynamic
+ * import when a stream first plays. It uses hls.js with Media Source Extensions. The hls.js package is an
+ * optional peer dependency of this package, so an app that plays streams must install it.
+ *
+ * **Start.** The load starts at the position of the player (`startAt`, or the position at which a try
+ * continues). Thus the first loaded fragment is the first one to play. A live stream without such a position
+ * starts at its live edge.
+ *
+ * **Errors.** After a fatal network error, the source loads again, or loads the playlist again if that
+ * failed. After a fatal media error, it recovers the decoder. It does each a maximum of `recoveries` times.
+ * Then it stops, and the player's own tries start.
+ *
+ * When a playlist cannot be parsed, the source stops immediately (`hlsRecovery`). The source reports every
+ * fatal error to the player's `onError`. It does not report the errors from which hls.js recovers itself.
+ *
+ * **Missing segments.** When a segment of a live stream is missing on the server, the source requests it
+ * again and does not skip it (`retriesMissing`). The player waits for it, as when a stream stalls, and
+ * continues from its position when the segment is there. When no tries are left, the source stops, and the
+ * player tries again.
+ *
+ * **Stats.** `stats` gives the handle of the player the bandwidth estimate of hls.js, the current rendition
+ * and the length of the buffer.
  */
 export function hlsSource(
     url: string,

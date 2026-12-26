@@ -5,19 +5,19 @@ import { Kicker } from './Kicker'
 import { SLIDE_FRAME, SLIDE_SUBTITLE, SLIDE_TITLE } from './slide-look'
 
 export interface TitleSlideProps {
-    /** The small line over the headline, in the accent, such as "Harbor · 2026". */
+    /** The small line above the headline, in the accent color, such as "Harbor · 2026". */
     kicker?: ReactNode
-    /** The deck's or the section's title, the largest line a slide draws. */
+    /** The title of the deck or the section. It is the largest line of any slide. */
     headline: ReactNode
-    /** A line under it, muted: what the talk is about, or who gives it. */
+    /** A muted line below the headline: the subject of the talk, or the speaker. */
     subtitle?: ReactNode
     className?: string
 }
 
 /**
- * The slide a talk or a section opens with: a kicker in the accent, a headline half again as large as
- * any other slide's, and a muted subtitle under it, set from the start edge and centered down the
- * stage.
+ * The first slide of a talk or a section. It has a kicker in the accent color, a headline and a muted
+ * subtitle below it. The headline is one and a half times as large as that of any other slide. The text
+ * aligns with the start edge, and is in the vertical center of the stage.
  */
 export function TitleSlide({ kicker, headline, subtitle, className }: TitleSlideProps) {
     return (

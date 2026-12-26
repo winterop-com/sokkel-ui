@@ -19,29 +19,29 @@ export {
     freshnessTick,
 } from './Freshness.shared'
 
-/** How fresh a reading is: just in, a while ago, getting old, or too old to trust. */
+/** How fresh a reading is: just received, not long ago, getting old, or too old to trust. */
 export type FreshnessState = 'live' | 'recent' | 'stale' | 'lost'
 
-/** Where a reading moves from one state to the next, in milliseconds of age. */
+/** The ages, in milliseconds, at which a reading changes from one state to the next. */
 export interface FreshnessThresholds {
-    /** Younger than this it is live: 5 seconds by default. */
+    /** Below this age, the reading is live. The default is 5 seconds. */
     live: number
-    /** From this age it is stale, drawn quieter: a minute by default. */
+    /** From this age, the reading is stale and shows in a quieter color. The default is a minute. */
     stale: number
-    /** From this age it is lost, drawn in the warning tone: five minutes by default. */
+    /** From this age, the reading is lost and shows in the warning tone. The default is five minutes. */
     lost: number
 }
 
 export interface FreshnessWords {
-    /** Said while a reading is live. */
+    /** The text while a reading is live. */
     live: string
-    /** Said where there has been no reading at all. */
+    /** The text when there is no reading. */
     never: string
     seconds: (count: number) => string
     minutes: (count: number) => string
     hours: (count: number) => string
     days: (count: number) => string
-    /** The mark's tooltip: when the last reading came, the time spelled out. */
+    /** The mark's tooltip, with the full time of the last reading. */
     updated: (time: string) => string
 }
 
@@ -65,28 +65,30 @@ function msOf(time: FreshnessTime | null | undefined): number | null {
 }
 
 export interface FreshnessProps {
-    /** When the last reading came; null or left out where none has. */
+    /** The time of the last reading. It is null or not given when there is none. */
     at?: FreshnessTime | null
-    /** The moment to count from; without it, a clock shared by every mark. */
+    /** The current time for the age. Without it, all marks share a clock. */
     now?: FreshnessTime
-    /** Where it turns from live to recent, stale and lost; any left out keep their defaults. */
+    /** The ages at which it changes from live to recent, stale and lost. Those that are not given keep their defaults. */
     thresholds?: Partial<FreshnessThresholds>
-    /** A dot before the words while live (pulsing), stale (hollow) or lost; on by default. */
+    /** Shows a dot before the words while the reading is live (the dot pulses), stale (the dot is hollow) or lost. The default is on. */
     dot?: boolean
     words?: Partial<FreshnessWords>
-    /** The locale the tooltip's time is spelled in. */
+    /** The locale of the time in the tooltip. */
     locale?: string
-    /** The zone the tooltip's time is spelled in. */
+    /** The time zone of the time in the tooltip. */
     timeZone?: string
     className?: string
 }
 
 /**
- * How fresh a reading is, as a console says it of a track or a sensor: "Live" while it is just in,
- * then "3 s ago", "2 min ago", drawn quieter once it is stale and in the warning tone once it is lost,
- * with the time of the reading in its tooltip. Without `now` it reads the time from a clock every
- * mark shares, a single timer however many marks a list draws, each second while a reading is under
- * a minute old and less often after; a story or a list that holds its own clock passes `now`.
+ * How fresh a reading is, such as that of a track or a sensor in a console. It shows "Live" for a
+ * new reading, and then "3 s ago", "2 min ago". A stale reading is in a quieter color, and a lost
+ * one is in the warning tone. The tooltip has the time of the reading.
+ *
+ * Without `now`, the mark reads the time from a clock that all marks share. The clock is one timer,
+ * also when a list draws many marks. It runs each second while a reading is less than a minute old,
+ * and less often after that. A story, or a list that has its own clock, passes `now`.
  */
 export function Freshness({
     at,

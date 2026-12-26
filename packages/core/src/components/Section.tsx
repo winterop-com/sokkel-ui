@@ -6,7 +6,7 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { PaneHeader } from './PaneHeader'
 
-/** How a section's body or edge reads: plain, a graph's dot grid, or something gone wrong. */
+/** The look of a section's body or edge: plain, the dot grid of a graph, or a problem. */
 export type SectionTone = 'plain' | 'graph' | 'critical'
 
 // The graph canvas's ground and its dots, on the canvas's 18px grid.
@@ -14,41 +14,45 @@ const GRAPH = 'bg-canvas bg-[radial-gradient(circle,var(--panel-dot)_1px,transpa
 
 export interface SectionProps {
     title: ReactNode
-    /** A count or a short fact beside the title, drawn quieter than it. */
+    /** A count or a short fact beside the title, in a more muted style. */
     meta?: ReactNode
-    /** A sentence under the title: what this part of the page holds. */
+    /** A sentence under the title that tells what is in this part of the page. */
     description?: ReactNode
     /** Controls at the right end of the heading. */
     actions?: ReactNode
     variant?: 'flat' | 'boxed'
     /**
-     * `graph` draws the body on a graph canvas's dot grid, for a drawing with no ground of its own;
-     * `critical` draws a rule in the critical tone across the top and a warning mark before the title.
+     * `graph` puts the body on the dot grid of a graph canvas, for a drawing without its own background.
+     * `critical` draws a line in the critical tone across the top, and a warning mark before the title.
      */
     tone?: SectionTone
-    /** The heading's id; the section is labelled by its heading either way. */
+    /** The id of the heading. The heading always labels the section, also without this id. */
     headingId?: string
-    /** Content that fills the box to its edges, such as a list or a graph, takes no padding. */
+    /** Removes the padding, for content that fills the box to its edges, such as a list or a graph. */
     flush?: boolean
-    /** The box takes the height its container gives it and its body scrolls within it, as an editor or a preview pane wants. */
+    /** The box takes the height of its container, and its body scrolls inside it, as for an editor or a preview pane. */
     fill?: boolean
     children: ReactNode
     className?: string
-    /** Classes for the body, for laying out its content. */
+    /** Classes for the body, for the layout of its content. */
     bodyClassName?: string
 }
 
 /**
- * A titled part of a page.
+ * A part of a page with a title.
  *
- * `boxed`, the default, is a bordered surface whose head is a bar of its own, its title set like a table's
- * column heads but in the text color and in its own case, so every box's head reads alike and a title
- * can be a name, such as a job's. A count beside the title is drawn as a page header's count is. `flat` is a heading
- * over a rule with the content on the page's own ground, for the rare page that wants it. Either takes actions at the right end of its
- * heading, a count or a fact beside the title, and a `description` under it saying what the part holds.
- * The box's line and ground are a framed DataTable's and a card's, and its head is as tall as a listing's
- * head row, so they sit together in every theme. A `tone` draws the body as a graph's canvas or marks the
- * section critical. The section is labelled by its heading.
+ * `boxed`, the default, is a surface with a border, and its head is a separate bar. The title has the
+ * style of a table's column heads, but in the text color and without a change of case. Thus the head of
+ * every box looks the same, and a title can be a name, such as that of a job. A count beside the title has
+ * the look of the count in a page header. `flat` is a heading above a line with the content on the page's
+ * own background, for the few pages that need it.
+ *
+ * Both can have actions at the right end of the heading, and a count or a fact beside the title. A
+ * `description` under the title tells what is in the part. The heading labels the section. A `tone` shows
+ * the body as the canvas of a graph, or marks the section as critical.
+ *
+ * The border and background of the box are those of a framed DataTable and of a card. Its head is as tall
+ * as the head row of a listing. Thus they look correct together in every theme.
  */
 export function Section({
     title,
@@ -129,18 +133,21 @@ const SURFACE_TONE: Record<SurfaceTone, string> = {
 }
 
 export interface SurfaceProps extends ComponentProps<'div'> {
-    /** `card` raises the content on the card's ground; `well` sets it on a panel's ground, `inset` on the page's. */
+    /**
+     * `card` raises the content on the background of a card. `well` puts it on the background of a panel,
+     * and `inset` on that of the page.
+     */
     tone?: SurfaceTone
-    /** Pads the content by the density's panel padding, for fields or text rather than a list or a graph. */
+    /** Adds the panel padding of the density, for fields or text and not for a list or a graph. */
     pad?: boolean
     children: ReactNode
 }
 
 /**
- * A bordered surface with no heading of its own, for content that is a surface: a graph, a list, a
- * group of fields. It clips nothing, so the focus ring of a control at its edge shows whole.
- * Unpadded, its first and last children take its corners, so content drawn to the edge keeps them.
- * It takes a `ref` and a div's props, so a surface that scrolls (a log) can follow its own scroll.
+ * A surface with a border and no heading, for content such as a graph, a list or a group of fields. It
+ * clips nothing, so the full focus ring of a control at its edge shows. Without padding, its first and
+ * last children take its corners, so that content at the edge keeps them. It takes a `ref` and the props
+ * of a div, so that a surface that scrolls (a log) can follow its own scroll.
  */
 export function Surface({ tone = 'card', pad = false, children, className, ...props }: SurfaceProps) {
     return (

@@ -1,7 +1,10 @@
 import type { WordsPart, WordMessages } from '../lib/words'
 import type { UsageLineWords } from './UsageLine'
 
-/** A time in milliseconds as `time` takes it: whole milliseconds under a second, then seconds, to two decimals under ten and one above. */
+/**
+ * A time in milliseconds in the form for `time`: whole milliseconds below a second, and seconds
+ * above it. Seconds have two decimals below ten, and one decimal from ten.
+ */
 export function usageTime(ms: number): [value: number, unit: 'ms' | 's'] {
     if (ms < 1000) return [Math.round(ms), 'ms']
     const seconds = ms / 1000
@@ -9,7 +12,7 @@ export function usageTime(ms: number): [value: number, unit: 'ms' | 's'] {
     return [Math.round(seconds * step) / step, 's']
 }
 
-/** A rate as `speed` takes it: a hundred or more as a whole number, a slower one to a decimal. */
+/** A rate in the form for `speed`: a whole number from one hundred, and one decimal below it. */
 export function usageSpeed(perSecond: number): number {
     return perSecond >= 100 ? Math.round(perSecond) : Math.round(perSecond * 10) / 10
 }

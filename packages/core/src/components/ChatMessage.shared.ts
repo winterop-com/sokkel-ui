@@ -35,12 +35,12 @@ export const CHAT_MESSAGE_MESSAGES: WordMessages<ChatMessageWords> = {
     dragFile: 'Drag {name}',
 }
 
-/** Tells a person given by name from a picture given as a node. */
+/** Whether a member is a person with a name, and not a picture as a node. */
 export function isChatPerson(who: ReactNode | ChatPerson): who is ChatPerson {
     return typeof who === 'object' && who !== null && !isValidElement(who) && 'name' in who && typeof who.name === 'string'
 }
 
 export const CHAT_NEW_DIVIDER_WORDS: ChatNewDividerWords = { label: 'New' }
 
-/** Where a catalog holds the words the rule where unread messages begin says. */
+/** Where a catalog holds the words of the rule at the start of the unread messages. */
 export const CHAT_NEW_DIVIDER_PART: WordsPart<ChatNewDividerWords> = { id: 'chatNewDivider', words: CHAT_NEW_DIVIDER_WORDS }

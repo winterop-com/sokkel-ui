@@ -6,23 +6,28 @@ import { expressionParser, type ExpressionState } from './tokens'
 
 export type { ExpressionState } from './tokens'
 
-/** What `dhis2-expression` is written as. */
+/** The media types of `dhis2-expression`. */
 export const EXPRESSION_MEDIA_TYPES = ['text/x-dhis2-expression', 'application/x-dhis2-expression'] as const
 
 /**
- * The expression language of indicators, validation rules and predictors, as a CodeMirror stream
- * parser: data items in braces (`#{dataElement.categoryOptionCombo.attributeOptionCombo}` with `*`
- * wildcards, `I{}`, `R{dataSet.REPORTING_RATE}`, `D{}`, `A{}`, `C{}`, `N{}`, `OUG{}`), `[days]`,
- * functions (`if`, `isNull`, `orgUnit.group`, `sum`, `.periodOffset(-1)`), operators, numbers,
- * strings, booleans and block comments. It knows the functions it is given that are not program
- * functions (`d2:`), the latest server's by default; any other name is read as a plain name.
+ * The expression language of indicators, validation rules and predictors, as a CodeMirror stream parser. It
+ * reads:
+ *
+ * - data items in braces: `#{dataElement.categoryOptionCombo.attributeOptionCombo}` with `*` wildcards,
+ *   `I{}`, `R{dataSet.REPORTING_RATE}`, `D{}`, `A{}`, `C{}`, `N{}`, `OUG{}`
+ * - `[days]`
+ * - functions: `if`, `isNull`, `orgUnit.group`, `sum`, `.periodOffset(-1)`
+ * - operators, numbers, strings, booleans and block comments
+ *
+ * `names` gives the known functions. The default is the functions of the latest server. The parser ignores
+ * program functions (`d2:`) in that list. It reads any other name as a plain name.
  */
 export function dhis2ExpressionParser(names: Dhis2Names = {}): StreamParser<ExpressionState> & { name: string } {
     const functions = (names.functions ?? DHIS2_FUNCTIONS).filter((name) => !name.startsWith('d2:'))
     return expressionParser('dhis2-expression', functions, [])
 }
 
-/** The expression language as a plugin's language: `language="dhis2-expression"`, written as `text/x-dhis2-expression`. */
+/** The expression language for a plugin: `language="dhis2-expression"`, with the media type `text/x-dhis2-expression`. */
 export function dhis2ExpressionLanguage(names: Dhis2Names = {}): PluginLanguage {
     return {
         name: 'dhis2-expression',

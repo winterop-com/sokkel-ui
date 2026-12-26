@@ -14,38 +14,38 @@ import { TASK_CARD_PART, formatElapsed, taskStatuses } from './TaskCard.shared'
 
 export { TASK_CARD_PART, TASK_CARD_WORDS, TASK_STATES, formatElapsed, taskStatuses } from './TaskCard.shared'
 
-/** Where a task stands: waiting to start, under way, held, finished, or given up on. */
+/** The state of a task: not started, in progress, paused, complete, or failed. */
 export type TaskState = 'pending' | 'executing' | 'paused' | 'done' | 'failed'
 
-/** One end of a task's line: what it is called, and a glyph saying what it is. */
+/** One end of a task's line: its name, and an icon for its type. */
 export interface TaskEnd {
     name: ReactNode
-    /** Drawn before the name, such as a `TrackGlyph`. */
+    /** The icon before the name, such as a `TrackGlyph`. */
     glyph?: ReactNode
 }
 
-/** A question asked before an action runs, for one that cannot be taken back. */
+/** A question before an action runs, for an action that the user cannot undo. */
 export interface TaskActionConfirm {
-    /** The dialog's title, the question itself ("Cancel Follow Contact 14?"). */
+    /** The title of the dialog, which is the question ("Cancel Follow Contact 14?"). */
     question: ReactNode
-    /** One line on what the answer does. */
+    /** One line that tells what the answer does. */
     detail?: ReactNode
-    /** The answer's label; the action's own by default. */
+    /** The label of the answer. The default is the label of the action. */
     label?: string
 }
 
-/** One thing to do with a task, as a button in its row of actions. */
+/** One action for a task, as a button in its row of actions. */
 export interface TaskAction {
     label: string
     onSelect: () => void
     icon?: ReactNode
-    /** The main action, drawn filled. */
+    /** Marks the main action, with a filled button. */
     primary?: boolean
-    /** Drawn in the critical tone, for an action that ends the task. */
+    /** Shows the button in the critical tone, for an action that ends the task. */
     destructive?: boolean
-    /** Asks first; a destructive action with no `confirm` runs at once. */
+    /** Asks the user before the action. A destructive action without `confirm` runs at once. */
     confirm?: TaskActionConfirm
-    /** Why it cannot run now; the button stays and says so. */
+    /** Why the action cannot run now. The button stays and shows the reason. */
     reason?: string
     busy?: boolean
 }
@@ -56,11 +56,11 @@ export interface TaskCardWords {
     paused: string
     done: string
     failed: string
-    /** What the elapsed time is called, for a screen reader and its tooltip. */
+    /** The name of the elapsed time, for a screen reader and its tooltip. */
     elapsed: string
-    /** Read between the line's two ends. */
+    /** The word that a screen reader reads between the two ends of the line. */
     to: string
-    /** The confirm dialog's Cancel, which keeps the task as it is. */
+    /** The Cancel button of the confirm dialog, which does not change the task. */
     keep: string
 }
 
@@ -76,38 +76,40 @@ function msOf(time: TaskTime | undefined): number | undefined {
 export interface TaskCardProps {
     /** What the task is, such as "Follow" or "Investigate". */
     title: ReactNode
-    /** Its id, in the code face after the title. */
+    /** The id of the task, in the code face after the title. */
     code?: string
     state: TaskState
-    /** When it started; its elapsed time counts from here. */
+    /** When the task started. Its elapsed time counts from here. */
     startedAt?: TaskTime
-    /** When it ended; its elapsed time stops here. */
+    /** When the task ended. Its elapsed time stops here. */
     endedAt?: TaskTime
-    /** The moment its elapsed time counts to while it runs; without it, a clock shared by every card. */
+    /** The time to which the elapsed time counts while the task runs. The default is a clock that every card shares. */
     now?: TaskTime
-    /** Its elapsed time in milliseconds, in place of `startedAt`. */
+    /** The elapsed time in milliseconds, in place of `startedAt`. */
     elapsed?: number
-    /** Who or what does it, the line's start. */
+    /** The person or thing that does the task, at the start of the line. */
     from?: TaskEnd
-    /** What it is done to, the line's end. */
+    /** The target of the task, at the end of the line. */
     to?: TaskEnd
-    /** Facts about it in one wrapping line: its priority, who set it, its area. */
+    /** Facts about the task in one line that wraps: its priority, who set it, its area. */
     facts?: readonly Description[]
-    /** Its actions, as a row of buttons at its foot. */
+    /** The actions for the task, as a row of buttons at the foot of the card. */
     actions?: readonly TaskAction[]
-    /** Draws it as the task chosen. */
+    /** Shows the card as the selected task. */
     selected?: boolean
     words?: Partial<TaskCardWords>
     className?: string
 }
 
 /**
- * One task: what it is and its state as a chip in its tone (pending, executing, paused, done,
- * failed), its elapsed time at the head's end, ticking on a shared clock while it executes, a line
- * from who does it to what it is done to, each with its glyph, optional facts, and a row of actions.
- * A destructive action asks first when it has a `confirm`, in a dialog whose Cancel keeps the task.
- * The words are generic so a fleet, an incident board or a delivery app says the same: investigate,
- * follow, report.
+ * One task with its state and its actions. The head shows what the task is, its state as a chip in
+ * its tone, and its elapsed time at the end. The states are pending, executing, paused, done and
+ * failed. The time follows a shared clock while the task executes. A line goes from the one that
+ * does the task to its target, each with an icon. Optional facts and a row of actions are below.
+ *
+ * A destructive action with a `confirm` first asks in a dialog, and its Cancel does not change the
+ * task. The words are generic, so that a fleet, an incident board or a delivery app can use the same
+ * ones: investigate, follow, report.
  */
 export function TaskCard({
     title,

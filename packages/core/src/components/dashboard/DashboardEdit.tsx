@@ -10,54 +10,57 @@ import { DASHBOARD_EDIT_PART } from './DashboardEdit.shared'
 
 export { DASHBOARD_EDIT_PART, DASHBOARD_EDIT_WORDS } from './DashboardEdit.shared'
 
-/** The words a dashboard's edit buttons say, each with an English default. */
+/** The words of a dashboard's edit buttons, each with an English default. */
 export interface DashboardEditWords {
     edit: string
     done: string
     cancel: string
     reset: string
-    /** Why Reset is shut while the layout is already the default. */
+    /** Why Reset is disabled while the layout is already the default. */
     isDefault: string
 }
 
 export interface DashboardEditOptions<T extends DashboardLayoutItem> {
-    /** The layout as kept. */
+    /** The saved layout. */
     layout: readonly T[]
-    /** The layout Reset puts back; no Reset without it. */
+    /** The layout that Reset restores. Without it there is no Reset. */
     defaultLayout?: readonly T[]
-    /** Keeps the edited layout once Done is pressed; a promise holds the edited layout drawn until it settles. */
+    /**
+     * Saves the edited layout when the user presses Done. With a promise, the edited layout stays
+     * on the screen until the promise settles.
+     */
     onSave: (layout: T[]) => void | Promise<unknown>
-    /** Whether two items are the same in place and width; by `id` and `span` when left out. */
+    /** Whether two items have the same place and width. The default compares `id` and `span`. */
     same?: (left: T, right: T) => boolean
 }
 
-/** A dashboard's edit mode: the layout to draw, and what its buttons do. */
+/** The edit mode of a dashboard: the layout to draw, and the actions of its buttons. */
 export interface DashboardEdit<T extends DashboardLayoutItem> {
     editing: boolean
-    /** The layout to draw: the edits while editing, else the kept one. */
+    /** The layout to draw: the draft during an edit, or else the saved one. */
     layout: T[]
-    /** Takes a change to the layout, such as `DashboardArrange`'s `onLayoutChange`. */
+    /** Applies a change to the layout, such as `onLayoutChange` from `DashboardArrange`. */
     change: (layout: T[]) => void
     edit: () => void
-    /** Keeps the edits, when there are any, and leaves edit mode. */
+    /** Saves the draft, when there are changes, and leaves the edit mode. */
     done: () => void
-    /** Throws the edits away and leaves edit mode. */
+    /** Discards the draft and leaves the edit mode. */
     cancel: () => void
-    /** Puts the default layout in the edits, kept once Done is pressed; undefined without a default. */
+    /** Puts the default layout in the draft, which Done then saves. It is undefined without a default. */
     reset: (() => void) | undefined
-    /** Whether the edits differ from the kept layout. */
+    /** Whether the draft is different from the saved layout. */
     changed: boolean
-    /** Whether the layout drawn is the default. */
+    /** Whether the layout on the screen is the default. */
     isDefault: boolean
 }
 
 const sameItem = (left: DashboardLayoutItem, right: DashboardLayoutItem) => left.id === right.id && left.span === right.span
 
 /**
- * Edit mode for an arranged dashboard: while editing, every move, width, removal and addition goes
- * into a draft, Done keeps it through `onSave`, Cancel throws it away and Reset puts the default in
- * the draft. Its `layout` and `change` go to `DashboardArrange`, and `DashboardEditActions` draws
- * the buttons.
+ * The edit mode for an arranged dashboard. During an edit, every move, new width, removal and
+ * addition goes into a draft. Done saves the draft through `onSave`, Cancel discards it, and Reset
+ * puts the default in it. Give its `layout` and `change` to `DashboardArrange`, and use
+ * `DashboardEditActions` for the buttons.
  */
 export function useDashboardEdit<T extends DashboardLayoutItem>({
     layout,
@@ -105,17 +108,18 @@ export interface DashboardEditActionsProps<T extends DashboardLayoutItem> {
     /** The edit mode, from `useDashboardEdit`. */
     edit: DashboardEdit<T>
     size?: 'sm' | 'md'
-    /** Drawn before Edit while not editing, such as the page's other actions. */
+    /** Content before Edit when there is no edit, such as the page's other actions. */
     children?: ReactNode
-    /** The page's primary action, drawn after Edit while not editing, so it stays last. */
+    /** The primary action of the page. It is after Edit when there is no edit, so it stays last. */
     primary?: ReactNode
     words?: Partial<DashboardEditWords>
 }
 
 /**
- * A dashboard's edit buttons for its page header: Edit, and while editing Reset (shut while the
- * layout is the default), Cancel and Done. `children` and `primary` are the page's other actions,
- * before and after Edit, hidden while editing.
+ * The edit buttons of a dashboard, for the header of its page. The button is Edit, and during an
+ * edit the buttons are Reset, Cancel and Done. Reset is disabled while the layout is the default.
+ * `children` and `primary` are the page's other actions, before and after Edit. They do not show
+ * during an edit.
  */
 export function DashboardEditActions<T extends DashboardLayoutItem>({
     edit,

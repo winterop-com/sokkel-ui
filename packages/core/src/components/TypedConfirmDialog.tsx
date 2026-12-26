@@ -11,9 +11,9 @@ import { TYPED_CONFIRM_PART } from './TypedConfirmDialog.shared'
 export { TYPED_CONFIRM_MESSAGES, TYPED_CONFIRM_PART, TYPED_CONFIRM_WORDS } from './TypedConfirmDialog.shared'
 
 export interface TypedConfirmWords {
-    /** The line above the input, with the code to type drawn in the code face. */
+    /** The line above the input, with the code to type in the code face. */
     prompt: (code: ReactNode) => ReactNode
-    /** Why the verb is shut until the code is typed. */
+    /** Why the confirm button is disabled until the user types the code. */
     why: string
     cancel: string
 }
@@ -23,7 +23,7 @@ export interface TypedConfirmDialogProps {
     onOpenChange: (open: boolean) => void
     question: ReactNode
     detail?: ReactNode
-    /** What has to be typed: the item's code. */
+    /** The code of the item, which the user must type. */
     code: string
     confirm: { label: string; onConfirm: () => void; busy?: boolean; busyLabel?: string }
     children?: ReactNode
@@ -31,9 +31,9 @@ export interface TypedConfirmDialogProps {
 }
 
 /**
- * A confirm for what cannot be undone: the verb stays shut until the item's code is typed out
- * exactly. What goes with it, such as a `ConsequenceList`, is the body above the input. The
- * typed text is cleared each time the dialog opens.
+ * A confirm for an action that the user cannot undo. The confirm button is disabled until the user
+ * types the exact code of the item. The body above the input shows what else the action removes,
+ * such as a `ConsequenceList`. The typed text is cleared each time the dialog opens.
  */
 export function TypedConfirmDialog({
     open,

@@ -28,33 +28,33 @@ export { SAVED_VIEWS_MESSAGES, SAVED_VIEWS_PART, SAVED_VIEWS_WORDS } from './Sav
 
 export type { ListViewState, ViewChange }
 
-/** A listing's setup kept under a name: its filters, sort and columns. */
+/** The setup of a listing with a name: its filters, sort and columns. */
 export interface SavedView {
     id: string
     name: string
     state: ListViewState
-    /** The app's own view, such as All: it can be picked and saved as a new one, never changed, renamed or deleted. */
+    /** A view of the app, such as All. The user can select it and save it as a new view, but cannot change, rename or delete it. */
     locked?: boolean
 }
 
 export interface SavedViewsWords {
-    /** The menu's heading over the views. */
+    /** The heading above the views in the menu. */
     views: string
-    /** The trigger's text while the listing follows no view. */
+    /** The text of the trigger while the listing uses no view. */
     none: string
-    /** Said beside the chosen view's name while the listing differs from it. */
+    /** The text beside the name of the selected view while the listing is different from it. */
     changed: string
-    /** Saves the listing now into the chosen view. */
+    /** Saves the current setup of the listing in the selected view. */
     save: string
-    /** Saves the listing now as a new view, asking its name. */
+    /** Saves the current setup of the listing as a new view, and asks for its name. */
     saveNew: string
     rename: string
     delete: string
-    /** Puts the chosen view's setup back. */
+    /** Returns the listing to the setup of the selected view. */
     reset: string
     /** The name field. */
     name: string
-    /** The name form's verb, for a new view and for a rename. */
+    /** The submit button of the name form, for a new view and for a rename. */
     create: string
     renameDone: string
     cancel: string
@@ -66,36 +66,41 @@ export interface SavedViewsWords {
 
 export interface SavedViewsProps {
     views: readonly SavedView[]
-    /** The chosen view's id; none while the listing follows no view. */
+    /** The id of the selected view. Null while the listing uses no view. */
     value: string | null
-    /** A view picked from the menu, or the chosen one again on Reset: the app sets the listing to its state. */
+    /**
+     * Called when the user selects a view in the menu, or presses Reset for the selected view. The
+     * app sets the listing to the state of the view.
+     */
     onValueChange: (view: SavedView) => void
-    /** How the listing is set up now, compared with the chosen view. */
+    /** The current setup of the listing. The menu compares it with the selected view. */
     current: ListViewState
-    /** The table's column ids, so a column order is compared as the table draws it. */
+    /** The column ids of the table, so that the menu compares a column order as the table shows it. */
     columns?: readonly string[]
-    /** Saves the listing now into the chosen view: the app keeps `view`, which carries the new state. */
+    /** Saves the current setup of the listing in the selected view. The app keeps `view`, which has the new state. */
     onSave?: (view: SavedView) => void
-    /** Saves the listing now as a new view under `name`: the app adds it and makes it the chosen one. */
+    /** Saves the current setup of the listing as a new view with `name`. The app adds the view and selects it. */
     onSaveNew?: (name: string, state: ListViewState) => void
     onRename?: (view: SavedView, name: string) => void
     onDelete?: (view: SavedView) => void
-    /** Opens the menu of views at first. */
+    /** Opens the menu of views at the start. */
     defaultOpen?: boolean
     words?: Partial<SavedViewsWords>
     className?: string
 }
 
 /**
- * The saved views of a listing: a menu that names the chosen view, lists the others to pick, and
- * saves the listing now as a new view, renames the chosen one or deletes it. While the listing
- * differs from the chosen view (its filters, sort or columns, compared by `viewChanges`) the
- * trigger says so, and Reset and Save stand beside it: Reset puts the view's setup back, Save keeps
- * the listing now in the view, or asks a name for a new one when the view is the app's own.
+ * The saved views of a listing. The menu shows the name of the selected view and lists the other
+ * views. It can also save the current setup as a new view, and rename or delete the selected view.
  *
- * The app keeps the views: the part takes `views` and says what changed through its callbacks, and
- * stores nothing itself. A name is asked in a popover under the trigger and a delete is confirmed
- * first.
+ * While the listing is different from the selected view, the trigger shows this, and Reset and Save
+ * are beside it. `viewChanges` compares the filters, the sort and the columns. Reset returns to the
+ * setup of the view. Save keeps the current setup in the view. If the view belongs to the app, Save
+ * asks for the name of a new view.
+ *
+ * The app keeps the views. The menu takes `views`, reports changes through its callbacks, and
+ * stores nothing itself. It asks for a name in a popover under the trigger, and asks the user to
+ * confirm before it deletes a view.
  */
 export function SavedViews({
     views,

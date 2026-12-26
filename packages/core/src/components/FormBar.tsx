@@ -6,30 +6,31 @@ import { useBeforePaint } from '../hooks/use-scheme'
 import { cn } from '../lib/cn'
 
 export interface FormBarProps {
-    /** A control before the note, kept apart from the verbs at the end: Reset to defaults, Cancel. */
+    /** A control before the note, away from the buttons at the end, such as Reset to defaults or Cancel. */
     start?: ReactNode
-    /** What the form's state is, said at the start of the bar. */
+    /** The state of the form, at the start of the bar. */
     note?: ReactNode
     /** The actions, such as `IssueCount` and the buttons. */
     children: ReactNode
     placement?: 'foot' | 'end'
-    /** The bar's side padding at the foot: a page's inset, or a panel's, for a sheet or a side panel. */
+    /** The bar's side padding at the foot. `page` is the padding of a page, and `panel` is that of a panel, for a sheet or a side panel. */
     inset?: 'page' | 'panel'
     className?: string
 }
 
 /**
- * A form's actions: a note at the start, such as when the draft was last saved, and the actions at
- * the end, the main verb last; `start` puts a control before the note, away from the verbs. When
- * the row is too narrow for both, the actions move under the note, and when it is too narrow for
- * the actions alone, they wrap onto a second line.
+ * A form's actions. A note is at the start, such as when the draft was last saved. The actions are
+ * at the end, with the main action last. `start` puts a control before the note, away from the
+ * actions. When the row is too narrow for both, the actions move under the note. When it is too
+ * narrow for the actions alone, they wrap onto a second line.
  *
- * At the `foot` (the default) it is a bar pinned to the bottom edge of the page's scrolling
- * content, as the content's last child, so the verbs stay in reach down a long form; on a page
- * shorter than the window it stands at the window's foot all the same (the foot of whatever scrolls
- * it, a panel's too), the room between the content and the bar left empty. `inset` matches its side
- * padding to a page's or a panel's. At the `end` it is a plain row closing a short form, with the
- * actions at its right.
+ * At the `foot`, the default, the bar is the last child of the page's scrolling content and stays
+ * at its bottom edge. Thus the actions stay in reach in a long form. If the page is shorter than
+ * the window, the bar is still at the window's foot, with empty space between the content and the
+ * bar. In a panel that scrolls, it is at the foot of that panel. `inset` sets the side padding to
+ * that of a page or a panel.
+ *
+ * At the `end`, it is a plain row that closes a short form, with the actions at its right.
  */
 export function FormBar({ start, note, children, placement = 'foot', inset = 'page', className }: FormBarProps) {
     const bar = useRef<HTMLDivElement>(null)

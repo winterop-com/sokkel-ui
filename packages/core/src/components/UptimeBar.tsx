@@ -18,54 +18,56 @@ export {
     uptimeColor,
 } from './UptimeBar.shared'
 
-/** One day of a thing's record. */
+/** One day in the record of a service. */
 export interface UptimeDay {
     /** The day, `YYYY-MM-DD`. */
     date: string
-    /** The share of the day it was up, from 0 to 1, or null when nothing was measured. */
+    /** The part of the day that it was up, from 0 to 1, or null when there is no measurement. */
     uptime: number | null
-    /** The state the day is drawn in, one the status map knows; by its uptime when left out. */
+    /** The state of the day, which the status map must know. The default comes from its uptime. */
     status?: string
-    /** What happened that day, said in the readout while the day is pointed at: its incidents. */
+    /** What happened that day, such as its incidents. The line under the bars shows it while the user points at the day. */
     note?: ReactNode
 }
 
 export interface UptimeBarWords {
-    /** The uptime over the days shown, given it written. */
+    /** The uptime of the shown days. It gets the uptime as text. */
     uptime: (percent: string) => string
-    /** Under the first day shown, given how many days before today it is. */
+    /** The text under the first shown day. It gets the number of days before today. */
     since: (days: number) => string
-    /** Under the last day. */
+    /** The text under the last day. */
     today: string
-    /** A day with nothing measured. */
+    /** The text for a day without a measurement. */
     noData: string
 }
 
 export interface UptimeBarProps {
-    /** The days, oldest first, the last one today. */
+    /** The days, the oldest first. The last one is today. */
     days: readonly UptimeDay[]
-    /** What the record is of, for a screen reader: `api, the last 90 days`. */
+    /** The subject of the record, for a screen reader: `api, the last 90 days`. */
     label: string
-    /** The narrowest a day is drawn, in pixels: in a box too narrow for every day at this width, the oldest give way. */
+    /** The minimum width of a day, in pixels. If the box is too narrow for every day at this width, the oldest days do not show. */
     minBarWidth?: number
-    /** How an uptime is written: `99.95%` by default. */
+    /** The format of an uptime. The default is `99.95%`. */
     format?: (uptime: number) => string
-    /** How a day is written in the readout: `Nov 3, 2026` by default, in the provider's locale. */
+    /** The format of a day in the line under the bars. The default is `Nov 3, 2026`, in the locale of the provider. */
     formatDay?: (date: string) => string
-    /** Called with the day pressed, or chosen with Enter, such as to list its incidents. */
+    /** Called with the day that the user presses, or selects with Enter, for example to list its incidents. */
     onSelect?: (day: UptimeDay) => void
     words?: Partial<UptimeBarWords>
     className?: string
 }
 
 /**
- * A thing's record over the last days as a row of bars, one a day, oldest at the left and today at
- * the right: a service's uptime on a status page. A day is drawn in its state's color from the
- * status map, or by its uptime when it has no state (good, a warning when a little was lost,
- * critical past that), and a day with nothing measured is left quiet. Under the bars the first day
- * shown says how long ago it was, the last says today, and between them the uptime over the days
- * shown; pointing at a day, or moving to it with the arrows, puts its date, its uptime and its note
- * there instead. A box too narrow for every day at `minBarWidth` shows the latest that fit.
+ * The record of the last days as a row of bars, such as the uptime of a service on a status page.
+ * There is one bar for each day, with the oldest at the left and today at the right. A day has the
+ * color of its state from the status map. Without a state, the color comes from its uptime: good, a
+ * warning for a small loss, and critical for more. A day without a measurement is muted.
+ *
+ * Under the bars, the first shown day tells how long ago it was, and the last one tells that it is
+ * today. Between them is the uptime of the shown days. When the user points at a day, or moves to
+ * it with the arrow keys, its date, its uptime and its note show there instead. If the box is too
+ * narrow for every day at `minBarWidth`, it shows the latest ones that fit.
  */
 export function UptimeBar({
     days,

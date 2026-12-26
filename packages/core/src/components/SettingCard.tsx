@@ -5,16 +5,17 @@ import { SettingRow } from './SettingRow'
 import type { Setting } from './settings-parts'
 
 export interface SettingCardProps {
-    /** The settings, as a settings dialog or page takes them. */
+    /** The settings, in the same form as for a settings dialog or page. */
     settings?: readonly Setting[]
-    /** Rows of the app's own after them, such as a dense `SettingRow`. */
+    /** The app's own rows after the settings, such as a dense `SettingRow`. */
     children?: ReactNode
     className?: string
 }
 
 /**
- * Dense settings on one quiet card, ruled apart: the rows a `SettingsPage` gathers a section in, for
- * any page. Each stands as low as the density has a row, its control in the middle of its height.
+ * Dense settings on one plain card, with lines between them. They are the rows of a section in a
+ * `SettingsPage`, for use on any page. Each row has the smallest row height of the density, with its
+ * control in the middle of that height.
  */
 export function SettingCard({ settings = [], children, className }: SettingCardProps) {
     return (

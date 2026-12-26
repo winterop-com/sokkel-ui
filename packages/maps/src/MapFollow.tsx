@@ -14,37 +14,41 @@ import { MAP_FOLLOW_PART } from './MapFollow.shared'
 
 export { MAP_FOLLOW_MESSAGES, MAP_FOLLOW_PART, MAP_FOLLOW_WORDS } from './MapFollow.shared'
 
-/** The words a followed track's banner says. */
+/** The words of the banner for a followed track. */
 export interface MapFollowWords {
-    /** What the banner says while the map follows something, by its name. */
+    /** The text of the banner while the map follows a thing, from the name of that thing. */
     following: (name: string) => string
-    /** The button that lets it go. */
+    /** The name of the button that stops the follow. */
     release: string
 }
 
 export interface MapFollowProps {
-    /** Where the followed thing is now; the map keeps it centered as it changes. */
+    /** The position of the followed thing now. The map keeps it centered when it changes. */
     position: LngLat
-    /** What is followed, as the banner names it. */
+    /** The name of the followed thing in the banner. */
     name: string
-    /** Called when the reader lets it go: by the banner's button, or by dragging the map away. */
+    /** Called when the user stops the follow, with the banner's button or with a drag of the map. */
     onRelease: () => void
-    /** The zoom the map goes to when it starts following, unless it is in closer already. */
+    /** The zoom of the map when the follow starts, unless the map is already zoomed in more. */
     zoom?: number
-    /** How long each step after the followed thing takes, in milliseconds: a `TrackLayer`'s `transition`, so the two glide as one. */
+    /**
+     * The time of each step after the followed thing, in milliseconds. Give it the `transition` of the
+     * `TrackLayer`, so that the two move as one.
+     */
     duration?: number
-    /** The corner the banner stands in; the top left by default. */
+    /** The corner of the map for the banner. The default is the top left. */
     corner?: MapCorner
     className?: string
     words?: Partial<MapFollowWords>
 }
 
 /**
- * Keeps the map centered on one moving thing, such as the selected track, for as long as it is
- * drawn: each new position is eased to, the camera is held so the map no longer fits its layers,
- * and a banner in a corner says what is followed, with a button that lets it go. Dragging the map
- * lets it go too. A map without its size yet is gone in to once it has it. When the follow ends the
- * map eases back to its `bounds` or its layers, unless the reader moved it meanwhile.
+ * Keeps the map centered on one thing that moves, such as the selected track, while this component is drawn.
+ * The map eases to each new position, and does not fit its layers during this time.
+ *
+ * A banner in a corner names the followed thing, and has a button that stops the follow. A drag of the map
+ * also stops it. A map that has no size yet zooms in when it gets one. When the follow ends, the map eases
+ * back to its `bounds` or its layers, unless the user moved the map before that.
  */
 export function MapFollow({ position, name, onRelease, zoom, duration = 600, corner = 'top-left', className, words }: MapFollowProps) {
     const { map, corners, holdCamera } = useMapContext()

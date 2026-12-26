@@ -17,15 +17,15 @@ export interface CronFieldWords extends FieldWords {
     invalid: string
     invalidDetail: string
     next: (count: number) => string
-    /** Names the zone the expression and its runs are read in; the `timeZone` itself by default, and none when empty. */
+    /** The name of the time zone for the expression and its runs. The default is the `timeZone` itself, and an empty text shows no name. */
     zone: string
-    /** Said when the expression never fires. */
+    /** The text when the expression never makes a run. */
     never: string
-    /** Said beside the runs while the app reads them back. */
+    /** The text beside the runs while the app's server calculates them. */
     checking: string
-    /** Said in place of the runs while the schedule is paused; empty says nothing. */
+    /** The text in place of the runs while the schedule is paused. An empty text shows nothing. */
     paused: string
-    /** Said of a required field left empty, once it has been left. */
+    /** The text for a required field that is empty, after the user leaves it. */
     missing: string
 }
 
@@ -54,55 +54,57 @@ export interface CronFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id
     id?: string
     value: string
     onValueChange: (value: string) => void
-    /** The time the next runs are counted from: now, in an app. */
+    /** The start time for the next runs. In an app, this is the current time. */
     from: Date
     count?: number
     /**
-     * The IANA zone the expression is read in, such as Europe/Oslo; UTC by default. The runs are
-     * counted and drawn on its wall clock, changes of clocks included.
+     * The IANA zone of the expression, such as Europe/Oslo. The default is UTC. The field calculates and
+     * shows the runs on the wall clock of the zone, with its changes of clocks.
      */
     timeZone?: string
     /**
-     * The next runs as the app's server reads them back, in place of the field's own reading. Null
-     * or left out, the field counts them itself.
+     * The next runs from the app's server. They replace those of the field. With null or without it, the
+     * field calculates the runs itself.
      */
     runs?: readonly Date[] | null
     /**
-     * The app is reading the runs back: the field's own runs show muted, the words say it is
-     * checking, and the field marks no issue of its own while it waits for the app's verdict.
+     * The app waits for the runs from its server. The field shows its own runs muted, and the words say that
+     * it checks. During this time, the field shows no issue of its own.
      */
     runsPending?: boolean
     /**
-     * The app's server refused the expression: its words, shown as the field's issue. Once the app
-     * passes `runs` or `invalid`, its verdict is the field's: an expression its server takes, in a
-     * syntax the field's own reading does not know (an offset from the month's end, `L-3`), is valid. A
-     * refused expression is not read back in words.
+     * The message of the app's server when it refuses the expression. It shows as the issue of the field, and
+     * the field then does not describe the expression in words.
+     *
+     * When the app gives `runs` or `invalid`, the result of the server replaces that of the field. Thus an
+     * expression that the server accepts is valid, also when the field does not know its syntax (an offset
+     * from the end of the month, `L-3`).
      */
     invalid?: string
     /**
-     * Marked by a star after the label, as a required `Field` is; the input says so with
-     * `aria-required`, and once it is left empty it says `words.missing` with its issue mark.
+     * Marks the field with a star after the label, as in a required `Field`. The input has `aria-required`.
+     * When the user leaves it empty, it shows `words.missing` with its issue mark.
      */
     required?: boolean
-    /** How `required` is marked: a star in the label, or the word after it and outside it. */
+    /** How the field shows `required`: a star in the label, or the word after the label and outside it. */
     requiredMark?: RequiredMark
-    /** An example expression shown in the empty input, such as `0 2 * * *`. */
+    /** An example expression in the empty input, such as `0 2 * * *`. */
     placeholder?: string
-    /** Draws the expression, its reading and its next runs, with no input and no presets. */
+    /** Shows the expression, its description and its next runs, with no input and no presets. */
     readOnly?: boolean
-    /** The schedule is paused: the expression is still read in words, and the runs give way to `words.paused`. */
+    /** The schedule is paused. The field still describes the expression in words, and shows `words.paused` in place of the runs. */
     paused?: boolean
     presets?: readonly { label: string; value: string }[]
     /**
-     * Reads an expression back in words, its hours on the wall clock of the zone; `describeCron` in
-     * English by default, which takes words for another language. Null leaves the line empty. For
-     * an expression `describeCron` cannot read (`L-3`), return the server's reading:
+     * Describes an expression in words, with its hours on the wall clock of the zone. The default is
+     * `describeCron` in English, which accepts words for another language. Null leaves the line empty. For an
+     * expression that `describeCron` cannot read (`L-3`), return the description from the server:
      * `(expression) => describeCron(expression) ?? serverReading`.
      */
     describe?: (expression: string, timeZone: string) => string | null
-    /** Draws a run's time, given the zone it is read in. */
+    /** Writes the time of a run, from the time and its zone. */
     format?: (date: Date, timeZone: string) => string
-    /** Whether the issue mark's message is open, for a form's count to open it. */
+    /** Whether the message of the issue mark is open. The issue count of a form can open it. */
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     className?: string
@@ -110,15 +112,17 @@ export interface CronFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'id
 }
 
 /**
- * A cron expression typed in, read back in words under it, with the next runs it makes listed
- * after a given time, in a time zone. Presets fill the expression in one press. An expression that
- * does not read, or that the app's server refuses, gets the issue mark, and the list keeps its rows,
- * so the field never changes height. An app whose server reads the runs back passes them in, and
- * says when it is still asking; from then on the server's verdict is the field's, and the field's
- * own reading only puts the expression in words. An empty field says nothing yet. `readOnly` draws
- * a saved schedule with no input, `paused` one that will not run, and `count={0}` lists no runs.
- * `required` marks the label as a required `Field` does, and a required field left empty says so once it is left.
- * Other attributes go on the root.
+ * A field for a cron expression. Below the input, it describes the expression in words and lists the next
+ * runs after a given time, in a time zone. Presets fill in an expression with one press. An expression that
+ * is not valid, or that the app's server refuses, gets the issue mark. The list keeps its rows, so the height
+ * of the field never changes. An empty field shows no issue yet.
+ *
+ * An app whose server calculates the runs passes them in, and says when it waits for them. After that, the
+ * result of the server is the one that counts, and the field itself only describes the expression in words.
+ *
+ * `readOnly` shows a saved schedule with no input, `paused` shows one that will not run, and `count={0}`
+ * lists no runs. `required` marks the label as in a required `Field`, and a required field shows an issue
+ * when the user leaves it empty. Other attributes go to the root.
  */
 export function CronField({
     id: given,

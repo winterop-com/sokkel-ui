@@ -24,44 +24,46 @@ import { dotSize } from './NetworkGraph.shared'
 
 export { dotSize } from './NetworkGraph.shared'
 
-/** One thing in a network: a note, a person, a service. */
+/** One node of a network: a note, a person, a service. */
 export interface NetworkNode {
     id: string
     label: string
-    /** What the node belongs to, such as its folder, which picks its color; one color for all without it. */
+    /** The group of the node, such as its folder, which sets its color. Without groups, all nodes have one color. */
     group?: string
-    /** The node's color, over the one its group picks, so an app can give each group a color of its own. */
+    /** The color of the node, in place of the color from its group. Thus an app can give each group its own color. */
     color?: KindColor
-    /** Drawn quieter, such as a note linked to that does not exist yet. */
+    /** Makes the node quieter, for example a note that has links to it but does not exist yet. */
     faint?: boolean
 }
 
-/** One link between two nodes, read either way unless it is `directed`. */
+/** One link between two nodes. It has no direction unless it is `directed`. */
 export interface NetworkLink {
     source: string
     target: string
-    /** How the link reads, written at the middle of its line: `owns`, `manages`. */
+    /** The name of the link, at the middle of its line: `owns`, `manages`. */
     label?: string
-    /** Read from `source` to `target`: an arrowhead at the target's dot. */
+    /** The link goes from `source` to `target`, with an arrowhead at the dot of the target. */
     directed?: boolean
-    /** Drawn dashed, such as a link no better than a guess. */
+    /** Makes the line dashed, for example for a link that is only a guess. */
     dashed?: boolean
 }
 
 export type NetworkGraphProps = Omit<GraphViewProps, 'direction'> & {
     nodes: readonly NetworkNode[]
     links: readonly NetworkLink[]
-    /** The node the reader stands on, such as the note open now: ringed, its name set strong. */
+    /** The node where the user is, such as the open note. It has a ring and a strong name. */
     current?: string | null
     /**
-     * `stress` lays the network out once, by elk; `force` keeps it live, by a force simulation: the
-     * dots settle as linked ones pull together and all push apart, and a dot dragged pulls its
-     * neighbors after it, the rest settling again once it is let go.
+     * The layout of the network. With `stress`, elk lays out the network one time.
+     *
+     * With `force`, a force simulation keeps the network live. Linked dots pull together and all dots push
+     * apart, until they settle. When the user drags a dot, its neighbors follow it, and the network settles
+     * again after the drop.
      */
     layout?: NetworkLayout
 }
 
-/** How a network is laid out: once by stress, or live by forces a dragged dot moves. */
+/** The layout method of a network: one time by stress, or live by forces, where the user can drag a dot. */
 export type NetworkLayout = 'stress' | 'force'
 
 interface DotData extends Record<string, unknown> {
@@ -245,21 +247,25 @@ function useNetworkLayout(shape: GraphShape, enabled: boolean, edgeLength: numbe
 }
 
 /**
- * Things and the links between them, such as notes that link to each other: each a dot in its
- * group's color, larger the more links it has, its name under it, and each link a straight line
- * between two dots. A link's `label` is written at its middle, such as how one thing stands to the
- * other; a `directed` link ends in an arrowhead at its target's dot, and a `dashed` one is drawn
- * dashed. elk lays it out by stress, so linked things gather
- * and the rest spread, each separate part laid out alone and the nodes with no link in a row under
- * them; a spiral holds the first frame until elk answers, and the view zooms out as far as it must
- * to show the whole of it. Pointing at a dot lights it, its links
- * and its neighbors, and fades the rest. `current` rings the node the reader stands on, and
- * choosing a dot calls `onSelect`, as opening the note it is.
+ * Things and the links between them, such as notes that link to each other. Each thing is a dot in the color
+ * of its group, with its name below it. A dot with more links is larger.
  *
- * `layout="force"` keeps the network live instead, on d3-force, loaded the first time one is drawn:
- * linked dots pull together, every dot pushes the others away, and the network settles in place
- * (at once with motion reduced). A dot can be dragged, its neighbors following and the rest making
- * room, and settles back among them once let go; dragging one stops the view's fit, as a pan does.
+ * Each link is a straight line between two dots. The `label` of a link is at its middle, such as the relation
+ * between the two things. A `directed` link has an arrowhead at the dot of its target, and a `dashed` link
+ * has a dashed line.
+ *
+ * elk lays out the network by stress, so linked things are near each other and the others are apart. Each
+ * separate part has its own layout, and the nodes without links are in a row below them. A spiral shows until
+ * elk gives the layout. The view zooms out as far as necessary to show the full network.
+ *
+ * When the pointer is on a dot, the dot, its links and its neighbors are highlighted, and the others fade.
+ * `current` puts a ring around the node where the user is. A click on a dot calls `onSelect`, for example to
+ * open its note.
+ *
+ * `layout="force"` keeps the network live with d3-force, which loads with the first such network. Linked dots
+ * pull together, every dot pushes the others away, and the network settles in place. With reduced motion, it
+ * settles immediately. When the user drags a dot, its neighbors follow and the others make room. After the
+ * drop, the dot settles among them. A drag stops the fit of the view, as a pan does.
  */
 export function NetworkGraph({
     nodes,

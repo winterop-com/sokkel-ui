@@ -21,10 +21,10 @@ export const CHAPTER_BADGE_MESSAGES: WordMessages<ChapterBadgeWords> = {
     chapterOf: '{title, select, undefined {Chapter {number} of {count}} other {Chapter {number} of {count}: {title}}}',
 }
 
-/** Where each segment stands against the chapter playing: played, playing or still to come. */
+/** The state of a segment relative to the current chapter: played, current, or later. */
 export type ChapterSegment = 'past' | 'current' | 'later'
 
-/** The segments of `count` chapters with the chapter `index` playing, counted from 0. */
+/** The segments of `count` chapters. `index` is the current chapter, counted from 0. */
 export function chapterSegments(index: number, count: number): ChapterSegment[] {
     return Array.from({ length: Math.max(0, count) }, (_, at) => (at < index ? 'past' : at === index ? 'current' : 'later'))
 }

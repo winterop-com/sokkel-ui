@@ -1,25 +1,27 @@
 /**
- * A color as hue (0 to 360), saturation and value (each 0 to 1), the space a picker's area and strip
- * move through, and its alpha (0 to 1) when it has one.
+ * A color as hue (0 to 360), saturation and value (each 0 to 1), and its alpha (0 to 1) when it has
+ * one. The area and the strip of a color picker move through this space.
  */
 export interface Hsv {
     h: number
     s: number
     v: number
-    /** How opaque the color is, from 0 (clear) to 1; a color without it is opaque and written without it. */
+    /** The opacity of the color, from 0 (clear) to 1. A color without it is opaque, and its text has no alpha. */
     a?: number
 }
 
-/** How a color is read: `alpha` reads and gives one with its alpha, as `#rrggbbaa`. */
+/** How to read a color. With `alpha`, the result includes the alpha, as `#rrggbbaa`. */
 export interface ColorReading {
     alpha?: boolean
 }
 
 /**
- * The color in `text` as `#rrggbb` in lower case, or null when it is not one: `#rgb`, `#rrggbb`
- * (the `#` optional) and `rgb(r, g, b)` read. With `alpha` the color is `#rrggbbaa`: `#rgba`,
- * `#rrggbbaa`, `rgba(r, g, b, a)` and `rgb(r g b / a)` (a fraction or a percent) also read, and a
- * color written without an alpha is opaque.
+ * Reads the color in `text` as `#rrggbb` in lower case, or null when it is not a color. It reads
+ * `#rgb`, `#rrggbb` (the `#` is optional) and `rgb(r, g, b)`.
+ *
+ * With `alpha`, the result is `#rrggbbaa`. It then also reads `#rgba`, `#rrggbbaa`,
+ * `rgba(r, g, b, a)` and `rgb(r g b / a)`, with the alpha as a fraction or a percent. A color
+ * without an alpha is opaque.
  */
 export function readColor(text: string, { alpha = false }: ColorReading = {}): string | null {
     const typed = text.trim().toLowerCase()
@@ -58,7 +60,7 @@ function readOpacity(text: string): number | null {
     return value >= 0 && value <= 1 ? value : null
 }
 
-/** A `#rrggbb` color in hue, saturation and value; a `#rrggbbaa` one with its alpha too. */
+/** Changes a `#rrggbb` color into hue, saturation and value. A `#rrggbbaa` color also gives its alpha. */
 export function toHsv(hex: string): Hsv {
     const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
     const max = Math.max(r, g, b)
@@ -73,7 +75,7 @@ export function toHsv(hex: string): Hsv {
     return hex.length === 9 ? { ...hsv, a: Number.parseInt(hex.slice(7, 9), 16) / 255 } : hsv
 }
 
-/** A hue, saturation and value as `#rrggbb`; with an alpha, as `#rrggbbaa`. */
+/** Changes hue, saturation and value into `#rrggbb`, or into `#rrggbbaa` when there is an alpha. */
 export function fromHsv({ h, s, v, a }: Hsv): string {
     const at = (n: number) => {
         const k = (n + h / 60) % 6
@@ -82,12 +84,12 @@ export function fromHsv({ h, s, v, a }: Hsv): string {
     return hexOf(at(5), at(3), at(1)) + (a === undefined ? '' : byte(a))
 }
 
-/** A `#rrggbbaa` color's alpha, 0 to 1; 1 for a color written without one. */
+/** The alpha of a `#rrggbbaa` color, from 0 to 1. It is 1 for a color without an alpha. */
 export function alphaOf(hex: string): number {
     return hex.length === 9 ? Number.parseInt(hex.slice(7, 9), 16) / 255 : 1
 }
 
-/** A color with its alpha set: `#rrggbbaa` from a `#rrggbb` or `#rrggbbaa` one. */
+/** Sets the alpha of a `#rrggbb` or `#rrggbbaa` color. The result is `#rrggbbaa`. */
 export function withAlpha(hex: string, alpha: number): string {
     return hex.slice(0, 7) + byte(alpha)
 }

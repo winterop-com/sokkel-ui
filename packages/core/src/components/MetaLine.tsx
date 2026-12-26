@@ -13,12 +13,14 @@ export interface MetaLineProps {
 }
 
 /**
- * Small facts about a thing on one line, joined by a separator: an artist and a year, a count of
- * views and an age. An item that is undefined, null, false or empty is left out, so an optional
- * fact needs no condition around it. The line is quiet and small by default; `size="sm"` writes it
- * at the text size, `tone="strong"` in the foreground and medium weight, and `truncate` keeps it
- * to one line with an ellipsis. `inline` puts it inside a line another component draws, such as a
- * card's subtitle, taking that line's size and color.
+ * Small facts about a thing on one line, with a separator between them. Examples are an artist and
+ * a year, or a number of views and an age. The line omits an item that is undefined, null, false or
+ * empty, so that an optional fact does not need a condition around it.
+ *
+ * By default, the line is quiet and small. `size="sm"` writes it at the text size. `tone="strong"`
+ * writes it in the foreground color and medium weight. `truncate` keeps it on one line with an
+ * ellipsis. `inline` writes it inside a line of another component, such as a card's subtitle, with
+ * the size and color of that line.
  */
 export function MetaLine({
     items,

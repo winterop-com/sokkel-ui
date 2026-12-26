@@ -9,11 +9,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 export interface SwitchFieldProps {
     id: string
     label: string
-    /** What turning it on does, shown on hover or focus of the help mark. */
+    /** What the setting does when it is on. It shows on hover or focus of the help mark. */
     explain?: string
-    /** A short word beside the label, muted, such as `default` for a setting left at its default. */
+    /** A short muted word beside the label, such as `default` for a setting with its default value. */
     note?: ReactNode
-    /** Why the setting cannot be changed now; given, the switch is disabled and the reason shows under the label in place of the help mark. */
+    /**
+     * Why the user cannot change the setting now. With a reason, the switch is disabled, and the
+     * reason shows under the label in place of the help mark.
+     */
     reason?: ReactNode
     checked?: boolean
     defaultChecked?: boolean
@@ -22,10 +25,10 @@ export interface SwitchFieldProps {
 }
 
 /**
- * An on/off setting: its label and the switch at the row's right edge. The whole row is the label,
- * so a press anywhere on it turns the switch. What it does, where the label alone does not say, is
- * a tooltip on a help mark beside the label rather than a line under it. `reason` disables the
- * switch and says why in a line under the label, where it can be read without hovering.
+ * An on/off setting, with its label and the switch at the right edge of the row. The full row is
+ * the label, so a press anywhere on it changes the switch. If the label alone does not tell what
+ * the setting does, a tooltip on a help mark beside the label tells it. `reason` disables the
+ * switch and shows why in a line under the label, so that the user can read it without hover.
  */
 export function SwitchField({ id, label, explain, note, reason, checked, defaultChecked, onCheckedChange, disabled }: SwitchFieldProps) {
     const held = reason !== undefined && reason !== null && reason !== false

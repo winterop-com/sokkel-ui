@@ -1,23 +1,25 @@
 import type { StreamParser, StringStream } from '@codemirror/language'
 
 /**
- * What DHIS2's two expression languages share as stream parsers: one grammar, read the same way.
- * Each token is named by a highlight tag the editor colors: `variableName.special` for a data item in
- * braces (`#{uid.uid}`, `A{name}`, `V{current_date}`) and for `[days]`, `variableName.function` for a
- * known function, `keyword` for `and`, `or`, `not`, `in`, `distinct` and the `deGroup:` tags,
- * `atom` for a wildcard, a reporting-rate metric and an upper-case word such as `SUM`, `bool`, `null`,
- * `number` (a date such as `2026-6-30` too), `string`, `comment`, `operator`, `bracket`,
- * `punctuation`, and `variableName` for every other name, a function or variable the editor was not
- * given among them.
+ * The shared part of the two expression languages of DHIS2 as stream parsers: one grammar for both. The name
+ * of each token is a highlight tag that the editor colors:
+ *
+ * - `variableName.special`: a data item in braces (`#{uid.uid}`, `A{name}`, `V{current_date}`), and `[days]`
+ * - `variableName.function`: a known function
+ * - `keyword`: `and`, `or`, `not`, `in`, `distinct` and the `deGroup:` tags
+ * - `atom`: a wildcard, a reporting-rate metric, and an upper-case word such as `SUM`
+ * - `number`: a number, and also a date such as `2026-6-30`
+ * - `bool`, `null`, `string`, `comment`, `operator`, `bracket` and `punctuation`
+ * - `variableName`: every other name, also a function or variable that the editor does not know
  */
 
-/** Where a line starts. */
+/** The state of the parser at the start of a line. */
 export interface ExpressionState {
-    /** Inside a block comment carried over from the line before. */
+    /** The position is in a block comment that continues from the line before. */
     comment: boolean
-    /** Inside a data item's braces: the letters before its `{`, or null outside one. */
+    /** In the braces of a data item, the letters before its `{`. Outside a data item, null. */
     item: string | null
-    /** The last token was a `.` after a value, so the next name may be a function written after it. */
+    /** The last token was a `.` after a value, so the next name can be a function that comes after the value. */
     member: boolean
 }
 

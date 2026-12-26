@@ -68,49 +68,54 @@ export {
     turn,
 } from './TrackLayer.shared'
 
-/** Whose a track is: one's own side, the other side, neither, not known yet, or waiting to be judged. */
+/** The side of a track: one's own side, the other side, neither side, not known, or not yet decided. */
 export type TrackAffiliation = 'friend' | 'hostile' | 'neutral' | 'unknown' | 'pending'
 
-/** What a track is, which picks its symbol. */
+/** The kind of a track, which sets its symbol. */
 export type TrackKind = 'vessel' | 'aircraft' | 'vehicle' | 'sensor' | 'satellite' | 'other'
 
-/** One moving thing on the map. */
+/** One thing that moves on the map. */
 export interface Track {
-    /** Unique among the layer's tracks; what the map's selection names. */
+    /** The id of the track. It is unique among the tracks of the layer, and the selection of the map uses it. */
     id: string
-    /** Where it is now: longitude, latitude. */
+    /** The current position: longitude, latitude. */
     position: LngLat
-    /** Which way it is going, in degrees from north; drawn pointing north without one. */
+    /** The direction of the movement, in degrees from north. Without it, the symbol points north. */
     heading?: number
     /**
-     * How fast it goes over the ground, in meters per second. A track with a speed and a heading
-     * is moved on along its heading between reports, when the layer's `motion` is on.
+     * The speed over the ground, in meters per second. When the layer's `motion` is on, a track with a speed
+     * and a heading continues along its heading between reports.
      */
     speed?: number
     affiliation: TrackAffiliation
     kind: TrackKind
-    /** Written beside the symbol. */
+    /** The text beside the symbol. */
     label?: string
-    /** Where it has been, oldest first, drawn as a line that fades into the past up to where it is drawn now. */
+    /**
+     * The past positions, oldest first. They show as a line up to the drawn position of the track, and the
+     * line fades toward the oldest position.
+     */
     trail?: readonly LngLat[]
     /**
-     * The band it falls in, such as an altitude band: with the layer's `bands` naming it, the track
-     * and its trail are painted in that band's color in place of the affiliation's.
+     * The band of the track, such as an altitude band. When the layer's `bands` contains it, the track and
+     * its trail have the color of that band in place of the color of the affiliation.
      */
     band?: string
     /**
-     * A small mark at the symbol's upper right in the track's color, for what it is beyond its kind,
-     * such as a square for a vehicle carrying goods; keyed in a legend by a swatch of that shape.
+     * A small mark at the upper right of the symbol, in the color of the track. It shows something other than
+     * the kind, such as a square for a vehicle that carries goods. In a legend, a swatch of that shape is its
+     * key.
      */
     mark?: PointShape
 }
 
-/** The names of the affiliations and the kinds, which a legend of the tracks says. */
+/** The names of the affiliations and the kinds, for a legend of the tracks. */
 export type TrackWords = Record<TrackAffiliation | TrackKind, string>
 
 /**
- * The tracks and their trails as the map draws them: one point per track, each trail as one line
- * through its past positions, and a short line from the trail's end to where its track is now.
+ * The tracks and their trails, prepared for the map. Each track is one point, and each trail is one line
+ * through its past positions. A short line goes from the end of the trail to the current position of its
+ * track.
  */
 export interface TrackData {
     tracks: PreparedData
@@ -129,54 +134,64 @@ const MARK_OFFSET = (0.4 / MARK_SHARE) * SHAPE_RADIUS
 /** Each kind's symbol and each mark's shape, drawn once for every map. */
 const trackImages = () => ({ ...symbols(), ...shapeImages() })
 
-/** How a layer moves its tracks: whether it moves them on, for how long, and how long each settles. */
+/** How a layer moves its tracks: whether they continue between reports, for how long, and the time in which each settles. */
 export interface TrackPace {
-    /** Whether a track with a speed and a heading is moved on between reports. */
+    /** Whether a track with a speed and a heading continues between reports. */
     moving: boolean
-    /** How long a track keeps going on its last report, in milliseconds. */
+    /** The time that a track continues from its last report, in milliseconds. */
     coast: number
-    /** How long a moving track takes to settle onto a new report, in milliseconds. */
+    /** The time in which a moving track settles onto a new report, in milliseconds. */
     blend: number
-    /** How long a track that is not moved on takes to glide to a new report, in milliseconds. */
+    /** The time in which a track that does not continue moves to a new report, in milliseconds. */
     transition: number
 }
 
 /**
- * A track's course from one report: where the report put it, how it goes on from there, and how
- * far from that course it was drawn when the report came, which it sheds as it settles.
+ * The course of a track from one report. It has the position of the report and the movement from there. It
+ * also has the distance from the course to the drawn position when the report came. The track removes this
+ * distance as it settles.
  */
 export interface TrackCourse {
-    /** Where the report put it, its longitude the copy beside where the track was drawn: past 180 across the antimeridian. */
+    /**
+     * The position of the report. Its longitude is the copy nearest to the drawn position of the track, so it
+     * can go past 180 across the antimeridian.
+     */
     from: LngLat
-    /** The reported heading, in degrees; 0 without one. */
+    /** The heading of the report, in degrees. It is 0 when there is none. */
     bearing: number
-    /** How far it goes on along its heading, in meters a millisecond; 0 for a track that is not moved on. */
+    /** The speed along the heading, in meters per millisecond. It is 0 for a track that does not continue. */
     pace: number
-    /** The direction `ahead` is measured along, in degrees: its heading when it is moved on, north otherwise. */
+    /**
+     * The direction for the measurement of `ahead`, in degrees. It is the heading for a track that continues,
+     * and north for other tracks.
+     */
     along: number
-    /** How much a degree of longitude narrows at its latitude. */
+    /** The width of a degree of longitude at the latitude of the track, as a share of its width at the equator. */
     narrow: number
-    /** How far ahead of the report it was drawn, along its heading, in meters; behind when negative. */
+    /**
+     * The distance from the report to the drawn position, along the heading, in meters. It is negative when
+     * the drawn position is behind the report.
+     */
     ahead: number
-    /** How far to the right of the heading it was drawn, in meters. */
+    /** The distance of the drawn position to the right of the heading, in meters. */
     aside: number
-    /** How far it was drawn turned from the heading, in degrees. */
+    /** The angle between the drawn heading and the reported heading, in degrees. */
     turned: number
-    /** Whether it waits where it was drawn until its course reaches it, rather than move back. */
+    /** Whether the track waits at its drawn position until its course reaches it, so that it does not go back. */
     hold: boolean
-    /** How long it takes to settle, in milliseconds. */
+    /** The time to settle, in milliseconds. */
     settle: number
 }
 
-/** Where a track is drawn at one moment. */
+/** The drawn state of a track at one moment. */
 export interface TrackDrawn {
     lng: number
     lat: number
-    /** In degrees from north; 0 for a track with no heading. */
+    /** The heading in degrees from north. It is 0 for a track without a heading. */
     heading: number
-    /** Whether it has gone past where its report put it, on along its heading. */
+    /** Whether the track is past the position of its report, along its heading. */
     past: boolean
-    /** Whether it has come to rest: settled on its course, and gone on for as long as it may. */
+    /** Whether the track has stopped. It has then settled on its course, and has continued for the maximum time. */
     resting: boolean
 }
 
@@ -220,19 +235,19 @@ function compact(locale: string): Intl.NumberFormat {
     return found
 }
 
-/** The light and the scaling a track layer draws beyond its symbols, each on unless it is turned off. */
+/** The light effects of a track layer and the scale of its symbols. Each is on, unless you turn it off. */
 export interface TrackEffects {
-    /** A soft glow under each symbol, in its color. */
+    /** A soft glow below each symbol, in its color. */
     glow?: boolean
-    /** A halo that breathes slowly around the selected track. */
+    /** A halo around the selected track that slowly gets larger and smaller. */
     halo?: boolean
-    /** A ring that spreads and fades where a track first appears. */
+    /** A ring that grows and fades at the place where a track first appears. */
     ripple?: boolean
-    /** A slow, strong pulse under each hostile track. */
+    /** A slow, strong pulse below each hostile track. */
     pulse?: boolean
-    /** Trails that fade along their length from the symbol's color into nothing; an even line without. */
+    /** Trails that fade along their length, from the color of the symbol to transparent. Without it, a trail is an even line. */
     fade?: boolean
-    /** Symbols a little smaller far out and a little larger close in. */
+    /** Symbols that are a little smaller when the map is zoomed out, and a little larger when it is zoomed in. */
     scale?: boolean
 }
 
@@ -241,9 +256,9 @@ const NO_EFFECTS: Required<TrackEffects> = { glow: false, halo: false, ripple: f
 
 /** How a layer moves its tracks between reports. */
 export interface TrackMotion {
-    /** How long a track keeps going on its last report before it stops, in milliseconds. */
+    /** The time that a track continues from its last report before it stops, in milliseconds. */
     coast?: number
-    /** How long a track takes to settle onto a new report's course, in milliseconds. */
+    /** The time in which a track settles onto the course of a new report, in milliseconds. */
     blend?: number
 }
 
@@ -883,54 +898,63 @@ function fadeAlong(color: string): ExpressionSpecification {
 const TRAIL_TONES: readonly string[] = [...TRACK_AFFILIATIONS, ...Array.from({ length: BAND_TONES }, (_, index) => bandTone(index))]
 
 export interface TrackLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     tracks: readonly Track[]
-    /** Draws each track's trail. */
+    /** Shows the trail of each track. */
     trails?: boolean
-    /** Writes each track's label beside it. */
+    /** Shows the label of each track beside it. */
     labels?: boolean
-    /** The symbol's size in pixels, at zoom 6 when the symbols scale with the zoom. */
+    /** The size of the symbol in pixels. When the symbols scale with the zoom, this is the size at zoom 6. */
     size?: number
     /** The colors of the affiliations, in place of their tokens. */
     colors?: Partial<Record<TrackAffiliation, string>>
     /**
-     * Colors by band, such as altitude bands: a track whose `band` is named here is painted in its
-     * color in place of its affiliation's, and one with no band or a band not named here keeps its
-     * affiliation's. Any CSS color, a token included. A trail fades in its band's color for the
-     * first eight bands.
+     * The colors of the bands, such as altitude bands. A track whose `band` is in this record has that color
+     * in place of the color of its affiliation. A track without a band, or with a band that is not in this
+     * record, keeps the color of its affiliation.
+     *
+     * A color is any CSS color, which can be a token. For the first eight bands, a trail also has the color
+     * of its band.
      */
     bands?: Readonly<Record<string, string>>
     /**
-     * Gathers nearby tracks into counted clusters, which zoom in when clicked; a cluster holding a
-     * hostile track is ringed in its color. Read once.
+     * Puts tracks that are near each other into clusters with their count. A click on a cluster zooms in. A
+     * cluster that contains a hostile track has a ring in the hostile color. The layer reads this one time.
      */
     cluster?: boolean | { radius?: number; maxZoom?: number }
     /**
-     * Moves each track that has a `speed` and a `heading` on along its heading between reports,
-     * frame by frame, for at most `coast` (a minute), and settles it onto each new report over
-     * `blend` (a second) without ever moving it back. `false` leaves every track where it was reported.
+     * Moves each track that has a `speed` and a `heading` along its heading between reports, frame by frame,
+     * for a maximum of `coast` (one minute). Each new report settles the track in the time of `blend` (one
+     * second), and never moves it back. With `false`, every track stays at its reported position.
      */
     motion?: boolean | TrackMotion
-    /** How long a track that is not moved on takes to glide from where it was to where it is, in milliseconds; 0 moves it at once. */
+    /**
+     * The time in which a track that does not continue moves from its old position to its new one, in
+     * milliseconds. With 0, it moves immediately.
+     */
     transition?: number
-    /** The light around the tracks and their scaling with the zoom: all on, all off, or each by name. */
+    /** The light around the tracks and their scale at each zoom: all on, all off, or each by name. */
     effects?: boolean | TrackEffects
     visible?: boolean
-    /** Whether tracks answer hover and clicks. */
+    /** Whether the tracks react to hover and clicks. */
     interactive?: boolean
 }
 
 /**
- * Moving things on the map: each track a symbol for its kind turned to its heading, in its
- * affiliation's color (a token each, `--track-friend` and the rest) ringed in the card color over
- * a soft glow, its label beside it and its trail behind it, fading into the past. A track with a
- * speed and a heading keeps moving between reports, and settles onto each new one; any other glides
- * to where it is over `transition`. The selected track (the map's `selected`, picked by a click) is
- * ringed in the selection color inside a halo that breathes, a new track appears in a ripple and a
- * hostile one pulses. The sources are told only of what moved, in place, so nothing flickers, and
- * with motion reduced nothing moves but to where it was reported. With `cluster`, dense tracks
- * gather into counted clusters.
+ * Things that move on the map. Each track has a symbol for its kind, turned to its heading, with its label
+ * beside it. The symbol has the color of the affiliation, a ring in the card color and a soft glow. Each
+ * affiliation color is a token (`--track-friend` and the others). The trail is behind the track and fades
+ * toward the past.
+ *
+ * A track with a speed and a heading continues to move between reports, and settles onto each new one. Any
+ * other track moves to its new position in the time of `transition`. A new track appears with a ripple, and a
+ * hostile track pulses. The selected track (the map's `selected`, or a click) has a ring in the selection
+ * color, in a halo that slowly gets larger and smaller.
+ *
+ * The layer updates only the data that moved, in place, so nothing flickers. With reduced motion, a track
+ * only moves to its reported positions. With `cluster`, tracks that are near each other become clusters with
+ * their count.
  */
 export function TrackLayer({
     id,

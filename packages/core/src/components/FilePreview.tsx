@@ -18,17 +18,17 @@ export { FILE_PREVIEW_MESSAGES, FILE_PREVIEW_PART, FILE_PREVIEW_WORDS, framable,
 export type { FileKind } from './FileList'
 
 export interface FilePreviewWords {
-    /** Said under a table: all its rows, or the first `shown` of them; `all` says which. */
+    /** The text under a table that shows all its rows, or the first `shown` of them. `all` tells which. */
     rows: (shown: number, total: number, all: boolean) => string
-    /** Said under a table cut off at `maxRows` before the end was counted. */
+    /** The text under a table that stops at `maxRows`, when the total number of rows is not counted. */
     firstRows: (shown: number) => string
     unreadable: string
     none: string
-    /** Said over a file longer than `maxLength`, of which only the start is shown. */
+    /** The text above a file longer than `maxLength`, which shows only its start. */
     cut: string
-    /** The link under a PDF, and in its fallback, that opens it in a new tab. */
+    /** The link under a PDF, and in its fallback, that opens the PDF in a new tab. */
     open: string
-    /** Said in place of a PDF where the browser has no viewer of its own, as on most phones. */
+    /** The text in place of a PDF when the browser has no viewer of its own, as on most phones. */
     noViewer: string
 }
 
@@ -148,40 +148,46 @@ export interface FilePreviewProps {
     name: string
     kind: FileKind
     /**
-     * An image's address or data URI, or a PDF's address. A PDF shows in a frame without a sandbox,
-     * as the browser's viewer needs, so it must be a relative, http(s) or blob URL (any other shows
-     * no preview), and one served as `application/pdf` that no one can make the page's own origin
-     * serve as HTML. A file a person uploaded is safest as a blob URL made from its bytes with
+     * The address or data URI of an image, or the address of a PDF. A PDF shows in a frame without
+     * a sandbox, because the browser's viewer needs that. Thus its URL must be relative, http(s) or
+     * blob, and any other URL shows no preview. The server must send the PDF as `application/pdf`,
+     * and nobody must be able to make the page's own origin serve it as HTML. For a file that a
+     * person uploaded, the safest address is a blob URL made from its bytes with
      * `type: 'application/pdf'`.
      */
     src?: string
-    /** The contents of a table, JSON, text or code file. */
+    /** The contents of a table, or of a JSON, text or code file. */
     text?: string
-    /** The highlighting for text or code; read from the name's extension when absent. */
+    /** The language for the highlighting of text or code. Without it, the extension of the name decides. */
     language?: string
-    /** How many rows of a CSV the table shows; the rest of the file is not read. */
+    /** The number of CSV rows that the table shows. The preview does not read the rest of the file. */
     maxRows?: number
     /**
-     * The most characters of `text` read: 1,000,000 when left out. A longer file shows its start,
-     * JSON as text, and says it is cut.
+     * The maximum number of characters of `text` to read. The default is 1,000,000. A longer file
+     * shows only its start, with JSON as text, and a note that it is cut.
      */
     maxLength?: number
-    /** JSON, text and code fill the container's height and scroll in it, in place of stopping at 28rem. */
+    /** Makes JSON, text and code fill the container's height and scroll in it. Without it, they stop at 28rem. */
     fill?: boolean
-    /** What shows for a kind with no preview. */
+    /** The content for a kind with no preview. */
     fallback?: ReactNode
     className?: string
     words?: Partial<FilePreviewWords>
 }
 
 /**
- * What a file holds, drawn for its kind: an image whole on a checkered ground, opening full screen
- * on it with zoom when pressed (as `ImageLightbox` does); a PDF in the browser's own viewer, 28rem
- * tall (or filling the container with `fill`), with a link that opens it in a new tab, and the link
- * alone where the browser has no viewer, as on most phones; a CSV as a small table of its first
- * rows, JSON as a tree to open, and text or code highlighted, both up to 28rem tall and scrolling
- * past it (or filling the container with `fill`). Only the first `maxLength` characters are read.
- * Any other kind shows its icon and says it has no preview.
+ * The contents of a file, drawn for the kind of the file. Each kind has its own look:
+ * - An image shows in full on a checkered background. A press opens it in full screen with zoom, as
+ *   `ImageLightbox` does.
+ * - A PDF shows in the browser's own viewer, 28rem tall, with a link that opens it in a new tab.
+ *   Only the link shows when the browser has no viewer, as on most phones.
+ * - A CSV shows as a small table of its first rows.
+ * - JSON shows as a tree that a person can open, and text or code shows with highlighting. Both are
+ *   up to 28rem tall and scroll past that.
+ * - All other kinds show their icon and a text that there is no preview.
+ *
+ * With `fill`, a PDF, JSON, text and code fill the container. The preview reads only the first
+ * `maxLength` characters.
  */
 export function FilePreview({
     name,

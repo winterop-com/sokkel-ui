@@ -27,17 +27,17 @@ export type LogLevel = 'debug' | 'info' | 'warning' | 'error'
 
 /** One line of a log. */
 export interface LogLine {
-    /** When it was written, already formatted: `14:02:11.204`. */
+    /** The time when it was written, already formatted: `14:02:11.204`. */
     at?: string
     level?: LogLevel
-    /** Where it came from: a step, a service, a logger. */
+    /** The source of the line, such as a step, a service or a logger. */
     source?: string
-    /** False keeps this line's source plain where `onSource` makes the others buttons. */
+    /** With `false`, this line's source stays plain text when `onSource` makes the others buttons. */
     sourceLink?: boolean
-    /** A mark before the text, such as the fan-out item the line belongs to. */
+    /** A mark before the text, such as the fan-out item of the line. */
     item?: string
     text: string
-    /** Extras after the text in muted ink: `key=value` pairs, or one string as it is. */
+    /** Extra data after the text in muted ink: `key=value` pairs, or one string shown as given. */
     fields?: string | Readonly<Record<string, string | number | boolean>>
 }
 
@@ -59,25 +59,25 @@ const LEVEL_TOGGLE: Record<LogLevel, { icon: LucideIcon; ink: string }> = {
     error: { icon: CircleX, ink: 'text-critical-ink' },
 }
 
-/** The words a log says, each with an English default. */
+/** The words of a log, each with an English default. */
 export interface LogViewWords {
-    /** Said while the log has no lines. */
+    /** The text while the log has no lines. */
     empty: string
-    /** The button that scrolls back to the newest line once the reader has scrolled away from it. */
+    /** The button that scrolls back to the newest line after the reader has scrolled away from it. */
     jump: string
-    /** The bar's button that empties the log, with `onClear`. */
+    /** The button in the bar that empties the log, with `onClear`. */
     clear: string
-    /** The bar's toggle that folds repeated lines into one. */
+    /** The toggle in the bar that folds repeated lines into one. */
     collapse: string
-    /** The bar's search field, its hint and its name. */
+    /** The bar's search field: its placeholder and its name. */
     filter: string
-    /** Said while the log has lines but the levels and the filter leave none. */
+    /** The text while the log has lines, but the levels and the filter hide all of them. */
     noMatch: string
-    /** What the level toggles are, as a group, for a screen reader. */
+    /** The name of the group of level toggles, for a screen reader. */
     levels: string
     /** Each level's toggle, before its count. */
     level: Record<LogLevel, string>
-    /** A folded line's count, for a screen reader: how many times it was written. */
+    /** The count of a folded line, for a screen reader: the number of times that it was written. */
     repeated: (count: number) => string
 }
 
@@ -94,60 +94,80 @@ export interface LogViewProps {
     lines: readonly LogLine[]
     follow?: boolean
     wrap?: boolean
-    /** The search: its matches are marked, and with `filter` the lines that miss it are hidden. Held from outside with `onQueryChange`. */
+    /**
+     * The search, when the app controls it with `onQueryChange`. The log marks the matches. With
+     * `filter`, it hides the lines that do not match.
+     */
     query?: string
     /** The search the log starts with when `query` is not given. */
     defaultQuery?: string
-    /** Hears the search as it is typed in the bar's field, which shows given this or `defaultQuery`. */
+    /** Called with the search during typing in the bar's field. The field shows when this or `defaultQuery` is given. */
     onQueryChange?: (query: string) => void
-    /** Hides the lines whose text misses `query`, in place of marking the matches among every line. */
+    /** Hides the lines whose text does not match `query`. Without it, all lines show and the matches have marks. */
     filter?: boolean
-    /** The levels shown, every one by default; a line of another is hidden. Held from outside with `onLevelsChange`. */
+    /**
+     * The shown levels, when the app controls them with `onLevelsChange`. The default is all
+     * levels. The log hides a line with another level.
+     */
     levels?: readonly LogLevel[]
     /** The levels shown at the start when `levels` is not given. */
     defaultLevels?: readonly LogLevel[]
-    /** Hears the levels shown as a toggle turns one on or off; the toggles, each with its count, show given this or `defaultLevels`. */
+    /**
+     * Called with the shown levels when a toggle turns one on or off. The toggles, each with its
+     * count, show when this or `defaultLevels` is given.
+     */
     onLevelsChange?: (levels: LogLevel[]) => void
-    /** Folds every repeat of a line (its level, source, item and text) into its first, with a count. Held from outside with `onCollapseChange`. */
+    /**
+     * Folds each repeat of a line (with the same level, source, item and text) into the first one,
+     * with a count. The app controls it with `onCollapseChange`.
+     */
     collapse?: boolean
     /** Whether repeats start folded when `collapse` is not given. */
     defaultCollapse?: boolean
-    /** Hears the bar's Collapse toggle, which shows given this or `defaultCollapse`. */
+    /** Called when a person presses the bar's Collapse toggle. The toggle shows when this or `defaultCollapse` is given. */
     onCollapseChange?: (collapse: boolean) => void
-    /** Empties the log from a Clear button in the bar: the app drops its lines. */
+    /** Empties the log, from a Clear button in the bar. The app must remove its lines. */
     onClear?: () => void
     numbered?: boolean
-    /** Rounds the log's corners; off for a log set edge to edge. */
+    /** Makes the log's corners round. Turn it off for a log that goes edge to edge. */
     framed?: boolean
-    /** Makes each line's source a button that hands it here, as a step's name opens that step. */
+    /** Makes the source of each line a button that calls this with the source. For example, a step's name can open that step. */
     onSource?: (source: string, line: LogLine) => void
-    /** What the log shows while it has no lines, in place of `words.empty`. */
+    /** The content of the log while it has no lines, in place of `words.empty`. */
     empty?: ReactNode
-    /** Called as a following log is left by the reader scrolling up, and as it is caught up again. */
+    /** Called when the reader scrolls up and the log stops following, and when it follows again. */
     onFollowChange?: (following: boolean) => void
     className?: string
     words?: Partial<LogViewWords>
 }
 
 /**
- * A log on the terminal ground: time, level, source and text in columns, levels inked, lines
- * numbered. `follow` keeps the newest line in view as lines arrive, until the reader scrolls up;
- * `query` marks its matches. Long lines wrap when `wrap` is set and scroll sideways otherwise;
- * wrapped in a narrow log, as on a phone, a line's time, level and source stand over its text.
- * It is set in the terminal face, `--typeface-terminal`, whose Nerd Font icons a line can carry.
- * `framed={false}` drops its rounded corners, for a log set edge to edge in a dock or a panel.
- * `onSource` makes each line's source a button, so a step's name opens that step, save a line
- * with `sourceLink: false`. With no lines it says `words.empty`, or shows `empty` in its place. A
- * following log the reader scrolls up from shows `words.jump`, which brings the newest line back;
- * `onFollowChange` tells the app as it is left and caught up. A line's `item` marks the text, and its
- * `fields` follow it in muted ink. Every line keeps the columns any line has, so they stay aligned.
+ * A log on the terminal background, with the time, level, source and text in columns. The levels
+ * have colors, and the lines have numbers. Every line has the same columns, if any line uses them,
+ * so that they stay aligned. A line's `item` is a mark before the text, and its `fields` are after
+ * the text in muted ink. With no lines, the log shows `words.empty`, or `empty` in its place.
  *
- * As a console, a bar over the log holds what the app lets the reader change: a Clear button
- * (`onClear`), a Collapse toggle that folds repeats into one line with a count (`collapse`), a
- * search field (`query`) that with `filter` hides the lines that miss it, and a toggle for each level
- * with how many lines it holds (`levels`). Each shows once its handler or its `default` is given.
- * On a phone each level toggle is a finger wide, so its hit area stays inside the bar even where a
- * framed log stands flush against a pane's edge.
+ * `follow` keeps the newest line in view when lines arrive, until the reader scrolls up. The log
+ * then shows `words.jump`, which goes back to the newest line. `onFollowChange` tells the app when
+ * the log stops following and when it follows again. `query` marks its matches.
+ *
+ * Long lines wrap with `wrap`, and otherwise scroll sideways. When lines wrap in a narrow log, as
+ * on a phone, the time, level and source of a line are above its text. The log uses the terminal
+ * face, `--typeface-terminal`, and a line can contain its Nerd Font icons.
+ *
+ * `framed={false}` removes the round corners, for a log that goes edge to edge in a dock or a
+ * panel. `onSource` makes the source of each line a button, so that a step's name can open that
+ * step. A line with `sourceLink: false` keeps plain text.
+ *
+ * A bar above the log, as in a console, has the controls that the app gives to the reader:
+ * - A Clear button (`onClear`).
+ * - A Collapse toggle that folds repeats into one line with a count (`collapse`).
+ * - A search field (`query`). With `filter`, it hides the lines that do not match.
+ * - A toggle for each level, with its number of lines (`levels`).
+ *
+ * Each control shows when its handler or its `default` prop is given. On a phone, each level toggle
+ * is as wide as a touch target. Thus its hit area stays inside the bar, also when a framed log
+ * touches the edge of a pane.
  */
 export function LogView({
     lines,

@@ -37,7 +37,7 @@ export type WaveformProps = HTMLAttributes<HTMLDivElement> & {
     barColor?: string
     fadeEdges?: boolean
     fadeWidth?: number
-    /** Whether a quieter bar is drawn fainter as well as shorter. */
+    /** Whether the bar of a softer sound is also lighter, and not only shorter. */
     shade?: boolean
     height?: string | number
     active?: boolean
@@ -163,11 +163,11 @@ export type ScrollingWaveformProps = Omit<WaveformProps, 'data' | 'onBarClick'> 
     barCount?: number
     data?: number[]
     /**
-     * Whether the bars scroll; on by default. Held still, and while motion is reduced, the bars stay
-     * where they are and nothing is drawn again until the size changes.
+     * Whether the bars scroll. The default is true. When they do not scroll, or while motion is
+     * reduced, the bars stay in place. They are not drawn again until the size changes.
      */
     active?: boolean
-    /** The number the made-up bars are drawn from when no `data` is given, so the same seed draws the same bars. */
+    /** The seed of the random bars when there is no `data`. The same seed gives the same bars. */
     seed?: number
 }
 
@@ -349,45 +349,51 @@ export const ScrollingWaveform = ({
 }
 
 export type AudioScrubberProps = Omit<WaveformProps, 'onBarClick' | 'fadeEdges' | 'fadeWidth' | 'active' | 'shade'> & {
-    /** Seconds from the start. */
+    /** The current time, in seconds from the start. */
     currentTime?: number
-    /** Length in seconds; zero or less turns seeking off. */
+    /** The length in seconds. With zero or less, the user cannot seek. */
     duration?: number
-    /** The time chosen: on a press, when a drag is let go, and on each key. */
+    /** Called with the selected time: on a press, at the end of a drag, and on each key. */
     onSeek?: (time: number) => void
-    /** The time under the pointer while it drags, and `null` once the drag ends. */
+    /** Called with the time under the pointer during a drag, and with `null` when the drag ends. */
     onScrub?: (time: number | null) => void
-    /** A round handle at the playhead, shown while the scrubber is hovered, focused or dragged. */
+    /** Adds a round handle at the current time, which shows while the scrubber has hover, focus or a drag. */
     showHandle?: boolean
-    /** How far one arrow key moves the time, and how far Page Up, Page Down and a shifted arrow move it, in seconds. */
+    /** The steps of the keys, in seconds: `step` for an arrow key, and `largeStep` for Page Up, Page Down and an arrow key with Shift. */
     step?: number
     largeStep?: number
-    /** The scrubber's accessible name. */
+    /** The accessible name of the scrubber. */
     label?: string
-    /** What a screen reader says for a time. */
+    /** The text that a screen reader reads for a time. */
     valueText?: (time: number) => string
-    /** The played bars' color as a CSS color, the accent by default. The rest take `barColor`, or the element's own text color. */
+    /**
+     * The color of the played bars as a CSS color. The default is the accent. The other bars have
+     * `barColor`, or the text color of the element.
+     */
     playedColor?: string
-    /** Whether a quieter bar is drawn fainter as well as shorter; off, so the played part reads as one fill. */
+    /**
+     * Whether the bar of a softer sound is also lighter, and not only shorter. The default is false,
+     * so that the played part looks like one fill.
+     */
     shade?: boolean
 }
 
 /** The levels drawn while a recording's own are not known: an even row, so no shape is made up. */
 const FLAT_LEVELS: readonly number[] = Array.from({ length: 64 }, () => 0.3)
 
-/** The words an audio scrubber says; `label` gives its own. */
+/** The words of an audio scrubber. `label` replaces them. */
 export interface AudioScrubberWords {
     label: string
 }
 
 /**
- * A scrubber drawn as a recording's waveform: the bars already played are filled in the accent and
- * the rest stay quiet. A press or a drag picks a time; the arrow keys step by `step`, Page Up and
- * Page Down (or a shifted arrow) by `largeStep`, and Home and End go to either end.
+ * A scrubber with the waveform of a recording. The played bars are filled with the accent, and the
+ * others stay muted. A press or a drag selects a time. The arrow keys move by `step`. Page Up and
+ * Page Down (or an arrow key with Shift) move by `largeStep`. Home and End go to the two ends.
  *
- * While the pointer drags, the scrubber draws the dragged time and reports it through `onScrub`;
- * `onSeek` is called once, when the drag is let go, so a playing source is not asked to seek on
- * every move. A key is reported through `onSeek` at once.
+ * During a drag, the scrubber shows the time of the drag and reports it through `onScrub`. It calls
+ * `onSeek` one time, at the end of the drag, so that a source that plays does not seek on every
+ * move. A key calls `onSeek` at once.
  */
 export const AudioScrubber = ({
     data = [],

@@ -20,75 +20,76 @@ import { TOOLBAR_PART, said, toolbarEntries, toolbarSplit } from './Toolbar.shar
 
 export { TOOLBAR_PART, TOOLBAR_WORDS, toolbarEntries, toolbarSplit } from './Toolbar.shared'
 
-/** A tool that moves into the More menu when the toolbar has no room for it. */
+/** A tool that moves into the More menu when the toolbar has no space for it. */
 export interface ToolbarItem {
     id: string
     /**
-     * What the tool is called: its accessible name, its entry in More, and its face in the row
-     * unless `face` is given.
+     * The name of the tool. It is its accessible name, its entry in More, and its text in the row unless
+     * there is a `face`.
      */
     label: string
-    /** A shorter face in the row, where the page around it names the rest: "New" here, "New job" in `label`. */
+    /** A shorter text in the row, where the page around it gives the remaining words: "New" here, "New job" in `label`. */
     face?: ReactNode
     icon?: ReactNode
     onSelect?: () => void
     disabled?: boolean
     /**
-     * Why the tool cannot be used now; given, it is shut but stays reachable: `aria-disabled` and
-     * the reason in its tooltip in the row, and a shut entry with the reason under it in More.
+     * Why the user cannot use the tool now. With a reason, the tool is disabled but can still have the
+     * focus. In the row, it has `aria-disabled` and shows the reason in its tooltip. In More, its entry
+     * is disabled with the reason under it.
      */
     reason?: ReactNode
-    /** For a tool that destroys: the critical tint under the pointer in the row, and in More. */
+    /** For a tool that deletes or destroys. It has the critical tint under the pointer in the row, and also in More. */
     destructive?: boolean
     /**
-     * Related ways to do the tool's action, drawn in the row as a `SplitButton`'s menu; in More the
-     * tool's own entry comes first and these after it, set apart as a group.
+     * Other ways to do the action of the tool. In the row, they are the menu of a `SplitButton`. In
+     * More, the tool's own entry is first and these are after it, in a separate group.
      */
     more?: readonly SplitButtonItem[]
-    /** The name of the split button's chevron for this tool's `more`, in place of the toolbar's `moreWays`. */
+    /** The name of the split button's chevron for the `more` of this tool, in place of `moreWays` of the toolbar. */
     moreLabel?: string
     /**
-     * The tool's look in the row in place of the toolbar's: `outline` for a primary that is quiet until
-     * it would do something, `default` filled, `ghost` bare.
+     * The look of the tool in the row, in place of the toolbar's own. `outline` is for a primary action
+     * that is muted until it has an effect, `default` is filled, and `ghost` has no frame.
      */
     variant?: 'default' | 'outline' | 'ghost'
-    /** On or off, for a tool that toggles: pressed in the row, checked in More. */
+    /** On or off, for a tool that toggles. It shows as pressed in the row, and with a check in More. */
     pressed?: boolean
-    /** Drawn in the row in place of the plain button, such as a `FilterChip`. */
+    /** The content in the row in place of the plain button, such as a `FilterChip`. */
     render?: ReactNode
-    /** Drawn in More in place of the plain entry, such as a submenu; the plain entry calls `onSelect`. */
+    /** The content in More in place of the plain entry, such as a submenu. The plain entry calls `onSelect`. */
     menu?: ReactNode
 }
 
-/** The words a toolbar says. */
+/** The words of a toolbar. */
 export interface ToolbarWords {
-    /** The button that holds the tools the row has no room for. */
+    /** The button with the tools that do not fit the row. */
     more: string
-    /** The name of the chevron that opens a split tool's related ways. */
+    /** The name of the chevron that opens the related actions of a split tool. */
     moreWays: string
 }
 
 /** The gap between the tools that move into More, in pixels; `gap-2` below. */
 const ITEM_GAP = 8
 
-/** One entry in More, as a tool or one of its related ways is listed there. */
+/** One entry in More: a tool or one of its related actions. */
 export interface ToolbarEntry {
     key: string
     label: ReactNode
     icon?: ReactNode
-    /** A line under the label: the reason a shut entry gives, or how a related way differs. */
+    /** A line under the label: the reason of a disabled entry, or how a related action is different. */
     note?: ReactNode
     onSelect?: () => void
-    /** Shut, by `disabled` or by a reason. */
+    /** Whether the entry is disabled, by `disabled` or by a reason. */
     shut: boolean
     destructive: boolean
-    /** Checked or not, for a toggle. */
+    /** Whether the entry has a check, for a toggle. */
     pressed?: boolean
-    /** Set in to line up with its tool's label: a related way without an icon under a tool with one. */
+    /** Indents the entry to align with the label of its tool: a related action without an icon, for a tool with one. */
     inset: boolean
 }
 
-/** How the plain buttons in the row look: bare, or framed as a page header's actions are. */
+/** The look of the plain buttons in the row: without a frame, or with a frame as for the actions of a page header. */
 export type ToolbarItemVariant = 'ghost' | 'outline'
 
 /** A tool as the row draws it: the app's own node, a split button for one with related ways, or a plain button. */
@@ -224,34 +225,35 @@ function moreButton(label: string, variant: ToolbarItemVariant) {
 }
 
 export interface ToolbarProps {
-    /** The search field, sized by the toolbar. */
+    /** The search field. The toolbar sets its size. */
     search?: ReactNode
     /** The tools after the search, in order. */
     children?: ReactNode
     /**
-     * Tools after `children` that move, from the last, into a More menu at their end when the
-     * row has no room for them, so the row stays one line.
+     * Tools after `children`. When the row has no space for them, they move into a More menu at their
+     * end, the last one first. The row thus stays on one line.
      */
     items?: readonly ToolbarItem[]
-    /** A part before `items` in their room that never moves into More, such as a status chip. */
+    /** A part before `items`, in their space, that never moves into More, such as a status chip. */
     itemsLead?: ReactNode
     /**
-     * The primary action after `items` and More, drawn filled, that never moves into More: a reason,
-     * a face, a label and related ways (`more`, a split button) as any item takes them.
+     * The primary action after `items` and More. It is filled and never moves into More. It can have a
+     * reason, a face, a label and related actions (`more`, a split button), as every item can.
      */
     primary?: ToolbarItem
     /**
-     * Keeps the row to one line: its tools never wrap onto a second, and the search and the room for
-     * `items` give way instead, `items` folding into More. Off by default, so a phone sees every tool.
+     * Keeps the row on one line. The tools never wrap onto a second line. The search and the space for
+     * `items` become smaller instead, and `items` move into More. The default is false, so that a phone
+     * shows every tool.
      */
     nowrap?: boolean
-    /** Draws `items` and `primary` in the row by their words alone, the icons kept for the entries in More. */
+    /** Shows `items` and `primary` in the row with only their words. The icons show only for the entries in More. */
     wordsOnly?: boolean
-    /** Opens More on the first render, for a still view of it. */
+    /** Opens More on the first render, for a static view of it. */
     defaultMoreOpen?: boolean
-    /** How `items` drawn as plain buttons look, and More with them: `ghost` (the default) or `outline`. */
+    /** The look of `items` that show as plain buttons, and of More: `ghost` (the default) or `outline`. */
     itemVariant?: ToolbarItemVariant
-    /** Where `items` stand in the room they have: after `children` (`start`, the default), or at its end. */
+    /** The place of `items` in their space: after `children` (`start`, the default), or at its end. */
     itemsAlign?: 'start' | 'end'
     /** Tools at the end of the row, such as a count, a sort or a view switch. */
     end?: ReactNode
@@ -261,22 +263,24 @@ export interface ToolbarProps {
 }
 
 /**
- * The row of tools above a page's or a pane's content: a search, filters, a `Segmented`, a sort,
- * a count. `search` comes first and takes the row's whole width when the row is narrow; `children`
- * follow in order; `end` stands at the row's right end. When the row runs out of room its tools
- * wrap onto more lines rather than overflow, so none is hidden on a phone.
+ * The row of tools above the content of a page or a pane: a search, filters, a `Segmented`, a sort, a
+ * count. `search` is first, and takes the full width when the row is narrow. `children` follow in order,
+ * and `end` is at the right end. When the row has no more space, its tools wrap onto more lines, so that
+ * a phone hides none.
  *
- * `items` are tools that give way instead: they follow `children` in the room the row has left,
- * measured on the toolbar itself rather than the window, and those that do not fit move into a
- * More menu at their end, in order, as a plain entry, a checked one for a toggle, or the item's
- * own `menu`. A tool with a `reason` is shut but stays reachable, saying why in its tooltip and
- * under its entry; one with `more` is a split button in the row and a group in More, its own entry
- * and then its related ways. `face` gives a tool a shorter face in the row than its `label`, which
- * stays its name. As the toolbar widens they come back out. `itemsAlign="end"` stands them at the end of
- * their room and `itemVariant="outline"` frames them, for a row of actions such as a page header's.
+ * `items` are tools that can move out of the row instead. They follow `children` in the remaining space
+ * of the row, which depends on the toolbar itself and not on the window. Those that do not fit move into
+ * a More menu at their end, in order. There they are a plain entry, an entry with a check for a toggle,
+ * or the item's own `menu`. When the toolbar becomes wider, they return to the row.
  *
- * `variant="pane"` makes it a strip across the top of a pane, padded with a rule under it; on a
- * page it sits in the page's flow.
+ * A tool with a `reason` is disabled but can still have the focus, and shows the reason in its tooltip
+ * and under its entry. A tool with `more` is a split button in the row. In More it is a group: its own
+ * entry and then its related actions. `face` gives a tool a shorter text in the row than its `label`,
+ * which is still its name. `itemsAlign="end"` puts the tools at the end of their space, and
+ * `itemVariant="outline"` gives them a frame. Use these for a row of actions, such as in a page header.
+ *
+ * `variant="pane"` makes it a strip across the top of a pane, with padding and a line under it. On a
+ * page, it is part of the normal flow.
  */
 export function Toolbar({
     search,
@@ -405,9 +409,9 @@ export interface ToolbarTitleProps {
 }
 
 /**
- * The title a toolbar names its content by, such as the month a calendar shows; it takes the room
- * the tools leave and truncates. A toolbar with a title keeps room for it, its end moving to a
- * line of its own first, so a phone still reads the date.
+ * The title of a toolbar, which names its content, such as the month in a calendar. It takes the space
+ * that the tools leave, and an ellipsis cuts it. A toolbar with a title keeps space for it, and its end
+ * first moves to a separate line. Thus a phone still shows the date.
  */
 export function ToolbarTitle({ as: Heading = 'h2', children }: ToolbarTitleProps) {
     return (

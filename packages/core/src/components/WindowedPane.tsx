@@ -15,16 +15,16 @@ import { WINDOWED_PANE_PART } from './WindowedPane.shared'
 export { WINDOWED_PANE_PART, WINDOWED_PANE_WORDS } from './WindowedPane.shared'
 
 export interface WindowedPaneWords {
-    /** The expand button's label. */
+    /** The label of the expand button. */
     expand: string
-    /** The window's close button's label. */
+    /** The label of the window's close button. */
     close: string
-    /** Said in the pane's place while its content is in the window. */
+    /** The text in the pane while its content is in the window. */
     away: string
 }
 
 interface Windowed {
-    /** Whether the content is drawn in the window now. */
+    /** Whether the content is in the window now. */
     windowed: boolean
     setOpen: (open: boolean) => void
     words: WindowedPaneWords
@@ -32,20 +32,20 @@ interface Windowed {
 
 const WindowedContext = createContext<Windowed | null>(null)
 
-/** Whether the content around is drawn in a `WindowedPane`'s window, and the way to open or close it. */
+/** Tells whether the content around it is in the window of a `WindowedPane`, and gives the functions that open and close the window. */
 export function useWindowedPane(): Windowed | null {
     return useContext(WindowedContext)
 }
 
 export interface WindowedPaneButtonProps {
-    /** `IconButton`'s size: `sm` matches a `Section` head's tools, which take `IconButton`'s default. */
+    /** The size of the `IconButton`. `sm` matches the tools in the head of a `Section`, which use the default of `IconButton`. */
     size?: 'xs' | 'sm' | 'md'
     className?: string
 }
 
 /**
- * The expand button of the `WindowedPane` around it, for a pane that sets it in a toolbar of its
- * own (with `button="none"` on the pane). Draws nothing outside a pane or inside the window.
+ * The expand button of the `WindowedPane` around it, for a pane that puts it in its own toolbar (with
+ * `button="none"` on the pane). It shows nothing outside a pane or inside the window.
  */
 export function WindowedPaneButton({ size = 'xs', className }: WindowedPaneButtonProps) {
     const pane = useWindowedPane()
@@ -57,39 +57,40 @@ export function WindowedPaneButton({ size = 'xs', className }: WindowedPaneButto
     )
 }
 
-/** Where a `WindowedPane`'s content is drawn: in the pane in its place, or in the window. */
+/** Where the content of a `WindowedPane` shows: in the pane in its place, or in the window. */
 export type WindowedPaneWhere = 'pane' | 'window'
 
 export interface WindowedPaneProps {
-    /** The window's title, and the name of what the pane holds. */
+    /** The title of the window, and the name of the content of the pane. */
     title: ReactNode
-    /** The content, or a function of where it is drawn for content that differs between the pane and the window. */
+    /** The content, or a function of its place, for content that is different in the pane and in the window. */
     children: ReactNode | ((where: WindowedPaneWhere) => ReactNode)
     /**
-     * A part drawn beside the content in the window only, such as a reference beside an editor: the
-     * window splits, resizable, and stacks it under the content when the window is narrow.
+     * A part beside the content, only in the window, such as a reference beside an editor. The user
+     * can resize the two parts of the window. When the window is narrow, this part is under the
+     * content.
      */
     aside?: ReactNode
     /**
-     * The pane keeps its content while the window is open, and the window draws a copy of its own,
-     * so the pane stays in place showing the same thing; editors over one `SharedDocument` then
-     * edit it live in both. By default the content moves into the window and back.
+     * The pane keeps its content while the window is open, and the window shows a separate copy. Two
+     * editors with the same `SharedDocument` then show each edit in both places at once. By default,
+     * the content moves into the window and back.
      */
     keepPane?: boolean
-    /** `inset` draws the pane inset on the page's ground with a hairline edge, as `Surface`'s `inset` tone does. */
+    /** `inset` gives the pane the inset background of the page with a thin edge, as the `inset` tone of `Surface` does. */
     frame?: 'none' | 'inset'
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     /**
-     * `corner`: the pane draws the expand button over its top right corner; `sticky`: the same, held
-     * at the top of the pane's visible part while a long pane scrolls; `none`: the content does.
+     * The expand button. `corner` puts it over the top right corner of the pane. `sticky` also keeps
+     * it at the top of the visible part while a long pane scrolls. With `none`, the content shows it.
      */
     button?: 'corner' | 'sticky' | 'none'
     /**
-     * Opening the window also takes the screen: the page goes full screen through `lib/fullscreen`
-     * (the browser's, or a desktop shell's own once the app hands it over), and leaves it as the
-     * window closes.
+     * The window also uses the full screen. The page goes to full screen through `lib/fullscreen`
+     * when the window opens, and leaves it when the window closes. This is the full screen of the
+     * browser, or that of a desktop shell after the app gives it.
      */
     fullscreen?: boolean
     className?: string
@@ -97,20 +98,24 @@ export interface WindowedPaneProps {
 }
 
 /**
- * Any pane, with a way to open the same content near full screen: an expand button at its top
- * right corner (shown while the pointer is over it, always on touch) opens a window with a margin
- * all round, a title and a close button; Escape closes it too. It opens with its content focused,
- * not the close button, so one Escape closes it however it was opened. While the content is in the
- * window, the pane keeps its height in place and says so, and the content comes back when the
- * window closes. The content is drawn once, in one place or the other, so it fills the room it is
- * given; `keepPane` draws it in both instead, the pane keeping its own while the window shows a copy.
- * `aside` sets a part beside the content in the window only.
+ * A pane that can show the same content in a window that is almost as large as the screen. An expand
+ * button is at its top right corner. It shows while the pointer is over the pane, and always on
+ * touch. It opens a window with a margin on all sides, a title and a close button.
  *
- * `button="none"` leaves the button to the content, which places `WindowedPaneButton` in its own
- * toolbar; `useWindowedPane` tells it whether it is in the window. Open or closed is held by the
- * pane unless `open` and `onOpenChange` hold it. `fullscreen` puts the page in full screen while
- * the window is open, so the window fills the screen less its margin. `button="sticky"` keeps the
- * corner button reachable down a long pane, and `frame="inset"` sets the pane inset on the page.
+ * Escape also closes the window. When the window opens, the focus goes to its content and not to the
+ * close button. Thus one Escape closes it for every way to open it.
+ *
+ * While the content is in the window, the pane keeps its height and shows a text in its place. The
+ * content returns when the window closes. The content is in only one of the two places at a time, so
+ * that it fills its space. With `keepPane`, it shows in both: the pane keeps its own, and the window
+ * shows a copy. `aside` puts a part beside the content, only in the window.
+ *
+ * With `button="none"`, the content puts `WindowedPaneButton` in its own toolbar, and
+ * `useWindowedPane` tells it whether it is in the window. The pane keeps the open state itself,
+ * unless the app controls it with `open` and `onOpenChange`. `fullscreen` puts the page in full
+ * screen while the window is open, so that the window fills the screen except for its margin.
+ * `button="sticky"` keeps the corner button in reach in a long pane, and `frame="inset"` gives the
+ * pane the inset look.
  */
 export function WindowedPane({
     title,

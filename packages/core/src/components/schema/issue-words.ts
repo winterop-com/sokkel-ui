@@ -19,7 +19,7 @@ const FORMAT: Record<string, readonly [keyof SchemaIssueWords, keyof SchemaIssue
     ipv4: ['ipv4', 'ipv4Detail'],
 }
 
-/** An issue in a schema form's words: what is wrong, and what to do where that alone does not say it. */
+/** An issue in the words of a schema form: what is wrong, and also what to do when the problem alone does not tell it. */
 export function sayIssue(
     issue: SchemaIssue,
     schema: JsonSchema,

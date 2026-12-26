@@ -20,7 +20,7 @@ function NavigationMenu({ align = 'start', className, children, ...props }: Navi
 
 export type NavigationMenuListProps = React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>
 
-/** The menu's items in a row, flowing onto a second line where the row runs out of room. */
+/** The items of the menu in a row, which wraps onto a second line when it has no more space. */
 function NavigationMenuList({ className, ...props }: NavigationMenuListProps) {
     return (
         <NavigationMenuPrimitive.List

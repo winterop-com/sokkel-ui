@@ -1,6 +1,9 @@
 import type { WindowFullscreenCall, EnterFullscreenOptions } from './fullscreen'
 
-/** The marker the stylesheet covers the window by, set on an element held full screen without the browser's. */
+/**
+ * The attribute with which the stylesheet covers the window. It is on an element that is in full
+ * screen without the browser's function.
+ */
 export const FULLSCREEN_ATTRIBUTE = 'data-fullscreen'
 
 let call: WindowFullscreenCall | undefined
@@ -77,9 +80,9 @@ function release(): void {
 }
 
 /**
- * Hands the library a desktop shell's own full screen, called in place of the browser's from then
- * on; undefined takes it back. Answers with the way to take this one back. `Shell`, `AppBar` and
- * `SignIn` do this with `desktop.setFullscreen`.
+ * Gives the library the full screen call of a desktop shell. The library then uses it in place of
+ * the browser's call. Undefined removes it. Returns the function that removes this one. `Shell`,
+ * `AppBar` and `SignIn` do this with `desktop.setFullscreen`.
  */
 export function setDesktopFullscreen(next: WindowFullscreenCall | undefined): () => void {
     call = next
@@ -89,9 +92,9 @@ export function setDesktopFullscreen(next: WindowFullscreenCall | undefined): ()
 }
 
 /**
- * Tells the library whether the desktop window is in its own full screen, however it got there: a
- * window leaving it lets go of the element covering it, as the browser's full screen does when it is
- * left. `Shell`, `AppBar` and `SignIn` report `desktop.fullscreen` as it changes.
+ * Tells the library whether the desktop window is in its own full screen, for any cause. When the
+ * window leaves full screen, the element that covers it goes back to its place, as in the browser's
+ * full screen. `Shell`, `AppBar` and `SignIn` report each change of `desktop.fullscreen`.
  */
 export function reportDesktopFullscreen(on: boolean): void {
     if (on === windowFull) return
@@ -104,11 +107,13 @@ export function reportDesktopFullscreen(on: boolean): void {
 }
 
 /**
- * Puts `element` in full screen: the desktop window's own, the element covering the window, when
- * the app handed the library the desktop's call, and the browser's otherwise. The page's root
- * element (`document.documentElement`) puts the whole page in full screen and is never covered.
- * Call it from the press that asks, as the browser wants. Answers false only where nothing could
- * be done and `cover` is false.
+ * Puts `element` in full screen. If the app gave the library the call of the desktop, the desktop
+ * window goes in its own full screen. The element then covers the window. If not, the browser's full
+ * screen is used. The root element of the page (`document.documentElement`) puts the full page in
+ * full screen, and never covers the window.
+ *
+ * Call it from the press of the user, because the browser needs that. It returns false only when
+ * nothing is possible and `cover` is false.
  */
 export function enterFullscreen(element: Element, { cover = true }: EnterFullscreenOptions = {}): boolean {
     if (call !== undefined) {
@@ -140,8 +145,8 @@ export function enterFullscreen(element: Element, { cover = true }: EnterFullscr
 }
 
 /**
- * Leaves full screen, the desktop's or the browser's. Given `element`, only when that element is the
- * one in full screen, as a part leaving does when it closes or unmounts.
+ * Leaves full screen, that of the desktop or that of the browser. With `element`, it leaves only
+ * when that element is in full screen. Use this when a part closes or unmounts.
  */
 export function exitFullscreen(element?: Element): void {
     if (held !== null && (element === undefined || element === held)) {
@@ -164,18 +169,21 @@ export function exitFullscreen(element?: Element): void {
     }
 }
 
-/** The element in full screen now, the desktop's or the browser's, or null. */
+/** The element that is in full screen now, that of the desktop or that of the browser, or null. */
 export function fullscreenElement(): Element | null {
     if (held !== null) return held
     return typeof document === 'undefined' ? null : (document.fullscreenElement ?? null)
 }
 
-/** Whether the page is in full screen: the browser's, or the desktop window's own. */
+/** Whether the page is in full screen: that of the browser, or that of the desktop window. */
 export function isFullscreen(): boolean {
     return windowFull || (typeof document !== 'undefined' && (document.fullscreenElement ?? null) !== null)
 }
 
-/** Calls `listener` whenever full screen is entered or left, the desktop's or the browser's; answers with the way to stop. */
+/**
+ * Calls `listener` each time full screen starts or ends, that of the desktop or that of the browser.
+ * Returns the function that stops it.
+ */
 export function subscribeFullscreen(listener: () => void): () => void {
     listeners.add(listener)
     if (typeof document !== 'undefined') document.addEventListener('fullscreenchange', listener)

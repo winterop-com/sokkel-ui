@@ -1,6 +1,6 @@
 import type { Grid } from './GridLayer'
 
-/** The value of the cell a position falls in, or null outside the grid or in a cell with no value. */
+/** The value of the cell that contains a position. It is null outside the grid, or in a cell without a value. */
 export function gridValueAt(grid: Grid, [lng, lat]: [number, number]): number | null {
     const [west, south, east, north] = grid.bounds
     if (lng < west || lng >= east || lat <= south || lat > north) return null
@@ -18,19 +18,24 @@ const mercatorY = (lat: number) => {
     return Math.log(Math.tan(Math.PI / 4 + clamped / 2))
 }
 
-/** How many pixel rows the image of a grid of this many rows is drawn in, so each row's edges land near where they are. */
+/**
+ * The number of pixel rows in the image of a grid with this many rows. It is sufficient to put the edges of
+ * each row near their true position.
+ */
 export const imageRows = (rows: number) => Math.max(rows, Math.min(rows * 4, 4096))
 
-/** The width and height in pixels of a grid's image: one clear pixel for a grid with no cells, as a canvas cannot hold an image of none. */
+/**
+ * The width and height of a grid's image, in pixels. A grid without cells has one transparent pixel, because
+ * a canvas cannot contain an empty image.
+ */
 export function gridImageSize(grid: Pick<Grid, 'columns' | 'rows'>): [width: number, height: number] {
     return grid.columns < 1 || grid.rows < 1 ? [1, 1] : [grid.columns, imageRows(grid.rows)]
 }
 
 /**
- * Which of a grid's rows each pixel row of its image shows, northernmost first. The map stretches
- * the image evenly in Web Mercator between the grid's north and south, while the rows are even in
- * latitude, so the pixel rows are spaced evenly in Mercator and each takes the row its latitude
- * falls in.
+ * The row of the grid for each pixel row of its image, with the northernmost first. The map stretches the
+ * image evenly in Web Mercator from north to south, but the rows of the grid are even in latitude. Thus the
+ * pixel rows have equal distances in Mercator, and each shows the row that contains its latitude.
  */
 export function mercatorRows(grid: Pick<Grid, 'bounds' | 'rows'>, height: number): number[] {
     const [, south, , north] = grid.bounds

@@ -24,8 +24,8 @@ export const FILTER_CHIP_MESSAGES: WordMessages<FilterChipWords> = {
 }
 
 /**
- * The chosen options said for the chip: one or two labels, or the first and how many more. In the
- * options' order, or with `picked` in the order of `chosen`.
+ * The text of the chosen options for the chip: one or two labels, or the first label and the number
+ * of others. They are in the order of the options, or with `picked` in the order of `chosen`.
  */
 export function saidOptions(
     options: readonly FilterOption[],

@@ -14,8 +14,9 @@ import { ACTIVITY_PART } from './ActivityList.shared'
 export { ACTIVITY_MESSAGES, ACTIVITY_PART, ACTIVITY_WORDS } from './ActivityList.shared'
 
 /**
- * The one way to act on an item: a button calling `onClick`, or with `href` a link to the item's own
- * page, which can open in a new tab or be copied; `onClick` is called on a link's press as well.
+ * The one action on an item. It is a button that calls `onClick`, or with `href` a link to the
+ * item's own page. The user can open the link in a new tab or copy it. A press on the link also
+ * calls `onClick`.
  */
 export interface ActivityAction {
     label: string
@@ -23,13 +24,13 @@ export interface ActivityAction {
     href?: string
 }
 
-/** One thing that happened: what, when, how it reads, and the one way to act on it. */
+/** One event: what happened, when, how the text shows, and the one action on it. */
 export interface ActivityItem {
     id: string
     text: ReactNode
-    /** When it happened, as the app says it: `12 minutes ago`. */
+    /** When it happened, in the app's own words: `12 minutes ago`. */
     when: string
-    /** The heading it is listed under, such as Today or Yesterday; items keep their order within it. */
+    /** The heading above the item, such as Today or Yesterday. Items keep their order below it. */
     group?: string
     icon?: ReactNode
     tone?: 'critical' | 'warning' | 'info' | 'good' | 'quiet'
@@ -44,7 +45,7 @@ export interface ActivityWords {
     unread: string
     /** The bell's name, with the count of unread items. */
     bell: (unread: number) => string
-    /** The last line where items are left out: how many. */
+    /** The last line where the list leaves items out: how many. */
     more: (count: number) => string
 }
 
@@ -58,30 +59,32 @@ const INK: Record<NonNullable<ActivityItem['tone']>, string> = {
 
 export interface ActivityListProps {
     items: readonly ActivityItem[]
-    /** An item was acted on, so it counts as read. */
+    /** Called when the user acts on an item, so that the item counts as read. */
     onRead?: (id: string) => void
     onReadAll?: () => void
     /**
-     * Draws the list's own head, its title, unread count and Mark all read; off for a list set in a
-     * panel whose head says what it holds, such as a dashboard panel.
+     * Shows the list's own head: its title, its unread count and Mark all read. Set it to false for
+     * a list in a panel that has a head of its own, such as a dashboard panel.
      */
     head?: boolean
     /**
-     * Fills the height it is given and draws only the items that fit it, the last line saying how
-     * many more there are, as a list on a wall that never scrolls.
+     * Fills the height of its box and shows only the items that fit. The last line gives the number
+     * of the other items. Use it for a list that never scrolls, such as one on a wall screen.
      */
     fit?: boolean
-    /** Items the app leaves out beyond those given, counted in the last line's "and N more". */
+    /** The number of items that the app leaves out of `items`. The last line, "and N more", counts them. */
     more?: number
     className?: string
     words?: Partial<ActivityWords>
 }
 
 /**
- * What happened while the person was away, or needs following up: newest first, in groups by
- * day when given, the unread ones drawn stronger with a dot. Each item carries its own way to act,
- * such as opening the failed job or restoring what was deleted; acting on one marks it read.
- * Items stay until read. Arriving items are not announced; the bell's name says the count.
+ * The events that occurred while the person was away, or that need an action. The newest item is
+ * first, in groups by day if the app gives them. Unread items are stronger and have a dot.
+ *
+ * Each item has its own action, such as to open the failed job or to restore a deleted thing. The
+ * action marks the item as read, and items stay until read. A screen reader gets no announcement
+ * when an item arrives. The name of the bell gives the count.
  */
 export function ActivityList({ items, onRead, onReadAll, head = true, fit = false, more = 0, className, words: given }: ActivityListProps) {
     const words = useWords(ACTIVITY_PART, given)
@@ -170,7 +173,7 @@ export function ActivityList({ items, onRead, onReadAll, head = true, fit = fals
 
 export type ActivityButtonProps = { unread: number; words?: Partial<ActivityWords> } & React.ComponentProps<typeof Button>
 
-/** The bell for the top bar, with the count of unread items on it. */
+/** The bell for the top bar, with the number of unread items on it. */
 export function ActivityButton({ unread, className, words: given, ...props }: ActivityButtonProps) {
     const words = useWords(ACTIVITY_PART, given)
     return (
@@ -199,7 +202,7 @@ export interface ActivityMenuProps {
     words?: Partial<ActivityWords>
 }
 
-/** The bell opening the activity list in a popover, as a top bar carries it. */
+/** A bell for a top bar that opens the activity list in a popover. */
 export function ActivityMenu({ items, onRead, onReadAll, open, onOpenChange, defaultOpen, words }: ActivityMenuProps) {
     const unread = items.filter((item) => item.unread === true).length
     return (

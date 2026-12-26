@@ -1,24 +1,25 @@
 /**
- * Listening to what plays, through Web Audio: an analyser tapped off a media element or a live
- * stream, for a visualizer to read.
+ * Reads what plays through Web Audio, for a visualizer. It taps an analyser off a media element or
+ * a live stream.
  *
- * Web Audio's constraints, all handled here:
- * - A media element can be wired to only one `MediaElementAudioSourceNode`, ever, and that node
- *   belongs to the context that made it. So the page has one context, and each element's source
- *   node is made once and shared by every tap on it.
- * - Once wired, the element is heard only through the graph, so its source is routed on to the
- *   speakers when it is made, and never disconnected from them.
- * - A context starts suspended until the page has had a gesture, and a suspended graph is silent.
- *   An element is wired only once the context runs, so it is never silenced waiting for one.
- * - Cross-origin media without CORS reads as silence and, once wired, plays as silence. Such an
- *   element is never wired, and draws at rest.
- * - A stream (a microphone) is never routed to the speakers, which would echo it.
+ * This module handles all these limits of Web Audio:
+ * - A media element can connect to only one `MediaElementAudioSourceNode`, ever, and that node
+ *   belongs to the context that made it. Thus the page has one context. The source node of each
+ *   element is made once, and all taps on the element share it.
+ * - After the connection, a person hears the element only through the graph. Thus its source is
+ *   routed to the speakers when it is made, and never disconnected from them.
+ * - A context is suspended until a person has made a gesture on the page, and a suspended graph is
+ *   silent. An element is connected only after the context runs, so it is never silent because of
+ *   that wait.
+ * - Cross-origin media without CORS reads as silence and, after the connection, plays as silence.
+ *   Such an element is never connected, and the drawing stays at rest.
+ * - A stream, such as a microphone, is never routed to the speakers, because that makes an echo.
  */
 
 /**
- * What a visualizer can listen to: a media element that plays, a live stream such as a microphone's,
- * or an analyser on an app's own audio graph, for an app that has wired its element itself (an
- * element can be wired to Web Audio only once).
+ * What a visualizer can listen to: a media element, a live stream such as a microphone's, or an
+ * analyser on an app's audio graph. Use an analyser when the app has connected the element itself,
+ * because an element can be connected to Web Audio only once.
  */
 export type SoundSource = HTMLMediaElement | MediaStream | AnalyserNode
 

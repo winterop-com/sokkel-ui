@@ -9,18 +9,18 @@ import { fitDirection, wrapFor } from './GraphCanvas.shared'
 import { FIT_MIN_ZOOM } from './layout'
 import { useNodeGraph, type GraphItem, type GraphLink } from './use-node-graph'
 
-/** One thing in a lineage: a dataset, or a job that reads datasets and writes others. */
+/** One node of a lineage: a dataset, or a job that reads datasets and writes others. */
 export interface LineageNode {
     code: string
     name?: string
-    /** Whether the node is a dataset or a job, drawn with a shape and glyph of its own. */
+    /** Whether the node is a dataset or a job. Each has its own shape and icon. */
     role: 'dataset' | 'job'
-    /** What sort of dataset or job it is, on the code line. */
+    /** The kind of dataset or job, on the code line. */
     kind?: string
     status?: Status
 }
 
-/** One edge of a lineage: `from` feeds `to`, a dataset read by a job or a job writing a dataset. */
+/** One edge of a lineage, where `from` feeds `to`. A job reads a dataset, or a job writes a dataset. */
 export interface LineageEdge {
     from: string
     to: string
@@ -29,8 +29,8 @@ export interface LineageEdge {
 export type DependencyGraphProps = GraphViewProps & { nodes: LineageNode[]; edges: LineageEdge[] }
 
 /**
- * A lineage of datasets and jobs, each after what feeds it. A dataset is drawn with round corners and
- * a cylinder, a job as a plain box with a cog, so the two read apart without color.
+ * A lineage of datasets and jobs, each after the nodes that feed it. A dataset has round corners and a
+ * cylinder icon. A job is a plain box with a cog icon. Thus the two are different without color.
  */
 export function DependencyGraph({
     nodes,

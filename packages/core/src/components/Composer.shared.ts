@@ -13,7 +13,7 @@ export const COMPOSER_DICTATION_WORDS: ComposerDictationWords = {
     failed: 'What was said could not be turned into text. Try again.',
 }
 
-/** Where a catalog holds a composer's dictation's words. */
+/** Where a catalog holds the words of the dictation in a composer. */
 export const COMPOSER_DICTATION_PART: WordsPart<ComposerDictationWords> = { id: 'composerDictation', words: COMPOSER_DICTATION_WORDS }
 
 export const COMPOSER_WORDS: ComposerWords = {

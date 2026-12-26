@@ -36,7 +36,7 @@ export {
     zoomAt,
 } from './ImageLightbox.shared'
 
-/** The words an image lightbox says. */
+/** The words of an image lightbox. */
 export interface ImageLightboxWords {
     open: string
     close: string
@@ -44,19 +44,19 @@ export interface ImageLightboxWords {
     next: string
     zoomIn: string
     zoomOut: string
-    /** The zoom's button while the image is larger than the screen fits: back to the whole image. */
+    /** The zoom button while the image is larger than the screen. It returns to the full image. */
     fit: string
-    /** The zoom's button while the image fits the screen: to its own pixels. */
+    /** The zoom button while the image fits the screen. It shows the image at its own pixels. */
     actual: string
-    /** Where the image shown sits among them, counting from 1: "3 of 12". */
+    /** The place of the shown image among all the images, counted from 1: "3 of 12". */
     count: (index: number, total: number) => string
 }
 
-/** One image a lightbox moves between. */
+/** One of the images in a lightbox. */
 export interface LightboxImage {
     src: string
     alt: string
-    /** Boxes drawn over it, as `ImageAnnotations` draws them. */
+    /** Boxes over the image, as `ImageAnnotations` draws them. */
     boxes?: readonly ImageBox[]
 }
 
@@ -409,41 +409,45 @@ export interface ImageLightboxProps {
     alt: string
     className?: string
     defaultOpen?: boolean
-    /** Boxes drawn over the image, as `ImageAnnotations` draws them. */
+    /** Boxes over the image, as `ImageAnnotations` draws them. */
     boxes?: readonly ImageBox[]
     /** Each box's tag starts with its number. */
     numbered?: boolean
-    /** How a box's confidence is written; a whole percent by default. */
+    /** Writes the confidence of a box. The default is a full percent. */
     format?: (value: number) => string
     /**
-     * The images to move between once open, this one among them at `index`; this one alone
-     * without it. `src` and `alt` stay what the page shows, such as a smaller copy.
+     * The images that a person can move between in the open lightbox, with this image among them at
+     * `index`. Without it, there is only this image. `src` and `alt` are still what the page shows,
+     * such as a smaller copy.
      */
     images?: readonly LightboxImage[]
-    /** Where this image sits in `images`; the first by default. */
+    /** The place of this image in `images`. The default is the first. */
     index?: number
     /**
-     * Full screen, the image sits on a checkered ground in a frame, as `FilePreview` draws it, so its
-     * transparent parts show. The small image is left to the page to frame.
+     * In full screen, puts the image on a checkered background in a frame, as `FilePreview` does,
+     * so that its transparent parts show. The page itself must frame the small image.
      */
     checkered?: boolean
     words?: Partial<ImageLightboxWords>
 }
 
 /**
- * An image that opens full screen when pressed: a chart an assistant drew, a screenshot someone
- * attached, a photo in a gallery. Escape, the close button or a press on the ground around the
- * image closes it, and focus returns to the image.
+ * An image that opens in full screen on a press. Examples are a chart from an assistant, an
+ * attached screenshot or a photo in a gallery. Escape, the close button or a press on the
+ * background around the image closes it. The focus then returns to the image.
  *
- * Open, the image can be zoomed by the wheel, a pinch or the buttons, from the fit to four times
- * it or twice the image's own pixels, about the pointer; zoomed, a drag moves it, never leaving a
- * gap at an edge it overflows. A double press goes between the fit and the image's own pixels, and
- * the figure between the zoom buttons says how large it is drawn. Given `images`, the arrow keys,
- * the buttons at the sides and a swipe move between them, the count saying where it is ("3 of
- * 12"); each opens at the fit.
+ * In the open lightbox, a person can zoom with the wheel, a pinch or the buttons, around the
+ * pointer. The zoom goes from the fit to four times the fit, or to twice the image's own pixels
+ * when that is more. A drag moves a zoomed image, but never leaves a gap at an edge that the image
+ * overflows. A double press changes between the fit and the image's own pixels. The number between
+ * the zoom buttons shows the size of the image.
  *
- * Given `boxes`, the image is drawn as `ImageAnnotations` with them, small and full screen alike,
- * and they zoom with it. With `checkered`, full screen draws it on the checkered ground in a frame.
+ * With `images`, the arrow keys, the buttons at the sides and a swipe move between them, and a
+ * count shows the place ("3 of 12"). Each image opens at the fit.
+ *
+ * With `boxes`, `ImageAnnotations` draws the image with them, in the small image and in full
+ * screen, and the boxes zoom with the image. With `checkered`, full screen shows the image on the
+ * checkered background in a frame.
  */
 export function ImageLightbox({
     src,

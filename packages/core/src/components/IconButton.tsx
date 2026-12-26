@@ -11,35 +11,38 @@ export type IconButtonProps = Omit<
     ComponentProps<typeof Button>,
     'children' | 'size' | 'square' | 'aria-label' | 'aria-pressed' | 'reason' | 'reasonSide'
 > & {
-    /** What the button does, said by its tooltip and its accessible name. */
+    /** What the button does. It is the tooltip and the accessible name. */
     label: string
-    /** A sentence the tooltip says in place of the label, where the short name needs more said. */
+    /** A sentence for the tooltip in place of the label, when the short name is not sufficient. */
     tooltip?: ReactNode
     /** The key that does the same, drawn as a key in the tooltip, such as `shortcutLabel('e')`. */
     shortcut?: string
-    /** For an action that destroys: the critical tint under the pointer. */
+    /** For an action that destroys data. The button has the critical tint under the pointer. */
     destructive?: boolean
     /** The icon. */
     children: ReactNode
-    /** Its step on the size scale; the button is square at that step's height. */
+    /** Its step on the size scale. The button is a square with that step's height. */
     size?: ButtonSize
-    /** On or off, for a button that toggles; leave it out for one that acts. */
+    /** On or off, for a button that toggles. Do not give it for a button that acts. */
     pressed?: boolean
-    /** Which side the tooltip opens on. */
+    /** The side on which the tooltip opens. */
     side?: 'top' | 'bottom' | 'left' | 'right'
-    /** Why the button cannot be pressed now; given, the button is disabled and its tooltip says it, a tap showing it too. */
+    /** Why a person cannot press the button now. With a reason, the button is disabled and its tooltip shows the reason, also on a tap. */
     reason?: ReactNode
 }
 
 /**
  * A button that shows only an icon. Its label is its accessible name and its tooltip, so the two
- * never drift apart. A ghost button draws its icon in the quiet ink until hovered; `pressed` marks
- * a toggle as on, filled as a pressed toggle is everywhere else. `reason` disables the button and
- * adds why to its tooltip, under the label, and to its description (`aria-describedby`) for a
- * screen reader; the button stays focusable so the reason can be read, and a tap by touch or pen
- * shows the tooltip, as a shut `Button`'s does.
- * `tooltip` gives the tooltip a longer sentence than the name, `shortcut` draws the key that does
- * the same beside it, and `destructive` tints a button that deletes in the critical tone under the
+ * always agree. The icon of a ghost button is in the quiet ink until hover. `pressed` marks a
+ * toggle as on, with the same fill as other pressed toggles.
+ *
+ * `reason` disables the button. It adds the reason to the tooltip, under the label, and to the
+ * button's description (`aria-describedby`) for a screen reader. The button can still get the
+ * focus, so that a person can read the reason. A tap by touch or pen shows the tooltip, as for a
+ * disabled `Button`.
+ *
+ * `tooltip` gives the tooltip a longer sentence than the name, and `shortcut` draws the key that
+ * does the same beside it. `destructive` tints a button that deletes in the critical tone under the
  * pointer.
  */
 export function IconButton({

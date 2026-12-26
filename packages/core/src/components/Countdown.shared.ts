@@ -15,13 +15,13 @@ export const COUNTDOWN_MESSAGES: WordMessages<CountdownWords> = { left: '{remain
 /** A moment: a `Date`, milliseconds since the epoch, or an ISO 8601 instant. */
 export type CountdownTime = Date | number | string
 
-/** A moment in milliseconds since the epoch, or null for one that does not read. */
+/** A moment in milliseconds since the epoch, or null when the value is not a valid moment. */
 export function countdownMs(time: CountdownTime): number | null {
     const ms = time instanceof Date ? time.getTime() : typeof time === 'number' ? time : Date.parse(time)
     return Number.isNaN(ms) ? null : ms
 }
 
-/** Whole seconds as a clock writes a span: `0:42`, `9:05`, `1:02:03`. */
+/** Whole seconds in the form of a clock: `0:42`, `9:05`, `1:02:03`. */
 export function countdownText(seconds: number): string {
     const whole = Math.max(0, Math.floor(seconds))
     const hours = Math.floor(whole / 3600)
@@ -30,7 +30,10 @@ export function countdownText(seconds: number): string {
     return hours > 0 ? `${String(hours)}:${String(minutes).padStart(2, '0')}:${rest}` : `${String(minutes)}:${rest}`
 }
 
-/** Where a countdown stands at `now`: the whole seconds left, rounded up, and the share of its span still left, 0 to 1. */
+/**
+ * The state of a countdown at `now`. It has the whole seconds that are left, rounded up, and the
+ * share of its span that is left, from 0 to 1.
+ */
 export function countdownAt(start: number, end: number, now: number): { seconds: number; share: number } {
     const left = Math.max(0, end - now)
     const span = end - start

@@ -11,17 +11,21 @@ import { TABLE_OF_CONTENTS_PART } from './TableOfContents.shared'
 
 export { TABLE_OF_CONTENTS_PART, TABLE_OF_CONTENTS_WORDS } from './TableOfContents.shared'
 
-/** One entry of a table of contents: the heading's id, its text, its level, and a mark before it such as its state. */
+/** One entry of a table of contents: the id of the heading, its text, its level, and a mark before it, such as its state. */
 export interface ContentsEntry {
     id: string
     label: string
     level: number
     icon?: ReactNode
-    /** A form section's state, drawn as its mark: filled in, with issues to fix, or not started. Derive it from the section's own fields, so it never says complete over an error. */
+    /**
+     * The state of a form section, which shows as its mark: filled in, with issues to fix, or not
+     * started. Calculate it from the section's own fields, so that it never shows complete for a
+     * section with an error.
+     */
     state?: ContentsState
 }
 
-/** A section's state in a form's table of contents. */
+/** The state of a section in the table of contents of a form. */
 export type ContentsState = 'complete' | 'issues' | 'open'
 
 /** The nearest ancestor that scrolls, or null when the window does. */
@@ -34,9 +38,10 @@ function scroller(element: HTMLElement): HTMLElement | null {
 }
 
 /**
- * The id of the heading a reader is in: the last of `ids` whose heading has reached the top of
- * the scrolling box (within `offset` pixels), or the first while none has. It follows the nearest
- * scrolling ancestor of `container`, and the window when nothing nearer scrolls.
+ * The id of the heading of the text that the reader reads now. It is the last of `ids` whose
+ * heading is at the top of the scrolling box, within `offset` pixels. If there is none, it is the
+ * first. It follows the nearest scrolling ancestor of `container`, or the window if there is no
+ * such ancestor.
  */
 export function useActiveHeading(container: RefObject<HTMLElement | null>, ids: readonly string[], offset = 96): string | undefined {
     const [active, setActive] = useState<string | undefined>(ids[0])
@@ -69,10 +74,10 @@ export function useActiveHeading(container: RefObject<HTMLElement | null>, ids: 
     return active
 }
 
-/** The words a table of contents says. */
+/** The words of a table of contents. */
 export interface TableOfContentsWords {
     title: string
-    /** What each section state's mark says. */
+    /** The text of the mark for each section state. */
     state: Record<ContentsState, string>
 }
 
@@ -88,7 +93,7 @@ function StateMark({ state, words }: { state: ContentsState; words: TableOfConte
 
 export interface TableOfContentsProps {
     entries: readonly ContentsEntry[]
-    /** The id of the heading the reader is in. */
+    /** The id of the heading of the text that the reader reads now. */
     active?: string
     onJump?: (id: string) => void
     className?: string
@@ -96,9 +101,10 @@ export interface TableOfContentsProps {
 }
 
 /**
- * An "on this page" list beside a long page or form: its headings, the deeper ones indented, the
- * one the reader is in marked with a bar, each with an optional mark such as a part's state. A press scrolls its heading into view; `onJump` replaces that.
- * `useActiveHeading` says which entry is current as the page scrolls.
+ * An "on this page" list beside a long page or form. It shows the headings of the page, with the
+ * lower levels indented, and a bar marks the current one. Each heading can have a mark, such as the
+ * state of a part. A press scrolls to the heading, and `onJump` replaces this action.
+ * `useActiveHeading` gives the current entry while the page scrolls.
  */
 export function TableOfContents({ entries, active, onJump, className, words: given }: TableOfContentsProps) {
     const own = useWords(TABLE_OF_CONTENTS_PART)

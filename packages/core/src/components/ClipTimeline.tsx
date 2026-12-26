@@ -47,7 +47,7 @@ export {
     zoomStep,
 } from './ClipTimeline.shared'
 
-/** What a track holds. */
+/** What a track contains. */
 export type ClipTrackKind = 'video' | 'audio' | 'title'
 
 /** One row of the timeline. */
@@ -55,35 +55,35 @@ export interface TimelineTrack {
     id: string
     name: string
     kind: ClipTrackKind
-    /** Its sound off: its clips drawn faint. */
+    /** The sound of the track is off, and its clips are faint. */
     muted?: boolean
-    /** Its clips neither move, trim, split nor delete. */
+    /** The user cannot move, trim, split or delete the clips of the track. */
     locked?: boolean
-    /** Left out of the picture: its clips drawn faint. */
+    /** The track is not in the picture, and its clips are faint. */
     hidden?: boolean
 }
 
 /** One clip on a track. */
 export interface TimelineClip {
     id: string
-    /** The id of the track it lies on. */
+    /** The id of the clip's track. */
     track: string
-    /** Where it starts on the timeline, in seconds. */
+    /** The start of the clip on the timeline, in seconds. */
     start: number
-    /** How long it lasts, in seconds. */
+    /** The length of the clip, in seconds. */
     duration: number
-    /** Where in its source it starts, in seconds; 0 when left out. */
+    /** The start of the clip in its source, in seconds. The default is 0. */
     inPoint?: number
-    /** How long its source is, in seconds; trimming never reaches past either end of it. */
+    /** The length of the source, in seconds. A trim never goes past either end of it. */
     sourceDuration?: number
     label: string
-    /** Its color; by its track's kind when left out: video blue, audio green, a title violet. */
+    /** The color of the clip. The default is from the kind of its track: blue for video, green for audio, violet for a title. */
     color?: KindColor
-    /** The loudness of its whole source from 0 to 1, drawn across an audio clip for the part it plays. */
+    /** The loudness of the full source, from 0 to 1. An audio clip draws the part that it plays. */
     waveform?: readonly number[]
 }
 
-/** What a move or a trim changed of one clip; only what changed is given. */
+/** The change to one clip from a move or a trim. It contains only the changed values. */
 export interface ClipChange {
     id: string
     start?: number
@@ -92,45 +92,48 @@ export interface ClipChange {
     track?: string
 }
 
-/** A thing from elsewhere in the same `DragDrop`, let go on a track. */
+/** A thing from elsewhere in the same `DragDrop` that the user drops on a track. */
 export interface ClipDrop {
-    /** What the thing carries: its kind, its label and the app's own value. */
+    /** The data of the thing: its kind, its label and the app's own value. */
     data: DragData
-    /** The id of the track it was let go on. */
+    /** The id of the track under the drop. */
     track: string
-    /** Where it lands, in seconds: snapped, and clear of the track's clips when its length is known. */
+    /**
+     * Where the thing lands, in seconds. The time is snapped. When the length of the thing is known, the
+     * place is also clear of the track's clips.
+     */
     at: number
 }
 
 export interface ClipTimelineWords {
-    /** What a screen reader calls the timeline. */
+    /** The name of the timeline for a screen reader. */
     label: string
-    /** What a screen reader calls the playhead. */
+    /** The name of the playhead for a screen reader. */
     playhead: string
-    /** Each kind of track, beside its icon. */
+    /** The name of each kind of track, beside its icon. */
     kinds: Record<ClipTrackKind, string>
-    /** The toggles in a track's header, on or off. */
+    /** The toggles in the header of a track, on or off. */
     mute: string
     lock: string
     hide: string
-    /** What a screen reader calls a clip, given where it starts and ends as timecode. */
+    /** The name of a clip for a screen reader, with its start and end as timecode. */
     clip: (label: string, start: string, end: string) => string
-    /** On the card at the pointer while a clip moves. */
+    /** The text on the card at the pointer while a clip moves. */
     start: (at: string) => string
-    /** On the card at the pointer while a clip is trimmed. */
+    /** The text on the card at the pointer during the trim of a clip. */
     length: (length: string) => string
-    /** Said once a clip moved, and to which track when it changed track. */
+    /** The announcement after a clip moves, with the new track if the track changed. */
     moved: (clip: string, at: string, track?: string) => string
     trimmed: (clip: string, length: string) => string
     split: (clip: string, at: string) => string
     deleted: (count: number, ripple: boolean) => string
-    /** Said when a move would land on another clip or a locked track. */
+    /** The announcement when a move would land on another clip or a locked track. */
     blocked: (clip: string) => string
-    /** Said once a thing from elsewhere landed on a track. */
+    /** The announcement after a thing from elsewhere lands on a track. */
     dropped: (item: string, track: string, at: string) => string
-    /** Said as the playhead moves by a key. */
+    /** The announcement when a key moves the playhead. */
     at: (at: string) => string
-    /** For the zoom buttons an app draws beside the timeline. */
+    /** For the zoom buttons that an app draws beside the timeline. */
     zoomIn: string
     zoomOut: string
     zoomFit: string
@@ -139,60 +142,69 @@ export interface ClipTimelineWords {
 export interface ClipTimelineProps {
     tracks: readonly TimelineTrack[]
     clips: readonly TimelineClip[]
-    /** The timeline's length in seconds; the ruler reaches at least this far, and further when a clip does. */
+    /** The length of the timeline in seconds. The ruler is at least this long, and longer when a clip goes past it. */
     duration: number
-    /** Where the playhead stands, in seconds. */
+    /** The position of the playhead, in seconds. */
     playhead: number
-    /** Hears where the playhead goes: a press or a drag on the ruler, or the arrow keys. */
+    /** Called with the new position of the playhead, after a press or a drag on the ruler, or an arrow key. */
     onPlayheadChange: (seconds: number) => void
-    /** The ids of the clips chosen, drawn outlined. */
+    /** The ids of the chosen clips, which have an outline. */
     selected?: readonly string[]
-    /** Hears the clips chosen: a press chooses one, with Shift or the command key it adds or takes one away. */
+    /** Called with the chosen clips. A press chooses one clip. A press with Shift or the command key adds a clip or removes it. */
     onSelectedChange?: (ids: string[]) => void
     /**
-     * Hears clips moved, along their track or to another of the same kind, or trimmed at either end.
-     * The clips stay where they are until the app moves them; without it they are read-only.
+     * Called when the user moves clips along their track or to another of the same kind, or trims them at
+     * either end. The clips do not move until the app moves them. Without it, the clips are read-only.
      */
     onClipsChange?: (changes: ClipChange[]) => void
-    /** Hears S: split each chosen clip the playhead stands in, at the playhead. */
+    /** Called on the S key, to split each chosen clip under the playhead, at the playhead. */
     onSplit?: (id: string, at: number) => void
-    /** Hears Delete or Backspace on the chosen clips; with Shift, `ripple` closes the gap they leave. */
+    /** Called on Delete or Backspace, for the chosen clips. With Shift, `ripple` closes the gap that they leave. */
     onDelete?: (ids: string[], ripple: boolean) => void
     /**
-     * Takes things dragged from another part inside the same `DragDrop`, such as a media bin's tiles,
-     * let go on a track: the thing's data, the track and the time it lands at. While one is carried
-     * over a track that takes it, an outline shows where it lands, snapped as a move is, as long as
-     * `dropDuration` says; from the keyboard it lands at the playhead.
+     * Called when the user drops a thing from another part of the same `DragDrop` on a track, such as a tile
+     * from a media bin. It gets the data of the thing, the track and the landing time.
+     *
+     * While the thing is over a track that takes it, an outline shows where it lands. The outline snaps as a
+     * move does, and is as long as `dropDuration` says. From the keyboard, the thing lands at the playhead.
      */
     onDrop?: (drop: ClipDrop) => void
-    /** Which things from outside a track takes, such as only video onto a video track; every one without it. A locked track takes none. */
+    /**
+     * Which things from outside a track takes, such as only video onto a video track. Without it, a track
+     * takes everything. A locked track takes nothing.
+     */
     accepts?: (drag: DragData, track: TimelineTrack) => boolean
     /**
-     * How long a thing from outside lasts once dropped, in seconds, for its outline, its snapping at
-     * both ends and keeping it off the track's clips; by default its `value.duration` when that is a number.
+     * The length of a thing from outside after the drop, in seconds. The timeline uses it for the outline,
+     * for the snap at both ends, and to keep the thing off the track's clips. The default is its
+     * `value.duration` when that is a number.
      */
     dropDuration?: (drag: DragData) => number | undefined
-    /** Hears a track's header toggles; without it the header draws none. */
+    /** Called when the user changes a toggle in the header of a track. Without it, the header has no toggles. */
     onTrackChange?: (id: string, patch: Partial<Pick<TimelineTrack, 'muted' | 'locked' | 'hidden'>>) => void
     /**
-     * How wide a second is drawn, in pixels. Left out, the timeline's length fits its width, and with
-     * no `onZoomChange` the timeline keeps its own zoom. A fit is never drawn tighter than
-     * `clipFitZoom` allows: a second keeps at least `CLIP_TIMELINE_FIT.pixelsPerSecond` (room for the
-     * first few characters of a typical clip's label), or the room the whole length would get from
-     * `CLIP_TIMELINE_FIT.room` pixels, whichever is less. In a room narrower than that, as on a phone,
-     * the lanes scroll sideways inside the timeline.
+     * The width of a second, in pixels. Without it, the length of the timeline fits its width. Without
+     * `onZoomChange` also, the timeline controls its own zoom.
+     *
+     * A fit is never less than the minimum of `clipFitZoom`. A second keeps the smaller of two widths. One is
+     * `CLIP_TIMELINE_FIT.pixelsPerSecond`, which leaves space for the first few characters of the label on a
+     * typical clip. The other is the width that fits the full length in `CLIP_TIMELINE_FIT.room` pixels. In a
+     * space that is too narrow for this, as on a phone, the lanes scroll sideways inside the timeline.
      */
     zoom?: number
-    /** Hears a zoom asked for with the command key and the wheel, or a pinch, held around the pointer. */
+    /**
+     * Called when the user asks for a zoom with the command key and the wheel, or with a pinch. The zoom
+     * keeps the time at the pointer in place.
+     */
     onZoomChange?: (pixelsPerSecond: number) => void
     /**
-     * Hears the zoom the fitted view draws at, `clipFitZoom` of the lanes' width, as the width changes,
-     * for an app's zoom buttons to start from.
+     * Called with the zoom of the fitted view when the width changes. The zoom is `clipFitZoom` for the width
+     * of the lanes. The zoom buttons of an app can start from it.
      */
     onFitChange?: (pixelsPerSecond: number) => void
-    /** Frames a second: the ruler's timecode, what a time snaps to and how far an arrow steps. 30 by default. */
+    /** Frames per second. It sets the timecode of the ruler, the snap of a time and the step of an arrow key. The default is 30. */
     fps?: number
-    /** Whether a dragged edge snaps to the playhead, another clip's edge and 0. On by default. */
+    /** Whether a dragged edge snaps to the playhead, to the edge of another clip and to 0. On by default. */
     snap?: boolean
     words?: Partial<ClipTimelineWords>
     className?: string
@@ -298,23 +310,33 @@ interface Landing {
 }
 
 /**
- * The multi-track timeline of a video editor. Each track is a row with its header at the start (its
- * kind, its name, and with `onTrackChange` toggles to mute or hide it and to lock it), which stays
- * put while the lanes scroll sideways under a ruler of timecode that fits the zoom. Clips are blocks
- * in their color with their label, an audio clip drawing its waveform and a title dashed; the chosen
- * ones are outlined. A press or a drag on the ruler moves the playhead, a line across every track.
+ * The multi-track timeline of a video editor. Each track is a row with a header at the start. The header
+ * shows the kind and the name of the track. With `onTrackChange`, it also has toggles to mute, hide and lock
+ * the track. It stays in place while the lanes scroll sideways under a ruler of timecode that fits the zoom.
  *
- * With `onClipsChange` a clip drags along its track or onto another of the same kind, and either end
- * drags to trim it, never past its source; a card at the pointer says the new start or length, and
- * its edges snap to the playhead, other clips' edges and 0 (`snap`). A clip never lands on another:
- * dropped on one, it goes to the nearest free place beside it, or back where it was when none is
- * near. A locked track's clips stay put. The command key with the wheel, or a pinch, zooms around
- * the pointer.
+ * Clips are blocks in their color with their label. An audio clip draws its waveform, a title is dashed, and
+ * the chosen clips have an outline. A press or a drag on the ruler moves the playhead, a line across every
+ * track.
  *
- * From the keyboard each clip is a stop of its own, Enter choosing it; Left and Right move the
- * playhead a frame (a second with Shift), Home and End to either end, Alt with them the chosen clips
- * a frame, I and O trim their start and end to the playhead, S splits them at the playhead and Delete deletes them (Shift closes the gap). Each change
- * is said to a screen reader.
+ * With `onClipsChange`, the user drags a clip along its track or onto another of the same kind. A drag of
+ * either end trims the clip, but never past its source. A card at the pointer gives the new start or length.
+ * The edges snap to the playhead, to other clips' edges and to 0 (`snap`).
+ *
+ * A clip never lands on another clip. It goes to the nearest free place beside that clip, or back to its old
+ * place when none is near. The clips of a locked track do not move. The command key with the wheel, or a
+ * pinch, zooms around the pointer.
+ *
+ * From the keyboard, each clip is a separate tab stop, and these keys work:
+ *
+ * - Enter chooses the clip.
+ * - Left and Right move the playhead by a frame, or by a second with Shift. Home and End move it to either
+ *   end.
+ * - Alt with Left and Right moves the chosen clips by a frame.
+ * - I and O trim the start and end of the chosen clips to the playhead.
+ * - S splits the chosen clips at the playhead.
+ * - Delete deletes them, and with Shift also closes the gap.
+ *
+ * A screen reader gets an announcement of each change.
  */
 export function ClipTimeline({
     tracks,

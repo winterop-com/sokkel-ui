@@ -9,26 +9,27 @@ import { SERVER_MENU_PART, SERVER_WELL, serverStates } from './ServerMenu.shared
 import { useStatus } from './StatusProvider'
 
 export interface StatusServerProps {
-    /** What the server is called, such as its host or the deployment's name. */
+    /** The name of the server, such as its host or the name of the deployment. */
     name: string
-    /** `up`, `down`, `checking`, or a state named in `states`. */
+    /** `up`, `down`, `checking`, or a state from `states`. */
     state: ServerState
     /**
-     * The app's own states with their words and colors, such as `degraded` in warning; one named
-     * `up`, `down` or `checking` changes that state's words or color.
+     * The app's own states with their words and colors, such as `degraded` in warning. A state with
+     * the name `up`, `down` or `checking` changes the words or color of that state.
      */
     states?: StatusMap
-    /** Draws the name as an identifier, in the code face. */
+    /** Shows the name as an identifier, in the code face. */
     code?: boolean
-    /** The states' words; a server menu's, so the two say a state alike. */
+    /** The words of the states. They are those of a server menu, so that both use the same words for a state. */
     words?: Partial<Pick<ServerMenuWords, 'up' | 'down' | 'checking'>>
 }
 
 /**
- * The server an app talks to, as one fact in the status line's end: a dot in its state's color,
- * pulsing while the app asks, and its name. While the server is well or being asked the dot says the
- * state alone; otherwise its words follow the name, "Not answering", in the state's ink. Its states
- * and their words are `ServerMenu`'s, so the top bar and the foot say a server's state alike.
+ * The server that an app uses, as one fact at the end of the status line. It has a dot in the color
+ * of its state, which pulses while the app asks the server, and its name. While the server is
+ * healthy or the app asks it, only the dot shows the state. In other cases, the words of the state
+ * follow the name, "Not answering", in the color of the state. Its states and their words are those
+ * of `ServerMenu`. Thus the top bar and the foot show the state of a server in the same way.
  */
 export function StatusServer({ name, state, states, code = false, words: given }: StatusServerProps) {
     const words = useWords(SERVER_MENU_PART, given)

@@ -25,8 +25,9 @@ function spell(date: Date, format: Intl.DateTimeFormatOptions | ((date: Date) =>
 }
 
 /**
- * `date` said against `now` in words, such as "3 minutes ago" or "in 2 hours": the largest whole
- * unit the distance holds, "now" within a minute, and past a `horizon` the date itself.
+ * `date` in words relative to `now`, such as "3 minutes ago" or "in 2 hours". The words use the
+ * largest whole unit in the distance, and "now" within a minute. After a `horizon`, the text is the
+ * date itself.
  */
 export function relativeTime(
     date: Date,
@@ -56,7 +57,7 @@ export function relativeTime(
     return format.format(cut(distance / SECOND), 'second')
 }
 
-/** The exact instant a relative time shows on hover: Intl options or the app's own function. */
+/** The exact time that a relative time shows on hover, from Intl options or the app's own function. */
 export function exactTime(
     date: Date,
     {
@@ -68,7 +69,7 @@ export function exactTime(
     return spell(date, exact, locale, timeZone)
 }
 
-/** How long until the words for a date this far off may change, so a clock reads them again. */
+/** The time until the words for a date at this distance can change, so that a clock knows when to update them. */
 export function tickFor(distance: number): number {
     const far = Math.abs(distance)
     if (far < HOUR) return 15 * SECOND

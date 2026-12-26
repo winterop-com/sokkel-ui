@@ -2,8 +2,8 @@ import type { WordsPart } from '../lib/words'
 import type { CodeLanguage, MessageComposerWords } from './MessageComposer'
 
 /**
- * The languages the shared highlighter colors, in the order the code block menu lists them, with
- * mermaid, which a sent message draws as a diagram.
+ * The languages that the shared highlighter colors, in the order of the code block menu. Mermaid is
+ * one of them, and a sent message shows it as a diagram.
  */
 export const CODE_LANGUAGES: readonly CodeLanguage[] = [
     { id: 'json', label: 'JSON' },

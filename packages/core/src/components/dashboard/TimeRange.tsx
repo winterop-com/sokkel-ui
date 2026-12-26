@@ -59,26 +59,29 @@ const loadTimes = () => import('./range-times')
 const RangeTimes = lazy(() => loadTimes().then((module) => ({ default: module.RangeTimes })))
 
 /**
- * A named range a dashboard covers: relative, as the last hour or the last 7 days, ending on today
- * (or on the picker's `max` where that falls before today), or absolute, as a quarter, with `from`
- * and `to`.
+ * A range of a dashboard with a name. A relative range, such as the last hour or the last 7 days, ends
+ * today, or on the picker's `max` when that is before today. An absolute range, such as a quarter, has
+ * `from` and `to`.
  */
 export interface RangePreset {
     id: string
     label: string
     /**
-     * How many days a relative preset reaches back, a part of one for hours (`1 / 24` for the last
-     * hour), so a picker with `min` or `maxDays` turns it off where it reaches further; the default
-     * presets know their own.
+     * The number of days that a relative preset covers. For hours, it is a part of a day (`1 / 24` for
+     * the last hour). A picker with `min` or `maxDays` uses it to disable a preset that is too long. The
+     * default presets have their own values.
      */
     days?: number
-    /** The first day an absolute preset covers, with `to`; a picker turns it off where a day it covers falls outside `min`, `max` or `maxDays`. */
+    /**
+     * The first day of an absolute preset, with `to`. A picker disables the preset when one of its days
+     * is outside `min`, `max` or `maxDays`.
+     */
     from?: Date
-    /** The last day an absolute preset covers, with `from`. */
+    /** The last day of an absolute preset, with `from`. */
     to?: Date
 }
 
-/** What a dashboard covers: a preset, or a custom span of days, or of moments when the picker takes times. */
+/** The range of a dashboard: a preset, or a custom range of days. When the picker takes times, the custom range is between two moments. */
 export type TimeRangeValue = { preset: string } | { from: Date; to: Date }
 
 const draftOf = (value: TimeRangeValue): DateRange | undefined => ('from' in value ? { from: value.from, to: value.to } : undefined)
@@ -87,19 +90,19 @@ const draftOf = (value: TimeRangeValue): DateRange | undefined => ('from' in val
 const timesOf = (value: TimeRangeValue): [string, string] =>
     'from' in value ? [timeOfDay(value.from), timeOfDay(value.to)] : ['00:00', '23:59']
 
-/** The words a time range picker says; `range` writes a custom span for a reader. */
+/** The words of a time range picker. `range` writes a custom range as text. */
 export interface TimeRangeWords {
     custom: string
     apply: string
-    /** The fields a custom range's times are typed in, with `times`. */
+    /** The fields for the times of a custom range, with `times`. */
     start: string
     end: string
-    /** A span's two ends, each already written in the locale (`rangeLabel`). */
+    /** The two ends of a range, each already in the text of the locale (`rangeLabel`). */
     between: (from: string, to: string) => string
-    /** The default presets' names (`DEFAULT_PRESETS`): the last hours and the last days, by how many. */
+    /** The names of the default presets (`DEFAULT_PRESETS`), the last hours and the last days, from their number. */
     lastHours: (count: number) => string
     lastDays: (count: number) => string
-    /** The longest span a custom range may cover, with `maxDays`: `At most 14 days`. */
+    /** The maximum length of a custom range, with `maxDays`: `At most 14 days`. */
     longest: (count: number) => string
     range: (from: Date, to: Date) => string
 }
@@ -108,37 +111,37 @@ export interface TimeRangePickerProps {
     value: TimeRangeValue
     onValueChange: (value: TimeRangeValue) => void
     presets?: readonly RangePreset[]
-    /** The month the calendar shows first. */
+    /** The first month that the calendar shows. */
     defaultMonth?: Date
-    /** The day the calendar marks as today, and the relative presets end on; the clock's day when omitted. */
+    /** The day that the calendar marks as today, and the last day of the relative presets. The default is the day of the clock. */
     today?: Date
     /**
-     * Whether a custom range takes a time of day at each end, typed or picked in two fields under
-     * the calendar; whole days from midnight to midnight when off.
+     * Whether a custom range has a time of day at each end. The user types or picks it in two fields
+     * below the calendar. When this is off, the range has whole days from midnight to midnight.
      */
     times?: boolean
-    /** The clock the times are written on: 24-hour (`14:30`) or 12-hour (`2:30 PM`). */
+    /** The clock for the times: 24-hour (`14:30`) or 12-hour (`2:30 PM`). */
     clock?: 12 | 24
     /**
-     * The earliest day a range may start on: the calendar offers none before it, and a preset that
-     * reaches back further is turned off.
+     * The earliest first day of a range. The calendar offers no day before it, and a preset that starts
+     * earlier is disabled.
      */
     min?: Date
     /**
-     * The latest day a range may end on: the calendar offers none after it, and Apply waits for one
-     * that keeps to it. Where it falls before `today`, the relative presets end on it (`presetSpan`),
-     * and an absolute preset reaching past it is turned off.
+     * The latest last day of a range. The calendar offers no day after it, and Apply is not available
+     * for a range that goes past it. When it is before `today`, the relative presets end on it
+     * (`presetSpan`). An absolute preset that goes past it is disabled.
      */
     max?: Date
     /**
-     * The most days a custom range may cover, its first and last day each counted whole, as a server
-     * that reads at most two weeks takes 14. Once a first day is picked the calendar offers none
-     * further from it, and a preset that reaches back further is turned off.
+     * The maximum number of days in a custom range. Its first and last day each count as a full day, so
+     * use 14 for a server that reads a maximum of two weeks. After the user picks a first day, the
+     * calendar offers no day that would make the range too long. A preset that is too long is disabled.
      */
     maxDays?: number
-    /** Whether the popover is open, held from outside with `onOpenChange`. */
+    /** Whether the popover is open, when the app controls it with `onOpenChange`. */
     open?: boolean
-    /** Whether the popover starts open when `open` is not given. */
+    /** Whether the popover is open at the start, when there is no `open`. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     words?: Partial<TimeRangeWords>
@@ -146,20 +149,24 @@ export interface TimeRangePickerProps {
 }
 
 /**
- * The range a dashboard covers: a trigger naming the current range, opening a list of presets
- * beside a calendar for a custom span. Choosing a preset applies it at once; a custom span applies
- * with the Apply button. With `times`, a custom span starts and ends at a time of day, typed or
- * picked under the calendar (the whole of its days, `00:00` to `23:59`, until one is changed), and
- * Apply waits for an end after the start. `min`, `max` and `maxDays` hold a range to the days an app
- * can show: the calendar offers no day outside them and says the longest span beside its heading.
- * A relative preset ends on today, or on `max` where that falls before today, and keeps its length:
- * one that would start before `min` or run longer than `maxDays` is turned off, never shortened, as
- * is an absolute preset with a day outside them. An app resolves a preset to the same days with
- * `presetSpan`. The calendar loads when the trigger is first pointed at or focused, with a spinner
- * in its place until it arrives.
+ * The control for the time range of a dashboard, with presets and a calendar. Its trigger shows the
+ * current range, and opens a list of presets beside a calendar for a custom range. A preset applies
+ * immediately, and a custom range applies with the Apply button.
  *
- * Left to itself the popover opens and closes on its own, starting at `defaultOpen`; `open` with
- * `onOpenChange` holds it from outside.
+ * With `times`, a custom range starts and ends at a time of day, which the user types or picks below the
+ * calendar. Until the user changes a time, the range has whole days, `00:00` to `23:59`. Apply is not
+ * available until the end is after the start.
+ *
+ * `min`, `max` and `maxDays` limit a range to the days that an app can show. The calendar offers no day
+ * outside them, and shows the maximum length beside its heading. A relative preset ends today, or on
+ * `max` when that is before today, and keeps its length. A preset that is outside the limits is
+ * disabled, and never gets shorter. This is so for a relative preset that would start before `min` or is
+ * longer than `maxDays`, and for an absolute preset with a day outside them. An app gets the same days
+ * for a preset with `presetSpan`.
+ *
+ * The calendar loads when the pointer or the focus first gets to the trigger. A spinner is in its place
+ * until it loads. By default, the popover controls its own state and starts with `defaultOpen`. With
+ * `open` and `onOpenChange`, the app controls it.
  */
 export function TimeRangePicker({
     value,
@@ -324,44 +331,46 @@ export function TimeRangePicker({
     )
 }
 
-/** The words a refresh control says; `seconds` writes an interval. */
+/** The words of a refresh control. `seconds` writes an interval. */
 export interface RefreshWords {
     refresh: string
     every: string
     off: string
-    /** The pause button's label while refreshing by itself runs, and while it is paused. */
+    /** The label of the pause button, while the automatic refresh runs and while it is paused. */
     pause: string
     resume: string
-    /** An interval in the menu, given in whole seconds under a minute and in minutes from one. */
+    /** An interval in the menu: in whole seconds below one minute, and in minutes from one minute up. */
     seconds: (value: number, unit: 'second' | 'minute') => string
 }
 
 export interface RefreshControlProps {
     onRefresh: () => void
     refreshing?: boolean
-    /** Seconds between refreshes; 0 is never. */
+    /** The number of seconds between refreshes. 0 means never. */
     interval: number
     onIntervalChange: (seconds: number) => void
-    /** The intervals the menu offers, in seconds, 0 for never; `REFRESH_INTERVALS` when omitted. */
+    /** The intervals in the menu, in seconds, with 0 for never. The default is `REFRESH_INTERVALS`. */
     intervals?: readonly number[]
     /**
-     * Whether refreshing by itself is paused, keeping the interval for when it resumes. Given with
-     * `onPausedChange`, a pause button stands between the refresh and the menu while an interval is set.
+     * Whether the automatic refresh is paused. The interval stays for when it continues. With
+     * `onPausedChange`, a pause button is between the refresh button and the menu while there is an
+     * interval.
      */
     paused?: boolean
     onPausedChange?: (paused: boolean) => void
-    /** When it last refreshed: `updated 2 min ago`. */
+    /** When the last refresh was: `updated 2 min ago`. */
     updated?: string
     words?: Partial<RefreshWords>
 }
 
 /**
- * Refreshing a dashboard: a button that refreshes now and spins while it does, a menu choosing how
- * often it refreshes by itself, which closes on a choice, and when it last did, already written for
- * a reader. With
- * `onPausedChange`, a pause button holds the refreshing a while without losing the interval, as
- * while reading a moment of a live dashboard. `useRefresh` runs the app's refresh on the interval
- * and pause the control sets, and gives it `onRefresh` and `refreshing`.
+ * The control that refreshes a dashboard, now or on an interval. A button refreshes now, and spins
+ * during the refresh. A menu sets the interval of the automatic refresh, and closes on a choice. A text
+ * gives the time of the last refresh, in the app's own words.
+ *
+ * With `onPausedChange`, a pause button stops the automatic refresh and keeps the interval, for example
+ * while someone reads a live dashboard. `useRefresh` runs the app's refresh on the interval and the
+ * pause of this control, and gives it `onRefresh` and `refreshing`.
  */
 export function RefreshControl({
     onRefresh,

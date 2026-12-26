@@ -44,17 +44,20 @@ export interface ReadDocument {
     documents?: { value: unknown; spans: Map<string, Span> }[]
 }
 
-/** The words a schema check says, so an app can translate them: a phrase for each kind of issue (`sayIssue` picks it), the syntax error and the completion's mark. */
+/**
+ * The words of a schema check, so that an app can translate them. There is a phrase for each kind
+ * of issue (`sayIssue` picks it), one for the syntax error and one for the mark of a completion.
+ */
 export interface CodeSchemaWords {
-    /** A required property is missing, given its name. */
+    /** A required property is missing. The argument is its name. */
     required: (property: string) => string
-    /** A property the schema does not know, given its name. */
+    /** The schema does not know a property. The argument is its name. */
     additional: (property: string) => string
-    /** The value is not of the type, given the type's name (object, string). */
+    /** The value does not have the expected type. The argument is the name of the type (object, string). */
     type: (expected: string) => string
-    /** The value is none of the allowed ones, given them listed as written. */
+    /** The value is not one of the allowed ones. The argument is their list, as written. */
     enum: (values: string) => string
-    /** The value is not the one allowed, given it as written. */
+    /** The value is not the only allowed one. The argument is that value, as written. */
     const: (value: string) => string
     minimum: (limit: number) => string
     exclusiveMinimum: (limit: number) => string
@@ -67,15 +70,15 @@ export interface CodeSchemaWords {
     minItems: (count: number) => string
     maxItems: (count: number) => string
     uniqueItems: string
-    /** A deprecated key is used. */
+    /** The document uses a deprecated key. */
     deprecatedKey: string
-    /** The schema cannot be compiled, given why. */
+    /** The schema does not compile. The argument is the reason. */
     unchecked: (reason: string) => string
-    /** A rule without words of its own, given the validator's message, its first letter capitalized. */
+    /** A rule without its own words. The argument is the validator's message, with its first letter capitalized. */
     other: (message: string) => string
     /** The text is not valid in the language. */
     syntax: (language: SchemaLanguage) => string
-    /** Beside a deprecated key offered in completion. */
+    /** The mark beside a deprecated key in the completions. */
     deprecated: string
 }
 
@@ -105,7 +108,7 @@ export const SCHEMA_WORDS: CodeSchemaWords = {
     deprecated: 'deprecated',
 }
 
-/** Where a catalog holds a code editor's schema checks's words, and the arguments its phrases name. */
+/** Where a catalog holds the words of a code editor's schema checks, and the arguments its phrases name. */
 export const SCHEMA_PART: WordsPart<CodeSchemaWords> = {
     id: 'schema',
     words: SCHEMA_WORDS,
@@ -131,7 +134,7 @@ export const SCHEMA_PART: WordsPart<CodeSchemaWords> = {
     },
 }
 
-/** A code editor's schema checks's phrases as ICU messages in English, for the catalog. */
+/** The phrases of a code editor's schema checks as ICU messages in English, for the catalog. */
 export const SCHEMA_MESSAGES: WordMessages<CodeSchemaWords> = {
     required: 'Missing the property {property}',
     additional: '{property} is not a known property',
@@ -153,7 +156,7 @@ export const SCHEMA_MESSAGES: WordMessages<CodeSchemaWords> = {
     syntax: 'Not valid {language, select, json {JSON} other {YAML}}',
 }
 
-/** An issue in a few words, by its kind's phrase. */
+/** An issue in a few words, from the phrase for its kind. */
 export function sayIssue(words: CodeSchemaWords, issue: SchemaIssue): string {
     switch (issue.kind) {
         case 'required':

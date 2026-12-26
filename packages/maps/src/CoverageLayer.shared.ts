@@ -8,10 +8,13 @@ import { type GlMesh } from './effects'
 import { toneIndex, idPhase, mercator, relativeMesh } from './effects.shared'
 import type { SensorCone, RangeRings, CoverageData, CoverageSweep } from './CoverageLayer'
 
-/** How much of its tone a cone's nearest band carries; each band further out carries less, down to nearly none. */
+/** The opacity of the nearest band of a cone, as a share of its tone. The bands farther out have less, down to almost none. */
 export const CONE_FILL = 0.28
 
-/** How fast a cone fades with distance: each band's share of `CONE_FILL` is its nearness to the sensor raised to this. */
+/**
+ * The speed at which a cone fades with distance. The share of `CONE_FILL` for a band is its nearness to the
+ * sensor to this power.
+ */
 export const CONE_FADE = 1.6
 
 /** How many positions an arc of a circle is drawn with, per degree it turns, and the fewest. */
@@ -44,8 +47,8 @@ function coneEdge(cone: SensorCone): LngLat[] {
 }
 
 /**
- * A ring's distance as it is written on the ring: in the unit with no more figures than it has
- * (`20 km`, `2.5 NM`), and whole meters under a kilometer.
+ * The text of a ring's distance on the ring: in the unit, with a maximum of two decimals (`20 km`, `2.5 NM`).
+ * In `km`, a distance below one kilometer is in full meters.
  */
 export function ringDistance(meters: number, unit: DistanceUnit = 'km', locale = 'en-US'): string {
     const small = unit === 'km' && meters < 1000
@@ -57,10 +60,14 @@ const readable = (position: readonly number[]) =>
     Number.isFinite(position[0]) && Number.isFinite(position[1]) && Math.abs(position[1]) <= 90
 
 /**
- * Cones and rings made ready to draw. Each cone is cut into `bands` bands from the sensor out, each
- * carrying `fade`, from 1 for the nearest to the share of the range the last begins at, which the
- * fill follows, and its edge drawn round it; each ring is a circle at its distance, its distance
- * written at `labelBearing` on it. A cone or ring whose position or range cannot be read is left out.
+ * Prepares cones and rings for the map.
+ *
+ * - Each cone is cut into `bands` bands from the sensor out, and has a line around its edge. Each band has a
+ *   `fade`, which sets its fill. It is 1 for the nearest band and goes down in equal steps to 1 divided by
+ *   the number of bands.
+ * - Each ring is a circle at its distance, with the distance as text at `labelBearing`.
+ *
+ * The result does not include a cone or ring whose position or range is not readable.
  */
 export function coverageData(
     cones: readonly SensorCone[],
@@ -128,10 +135,10 @@ export function coverageData(
     return { shapes: { collection: { type: 'FeatureCollection', features }, byId: new Map(), bounds, unreadable }, labels }
 }
 
-/** A sweep's turn and its trail unless given: a turn every four seconds, its glow a quarter turn behind. */
-/** How many degrees the sweep's bright leading edge spans. */
+/** The width of the bright front edge of the sweep, in degrees. */
 export const SWEEP_EDGE = 1.2
 
+/** The default turn and trail of a sweep: one turn in four seconds, with a glow of a quarter turn behind the beam. */
 export const SWEEP: Required<CoverageSweep> = { period: 4000, trail: 90 }
 
 /** How many degrees each step of a swept cone turns, and how many rings it is cut into from the sensor out. */
@@ -143,10 +150,16 @@ const SWEEP_RINGS = 6
 const NO_WRAP = 100_000
 
 /**
- * Each cone as a fan of triangles for the sweep, every vertex carrying where it stands, its angle
- * from where the beam starts, its share of the range, the degrees a turn covers and those it wraps
- * at (a disc wraps at 360; a sector's beam crosses it and its trail leaves before it starts again),
- * its tone and the cone's own start in the turn; positions are offsets from the mesh's origin.
+ * Each cone as a fan of triangles for the sweep. The positions are offsets from the origin of the mesh. Each
+ * vertex contains:
+ *
+ * - its position
+ * - its angle from the start of the beam
+ * - its share of the range
+ * - the number of degrees in one turn, and the number at which the angle starts again. A disc starts again at
+ *   360. The beam of a sector crosses it, and its trail leaves before the beam starts again.
+ * - its tone
+ * - the start of the cone in the turn
  */
 export function sweepMesh(cones: readonly SensorCone[], trail: number = SWEEP.trail): GlMesh {
     const vertices: number[] = []

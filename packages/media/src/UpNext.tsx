@@ -12,13 +12,13 @@ import { UP_NEXT_PART } from './UpNext.shared'
 
 export { UP_NEXT_MESSAGES, UP_NEXT_PART, UP_NEXT_WORDS } from './UpNext.shared'
 
-/** The words the part says, each with an English default. */
+/** The words of the component, each with an English default. */
 export interface UpNextWords {
-    /** Said over the title. */
+    /** The text above the title. */
     heading: string
     playNow: string
     cancel: string
-    /** Says how long until it plays by itself. */
+    /** The text with the time until the item plays automatically. */
     playingIn: (seconds: number) => string
 }
 
@@ -27,36 +27,38 @@ const ON_PICTURE =
     'text-terminal-foreground hover:bg-terminal-foreground/15 hover:text-terminal-foreground dark:hover:bg-terminal-foreground/15'
 
 export interface UpNextProps {
-    /** What plays next. */
+    /** The title of the next item. */
     title: string
-    /** Which episode it is, or who made it. */
+    /** The number of the episode, or the artist or maker. */
     subtitle?: ReactNode
-    /** Its artwork, which fills a wide frame; without it a cover is drawn from `placeholderSeed`. */
+    /** The artwork, which fills a wide frame. Without it, the component draws a cover from `placeholderSeed`. */
     cover?: ReactNode
-    /** A stable id, such as the record's, that the drawn cover is chosen from when there is no `cover`; the title by default. */
+    /** A stable id, such as that of the record, for the drawn cover when there is no `cover`. The default is the title. */
     placeholderSeed?: string
     /**
-     * Seconds until it plays by itself, counted down where the viewer sees it, `onPlay` called at
-     * zero. Without it the part waits for a press, as when the app's autoplay is off. A new value, or
-     * a new title, counts again from the start.
+     * The number of seconds until the item plays automatically. The viewer sees the count, and `onPlay` is
+     * called at zero. Without it, the component waits for a press, for example when the app's autoplay is
+     * off. A new value, or a new title, starts the count again.
      */
     countdown?: number
-    /** Holds the countdown where it is, as while a menu over it is open. */
+    /** Stops the countdown at its current value, for example while a menu on top of it is open. */
     paused?: boolean
-    /** Play now was pressed, or the countdown ran out. */
+    /** Called on a press of Play now, or at the end of the countdown. */
     onPlay: () => void
-    /** Cancel was pressed: the viewer stays. The button shows only when this is given. */
+    /** Called on a press of Cancel, when the viewer stays. The button shows only with this handler. */
     onCancel?: () => void
     words?: Partial<UpNextWords>
     className?: string
 }
 
 /**
- * What plays next, offered over the picture as a video ends: its artwork, its title and a line
- * under it, a countdown to playing it by itself, Play now and Cancel. It is drawn light on dark for
- * `VideoPlayer`'s `cover`, which dims the picture behind it and keeps it in full screen, and sizes
- * itself by the player's width: the artwork shows once the picture is wide enough, and the title
- * grows on a large one. The app shows it from `onEnded` and takes it away on either button.
+ * The offer of the next item, on top of the picture when a video ends. It shows the artwork, the title with a
+ * line below it, a countdown to automatic play, Play now and Cancel.
+ *
+ * It is light on dark, for the `cover` of `VideoPlayer`, which dims the picture behind it and also shows it
+ * in full screen. Its size comes from the width of the player. The artwork shows when the picture is wide
+ * enough, and the title is larger on a large picture. The app shows the offer from `onEnded`, and removes it
+ * after a press on one of the buttons.
  */
 export function UpNext({
     title,

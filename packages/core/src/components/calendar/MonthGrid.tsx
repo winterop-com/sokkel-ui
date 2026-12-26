@@ -32,9 +32,9 @@ export interface MonthGridProps<E extends CalendarEvent> {
     month: Date
     events: readonly E[]
     now?: Date
-    /** The chosen day, marked on a phone where a day is pressed to see its events. */
+    /** The chosen day. It has a mark on a phone, where the user presses a day to see its events. */
     selected?: Date
-    /** The most events a day shows before it says how many more there are. */
+    /** The maximum number of events in a day. A line then gives the number of the others. */
     max?: number
     weekStartsOn?: 0 | 1
     renderDetail?: (event: E) => ReactNode
@@ -44,17 +44,18 @@ export interface MonthGridProps<E extends CalendarEvent> {
     onSelectDay?: (day: Date) => void
     onMore?: (day: Date) => void
     /**
-     * Hears an event dragged to another day, or moved with Alt and the arrows (a day sideways, a week
-     * up and down): where it now starts and ends, its times and length kept.
+     * Called when the user drags an event to another day, or moves it with Alt and the arrows. Left
+     * and right move it by a day, and up and down by a week. The change gives the new start and end,
+     * with the same times and length.
      */
     onEventMove?: (change: CalendarEventChange<E>) => void
-    /** Hears an event's last day dragged by its right end, or moved with Alt, Shift and the arrows. */
+    /** Called when the user drags the last day of an event by its right end, or moves it with Alt, Shift and the arrows. */
     onEventResize?: (change: CalendarEventChange<E>) => void
-    /** Whether an event may be moved and resized; every event may without it. */
+    /** Whether the user can move and resize an event. Without it, the user can change every event. */
     canChange?: (event: E) => boolean
     /**
-     * Hears a press on an empty part of a day, or a drag across days, for a new all-day event: the
-     * first and last day. On a phone the day is pressed to choose it instead.
+     * Called when the user presses an empty part of a day, or drags across days, for a new all-day
+     * event. The slot gives the first and last day. On a phone, a press on the day chooses the day.
      */
     onCreateEvent?: (slot: CalendarSlot) => void
     className?: string
@@ -62,22 +63,23 @@ export interface MonthGridProps<E extends CalendarEvent> {
 }
 
 /**
- * A month as a grid of days, each with its events in order: all-day ones as bars, timed ones
- * as a dot, the time and the title. A day with more than `max` events shows the first and says how
- * many more there are; pressing that calls `onMore`. Days outside the month are drawn faint, and
- * today wears the accent.
+ * A month as a grid of days, each with its events in order. An all-day event is a bar. A timed event
+ * is a dot, the time and the title. A day with more than `max` events shows the first ones and the
+ * number of the others, and a press on that number calls `onMore`. Days outside the month are faint,
+ * and today has the accent color.
  *
- * Below the `md` breakpoint a day is too narrow for titles, so it shows a dot per event instead,
- * and the whole day is the control: pressing it calls `onSelectDay`.
+ * Below the `md` breakpoint, a day is too narrow for titles, so it shows one dot for each event. The
+ * full day is then the control, and a press on it calls `onSelectDay`.
  *
- * With `onEventMove` an event drags to another day, the days it would cover washed, and with
- * `onEventResize` its right end on its last day drags its last day. From the keyboard, Alt with the
- * arrows moves the focused event a day sideways or a week up and down, and with Shift moves its
- * last day. The drag engine loads only for a grid that moves its events.
+ * With `onEventMove`, the user drags an event to another day, and the days that it would cover have a
+ * light ground. With `onEventResize`, the user drags the last day of an event by its right end. From
+ * the keyboard, Alt with the arrows moves the focused event, by a day sideways or by a week up and
+ * down. With Shift also, it moves the last day. The drag engine loads only for a grid that moves its
+ * events.
  *
- * With `onCreateEvent` an empty part of a day makes a new event from the `md` breakpoint up: a press
- * gives that day, and a drag across days washes them and gives the first and last. The day's number
- * is then the control that calls `onSelectDay`.
+ * With `onCreateEvent`, an empty part of a day makes a new event, at the `md` breakpoint and wider. A
+ * press gives that day. A drag across days gives the first and last day, and puts a light ground on
+ * the days. The number of the day is then the control that calls `onSelectDay`.
  */
 export function MonthGrid<E extends CalendarEvent>({
     month,

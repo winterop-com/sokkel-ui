@@ -8,9 +8,9 @@ export { SETUP_PART, SETUP_WORDS } from './Setup.shared'
 
 export interface SetupWords {
     title: string
-    /** The heading over the app's own fields. */
+    /** The heading above the app's own fields. */
     fields: string
-    /** The heading over the first account's fields. */
+    /** The heading above the fields of the first account. */
     account: string
     submit: string
     busy: string
@@ -18,17 +18,19 @@ export interface SetupWords {
 
 export interface SetupProps extends Omit<SignUpProps, 'words' | 'fieldsTitle' | 'accountTitle' | 'signInHref' | 'onSignIn'> {
     words?: Partial<SetupWords>
-    /** The account fields' words, as `SignUp` takes them. */
+    /** The words of the account fields, as for `SignUp`. */
     fieldWords?: Partial<Omit<SignUpWords, keyof SetupWords>>
 }
 
 /**
- * The screen a fresh installation opens on, to set it up and make its first account: `SignUp`'s
- * form with the app's own `fields` first under a heading of their own (such as the service's name
- * and address), then the account's name, email address and new password under theirs, beside the
- * same brand pane. Each field's issue shows once the field is left, and every issue when the form is
- * sent with any, so `onSubmit` hears only values that pass; `issues`, `error`, `busy` and `ready`
- * work as on `SignUp`. There is no link to signing in, as no account exists yet.
+ * The first screen of a new installation, to set it up and create its first account. It is the form
+ * of `SignUp`, beside the same brand pane. The app's own `fields` are first, below their own heading
+ * (such as the name and address of the service). Then come the name, email address and new password
+ * of the account, below their heading.
+ *
+ * The issue of each field shows after the user leaves the field. Every issue shows when the user
+ * submits a form with issues, so `onSubmit` gets only valid values. `issues`, `error`, `busy` and
+ * `ready` are the same as for `SignUp`. There is no link to sign in, because no account exists yet.
  */
 export function Setup({ words: given, fieldWords, ...props }: SetupProps) {
     const words = useWords(SETUP_PART, given)

@@ -1,14 +1,14 @@
-/** Which way a graph's ranks run: left to right, or top to bottom. */
+/** The direction of a graph's ranks: left to right, or top to bottom. */
 export type GraphDirection = 'right' | 'down'
 
-/** One node to place, at the size it is drawn. */
+/** One node to place, with its drawn size. */
 export interface LayoutNode {
     id: string
     width: number
     height: number
 }
 
-/** One edge to place, from `source` to `target`, with its label's words and size when it carries one. */
+/** One edge to place, from `source` to `target`. If it has a label, the edge includes the words and the size of the label. */
 export interface LayoutEdge {
     id: string
     source: string
@@ -16,7 +16,7 @@ export interface LayoutEdge {
     label?: { text: string; width: number; height: number }
 }
 
-/** A graph reduced to what placing it needs. */
+/** The data of a graph that is necessary to place it. */
 export interface GraphShape {
     nodes: LayoutNode[]
     edges: LayoutEdge[]
@@ -28,13 +28,13 @@ export interface GraphPoint {
     y: number
 }
 
-/** One node, placed by its top-left corner. */
+/** One node with its position, which is its top-left corner. */
 export interface PlacedNode extends LayoutNode {
     x: number
     y: number
 }
 
-/** One edge, with the route and label center elk gave it once it has answered. */
+/** One edge, with the route and the label center from elk when elk has given them. */
 export interface PlacedEdge {
     id: string
     source: string
@@ -43,7 +43,7 @@ export interface PlacedEdge {
     labelAt?: GraphPoint
 }
 
-/** A whole graph, placed. */
+/** A full graph with its positions. */
 export interface PlacedGraph {
     nodes: PlacedNode[]
     edges: PlacedEdge[]
@@ -54,32 +54,36 @@ export const RANK_GAP = 40
 export const NODE_GAP = 20
 
 /**
- * How the edges between ranks are routed: in right-angled steps with rounded corners, as straight
- * runs that bend where they must, or as curves.
+ * The routes of the edges between ranks. `orthogonal` has steps with right angles and rounded corners.
+ * `polyline` has straight lines that bend only where necessary. `splines` has curves.
  */
 export type GraphRouting = 'orthogonal' | 'polyline' | 'splines'
 
-/** How much room a graph keeps between its ranks, its nodes and its edges. */
+/** The space that a graph has between its ranks, its nodes and its edges. */
 export type GraphSpacing = 'compact' | 'normal' | 'roomy'
 
-/** How a graph is laid out besides its direction. */
+/** The layout of a graph, other than its direction. */
 export interface GraphLayoutStyle {
-    /** `orthogonal` when left out. */
+    /** The default is `orthogonal`. */
     routing?: GraphRouting
-    /** `normal` when left out. */
+    /** The default is `normal`. */
     spacing?: GraphSpacing
     /**
-     * A graph running right that would be wider than this many pixels is cut into as many rows,
-     * stacked down, as keep each about this wide, each carrying on from the one above; a graph
-     * running down whose rank is wider has the rank cut into rows of as many nodes as fit. Left out,
-     * it is never cut.
+     * The maximum width of the graph in pixels, before it is cut into rows. The default is no cut.
+     *
+     * A graph that runs right and is wider becomes rows, one below the other. Each row is approximately this
+     * wide, and continues from the row above. In a graph that runs down, a rank that is wider becomes rows,
+     * each with as many nodes as fit.
      */
     wrapWidth?: number
     /**
-     * The room the graph is fitted into, in its own pixels at the least zoom a fit goes to, such as
-     * its canvas's: a graph that fits across it stays whole, and one that does not is cut (a graph
-     * running right into rows, one running down its wide ranks into rows) as fits the room at the
-     * larger zoom, or kept whole when cutting only adds height. A height of 0 cuts by the width alone.
+     * The room for the graph, such as that of its canvas, in the graph's own pixels at the minimum zoom of a
+     * fit.
+     *
+     * A graph that fits across the room is not cut. In a graph that does not fit, a graph that runs right is
+     * cut into rows. In a graph that runs down, the wide ranks are cut into rows. The result is the layout
+     * that fits the room at the larger zoom. Thus the graph stays in one piece when a cut only adds height.
+     * With a height of 0, only the width sets the cut.
      */
     wrapRoom?: { width: number; height: number }
 }
@@ -115,8 +119,9 @@ function mayWrap(shape: GraphShape, direction: GraphDirection, style: GraphLayou
 }
 
 /**
- * The most nodes a rank of a graph running down keeps side by side to stay `limit` wide: as many
- * of its widest node as fit with the gaps between them, and never fewer than one.
+ * The maximum number of nodes side by side in one rank of a graph that runs down, for a width of `limit`. It
+ * is the number of nodes that fit, with their gaps, when all are as wide as the widest node. It is never less
+ * than one.
  */
 export function rankBound(shape: GraphShape, limit: number, spacing: GraphSpacing = 'normal'): number {
     const widest = Math.max(1, ...shape.nodes.map((node) => node.width))
@@ -124,13 +129,13 @@ export function rankBound(shape: GraphShape, limit: number, spacing: GraphSpacin
     return Math.max(1, Math.floor((limit + gap) / (widest + gap)))
 }
 
-/** How wide and tall a placed graph is drawn, its edges' bends included. */
+/** The width and height of a placed graph, with the bends of its edges. */
 export function placedBounds(placed: PlacedGraph): { x: number; y: number; width: number; height: number } {
     const points = placed.edges.flatMap((each) => each.points ?? [])
     return boundsOf([...placed.nodes, ...points.map((point) => ({ ...point, width: 0, height: 0 }))])
 }
 
-/** The gaps one spacing keeps, in pixels: between ranks, between nodes of a rank, and around edges. */
+/** The gaps of one spacing, in pixels: between ranks, between the nodes of a rank, and around edges. */
 export interface SpacingGaps {
     rank: number
     node: number
@@ -138,7 +143,7 @@ export interface SpacingGaps {
     edgeEdge: number
 }
 
-/** The gaps each spacing keeps. */
+/** The gaps of each spacing. */
 export const GRAPH_SPACING: Record<GraphSpacing, SpacingGaps> = {
     compact: { rank: 24, node: 12, edgeNode: 8, edgeEdge: 6 },
     normal: { rank: RANK_GAP, node: NODE_GAP, edgeNode: 14, edgeEdge: 10 },
@@ -155,8 +160,9 @@ function knownEdges(shape: GraphShape): LayoutEdge[] {
 }
 
 /**
- * How deep each node stands: one rank past the deepest node it comes after, by the longest path.
- * An edge that closes a cycle, found walking the nodes in the order given, is left out of the count.
+ * The rank of each node. It is one more than the highest rank of the nodes before it, by the longest path.
+ * The count ignores an edge that closes a cycle. The function finds such edges when it goes through the nodes
+ * in the given order.
  */
 export function ranksOf(shape: GraphShape): Map<string, number> {
     const edges = knownEdges(shape)
@@ -202,9 +208,9 @@ function labelRoom(shape: GraphShape, direction: GraphDirection): number {
 }
 
 /**
- * The shape placed without elk, by longest path: one rank per column (or row, drawn down), the nodes
- * of a rank stacked in the order given and centered on the widest rank. It crosses whatever edges
- * cross; it is what a canvas draws until elk answers.
+ * The shape with positions, made without elk and by the longest path. Each rank is one column, or one row
+ * when the graph runs down. The nodes of a rank are in the given order, and centered on the widest rank. It
+ * does not prevent edges that cross. A canvas draws this layout until elk gives its own.
  */
 export function rankLayout(shape: GraphShape, direction: GraphDirection = 'right', spacing: GraphSpacing = 'normal'): PlacedGraph {
     const ranks = ranksOf(shape)
@@ -242,7 +248,7 @@ export function rankLayout(shape: GraphShape, direction: GraphDirection = 'right
     }
 }
 
-/** The subset of elk's graph this module builds. */
+/** The part of elk's graph that this module makes. */
 export interface ElkGraph {
     id: string
     layoutOptions: Record<string, string>
@@ -250,25 +256,28 @@ export interface ElkGraph {
     edges: { id: string; sources: string[]; targets: string[]; labels?: { id: string; text: string; width: number; height: number }[] }[]
 }
 
-/** One stretch of a routed edge, as elk answers it. */
+/** One section of a routed edge in elk's answer. */
 interface ElkSection {
     startPoint: GraphPoint
     endPoint: GraphPoint
     bendPoints?: GraphPoint[]
 }
 
-/** The subset of elk's answer this module reads. */
+/** The part of elk's answer that this module reads. */
 export interface ElkLaidOut {
     children?: { id: string; x?: number; y?: number; width?: number; height?: number }[]
     edges?: { id: string; sections?: ElkSection[]; labels?: { x?: number; y?: number; width?: number; height?: number }[] }[]
 }
 
-/** What placing a graph needs elk to be. */
+/** The part of elk that is necessary to place a graph. */
 export interface ElkEngine {
     layout: (graph: ElkGraph) => Promise<ElkLaidOut>
 }
 
-/** The layered layout elk is asked for, in the order the nodes and edges were given, routed and spaced as the style says. */
+/**
+ * The options for elk's layered layout. The layout has the given order of nodes and edges, and the routing
+ * and spacing of the style.
+ */
 export function elkOptions(
     direction: GraphDirection,
     { routing = 'orthogonal', spacing = 'normal' }: GraphLayoutStyle = {},
@@ -293,8 +302,8 @@ export function elkOptions(
 }
 
 /**
- * The graph elk is handed for a shape, cut into rows aiming at `wrapAspect` when given one; `loose`
- * lets elk cut where more edges cross, for a graph it would otherwise not cut.
+ * The graph for elk, from a shape. With `wrapAspect`, elk cuts the graph into rows with approximately that
+ * aspect ratio. `loose` lets elk cut where more edges cross, for a graph that it would not cut without this.
  */
 export function toElk(
     shape: GraphShape,
@@ -325,7 +334,7 @@ export function toElk(
     }
 }
 
-/** elk's answer read back as a placed graph. A node elk placed nowhere stands at the origin rather than going missing. */
+/** Changes elk's answer into a placed graph. A node to which elk gave no position is at the origin, and is not lost. */
 export function fromElk(shape: GraphShape, laid: ElkLaidOut): PlacedGraph {
     const children = new Map((laid.children ?? []).map((child) => [child.id, child]))
     const routes = new Map((laid.edges ?? []).map((edge) => [edge.id, edge]))
@@ -359,9 +368,9 @@ let engine: Promise<ElkEngine> | null = null
 let makeEngine: (() => ElkEngine | Promise<ElkEngine>) | null = null
 
 /**
- * Sets how every graph's elk is made, before the first graph is placed: an app passes
- * `() => elkInWorker(() => new Worker(...))` to run layouts off the main thread. Left unset, elk
- * runs on the main thread, bundled. Null goes back to that.
+ * Sets the function that makes elk for all graphs. Call it before the first graph gets its layout. An app
+ * gives `() => elkInWorker(() => new Worker(...))` to run layouts outside the main thread. By default, and
+ * with null, elk is part of the bundle and runs on the main thread.
  */
 export function setElkEngine(make: (() => ElkEngine | Promise<ElkEngine>) | null): void {
     makeEngine = make
@@ -369,16 +378,19 @@ export function setElkEngine(make: (() => ElkEngine | Promise<ElkEngine>) | null
 }
 
 /**
- * An elk that lays out in the worker the factory starts: the factory makes a worker running
- * `elkjs/lib/elk-worker.min.js`, such as Vite's `new ElkWorker()` from
- * `import ElkWorker from 'elkjs/lib/elk-worker.min.js?worker'`. Only elk's small promise wrapper
- * loads on the main thread.
+ * An elk that does the layout in the worker from the factory. The factory makes a worker that runs
+ * `elkjs/lib/elk-worker.min.js`. An example is Vite's `new ElkWorker()` from
+ * `import ElkWorker from 'elkjs/lib/elk-worker.min.js?worker'`. Only elk's small promise wrapper loads on the
+ * main thread.
  */
 export function elkInWorker(workerFactory: () => Worker): Promise<ElkEngine> {
     return import('elkjs/lib/elk-api.js').then((module) => new module.default({ workerFactory }) as unknown as ElkEngine)
 }
 
-/** elk, made the first time a graph is placed and kept for the life of the page: the app's, or the bundled one. */
+/**
+ * The elk engine: the app's own, or the one in the bundle. It is made when the first graph gets its layout,
+ * and stays for the life of the page.
+ */
 export function loadElk(): Promise<ElkEngine> {
     const make = makeEngine
     engine ??= (
@@ -395,7 +407,7 @@ export function loadElk(): Promise<ElkEngine> {
     return engine
 }
 
-/** The error a layout given up on rejects with, once its signal is aborted. */
+/** The error with which a stopped layout rejects, after its signal is aborted. */
 export class LayoutAbandoned extends Error {
     constructor() {
         super('The graph layout was given up on.')
@@ -410,9 +422,9 @@ function abandonable(engine: ElkEngine, signal: AbortSignal | undefined): ElkEng
 }
 
 /**
- * Place a graph with elk, loading it first unless an engine is given. A cut into rows may take
- * several layouts; once `signal` is aborted, as when a newer shape supersedes this one, no further
- * layout is started and the placement rejects with `LayoutAbandoned`.
+ * Places a graph with elk. If you give no engine, the function loads elk first. A cut into rows can need more
+ * than one layout. After an abort of `signal`, for example because there is a newer shape, no more layouts
+ * start and the promise rejects with `LayoutAbandoned`.
  */
 export async function layoutGraph(
     shape: GraphShape,
@@ -548,13 +560,13 @@ async function cutTo<Laid extends { placed: PlacedGraph; width: number }>(
     return best ?? (narrowest !== null && narrowest.width < size.width ? narrowest : null)
 }
 
-/** How long elk tries to keep each edge of a network, center to center. */
+/** The length that elk tries to give each edge of a network, from center to center. */
 export const NETWORK_EDGE = 130
 
 /**
- * The options elk lays a network out with: by stress, every edge kept near one length so linked
- * nodes gather and the rest spread, each part of the network laid out alone and the parts packed
- * side by side, the nodes with no edge in a row under them.
+ * The options for elk's layout of a network, by stress. Every edge has approximately the same length, so
+ * linked nodes are near each other and the others are apart. Each separate part of the network has its own
+ * layout, and the parts are side by side. The nodes without an edge are in a row below them.
  */
 export function networkOptions(edgeLength = NETWORK_EDGE): Record<string, string> {
     return {
@@ -567,8 +579,9 @@ export function networkOptions(edgeLength = NETWORK_EDGE): Record<string, string
 }
 
 /**
- * A network placed at once, before elk answers: its nodes along a spiral from the middle, the ones
- * with the most edges nearest it, so the first frame already reads as a cluster.
+ * The positions of a network immediately, before elk gives its layout. The nodes are on a spiral from the
+ * center. The nodes with the most edges are nearest to the center, so the first frame already looks like a
+ * cluster.
  */
 export function spiralLayout(shape: GraphShape): PlacedGraph {
     const edges = knownEdges(shape)
@@ -595,8 +608,8 @@ export function spiralLayout(shape: GraphShape): PlacedGraph {
 }
 
 /**
- * Place a network with elk, loading it first unless an engine is given, each edge kept near
- * `edgeLength`; edges are drawn straight, so their routes are not read.
+ * Places a network with elk. If you give no engine, the function loads elk first. Each edge has a length of
+ * approximately `edgeLength`. The edges are straight lines, so the function does not read their routes.
  */
 export async function layoutNetwork(shape: GraphShape, elk?: ElkEngine, edgeLength = NETWORK_EDGE): Promise<PlacedGraph> {
     if (shape.nodes.length === 0) return { nodes: [], edges: [] }
@@ -607,7 +620,10 @@ export async function layoutNetwork(shape: GraphShape, elk?: ElkEngine, edgeLeng
     return { ...placed, edges: placed.edges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target })) }
 }
 
-/** What decides a graph's geometry: its nodes and their sizes, its edges and labels, its direction, routing and spacing. */
+/**
+ * A text that identifies the geometry of a graph: its nodes and their sizes, its edges and labels, its
+ * direction, routing and spacing.
+ */
 export function shapeSignature(shape: GraphShape, direction: GraphDirection, style: GraphLayoutStyle = {}): string {
     return [
         direction,
@@ -626,15 +642,15 @@ export function shapeSignature(shape: GraphShape, direction: GraphDirection, sty
     ].join('|')
 }
 
-/** The radius an edge's bends turn on where no theme says otherwise: the base theme's, `--radius` 4.5px. */
+/** The radius of the bends of an edge when no theme sets one. It is for the base theme, with a `--radius` of 4.5px. */
 export const EDGE_BEND = 6
 
-/** The bend radius for a theme's `--radius` in pixels: a third more, so a square theme draws square bends. */
+/** The radius of the bends for a theme's `--radius` in pixels. It is one third larger, so a square theme has square bends. */
 export function bendOf(radius: number): number {
     return Math.max(0, Math.round(radius * (4 / 3) * 10) / 10)
 }
 
-/** The path an elk route is drawn along: straight runs, each bend turned on a small radius. */
+/** The SVG path for a route from elk: straight lines, with a small radius at each bend. */
 export function routedPath(points: readonly GraphPoint[], radius = EDGE_BEND): string {
     const first = points[0]
     const last = points[points.length - 1]
@@ -660,16 +676,15 @@ export function routedPath(points: readonly GraphPoint[], radius = EDGE_BEND): s
     return parts.join(' ')
 }
 
-/** The path a route is drawn along: straight runs between its points. */
+/** The SVG path for a route: straight lines between its points. */
 export function polylinePath(points: readonly GraphPoint[]): string {
     if (points.length < 2) return ''
     return points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${pointAt(point)}`).join(' ')
 }
 
 /**
- * The path a curved route is drawn along. elk answers a spline as a start and runs of three points
- * (two controls and an end), drawn as cubic curves; any other run of points is drawn as a smooth
- * curve through each of them.
+ * The SVG path for a curved route. A spline from elk is a start and groups of three points (two controls and
+ * an end). They become cubic curves. Any other list of points becomes a smooth curve through each point.
  */
 export function splinePath(points: readonly GraphPoint[]): string {
     const first = points[0]
@@ -696,7 +711,7 @@ export function splinePath(points: readonly GraphPoint[]): string {
     return parts.join(' ')
 }
 
-/** The path a route is drawn along in a routing, an orthogonal route's bends turned on `bend`. */
+/** The SVG path for a route with a given routing. `bend` is the radius of the bends of an orthogonal route. */
 export function edgePath(points: readonly GraphPoint[], routing: GraphRouting = 'orthogonal', bend = EDGE_BEND): string {
     if (routing === 'splines') return splinePath(points)
     if (routing === 'polyline') return polylinePath(points)
@@ -704,9 +719,9 @@ export function edgePath(points: readonly GraphPoint[], routing: GraphRouting = 
 }
 
 /**
- * A route between two placed nodes before elk has given one: out of the source's far side and into
- * the target's near side, straight for a polyline, else through two points halfway along, which make
- * a step drawn orthogonal and an S drawn as a spline.
+ * A route between two placed nodes, for use before elk gives one. It leaves the far side of the source and
+ * enters the near side of the target. For a polyline it is a straight line. For the other routings it has two
+ * more points at the middle. They make a step in an orthogonal route and an S in a spline.
  */
 export function roughRoute(
     source: { x: number; y: number; width: number; height: number },
@@ -733,7 +748,7 @@ function pointAt(point: GraphPoint): string {
     return `${String(Math.round(point.x * 10) / 10)} ${String(Math.round(point.y * 10) / 10)}`
 }
 
-/** The middle of a route, by length, which is where a label stands until elk has placed one. */
+/** The middle of a route, by length. A label is there until elk gives its position. */
 export function midpointOf(points: readonly GraphPoint[]): GraphPoint | undefined {
     if (points.length < 2) return points[0]
     const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - (points[index]?.x ?? 0), point.y - (points[index]?.y ?? 0)))
@@ -750,47 +765,59 @@ export function midpointOf(points: readonly GraphPoint[]): GraphPoint | undefine
     return points[points.length - 1]
 }
 
-/** Room left around a fitted graph, as a fraction of the canvas. */
+/** The space around a fitted graph, as a fraction of the canvas. */
 export const FIT_PADDING = 0.12
 
-/** FIT_PADDING as the share of the canvas React Flow leaves on each side, which fits the drawing to the same zoom. */
+/** `FIT_PADDING` as the share of the canvas that React Flow leaves on each side, which fits the drawing at the same zoom. */
 export const FIT_PADDING_SIDE = `${(FIT_PADDING / (2 * (1 + FIT_PADDING))) * 100}%` as `${number}%`
 
-/** A fit never magnifies a graph past its own size, and never shrinks one below a size its words can be read at. */
+/**
+ * The maximum and minimum zoom of a fit. A fit never makes a graph larger than its own size, or smaller than
+ * a size at which its words are legible.
+ */
 export const FIT_MAX_ZOOM = 1
 export const FIT_MIN_ZOOM = 0.75
 
-/** How far a reader may zoom by hand. */
+/** The minimum and maximum zoom that the user can set. */
 export const MIN_ZOOM = 0.25
 export const MAX_ZOOM = 2
 
-/** One press of a zoom button, as a factor. */
+/** The factor of one press of a zoom button. */
 export const ZOOM_STEP = 1.4
 
-/** How long one notch of a filled canvas's wheel holds before the next zooms, so a trackpad's stream is one step. */
+/**
+ * The time in milliseconds after one notch of the wheel of a filled canvas in which no other notch zooms.
+ * Thus the many events of a trackpad make one step.
+ */
 export const GRAPH_WHEEL_STEP_MS = 160
 
-/** How far from the canvas's edge a graph too big to fit at the floor starts, in pixels. */
+/**
+ * The distance from the edge of the canvas to the start of a graph that is too large at the minimum zoom of a
+ * fit. It is in pixels.
+ */
 export const OVERFLOW_MARGIN = 24
 
-/** The ground a fitted frame keeps around its drawing, and the shortest it is drawn. */
+/**
+ * The background space above and below the drawing of a fitted frame together, and the minimum height of the
+ * frame, in pixels.
+ */
 export const FITTED_GROUND = 40
 export const FITTED_MIN_HEIGHT = 120
 
-/** A zoom held between the two bounds a fit is allowed. */
+/** A zoom, limited to the two bounds of a fit. */
 export function fittedZoom(zoom: number, minZoom: number = FIT_MIN_ZOOM): number {
     return Math.min(FIT_MAX_ZOOM, Math.max(minZoom, zoom))
 }
 
-/** Below this width a flow reads top to bottom, so its later steps stay on a phone's screen. */
+/** The canvas width in pixels below which a flow runs top to bottom. Thus its later steps stay on the screen of a phone. */
 export const NARROW_GRAPH = 560
 
-/** The least zoom a narrow canvas goes to so a graph's width fits it, its words still readable. */
+/** The minimum zoom of a narrow canvas to make the width of a graph fit. The words are still legible at this zoom. */
 export const NARROW_FIT_MIN_ZOOM = 0.6
 
 /**
- * The least zoom a fit goes to on a canvas this wide: `minZoom`, or on a narrow canvas with
- * `narrowFit` as little as fits the drawing's width, down to 0.6.
+ * The minimum zoom of a fit on a canvas of this width. It is `minZoom`. On a narrow canvas with `narrowFit`,
+ * it can be lower to fit the width of the drawing, but not below 0.6.
  */
 export function fitFloor(canvasWidth: number, drawingWidth: number, minZoom: number = FIT_MIN_ZOOM, narrowFit = true): number {
     if (!narrowFit || canvasWidth >= NARROW_GRAPH) return minZoom
@@ -799,9 +826,9 @@ export function fitFloor(canvasWidth: number, drawingWidth: number, minZoom: num
 }
 
 /**
- * The least zoom a first fit goes to: `fitFloor`, or under it to `tallFit` for a drawing whose
- * height is what does not fit, when the drawing fits across at the zoom that shows its height (or
- * at `tallFit`, if even that is too short).
+ * The minimum zoom of a first fit. It is `fitFloor`, or a lower zoom down to `tallFit` when the drawing is
+ * too high. The lower zoom applies only when the width of the drawing fits at the zoom that shows its full
+ * height. If that zoom is below `tallFit`, the width must fit at `tallFit`.
  */
 export function fitLeast(
     canvas: { width: number; height: number },
@@ -819,21 +846,21 @@ export function fitLeast(
     return fitsAcross >= tall ? tall : least
 }
 
-/** Where one press of a zoom button lands. */
+/** The zoom after one press of a zoom button. */
 export function steppedZoom(zoom: number, way: 'in' | 'out'): number {
     return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, way === 'in' ? zoom * ZOOM_STEP : zoom / ZOOM_STEP))
 }
 
 /**
- * The factor one wheel event zooms by, where the wheel zooms. A pinch arrives as many small deltas
- * and a mouse wheel as notches of about a hundred pixels; each event is held to 15% either way.
+ * The factor by which one wheel event zooms, where the wheel zooms. A pinch gives many small deltas, and a
+ * mouse wheel gives notches of approximately a hundred pixels. The limit for each event is 15% in or out.
  */
 export function wheelZoomFactor(deltaY: number, deltaMode = 0): number {
     const pixels = deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 400 : deltaY
     return Math.min(1.15, Math.max(1 / 1.15, Math.exp(-pixels * 0.01)))
 }
 
-/** The box a set of placed nodes takes up. */
+/** The box around a set of placed nodes. */
 export function boundsOf(nodes: readonly { x: number; y: number; width: number; height: number }[]): {
     x: number
     y: number
@@ -849,9 +876,9 @@ export function boundsOf(nodes: readonly { x: number; y: number; width: number; 
 }
 
 /**
- * How tall a fitted frame is at the width it has: the drawing, its edges' bends included, at the
- * zoom a fit with the same floor would settle at, with its ground above and below, the same however
- * tall the drawing is.
+ * The height of a fitted frame at its available width. It is the height of the drawing, with the bends of its
+ * edges, at the zoom of a fit with the same minimum. The background space above and below is added, and does
+ * not change with the height of the drawing.
  */
 export function fittedHeight(
     drawing: { width: number; height: number },
@@ -864,7 +891,7 @@ export function fittedHeight(
     return Math.max(FITTED_MIN_HEIGHT, Math.ceil(drawing.height * zoom + FITTED_GROUND))
 }
 
-/** A pan and a zoom, as React Flow holds them. */
+/** A pan and a zoom, as React Flow stores them. */
 export interface GraphView {
     x: number
     y: number
@@ -872,8 +899,8 @@ export interface GraphView {
 }
 
 /**
- * A fitted view with whatever does not fit hung off the far edges: on an axis the drawing fits, it
- * stays centered; on one it does not, the graph's start stands at the margin.
+ * A fitted view in which the part that does not fit continues past the far edges. On an axis where the
+ * drawing fits, it stays centered. On an axis where it does not fit, the start of the graph is at the margin.
  */
 export function startOfOverflow(
     view: GraphView,

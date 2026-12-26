@@ -1,7 +1,7 @@
 import type { WordsPart, WordMessages } from '../lib/words'
 import type { DiffLine, DiffRow, DiffViewWords } from './DiffView'
 
-/** The lines that turn `before` into `after`, by the longest run of lines the two share. */
+/** The lines that change `before` into `after`, from the longest sequence of lines that the two share. */
 export function diffLines(before: string, after: string): DiffLine[] {
     const a = before === '' ? [] : before.replace(/\n$/, '').split('\n')
     const b = after === '' ? [] : after.replace(/\n$/, '').split('\n')
@@ -36,9 +36,10 @@ export function diffLines(before: string, after: string): DiffLine[] {
 }
 
 /**
- * The rows of a diff with the unchanged lines more than `context` lines from any change folded, a
- * run of them into one row that names where it starts and how many it holds. A run in `opened`,
- * by its start, is drawn whole, and a run of one line is drawn, since its row would take the same room.
+ * The rows of a diff, with the unchanged lines that are more than `context` lines from any change
+ * folded. Each sequence of such lines is one row, which gives its start and its number of lines. A
+ * sequence in `opened`, by its start, shows in full. A sequence of one line also shows, because its row
+ * would take the same space.
  */
 export function foldDiff(lines: readonly DiffLine[], context = 3, opened: ReadonlySet<number> = new Set()): DiffRow[] {
     const reach = Math.max(0, context)

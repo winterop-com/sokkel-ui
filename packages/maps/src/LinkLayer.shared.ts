@@ -31,7 +31,10 @@ export const LINK_MESSAGES: WordMessages<LinkWords> = {
     measured: '{distance} · {bearing}',
 }
 
-/** A measure chip's box, standing 8 above its link's middle: about seven pixels a letter of the xs text, and its padding. */
+/**
+ * The box of a measure chip, 8 pixels above the middle of its link. The width is approximately seven pixels
+ * for each letter of the xs text, and the padding.
+ */
 export const measureBox = (point: RenderedPoint): PixelBox => {
     const half = (point.text.length * 7 + 12) / 2
     return [point.x - half, point.y - 28, point.x + half, point.y - 8]
@@ -45,7 +48,7 @@ const MOST_STEPS = 64
 const readable = (position: readonly number[]) =>
     position.length >= 2 && Number.isFinite(position[0]) && Number.isFinite(position[1]) && Math.abs(position[1]) <= 90
 
-/** What a link measures and where its middle is: along the great circle, or along the straight line on the map. */
+/** The length and bearing of a link and its middle, along the great circle or along the straight line on the map. */
 export function linkMeasure(
     from: LngLat,
     to: LngLat,
@@ -55,17 +58,20 @@ export function linkMeasure(
     return { meters: distance(from, to), bearing: bearing(from, to), middle: greatCircle(from, to, 2)[1] }
 }
 
-/** The positions a link is drawn through: its two ends when straight, or enough of its great circle that it curves smoothly. */
+/**
+ * The positions for the line of a link. They are its two ends when it is straight, or sufficient points of
+ * its great circle for a smooth curve.
+ */
 export function linkLine(from: LngLat, to: LngLat, path: LinkPath = 'great-circle'): LngLat[] {
     if (path === 'straight') return [from, to]
     const steps = Math.min(MOST_STEPS, Math.max(1, Math.ceil(distance(from, to) / STEP)))
     return steps === 1 ? [from, to] : greatCircle(from, to, steps)
 }
 
-/** How high an arc rises at its middle, as a share of the link's length on the map, when `arc` is true. */
+/** The height of an arc at its middle when `arc` is true, as a share of the link's length on the map. */
 export const ARC_HEIGHT = 0.2
 
-/** The fewest steps an arc is drawn in, so it curves smoothly however short the link. */
+/** The minimum number of steps in an arc, so that a short link also has a smooth curve. */
 export const ARC_STEPS = 32
 
 const radians = (value: number) => (value * Math.PI) / 180
@@ -78,9 +84,9 @@ const stretched = (lat: number) => degrees(Math.log(Math.tan(Math.PI / 4 + radia
 const unstretched = (y: number) => Math.max(-85, Math.min(85, degrees(2 * Math.atan(Math.exp(radians(y))) - Math.PI / 2)))
 
 /**
- * A line lifted into an arc: each position moved off the line between its ends, on the map, by
- * `height` of that line's length at the middle and less toward the ends (a half sine), to the
- * north side of it, or to its west where it runs due north or south.
+ * A line changed into an arc. Each position between the ends moves away from the line, on the map. At the
+ * middle, the distance is `height` of the line's length, and it decreases toward the ends (a half sine). The
+ * arc is on the north side of the line. For a line that runs exactly north or south, it is on the west side.
  */
 export function arcLine(line: readonly LngLat[], height: number = ARC_HEIGHT): LngLat[] {
     if (line.length < 2 || height === 0) return [...line]
@@ -114,10 +120,10 @@ function arcBase(from: LngLat, to: LngLat, path: LinkPath): LngLat[] {
 }
 
 /**
- * Links made ready to draw, as one line each carrying its tone and whether it is dashed; each link's
- * path, dash and measure its own or the layer's, and with `arc` above 0 each line lifted into an arc
- * that high, its measure then written at the arc's middle. A link whose ends cannot be read is left
- * out and counted.
+ * Prepares links for the map, each as one line that contains its tone and whether it is dashed. The path,
+ * dash and measure of a link are its own, or those of the layer. With `arc` above 0, each line is an arc of
+ * that height, and its measure is at the middle of the arc. The result does not include a link whose ends are
+ * not readable, but counts it.
  */
 export function linkData(
     links: readonly MapLink[],
@@ -184,14 +190,17 @@ export function linkData(
     }
 }
 
-/** How busy a link is unless it says. */
+/** The default rate of a link. */
 export const DEFAULT_RATE = 0.5
 
 /**
- * Each link as a strip of quads for the flow, one for each step of its line, every vertex carrying
- * the step's two ends on the Mercator square, which end and side of the strip it is, how far along
- * the link it stands (0 at `from`, 1 at `to`), the link's rate, its tone and its own start; positions
- * are offsets from the mesh's origin.
+ * Each link as a strip of quads for the flow, with one quad for each step of its line. The positions are
+ * offsets from the origin of the mesh. Each vertex contains:
+ *
+ * - the two ends of the step on the Mercator square
+ * - the end and the side of the strip on which it is
+ * - its position along the link (0 at `from`, 1 at `to`)
+ * - the link's rate and tone, and its own start
  */
 export function flowMesh(lines: readonly Feature<LineString>[], rates: ReadonlyMap<string, number>): GlMesh {
     const vertices: number[] = []
@@ -220,8 +229,11 @@ export function flowMesh(lines: readonly Feature<LineString>[], rates: ReadonlyM
     return relativeMesh(vertices, 10, [0, 2], indices)
 }
 
-/** How much of the layer's opacity a line keeps under a flow, unless it is under the pointer or selected. */
-/** How much wider than its line a link's flow strip is, in pixels. */
+/** The number of pixels by which the flow strip of a link is wider than its line. */
 export const FLOW_WIDTH = 3
 
+/**
+ * The share of the layer's opacity that a line has below a flow. A line below the pointer and a selected line
+ * have the full opacity.
+ */
 export const FLOW_LINE = 0.3

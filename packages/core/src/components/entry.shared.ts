@@ -2,7 +2,7 @@
 export const FRAME_BUTTON =
     'flex size-(--density-control-xs) shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-disabled data-popup-open:bg-hover'
 
-/** How big a typed field is drawn: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+/** The size of a typed field: `md` in a form, `sm` and `xs` in a dense row, such as a row of an inspector. */
 export type FieldSize = 'xs' | 'sm' | 'md'
 
 /** A typed field's frame at each size: its height, inset and text; `md` and `sm` grow to a finger's height on a phone. */

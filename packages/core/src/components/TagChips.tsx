@@ -13,11 +13,14 @@ import { TAG_CHIPS_PART, fitCount } from './TagChips.shared'
 export { TAG_CHIPS_MESSAGES, TAG_CHIPS_PART, TAG_CHIPS_WORDS, fitCount } from './TagChips.shared'
 
 export interface TagChipsWords {
-    /** The chip that stands for the tags left out, given how many. */
+    /** The chip for the tags that do not show. It gets their number. */
     more: (count: number) => string
-    /** A tag's name and tooltip where a press does more than its words say ("Filter by harbor"). */
+    /** The name and tooltip of a tag where a press does more than its words tell ("Filter by harbor"). */
     select?: (tag: string) => string
-    /** The name of the chip that stands for the tags left out, given how many and their names listed in the locale, so it says which they are. */
+    /**
+     * The name of the chip for the tags that do not show. It gets their number and a list of their
+     * names in the locale, so that the name tells which tags they are.
+     */
     rest: (count: number, tags: string) => string
 }
 
@@ -30,22 +33,23 @@ const GAP = 4
 export interface TagChipsProps {
     tags: readonly string[]
     max?: number
-    /** `secondary` draws each tag on a faint wash, `outline` in a hairline edge. */
+    /** `secondary` puts each tag on a light tint, and `outline` gives it a thin edge. */
     variant?: 'secondary' | 'outline'
-    /** The tags in the code face, as a chip's `mono`; on by default. */
+    /** Shows the tags in the code face, as `mono` of a chip. The default is true. */
     mono?: boolean
     /**
-     * Makes each tag a button, pressed to open or filter by it, and the +N chip a menu of the tags
-     * left out, each pressed the same way. The presses stop there, so a row around the tags is not
-     * pressed too.
+     * Makes each tag a button that opens the tag or filters by it. The +N chip becomes a menu of the
+     * other tags, which do the same on a press. The press events stop there, so that a row around
+     * the tags does not get them.
      */
     onSelect?: (tag: string, index: number) => void
     /**
-     * Makes each tag a link to the address it gives, drawn through the app's `LinkProvider`, and the
-     * +N chip a menu of the tags left out as links, so a modified or middle click opens one in a new
-     * tab. A tag it gives no address for falls back to `onSelect`. As with `Chip`'s `href`, a press
-     * stops at the link, so an app that routes from a click listener on the document routes these
-     * through a `LinkProvider`.
+     * Makes each tag a link to the address that this returns, through the app's `LinkProvider`. The
+     * +N chip becomes a menu with the other tags as links, so that a modified or middle click opens
+     * one in a new tab. A tag without an address uses `onSelect`.
+     *
+     * As for `href` of `Chip`, a press stops at the link. Thus an app that routes from a click
+     * listener on the document must route these links through a `LinkProvider`.
      */
     href?: (tag: string, index: number) => string | undefined
     className?: string
@@ -53,13 +57,17 @@ export interface TagChipsProps {
 }
 
 /**
- * A row of tags as chips that shows as many as fit the room it is given and a +N chip for the
- * rest, named by the tags it stands for and saying them on hover and focus. It takes the width
- * left in the row it sits in, so it goes beside a title or a name, and measures its chips again
- * whenever that width changes. In a `DataTable` cell it fits its column's room, and on a stacked
- * card it wraps onto more lines and shows every tag. `max` caps how many show even when more would
- * fit. With `onSelect` each tag is a button and the +N chip opens a menu of the rest, drawn as
- * chips and each one pressable as the shown tags are; with `href` each is a link instead.
+ * A row of tags as chips. It shows as many as fit its space, and a +N chip for the others. The name
+ * of the +N chip lists its tags, and they show on hover and focus.
+ *
+ * The row takes the remaining width of the row that contains it, so it can be beside a title or a
+ * name. It measures its chips again when that width changes. In a cell of a `DataTable`, it fits the
+ * space of its column. On a card, it wraps onto more lines and shows every tag. `max` limits the
+ * number of shown tags, also when more would fit.
+ *
+ * With `onSelect`, each tag is a button, and the +N chip opens a menu with the others. They are
+ * chips there too, and the user can press them in the same way. With `href`, each one is a link
+ * instead.
  */
 export function TagChips({ tags, max, variant = 'secondary', mono = true, onSelect, href, className, words: given }: TagChipsProps) {
     const words = useWords(TAG_CHIPS_PART, given)

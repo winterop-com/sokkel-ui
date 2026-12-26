@@ -5,10 +5,13 @@ import { FACE_CLASS, measureByCharacters } from './measure.shared'
 
 export { FACE_CLASS, measureByCharacters } from './measure.shared'
 
-/** The faces a node's words are set in: its title in the sans or the code face, its small line in the code face, and a fan-out's notes in the small sans. */
+/**
+ * The faces for the words of a node. Its title is in the sans face or the code face, and its small line is in
+ * the code face. The notes of a fan-out are in the small sans face.
+ */
 export type TextFace = 'title' | 'title-mono' | 'small-mono' | 'small'
 
-/** How wide a run of text is drawn in one face, in pixels. */
+/** Gives the width of a text in one face, in pixels. */
 export type Measure = (text: string, face: TextFace) => number
 
 /** The font shorthand each face resolves to on this page, read from a probe drawn with its classes. */
@@ -46,8 +49,8 @@ function fontMeasure(): Measure {
 }
 
 /**
- * The measure a graph sizes its nodes with, and whether it is final: the characters' until every
- * face has loaded, then the fonts'.
+ * The measure with which a graph sizes its nodes, and whether it is final. It uses the number of characters
+ * until every face has loaded, and then the fonts.
  */
 export function useMeasure(): { measure: Measure; ready: boolean } {
     const [measure, setMeasure] = useState<Measure | null>(null)

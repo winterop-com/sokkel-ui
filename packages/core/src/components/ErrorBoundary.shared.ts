@@ -1,7 +1,7 @@
 import type { WordsPart } from '../lib/words'
 import type { ErrorBoundaryWords } from './ErrorBoundary'
 
-/** A caught failure's own words in English. */
+/** The words of a caught failure in English. */
 export const ERROR_BOUNDARY_WORDS: ErrorBoundaryWords = {
     heading: 'This page could not be drawn',
     retry: 'Try again',

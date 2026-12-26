@@ -11,28 +11,31 @@ export type { ArtworkCover, ArtworkHue, ArtworkMotif } from './cover-seed'
 export type { MediaSessionDrawing } from './media-session'
 
 export interface ArtworkProps {
-    /** The picture's address. The drawn cover shows until it has loaded, and stays when it fails. */
+    /** The address of the picture. The drawn cover shows until the picture has loaded, and stays if the picture fails. */
     src?: string
-    /** What the picture shows, for a screen reader; without it the artwork is hidden from one, as the title beside it says what it is. */
+    /**
+     * The description of the picture, for a screen reader. Without it, the artwork is hidden from a screen
+     * reader, because the title beside it gives the same information.
+     */
     alt?: string
-    /** The motif and the two hues to draw. Without it they are chosen from `seed`. */
+    /** The motif and the two hues of the drawn cover. Without it, they come from `seed`. */
     cover?: ArtworkCover
     /**
-     * A stable id the drawn cover is chosen from, such as the record's id: the same seed wears the
-     * same cover everywhere and in every session, and a grid of records without pictures does not
-     * look all alike.
+     * A stable id that sets the drawn cover, such as the id of the record. The same seed gives the same cover
+     * everywhere and in every session. Thus the records without pictures in a grid do not all look the same.
      */
     seed?: string
-    /** Drawn for a wide frame, as a video's, rather than a square. */
+    /** Draws the cover for a wide frame, such as that of a video, and not for a square. */
     wide?: boolean
     className?: string
 }
 
 /**
- * A record's cover: its picture, or a cover drawn in the theme's hues, a gradient between two with
- * one motif over it, chosen from a stable `seed` unless `cover` names it. A picture takes the drawn
- * cover's place only once it has loaded, so nothing moves while it loads and a broken one never
- * shows. It fills whatever box it is placed in.
+ * The cover of a record: its picture, or a drawn cover in the hues of the theme. A drawn cover is a gradient
+ * between two hues with one motif on top. It comes from a stable `seed`, unless `cover` sets it.
+ *
+ * A picture replaces the drawn cover only after it has loaded. Thus nothing moves while it loads, and a
+ * broken picture never shows. The artwork fills the box that contains it.
  */
 export function Artwork({ src, alt, cover, seed = '', wide = false, className }: ArtworkProps) {
     const id = useId()

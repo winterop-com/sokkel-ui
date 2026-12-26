@@ -28,7 +28,7 @@ export const DUE_TEXT_MESSAGES: WordMessages<DueTextWords> = {
     expiryTitle: '{state, select, overdue {Expired {date, date, ::EEEEMMMMdyyyy}} other {Expires {date, date, ::EEEEMMMMdyyyy}}}',
 }
 
-/** Where `date` falls against `now`: before today is overdue, today up to `nearDays` ahead is near. */
+/** Where `date` is compared with `now`. A date before today is overdue. A date from today up to `nearDays` ahead is near. */
 export function dueState(date: Date, now: Date, nearDays = 0): DueState {
     const days = differenceInCalendarDays(date, now)
     if (days < 0) return 'overdue'

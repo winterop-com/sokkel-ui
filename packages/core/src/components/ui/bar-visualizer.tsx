@@ -10,22 +10,22 @@ import { BAR_VISUALIZER_PART } from './bar-visualizer.shared'
 
 export { BAR_VISUALIZER_PART, BAR_VISUALIZER_WORDS } from './bar-visualizer.shared'
 
-/** Where a voice exchange stands: the bars listen while someone speaks or is heard, and rest otherwise. */
+/** The state of a voice conversation. The bars react to the sound while someone speaks or is heard, and rest in other states. */
 export type AgentState = 'connecting' | 'initializing' | 'listening' | 'speaking' | 'thinking'
 
 export interface BarVisualizerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-    /** Voice assistant state: connecting, initializing and thinking hold the bars at rest in the quiet ink. */
+    /** The state of the voice assistant. In connecting, initializing and thinking, the bars rest in the muted color. */
     state?: AgentState
-    /** Number of bars to display. */
+    /** The number of bars. */
     barCount?: number
-    /** What to listen to: a live stream such as a microphone's, or a media element that plays. */
+    /** The sound source: a live stream such as that of a microphone, or a media element that plays. */
     source?: SoundSource | null
-    /** The least and most a bar stands, as a percentage of the height. */
+    /** The minimum and maximum height of a bar, as a percentage of the full height. */
     minHeight?: number
     maxHeight?: number
-    /** Stand the bars about the middle instead of on the floor. */
+    /** Puts the bars around the middle and not on the bottom. */
     centerAlign?: boolean
-    /** What the bars are called, for a screen reader. */
+    /** The name of the bars for a screen reader. */
     label?: string
 }
 
@@ -34,15 +34,15 @@ const VOICE_BAR = 12
 
 const RESTING: readonly (AgentState | undefined)[] = ['connecting', 'initializing', 'thinking']
 
-/** The words a voice level says; `label` gives its own. */
+/** The words of the voice level. `label` replaces them. */
 export interface BarVisualizerWords {
     label: string
 }
 
 /**
- * The level bars a voice input draws while it listens, in a muted well by default. Drawn by
- * `SoundVisualizer` as a spectrum over a voice's frequencies, so a microphone and a playing element
- * are read the same way.
+ * Level bars for a voice input while it listens, on a muted background by default.
+ * `SoundVisualizer` draws them as a spectrum of the frequencies of a voice, so that a microphone
+ * and a playing element look the same.
  */
 export function BarVisualizer({
     state,

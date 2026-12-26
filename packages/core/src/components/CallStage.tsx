@@ -10,21 +10,21 @@ import { CALL_STAGE_PART } from './CallStage.shared'
 export { CALL_STAGE_PART, CALL_STAGE_WORDS } from './CallStage.shared'
 
 export interface CallStageWords {
-    /** The filled stage's name, said when it takes focus to scroll its tiles. */
+    /** The name of the filled stage, which a screen reader says when the stage gets the focus to scroll its tiles. */
     label: string
 }
 
 export interface CallStageProps {
-    /** The people on the call, a `CallTile` each, in the order they stand. */
+    /** The people on the call, one `CallTile` each, in their order on the stage. */
     children: ReactNode
-    /** The call bar (`CallBar`), floating over the stage's foot. */
+    /** The call bar (`CallBar`), which floats on top of the bottom of the stage. */
     bar?: ReactNode
-    /** Drawn over the tiles and under the bar, such as captions or a reaction just given. */
+    /** Content on top of the tiles and under the bar, such as captions or a new reaction. */
     overlay?: ReactNode
     /**
-     * Fills its container's height, the tiles scrolling under the bar; the stage then takes focus,
-     * so the arrow keys and the page keys scroll it. Without it the stage is as tall as its tiles
-     * and rounded, as on a page among other content.
+     * Fills the height of its container, and the tiles scroll under the bar. The stage can then have
+     * the focus, so that the arrow keys and the page keys scroll it. Without it, the stage is as
+     * tall as its tiles and has round corners, for a page with other content.
      */
     fill?: boolean
     words?: Partial<CallStageWords>
@@ -32,10 +32,13 @@ export interface CallStageProps {
 }
 
 /**
- * A call's picture: its tiles in two columns for up to four people, three for up to nine and four
- * past that, fewer as the room narrows so no tile gets narrower than a small column (10rem), on the
- * call's dark ground, which wears the dark scheme in either, with the call bar floating 12 above its
- * foot and the bar's height and 12 kept under the last row, so the bar never covers a name.
+ * The picture of a call, with the tiles of the people on the dark ground of the call. There are two
+ * columns for up to four people, three for up to nine, and four for more. A narrow space has fewer
+ * columns, so that no tile is narrower than a small column (10rem). The ground uses the dark scheme
+ * in both schemes.
+ *
+ * The call bar floats 12 above the bottom of the stage. The height of the bar and 12 more stay free
+ * under the last row, so the bar never covers a name.
  */
 export function CallStage({ children, bar, overlay, fill = false, words: given, className }: CallStageProps) {
     const words = useWords(CALL_STAGE_PART, given)

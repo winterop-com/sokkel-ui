@@ -11,7 +11,10 @@ import { SCORE_PART } from './ScoreTable.shared'
 
 export { SCORE_PART, SCORE_WORDS } from './ScoreTable.shared'
 
-/** One column of a scorecard: a period or a measure, with its own scale and writing when it differs from the table's. */
+/**
+ * One column of a scorecard: a period or a measure. It can have its own scale and format, when
+ * these are different from those of the table.
+ */
 export interface ScoreColumn {
     key: string
     label: ReactNode
@@ -19,16 +22,16 @@ export interface ScoreColumn {
     unit?: string
     decimals?: number
     format?: (value: number) => string
-    /** Whether a rise is an improvement in this column, for its trend mark. */
+    /** Whether a higher value is an improvement in this column, for its trend mark. */
     higherIsBetter?: boolean
 }
 
-/** One row of a scorecard: what it scores and its value in each column, by column key. */
+/** One row of a scorecard: its subject, and its value in each column, by column key. */
 export interface ScoreRow {
     key: string
     label: ReactNode
     values: Readonly<Record<string, number | null | undefined>>
-    /** Rows with the same group are listed under one heading, in the order they come. */
+    /** The group of the row. Rows with the same group are below one heading, in their given order. */
     group?: string
 }
 
@@ -50,9 +53,9 @@ export interface ScoreTableProps {
     fill?: 'tint' | 'solid' | 'dot'
     trend?: boolean
     higherIsBetter?: boolean
-    /** The first column's header; the `name` word when omitted. */
+    /** The header of the first column. The default is the word `name`. */
     nameHeader?: ReactNode
-    /** Draws the table in its own bordered, rounded box. */
+    /** Draws the table in its own box with a border and round corners. */
     framed?: boolean
     words?: Partial<ScoreWords>
     className?: string
@@ -61,13 +64,15 @@ export interface ScoreTableProps {
 const known = (value: number | null | undefined): value is number => typeof value === 'number' && Number.isFinite(value)
 
 /**
- * A scorecard: rows of places, teams or jobs against columns of periods or measures, each value
- * colored by the band it falls in on a threshold scale, drawn by `DataTable`. The scale is the
- * table's, or a column's own when its measure reads differently. `fill` tints the cell, fills it
- * solid, or puts a dot beside the value. `trend` marks each value up or down against the column
- * before it, inked by whether that is an improvement. Rows with a `group` gather under its head.
- * The first column stays put while a narrow box scrolls the rest. `framed={false}` drops the
- * table's own border, for a table filling a panel that frames it.
+ * A scorecard, with rows of places, teams or jobs and columns of periods or measures. The color of
+ * each value comes from its band on a threshold scale. The scale is that of the table, or of a
+ * column when its measure needs another one. `fill` gives the cell a tint or a solid color, or puts
+ * a dot beside the value. `trend` marks each value as up or down from the column before it, in the
+ * ink for an improvement or for the opposite.
+ *
+ * Rows with a `group` are together below its head. The first column stays in place while the others
+ * scroll in a narrow box. `framed={false}` removes the border of the table, for a table that fills
+ * a panel with a frame. `DataTable` draws the table.
  */
 export function ScoreTable({
     columns,

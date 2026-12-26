@@ -13,13 +13,13 @@ export { SHORTCUTS_DIALOG_PART, SHORTCUTS_DIALOG_WORDS, applePlatform } from './
 
 export type { Shortcut, ShortcutGroup } from '../lib/shortcut-groups'
 
-/** The words the shortcuts dialog says. */
+/** The words of the shortcuts dialog. */
 export interface ShortcutsDialogWords {
     title: string
-    /** The heading over bound keys that name no group. */
+    /** The heading above the bound keys without a group. */
     general: string
-    /** Between the two keys of a sequence, as G then D. */
-    /** The word between the keys of a sequence; "then" when absent. */
+    /** The word between the two keys of a sequence, as in G then D. */
+    /** The word between the keys of a sequence. The default is "then". */
     sequence?: string
 }
 
@@ -28,19 +28,21 @@ const NONE: readonly ShortcutGroup[] = []
 export interface ShortcutsDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
-    /** Shortcuts the app answers itself, listed after the bound ones. */
+    /** Shortcuts that the app itself handles, in the list after the bound ones. */
     groups?: readonly ShortcutGroup[]
     words?: Partial<ShortcutsDialogWords>
 }
 
 /**
- * Every keyboard shortcut, grouped, each with its keys drawn as keys: the keys bound with
- * `useShortcuts` (in the nearest `Shell`, or the page's) that have a label, written as this device
- * writes them, then the `groups` given for keys the app answers itself. Groups of one title are one.
- * A shortcut is known by its id and keys together: one of the app's on the same id as a bound one
- * but other keys is listed beside it, and one on the same id and keys is listed once, in the app's words.
- * A sequence is drawn as its first keys, the word `sequence` (then), and its second keys.
- * `Shell` holds one, opened on `?` and from the account menu, when given `shortcuts`.
+ * Every keyboard shortcut, in groups, with its keys shown as key caps. The dialog first lists the keys
+ * with a label from `useShortcuts` (in the nearest `Shell`, or on the page), in the form for this device.
+ * After them are the `groups` for keys that the app itself handles. Groups with the same title become one
+ * group.
+ *
+ * The id and the keys together identify a shortcut. If an app's shortcut has the id of a bound one but
+ * other keys, the dialog lists both. If the id and the keys are the same, it lists one, in the app's
+ * words. A sequence shows as its first keys, the word `sequence` (then), and its second keys. With
+ * `shortcuts`, `Shell` has this dialog, and `?` and the account menu open it.
  */
 export function ShortcutsDialog({ open, onOpenChange, groups = NONE, words: given }: ShortcutsDialogProps) {
     const words = useWords(SHORTCUTS_DIALOG_PART, given)

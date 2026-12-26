@@ -10,7 +10,7 @@
  */
 import type { LonLat } from './track'
 
-/** The Earth's mean radius in meters (IUGG), which the great-circle functions take as the sphere's. */
+/** The mean radius of the Earth in meters (IUGG). The great-circle functions use it as the radius of the sphere. */
 export const EARTH_RADIUS = 6371008.8
 
 const RADIANS = Math.PI / 180
@@ -29,7 +29,7 @@ export function distance(from: LonLat, to: LonLat, radius = EARTH_RADIUS): numbe
     return 2 * radius * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-/** The bearing to set out on from one point to reach another along a great circle, in degrees from true north. */
+/** The start bearing from one point to another along a great circle, in degrees from true north. */
 export function bearing(from: LonLat, to: LonLat): number {
     const φ1 = from[1] * RADIANS
     const φ2 = to[1] * RADIANS
@@ -39,7 +39,7 @@ export function bearing(from: LonLat, to: LonLat): number {
     return circle(Math.atan2(y, x) * DEGREES)
 }
 
-/** Where a great circle leads from a point after a distance in meters on a bearing in degrees. */
+/** The point on a great circle at a distance in meters from a point, on a bearing in degrees. */
 export function destination(from: LonLat, bearingDegrees: number, meters: number, radius = EARTH_RADIUS): LonLat {
     const δ = meters / radius
     const θ = bearingDegrees * RADIANS
@@ -82,24 +82,24 @@ const BANDS = 'CDEFGHJKLMNPQRSTUVWX'
 
 /** A position on the UTM grid. */
 export interface Utm {
-    /** 1 to 60, each 6° of longitude from 180°W, save the exceptions over Norway and Svalbard. */
+    /** The zone, 1 to 60. Each is 6° of longitude from 180°W, with the exceptions in Norway and Svalbard. */
     zone: number
-    /** The latitude band, C to X. */
+    /** The latitude band, from C to X. */
     band: string
     hemisphere: 'N' | 'S'
-    /** Meters east, 500 000 on the zone's central meridian. */
+    /** The easting in meters. It is 500 000 on the central meridian of the zone. */
     easting: number
-    /** Meters north of the equator, or of 10 000 km south of it in the southern hemisphere. */
+    /** The northing in meters from the equator. In the southern hemisphere, it is from a line 10 000 km south of the equator. */
     northing: number
 }
 
-/** The latitude band of a latitude, or undefined outside 80°S to 84°N. */
+/** The latitude band of a latitude. It is undefined outside 80°S to 84°N. */
 export function latitudeBand(lat: number): string | undefined {
     if (!(lat >= -80 && lat <= 84)) return undefined
     return BANDS[Math.min(19, Math.floor((lat + 80) / 8))]
 }
 
-/** The UTM zone of a point, with the exceptions over western Norway and Svalbard. */
+/** The UTM zone of a point, with the exceptions in western Norway and Svalbard. */
 export function utmZone(point: LonLat): number {
     const [lon, lat] = point
     const wrapped = lon === 180 ? 180 : ((((lon + 180) % 360) + 360) % 360) - 180
@@ -114,7 +114,7 @@ export function utmZone(point: LonLat): number {
     return zone
 }
 
-/** A point on the UTM grid, in its own zone or the one given; undefined outside 80°S to 84°N. */
+/** A point on the UTM grid, in its own zone or the given zone. It is undefined outside 80°S to 84°N. */
 export function toUtm(point: LonLat, zone = utmZone(point)): Utm | undefined {
     const [lon, lat] = point
     const band = latitudeBand(lat)
@@ -145,7 +145,7 @@ export function toUtm(point: LonLat, zone = utmZone(point)): Utm | undefined {
     }
 }
 
-/** A UTM position as a point; the band is not needed, only the zone and the hemisphere. */
+/** Changes a UTM position into a point. Only the zone and the hemisphere are necessary, and not the band. */
 export function fromUtm(utm: Pick<Utm, 'zone' | 'hemisphere' | 'easting' | 'northing'>): LonLat {
     const ξ = (utm.northing - (utm.hemisphere === 'S' ? FALSE_NORTHING : 0)) / (K0 * RECTIFYING)
     const η = (utm.easting - FALSE_EASTING) / (K0 * RECTIFYING)
@@ -170,7 +170,7 @@ export function fromUtm(utm: Pick<Utm, 'zone' | 'hemisphere' | 'easting' | 'nort
     return [((((lon + 540) % 360) + 360) % 360) - 180, Math.atan(τ) * DEGREES]
 }
 
-/** A UTM position as people write it, to the meter: `32V 597190 6643097`. */
+/** The usual text of a UTM position, to the meter: `32V 597190 6643097`. */
 export function formatUtm(utm: Utm): string {
     return `${String(utm.zone)}${utm.band} ${String(Math.floor(utm.easting))} ${String(Math.floor(utm.northing))}`
 }
@@ -183,9 +183,10 @@ const ROWS = 'ABCDEFGHJKLMNPQRSTUV'
 const EDGE = 1e-6
 
 /**
- * A point as an MGRS reference, `32V NM 97190 43097` at the meter, or with fewer digits for a larger
- * square (`digits` per axis, 0 to 5; a reference names the square's south-west corner, so digits are
- * cut, never rounded). Undefined outside 80°S to 84°N.
+ * A point as an MGRS reference, such as `32V NM 97190 43097` to the meter. `digits` is the number of digits
+ * for each axis, 0 to 5, and fewer digits give a larger square. A reference gives the south-west corner of
+ * the square, so the function cuts digits and never rounds them. The result is undefined outside 80°S to
+ * 84°N.
  */
 export function toMgrs(point: LonLat, digits = 5): string | undefined {
     const utm = toUtm(point)
@@ -204,14 +205,14 @@ export function toMgrs(point: LonLat, digits = 5): string | undefined {
 }
 
 export interface MgrsOptions {
-    /** Gives the square's center rather than its south-west corner, which a reference names. */
+    /** Gives the center of the square, and not its south-west corner, which is the point of a reference. */
     center?: boolean
 }
 
 /**
- * An MGRS reference read as a point, with or without spaces and in either case (`32VNM9719043097`):
- * the south-west corner of the square it names, or its center with `center`. Undefined when the text
- * is not a reference, or names a square that does not exist.
+ * Reads an MGRS reference as a point, with or without spaces, and in upper or lower case (`32VNM9719043097`).
+ * The point is the south-west corner of the square, or its center with `center`. The result is undefined when
+ * the text is not a reference, or when there is no such square.
  */
 export function parseMgrs(text: string, options: MgrsOptions = {}): LonLat | undefined {
     const match = /^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d*)$/.exec(text.replace(/\s+/g, '').toUpperCase())

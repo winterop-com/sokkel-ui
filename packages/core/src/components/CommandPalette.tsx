@@ -43,103 +43,112 @@ export {
     PALETTE_SEARCH_WORDS,
 } from './CommandPalette.shared'
 
-/** One thing the palette can do: go somewhere, run an action, open a record. */
+/** One thing that the palette can do: go to a place, run an action or open a record. */
 export interface PaletteCommand {
     id: string
     label: string
     icon?: LucideIcon
-    /** A quiet fact after the label, in words: what the place holds, where it leads. */
+    /** A quiet fact after the label, in words: what the place contains, or where it leads. */
     hint?: string
-    /** An addressable code after the label, in the code face, such as a record's or a job's id. */
+    /** A code after the label, in the code face, such as the id of a record or a job. */
     code?: string
     /**
-     * A quiet summary at the row's end, in the code face and set to the right where the row has
-     * room, such as a count, a size or when it last ran: a fact that need not become a second line.
-     * On a phone it folds under the label; a two-line row draws it at its end in the hint's place.
+     * A quiet summary at the end of the row, in the code face. Examples are a count, a size or the time of
+     * the last run. It is for a fact that does not need a second line. It aligns to the right where the row
+     * has space. On a phone it goes below the label. A row of two lines shows it at its end, in the place of
+     * the hint.
      */
     meta?: string
-    /** Sets `meta` in a status ink in place of the quiet one: a summary saying something is missing, critical. */
+    /**
+     * Puts `meta` in a status ink in place of the quiet one. For example, use critical for a summary that
+     * says that something is missing.
+     */
     metaTone?: PaletteTone
-    /** Sets the label in the code face, for a command named by a code rather than words. */
+    /** Puts the label in the code face, for a command whose name is a code and not words. */
     mono?: boolean
     /**
-     * The keys that run it outside the palette, shown at the row's end, as `keyLabels` writes them;
-     * `bindingKeys` from `lib/keys` gives them, `next` with them, from the binding that runs it.
+     * The keys that run the command outside the palette, at the end of the row, as `keyLabels` writes them.
+     * `bindingKeys` from `lib/keys` gives them from the binding that runs the command, together with `next`.
      */
     keys?: readonly string[]
-    /** The keys of a sequence's second press, drawn after `keys` with the word `sequence` between: G then D. */
+    /** The keys of the second press in a sequence. They show after `keys`, with the word `sequence` between them: G then D. */
     next?: readonly string[]
-    /** More words it is found by, beyond its label; never drawn. */
+    /** More words that find the command, in addition to its label. They never show. */
     keywords?: readonly string[]
     /**
-     * A second line under the label, such as who made it, where it lives or the state it is in. Text
-     * is found by its words too; a node, such as a line with a status dot, is found by `keywords` alone.
+     * A second line below the label, such as who made it, where it is or its state. The search also finds the
+     * words of a text. For a node, such as a line with a status dot, only `keywords` find the command.
      */
     detail?: ReactNode
     /**
-     * Sets the second line, or the hint of a one-line row, in a status ink: a failed run's line
-     * critical, so the palette can stand as a chooser whose rows say their state.
+     * Puts the second line, or the hint of a row with one line, in a status ink, such as critical for a
+     * failed run. Thus the palette can be a chooser whose rows show their state.
      */
     tone?: PaletteTone
     /**
-     * A picture at the row's start in the icon's place: an image's address, or a node that fills
-     * the box, such as a drawn cover. With it or a `detail` the row is two lines tall.
+     * A picture at the start of the row in the place of the icon. It is the address of an image, or a node
+     * that fills the box, such as a drawn cover. With it or a `detail`, the row is two lines tall.
      */
     artwork?: ReactNode
-    /** Draws the artwork round, as a person's picture. */
+    /** Makes the artwork round, as for a person's picture. */
     round?: boolean
-    /** Lists the command dimmed and never runs it, so a list need not be built around it; words say why, in the hint's place. */
+    /**
+     * Shows the command dim and never runs it, so that the app can keep it in the list. Words give the
+     * reason, in the place of the hint.
+     */
     disabled?: boolean | string
     /**
-     * The foot's word for what choosing this row does (Open, Switch, Run), said beside Enter while
-     * the row is chosen; its group's `verb`, then the palette's `open` word, when not given.
+     * The word in the foot for the action of this row (Open, Switch, Run), beside Enter while the row is
+     * active. The default is the `verb` of its group, and then the word `open` of the palette.
      */
     verb?: string
     /**
-     * What the row is, said at its end (Page, Form, Receipt), so a group of mixed things tells them
-     * apart; left out where its group's `kind` already says it.
+     * The type of the row, at its end (Page, Form, Receipt), so that the user can tell the items of a mixed
+     * group apart. The row leaves it out where the `kind` of its group is the same.
      */
     kind?: string
     /**
-     * Runs the command. A promise keeps the palette open, the row busy, until it settles: once it
-     * is fulfilled the palette closes, and a rejection keeps it open with why in a line over its
-     * foot, so a choice the app refuses is said where it was made. The palette hands it a signal
-     * it aborts when it lets the command go before it settles (`PaletteRun`); an app running the
-     * command itself may leave it out.
+     * Runs the command. If it returns a promise, the palette stays open and the row is busy until the promise
+     * settles. When the promise is fulfilled, the palette closes. When it is rejected, the palette stays open
+     * and shows the reason in a line above its foot. Thus the user sees a refused choice at the place where
+     * they made it.
+     *
+     * The palette gives the command a signal (`PaletteRun`). It aborts the signal when it stops waiting
+     * before the promise settles. An app that runs the command itself can leave the signal out.
      */
     onSelect: (run?: PaletteRun) => void | Promise<unknown>
     /**
-     * A second action beside Enter's, run by Tab while the row is active, such as going on with what
-     * was found: the palette stays open, and its foot says the verb beside Tab. On a row without one
+     * A second action beside the one for Enter, which Tab runs while the row is active, such as a next step
+     * with the result. The palette stays open, and its foot shows the verb beside Tab. On a row without it,
      * Tab moves the focus.
      */
     tab?: PaletteTab
 }
 
-/** What Tab does on a palette's active row. */
+/** The action of Tab on the active row of a palette. */
 export interface PaletteTab {
     verb: string
     run: () => void
 }
 
-/** One step of a palette's trail: what was chosen before this list. */
+/** One step in the trail of a palette: what the user chose before this list. */
 export interface PaletteStep {
     label: string
     icon?: LucideIcon
 }
 
-/** What a palette command is handed when it runs. */
+/** What a palette command gets when it runs. */
 export interface PaletteRun {
     /**
-     * Aborted when the palette lets the command go before its promise settles: Stop waiting, or
-     * Escape once it has run `busyRelease`, or the palette closing or going away. The palette
-     * stops nothing itself, so a command that can stop its work listens here, and since the
-     * palette has closed by then, the app says how the work ended (a toast).
+     * Aborted when the palette stops waiting before the promise of the command settles. This occurs on Stop
+     * waiting, on Escape after `busyRelease`, or when the palette closes or unmounts. The palette itself
+     * stops no work, so a command that can stop must listen to this signal. The palette is closed by then, so
+     * the app must show how the work ended (a toast).
      */
     signal: AbortSignal
 }
 
-/** The status inks a command's second line or hint can take. */
+/** The status inks for the second line or the hint of a command. */
 export type PaletteTone = SearchDetailTone
 
 const TONE_INK: Record<PaletteTone, string> = {
@@ -149,99 +158,103 @@ const TONE_INK: Record<PaletteTone, string> = {
     info: 'text-info-ink',
 }
 
-/** Commands under a heading: Go to, Create, Recent. */
+/** Commands below a heading: Go to, Create, Recent. */
 export interface PaletteGroup {
     title: string
     commands: readonly PaletteCommand[]
     /**
-     * Where the group stands among the others: lower first, 0 when not given. At equal rank the
-     * groups keep their order, and in a `Shell` a screen's groups (`useCommands`) come before the
-     * app's own. Groups of one title are listed as one.
+     * The position of the group among the others, with the lowest first. The default is 0. Groups of equal
+     * rank keep their order. In a `Shell`, the groups of a screen (`useCommands`) then come before those of
+     * the app. Groups with the same title show as one.
      */
     rank?: number
-    /** The foot's word for every row of the group that names no `verb` of its own. */
+    /** The word in the foot for every row of the group that has no `verb` of its own. */
     verb?: string
-    /** What every row of the group is; a row of this `kind` does not say it again. */
+    /** The type of every row in the group. A row with the same `kind` does not show it again. */
     kind?: string
 }
 
 /**
- * The app's own search in the palette: what it finds for the query is listed under the commands,
- * grouped by kind as `Search` lists it, so one box finds both what to do and what there is.
+ * The app's own search in the palette. The results for the query show below the commands, in groups by kind,
+ * as `Search` shows them. Thus one box finds the commands and the content of the app.
  */
 export interface PaletteSearch {
     search: SearchSource
-    /** Opens a result the person chose; the palette closes first. */
+    /** Opens a result that the person chose. The palette closes first. */
     onOpen: (result: SearchResult, group: SearchGroup) => void
-    /** Goes to the full results page for the query; the list ends in a row to it when given. The palette closes first. */
+    /** Goes to the full results page for the query. With it, the list ends in a row that goes there. The palette closes first. */
     onSeeAll?: (query: string) => void
-    /** Characters needed before the search is asked. */
+    /** The minimum number of characters before the search runs. */
     minQuery?: number
-    /** Milliseconds of quiet typing before the search is asked again. */
+    /** The pause in typing before the search runs again, in milliseconds. */
     debounce?: number
     words?: Partial<PaletteSearchWords>
 }
 
-/** The words the palette's search says. */
+/** The words of the search in the palette. */
 export interface PaletteSearchWords {
     searching: string
-    /** Says the search failed, given the message the app's search threw or rejected with. */
+    /** The text when the search failed, from the message that the app's search threw or rejected with. */
     failed: (reason: string) => string
-    /** The row that asks a failed search again. */
+    /** The row that runs a failed search again. */
     retry: string
     /** The row that goes to the full results page for the query. */
     seeAll: (query: string) => string
 }
 
 /**
- * How the palette matches its commands to what is typed. `fuzzy` finds a command by the letters
- * typed in their order, best match first. `terms` wants every word typed in the command's label,
- * keywords, hint, code, second line or group title, and lists a label starting with what is typed
- * first, then a label holding it, then a label holding every word, then the rest. A function scores
- * a command itself: 0 leaves it out, higher comes first. Whichever way, each group lists its best
- * first, and the groups go by their best command, ties in the order given. `given` neither matches
- * nor sorts: the app has done both, by habit or by a search of its own.
+ * How the palette matches its commands to the typed text.
+ *
+ * - `fuzzy` finds a command by the typed letters in their order, with the best match first.
+ * - `terms` needs every typed word in the label, keywords, hint, code, second line or group title of the
+ *   command. A label that starts with the typed text is first. Then come a label that contains it, a label
+ *   that contains every word, and the others.
+ * - A function gives each command a score. A score of 0 leaves the command out, and a higher score comes
+ *   first.
+ * - `given` does not match or sort. The app does both, for example by habit or with its own search.
+ *
+ * With the first three, each group shows its best command first. The groups are in the order of their best
+ * commands, and equal groups keep the given order.
  */
 export type PaletteFilter = 'fuzzy' | 'terms' | 'given' | ((command: PaletteCommand, query: string, group: string) => number)
 
-/** The words the command palette says. */
+/** The words of the command palette. */
 export interface CommandPaletteWords {
     placeholder: string
     empty: string
     title: string
-    /** The button that closes the palette on a touch screen, which has no Escape to press. */
+    /** The button that closes the palette on a touch screen, where there is no Escape key. */
     close: string
-    /** The foot's word before the key that runs the chosen row, when neither the row nor its group names a `verb`. */
+    /** The word in the foot before the key that runs the active row, when the row and its group have no `verb`. */
     open: string
-    /** The foot's word before the keys that open and close the palette. */
+    /** The word in the foot before the keys that open and close the palette. */
     palette: string
-    /** Between the two presses of a row's sequence, as G then D. */
-    /** The word between the keys of a sequence; "then" when absent. */
+    /** The word between the two presses of a key sequence, such as G then D. The default is "then". */
     sequence?: string
-    /** Names the spinner of a row whose command is running. */
+    /** The name of the spinner in a row whose command runs. */
     running: string
-    /** Said where a command was refused with no words of its own. */
+    /** The text when a command is refused without a message of its own. */
     refused: string
-    /** The row that closes the palette once a command has run past `busyRelease`, letting it settle on its own. */
+    /** The row that closes the palette after a command runs longer than `busyRelease`. The command then settles on its own. */
     stopWaiting: string
 }
 
-/** The strip along the palette's foot: the app's mark and name at its start, the keys at its end. */
+/** The strip along the foot of the palette, with the app's mark and name at its start and the keys at its end. */
 export interface PaletteFoot {
-    /** The app's mark, drawn at the size of an icon. */
+    /** The app's mark, at the size of an icon. */
     mark?: ReactNode
     /** The app's name beside its mark. */
     name?: string
     /**
-     * The keys that open the palette, as `keyLabels` writes them; ⌘K or Ctrl K when not given, and
-     * none with `inPage`, which nothing opens unless the app says what does.
+     * The keys that open the palette, as `keyLabels` writes them. The default is ⌘K or Ctrl K. With `inPage`
+     * there is no default, because no key opens the palette unless the app adds one.
      */
     keys?: readonly string[]
-    /** The app's own keys and what they do, said before the active row's verb. */
+    /** The app's own keys and their actions, before the verb of the active row. */
     hints?: readonly PaletteHint[]
 }
 
-/** A key of the app's own that the palette's foot says: what it does, and the key as `keyLabels` writes it. */
+/** One of the app's own keys in the foot of the palette: its action, and the key as `keyLabels` writes it. */
 export interface PaletteHint {
     label: string
     keys: readonly string[]
@@ -256,7 +269,7 @@ const ROW = 'px-(--palette-row-inset-x) py-(--palette-row-inset-y)'
 /** A row's quiet words take the highlight's ink while it is the active row, as every list of choices does. */
 const QUIET = 'text-muted-foreground group-data-selected/command-item:text-accent-foreground'
 
-/** How wide the palette is from `md` up, as a dialog's widths are: `sm` by default. */
+/** The width of the palette from `md` up, with the same names as the widths of a dialog. The default is `sm`. */
 export type PaletteWidth = 'sm' | 'md' | 'lg'
 
 const WIDTH: Record<PaletteWidth, string> = { sm: 'md:max-w-sm', md: 'md:max-w-lg', lg: 'md:max-w-2xl' }
@@ -265,116 +278,132 @@ export interface CommandPaletteProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     groups: readonly PaletteGroup[]
-    /** The app's search, whose results are listed under the commands. */
+    /** The app's search. Its results show below the commands. */
     search?: PaletteSearch
-    /** What the search holds, held by the app, which hears each change through `onQueryChange`. */
+    /** The text in the search, when the app controls it with `onQueryChange`. */
     query?: string
-    /** What the search holds each time the palette opens. */
+    /** The text in the search each time the palette opens. */
     defaultQuery?: string
-    /** Hears the words in the search as they change, Escape's emptying included. */
+    /** Called when the text in the search changes, also when Escape clears it. */
     onQueryChange?: (query: string) => void
-    /** The command, by its id, that is active until the reader moves, in place of the first. */
+    /** The id of the command that is active until the user moves. The default is the first one. */
     defaultActive?: string
     /**
-     * Hears which command is active, by its id, at first and as it moves by key, pointer or query,
-     * or which of the app's results, by its own; nothing where neither is: to try a theme on, or to
-     * show what a row holds.
+     * Called with the id of the active command or of the active search result. The palette calls it at the
+     * start, and when the active row changes by a key, the pointer or the query. The id is undefined when no
+     * row is active. Use it, for example, to preview a theme or to show the content of a row.
      */
     onActiveChange?: (id: string | undefined) => void
     /**
-     * Draws the palette in the page, filling the room it is given, with no box, shade or edge: a
-     * launcher's window. The search is the page's head. Choosing a row closes nothing, as the command
-     * says itself what happens to the window. Escape empties the search, then goes a step back in the
-     * `trail` (`onBack`), then asks to close (`onOpenChange`). Ctrl+N and Ctrl+P move the active row
-     * too, and Mod+K, with every other key the palette has no use for, is the app's.
+     * Draws the palette in the page, for the window of a launcher. It fills its space, with no box, shade or
+     * edge, and the search is the head of the page. A choice closes nothing, because the command itself
+     * decides what happens to the window.
+     *
+     * Escape first clears the search, then goes one step back in the `trail` (`onBack`), then asks to close
+     * (`onOpenChange`). Ctrl+N and Ctrl+P also move the active row. The app gets Mod+K and every other key
+     * that the palette does not use.
      */
     inPage?: boolean
-    /** What was chosen before this list, first to last, a chip a step over it. */
+    /** What the user chose before this list, from first to last. Each step is a chip above the list. */
     trail?: readonly PaletteStep[]
-    /** What the trail has come to, under it: a line of text, a picture. */
+    /** The result of the trail up to now, below it: a line of text or a picture. */
     trailDetail?: ReactNode
-    /** Backspace in an empty search, and with `inPage` Escape there while a trail stands: the app takes a step off. */
+    /**
+     * Called on Backspace in an empty search. With `inPage`, Escape in an empty search with a trail also
+     * calls it. The app must remove one step.
+     */
     onBack?: () => void
     /**
-     * With `inPage`, hears how tall in px the palette would stand with every row in sight, for a window
-     * that grows and shrinks with what it holds.
+     * With `inPage`, called with the height in px that shows every row of the palette. Use it for a window
+     * that grows and shrinks with its content.
      */
     onHeight?: (height: number) => void
-    /** With `inPage`, draws the search alone: a launcher that shows no row before it is asked for one. */
+    /** With `inPage`, shows only the search, for a launcher that shows no row until the user asks for one. */
     folded?: boolean
-    /** While `folded`, an arrow, Enter or Tab asks for the rest (`false`) and does nothing else. */
+    /** Called with `false` while `folded`, when an arrow, Enter or Tab asks for the rest. The key does nothing else. */
     onFoldedChange?: (folded: boolean) => void
-    /** The app's mark in the search icon's place, drawn at the size of an icon. */
+    /** The app's mark in the place of the search icon, at the size of an icon. */
     mark?: ReactNode
-    /** The app is at work on what was asked: a spinner stands in the mark's place. */
+    /** The app works on the request. A spinner replaces the mark. */
     working?: boolean
-    /** How the commands are matched to what is typed; `fuzzy` when not given. */
+    /** How the palette matches the commands to the typed text. The default is `fuzzy`. */
     filter?: PaletteFilter
     /**
-     * A strip at the palette's foot with the app's mark and name and the keys it answers: Enter to
-     * open the chosen row and the keys that open the palette. A touch screen, which has no keys,
-     * shows its Close button there instead.
+     * A strip at the foot of the palette with the app's mark and name and the keys: Enter to open the active
+     * row, and the keys that open the palette. A touch screen has no keys, so it shows the Close button
+     * there.
      */
     foot?: PaletteFoot
-    /** How wide it is from `md` up: `sm` by default, `md` or `lg` for a chooser whose rows say more. */
+    /** The width from `md` up. The default is `sm`. Use `md` or `lg` for a chooser whose rows contain more text. */
     width?: PaletteWidth
     /**
-     * A line over the search saying what is being chosen, for a palette that stands as a chooser;
-     * a screen reader reads it as the dialog's description, in place of the placeholder.
+     * A line above the search that tells what the user chooses, for a palette that is a chooser. A screen
+     * reader reads it as the description of the dialog, in place of the placeholder.
      */
     description?: string
-    /** Lets each row's label, hint and code wrap onto more lines rather than end in an ellipsis. */
+    /** Lets the label, hint and code of each row wrap onto more lines. Without it, they end in an ellipsis. */
     wrap?: boolean
     /**
-     * How long, in ms, a running command holds the palette before a Stop waiting row appears and
-     * Escape lets the palette go again: the `busy-release` token's 5000 by default.
+     * How long, in ms, the palette waits for a command. After this time, a Stop waiting row appears and
+     * Escape works again. The default is 5000, from the `busy-release` token.
      */
     busyRelease?: number
-    /** Classes for the dialog's box. */
+    /** Classes for the box of the dialog. */
     className?: string
     words?: Partial<CommandPaletteWords>
 }
 
 /**
- * The command palette: one search over everything an app can do, grouped, each row with its
- * icon, a hint in words or a code, and the keys that run it directly, a sequence's two presses with
- * the word `sequence` between them as the shortcuts dialog draws them. Choosing a row runs it and
- * closes the palette; a command whose `onSelect` answers a promise keeps it open, its row busy,
- * until the promise settles, closing once it is fulfilled and saying why under the rows when it is
- * rejected (`words.refused` where the refusal has no words of its own). While it runs nothing closes
- * the palette, neither Escape, a press outside, its Close nor Mod+K, and another choice is ignored;
- * once it has run `busyRelease` (5 seconds) a Stop waiting row appears, and it, Escape and the Close
- * let the palette go, the command left to settle on its own, its answer, a refusal included, unsaid.
- * Mod+K closes an open palette, as it opens a closed one in a `Shell` or with `usePaletteShortcut`. A row's `meta` is a quiet
- * summary in the code face at its end, folding under the label on a phone, so a fact such as a
- * count or a time need not become a second line; its `metaTone` sets it in a status ink, so a summary
- * saying something is missing reads critical. A row with a `detail` or `artwork` is two lines tall, a picture or its icon
- * on a tile at its start and its hint or code at its end, as a record found by a search is; the
- * second line may be a node, and a row's `tone` sets it, or a one-line row's hint, in a status ink,
- * so the palette serves as a standalone chooser whose rows say their state. The
- * groups are listed by their `rank`, one group to a title. With `search` the app's own results for
- * the query follow the commands, each with its thumbnail, artwork or icon and the query's words
- * marked; an earlier query's results stay, out of reach, until the query's own come, dimmed and
- * passed over once the wait has run `wait-shown` (300 ms), when with none listed the palette says it
- * is searching, so an answer that comes sooner draws neither. A failed search says so above a Retry
- * row, and while the search shows its wait or has failed the palette never says that no command
- * matches. On a touch screen, which has no Escape, a Close button stands at its foot. `filter`
- * chooses how the commands are matched: by their letters (`fuzzy`), by every word typed (`terms`),
- * or by the app's own score. `foot` adds a strip with the app's mark and the keys it answers, its
- * verb beside Enter following the chosen row (`verb` on a row or its group: Open, Switch, Run). A
- * row's `kind` (Page, Form, Receipt) ends it where its group's `kind` does not already say it. A
- * command that cannot run now is listed `disabled`, dimmed and passed over, with why in its hint.
- * The first row is active whenever the rows change and the active one is gone, the search's results
- * arriving on their own included, so Enter opens it without an arrow pressed first.
+ * The command palette: one search for all the actions of an app, in groups. Each row has its icon, a hint in
+ * words or a code, and the keys that run it directly. The two presses of a sequence have the word `sequence`
+ * between them, as in the shortcuts dialog. Mod+K closes an open palette, and opens a closed one in a `Shell`
+ * or with `usePaletteShortcut`.
  *
- * As a standalone chooser it takes a `width`, a `description` over the search, and `wrap` for rows
- * whose words must be read whole; a row's `mono` sets a label that is a code in the code face. On
- * one line the hint gives way first, then the code, and the label last.
+ * **Running a command.** A choice runs the row and closes the palette. If `onSelect` returns a promise, the
+ * palette stays open and the row is busy until the promise settles. When the promise is fulfilled, the
+ * palette closes. When it is rejected, the reason shows below the rows (`words.refused` when the rejection
+ * has no message).
  *
- * With `inPage` it is the page itself, as the whole of a launcher's window: the app sorts what it
- * lists (`filter` `given`), a row's `tab` goes on with what was found where Enter ends there, `trail`
- * shows what was chosen before, `folded` leaves the search alone, and `onHeight` tells the window how
- * tall to stand.
+ * While the command runs, nothing closes the palette: not Escape, a press outside, its Close button or Mod+K.
+ * It also ignores another choice. After `busyRelease` (5 seconds), a Stop waiting row appears. This row,
+ * Escape and the Close button then close the palette. The command settles on its own, and the palette does
+ * not show its result, also when it is a rejection.
+ *
+ * **Rows.**
+ *
+ * - `meta` is a quiet summary at the end of a row, in the code face, such as a count or a time. On a phone it
+ *   goes below the label. `metaTone` puts it in a status ink, such as critical when something is missing.
+ * - A row with a `detail` or `artwork` is two lines tall, as for a record from a search. It has a picture, or
+ *   its icon on a tile, at its start, and its hint or code at its end. The second line can be a node.
+ * - `tone` puts the second line, or the hint of a row with one line, in a status ink. Thus the palette can be
+ *   a separate chooser whose rows show their state.
+ * - `kind` (Page, Form, Receipt) is at the end of a row, unless the `kind` of its group is the same.
+ * - A `disabled` command cannot run now. It is dim, the arrows skip it, and its hint gives the reason.
+ *
+ * The groups are in the order of their `rank`, with one group for each title. The first row becomes active
+ * when the rows change and the active one is gone, also when search results arrive. Thus Enter opens it
+ * without an arrow key first.
+ *
+ * **Search.** `filter` sets how the commands match: by their letters (`fuzzy`), by every typed word
+ * (`terms`), or by the app's own score. With `search`, the app's own results for the query follow the
+ * commands. Each result has its thumbnail, artwork or icon, with the words of the query marked.
+ *
+ * The results of an earlier query stay until the new ones arrive, but the user cannot choose them. After
+ * `wait-shown` (300 ms), they are dim and the arrows skip them. If there are none, the palette then says that
+ * it searches. An answer that comes sooner shows neither. A failed search says so above a Retry row. While
+ * the search shows its wait or its failure, the palette never says that no command matches.
+ *
+ * **Foot.** `foot` adds a strip with the app's mark and the keys. The verb beside Enter follows the active
+ * row (`verb` on a row or its group: Open, Switch, Run). A touch screen has no Escape key, so it has a Close
+ * button at the foot.
+ *
+ * **Separate chooser.** The palette takes a `width`, a `description` above the search, and `wrap` for rows
+ * whose words must show in full. `mono` puts a label that is a code in the code face. On one line, the hint
+ * gets shorter first, then the code, and the label last.
+ *
+ * **In the page.** With `inPage`, the palette is the full page of a launcher's window. The app sorts the list
+ * (`filter` `given`), and the `tab` of a row continues with the result where Enter ends there. `trail` shows
+ * the earlier choices, `folded` shows only the search, and `onHeight` gives the window its height.
  */
 export function CommandPalette({
     open,

@@ -10,26 +10,26 @@ import { ALERT_TICKER_PART, alertTickerNext, alertTickerShown } from './AlertTic
 
 export { ALERT_TICKER_MESSAGES, ALERT_TICKER_PART, ALERT_TICKER_WORDS, alertTickerNext, alertTickerShown } from './AlertTicker.shared'
 
-/** How loud an alert is: something broke, something to watch, something recovered, news, or background. */
+/** How strong an alert is. The tones are for a failure, a thing to watch, a recovery, news and background. */
 export type AlertTickerTone = 'critical' | 'warning' | 'good' | 'info' | 'quiet'
 
 /** One alert of a ticker. */
 export interface AlertTickerItem {
     id: string
-    /** What happened, on one line; cut with an ellipsis where the strip is too narrow. */
+    /** What happened, on one line. An ellipsis cuts it where the strip is too narrow. */
     text: ReactNode
     /** `info` by default. */
     tone?: AlertTickerTone
-    /** When it happened, drawn quietly after the text: `14:28`, or a `RelativeTime`. */
+    /** When it happened, in a quiet color after the text: `14:28`, or a `RelativeTime`. */
     when?: ReactNode
-    /** Drawn after the dot, before the text. */
+    /** Shows after the dot, before the text. */
     icon?: ReactNode
 }
 
 export interface AlertTickerWords {
-    /** Said where there are no alerts. */
+    /** The text when there are no alerts. */
     empty: string
-    /** Which alert is shown, at the strip's end: its place, counted from one, and how many there are. */
+    /** Which alert shows, at the end of the strip: its place, counted from one, and the number of alerts. */
     position: (index: number, count: number) => string
 }
 
@@ -47,29 +47,31 @@ export interface AlertTickerProps {
     items: readonly AlertTickerItem[]
     /** What the strip shows, for a screen reader. */
     label: string
-    /** How long each alert is shown, in milliseconds; 5000 by default. */
+    /** How long each alert shows, in milliseconds. The default is 5000. */
     interval?: number
-    /** Holds the alert shown, as a wall that is being read wants. */
+    /** Holds the current alert, for example while someone reads the wall. */
     paused?: boolean
-    /** The alert shown, held by the app, counted from zero. */
+    /** The current alert, counted from zero, when the app controls it. */
     index?: number
-    /** The alert shown first, counted from zero; the first by default. */
+    /** The first alert to show, counted from zero. The default is the first alert. */
     defaultIndex?: number
-    /** Called with the next alert's index each time the ticker moves on. */
+    /** Called with the index of the next alert each time the ticker changes to it. */
     onIndexChange?: (index: number) => void
-    /** Makes the alert shown a button, calling this with its id. */
+    /** Makes the current alert a button, which calls this with the alert's id. */
     onSelect?: (id: string) => void
     words?: Partial<AlertTickerWords>
     className?: string
 }
 
 /**
- * The latest alerts in one strip, one row tall, one at a time: a dot in the alert's tone (pulsing
- * for a critical one), its words cut with an ellipsis, when it happened, and its place among the
- * alerts at the end. It moves to the next alert every `interval`, the new one sliding in (swapped
- * in place where motion is reduced), and starts over after the last. It holds still while `paused`,
- * while the pointer is over it or focus is in it, and with one alert or none. With `onSelect` the
- * alert shown is a button.
+ * The latest alerts in one strip, one row tall, one alert at a time. The strip shows a dot in the
+ * alert's tone, the text, the time, and the alert's place among the alerts at the end. The dot
+ * pulses for a critical alert, and an ellipsis cuts long text.
+ *
+ * The ticker changes to the next alert after each `interval`, and starts again after the last. The
+ * new alert slides in, or replaces the old one in place with reduced motion. The ticker stops while
+ * `paused`, while the pointer is over it or the focus is in it, and with one alert or none. With
+ * `onSelect` the current alert is a button.
  */
 export function AlertTicker({
     items,

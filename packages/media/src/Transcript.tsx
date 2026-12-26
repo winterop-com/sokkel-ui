@@ -10,46 +10,49 @@ import { TRANSCRIPT_PART, transcriptLineAt } from './Transcript.shared'
 
 export { TRANSCRIPT_MESSAGES, TRANSCRIPT_PART, TRANSCRIPT_WORDS, transcriptLineAt } from './Transcript.shared'
 
-/** One line of a transcript: what was said, from the second it starts, and who said it. */
+/** One line of a transcript: its text, the second at which it starts, and its speaker. */
 export interface TranscriptLine {
-    /** Seconds from the start of what plays. */
+    /** The number of seconds from the start of the current item. */
     start: number
     text: string
-    /** Who speaks, written over the line where it changes. */
+    /** The speaker. The name is above the line when the speaker changes. */
     speaker?: string
 }
 
-/** The words the transcript says, each with an English default. */
+/** The words of the transcript, each with an English default. */
 export interface TranscriptWords {
-    /** The name of the region the transcript fills. */
+    /** The name of the region that contains the transcript. */
     label: string
-    /** What stands in for a transcript with no lines. */
+    /** The text for a transcript without lines. */
     none: string
-    /** A line's name for a screen reader, given its time as written and its words. */
+    /** The name of a line for a screen reader, from the text of its time and its words. */
     seek: (time: string, text: string) => string
 }
 
 export interface TranscriptProps {
     lines: readonly TranscriptLine[]
-    /** Seconds from the start of what plays; the line said then is inked. */
+    /** The number of seconds from the start of the current item. The line at this position has the full ink. */
     position?: number
-    /** Pressing a line seeks to its start; without it the lines are text. */
+    /** Called with the start of a line on a press. Without it, the lines are only text. */
     onSeek?: (seconds: number) => void
-    /** Whether the line being said is kept in the middle of the box as it changes. */
+    /** Whether the current line stays in the middle of the box when it changes. */
     follow?: boolean
     className?: string
     words?: Partial<TranscriptWords>
 }
 
 /**
- * The words of a podcast, an interview or a talk as they are said, filling the box it is given and
- * scrolling within it: each line under its time, the speaker written where the voice changes, read
- * at the size of the page's text. The line said at `position` is inked and the rest quiet, and it
- * is kept in the middle of the box as playback moves on, never while the reader scrolls or for a
- * few seconds after. Pressing a line seeks to its start through `onSeek` and follows again at once.
+ * The text of a podcast, an interview or a talk, which follows the playback. It fills its box and scrolls in
+ * it. Each line is below its time, in the size of the page's text. The name of the speaker shows where the
+ * speaker changes.
  *
- * Where `Lyrics` sets a song's lines large to sing along, a transcript is read: beside the player,
- * on an episode's page or in the fullscreen view in the visualizer's place (`MediaBar`'s `lyrics`).
+ * The line at `position` has the full ink, and the others are quiet. It stays in the middle of the box while
+ * the playback continues, but not while the user scrolls or for a few seconds after. A press on a line seeks
+ * to its start through `onSeek`, and starts the follow again immediately.
+ *
+ * Use `Lyrics` for a song, with large lines to sing along. Use a transcript for text to read. It can be
+ * beside the player or on the page of an episode. It can also be in the fullscreen view in place of the
+ * visualizer (`lyrics` of `MediaBar`).
  */
 export function Transcript({ lines, position = 0, onSeek, follow = true, className, words }: TranscriptProps) {
     const said = useWords(TRANSCRIPT_PART, words)

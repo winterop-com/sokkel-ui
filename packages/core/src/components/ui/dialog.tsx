@@ -50,15 +50,15 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
     )
 }
 
-/** The words a dialog's own close buttons say. */
+/** The words of the close buttons that a dialog itself adds. */
 export interface DialogWords {
-    /** The corner close's name, and the footer's Close. */
+    /** The name of the close button in the corner, and of Close in the footer. */
     close: string
 }
 
 export type DialogContentProps = DialogPrimitive.Popup.Props & {
     showCloseButton?: boolean
-    /** The corner close's name; the dialog's `close` word without it. */
+    /** The name of the close button in the corner. The default is the dialog's word `close`. */
     closeLabel?: string
 }
 

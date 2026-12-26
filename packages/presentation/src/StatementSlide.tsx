@@ -5,21 +5,24 @@ import { Kicker } from './Kicker'
 import { SLIDE_FIGURE, SLIDE_FRAME, SLIDE_HEADLINE, SLIDE_SUBTITLE } from './slide-look'
 
 export interface StatementSlideProps {
-    /** The one thing the slide says, such as "Every night, on time, for a year". */
+    /** The statement of the slide, such as "Every night, on time, for a year". */
     statement: ReactNode
-    /** A big number over it, in the accent, such as "99.8%": the statement then says what it counts. */
+    /**
+     * A large number above the statement, in the accent color, such as "99.8%". The statement then tells what
+     * the number counts.
+     */
     figure?: ReactNode
-    /** The small line over it all, in the accent. */
+    /** The small line above the figure and the statement, in the accent color. */
     kicker?: ReactNode
-    /** A muted line under the statement: where the number comes from, or what follows from it. */
+    /** A muted line below the statement, with the source of the number or its result. */
     detail?: ReactNode
     className?: string
 }
 
 /**
- * One statement in the middle of the stage, as large as a headline; or a big number in the accent,
- * two and a half times the display size, with the statement under it saying what it counts. A
- * kicker over them and a muted detail under them are optional.
+ * One statement in the middle of the stage, as large as a headline. With `figure`, a large number in the
+ * accent color is above it. The number has two and a half times the display size, and the statement tells
+ * what it counts. The `kicker` above them and the muted `detail` below them are optional.
  */
 export function StatementSlide({ statement, figure, kicker, detail, className }: StatementSlideProps) {
     const counted = figure !== undefined && figure !== null

@@ -7,28 +7,33 @@ import { reloadReason, type ReloadReason } from './use-auto-reload.shared'
 export { reloadReason, type ReloadReason } from './use-auto-reload.shared'
 
 export interface AutoReloadOptions {
-    /** The build running, as the app knows it, such as its version or commit. */
+    /** The current build, as the app knows it, such as its version or commit. */
     build?: string
-    /** Reads the build deployed now, such as from a version file fetched fresh; a failed read is passed over. */
+    /**
+     * Reads the build that is deployed now, such as from a version file without the cache. The hook
+     * ignores a failed read.
+     */
     readBuild?: () => Promise<string | undefined>
-    /** How often the deployed build is read, in milliseconds; five minutes by default. */
+    /** The time between two reads of the deployed build, in milliseconds. The default is five minutes. */
     checkEvery?: number
-    /** Reloads after the page has run this long, in milliseconds, such as a day, so it starts clean. */
+    /** Reloads the page when it is this old, in milliseconds, such as a day. Thus the page starts clean. */
     maxAge?: number
-    /** How long nobody has touched the page before it reloads, in milliseconds; a minute by default. */
+    /** The time without a touch on the page before it reloads, in milliseconds. The default is one minute. */
     quietFor?: number
-    /** Off, it neither reads nor reloads. */
+    /** With `false`, the hook does not read and does not reload. */
     enabled?: boolean
-    /** Reloads the page; `location.reload()` by default. */
+    /** Reloads the page. The default is `location.reload()`. */
     reload?: () => void
 }
 
 /**
- * Reloads a page left running, as a screen on a wall is for weeks, at a quiet moment: when the build
- * deployed is no longer the one running (read every `checkEvery`), or after `maxAge`. It waits until
- * nobody has pressed a key or moved the pointer for `quietFor`, or reloads at once while the page is
- * out of view. The address is kept, so the page comes back where it was. It answers why a reload is
- * waiting, or undefined.
+ * Reloads a page that stays open, such as a screen on a wall that runs for weeks, at a quiet moment.
+ * The reason is a deployed build that is not the current one (read every `checkEvery`), or an age of
+ * `maxAge`.
+ *
+ * The hook waits until nobody presses a key or moves the pointer for `quietFor`. While the page is
+ * out of view, it reloads immediately. The address stays the same, so the page opens at the same
+ * place. The hook returns the reason for a reload that waits, or undefined.
  */
 export function useAutoReload({
     build,

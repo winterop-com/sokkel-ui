@@ -21,29 +21,32 @@ export interface CodeProps {
     title?: ReactNode
     lineNumbers?: boolean
     startLine?: number
-    /** Line numbers, counted from `startLine`, drawn on a wash. */
+    /** The line numbers, counted from `startLine`, that have a light ground. */
     highlight?: readonly number[]
     wrap?: boolean
     size?: 'md' | 'sm'
     variant?: 'default' | 'destructive'
     className?: string
-    /** Buttons of the app's own beside the copy button, such as a `WindowedPaneButton` (with `button="none"` on its pane). */
+    /** The app's own buttons beside the copy button, such as a `WindowedPaneButton` (with `button="none"` on its pane). */
     actions?: ReactNode
     /**
-     * A head row over the code even without a title, holding the copy button and `actions` off the
-     * text rather than floating them over its first lines; on whenever a title is given.
+     * Adds a head row above the code, also without a title. The row holds the copy button and
+     * `actions`, so that they do not float on top of the first lines. It is always on with a title.
      */
     header?: boolean
-    /** The copy button's words. */
+    /** The words of the copy button. */
     words?: Partial<CodeBlockWords>
 }
 
 /**
- * A block of code, highlighted for its language, with a copy button. A title (a file name, a
- * step) heads it when given; `highlight` marks lines by number, and `lineNumbers` counts them from
- * `startLine`. Code that is still streaming highlights each line as it completes. `actions` sets the
- * app's own buttons beside copy, a pane's expand button among them, and `header` gives them a row of
- * their own over the code when there is no title, so they never cover its first lines.
+ * A block of code with highlighting for its language and a copy button. An optional title (a file
+ * name, a step) is at its head. `highlight` marks lines by number, and `lineNumbers` counts them
+ * from `startLine`. For code that still streams, each line gets its highlighting when it is
+ * complete.
+ *
+ * `actions` puts the app's own buttons beside the copy button, such as the expand button of a pane.
+ * When there is no title, `header` gives the buttons a separate row above the code, so that they
+ * never cover its first lines.
  */
 export function Code({
     value,

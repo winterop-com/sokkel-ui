@@ -23,7 +23,7 @@ function stateLabel(state: TrackState): string {
     return typeof state === 'string' ? state : state.label
 }
 
-/** The fields a roster filters on: the affiliation, the kind and, when any track has one, the states. */
+/** The fields of a roster's filter: the affiliation, the kind and, when a track has one, the states. */
 export function trackFilterFields(
     tracks: readonly TrackRosterItem[],
     words: TrackRosterWords & TrackNameWords = { ...TRACK_ROSTER_WORDS, ...TRACK_NAMES_PART.words },

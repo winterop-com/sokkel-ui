@@ -10,7 +10,7 @@ import { PERSON_AVATAR_PART } from './PersonAvatar.shared'
 
 export { PERSON_AVATAR_PART, PERSON_AVATAR_WORDS } from './PersonAvatar.shared'
 
-/** Whether a person is around: here, away, or not signed in. */
+/** Whether a person is present: active, away, or not signed in. */
 export type Presence = 'active' | 'away' | 'offline'
 
 /** Each size: the badge and its letters, how many letters fit in it, and its presence dot's size and place. */
@@ -42,9 +42,10 @@ export interface PresenceDotProps {
 }
 
 /**
- * Whether a person is around, as a small dot: filled green while active, a hollow ring while away
- * or offline. It wears a ring of `--avatar-ring`, the ground it sits on (the background unless a
- * container sets it), so it reads as cut out of whatever it overlaps.
+ * A small dot that shows whether a person is present. It is filled green while the person is
+ * active, and a hollow ring while the person is away or offline. It has a ring of `--avatar-ring`
+ * around it, so that it is clearly separate from the picture under it. That is the color of the
+ * background behind it, and the default is the page's background unless a container sets it.
  */
 export function PresenceDot({ presence, label, className }: PresenceDotProps) {
     const words = useWords(PERSON_AVATAR_PART)
@@ -63,35 +64,36 @@ export function PresenceDot({ presence, label, className }: PresenceDotProps) {
 
 export interface PersonAvatarProps {
     name: string
-    /** What the badge says on hover and to a screen reader; the name by default. */
+    /** The badge's text on hover and for a screen reader. The default is the name. */
     label?: string
-    /** One or two letters; the name's first letters by default, an address's from the part before the `@`. */
+    /** One or two letters. The default is the first letters of the name. For an address, they come from the part before the `@`. */
     initials?: string
     color?: KindColor
-    /** The person's picture, drawn over the initials once it has loaded. */
+    /** The person's picture, which replaces the initials after it has loaded. */
     image?: string
     size?: keyof typeof SIZE
-    /** `square` is a rounded square, as a message list's authors wear. */
+    /** `square` is a rounded square, as for the authors in a message list. */
     shape?: 'round' | 'square'
-    /** Whether they are around, drawn as a dot at the corner. */
+    /** Whether the person is present, shown as a dot at the corner. */
     presence?: Presence
     className?: string
     words?: Partial<PersonAvatarWords>
 }
 
 /**
- * A person as a badge of their picture, or of their initials on a wash of their color: an
- * assignee, an attendee, an author. Round by default; `square` gives the rounded square a message
- * list's authors wear. The color follows from the name unless one is given, so a person wears the
- * same one everywhere. At `2xs` and `xs` only the first initial shows, since two do not fit.
+ * A person as a badge, such as an assignee, an attendee or an author. It shows their picture, or
+ * their initials on a light tint of their color. The default shape is round, and `square` is a
+ * rounded square, as for the authors in a message list. The color comes from the name unless one is
+ * given, so that a person has the same color everywhere. At `2xs` and `xs`, only the first initial
+ * shows, because there is no room for two.
  *
- * Given `image`, the picture takes the initials' place once it has loaded. Until then, and for
- * good when it fails, the initials stay on their color in the same box, so nothing moves and a
- * broken image never shows.
+ * With `image`, the picture replaces the initials after it has loaded. Until then, or if the load
+ * fails, the initials stay on their color in the same box. Thus nothing moves, and a broken image
+ * never shows.
  *
- * Given `presence`, a dot at the lower right corner says whether they are around. It sits outside
- * the letters, ringed in `--avatar-ring` (the background by default), so a list on another ground
- * sets that variable to its own color.
+ * With `presence`, a dot at the lower right corner shows whether the person is present. It is
+ * outside the letters and has a ring in `--avatar-ring`, which is the background by default. For a
+ * list on a different background, set that variable to its color.
  */
 export function PersonAvatar({
     name,

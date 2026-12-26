@@ -102,7 +102,10 @@ function inCode(stream: StringStream, state: JqState): string | null {
     return 'invalid'
 }
 
-/** jq's grammar as tokens, written from the jq manual: one pass, line by line, strings and their interpolations kept across lines. */
+/**
+ * The grammar of jq as tokens, from the jq manual. The parser makes one pass, line by line, and
+ * keeps strings and their interpolations across lines.
+ */
 export const jqParser: StreamParser<JqState> = {
     name: 'jq',
     startState: () => ({ stack: [], defining: false }),
@@ -111,7 +114,7 @@ export const jqParser: StreamParser<JqState> = {
     languageData: { commentTokens: { line: '#' }, closeBrackets: { brackets: ['(', '[', '{', '"'] } },
 }
 
-/** jq's built-in filters, each with what it does. */
+/** The built-in filters of jq, each with a description. */
 export const JQ_BUILTINS: readonly Completion[] = (
     [
         ['length', 'The length of a string, array or object; the absolute value of a number.'],
@@ -219,7 +222,7 @@ function completeJq(context: CompletionContext): CompletionResult | null {
 
 export const jqLanguage = StreamLanguage.define(jqParser)
 
-/** jq for the code editor: its highlighting, `#` comments, closing brackets and its built-in filters offered as completions. */
+/** jq for the code editor: highlighting, `#` comments, automatic closing brackets, and completions for its built-in filters. */
 export function jq(): LanguageSupport {
     return new LanguageSupport(jqLanguage, jqLanguage.data.of({ autocomplete: completeJq }))
 }

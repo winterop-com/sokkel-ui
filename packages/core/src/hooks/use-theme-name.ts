@@ -9,9 +9,9 @@ function read(): string {
 }
 
 /**
- * The theme the document wears, by the name its `data-theme-scope` answers to, followed as it
- * changes. An element given `data-theme-scope` with it, inside an element with the `.dark` class,
- * wears the same theme in its dark scheme whatever the page wears.
+ * The theme of the document, by the name for `data-theme-scope`. The value follows the changes. An
+ * element can show the same theme in its dark scheme, whatever the scheme of the page. To do this,
+ * set its `data-theme-scope` to this name, and put it inside an element with the `.dark` class.
  */
 export function useThemeName(): string {
     const [name, setName] = useState(read)

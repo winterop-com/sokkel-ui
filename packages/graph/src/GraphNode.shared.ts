@@ -1,7 +1,7 @@
 import type { Measure } from './measure'
 import type { GraphNodeData, NodeWidthBounds, GraphNodeItem } from './GraphNode'
 
-/** A duration in milliseconds, said briefly in English. */
+/** A duration in milliseconds as a short English text. */
 export function formatDuration(ms: number): string {
     if (ms < 1000) return `${String(Math.round(ms))} ms`
     const seconds = ms / 1000
@@ -11,12 +11,12 @@ export function formatDuration(ms: number): string {
     return `${String(Math.floor(minutes / 60))}h ${String(minutes % 60)}m`
 }
 
-/** The narrowest and widest a node box is drawn; past the widest its words truncate. */
+/** The minimum and maximum width of a node box. An ellipsis cuts words that need more than the maximum. */
 export const NODE_MIN_WIDTH = 96
 
 export const NODE_MAX_WIDTH = 280
 
-/** How tall a node box is with its code line, and without one. */
+/** The height of a node box, with its code line and without it. */
 export const NODE_HEIGHT = 44
 
 export const NODE_HEIGHT_SHORT = 30
@@ -44,8 +44,8 @@ const CHROME = 22
 const GAP = 6
 
 /**
- * The gap on the code line between its words and what ends it (a duration, a count): the one number
- * the measure counts and the class the line is drawn with.
+ * The gap on the code line between its words and the item at its end (a duration, a count). It gives the
+ * number for the measurement and the class for the line, so that the two are the same.
  */
 export const LINE_GAP = { px: 8, className: 'gap-2' } as const
 
@@ -65,7 +65,7 @@ const BADGE_PAD = 12
 /** The extra padding across a round box. */
 const ROUND_PAD = 8
 
-/** The words on a node box's two lines. */
+/** The words on the two lines of a node box. */
 export function linesOf(data: GraphNodeData): { title: string; named: boolean; line: string; duration: string | null } {
     const named = data.name !== undefined && data.name !== ''
     const line = [named ? data.code : undefined, data.kind].filter((part) => part !== undefined && part !== '').join(' · ')
@@ -74,9 +74,9 @@ export function linesOf(data: GraphNodeData): { title: string; named: boolean; l
 }
 
 /**
- * The size a node box is drawn at, so none of its words is cut short of the widest a box may be.
- * Each measured run of words is rounded up to a whole pixel before the parts of a line are summed,
- * so the line never comes out a fraction narrower than the browser draws it.
+ * The size of a node box, so that no word is cut before the box has its maximum width. Each measured text is
+ * rounded up to a full pixel before the sum of a line. Thus the line is never a fraction narrower than the
+ * browser draws it.
  */
 export function graphNodeSize(
     data: GraphNodeData,

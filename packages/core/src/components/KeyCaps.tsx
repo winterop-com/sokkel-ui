@@ -7,30 +7,31 @@ import { SHORTCUTS_DIALOG_PART } from './ShortcutsDialog.shared'
 import { Kbd, KbdGroup } from './ui/kbd'
 
 export interface KeyCapsWords {
-    /** Between the two presses of a sequence, as G then D. */
+    /** The word between the two presses of a sequence, as in G then D. */
     sequence?: string
 }
 
 export interface KeyCapsProps {
-    /** The keys of one press by the names the app gives, one cap each: `['⌥', 'Space']`. */
+    /** The keys of one press, by the names that the app gives, with one cap for each: `['⌥', 'Space']`. */
     names?: readonly string[]
     /** With `names`, the names of a sequence's second press. */
     next?: readonly string[]
     /**
-     * In place of `names`: a shortcut as `useShortcuts` binds it, named as this device's keyboard
-     * writes its keys: `{ key: 'k', mod: true }`, or a sequence, `{ key: 'g', next: 'd' }`.
+     * Use it in place of `names`. It is a shortcut as `useShortcuts` binds it, with the key names
+     * of the keyboard of this device: `{ key: 'k', mod: true }`, or a sequence,
+     * `{ key: 'g', next: 'd' }`.
      */
     keys?: KeyChord & { next?: string | KeyChord }
-    /** Classes for the row; its ink is what the word between two presses wears. */
+    /** Classes for the row. The word between two presses has the row's ink. */
     className?: string
     words?: Partial<KeyCapsWords>
 }
 
 /**
- * The keys to press, each as a small cap: the keys of one press side by side, and the two presses of
- * a sequence with the word `sequence` (then) between them. For a row of a list, a foot that says
- * what a key does, a tooltip or a help page. Give the keys' own `names`, or a shortcut's `keys`,
- * which are written ⌘ on a Mac and Ctrl elsewhere.
+ * The keys to press, each as a small cap. The keys of one press are side by side. The word
+ * `sequence` ("then") is between the two presses of a sequence. Use it in a row of a list, a foot
+ * that explains a key, a tooltip or a help page. Give the keys' own `names`, or a shortcut's
+ * `keys`, which show ⌘ on a Mac and Ctrl on other systems.
  */
 export function KeyCaps({ names, next, keys, className, words }: KeyCapsProps) {
     const say = useWords(SHORTCUTS_DIALOG_PART, words)

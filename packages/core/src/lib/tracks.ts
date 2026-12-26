@@ -1,18 +1,18 @@
 import type { WordsPart } from './words'
 
-/** Whose a track is: one's own side, the other side, neither, not known yet, or waiting to be judged. */
+/** The side of a track: friend, hostile, neutral, not known yet, or waiting for a decision. */
 export type TrackAffiliation = 'friend' | 'hostile' | 'neutral' | 'unknown' | 'pending'
 
-/** What a track is, which picks its glyph. */
+/** The type of a track, which sets its glyph. */
 export type TrackKind = 'vessel' | 'aircraft' | 'vehicle' | 'sensor' | 'satellite' | 'other'
 
-/** Every affiliation, in the order a list groups them and a menu offers them. */
+/** Every affiliation, in the order of the groups in a list and of the items in a menu. */
 export const TRACK_AFFILIATIONS: readonly TrackAffiliation[] = ['friend', 'hostile', 'neutral', 'unknown', 'pending']
 
-/** Every kind, in the order a filter lists them. */
+/** Every kind, in the order of a filter. */
 export const TRACK_KINDS: readonly TrackKind[] = ['vessel', 'aircraft', 'vehicle', 'sensor', 'satellite', 'other']
 
-/** The color each affiliation is drawn in: a token per affiliation (`--track-friend`), so a theme can change them. */
+/** The color of each affiliation. Each one is a token (`--track-friend`), so that a theme can change it. */
 export const TRACK_COLORS: Readonly<Record<TrackAffiliation, string>> = {
     friend: 'var(--track-friend)',
     hostile: 'var(--track-hostile)',
@@ -22,8 +22,9 @@ export const TRACK_COLORS: Readonly<Record<TrackAffiliation, string>> = {
 }
 
 /**
- * Each kind's glyph pointing north, as the points of its outline in a 48 square: the same shapes a
- * map draws its tracks in. A sensor has no outline; it is a ring around a dot.
+ * The glyph of each kind, pointing north, as the points of its outline in a square of 48. A map
+ * draws its tracks with the same shapes. A sensor has no outline, because it is a ring around a
+ * dot.
  */
 export const TRACK_OUTLINES: Readonly<Record<Exclude<TrackKind, 'sensor'>, readonly (readonly [number, number])[]>> = {
     // A hull: a pointed bow, straight sides and a narrower stern.
@@ -85,7 +86,7 @@ export const TRACK_OUTLINES: Readonly<Record<Exclude<TrackKind, 'sensor'>, reado
     ],
 }
 
-/** The names of the affiliations and the kinds, as a track's card, list and glyph say them. */
+/** The names of the affiliations and the kinds, for the card, the list and the glyph of a track. */
 export type TrackNameWords = Record<TrackAffiliation | TrackKind, string>
 
 export const TRACK_NAMES_WORDS: TrackNameWords = {
@@ -105,7 +106,7 @@ export const TRACK_NAMES_WORDS: TrackNameWords = {
 /** Where a catalog holds the names of the affiliations and kinds. */
 export const TRACK_NAMES_PART: WordsPart<TrackNameWords> = { id: 'trackNames', words: TRACK_NAMES_WORDS }
 
-/** Whether a value names an affiliation. */
+/** Whether a value is the name of an affiliation. */
 export function isTrackAffiliation(value: string): value is TrackAffiliation {
     return (TRACK_AFFILIATIONS as readonly string[]).includes(value)
 }

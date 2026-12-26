@@ -9,113 +9,113 @@
  */
 import type { LonLat, Track, TrackClassifier, TrackProperties } from './track'
 
-/** One connection as the app reads it from its host, at one moment. */
+/** One connection at one moment, as the app reads it from its host. */
 export interface ConnectionRecord {
-    /** The process's name. */
+    /** The name of the process. */
     process?: string
     pid?: number
-    /** `tcp`, `udp`, `tcp6` and the like. */
+    /** The protocol: `tcp`, `udp`, `tcp6` and others. */
     protocol: string
     localAddress: string
     localPort: number
     remoteAddress: string
     remotePort: number
-    /** The socket's state, such as `ESTABLISHED`. */
+    /** The state of the socket, such as `ESTABLISHED`. */
     state?: string
-    /** Bytes received: the connection's running total, or since its last record with `counters: 'delta'`. */
+    /** The received bytes. It is the total of the connection, or the number since its last record with `counters: 'delta'`. */
     bytesIn?: number
-    /** Bytes sent, counted as `bytesIn` is. */
+    /** The sent bytes, counted in the same way as `bytesIn`. */
     bytesOut?: number
-    /** When the record was read, in milliseconds since the epoch. */
+    /** The time when the app read the record, in milliseconds since the epoch. */
     at: number
 }
 
-/** What kind of place an address names. Only `public` addresses are located. */
+/** The scope of an address. Only `public` addresses get a location. */
 export type AddressScope = 'public' | 'private' | 'loopback' | 'link-local' | 'multicast' | 'unspecified'
 
-/** Where an address is, as the app's lookup gives it. */
+/** The location of an address, from the lookup of the app. */
 export interface Location {
     lon: number
     lat: number
-    /** What a map writes for the place: a city, a country, a network's name. */
+    /** The text for the place on a map: a city, a country, the name of a network. */
     label: string
 }
 
-/** The app's lookup of where an address is; undefined when it does not know. */
+/** The app's lookup for the location of an address. It returns undefined when the location is not known. */
 export type Locate = (address: string) => Location | undefined
 
-/** The connections to one remote host, or of one process, over the window. */
+/** The connections to one remote host, or of one process, in the window. */
 export interface FlowGroup {
-    /** The remote address, or the process's name, that gathers the group. */
+    /** The key of the group: the remote address, or the name of the process. */
     key: string
-    /** The connections in the group, each counted once over the window. */
+    /** The number of connections in the group. Each counts one time in the window. */
     connections: number
-    /** The remote addresses the group reached, sorted. */
+    /** The remote addresses of the group, sorted. */
     remoteAddresses: string[]
-    /** The processes in the group, by name, sorted; a connection with no process is left out. */
+    /** The names of the processes in the group, sorted. They do not include a connection without a process. */
     processes: string[]
-    /** The protocols the group used, sorted. */
+    /** The protocols of the group, sorted. */
     protocols: string[]
-    /** The remote ports the group reached, sorted. */
+    /** The remote ports of the group, sorted. */
     remotePorts: number[]
-    /** Bytes received and sent within the window. */
+    /** The received and sent bytes in the window. */
     bytesIn: number
     bytesOut: number
-    /** Bytes per second received and sent, over the window. */
+    /** The received and sent bytes per second, in the window. */
     rateIn: number
     rateOut: number
-    /** When a record of the group was last read. */
+    /** The time of the last record of the group. */
     lastSeen: number
 }
 
-/** The connections to one remote host, with where it is. */
+/** The connections to one remote host, with its location. */
 export interface RemoteFlow extends FlowGroup {
     address: string
     scope: AddressScope
-    /** Where the address is, when it is public and the app's lookup knows it. */
+    /** The location of the address, when the address is public and the app's lookup knows it. */
     location?: Location
 }
 
-/** One connection over the window, as its latest record has it, with the bytes it moved and their rates. */
+/** One connection in the window, from its latest record, with its bytes and their rates. */
 export interface ConnectionFlow {
-    /** What tells the connection apart: its process (or pid), protocol and both ends. */
+    /** The key of the connection, from its process (or pid), its protocol and both ends. */
     key: string
     process?: string
     pid?: number
-    /** The protocol in lower case. */
+    /** The protocol, in lower case. */
     protocol: string
     localAddress: string
     localPort: number
     remoteAddress: string
     remotePort: number
-    /** The socket's state as its latest record says it. */
+    /** The state of the socket, from its latest record. */
     state?: string
-    /** What kind of place the remote address names. */
+    /** The scope of the remote address. */
     scope: AddressScope
-    /** Where the remote address is, when it is public and the app's lookup knows it. */
+    /** The location of the remote address, when it is public and the app's lookup knows it. */
     location?: Location
-    /** Bytes received and sent within the window. */
+    /** The received and sent bytes in the window. */
     bytesIn: number
     bytesOut: number
-    /** Bytes per second received and sent, over the window. */
+    /** The received and sent bytes per second, in the window. */
     rateIn: number
     rateOut: number
-    /** Bytes received and sent since its first record: the last running totals, or every delta summed. */
+    /** The received and sent bytes since the first record: the last totals of the connection, or the sum of every delta. */
     totalIn: number
     totalOut: number
     /**
-     * Whether its records carry byte counts. A host read without them (such as from `lsof`, which
-     * lists sockets and no traffic) gives connections whose bytes and rates read 0 and mean nothing.
+     * Whether the records have byte counts. Some hosts give none, such as with `lsof`, which lists sockets
+     * and no traffic. The bytes and rates of the connections are then 0 and have no meaning.
      */
     metered: boolean
-    /** When its first and its latest records were read. */
+    /** The times of the first and the latest record. */
     firstSeen: number
     lastSeen: number
 }
 
-/** A line a map draws from home to a remote host. */
+/** A line on a map from home to a remote host. */
 export interface FlowLink {
-    /** The remote host's track's id. */
+    /** The id of the track of the remote host. */
     id: string
     from: LonLat
     to: LonLat
@@ -124,24 +124,27 @@ export interface FlowLink {
 }
 
 export interface FlowTrackerOptions {
-    /** How far back rates and totals reach, in milliseconds. 10 seconds by default. */
+    /** The length of the window for rates and totals, in milliseconds. The default is 10 seconds. */
     window?: number
-    /** Whether the byte counts are each connection's running totals (the default) or the bytes since its last record. */
+    /** Whether the byte counts are the totals of each connection (the default) or the bytes since its last record. */
     counters?: 'cumulative' | 'delta'
-    /** The app's lookup of where an address is; each address is looked up once and the answer kept. */
+    /** The app's lookup for the location of an address. The tracker looks up each address one time, and stores the answer. */
     locate?: Locate
 }
 
 export interface FlowTracker {
-    /** Reads records; each connection's bytes count from its second record when the counts are running totals. */
+    /** Reads records. When the counts are totals, the bytes of a connection count from its second record. */
     add(records: ConnectionRecord | readonly ConnectionRecord[]): void
-    /** The connections by remote host, the busiest first, over the window ending at `now` (the latest record by default). */
+    /**
+     * The connections by remote host, with the busiest first, in the window that ends at `now`. The default
+     * is the time of the latest record.
+     */
     byRemote(now?: number): RemoteFlow[]
-    /** The connections by process, the busiest first; connections without a process are gathered under `''`. */
+    /** The connections by process, with the busiest first. Connections without a process are in the group `''`. */
     byProcess(now?: number): FlowGroup[]
-    /** Each connection on its own, the busiest first, then the newest. */
+    /** Each connection separately, with the busiest first, and then the newest. */
     byConnection(now?: number): ConnectionFlow[]
-    /** Forgets every record and every looked-up location. */
+    /** Removes all records and all stored locations. */
     clear(): void
 }
 
@@ -169,9 +172,9 @@ function ipv6(address: string): number[] | undefined {
 }
 
 /**
- * An address as one form for every way it is written: brackets, a zone (`%en0`) and a port after an
- * IPv6 address in brackets are dropped, an IPv4 address mapped into IPv6 (`::ffff:203.0.113.5`) is
- * written as IPv4, and IPv6 is lower case.
+ * Gives one form of an address for all ways to write it. The function removes brackets, a zone (`%en0`), and
+ * a port after an IPv6 address in brackets. It writes an IPv4 address that is mapped into IPv6
+ * (`::ffff:203.0.113.5`) as IPv4, and IPv6 in lower case.
  */
 export function normalizeAddress(address: string): string {
     let plain = address.trim()
@@ -184,7 +187,7 @@ export function normalizeAddress(address: string): string {
     return plain
 }
 
-/** What kind of place an address names; anything that is not an address reads as `unspecified`. */
+/** The scope of an address. Text that is not an address gives `unspecified`. */
 export function addressScope(address: string): AddressScope {
     const plain = normalizeAddress(address)
     const four = ipv4(plain)
@@ -208,9 +211,9 @@ export function addressScope(address: string): AddressScope {
     return 'public'
 }
 
-/** Whether an address names a place on the internet, so a lookup could say where it is. */
+/** Whether an address is on the public internet, so that a lookup can give its location. */
 export const isPublicAddress = (address: string): boolean => addressScope(address) === 'public'
-/** Whether an address is the host's own: 127.0.0.0/8 or ::1. */
+/** Whether an address is that of the host itself: 127.0.0.0/8 or ::1. */
 export const isLoopback = (address: string): boolean => addressScope(address) === 'loopback'
 /** Whether an address is on a private network: 10/8, 172.16/12, 192.168/16, 100.64/10 or fc00::/7. */
 export const isPrivateAddress = (address: string): boolean => addressScope(address) === 'private'
@@ -246,8 +249,8 @@ interface Connection {
 }
 
 /**
- * A tracker that reads connection records as the app polls its host and gathers them by remote host
- * or by process, or lists each connection, with the bytes moved and their rates over a sliding window.
+ * Makes a tracker that reads connection records while the app polls its host. It puts them in groups by
+ * remote host or by process, or lists each connection. Each has its bytes and their rates in a moving window.
  */
 export function createFlowTracker(options: FlowTrackerOptions = {}): FlowTracker {
     const span = options.window ?? 10_000
@@ -451,18 +454,18 @@ export function createFlowTracker(options: FlowTrackerOptions = {}): FlowTracker
 }
 
 export interface FlowTrackOptions {
-    /** Where the links start: the host the connections were read on. */
+    /** The start of the links: the location of the host of the connections. */
     home: LonLat
-    /** Gives each remote host its affiliation; `unknown` when it gives none. */
+    /** Gives the affiliation of each remote host. When it gives none, the affiliation is `unknown`. */
     classify?: TrackClassifier
-    /** The tracks' `source`; `network` by default. */
+    /** The `source` of the tracks. The default is `network`. */
     source?: string
 }
 
 /**
- * The located remote hosts as tracks (kind `other`), and a link from home to each that a map draws as
- * a line. A flow without a location is left out: an address the lookup did not know, or one that is
- * not public.
+ * The remote hosts with a location as tracks (kind `other`), and a link from home to each, for a line on a
+ * map. The result does not include a flow without a location. Such an address is not public, or the lookup
+ * did not know it.
  */
 export function flowTracks(flows: readonly RemoteFlow[], options: FlowTrackOptions): { tracks: Track[]; links: FlowLink[] } {
     const tracks: Track[] = []

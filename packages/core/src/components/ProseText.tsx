@@ -9,9 +9,9 @@ export interface ProseTextProps {
 }
 
 /**
- * A sentence whose machine parts are marked with backticks, drawn with those parts in the code
- * face: "Set `base_url` in the service" shows `base_url` in mono. A server's own diagnostics
- * arrive written that way.
+ * A sentence with code words in backticks, which show in the code face. For example, "Set
+ * `base_url` in the service" shows `base_url` in mono. The diagnostics of a server often have this
+ * format.
  */
 export function ProseText({ text, className }: ProseTextProps) {
     const parts = text.split('`')
@@ -42,10 +42,10 @@ export interface ProblemLineProps {
 }
 
 /**
- * A problem said in one line with no box: a refusal under a control or above a dialog's answers,
- * where a `Problem` or a `Callout` would be a box too many. Its mark and words are in the tone's
- * ink; a string's backticked parts are drawn as code, as `ProseText` draws them. An error is
- * announced as an alert. `Problem` exports it too.
+ * A problem in one line with no box, such as a refusal under a control or above the buttons of a
+ * dialog. Use it where the box of a `Problem` or a `Callout` is too much. Its icon and words are in
+ * the tone's ink. In a string, the parts in backticks show as code, as in `ProseText`. A screen
+ * reader reads an error as an alert. `Problem` also exports it.
  */
 export function ProblemLine({ children, tone = 'error', className }: ProblemLineProps) {
     const Icon = tone === 'error' ? CircleAlert : TriangleAlert

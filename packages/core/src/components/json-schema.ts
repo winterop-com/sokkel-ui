@@ -8,11 +8,13 @@
 import type { JsonSchema } from './schema/read'
 
 /**
- * The JSON Schema 2020-12 meta-schema as one self-contained schema: every vocabulary's keywords in
- * its `properties`, each subschema reached by `$dynamicRef: '#meta'` back at the root, and the
- * shared parts in `$defs`. Passed as `schema` to `CodeEditor`, a JSON Schema being written
- * completes its keywords at the top, inside `properties`, `items` and every other subschema, and is
- * checked by the same rules `validate` applies.
+ * The JSON Schema 2020-12 meta-schema as one self-contained schema. The keywords of every
+ * vocabulary are in its `properties`, and the shared parts are in `$defs`. Each subschema goes back
+ * to the root through `$dynamicRef: '#meta'`.
+ *
+ * Give it as `schema` to `CodeEditor` to help a person write a JSON Schema. The editor then
+ * completes the keywords at the top, inside `properties`, `items` and every other subschema. It
+ * also checks the schema with the same rules that `validate` applies.
  */
 export const JSON_SCHEMA_2020_12: JsonSchema = {
     $schema: 'https://json-schema.org/draft/2020-12/schema',

@@ -30,7 +30,10 @@ export const MAP_MESSAGES: WordMessages<MapWords> = {
         '{count, plural, =1 {1 geometry could not be read and is not drawn.} other {# geometries could not be read and are not drawn.}}',
 }
 
-/** How far the map leans at a zoom: level up to `from`, by `pitch` from `to` on, and easing in and out between. */
+/**
+ * The pitch of the map at a zoom. The map is level up to `from`, and has the full `pitch` from `to`. Between
+ * them, the pitch changes smoothly.
+ */
 export function pitchAtZoom(zoom: number, { from, to, pitch }: Required<ZoomPitch>): number {
     if (to <= from) return zoom >= to ? pitch : 0
     const share = Math.min(1, Math.max(0, (zoom - from) / (to - from)))
@@ -43,7 +46,7 @@ let engine: Promise<Engine> | undefined
 
 let loaded: Engine | undefined
 
-/** maplibre, fetched once by the first map drawn and shared by the rest. */
+/** The maplibre module. The first map loads it one time, and the other maps share it. */
 export function loadEngine(): Promise<Engine> {
     engine ??= import('./engine').then(
         (module) => {
@@ -59,14 +62,15 @@ export function loadEngine(): Promise<Engine> {
 }
 
 /**
- * Loads the map engine, once, and resolves when it is ready. `MapView` calls it itself the first
- * time a map is drawn; an app that knows a map is coming can call it ahead, so the map draws at once.
+ * Loads the map engine one time, and resolves when it is ready. `MapView` calls it when it first draws a map.
+ * If an app knows that a map comes soon, it can call this function earlier, so that the map shows
+ * immediately.
  */
 export function loadMapEngine(): Promise<void> {
     return loadEngine().then(() => undefined)
 }
 
-/** The map engine, once it has loaded. */
+/** The map engine, after it has loaded. */
 export function loadedEngine(): Engine | undefined {
     return loaded
 }

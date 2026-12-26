@@ -18,7 +18,7 @@ const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
 
-/** The moment the coast's routes and contacts are counted from: an evening in November, so a night watch follows. */
+/** The start time for the coast's routes and contacts. It is an evening in November, so that a night watch follows. */
 export const COAST_EPOCH = Date.parse('2026-11-20T17:00:00Z')
 
 /** The three harbors on the coast. */
@@ -28,33 +28,33 @@ export const COAST_HARBORS: Record<'harbor' | 'juniper' | 'larkspur', LonLat> = 
     larkspur: [6.05, 62.48],
 }
 
-/** The middle of the watched waters: the three harbors and the sea west of them. */
+/** The center of the monitored waters: the three harbors and the sea west of them. */
 export const COAST_CENTER: LonLat = [4.6, 60.85]
 
 /** Knots in meters per millisecond. */
 const KNOT_MS = 1852 / 3600 / 1000
 
-/** Where something is and how it goes at a moment. */
+/** The position and the motion of an object at a time. */
 export interface CoastMotion {
     lon: number
     lat: number
-    /** Degrees true. */
+    /** Degrees from true north. */
     heading: number
-    /** Knots. */
+    /** The speed in knots. */
     speed: number
-    /** Feet, for an aircraft. */
+    /** The altitude in feet, for an aircraft. */
     altitude?: number
 }
 
-/** One thing the watch hears of: who it is, which feed tells of it, when, and how it moves. */
+/** One contact of the watch: what it is, the feed that reports it, its times, and its motion. */
 export interface CoastContact {
-    /** The track's id as its feed gives it: the MMSI for a vessel, the ICAO address for an aircraft. */
+    /** The id of the track, as its feed gives it: the MMSI for a vessel, the ICAO address for an aircraft. */
     id: string
     feed: 'ais' | 'adsb' | 'radar'
     kind: TrackKind
-    /** For a vessel. */
+    /** The MMSI, for a vessel. */
     mmsi?: number
-    /** For an aircraft. */
+    /** The ICAO address in hex, for an aircraft. */
     hex?: string
     name: string
     callsign: string
@@ -63,20 +63,23 @@ export interface CoastContact {
     length?: number
     beam?: number
     draught?: number
-    /** When it is first heard. */
+    /** The time of the first report. */
     start: number
-    /** When it falls silent before it leaves, going stale and then lost; never for most. */
+    /**
+     * The time when the reports stop before the contact leaves. The contact then becomes stale, and later
+     * lost. Most contacts do not have this.
+     */
     silent?: number
-    /** When it is gone from the picture: out of the area, or long lost. */
+    /** The time when the contact is no longer in the picture: it left the area, or it was lost a long time ago. */
     end: number
-    /** When a vessel first sends its static data, which names it; before that it is its MMSI. */
+    /** The time when a vessel first sends its static data, which contains its name. Before that, its name is its MMSI. */
     namedAt: number
-    /** Its affiliation over time, as the watch's classification gives it, the first from `start`. */
+    /** The affiliation over time, from the classification of the watch. The first is from `start`. */
     affiliations: readonly { at: number; affiliation: TrackAffiliation }[]
     motion: (at: number) => CoastMotion
 }
 
-/** When a contact last reports: when it falls silent, or when it leaves. */
+/** The time of the last report of a contact: when its reports stop, or when it leaves. */
 export const coastLastHeard = (contact: CoastContact): number => contact.silent ?? contact.end
 
 /** A seeded number in [0, 1) for a contact's draw, the same for the same seed, contact and draw. */
@@ -372,7 +375,7 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 /** The contacts worked out so far, by seed and number; each is the same however often it is asked for. */
 const cache = new Map<string, CoastContact>()
 
-/** The passing contact numbered `index` under `seed`: when it comes, what it is, how it moves and what the watch makes of it. */
+/** The passing contact with the number `index` for `seed`: its times, its kind, its motion and its classification. */
 export function coastContact(seed: number, index: number): CoastContact {
     const key = `${String(seed)}:${String(index)}`
     const kept = cache.get(key)
@@ -448,7 +451,7 @@ export function coastContact(seed: number, index: number): CoastContact {
     return contact
 }
 
-/** Every contact heard of at some moment between `from` and `to`, the regulars first. */
+/** All contacts with a report between `from` and `to`. The regular contacts are first. */
 export function coastContacts(seed: number, from: number, to: number): CoastContact[] {
     const first = Math.floor((from - COAST_EPOCH - LONGEST) / GAP)
     const last = Math.ceil((to - COAST_EPOCH) / GAP)
@@ -460,9 +463,9 @@ export function coastContacts(seed: number, from: number, to: number): CoastCont
     return [...REGULARS, ...passing]
 }
 
-/** An affiliation set by a person on watch, from a moment on. */
+/** An affiliation that a person on watch sets, from a given time. */
 export interface CoastJudgment {
-    /** The id of the track judged. */
+    /** The id of the track. */
     track: string
     affiliation: TrackAffiliation
     at: number
@@ -475,7 +478,7 @@ function scheduledAffiliation(contact: CoastContact, at: number): TrackAffiliati
     return found
 }
 
-/** A contact's affiliation at a moment: the last judgment made of it by then, or the classification's. */
+/** The affiliation of a contact at a time: the last judgment before that time, or that of the classification. */
 export function coastAffiliation(contact: CoastContact, at: number, judgments: readonly CoastJudgment[] = []): TrackAffiliation {
     let judged: CoastJudgment | undefined
     for (const judgment of judgments) {
@@ -484,32 +487,32 @@ export function coastAffiliation(contact: CoastContact, at: number, judgments: r
     return judged?.affiliation ?? scheduledAffiliation(contact, at)
 }
 
-/** What a contact is called at a moment: its name once it has said it, else its MMSI. */
+/** The name of a contact at a time. Before the contact sends its name, it is the MMSI. */
 export function coastName(contact: CoastContact, at: number): string {
     if (contact.feed === 'ais' && at < contact.namedAt) return String(contact.mmsi)
     return contact.name
 }
 
-/** Finds a contact by its track id among those of the six hours up to a moment. */
+/** Finds a contact by the id of its track, among the contacts of the six hours before a time. */
 export function findCoastContact(seed: number, id: string, around: number): CoastContact | undefined {
     return coastContacts(seed, around - 6 * HOUR, around).find((contact) => contact.id === id)
 }
 
-/** Something the watch saw happen to a contact. */
+/** An event of a contact that the watch saw. */
 export interface CoastEvent {
     id: string
     at: number
     kind: 'appeared' | 'named' | 'affiliation' | 'stale' | 'lost' | 'left'
-    /** The id of the track it happened to. */
+    /** The id of the track of the event. */
     track: string
     trackKind: TrackKind
     name: string
     affiliation: TrackAffiliation
-    /** The affiliation it had before, for a change. */
+    /** The affiliation before a change. */
     was?: TrackAffiliation
 }
 
-/** What happened to the contacts between two moments, oldest first: heard, named, classified, gone stale, lost and gone. */
+/** The events of the contacts between two times, oldest first: first report, name, classification, stale, lost and gone. */
 export function coastEvents(seed: number, from: number, to: number): CoastEvent[] {
     const events: CoastEvent[] = []
     for (const contact of coastContacts(seed, from, to)) {
@@ -541,7 +544,7 @@ export function coastEvents(seed: number, from: number, to: number): CoastEvent[
     return events.sort((a, b) => a.at - b.at)
 }
 
-/** How many contacts were heard in each of `bins` stretches from `from` to `to`. */
+/** The number of contacts with a report in each of `bins` equal parts of the time from `from` to `to`. */
 export function coastActivity(seed: number, from: number, to: number, bins: number): number[] {
     const width = (to - from) / bins
     const contacts = coastContacts(seed, from, to)
@@ -577,9 +580,9 @@ function reportTimes(contact: CoastContact, at: number): number[] {
     return times
 }
 
-/** The AIS sentences heard at one moment. */
+/** The AIS sentences received at one time. */
 export interface AisBatch {
-    /** When they were heard, in milliseconds since the epoch. */
+    /** The time of reception, in milliseconds since the epoch. */
     at: number
     lines: string[]
 }
@@ -632,10 +635,10 @@ function aisBatches(contacts: readonly CoastContact[], at: number): AisBatch[] {
 }
 
 /**
- * The coast's AIS feed over the twenty minutes up to a moment: each vessel's position every two
- * minutes and its static data once it names itself, as `!AIVDM` sentences by the moment they were
- * sent, oldest first. Pushed through `createAisDecoder` in that order they give the vessels with
- * their trails.
+ * The AIS feed of the coast for the twenty minutes before a time. It has the position of each vessel every
+ * two minutes, and its static data after it sends its name. The sentences are `!AIVDM` sentences by the time
+ * when they were sent, oldest first. In that order, `createAisDecoder` reads them into the vessels with their
+ * trails.
  */
 export function simulateAis(seed: number, at: number): AisBatch[] {
     return aisBatches(contactsAt(seed, at), at)
@@ -659,21 +662,21 @@ function readsbRow(contact: CoastContact, time: number): ReadsbAircraft {
     }
 }
 
-/** The watch's picture of the coast at one moment. */
+/** The watch's picture of the coast at one time. */
 export interface CoastPicture {
     at: number
-    /** The vessels, then the aircraft, then the radars. */
+    /** The tracks: the vessels, then the aircraft, then the radars. */
     tracks: Track[]
-    /** The contacts the tracks were read from, by track id. */
+    /** The contacts of the tracks, by the id of the track. */
     contacts: ReadonlyMap<string, CoastContact>
-    /** The AIS sentences the vessels were decoded from, the latest last. */
+    /** The AIS sentences of the vessels, with the latest last. */
     sentences: readonly string[]
 }
 
 /**
- * The watch's picture of the coast at a moment under a seed, with the judgments made by then laid
- * over the classification. It is read afresh from the reports of the minutes before the moment, so
- * a moment played back reads the same as it did live.
+ * The watch's picture of the coast at a time for a seed. The judgments made before that time replace the
+ * classification. Each call reads the picture again from the reports of the minutes before the time. Thus the
+ * picture of a time is the same in a replay as it was live.
  */
 export function simulateCoast(seed: number, at: number, judgments: readonly CoastJudgment[] = []): CoastPicture {
     const contacts = contactsAt(seed, at)

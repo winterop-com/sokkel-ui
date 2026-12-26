@@ -37,8 +37,9 @@ export const ShellShortcuts = createContext<(() => void) | undefined>(undefined)
 export const ShellScroller = createContext<HTMLElement | null>(null)
 
 /**
- * How the shell draws its rail against what the app holds: narrowed to its icons, hidden behind the
- * top bar's menu button, or none at all, with no menu button either, for a frame that has no places.
+ * How the shell shows its rail, for any rail state in the app. `collapsed` shows only its icons, and
+ * `hidden` hides it behind the menu button of the top bar. `none` shows no rail and no menu button,
+ * for a frame without places.
  */
 export type RailMode = 'collapsed' | 'hidden' | 'none'
 
@@ -115,18 +116,19 @@ export const ShellTrailAsk = createContext<((id: string, trail: StatedTrail) => 
 /** A layout effect in the browser, so a stated trail is drawn before the page paints; a plain one on a server. */
 const useBeforePaint = typeof document === 'undefined' ? useEffect : useLayoutEffect
 
-/** Options for a trail a screen states. */
+/** Options for the trail that a screen gives. */
 export interface ShellTrailOptions {
-    /** What the last crumb is, as `TopBar`'s `trailEnds`: the current screen (the default) or the one above it. */
+    /** What the last crumb is, as `trailEnds` of `TopBar`: the current screen (the default) or the one above it. */
     ends?: TrailEnd
 }
 
 /**
- * States the calling screen's trail for the shell's top bar while the screen is mounted: the
- * `TopBar` in `Shell`'s `top` draws it in place of its own, keeping its search, its palette button
- * and its actions, rather than the screen drawing the whole bar with `ShellTop`. The latest screen
- * to state one goes before an earlier one; the bar's own trail is back once none does. Undefined
- * states nothing. Outside a `Shell` it does nothing.
+ * Gives the trail of the calling screen to the top bar of the shell while the screen is mounted. The
+ * `TopBar` in `top` of `Shell` shows it in place of its own trail, and keeps its search, its palette
+ * button and its actions. The screen thus does not have to draw the full bar with `ShellTop`.
+ *
+ * If several screens give a trail, the latest one shows. The bar's own trail returns when no screen
+ * gives one. Undefined gives no trail. Outside a `Shell`, this hook does nothing.
  */
 export function useShellTrail(trail: readonly Crumb[] | undefined, { ends }: ShellTrailOptions = {}): void {
     const state = useContext(ShellTrailAsk)

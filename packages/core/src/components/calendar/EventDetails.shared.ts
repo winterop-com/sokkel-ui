@@ -5,7 +5,7 @@ import { writeCount } from '../../lib/numbers'
 import type { WordsPart, WordMessages } from '../../lib/words'
 import type { EventSpan, EventDetailsWords } from './EventDetails'
 
-/** An event's span, for `words.when`. */
+/** The span of an event, for `words.when`. */
 export function eventSpan(event: CalendarEvent): EventSpan {
     if (event.allDay !== true) return 'time'
     return isSameDay(event.start, event.end) ? 'day' : 'days'

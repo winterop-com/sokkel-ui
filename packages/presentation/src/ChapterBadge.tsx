@@ -14,9 +14,9 @@ export type { ChapterSegment } from './ChapterBadge.shared'
 export type { MediaChapter } from '@winterop-com/sokkel-ui/lib/chapters'
 export type { VideoOverlaySize, VideoOverlayTone } from './LowerThird.shared'
 
-/** The words a chapter badge says, each with an English default. */
+/** The words of a chapter badge, each with an English default. */
 export interface ChapterBadgeWords {
-    /** What a screen reader hears for "3 / 10" and the title: "Chapter 3 of 10: The harbor at dawn". */
+    /** The text for a screen reader in place of "3 / 10" and the title: "Chapter 3 of 10: The harbor at dawn". */
     chapterOf: (number: number, count: number, title?: string) => string
 }
 
@@ -50,39 +50,45 @@ const SEGMENT_GROUNDS: Record<Exclude<ChapterSegment, 'current'>, string> = {
 
 export interface ChapterBadgeProps {
     /**
-     * The chapters, each with its title and the second it starts at, as `ChapterList` takes them:
-     * the one playing follows the playhead of the `VideoPlayer` it is drawn in, or `position`.
+     * The chapters, each with its title and the second at which it starts, as for `ChapterList`. The current
+     * chapter follows the position of the `VideoPlayer` that contains the badge, or `position`.
      */
     chapters?: readonly MediaChapter[]
-    /** Where it stands, in seconds, in place of the player's playhead: for a badge drawn outside a player. */
+    /** The position in seconds, in place of the position of the player. Use it for a badge outside a player. */
     position?: number
-    /** The chapter playing, counted from 0 as `chapterIndex` gives it, in place of finding it from `chapters`. */
+    /**
+     * The current chapter, counted from 0 as `chapterIndex` gives it. With it, the badge does not find the
+     * chapter from `chapters`.
+     */
     index?: number
-    /** How many chapters there are: as many as `chapters` holds by default. */
+    /** The number of chapters. The default is the length of `chapters`. */
     count?: number
-    /** The title of the chapter playing: its title in `chapters` by default. */
+    /** The title of the current chapter. The default is its title in `chapters`. */
     title?: ReactNode
-    /** The title's ink and the segment playing: the theme's own accent by default. */
+    /** The color of the title and of the current segment. The default is the theme's own accent. */
     tone?: VideoOverlayTone
-    /** How large it is drawn, each size stepping up the type scale as the player grows: `md` by default. */
+    /** The size of the badge. The default is `md`. Each size uses larger type when the player grows. */
     size?: VideoOverlaySize
     words?: Partial<ChapterBadgeWords>
     className?: string
 }
 
 /**
- * Where a long video stands among its chapters, at the upper right of the picture: the chapter's
- * number over how many there are (3 / 10, the number strong and the count muted), its title
- * letter-spaced in capitals in the accent's ink, and under them a bar of one short segment per
- * chapter, those played light, the one playing in the accent and those to come dim, on a dark
- * translucent ground so it reads over any picture. A screen reader hears it as one line, "Chapter 3
- * of 10: The harbor at dawn". On a player narrower than `lg` (a phone's) the title is left to the
- * screen reader, so the badge keeps to its corner beside a lower third.
+ * The current chapter of a long video, with its number, its title and a bar, at the upper right of the
+ * picture. The number is before the count of chapters (3 / 10), with the number strong and the count muted.
+ * The title is in spaced capitals in the ink of the accent.
  *
- * In `VideoPlayer`'s `overlay` it follows the player's playhead through `chapters` (`chapterIndex`
- * finds the one playing) and stays in full screen; outside a player it takes `position`, or the
- * chapter playing as `index` and `count` (and `title`) from the app. Before the first chapter
- * starts it draws nothing.
+ * The bar has one short segment for each chapter. The played ones are light, the current one has the accent
+ * color, and the later ones are dim. The dark translucent background makes the badge legible on any picture.
+ *
+ * A screen reader reads it as one line, "Chapter 3 of 10: The harbor at dawn". On a player narrower than `lg`
+ * (that of a phone), only the screen reader gets the title. Thus the badge stays in its corner beside a lower
+ * third.
+ *
+ * In the `overlay` of `VideoPlayer`, the badge follows the position of the player through `chapters`, and
+ * `chapterIndex` finds the current one. It also shows in full screen. Outside a player, the app gives it
+ * `position`, or the current chapter as `index` and `count` (and `title`). Before the first chapter starts,
+ * it draws nothing.
  */
 export function ChapterBadge({
     chapters,

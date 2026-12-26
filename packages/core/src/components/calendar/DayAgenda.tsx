@@ -22,10 +22,10 @@ export interface DayAgendaProps<E extends CalendarEvent> {
 }
 
 /**
- * One day's events as a list, the day view where a grid has no room, as on a phone: all-day
- * events first, then each timed one with its times, its calendar's color, its title and its
- * detail. On today a line marks where now falls between them. Pressing an event opens its details
- * when `renderDetail` is given.
+ * The events of one day as a list. Use it as the day view where a grid has no space, as on a phone.
+ * All-day events come first. Then come the timed events, each with its times, its calendar's color,
+ * its title and its detail. On today, a line between the events marks the current time. With
+ * `renderDetail`, a press on an event opens its details.
  */
 export function DayAgenda<E extends CalendarEvent>({
     day,

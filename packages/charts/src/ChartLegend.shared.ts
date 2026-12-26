@@ -7,7 +7,7 @@ export const CHART_LEGEND_WORDS: LegendWords = { series: 'Series', min: 'Min', m
 /** Where a catalog holds a chart legend's words. */
 export const CHART_LEGEND_PART: WordsPart<LegendWords> = { id: 'chartLegend', words: CHART_LEGEND_WORDS }
 
-/** The min, max, mean and last of a series' values, leaving out gaps. */
+/** The min, max, mean and last of a series' values, without the gaps. */
 export function legendStats(values: readonly (number | null | undefined)[]): Record<LegendStat, number | null> {
     const numbers = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
     const span = extent(numbers)

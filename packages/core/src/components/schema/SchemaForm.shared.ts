@@ -7,9 +7,9 @@ import type { WordsPart, WordMessages } from '../../lib/words'
 import type { SchemaFormWords } from './SchemaForm'
 
 /**
- * An issue in issue words, by `./issue-words` once the checker has loaded with it; until then only
- * the issues known without it are said: text that does not read as a number, and a checker that
- * cannot be fetched.
+ * An issue in words, from `./issue-words` after the checker loads with it. Before that, only the
+ * issues that need no checker have words: text that is not a number, and a failed download of the
+ * checker.
  */
 export function sayIn(words: SchemaIssueWords, issue: SchemaIssue, schema: JsonSchema): { text: string; detail?: string } {
     const later = loadedSay()
@@ -87,10 +87,12 @@ export const SCHEMA_FORM_MESSAGES: WordMessages<SchemaFormWords> = {
 }
 
 /**
- * A form's value with every nested object in place, and the schema defaults a field cannot show
- * itself: an object's or a list's, and a required field's. An optional field with a plain default
- * is left unset and shows the default as what applies. A required boolean without a default, and
- * a list's boolean item, starts as false, as its switch reads.
+ * The initial value of a form. It has every nested object, and the schema defaults that a field
+ * cannot show itself: those of objects and lists, and those of required fields. An optional field
+ * with a plain default stays unset, and shows the default as the value that applies.
+ *
+ * A required boolean without a default starts as false, as its switch shows. The same applies to a
+ * boolean item in a list.
  */
 export function initialValue(schema: JsonSchema, root: JsonSchema = schema, keep = true): unknown {
     const at = fieldSchema(schema, root)
@@ -115,8 +117,9 @@ export function initialValue(schema: JsonSchema, root: JsonSchema = schema, keep
 }
 
 /**
- * What a list's new or emptied item holds: its initial value, else '' for a plain string, so a list
- * never holds undefined where a string goes. A number or a choice without a default stays unset.
+ * The value of a new or emptied item in a list. It is the item's initial value, or '' for a plain
+ * string. Thus a list never has undefined in place of a string. A number or a choice without a
+ * default stays unset.
  */
 export function blankItem(items: JsonSchema, root: JsonSchema): unknown {
     const start = initialValue(items, root)
@@ -127,17 +130,18 @@ export function blankItem(items: JsonSchema, root: JsonSchema): unknown {
 }
 
 /**
- * Loads the schema checker (ajv) once, and resolves when it is ready. `useSchemaForm` calls it
- * itself when a form is first drawn; an app that knows a form is coming can call it ahead, so the
- * first one checks at once.
+ * Loads the schema checker (ajv) one time, and resolves when it is ready. `useSchemaForm` calls it
+ * when the first form shows. An app that will show a form can call it earlier, so that the first form
+ * can check at once.
  */
 export function loadSchemaChecks(): Promise<void> {
     return loadValidate().then(() => undefined)
 }
 
 /**
- * The words of a select's empty choice, which unsets the field: named by the default it then shows
- * on an optional field with one, else None where unset is allowed, else undefined for no such choice.
+ * The words of the empty choice in a select, which unsets the field. On an optional field with a
+ * default, the words name that default. Otherwise the words are None where the field can be unset,
+ * and undefined where there is no such choice.
  */
 export function unsetChoice(at: JsonSchema, required: boolean, words: Pick<SchemaFormWords, 'none' | 'useDefault'>): string | undefined {
     const fallback = at.default === null ? undefined : at.default
@@ -145,12 +149,12 @@ export function unsetChoice(at: JsonSchema, required: boolean, words: Pick<Schem
     return types(at).nullable || at.default === undefined ? words.none : undefined
 }
 
-/** A built-in widget a field can be drawn with in place of the form's own control. */
+/** A built-in widget that a field can use in place of the form's own control. */
 export type SchemaWidget = 'vector' | 'color' | 'slider' | 'reference'
 
 const WIDGETS: readonly SchemaWidget[] = ['vector', 'color', 'slider', 'reference']
 
-/** How many numbers a vector holds: a list of numbers whose `minItems` and `maxItems` are one length from 2 to 4. */
+/** The number of values in a vector: a list of numbers whose `minItems` and `maxItems` are the same, from 2 to 4. */
 export function vectorLength(at: JsonSchema, root: JsonSchema): 2 | 3 | 4 | undefined {
     if (at.items === undefined) return undefined
     const item = types(fieldSchema(at.items, root)).main
@@ -160,12 +164,14 @@ export function vectorLength(at: JsonSchema, root: JsonSchema): 2 | 3 | 4 | unde
 }
 
 /**
- * The built-in widget a field is drawn with, by its schema, or undefined for the form's own control.
- * `x-widget` names one: `vector`, `color`, `slider` or `reference`; any other `x-widget` keeps the
- * form's own control. Without it, a list of two to four numbers of one length is a `vector`, and a
- * string of `format: "color"` a `color`. A widget is drawn only where the schema fits it: a vector
- * needs that list, a color or a reference a string, and a slider a number with `minimum` and
- * `maximum`.
+ * The built-in widget for a field, from its schema, or undefined for the form's own control.
+ *
+ * `x-widget` names a widget: `vector`, `color`, `slider` or `reference`. Any other `x-widget` keeps
+ * the form's own control. Without `x-widget`, a list of two to four numbers with a fixed length is a
+ * `vector`, and a string of `format: "color"` is a `color`.
+ *
+ * A field gets a widget only if the schema is correct for it. A vector needs the list above, a color
+ * or a reference needs a string, and a slider needs a number with `minimum` and `maximum`.
  */
 export function widgetOf(at: JsonSchema, root: JsonSchema): SchemaWidget | undefined {
     const main = types(at).main
@@ -187,7 +193,7 @@ export function widgetOf(at: JsonSchema, root: JsonSchema): SchemaWidget | undef
     return undefined
 }
 
-/** Whether a color field carries its alpha (`#rrggbbaa`): `x-alpha` says so, else a `pattern` that takes eight hex digits. */
+/** Whether a color field includes its alpha (`#rrggbbaa`). `x-alpha` sets it, or else a `pattern` that takes eight hex digits. */
 export function colorAlpha(at: JsonSchema): boolean {
     if (typeof at['x-alpha'] === 'boolean') return at['x-alpha']
     if (at.pattern === undefined) return false
@@ -198,7 +204,7 @@ export function colorAlpha(at: JsonSchema): boolean {
     }
 }
 
-/** The kinds a reference field takes, from `x-accept` (one kind or a list), or undefined for every kind. */
+/** The kinds that a reference field takes, from `x-accept` (one kind or a list), or undefined for every kind. */
 export function acceptOf(at: JsonSchema): string[] | undefined {
     const accept = at['x-accept']
     if (typeof accept === 'string') return [accept]

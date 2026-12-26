@@ -8,7 +8,7 @@ import { ERROR_BOUNDARY_PART, ERROR_BOUNDARY_WORDS } from './ErrorBoundary.share
 
 export { ERROR_BOUNDARY_PART, ERROR_BOUNDARY_WORDS } from './ErrorBoundary.shared'
 
-/** What a caught failure says. */
+/** The words of a caught failure. */
 export interface ErrorBoundaryWords {
     /** The heading over the failure. */
     heading: string
@@ -18,13 +18,13 @@ export interface ErrorBoundaryWords {
 
 export interface ErrorBoundaryProps {
     children: ReactNode
-    /** A value whose change lets a caught failure go and draws the content again, such as the route shown. */
+    /** When this value changes, the boundary clears a caught failure and draws the content again. An example is the shown route. */
     resetKey?: unknown
-    /** Hears each failure caught, with where in the tree it was thrown, for an app's own error reporting. */
+    /** Called for each caught failure, with the place in the tree that threw it, for an app's own error reports. */
     onError?: (error: Error, info: ErrorInfo) => void
-    /** What the failure's heading is: `h1` (the default) where it stands in for the page, as in `Shell`. */
+    /** The element of the failure's heading. The default is `h1`, for a failure that replaces the page, as in `Shell`. */
     headingLevel?: PageStateHeadingLevel
-    /** Sets the failure in a page's own padding, as `Page` does, for a boundary around a whole page. */
+    /** Draws the failure with a page's own padding, as `Page` does, for a boundary around a full page. */
     inset?: boolean
     words?: Partial<ErrorBoundaryWords>
 }
@@ -35,11 +35,11 @@ interface ErrorBoundaryState {
 }
 
 /**
- * Catches a failure thrown while drawing its content, such as an address it cannot read or a value
- * of the wrong shape, and draws it as a failed page (`PageState`) in the content's place, with its
- * message and Try again, so the rest of the app stays. The failure goes when `resetKey` changes and
- * when the address changes (the browser's back, a link, a hash route), so leaving the page is the way
- * back. `Shell` wraps its page in one.
+ * Catches a failure that its content throws when it draws, such as an address that it cannot read
+ * or a value of the wrong shape. A failed page (`PageState`) replaces the content, with the
+ * failure's message and Try again, and the rest of the app stays. The failure clears when
+ * `resetKey` changes and when the address changes, by the browser's back button, a link or a hash
+ * route. Thus a person can recover if they leave the page. `Shell` has one around its page.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     static contextType = LocaleContext

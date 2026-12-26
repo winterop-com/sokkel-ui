@@ -13,16 +13,16 @@ import { MAP_LAYER_LIST_PART } from './MapLayerList.shared'
 
 export { MAP_LAYER_LIST_PART, MAP_LAYER_LIST_WORDS } from './MapLayerList.shared'
 
-/** One layer as the panel lists it. */
+/** One layer in the panel. */
 export interface MapLayerItem {
     id: string
     name: string
-    /** A line under the name, such as the period or the source. */
+    /** A line below the name, such as the period or the source. */
     description?: string
     visible: boolean
-    /** From 0 to 1. */
+    /** The opacity of the layer, from 0 to 1. */
     opacity: number
-    /** The layer's key, usually a `MapLegend` with `framed={false}`. */
+    /** The key of the layer, usually a `MapLegend` with `framed={false}`. */
     legend?: ReactNode
 }
 
@@ -121,9 +121,9 @@ export interface MapLayerListProps {
 }
 
 /**
- * The map's layers as a panel of cards, topmost first: each with its name and a button that shows
- * or hides it, its legend on an inset ground, and its opacity under a rule. A basemap card comes last, with the basemap
- * previews and the same two controls for the basemap.
+ * The layers of the map as a panel of cards, with the top layer first. Each card has the name of the layer
+ * and a button that shows or hides it. Its legend is on an inset background, and its opacity is below a rule.
+ * The last card is for the basemap, with the basemap previews and the same two controls.
  */
 export function MapLayerList({ layers, onVisibleChange, onOpacityChange, basemap, words, className }: MapLayerListProps) {
     const said = useWords(MAP_LAYER_LIST_PART, words)

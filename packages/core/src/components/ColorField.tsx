@@ -19,28 +19,28 @@ export { COLOR_FIELD_PART, COLOR_FIELD_WORDS, COLOR_PICKER_MESSAGES, COLOR_PICKE
 export type { EntryFieldProps } from './entry'
 export type { FieldSize } from './entry.shared'
 
-/** A color a field offers to pick with one press, with its name. */
+/** A color with its name, which the user picks with one press. */
 export interface ColorSwatch {
     value: string
     name: string
 }
 
 export interface ColorPickerWords {
-    /** The area of saturation across and brightness up. */
+    /** The area with the saturation across and the brightness up. */
     area: string
-    /** Where the area stands, as its saturation and brightness in whole percents. */
+    /** The value of the area, as its saturation and brightness in whole percents. */
     areaValue: (saturation: number, brightness: number) => string
     hue: string
-    /** The alpha strip, and a field's alpha percent. */
+    /** The alpha strip, and the alpha percent of a field. */
     alpha: string
     swatches: string
 }
 
 export interface ColorPickerProps {
-    /** The color, as `#rrggbb`; as `#rrggbbaa` with `alpha`. */
+    /** The color, as `#rrggbb`, or as `#rrggbbaa` with `alpha`. */
     value: string
     onValueChange: (value: string) => void
-    /** An alpha strip under the hue, over a checkerboard: the color is `#rrggbbaa`. */
+    /** Adds an alpha strip below the hue, over a checkerboard. The color is then `#rrggbbaa`. */
     alpha?: boolean
     swatches?: readonly ColorSwatch[]
     words?: Partial<ColorPickerWords>
@@ -59,11 +59,14 @@ const CHECKER_TILE = 'calc(var(--spacing) * 2) calc(var(--spacing) * 2)'
 const STEP = 0.01
 
 /**
- * A color picked by eye: an area of saturation across and brightness up in the chosen hue, a hue
- * strip under it, and swatches to pick with one press. The area's mark moves with the pointer, or
- * with the arrow keys while it has focus (Shift for larger steps); the hue keeps its place while the
- * color is gray, so dragging into the gray and out again keeps it. `alpha` adds a strip of the
- * color from clear to opaque over a checkerboard, and the color carries its alpha as `#rrggbbaa`.
+ * A picker for a color by eye. It has an area with the saturation across and the brightness up in the
+ * chosen hue. Below the area are a hue strip and swatches for one press. The mark in the area moves
+ * with the pointer. While it has the focus, it also moves with the arrow keys, in larger steps with
+ * Shift. The hue does not change while the color is gray, so a drag into the gray and out again keeps
+ * it.
+ *
+ * `alpha` adds a strip of the color from clear to opaque over a checkerboard. The color then includes
+ * its alpha, as `#rrggbbaa`.
  */
 export function ColorPicker({ value, onValueChange, alpha = false, swatches = [], words: given, className }: ColorPickerProps) {
     const words = useWords(COLOR_PICKER_PART, given)
@@ -238,43 +241,43 @@ function grayHue(color: string, kept: Hsv): Partial<Hsv> {
 }
 
 export interface ColorFieldWords extends FieldWords, ColorPickerWords {
-    /** Said when what is typed is not a color. */
+    /** The text when the typed text is not a color. */
     unreadable: string
-    /** How a color is written. */
+    /** An example of how to write a color. */
     example: string
     /** The button that opens the picker. */
     pick: string
-    /** The button that empties the field. */
+    /** The button that clears the field. */
     clear: string
 }
 
 export interface ColorFieldProps extends Omit<EntryFieldProps<string>, 'min' | 'max'> {
     swatches?: readonly ColorSwatch[]
     /**
-     * The color carries its alpha: the value is `#rrggbbaa`, the swatch stands over a checkerboard,
-     * the input writes the hex and an alpha percent beside it, and the picker has an alpha strip.
+     * The color includes its alpha, and the value is `#rrggbbaa`. The swatch is over a checkerboard,
+     * and the picker has an alpha strip. The input shows the hex, with an alpha percent beside it.
      */
     alpha?: boolean
-    /** The frame's height and text: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    /** The height and text of the frame: `md` in a form, `sm` and `xs` in a dense row, such as in an inspector. */
     size?: FieldSize
-    /** Whether the picker is open, held from outside with `onOpenChange`. */
+    /** Whether the picker is open, when the app controls it with `onOpenChange`. */
     open?: boolean
-    /** Whether the picker starts open when `open` is not given. */
+    /** Whether the picker is open at the start, when there is no `open`. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     words?: Partial<ColorFieldWords>
 }
 
 /**
- * A color typed (six or three hex digits after `#`, or `rgb(r, g, b)`) or picked: the value is always
- * `#rrggbb`.
- * A swatch of the color stands at the frame's end and opens a `ColorPicker` under it; Alt and the
- * down arrow open it from the input. Text that is not a color makes the value null and is said.
- * An optional field empties with a clear button.
+ * A field for a color that the user types or picks. The typed text is six or three hex digits after
+ * `#`, or `rgb(r, g, b)`, and the value is always `#rrggbb`. A swatch at the end of the frame shows
+ * the color and opens a `ColorPicker` below it. Alt and the down arrow open the picker from the
+ * input. Text that is not a color makes the value null, and the field says so. An optional field has
+ * a clear button.
  *
- * With `alpha` the value is `#rrggbbaa`. The input writes the hex alone, and an alpha percent
- * beside it sets the alpha; a color typed with an alpha (`#rrggbbaa`, `rgba()`) sets both, and one
- * typed without keeps the alpha it had. The swatch shows the color over a checkerboard.
+ * With `alpha` the value is `#rrggbbaa`. The input shows only the hex, and an alpha percent beside it
+ * sets the alpha. A typed color with an alpha (`#rrggbbaa`, `rgba()`) sets both, and one without it
+ * keeps the old alpha. The swatch shows the color over a checkerboard.
  */
 export function ColorField({
     swatches,

@@ -28,7 +28,7 @@ export const RUN_TIMELINE_MESSAGES: WordMessages<RunTimelineWords> = {
 
 const MINUTE = 60_000
 
-/** A shift written short and signed: `+2h`, `-1d 6h`, `+45m`. */
+/** A shift as a short text with a sign: `+2h`, `-1d 6h`, `+45m`. */
 export function formatShift(ms: number): string {
     const sign = ms < 0 ? '-' : '+'
     let left = Math.round(Math.abs(ms) / MINUTE)

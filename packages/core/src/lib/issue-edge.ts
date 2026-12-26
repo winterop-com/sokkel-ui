@@ -15,7 +15,10 @@ export const INVALID_EDGE =
 export const HOLDS_INVALID_EDGE =
     'has-aria-invalid:border-critical/80 has-aria-invalid:focus-within:border-critical has-aria-invalid:focus-within:ring-invalid has-aria-invalid:focus-within:ring-invalid-ring'
 
-/** The edge for the worst issue's tone, on the control itself. */
+/**
+ * The edge of an input for the tone of its worst issue, on the control itself. It has the same
+ * tints as a primitive with `aria-invalid`, and as the edge that `Field` draws on its control.
+ */
 export const ISSUE_EDGE = {
     critical: 'border-critical/80 focus-visible:border-critical focus-visible:ring-invalid focus-visible:ring-invalid-ring',
     warning: 'border-warning/80 focus-visible:border-warning focus-visible:ring-warning/25',

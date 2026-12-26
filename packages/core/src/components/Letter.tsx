@@ -10,14 +10,14 @@ import { LETTER_PART } from './Letter.shared'
 
 export { LETTER_MESSAGES, LETTER_PART, LETTER_WORDS } from './Letter.shared'
 
-/** Who sent a letter: a name, the address it came from and a picture. */
+/** The sender of a letter: a name, an email address and a picture. */
 export interface LetterSender {
     name: string
     address?: string
     image?: string
 }
 
-/** The words a letter says; `to` reads the recipients out as one line, given their names listed in the locale ("me, linus, margaret"). */
+/** The words of a letter. `to` writes the recipients as one line, from their names listed in the locale ("me, linus, margaret"). */
 export interface LetterWords {
     attached: string
     to: (names: string) => string
@@ -25,35 +25,35 @@ export interface LetterWords {
 
 export interface LetterProps {
     from: LetterSender
-    /** The recipients' names, read out under the sender while the letter is open. */
+    /** The recipients' names, under the sender while the letter is open. */
     to?: readonly string[]
-    /** When it was sent, at the head's end. */
+    /** The time when it was sent, at the end of the head. */
     time: ReactNode
-    /** Whether files came with it, marked by a paperclip before the time. */
+    /** Whether the letter has files. A paperclip before the time shows it. */
     attached?: boolean
     /** The line under the sender while the letter is folded: its first words. */
     snippet?: ReactNode
     open?: boolean
     onOpenChange?: (open: boolean) => void
     defaultOpen?: boolean
-    /** Whether a press on the head folds the letter; `false` keeps it open with a head that is no button. */
+    /** Whether a press on the head folds the letter. `false` keeps it open, and the head is not a button. */
     foldable?: boolean
-    /** The letter's body, its files and its replies, shown while it is open. */
+    /** The letter's body, its files and its replies, which show while it is open. */
     children?: ReactNode
     className?: string
     words?: Partial<LetterWords>
 }
 
 /**
- * One letter in a thread of mail: a head with the sender's picture, their name, their address
- * while open, the time at the end with a paperclip before it when files came along, and under the
- * name the recipients while open or the letter's first words while folded. The body follows under
- * the head, lined up with the name, from a phone's width up.
+ * One letter in a thread of mail. Its head has the sender's picture and name, and the address while
+ * the letter is open. The time is at the end, with a paperclip before it when the letter has files.
+ * Under the name are the recipients while the letter is open, or its first words while it is
+ * folded. The body is under the head. It aligns with the name on screens wider than a phone.
  *
- * The head is a button that folds and unfolds the letter, as a thread folds the letters already
- * read. Left to itself the letter holds whether it is open, starting at `defaultOpen`; `open` with
- * `onOpenChange` holds it from outside. `foldable={false}` keeps it open, such as the thread's
- * latest letter, and its head is no button.
+ * The head is a button that folds and unfolds the letter, so that a thread can fold the letters
+ * that are already read. Without `open`, the letter keeps its own state and starts at
+ * `defaultOpen`. With `open` and `onOpenChange`, the app controls it. `foldable={false}` keeps the
+ * letter open, such as the latest letter in a thread, and its head is not a button.
  */
 export function Letter({
     from,

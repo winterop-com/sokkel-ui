@@ -3,7 +3,10 @@ import { cn } from '../../lib/cn'
 import { TABLE_HEAD_TEXT } from '../../lib/table'
 
 export type TableProps = React.ComponentProps<'table'> & {
-    /** Classes for the box around the table, which scrolls it sideways; `overflow-x-visible` lets a sticky head follow an outer scroller. */
+    /**
+     * Classes for the box around the table, which scrolls it sideways. With `overflow-x-visible`, a
+     * sticky head can follow an outer scroll area.
+     */
     containerClassName?: string
 }
 

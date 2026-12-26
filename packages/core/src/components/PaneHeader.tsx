@@ -18,13 +18,19 @@ export interface PaneHeaderProps {
     title?: ReactNode
     /** The heading's level in the page's outline. */
     as?: 'h1' | 'h2' | 'h3' | 'p'
-    /** The heading's id, for what it names to point at with `aria-labelledby`. */
+    /** The heading's id, so that the pane can refer to it with `aria-labelledby`. */
     headingId?: string
-    /** A count or a short fact beside the title, drawn quieter than it, as a page header's count is: the body face, tabular figures. */
+    /**
+     * A count or a short fact beside the title. It is quieter than the title, like the count of a
+     * page header, in the body face with tabular figures.
+     */
     meta?: ReactNode
-    /** A sentence under the title: what the pane holds. Drawn in a `<p>`, so it takes phrasing content only (text, links, inline marks); chips or a row go in `children`. */
+    /**
+     * A sentence under the title that tells what is in the pane. It is in a `<p>`, so it takes only
+     * phrasing content (text, links, inline marks). Use `children` for chips or a row.
+     */
     description?: ReactNode
-    /** An addressable code over the title, in the code face. */
+    /** The code that addresses the thing, above the title in the code face. */
     code?: ReactNode
     /** Controls before the title, such as a back button or a pane's own tools. */
     start?: ReactNode
@@ -34,23 +40,26 @@ export interface PaneHeaderProps {
     children?: ReactNode
     variant?: keyof typeof GROUND
     size?: 'md' | 'lg'
-    /** Whether the strip pads its sides. */
+    /** Whether the strip has padding at its sides. */
     inset?: boolean
     className?: string
 }
 
 /**
- * The strip across the top of a pane, with a rule under it: the pane's title, controls before it
- * such as a back button, and actions at its right end. A pane of tools alone leaves the title out.
+ * The strip across the top of a pane, with a line under it. It has the pane's title, controls
+ * before the title, such as a back button, and actions at its right end. A pane that has only tools
+ * omits the title.
  *
- * `panel`, the head of a boxed section, sits on the section heads' ground over their rule and sets its
- * title like a table's column heads; `plain` sits on the pane's own ground. `size="lg"` is the head
- * of one thing's detail: its code over a larger title that wraps, with `children` (chips, labels)
- * on a line under it. `inset={false}` drops the side padding, for a head on the page's own edge.
- * `description` is a sentence under the title saying what the pane holds; the strip grows to hold it.
- * A `meta` too long to stand beside the title on a narrow head goes under it, so it never runs
- * into the actions, and actions too wide to leave the title its room go under the title, as on a phone,
- * wrapping onto more lines when they are wider than the strip itself.
+ * `panel` is the head of a boxed section. It has the background of section heads with their line,
+ * and its title looks like a table's column heads. `plain` has the pane's own background.
+ * `size="lg"` is the head for the detail of one thing. Its code is above a larger title that wraps,
+ * and `children` (chips, labels) are on a line under it. `inset={false}` removes the side padding,
+ * for a head at the page's own edge.
+ *
+ * `description` is a sentence under the title that tells what is in the pane, and the strip becomes
+ * taller for it. On a narrow head, a `meta` that does not fit beside the title goes under it, so
+ * that it never covers the actions. If the actions do not leave sufficient room for the title, they
+ * go under it, as on a phone. They wrap onto more lines when they are wider than the strip itself.
  */
 export function PaneHeader({
     title,

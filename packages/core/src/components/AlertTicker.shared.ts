@@ -18,14 +18,17 @@ export const ALERT_TICKER_MESSAGES: WordMessages<AlertTickerWords> = {
     position: '{index, number} of {count, number}',
 }
 
-/** The item a ticker of `count` items shows at an index: the index itself, the last item when it is past the end, none (-1) when there are no items. */
+/**
+ * The item that a ticker of `count` items shows at an index. This is the index itself, or the last
+ * item when the index is past the end. It is -1 when there are no items.
+ */
 export function alertTickerShown(index: number, count: number): number {
     if (count <= 0) return -1
     if (!Number.isFinite(index)) return 0
     return Math.min(Math.max(Math.trunc(index), 0), count - 1)
 }
 
-/** The item after the one shown, the first again after the last. */
+/** The item after the current one. After the last item, it is the first again. */
 export function alertTickerNext(index: number, count: number): number {
     if (count <= 0) return -1
     return (alertTickerShown(index, count) + 1) % count

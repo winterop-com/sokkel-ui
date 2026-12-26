@@ -2,8 +2,9 @@ import type { WordMessages, WordsPart } from '../lib/words'
 import type { RailEntry, RailGroup, RailState, RailView, RailWords, RailSize } from './Rail'
 
 /**
- * What the rail draws between its head and its foot: the places' icons while collapsed, since a
- * body has no icon form, else the body when it has one and shows it, else the places.
+ * What the rail draws between its head and its foot. While it is collapsed, it draws the icons of
+ * the places, because a body has no icon form. Otherwise, it draws the body when there is one and
+ * the view shows it, or else the places.
  */
 export function railShows(state: RailState, view: RailView): 'icons' | RailView {
     if (state.collapsed) return 'icons'
@@ -11,15 +12,16 @@ export function railShows(state: RailState, view: RailView): 'icons' | RailView 
 }
 
 /**
- * The view a rail holding its own goes to as its state changes: back to the body when a body is
- * given anew or the rail collapses, so a page that brings a body and an expanded rail both show it.
+ * The next view of a rail that keeps its own view, when its state changes. It goes back to the body
+ * when the rail gets a new body or collapses. Thus after a page adds a body, or after the rail
+ * expands again, the body shows.
  */
 export function railViewAfter(view: RailView, before: RailState, now: RailState): RailView {
     if ((now.body && !before.body) || (now.collapsed && !before.collapsed)) return 'body'
     return view
 }
 
-/** The rail's own words in English; a rail with words of its own starts from these. */
+/** The rail's own words in English. A rail that has its own words starts from these. */
 export const RAIL_WORDS: RailWords = {
     collapse: 'Collapse the navigation',
     expand: 'Expand the navigation',
@@ -38,21 +40,23 @@ export const RAIL_MESSAGES: WordMessages<RailWords> = {
 }
 
 /**
- * The rail's widths: 240 at the start, 200 to 360 by its edge. An app that keeps the width itself
- * (`size` with `onSizeChange`, stored per reader) starts from `RAIL_SIZE.default`.
+ * The rail's widths in pixels: 240 at the start, and 200 to 360 with a drag of its edge. An app
+ * that keeps the width itself (`size` with `onSizeChange`, stored for each reader) starts from
+ * `RAIL_SIZE.default`.
  */
 export const RAIL_SIZE: Readonly<RailSize> = { default: 240, min: 200, max: 360 }
 
 /**
- * The unfolded parents once the place shown has moved: each parent reached now that was not
- * before is added, unless already unfolded; the list itself when nothing is added.
+ * The unfolded parents after the shown place has changed. The function adds each parent that is
+ * reached now and was not reached before, unless it is already unfolded. If it adds nothing, it
+ * returns the same list.
  */
 export function unfoldReached(unfolded: string[], before: readonly string[], now: readonly string[]): string[] {
     const added = now.filter((id) => !before.includes(id) && !unfolded.includes(id))
     return added.length === 0 ? unfolded : [...unfolded, ...added]
 }
 
-/** The rail's first places a phone's tab bar holds: the top entries with an icon that lead somewhere or press, at most `count`. */
+/** The rail's first places for a phone's tab bar. They are the top entries that have an icon and an `href` or `onSelect`, up to `count`. */
 export function railTabs(groups: readonly RailGroup[], count: number): RailEntry[] {
     return groups
         .flatMap((group) => group.entries)
@@ -60,11 +64,11 @@ export function railTabs(groups: readonly RailGroup[], count: number): RailEntry
         .slice(0, Math.max(0, Math.round(count)))
 }
 
-/** Whether an entry is the place shown, or a parent holding it. */
+/** Whether an entry is the shown place, or a parent that contains it. */
 export const placeShown = (entry: RailEntry): boolean =>
     entry.active === true || entry.entries?.some((child) => child.active === true) === true
 
-/** Whether two sets of the rail's groups draw the same places: the same entries with the same faces, links, presses and marks. */
+/** Whether two sets of the rail's groups draw the same places, with the same entries, looks, links, presses and marks. */
 export function samePlaces(a: readonly RailGroup[], b: readonly RailGroup[]): boolean {
     const entries = (groups: readonly RailGroup[]) => groups.flatMap((group) => group.entries)
     const left = entries(a)

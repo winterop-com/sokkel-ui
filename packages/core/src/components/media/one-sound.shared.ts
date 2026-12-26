@@ -3,10 +3,10 @@ import type { SoundHolder } from './one-sound'
 let holder: SoundHolder | null = null
 
 /**
- * Takes the sound for `claimant`, pausing whoever held it before, and returns a release that gives
- * it up. A release after another has claimed the sound does nothing, so a player paused by a
- * claim cannot take the sound back by releasing late, and claiming again while holding it pauses
- * nothing.
+ * Takes the sound for `claimant` and pauses its previous holder. The result is a function that
+ * releases the sound. If another holder has claimed the sound since then, the release does nothing.
+ * Thus a player that a claim paused cannot take the sound back with a late release. A second claim
+ * by the current holder pauses nothing.
  */
 export function claimSound(claimant: SoundHolder): () => void {
     const previous = holder
@@ -23,7 +23,7 @@ export function claimSound(claimant: SoundHolder): () => void {
     }
 }
 
-/** Who holds the sound now, if anyone. */
+/** The current holder of the sound, or null when there is none. */
 export function soundHolder(): SoundHolder | null {
     return holder
 }

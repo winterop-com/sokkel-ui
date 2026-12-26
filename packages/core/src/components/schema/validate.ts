@@ -78,7 +78,7 @@ function current(): void {
     compiled = new Map()
 }
 
-/** How many schemas the checker holds compiled now. */
+/** The number of compiled schemas that the checker keeps now. */
 export function heldSchemas(): number {
     return compiled.size
 }
@@ -398,17 +398,21 @@ function withoutSettledIfs(errors: ErrorObject[]): ErrorObject[] {
 }
 
 /**
- * Everything a schema says is wrong with a value, each at its path, checked by ajv against
- * JSON Schema 2020-12 with the standard formats; and, as warnings, the deprecated fields it sets.
- * Empty strings are read as absent, the way a form leaves a cleared field. A schema that cannot be
- * compiled, because it is broken or because the page's Content Security Policy forbids the code ajv
- * generates, gives one `unchecked` issue at the root, so a form fails closed rather than open. A failed `anyOf` or
- * `oneOf`, at any depth, reports only the branch that fits the value: the one whose `const` (or
- * one-value `enum`) properties match it, else the one with the fewest errors; so a nullable field
- * reports what is wrong with the real branch, not that the value is not null. An `if` whose
- * `then` or `else` said what is wrong adds nothing of its own, and neither does a `pattern` where
- * a `format` failed on the same value. Formats an app registers with
- * `registerSchemaFormats` are checked; any other unknown format is passed over.
+ * Every problem that a schema finds with a value, each at its path. Ajv checks the value against JSON
+ * Schema 2020-12 with the standard formats. The deprecated fields that the value sets are warnings. An
+ * empty string counts as absent, because a form leaves one in a cleared field.
+ *
+ * A schema cannot be compiled if it is broken, or if the page's Content Security Policy forbids the code
+ * that ajv generates. The result is then one `unchecked` issue at the root, so that the form does not
+ * accept an unchecked value.
+ *
+ * A failed `anyOf` or `oneOf`, at any depth, reports only the branch that fits the value. That is the
+ * branch whose `const` (or one-value `enum`) properties match the value, or else the branch with the fewest
+ * errors. Thus a nullable field reports the problem in the real branch, and not that the value is not null.
+ *
+ * An `if` whose `then` or `else` reports a problem adds no issue of its own. A `pattern` also adds none
+ * where a `format` failed on the same value. The check includes the formats that an app registers with
+ * `registerSchemaFormats`, and ignores any other unknown format.
  */
 export function validate(schema: JsonSchema, value: unknown): SchemaIssue[] {
     const document = prune(value)

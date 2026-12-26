@@ -43,111 +43,120 @@ import { RAIL_PART, RAIL_SIZE, placeShown, railShows, railTabs, railViewAfter, u
 export { RAIL_MESSAGES, RAIL_PART, RAIL_SIZE, RAIL_WORDS, railShows, railViewAfter, unfoldReached } from './Rail.shared'
 
 /**
- * An entry as a place things dragged from the page are dropped on, such as a track onto a playlist:
- * which things it takes, and what to do with one let go on it. It takes drops inside a `RailDrops`
- * the app draws around the shell, which is the drag scope the page's parts share with the rail.
+ * The settings of an entry on which a person can drop things from the page, such as a track on a
+ * playlist. They are the things that the entry takes, and the action for a dropped thing. The entry
+ * takes drops inside a `RailDrops` that the app draws around the shell. That is the drag area that
+ * the page's parts share with the rail.
  */
 export interface RailDrop {
     accepts: (drag: DragData) => boolean
     onDrop: (drag: DragData) => void
 }
 
-/** One place the rail leads to. */
+/** One place in the rail. */
 export interface RailEntry {
     id: string
     label: string
     /**
-     * A second line under the label in the expanded rail, saying what the place holds: "Every run,
-     * newest first" under Runs. The collapsed rail's tooltip says it after the label, and
-     * `placeCommands` gives it to the palette as the row's hint.
+     * A second line under the label in the expanded rail that tells what is at the place, such as
+     * "Every run, newest first" under Runs. The tooltip of the collapsed rail shows it after the
+     * label. `placeCommands` gives it to the palette as the row's hint.
      */
     description?: string
-    /** The entry's icon. Entries without one read as text, their labels lined up at the row's start. */
+    /** The entry's icon. Entries without an icon are text, with their labels aligned at the row's start. */
     icon?: LucideIcon
     /**
-     * The icon a parent shows in place of `icon` while its entries are unfolded, such as an open
-     * folder. Given, the parent draws no chevron: its icon is the fold mark, and on a parent with a
-     * page of its own the icon is the button that folds it. Collapsed or in a strip, `icon` stands.
+     * The icon of a parent in place of `icon` while its entries are unfolded, such as an open
+     * folder. With it, the parent has no chevron, because its icon shows whether it is folded. If
+     * the parent has its own page, the icon is the button that folds it. A collapsed rail and a
+     * strip always show `icon`.
      */
     openIcon?: LucideIcon
-    /** Where the entry leads. A parent may have none; then its row folds and unfolds its entries. */
+    /** The address of the entry. A parent can have none, and its row then folds and unfolds its entries. */
     href?: string
     /**
-     * Makes the entry a press instead of a place: drawn as a button with the entry's face and
-     * tooltip, pressed (`aria-pressed`) while `active`, that changes no address, such as an editor's
-     * ribbon switching the column beside it. While pressed it wears the accent on its icon alone, never
-     * the wash of the place shown, so a press and a place can both be on at once; in a `ribbon` it
-     * wears the wash, and the place none. Give it in place of `href`; `placeCommands` runs it.
+     * Makes the entry a button and not a place. It has the look and tooltip of an entry, is pressed
+     * (`aria-pressed`) while `active`, and does not change the address. An example is the ribbon of
+     * an editor that changes the column beside it. Give it in place of `href`. `placeCommands` runs
+     * it.
+     *
+     * While it is pressed, only its icon has the accent. It never has the light tint of the shown
+     * place, so that a button and a place can both be on. In a `ribbon`, the pressed button has the
+     * light tint and the place has none.
      */
     onSelect?: () => void
     active?: boolean
-    /** How many wait there, such as unread messages: at the row's end, or over the icon when the rail is collapsed or a strip. */
+    /** The number of waiting items, such as unread messages. It is at the row's end, or over the icon in a collapsed rail or a strip. */
     count?: number
-    /** Something new there without a number: a small dot where a count would stand. A count, when given, wins. */
+    /** There is something new without a number. A small dot shows in the place of a count. If there is a count, the count shows. */
     unread?: boolean
-    /** A color drawn as a dot in place of the icon, for a label or a tag: a CSS color such as a token. */
+    /** The color of a dot that replaces the icon, for a label or a tag. It is a CSS color, such as a token. */
     dot?: string
-    /** More words the palette finds the place by, beyond its label, through `placeCommands`; never drawn. */
+    /** More words, beside the label, with which the palette finds the place through `placeCommands`. They never show. */
     keywords?: readonly string[]
     /**
-     * The entries under this one, one level deep. Expanded, the row folds them under it behind a
-     * chevron at its end; collapsed or in a strip, the entry opens them in a small flyout.
+     * The entries under this one, only one level deep. In an expanded rail, the row folds them
+     * under it with a chevron at its end. In a collapsed rail or a strip, the entry opens them in a
+     * small flyout.
      */
     entries?: RailEntry[]
-    /** Makes the entry's row a place things dragged from the page land on, inside a `RailDrops`. */
+    /** Lets a person drop things from the page on the entry's row, inside a `RailDrops`. */
     drop?: RailDrop
 }
 
-/** A titled group of entries; a group with no title stands at the top. */
+/** A group of entries with a title. Put a group without a title at the top. */
 export interface RailGroup {
     id: string
     title?: string
     /**
-     * How the title is drawn: `caps`, small, upper case and tracked, over the app's sections; or
-     * `sentence`, as written at the size of an entry's label, over a list of the app's own things,
-     * such as pinned items or projects. Collapsed, either is a rule.
+     * The look of the title. `caps` is small, in upper case and with wide spacing, for the app's
+     * sections. `sentence` shows it as written, at the size of an entry's label. Use it for a list
+     * of the app's own things, such as pinned items or projects. In a collapsed rail, both are a
+     * line.
      */
     titleStyle?: 'caps' | 'sentence'
     entries: RailEntry[]
     /**
-     * Lets the reader put the group's entries in order inside a `RailDrops`, such as dashboards or
-     * playlists: an entry's row drags to another place (a finger holds it a moment first), and Alt
-     * (Option) with the up and down arrows moves the focused entry a place. Hears where the entry at
-     * `from` goes, both places among `entries`; the rail draws the order it is given.
+     * Lets the reader change the order of the group's entries inside a `RailDrops`, such as
+     * dashboards or playlists. A person drags an entry's row to another place, and a finger must
+     * first hold it for a moment. Alt (Option) with the up and down arrow keys moves the entry with
+     * the focus by one place. The callback gets the old and the new place of the entry in
+     * `entries`. The rail always draws the given order.
      */
     onReorder?: (from: number, to: number) => void
 }
 
 /**
- * Content the expanded rail holds in place of its places, such as a music library's tree of artists
- * and albums, drawn under a row back to the places.
+ * Content of the expanded rail in place of its places, such as a music library's tree of artists
+ * and albums. A row above it goes back to the places.
  */
 export interface RailBody {
-    /** What the body holds, scrolled by the rail between its search and its foot. */
+    /** The content of the body. The rail scrolls it between the search and the foot. */
     content: ReactNode
-    /** A heading under the row back to the places, naming what the body holds. */
+    /** A heading under the row that goes back to the places. It names the content of the body. */
     title?: string
-    /** What stands over the content without scrolling with it, such as the search over a tree. */
+    /** Content above the body that does not scroll with it, such as the search field for a tree. */
     search?: ReactNode
     /**
-     * Where the places are while the body shows: `behind` a row at the top that shows them in its
-     * place (the default), or `above` the body, both shown at once, for an app with a few places.
+     * Where the places are while the body shows. With `behind`, the default, a row at the top shows
+     * the places in place of the body. With `above`, the places are above the body and both show at
+     * once, for an app with a few places.
      */
     places?: 'behind' | 'above'
 }
 
-/** What the expanded rail shows between its head and its foot: its places, or its `body`. */
+/** The content of the expanded rail between its head and its foot: its places, or its `body`. */
 export type RailView = 'places' | 'body'
 
-/** Whether a rail has a body and whether it is drawn collapsed, which decide what it shows. */
+/** Whether a rail has a body and whether it is collapsed. The two decide what it shows. */
 export interface RailState {
     body: boolean
     collapsed: boolean
 }
 
 /**
- * The words the rail says; `unread` names the dot of an entry with something new and no count,
- * and `places` is the row over a body that goes back to the places.
+ * The words of the rail. `unread` names the dot of an entry that has something new and no count.
+ * `places` is the row above a body that goes back to the places.
  */
 export interface RailWords {
     collapse: string
@@ -155,11 +164,11 @@ export interface RailWords {
     resize: string
     unread: string
     places: string
-    /** The button at an entry's end that opens its menu, named by the entry's label. */
+    /** The button at an entry's end that opens its menu. The entry's label is part of its name. */
     actions: (item: string) => string
 }
 
-/** The expanded rail's width in pixels: where it starts, and how narrow and how wide its edge drags. */
+/** The expanded rail's width in pixels: at the start, and the minimum and maximum for a drag of its edge. */
 export interface RailSize {
     default: number
     min: number
@@ -167,173 +176,204 @@ export interface RailSize {
 }
 
 export interface RailProps {
-    /** The app's mark, drawn in a small tile; in a strip, the workspace's tile at the top. */
+    /** The app's mark, in a small tile. In a strip, it is the workspace's tile at the top. */
     mark?: ReactNode
-    /** The app's name beside the mark; in a strip, the workspace tile's name. */
+    /** The app's name beside the mark. In a strip, it is the name of the workspace's tile. */
     name: string
     /**
-     * Where the mark leads, the app's home: the expanded rail's mark and name, and a strip's tile
-     * (with or without its labels), are a link there; with `collapseWith="mark"` the name alone, the mark being the toggle. A collapsed
-     * rail's mark stays the control that expands it.
+     * The address of the app's home. The mark and name of the expanded rail, and the tile of a
+     * strip (with or without labels), are links to it. With `collapseWith="mark"`, only the name is
+     * a link, because the mark is the toggle. The mark of a collapsed rail is always the control
+     * that expands it.
      */
     markHref?: string
     groups: RailGroup[]
-    /** `nav` is the app's navigation, expanded or collapsed; `strip` is a team chat's narrow column of labeled icons. */
+    /** `nav` is the app's navigation, expanded or collapsed. `strip` is a narrow column of icons with labels, as in a team chat. */
     variant?: 'nav' | 'strip'
     /**
-     * Whether a strip draws each entry's short label under its icon. Without, the strip is the
-     * collapsed rail's size, each entry its icon alone named in a tooltip, while keeping its foot and
-     * its tile as a link home; it still neither collapses nor resizes. A `nav` rail ignores it.
+     * Whether a strip shows each entry's short label under its icon. Without labels, the strip has
+     * the size of the collapsed rail, and each entry is only its icon with its name in a tooltip.
+     * The strip keeps its foot, and its tile stays a link home. It still does not collapse or
+     * resize. A `nav` rail ignores this prop.
      */
     labels?: boolean
     collapsed?: boolean
     onCollapsedChange?: (collapsed: boolean) => void
     /**
-     * What collapses the expanded rail: `button`, a control at the head's end, the mark and the name
-     * one link home; or `mark`, the mark's tile, the toggle in both states, with the name alone the
-     * link home. A rail with no mark, and the drawer's, keep the button.
+     * The control that collapses the expanded rail. `button` is a control at the end of the head,
+     * and the mark and the name are one link home. `mark` makes the mark's tile the toggle in both
+     * states, and only the name is the link home. A rail with no mark, and the rail in the drawer,
+     * keep the button.
      */
     collapseWith?: 'button' | 'mark'
-    /** What stands in the rail's foot cell, normally the account control; in a strip, the items stacked at its foot. */
+    /** The content of the rail's foot cell, usually the account control. In a strip, it is the items one above the other at its foot. */
     foot?: ReactNode
-    /** The expanded width in pixels, held from outside with `onSizeChange`. */
+    /** The expanded width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the expanded rail's edge drags to resize it, and a collapsed rail's to expand it. */
+    /** Whether a person can drag the edge of the expanded rail to resize it, and that of a collapsed rail to expand it. */
     resizable?: boolean
-    /** The narrowest the edge drags the rail, `RAIL_SIZE.min` by default. */
+    /** The minimum width for a drag of the edge. The default is `RAIL_SIZE.min`. */
     minSize?: number
-    /** The widest the edge drags the rail, `RAIL_SIZE.max` by default. */
+    /** The maximum width for a drag of the edge. The default is `RAIL_SIZE.max`. */
     maxSize?: number
-    /** The expanded width the rail starts at and a double click on the edge returns to, `RAIL_SIZE.default` by default. */
+    /** The expanded width that the rail starts at. A double click on the edge returns to it. The default is `RAIL_SIZE.default`. */
     defaultSize?: number
     words?: Partial<RailWords>
-    /** The ids of the unfolded parents, held from outside with `onExpandedChange`. */
+    /** The ids of the unfolded parents, when the app controls them with `onExpandedChange`. */
     expanded?: string[]
-    /** Hears a parent folded or unfolded, by the reader or by the active entry reaching it. */
+    /** Called when a parent folds or unfolds, by the reader or because the active entry reaches it. */
     onExpandedChange?: (expanded: string[]) => void
-    /** The parents unfolded at the start, beside those that are or hold the active entry. */
+    /** The parents that are unfolded at the start, together with those that are or contain the active entry. */
     defaultExpanded?: string[]
-    /** The parent whose flyout stands open at the start in a collapsed rail or a strip. */
+    /** The parent whose flyout is open at the start in a collapsed rail or a strip. */
     defaultFlyout?: string
     /**
-     * Content the expanded rail holds in place of `groups`, such as a music library's tree of
-     * artists and albums with its search, under a row back to the places. The groups are still the
-     * app's places: the collapsed rail draws their icons, and the palette lists them.
+     * Content of the expanded rail in place of `groups`, such as a music library's tree of artists
+     * and albums with its search. A row above it goes back to the places. The groups are still the
+     * app's places: the collapsed rail shows their icons, and the palette lists them.
      */
     body?: RailBody
-    /** Whether the expanded rail shows its places or its `body`, held from outside with `onViewChange`. */
+    /** Whether the expanded rail shows its places or its `body`, when the app controls it with `onViewChange`. */
     view?: RailView
     onViewChange?: (view: RailView) => void
     /**
-     * How the expanded rail marks the place shown: `bar`, a slim accent bar at the entry's start
-     * over a wash; or `wash`, the wash alone, its corners all round, for a list of the app's own things.
+     * How the expanded rail marks the shown place. `bar` is a thin accent bar at the entry's start
+     * over a light tint. `wash` is only the tint, with four round corners, for a list of the app's
+     * own things.
      */
     activeStyle?: 'bar' | 'wash'
     /**
-     * An editor's ribbon: a strip, most often without labels, whose presses (`onSelect` with
-     * `active`) switch a sidebar beside it, such as Pages, Search and Tags, with a place or two among
-     * them, such as Home. The presses carry the selection: an active press wears the wash (and in the
-     * expanded rail the bar) that marks the place shown elsewhere, and no place is marked, nor a
-     * parent holding it, so with the sidebar folded nothing is. The place shown keeps
-     * `aria-current="page"`, which a screen reader says apart from a press's `aria-pressed`. Leave it
-     * off for a rail of places, or one with a press or two beside its places.
+     * Makes the rail an editor's ribbon. It is a strip, usually without labels. Its buttons
+     * (`onSelect` with `active`), such as Pages, Search and Tags, change a sidebar beside it. It
+     * can also have one or two places, such as Home.
+     *
+     * In a ribbon, the buttons show the selection. An active button has the light tint, and in the
+     * expanded rail also the bar, that otherwise mark the shown place. No place has a mark, and no
+     * parent that contains the shown place. Thus with the sidebar folded, nothing has a mark. The
+     * shown place keeps `aria-current="page"`, which a screen reader reads differently from the
+     * `aria-pressed` of a button. Do not use it for a rail of places, or for one with only one or
+     * two buttons beside its places.
      */
     ribbon?: boolean
     /**
-     * What an entry's menu offers in the expanded rail (rename, move, delete), opened from a more
-     * button at its end, shown while the entry is pointed at or has keyboard focus, and by a
-     * right-click on the entry. The button is a stop of its own after the entry, named by
-     * `words.actions`. An entry it gives nothing for has no menu.
+     * The items of an entry's menu in the expanded rail (rename, move, delete). A more button at
+     * the entry's end opens it. The button shows while the pointer is on the entry or the entry has
+     * the keyboard focus. A right-click on the entry also opens the menu. The button is a separate
+     * tab stop after the entry, with a name from `words.actions`. An entry for which this returns
+     * nothing has no menu.
      */
     actions?: (entry: RailEntry) => DataAction[] | undefined
 }
 
 /**
- * The app's left navigation: a head with the app's mark and the collapse control, the groups,
- * and a foot cell the shell's foot strip lines up with. In a shell with a `foot`, the foot cell is
- * drawn in the shell's foot row, level with the status line under any `bottom` strip, as wide as the
- * rail; in a shell with none it stays at the rail's own foot.
+ * The app's left navigation. It has a head with the app's mark and the collapse control, the
+ * groups, and a foot cell. The foot cell aligns with the foot strip of the shell. In a shell with a
+ * `foot`, the foot cell is in the shell's foot row, as wide as the rail. It is level with the
+ * status line, under a `bottom` strip if there is one. In a shell without a `foot`, it is at the
+ * rail's own foot.
  *
- * Expanded, an entry is its icon and its label, with its `description` on a quieter line under the
- * label when it has one, and the active one wears a slim accent bar on its left edge over a faint wash. Collapsed, the rail is icons alone, each link named by
- * its entry's label and showing it in a tooltip at its right, the groups divided by a rule, and the
- * mark itself is the control that expands it. Expanded, a button at the head's end collapses it; with
- * `collapseWith="mark"` the mark's tile does instead, the one toggle in both states, showing the
- * panel's icon under the pointer, and the button is gone. A rail with no mark keeps the button.
+ * In the expanded rail, an entry is its icon and its label. If it has a `description`, that is on a
+ * quieter line under the label. The active entry has a thin accent bar on its left edge over a
+ * light tint. A button at the end of the head collapses the rail. With `collapseWith="mark"`, there
+ * is no button, and the mark's tile is the toggle in both states. It shows the panel's icon under
+ * the pointer. A rail with no mark keeps the button.
  *
- * As a `strip`, it is the narrow column a team chat keeps on its far left, beside its own list of
- * channels: each entry an icon with its short label under it, the active one's icon on a soft
- * wash, a count or an unread dot at the icon's upper corner, clear of the icon and of the column's
- * edge. The mark, when given, is the workspace's tile at the top, and `foot` stacks its items at
- * the bottom, such as an add button and the account; an `AccountMenu` there draws its compact face,
- * the avatar alone on a tile the strip's size. A strip neither collapses nor resizes.
- * With `labels={false}` the strip is drawn at the collapsed rail's size, as an icon strip beside a
- * sidebar of the app's own: its tile the head's 32, each entry the collapsed rail's icon tile with
- * its label in the tooltip, the groups divided by the collapsed rail's rule, a parent's flyout as
- * the collapsed rail opens it; its tile stays the link home and its foot stays stacked at the bottom.
+ * The collapsed rail shows only icons. The entry's label names each link and shows in a tooltip at
+ * its right. A line divides the groups, and the mark itself is the control that expands the rail.
  *
- * Expanded, its right edge drags to resize it, and a double click on the edge puts it back. Left
- * to itself it holds its own width, starting at `defaultSize`; `size` with `onSizeChange` holds
- * it from outside, and `resizable={false}` keeps it fixed. Collapsed, with `onCollapsedChange`,
- * its edge pulled outward expands it under the pointer, the width at release kept, and Enter, Space
- * or the right arrow on the edge expand it too.
+ * A `strip` is the narrow column at the far left of a team chat, beside the chat's own list of
+ * channels. Each entry is an icon with its short label under it, and the icon of the active one has
+ * a light tint. A count or an unread dot is at the icon's upper corner, away from the icon and from
+ * the column's edge. The mark, if there is one, is the workspace's tile at the top.
  *
- * `markHref` makes the expanded rail's mark and name, and a strip's tile, a link to the app's home;
- * where the mark is the toggle, the name alone.
+ * `foot` puts its items at the bottom of the strip, such as an add button and the account. An
+ * `AccountMenu` there has its compact look, which is only the avatar on a tile of the strip's size.
+ * A strip does not collapse or resize.
  *
- * In the shell's drawer on a narrow window the rail is drawn expanded, even where the app holds it
- * `collapsed`, its edge is not drawn, and the control at its head's end closes the drawer. Below
- * `md` its rows are a finger tall (`--spacing-finger`); on a desktop they keep the density's row.
+ * With `labels={false}`, the strip has the size of the collapsed rail. Use it as an icon strip
+ * beside the app's own sidebar. Its tile has the size of the head's tile, 32. Each entry is the
+ * icon tile of the collapsed rail, with its label in the tooltip. The line between the groups and
+ * the flyout of a parent are also those of the collapsed rail. The tile stays the link home, and
+ * the foot items stay at the bottom.
  *
- * An entry with `entries` is a parent. Expanded, a chevron at its row's end folds and unfolds its
- * entries, indented under it and lined up under its label; a parent without an `href` of its own
- * folds on a press anywhere on its row, and the keyboard's right and left arrows unfold and fold
- * it. A parent that is or holds the active entry starts unfolded, its label set apart when it holds
- * it, and wears the accent itself while folded. A parent the active entry moves to or into later
- * unfolds too, however it was reached (a link, the palette, the address), the others staying as
- * the reader left them. The rail holds which parents are unfolded, starting from
- * `defaultExpanded`; `expanded` with `onExpandedChange` holds them from outside, and hears a parent
- * the active entry reaches. Collapsed or as a strip, a parent opens its
- * entries in a small flyout beside it; `defaultFlyout` names one that starts open.
+ * A person can drag the right edge of the expanded rail to resize it, and a double click on the
+ * edge resets the width. Without `size`, the rail keeps its own width and starts at `defaultSize`.
+ * With `size` and `onSizeChange`, the app controls the width. `resizable={false}` keeps it fixed.
  *
- * Each entry's link, and the mark's, is a `Link`, drawn as the app's `LinkProvider` says, so an app
- * sets its router's link once at its root.
+ * With `onCollapsedChange`, a drag of the collapsed rail's edge outward expands the rail under the
+ * pointer and keeps the width at the release. Enter, Space or the right arrow key on the edge also
+ * expands it.
  *
- * An entry with `onSelect` in place of `href` is a press, such as an editor's toggle that shows a
- * column beside the rail: pressed while `active`, it wears the accent on its icon alone beside the
- * place shown. With `ribbon`, for an editor's strip of such presses (Pages, Search, Tags) with a
- * place or two among them (Home), the presses carry the selection: the active one wears the wash,
- * and no place is marked, so with the column folded nothing is.
+ * `markHref` makes the mark and name of the expanded rail, and the tile of a strip, a link to the
+ * app's home. Where the mark is the toggle, only the name is a link.
  *
- * A screen in a `Shell` may narrow the rail to its icons while it is shown (`useRailMode`, or the
- * shell's `railMode`): the rail draws collapsed whatever the app holds, its mark and its edge still
- * widen it for the reader until the ask changes, and the app's own `collapsed` is left as it was.
+ * In the shell's drawer on a narrow window, the rail is always expanded, also when the app gives
+ * `collapsed`. Its edge does not show, and the control at the end of its head closes the drawer.
+ * Below `md`, its rows have the height of a touch target (`--spacing-finger`). On a desktop, they
+ * have the row height of the density.
+ *
+ * An entry with `entries` is a parent. In the expanded rail, a chevron at the row's end folds and
+ * unfolds its entries. They are indented under it and align with its label. If a parent has no
+ * `href`, a press anywhere on its row folds it. The right and left arrow keys unfold and fold it.
+ *
+ * In a collapsed rail or a strip, a parent opens its entries in a small flyout beside it.
+ * `defaultFlyout` names one that is open at the start.
+ *
+ * A parent that is or contains the active entry starts unfolded. Its label looks different when it
+ * contains the active entry, and it has the accent itself while it is folded. If the active entry
+ * later moves to a parent or into it, that parent also unfolds. The cause can be a link, the
+ * palette or the address. The other parents do not change.
+ *
+ * The rail keeps which parents are unfolded, from `defaultExpanded`. With `expanded` and
+ * `onExpandedChange`, the app controls them, and the callback also runs for a parent that the
+ * active entry reaches.
+ *
+ * The link of each entry, and that of the mark, is a `Link`, which the app's `LinkProvider` draws.
+ * Thus an app sets its router's link once at its root.
+ *
+ * An entry with `onSelect` in place of `href` is a button, such as an editor's toggle that shows a
+ * column beside the rail. While it is `active`, it is pressed and only its icon has the accent,
+ * beside the mark of the shown place. Use `ribbon` for an editor's strip of such buttons (Pages,
+ * Search, Tags) with one or two places (Home). The buttons then show the selection: the active one
+ * has the light tint, and no place has a mark. Thus with the column folded, nothing has a mark.
+ *
+ * A screen in a `Shell` can narrow the rail to its icons while the screen is shown (`useRailMode`,
+ * or the shell's `railMode`). The rail is then collapsed, whatever the app gives. The reader can
+ * still expand it with its mark and its edge, until the request changes. The app's own `collapsed`
+ * does not change.
  *
  * In a `Shell` with `desktop`, the rail's head is part of the window's title strip and drags the
- * window. With `trafficLights` the head holds the window's buttons alone, the mark and name standing
- * in a row just below it, so a long name keeps the rail's width. The mark of a rail that collapses
- * is then its toggle in both states, as with `collapseWith="mark"`, and what the rail holds stands
- * centered under the buttons, collapsed or not. A strip, narrower than the buttons, leaves its edge
- * undrawn between them.
+ * window. With `trafficLights`, the head has only the window's buttons. The mark and name are in a
+ * row just below it, so that a long name has the full width of the rail. The mark of a rail that
+ * collapses is then its toggle in both states, as with `collapseWith="mark"`. The content of the
+ * rail is centered under the buttons, collapsed or not. A strip is narrower than the buttons, and
+ * its edge does not show between them.
  *
- * With a `body`, the expanded rail holds the app's own content in place of its groups, such as a
- * music library's tree of artists and albums, keeping its head, width, edge and foot: a row at the
- * top ("All places", `words.places`) shows the places, its `title` under that row, its `search`
- * standing still over the content as the content scrolls. Shown the places, a place chosen there
- * brings the body back, and so does a body given anew, as a page that holds one is reached again.
- * With `places: 'above'` the places stand over the body instead, both shown at once with no row
- * between them, for an app with a few places beside one tree.
- * Collapsed, the rail draws the places' icons, since a body has no icon form, and expanding it
- * shows the body. The body stays mounted while the places or the icons show, so it comes back as
- * it was left, a tree's open levels and its scroll with it. The shell's drawer draws the body, as
- * it draws the rail expanded. Left to itself the rail holds which it shows; `view` with
- * `onViewChange` holds it from outside. A strip draws no body.
+ * With a `body`, the expanded rail shows the app's own content in place of its groups. An example
+ * is a music library's tree of artists and albums. It keeps its head, width, edge and foot. A row
+ * at the top ("All places", `words.places`) shows the places. The body's `title` is under that row,
+ * and its `search` stays above the content while the content scrolls.
  *
- * Inside a `RailDrops`, a group with `onReorder` is put in order by the reader: an entry's row drags
- * to another place in its group, the others moving aside, while a press that does not move still
- * follows the link, and Alt (Option) with the up and down arrows moves the focused entry a place,
- * the focus staying on it. A rail outside a `RailDrops` never loads the drag engine.
+ * While the places show, the choice of a place brings the body back. A new body also shows
+ * immediately, for example when a person reaches a page with a body again.
+ *
+ * With `places: 'above'`, the places are above the body and both show at once, with no row between
+ * them. Use it for an app with a few places beside one tree.
+ *
+ * A collapsed rail shows the icons of the places, because a body has no icon form, and shows the
+ * body when it expands. The body stays mounted while the places or the icons show. Thus it comes
+ * back unchanged, with the open levels of a tree and its scroll position. The shell's drawer shows
+ * the body, because the rail is expanded there.
+ *
+ * Without `view`, the rail keeps the view itself. With `view` and `onViewChange`, the app controls
+ * it. A strip shows no body.
+ *
+ * Inside a `RailDrops`, the reader can change the order of a group with `onReorder`. A person drags
+ * an entry's row to another place in its group, and the other rows move aside. A press that does
+ * not move still follows the link. Alt (Option) with the up and down arrow keys moves the entry
+ * with the focus by one place, and the entry keeps the focus. A rail outside a `RailDrops` never
+ * loads the drag engine.
  */
 export function Rail({
     mark,
@@ -1490,22 +1530,23 @@ function ExpandedLink({ entry, unread }: { entry: RailEntry; unread: string }) {
 }
 
 export interface RailTabsProps {
-    /** The rail's groups; the bar holds their first places that have an icon. */
+    /** The rail's groups. The bar shows their first places that have an icon. */
     groups: readonly RailGroup[]
-    /** How many places the bar holds at most. */
+    /** The maximum number of places in the bar. */
     count?: number
-    /** The bar's name, as a screen reader hears it. */
+    /** The bar's name, for a screen reader. */
     label: string
     className?: string
     words?: Partial<RailWords>
 }
 
 /**
- * The rail's first places as a phone's tab bar along the window's foot: each its icon over its
- * label, a finger tall or more, the place shown marked with the accent's wash on its icon and
- * `aria-current`, a parent marked while it holds the place shown, and a count or an unread dot at
- * the icon's corner. Its ground runs on under the home indicator, its tabs standing above the
- * safe-area inset. `Shell` draws it from the rail's own groups with `phoneNav="tabs"`.
+ * The rail's first places as a phone's tab bar along the bottom of the window. Each tab is an icon
+ * above its label, with at least the height of a touch target. The shown place has the accent's
+ * light tint on its icon and `aria-current`, and a parent has the mark while it contains the shown
+ * place. A count or an unread dot is at the icon's corner. The bar's background continues under the
+ * home indicator, and its tabs are above the safe-area inset. `Shell` draws the bar from the rail's
+ * own groups with `phoneNav="tabs"`.
  */
 export function RailTabs({ groups, count = 4, label, className, words: given }: RailTabsProps) {
     const words = useWords(RAIL_PART, given)

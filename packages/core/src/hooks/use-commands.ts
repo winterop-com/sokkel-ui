@@ -4,24 +4,24 @@ import { createContext, useContext, useEffect, useId, useMemo, useState, type De
 
 import type { PaletteGroup } from '../components/CommandPalette'
 
-/** Where the commands screens add are kept while they are mounted. */
+/** The place for the commands that screens add while they are mounted. */
 export interface CommandRegistryHandle {
-    /** Sets the groups one screen adds, in that screen's place among the others. */
+    /** Sets the groups of one screen, and keeps the place of that screen among the others. */
     set: (key: string, groups: readonly PaletteGroup[]) => void
-    /** Takes one screen's groups away. */
+    /** Removes the groups of one screen. */
     remove: (key: string) => void
 }
 
 /**
- * The registry `useCommands` adds to. `Shell` holds one around its content; an app that draws
- * its own palette holds one with `useCommandRegistry` and provides it here.
+ * The registry to which `useCommands` adds. `Shell` provides one for its content. An app that draws
+ * its own palette creates one with `useCommandRegistry` and provides it here.
  */
 export const CommandRegistry = createContext<CommandRegistryHandle | undefined>(undefined)
 
 /**
- * A registry of the commands screens add while they are mounted: `registry` goes to
- * `CommandRegistry`'s provider and `groups` are what the screens add, in the order they first
- * added them, for the palette to list with the app's own groups.
+ * A registry of the commands that screens add while they are mounted. Give `registry` to the
+ * provider of `CommandRegistry`. `groups` holds the groups of the screens, in the order in which
+ * the screens first added them. The palette lists them with the groups of the app.
  */
 export function useCommandRegistry(): { registry: CommandRegistryHandle; groups: readonly PaletteGroup[] } {
     const [entries, setEntries] = useState<readonly (readonly [string, readonly PaletteGroup[]])[]>([])
@@ -43,11 +43,13 @@ export function useCommandRegistry(): { registry: CommandRegistryHandle; groups:
 }
 
 /**
- * Adds a screen's own groups to the command palette while the screen is mounted, and takes them
- * away when it unmounts. `deps` are what the groups are made from, as for `useMemo`: the groups
- * are set again, in the same place, when one of them changes. A group's `rank` places it among
- * the palette's groups; at equal rank a screen's groups come before the app's own. Outside a
- * `Shell` or a `CommandRegistry` it does nothing.
+ * Adds the groups of a screen to the command palette while the screen is mounted, and removes them
+ * when it unmounts.
+ *
+ * `deps` lists the values that the groups depend on, as for `useMemo`. When one of them changes,
+ * the hook sets the groups again, in the same place. The `rank` of a group sets its place among the
+ * groups of the palette. At equal rank, the groups of a screen come before those of the app.
+ * Outside a `Shell` or a `CommandRegistry`, the hook does nothing.
  */
 export function useCommands(groups: readonly PaletteGroup[], deps: DependencyList): void {
     const registry = useContext(CommandRegistry)

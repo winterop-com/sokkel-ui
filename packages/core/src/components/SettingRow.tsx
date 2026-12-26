@@ -3,10 +3,13 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
 /**
- * Where a setting's control sits: `trailing` in a column at the right, level with the title, for a
- * compact control such as a switch or a small button; `below` under the description, for a wide
- * control such as a slider or a choice of several; `auto` trailing while the row has room for it
- * and below once it is narrow.
+ * The place of a setting's control:
+ *
+ * - `trailing`: in a column at the right, level with the title, for a compact control such as a switch
+ *   or a small button.
+ * - `below`: under the description, for a wide control such as a slider or a choice from several
+ *   options.
+ * - `auto`: trailing while the row has space for it, and below when the row is narrow.
  */
 export type SettingRowLayout = 'auto' | 'trailing' | 'below'
 
@@ -56,23 +59,23 @@ export interface SettingRowProps {
     title: ReactNode
     description?: ReactNode
     note?: ReactNode
-    /** What stands in the setting's way, under its words, announced as it appears. */
+    /** The problem that blocks the setting, under its words. A screen reader announces it when it appears. */
     error?: ReactNode
     control?: ReactNode
     /**
-     * As low as the density has a row, what it does in small text and its control in the middle of the
-     * row's height: for a `SettingCard`, or many rows in a small window.
+     * Gives the row the smallest height of the density, with a small description and the control in
+     * the middle of the height. Use it for a `SettingCard`, or for many rows in a small window.
      */
     dense?: boolean
-    /** Where the control sits; `auto` places it by the row's width. */
+    /** The place of the control. `auto` selects it from the width of the row. */
     layout?: SettingRowLayout
     className?: string
 }
 
 /**
- * One setting: its title and what it does, and its control, placed by `layout`. A note spans the
- * row under both, for what the setting needs or changes elsewhere, and an `error` says under its words
- * what stands in its way.
+ * One setting: its title, what it does, and its control in the place that `layout` gives. A note goes
+ * across the row under both, and tells what the setting needs or changes in other places. An `error`
+ * under the words shows the problem that blocks the setting.
  */
 export function SettingRow({ title, description, note, error, control, dense = false, layout = 'auto', className }: SettingRowProps) {
     const placed = LAYOUT[layout]

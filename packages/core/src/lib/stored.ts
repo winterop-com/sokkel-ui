@@ -1,8 +1,9 @@
 /**
- * Values kept in `localStorage` by key, safe when storage is missing or refused (a private window,
- * blocked site data): what cannot be kept there is held in memory until the page is left. Every
- * write tells the listeners of its key in this tab, and a write in another tab reaches them through
- * the window's `storage` event. Values are plain text any script on the page can read: never a secret.
+ * Values in `localStorage` by key. They are safe when the storage is missing or refused (a private
+ * window, blocked site data). A value that cannot be stored there stays in memory until the user
+ * leaves the page. Every write tells the listeners of its key in this tab. A write in another tab
+ * reaches them through the `storage` event of the window. Do not store a secret: the values are plain
+ * text that any script on the page can read.
  */
 
 // What could not be kept in `localStorage`, so the value holds until the page is left.
@@ -10,17 +11,17 @@ const memory = new Map<string, string | null>()
 const listeners = new Map<string, Set<() => void>>()
 let prefix = ''
 
-/** The prefix every `useStored` key takes unless it gives its own, such as an app's name and a dot. */
+/** Sets the prefix of every `useStored` key, unless a key gives its own. An example is the name of the app and a dot. */
 export function setStoredPrefix(next: string): void {
     prefix = next
 }
 
-/** The key a value is kept under: the prefix given, or the app's, before the key. */
+/** The full key of a value: the given prefix, or that of the app, and then the key. */
 export function storedKey(key: string, own?: string): string {
     return `${own ?? prefix}${key}`
 }
 
-/** The text kept under a full key, or null when nothing is. */
+/** The text stored under a full key, or null when there is none. */
 export function readStored(key: string): string | null {
     if (memory.has(key)) return memory.get(key) ?? null
     try {
@@ -30,7 +31,7 @@ export function readStored(key: string): string | null {
     }
 }
 
-/** Keeps text under a full key, or removes it with null, and tells the key's listeners. */
+/** Stores text under a full key, or removes it with null, and tells the listeners of the key. */
 export function writeStored(key: string, value: string | null): void {
     try {
         if (value === null) globalThis.localStorage.removeItem(key)
@@ -46,7 +47,7 @@ function notify(key: string): void {
     for (const listener of listeners.get(key) ?? []) listener()
 }
 
-/** Lets go of what memory holds for a key, or for every key with null, once storage has it from another tab. */
+/** Removes the value in memory for a key, or for every key with null, after the storage gets it from another tab. */
 export function forgetStored(key: string | null): void {
     if (key === null) memory.clear()
     else memory.delete(key)
@@ -59,7 +60,7 @@ function onStorage(event: StorageEvent): void {
     else if (listeners.has(event.key)) notify(event.key)
 }
 
-/** Hears every change to a full key, in this tab and in others; returns the way to stop. */
+/** Calls `listener` on every change to a full key, in this tab and in others. Returns the function that stops it. */
 export function subscribeStored(key: string, listener: () => void): () => void {
     if (listeners.size === 0 && typeof window !== 'undefined') window.addEventListener('storage', onStorage)
     const set = listeners.get(key) ?? new Set()
@@ -73,9 +74,9 @@ export function subscribeStored(key: string, listener: () => void): () => void {
 }
 
 /**
- * Kept text read back as JSON, or `fallback` when there is none, it does not parse, or `check`
- * refuses it (a value kept by an older version of the app, or by hand). A value `check` lets
- * through is handed to `normalize`, whose answer is read in its place.
+ * Reads stored text as JSON. The result is `fallback` when there is no text, when it does not parse,
+ * or when `check` refuses it. Such a value can be from an older version of the app, or from an edit by
+ * hand. If `check` accepts the value, `normalize` gets it, and its result replaces the value.
  */
 export function parseStored<V>(raw: string | null, fallback: V, check?: (value: unknown) => boolean, normalize?: (value: V) => V): V {
     if (raw === null) return fallback
@@ -89,42 +90,45 @@ export function parseStored<V>(raw: string | null, fallback: V, check?: (value: 
     return normalize === undefined ? (value as V) : normalize(value as V)
 }
 
-/** Options for a value kept in storage. */
+/** Options for a stored value. */
 export interface StoredOptions<V = unknown> {
-    /** The prefix before the key, in place of the app's from `setStoredPrefix`. */
+    /** The prefix before the key, in place of the one from `setStoredPrefix`. */
     prefix?: string
-    /** Whether a kept value is one to use; one refused reads back as the initial value. */
+    /** Whether a stored value is valid. If it is not, the initial value applies. */
     check?: (value: unknown) => boolean
     /**
-     * Repairs a kept value `check` lets through, rather than refusing it: a width clamped to the
-     * room the app allows now, a list with the entries it no longer knows taken out. Its answer is
-     * read in the value's place, and what is kept stays as it was until the next write.
+     * Repairs a stored value that `check` accepts. One example is a width that is limited to the space
+     * available now. Another is a list without the entries that the app does not know any more. The
+     * result replaces the value that is read. The stored value stays as it was until the next write.
      */
     normalize?: (value: V) => V
 }
 
-/** One value shared by every reader, and the ways to read, change and watch it. */
+/** One value that every reader shares, with functions to read, change and watch it. */
 export interface Store<V> {
-    /** The value now; the same object until it changes. */
+    /** The value now. It is the same object until it changes. */
     get: () => V
-    /** Replaces the value; one equal by `Object.is` tells nobody. */
+    /** Replaces the value. If the new value is equal by `Object.is`, no listener is called. */
     set: (next: V) => void
-    /** Replaces the value with one made from the current one. */
+    /** Replaces the value with the result of a function of the current one. */
     update: (change: (current: V) => V) => void
-    /** Hears every change; returns the way to stop. */
+    /** Calls `listener` on every change. Returns the function that stops it. */
     subscribe: (listener: () => void) => () => void
     /**
-     * The value that a server draws, and that the browser draws first over a server's page: the
-     * initial value of a kept store. A store without it gives `get` there.
+     * The value that a server draws, and that the browser draws first over the page of a server. For a
+     * stored value, it is the initial value. A store without this function uses `get` there.
      */
     getServer?: () => V
 }
 
 /**
- * A value held outside React, shared by every component that reads it through `useStore` or
- * `useStoreValue`: who is signed in, whether the rail is folded, what is playing. Given `key`, it
- * is kept in `localStorage` as JSON (under the app's prefix), read back on load, and follows a
- * change made in another tab; without one it lasts until the page is left.
+ * A value outside React that every component shares when it reads it through `useStore` or
+ * `useStoreValue`. Examples are the user who is signed in, whether the rail is folded, or the track
+ * that plays.
+ *
+ * With `key`, the value stays in `localStorage` as JSON (under the prefix of the app). The store reads
+ * it back on load, and follows a change in another tab. Without `key`, the value lasts until the user
+ * leaves the page.
  */
 export function createStore<V>(initial: V, { key, ...options }: StoredOptions<V> & { key?: string } = {}): Store<V> {
     const full = key === undefined ? undefined : storedKey(key, options.prefix)

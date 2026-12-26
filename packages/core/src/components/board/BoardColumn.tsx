@@ -12,31 +12,31 @@ import { BOARD_COLUMN_PART } from './BoardColumn.shared'
 export { BOARD_COLUMN_MESSAGES, BOARD_COLUMN_PART, BOARD_COLUMN_WORDS } from './BoardColumn.shared'
 
 export interface BoardColumnWords {
-    /** What the count says when a limit is set, as a tooltip. */
+    /** The tooltip of the count when there is a limit. */
     limit: (count: number, limit: number) => string
-    /** What the count says past its limit, as a tooltip, given how many it is past the limit by. */
+    /** The tooltip of the count above its limit, from the number of cards above the limit. */
     over: (past: number, limit: number) => string
-    /** The grip's name, on a board that moves its columns. */
+    /** The name of the grip, on a board that moves its columns. */
     move: (column: string) => string
 }
 
 export interface BoardColumnHeadProps {
     title: ReactNode
     count: number
-    /** The most cards the column should hold; the count warns past it. */
+    /** The maximum number of cards for the column. The count shows a warning above it. */
     limit?: number
     icon?: ReactNode
     actions?: ReactNode
-    /** A grip drawn at the head's end, such as the one a column that moves is dragged by. */
+    /** A grip at the end of the head, such as the one that drags a column. */
     grip?: ReactNode
     className?: string
     words?: Partial<BoardColumnWords>
 }
 
 /**
- * A column's head: its title, how many cards it holds, and its limit when it has one. Past the
- * limit the count turns to a warning. The head of a board with swimlanes stands alone over the
- * lanes; a plain column carries its own.
+ * The head of a column: its title, its number of cards, and its limit if there is one. Above the
+ * limit, the count shows a warning. On a board with swimlanes the head is separate, above the
+ * lanes. A plain column includes its own head.
  */
 export function BoardColumnHead({ title, count, limit, icon, actions, grip, className, words: given }: BoardColumnHeadProps) {
     const words = useWords(BOARD_COLUMN_PART, given)
@@ -74,11 +74,17 @@ export interface BoardColumnProps {
     icon?: ReactNode
     actions?: ReactNode
     foot?: ReactNode
-    /** What the column says with no cards. */
+    /** The content of the column when it has no cards. */
     empty?: ReactNode
-    /** What a screen reader and the grip call the column; its title when that is text, else its id. */
+    /**
+     * The name of the column for a screen reader and for the grip. The default is the title when
+     * that is text, and the id when it is not.
+     */
     label?: string
-    /** Keeps its cards and its place: no card leaves or lands in it, and on a board that moves its columns none moves across it. */
+    /**
+     * Keeps the cards and the place of the column. No card leaves the column or lands in it. On a
+     * board that moves its columns, no column moves across it.
+     */
     locked?: boolean
     children?: ReactNode
     className?: string
@@ -86,12 +92,12 @@ export interface BoardColumnProps {
 }
 
 /**
- * One column of a board: its head, then its cards in a list that scrolls on its own, then an
- * optional foot such as an "Add item" button. The column is a drop zone named by `id`.
+ * One column of a board. It has a head, a list of cards that scrolls separately, and an optional
+ * foot such as an "Add item" button. The column is a drop zone with the name `id`.
  *
- * On a board with `onColumnMove` the column drags by its head, and from the keyboard by the grip
- * at the head's end, shown on hover; a line between the columns shows where it lands. A `locked`
- * column keeps its cards and its place.
+ * On a board with `onColumnMove`, the user drags the column by its head. From the keyboard, the
+ * user drags it by the grip at the end of the head, which shows on hover. A line between the
+ * columns shows where the column lands. A `locked` column keeps its cards and its place.
  */
 export function BoardColumn({
     id,

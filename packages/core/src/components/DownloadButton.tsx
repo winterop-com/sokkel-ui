@@ -14,29 +14,30 @@ import { DOWNLOAD_BUTTON_PART, downloadShare } from './DownloadButton.shared'
 
 export { DOWNLOAD_BUTTON_MESSAGES, DOWNLOAD_BUTTON_PART, DOWNLOAD_BUTTON_WORDS, downloadShare } from './DownloadButton.shared'
 
-/** Where a download stands: not started, under way, held part way, or done and kept on the device. */
+/** The state of a download: not started, in progress, paused, or complete and kept on the device. */
 export type DownloadState = 'idle' | 'running' | 'paused' | 'kept'
 
 export interface DownloadButtonWords {
     download: string
-    /** What a running download says, given how many of how many parts are in. */
+    /** The text of a running download, from the number of parts received and the total. */
     progress: (count: number, total: number) => string
     /**
-     * What a running download with a share and no count says, given the share from 0 to 1 and its
-     * edge (`percentShare`), so it reads as `formatPercent` writes it: `<1%` and `>99%` at the edges.
+     * The text of a running download that has a share and no count. It gets the share from 0 to 1
+     * and its edge (`percentShare`), so that it reads as `formatPercent` writes it: `<1%` and
+     * `>99%` at the edges.
      */
     share: (value: number, edge: PercentEdge) => string
-    /** What a running download with no count and no share says. */
+    /** The text of a running download with no count and no share. */
     running: string
-    /** What a paused download says. */
+    /** The text of a paused download. */
     paused: string
     pause: string
     resume: string
     cancel: string
     kept: string
-    /** What a kept copy says once pressed to remove, waiting for the second press. */
+    /** The text of a kept copy after the first press to remove it, while it waits for the second press. */
     remove: string
-    /** The kept button's name with `onRemove`, and once armed. */
+    /** The kept button's name with `onRemove`, also after the first press. */
     removeLabel: string
     removeArmedLabel: string
 }
@@ -48,24 +49,24 @@ export interface DownloadButtonProps {
     state: DownloadState
     count?: number
     total?: number
-    /** The share done, 0 to 1, when there are no parts to count. */
+    /** The completed share, from 0 to 1, when there are no parts to count. */
     value?: number
     onDownload?: () => void
     onCancel?: () => void
-    /** Offers a pause beside a running download; the app then holds it as `paused`. */
+    /** Adds a pause button beside a running download. The app then sets the state to `paused`. */
     onPause?: () => void
-    /** Offers a resume beside a paused download. */
+    /** Adds a resume button beside a paused download. */
     onResume?: () => void
     onOpen?: () => void
-    /** Removes the kept copy, after a confirming second press. */
+    /** Removes the kept copy, after a second press that confirms it. */
     onRemove?: () => void
-    /** What the kept copy is, said on hover: its size, where it is kept. */
+    /** Details of the kept copy, shown on hover, such as its size and where it is kept. */
     keptDetail?: string
-    /** Why the last download failed, said on hover of the idle button. */
+    /** Why the last download failed, shown on hover of the idle button. */
     error?: string
-    /** The icon alone: always, or only on a phone. */
+    /** Shows only the icon: always, or only on a phone. */
     compact?: boolean | 'narrow'
-    /** Starts armed to remove, waiting for the second press. */
+    /** Starts as if the first press to remove was made, and waits for the second press. */
     defaultArmed?: boolean
     variant?: 'default' | 'outline' | 'secondary' | 'ghost'
     size?: 'sm' | 'md' | 'lg'
@@ -74,18 +75,23 @@ export interface DownloadButtonProps {
 }
 
 /**
- * A button that downloads something for keeping, through its states, which the app holds in
- * `state`: idle says Download; running fills a `ProgressRing` and says how many of how many parts
- * are in (`count` and `total`), or the share done (`value` alone, for bytes), with a button beside
- * it to cancel and, with `onPause`, one to pause; paused holds the ring where it stopped, says
- * Paused, and offers resume (`onResume`) and cancel; kept says Kept with a check, and pressing it
- * calls `onOpen`, to show the kept copy, when given, or downloads again.
+ * A button that downloads something to keep. The app gives its state in `state`:
+ * - Idle: the button shows Download.
+ * - Running: a `ProgressRing` fills. The text gives the parts received and the total (`count` and
+ *   `total`), or the completed share (`value` alone, for bytes). A button beside it cancels, and
+ *   with `onPause` another button pauses.
+ * - Paused: the ring stays where it stopped and the text is Paused. There are buttons to resume
+ *   (`onResume`) and to cancel.
+ * - Kept: the button shows Kept with a check. A press calls `onOpen` to show the kept copy, or
+ *   downloads again when `onOpen` is not given.
  *
- * With `onRemove`, pressing a kept copy removes it in two presses: the first arms it (it says
- * Remove? in the critical ink, for a few seconds or until focus leaves), the second calls
- * `onRemove`. `keptDetail` says on hover what is kept (its size, where), and `error` says on hover
- * why the last try failed, the idle button tinted. `compact` draws the icon alone, always or only
- * on a phone (`"narrow"`), the words staying for a screen reader.
+ * With `onRemove`, a person removes a kept copy with two presses. The first press arms the button:
+ * it shows Remove? in the critical ink for a few seconds or until it loses focus. The second press
+ * calls `onRemove`.
+ *
+ * `keptDetail` shows details of the kept copy on hover, such as its size and where it is. `error`
+ * shows on hover why the last try failed, and tints the idle button. `compact` shows only the icon,
+ * always or only on a phone (`"narrow"`). A screen reader still gets the words.
  */
 export function DownloadButton({
     state,

@@ -23,36 +23,36 @@ import type { DataColumn, DataTableWords, FlatRow } from './DataTable'
 import { InlineEditor } from './inline-edit-parts'
 import { Spinner } from './ui/spinner'
 
-/** A cell's edit as the table keeps it while it is open, saving, or refused. */
+/** The edit of a cell, which the table keeps while the edit is open, while it saves, or after a refusal. */
 export interface CellEdit {
     draft: string
     saving: boolean
     error: string | null
-    /** Which save this is, so a slower earlier one does not settle a later one. */
+    /** The number of this save, so that a slower earlier save does not settle a later one. */
     attempt: number
 }
 
-/** The cell whose editor is open, and how it opened. */
+/** The cell with the open editor, and how it opened. */
 export interface OpenCell extends CellAt {
-    /** A select opens its list, as after a press; arriving by Tab it waits, focused. */
+    /** A select opens its list, as after a press. After Tab, it has the focus and its list stays closed. */
     openList: boolean
-    /** The text starts selected; after a key that started the edit, the caret follows it. */
+    /** The text is selected at the start. After a key that started the edit, the caret is after the text. */
     selectAll: boolean
 }
 
-/** What the editing keeps between renders, ahead of them. */
+/** The state that the editing keeps between renders, which can be newer than the last render. */
 export interface EditingHeld {
-    /** The open cell as it is now, so a blur from an editor already left is not taken for leaving. */
+    /** The current open cell, so that a blur from an editor that is already closed does not count as a new exit. */
     opening: OpenCell | undefined
-    /** How many saves have started, to tell a save from a later one of the same cell. */
+    /** The number of saves that started, to tell one save from a later save of the same cell. */
     attempts: number
-    /** The table takes the focus back once the open editor has gone. */
+    /** The table takes the focus back after the open editor closes. */
     refocus: boolean
-    /** The active cell last scrolled into view, and whether its editor was open, so it is scrolled to once. */
+    /** The last active cell that scrolled into view, and whether its editor was open, so that the table scrolls to it only one time. */
     revealed: string | undefined
 }
 
-/** What a table hands its editing: its columns and rows as drawn, the active cell, and the cells' edits. */
+/** What a table gives to its editing: its shown columns and rows, the active cell, and the edits of the cells. */
 export interface TableEditingContext<T> {
     shown: readonly DataColumn<T>[]
     flat: readonly FlatRow<T>[]
@@ -65,26 +65,29 @@ export interface TableEditingContext<T> {
     open: OpenCell | undefined
     setOpen: (cell: OpenCell | undefined) => void
     held: RefObject<EditingHeld>
-    /** Whether a row is drawn now, inside the scroller's drawn window. */
+    /** Whether a row is in the DOM now, inside the drawn window of the scroll area. */
     drawn: (key: string) => boolean
-    /** Moves the active row to an index of `flat` and scrolls it into view. */
+    /** Makes the row at an index of `flat` the active row, and scrolls it into view. */
     moveTo: (index: number) => void
-    /** The table shows cards, stacked or in a grid, rather than rows. */
+    /** The table shows cards, in one column or in a grid, and not rows. */
     grid: boolean
-    /** How many rows a move down or up steps over: a line of cards in a grid. */
+    /** The number of rows in one move down or up: one line of cards in a grid. */
     step: number
     words: Pick<DataTableWords, 'saving' | 'saveFailed' | 'notNumber' | 'issueCritical' | 'issueWarning'>
-    /** The editors' own words (save, cancel), as the locale gives them; English when not given. */
+    /** The words of the editors (save, cancel) in the locale. The default is English. */
     editWords?: EditWords
-    /** The locale a number at rest is written in; `en-US` when not given. */
+    /** The locale of a number that is not in an edit. The default is `en-US`. */
     locale?: string
     /** How the active cell is marked while the table has the focus. */
     cellFocus: CellFocus
-    /** The columns whose name is cut short in a stacked line, so it says the whole of it on hover. */
+    /** The columns whose name is cut in a line of a card, so that the full name shows on hover. */
     labelCut: ReadonlySet<string>
 }
 
-/** How an editable table marks its active cell: a ring, a soft outline on a washed cell, a line under it, or its row washed. */
+/**
+ * How an editable table marks its active cell. It is a ring, a soft outline on a cell with a light tint, a
+ * line under the cell, or a tint on its row.
+ */
 export type CellFocus = 'ring' | 'soft' | 'underline' | 'row'
 
 const CELL_FOCUS: Record<CellFocus, string> = {
@@ -94,25 +97,25 @@ const CELL_FOCUS: Record<CellFocus, string> = {
     row: 'group-focus-within/table:data-cell-active:shadow-[inset_0_-1px_0_var(--border-strong)]',
 }
 
-/** A table cell's attributes while its table edits: which cell it is, its states, and its presses. */
+/** The attributes of a table cell while its table can edit: the cell's identity, its states, and its press handlers. */
 export type EditingCellProps = HTMLAttributes<HTMLElement> & { [data: `data-${string}`]: string | true | undefined }
 
 /**
- * Editable cells for `DataTable`, given to it as `editing`. A table that edits nothing is not given
- * it, and so carries none of the editors, their keys or their saves.
+ * Editable cells for `DataTable`, which takes them as `editing`. A table without edits does not need it, and
+ * then has none of the code for the editors, their keys or their saves.
  */
 export interface TableEditing {
-    /** Takes a key pressed on the table; true when it was the editing's. */
+    /** Handles a key press on the table. True when the key was for the editing. */
     keyDown<T>(table: TableEditingContext<T>, event: KeyboardEvent<HTMLElement>, entry: FlatRow<T> | undefined): boolean
-    /** The table took the focus: the first editable column becomes the active one. */
+    /** Called when the table gets the focus. The first editable column becomes the active one. */
     focus<T>(table: TableEditingContext<T>): void
-    /** A table cell's attributes. */
+    /** The attributes of a table cell. */
     cellProps<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: DataColumn<T>, pinned: boolean): EditingCellProps
-    /** A table cell's content: its editor, its draft while saving or refused, or the column's own. */
+    /** The content of a table cell: its editor, its draft while it saves or after a refusal, or the column's own content. */
     content<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: DataColumn<T>): ReactNode
     /**
-     * An editable column's line in a stacked card: its name (unless `label` is false) and a field
-     * that opens on a press, or the open editor in the field's place.
+     * The line of an editable column on a card. It has the column's name (unless `label` is false) and a
+     * field that opens on a press. The open editor replaces the field.
      */
     line<T>(
         table: TableEditingContext<T>,
@@ -122,14 +125,14 @@ export interface TableEditing {
         indent?: CSSProperties,
         label?: boolean,
     ): ReactNode
-    /** An editable value as a compact stacked row draws it: its own content, opening its editor on a press. */
+    /** An editable value in a compact card: its own content, with a press that opens its editor. */
     value<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: DataColumn<T>): ReactNode
-    /** Whether a cell's editor is open. */
+    /** Whether the editor of a cell is open. */
     isOpen<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: DataColumn<T>): boolean
     /**
-     * After the table has drawn: an open editor whose row has left the drawn window saved and closed, the
-     * focus back to the grid from a closed editor, and the active cell in view in the rows' scroller once it
-     * becomes the active one or its editor opens or closes.
+     * Runs after each render of the table. If the row of an open editor left the drawn window, it saves and
+     * closes the editor. It returns the focus from a closed editor to the grid. It scrolls the active cell
+     * into view when the cell becomes active or its editor opens or closes.
      */
     settle<T>(table: TableEditingContext<T>, grid: HTMLElement | null, box: HTMLElement | null): void
 }
@@ -365,10 +368,10 @@ function contentOf<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: 
 }
 
 /**
- * Editable cells for `DataTable`: pass it as the table's `editing`. A column's `edit` then makes
- * its cells editable, each saved on its own through the column's `save`; the arrows move a ringed
- * active cell, Enter, F2, a double click or a press on the active cell opens it, and a typed
- * character opens it on that character. The editors are the ones `InlineEdit` draws.
+ * Editable cells for `DataTable`: give it as the table's `editing`. The `edit` of a column then makes its
+ * cells editable, and each cell saves separately through the column's `save`. The arrow keys move the active
+ * cell, which has a ring. Enter, F2, a double click or a press on the active cell opens it, and a typed
+ * character opens it with that character. The editors are the same as those of `InlineEdit`.
  */
 export const tableEditing: TableEditing = {
     keyDown(table, event, entry) {

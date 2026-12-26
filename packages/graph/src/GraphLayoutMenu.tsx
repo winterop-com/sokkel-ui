@@ -20,16 +20,16 @@ import { GRAPH_LAYOUT_MENU_PART } from './GraphLayoutMenu.shared'
 
 export { GRAPH_LAYOUT_MENU_PART, GRAPH_LAYOUT_MENU_WORDS } from './GraphLayoutMenu.shared'
 
-/** How a reader has chosen to lay a graph out. */
+/** The user's choice of layout for a graph. */
 export interface GraphLayoutChoice {
     direction: GraphDirection
     routing: GraphRouting
     spacing: GraphSpacing
 }
 
-/** The words a layout menu says. */
+/** The words of a layout menu. */
 export interface GraphLayoutMenuWords {
-    /** The button's and the menu's name. */
+    /** The name of the button and of the menu. */
     label: string
     direction: string
     right: string
@@ -51,27 +51,29 @@ const SPACINGS: readonly GraphSpacing[] = ['compact', 'normal', 'roomy']
 export interface GraphLayoutMenuProps {
     value: GraphLayoutChoice
     onValueChange: (value: GraphLayoutChoice) => void
-    /** Leaves a choice out of the menu, such as the direction where the app decides it. */
+    /** Removes a choice from the menu, such as the direction when the app decides it. */
     omit?: readonly (keyof GraphLayoutChoice)[]
-    /** The routings offered, in this order; all three when left out. */
+    /** The routings in the menu, in this order. The default is all three. */
     routings?: readonly GraphRouting[]
-    /** The glyph on the toolbar's button, in place of the sliders. */
+    /** The icon on the toolbar button, in place of the sliders. */
     icon?: ReactNode
     /**
-     * The button that opens the menu, in place of the toolbar's own, such as one wearing the app's
-     * tooltip; it takes a ref and spreads the props it is given.
+     * The button that opens the menu, in place of the toolbar's own button. Use it, for example, for a button
+     * with the app's tooltip. The element must accept a ref and spread the given props.
      */
     trigger?: ReactElement
-    /** Closes the menu once a choice is made; it stays open for another when left out. */
+    /** Closes the menu after a choice. By default, the menu stays open for another choice. */
     closeOnChoice?: boolean
     words?: Partial<GraphLayoutMenuWords>
     className?: string
 }
 
 /**
- * A toolbar button that opens how the graph is laid out: its direction, how its edges are routed
- * and how much room it keeps, each a choice of one. It is drawn as a graph toolbar's own button, so
- * it stands in a `GraphToolbar` or a section's head alike; a view handed the choice fits again.
+ * A toolbar button that opens the layout choices of a graph. The choices are the direction, the routes of the
+ * edges and the space in the layout, with one value for each.
+ *
+ * It looks like a graph toolbar's own button, so it fits in a `GraphToolbar` or in the head of a section. A
+ * view that gets the new choice fits the graph again.
  */
 export function GraphLayoutMenu({
     value,

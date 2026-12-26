@@ -13,41 +13,43 @@ import { VIDEO_FOLLOW_PART, followRegion } from './VideoFollow.shared'
 
 export { VIDEO_FOLLOW_MESSAGES, VIDEO_FOLLOW_PART, VIDEO_FOLLOW_WORDS, followRegion } from './VideoFollow.shared'
 
-/** The words a followed detection's banner says. */
+/** The words of the banner of a followed detection. */
 export interface VideoFollowWords {
-    /** What the banner says while the view follows a detection, by its name. */
+    /** The text of the banner while the view follows a detection. It gets the name of the detection. */
     following: (name: string) => string
-    /** What it says while the finder has lost it, the view held where it was last seen. */
+    /** The text while the detection is lost and the view stays at its last place. It gets the name of the detection. */
     lost: (name: string) => string
-    /** The button that lets it go. */
+    /** The button that stops the follow. */
     release: string
 }
 
 export interface VideoFollowProps {
-    /** The detection followed, among the ones a `DetectionOverlay` draws. */
+    /** The followed detection, one of those in a `DetectionOverlay`. */
     detection: Detection
-    /** Called when the viewer lets it go, by the banner's button. */
+    /** Called when the viewer stops the follow with the button in the banner. */
     onRelease: () => void
-    /** How many of the detection's own sizes the view holds around it; the view is never closer than a fifth of the picture. */
+    /** The size of the view, as a number of times the size of the detection. The view is never smaller than a fifth of the picture. */
     room?: number
-    /** The moment followed, in seconds of the video; inside a `VideoPlayer` it follows the video without it. */
+    /** The time to follow, in seconds of the video. Inside a `VideoPlayer`, it is not necessary, because it follows the video. */
     time?: number
-    /** Seconds added to the time before the samples are read, as `DetectionOverlay`'s `offset`. */
+    /** The number of seconds to add to the time before it reads the samples, as `offset` of `DetectionOverlay`. */
     offset?: number
-    /** How long the detection counts as seen after its last sample, in seconds, as `DetectionOverlay`'s `hold`. */
+    /** How long the detection counts as seen after its last sample, in seconds, as `hold` of `DetectionOverlay`. */
     hold?: number
-    /** The longest gap between two samples it glides across, in seconds, as `DetectionOverlay`'s `gap`. */
+    /** The longest gap between two samples that it moves across smoothly, in seconds, as `gap` of `DetectionOverlay`. */
     gap?: number
     className?: string
     words?: Partial<VideoFollowWords>
 }
 
 /**
- * Keeps a video's view on one detection, as `MapFollow` keeps a map on one track: inside a
- * `VideoPlayer` (in its `overlay`, where the banner stands) the player comes in to the part of the
- * picture around the detection and moves with it frame by frame, and the banner says what is
- * followed, with a button that lets it go. While the finder has lost it the view holds where it was
- * last seen and the banner says so. Let go, the player shows the whole picture again.
+ * Keeps the view of a video on one detection, as `MapFollow` keeps a map on one track. Use it
+ * inside a `VideoPlayer`, in its `overlay`, where the banner shows. The player zooms in to the part
+ * of the picture around the detection and moves with it frame by frame. The banner names the
+ * followed detection and has a button that stops the follow.
+ *
+ * While the detection is lost, the view stays at its last place and the banner tells this. After
+ * the follow stops, the player shows the full picture again.
  */
 export function VideoFollow({ detection, onRelease, room = 3, time, offset = 0, hold, gap, className, words: given }: VideoFollowProps) {
     const words = useWords(VIDEO_FOLLOW_PART, given)

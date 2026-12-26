@@ -32,11 +32,14 @@ const Parts = {
 export type PopoverProps = PopoverPrimitive.Root.Props
 
 /**
- * A box of content opened from a trigger, or held open by the app beside an anchor. Base UI's popover
- * loads once the page is drawn, or as soon as a trigger is pointed at, focused or pressed; until then
- * the root draws its children, the trigger a stand-in that looks and reads as Base UI's closed
- * trigger, and the content nothing. A press on the stand-in opens the popover once it is here, and
- * one held open from the start opens then.
+ * A box of content that opens from a trigger, or that the app keeps open beside an anchor. The
+ * popover of Base UI loads after the page shows, or as soon as the user points at, focuses or presses
+ * a trigger.
+ *
+ * Until then, the root shows its children. The trigger is a stand-in with the look and the screen
+ * reader text of a closed trigger in Base UI. The content does not show. After a press on the
+ * stand-in, the popover opens when it is loaded. A popover that is open from the start also opens
+ * then.
  */
 function Popover({ children, ...props }: PopoverProps) {
     const Real = useParts(popoverParts, undefined)

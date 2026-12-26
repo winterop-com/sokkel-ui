@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn'
 import type { MediaRange } from './time'
 
-/** Where a media slider is drawn: on the app's own surface, or over a picture. */
+/** Where a media slider is: on the app's own surface, or over a picture. */
 export type MediaSliderTone = 'surface' | 'overlay'
 
 const TRACK: Record<MediaSliderTone, string> = {
@@ -28,13 +28,13 @@ export interface MediaSliderProps {
     value: number
     max: number
     onValueChange: (value: number) => void
-    /** The value under the pointer while dragging, and `null` once the drag ends. */
+    /** Called with the value under the pointer during a drag, and with `null` when the drag ends. */
     onScrub?: (value: number | null) => void
     /** The slider's accessible name. */
     label: string
-    /** What a screen reader says for a value. */
+    /** The text of a value for a screen reader. */
     valueText?: (value: number) => string
-    /** Loaded stretches, in the slider's units. */
+    /** The loaded ranges, in the slider's units. */
     buffered?: readonly MediaRange[]
     step?: number
     largeStep?: number
@@ -44,16 +44,17 @@ export interface MediaSliderProps {
 }
 
 /**
- * A horizontal slider for a media position or a level, with loaded stretches drawn under the
- * played part. The arrow keys step by `step`, Page Up and Page Down by `largeStep`, and Home and
- * End go to either end.
+ * A horizontal slider for a media position or a level, with the loaded ranges under the played
+ * part. The arrow keys move it by `step`, and Page Up and Page Down by `largeStep`. Home and End go
+ * to the two ends.
  *
- * While the thumb is dragged the slider shows the dragged value and reports it through
- * `onScrub`; `onValueChange` is called once, when the drag is let go, so a playing source is not asked
- * to seek on every pointer move. A key press is reported through `onValueChange` at once.
+ * During a drag of the thumb, the slider shows the dragged value and gives it to `onScrub`. It
+ * calls `onValueChange` once, when the drag ends, so that a playing source does not seek at every
+ * move of the pointer. A key press calls `onValueChange` immediately.
  *
- * A slider mounted where it has no width (inside a box hidden until there is room) is drawn
- * afresh once it has some, since the slider measures its thumb only when it mounts.
+ * A slider can mount where it has no width, inside a box that is hidden until there is room. The
+ * component then mounts it again when it has a width, because the slider measures its thumb only
+ * when it mounts.
  */
 export function MediaSlider({
     value,

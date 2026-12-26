@@ -1,21 +1,22 @@
 /**
- * Reporting periods by their ids: the recent periods of a type, newest first, and any id read back
- * into the period it names. Pure, so `PeriodPicker` and an app's own checks share one reading.
+ * Reporting periods by their ids. The functions give the recent periods of a type, with the newest
+ * first, and change any id into its period. They have no side effects, so `PeriodPicker` and an
+ * app's own checks read an id in the same way.
  *
  *   daily       20261108     weekly      2026W45     monthly     202611
  *   bimonthly   202611B      quarterly   2026Q4      sixmonthly  2026S2
  *   yearly      2026
  *
- * A week is an ISO week, starting on a Monday, numbered by the year its Thursday falls in. A
- * two-month period is named by its first month, which is odd. Days are `YYYY-MM-DD`, as the date
- * fields hold them, never a `Date`, so a period never moves across a time zone.
+ * A week is an ISO week. It starts on a Monday, and belongs to the year of its Thursday. The name
+ * of a two-month period is that of its first month, which is an odd number. Days are `YYYY-MM-DD`,
+ * as in the date fields, and never a `Date`. Thus a period never moves across a time zone.
  */
 import type { WordMessages, WordsPart } from './words'
 
-/** The kinds of period a report may be made for. */
+/** The types of period for a report. */
 export type PeriodType = 'daily' | 'weekly' | 'monthly' | 'bimonthly' | 'quarterly' | 'sixmonthly' | 'yearly'
 
-/** One period: its id, what it is called, and its first and last days as `YYYY-MM-DD`. */
+/** One period: its id, its label, and its first and last days as `YYYY-MM-DD`. */
 export interface Period {
     id: string
     type: PeriodType
@@ -24,7 +25,7 @@ export interface Period {
     end: string
 }
 
-/** What each type is called, how many recent periods it lists, and an id of its shape. */
+/** The label of each type, the number of recent periods in its list, and an example of its id. */
 export const PERIOD_TYPES: Readonly<Record<PeriodType, { label: string; recent: number; example: string }>> = {
     daily: { label: 'Daily', recent: 13, example: '20261108' },
     weekly: { label: 'Weekly', recent: 13, example: '2026W45' },
@@ -36,17 +37,17 @@ export const PERIOD_TYPES: Readonly<Record<PeriodType, { label: string; recent: 
 }
 
 /**
- * The words a period's label is made of, in English unless an app passes its own: months come to
- * the phrases by their names in `monthNames` (or `shortMonthNames`), numbers as numbers.
+ * The words for the label of a period, in English unless an app gives its own. The phrases get a
+ * month by its name in `monthNames` (or `shortMonthNames`), and a number as a number.
  */
 export interface PeriodLabelWords {
     monthNames: readonly string[]
     shortMonthNames: readonly string[]
-    /** What each type is called: "Daily", "Two-monthly". */
+    /** The label of each type: "Daily", "Two-monthly". */
     types: Readonly<Record<PeriodType, string>>
     /** A day: "November 8, 2026". */
     day: (month: string, date: number, year: number) => string
-    /** An ISO week, with the Monday it starts on: "Week 45, 2026 (from Mon, Nov 2)". */
+    /** An ISO week, with the Monday at its start: "Week 45, 2026 (from Mon, Nov 2)". */
     week: (week: number, year: number, startMonth: string, startDate: number) => string
     /** A month: "November 2026". */
     month: (month: string, year: number) => string
@@ -211,9 +212,9 @@ function before(period: Period, w: PeriodLabelWords): Period {
 }
 
 /**
- * The recent periods of a type, newest first: the one holding `today` (a `YYYY-MM-DD` day) and as
- * many before it as the type lists (`PERIOD_TYPES[type].recent`), or `count`. `words` labels them
- * in another language.
+ * The recent periods of a type, with the newest first. The list has the period of `today` (a
+ * `YYYY-MM-DD` day) and the periods before it. The total is the number for the type
+ * (`PERIOD_TYPES[type].recent`), or `count`. `words` gives the labels in another language.
  */
 export function recentPeriods(
     type: PeriodType,
@@ -229,16 +230,25 @@ export function recentPeriods(
     return periods
 }
 
-/** The period that holds a day (`YYYY-MM-DD`), or null for text that is not a day. `words` labels it in another language. */
+/**
+ * The period that contains a day (`YYYY-MM-DD`), or null for text that is not a day. `words` gives
+ * the label in another language.
+ */
 export function periodOf(type: PeriodType, today: string, words?: Partial<PeriodLabelWords>): Period | null {
     const parts = partsOf(today)
     return parts === null ? null : periodHolding(type, utc(parts.year, parts.month, parts.date), { ...PERIOD_LABEL_WORDS, ...words })
 }
 
 /**
- * The period an id names, read by its shape, or null when it names none: a month past 12, a day
- * past the month's end, a week past the year's last, a two-month period on an even month. With
- * `type`, an id of any other type is null too. `words` labels it in another language.
+ * The period of an id, by the form of the id, or null when the id is not valid. With `type`, an id
+ * of any other type also gives null. `words` gives the label in another language.
+ *
+ * These ids are not valid:
+ *
+ * - a month after 12
+ * - a day after the end of the month
+ * - a week after the last of the year
+ * - a two-month period on an even month
  */
 export function parsePeriod(id: string, type?: PeriodType, words?: Partial<PeriodLabelWords>): Period | null {
     const text = id.trim()
@@ -276,12 +286,12 @@ export function parsePeriod(id: string, type?: PeriodType, words?: Partial<Perio
     return period === null || (type !== undefined && period.type !== type) ? null : period
 }
 
-/** The sentences `periodIssue` says, in English unless an app passes its own. */
+/** The sentences of `periodIssue`, in English unless an app gives its own. */
 export interface PeriodIssueWords {
     empty: string
-    /** An id of another type: the id, its type's label, the type wanted and an id of its shape. */
+    /** For an id of another type. It gets the id, the label of its type, the necessary type and an example of an id. */
     otherType: (id: string, its: string, wanted: string, example: string) => string
-    /** Text that names no period: the text, the type wanted and an id of its shape. */
+    /** For text that is not a period. It gets the text, the necessary type and an example of an id. */
     notPeriod: (text: string, wanted: string, example: string) => string
 }
 
@@ -291,7 +301,7 @@ export const PERIOD_ISSUE_WORDS: PeriodIssueWords = {
     notPeriod: (text, wanted, example) => `${text} is not a period id. A ${wanted} period is written like ${example}.`,
 }
 
-/** Where a catalog holds the sentences a period issue says, and the arguments its phrases name. */
+/** Where a catalog holds the sentences of a period issue, and the arguments its phrases name. */
 export const PERIOD_ISSUE_PART: WordsPart<PeriodIssueWords> = {
     id: 'periodIssue',
     words: PERIOD_ISSUE_WORDS,
@@ -305,8 +315,8 @@ export const PERIOD_ISSUE_MESSAGES: WordMessages<PeriodIssueWords> = {
 }
 
 /**
- * What is wrong with a typed id for a type, in a sentence, or null when it names a period of that
- * type. The types are named by `words.types` when given, lowercased into the sentence.
+ * The problem with a typed id for a type, in a sentence, or null when it is a period of that type.
+ * The names of the types are from `words.types` when given, in lower case in the sentence.
  */
 export function periodIssue(
     id: string,

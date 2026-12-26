@@ -13,16 +13,16 @@ export { PROBLEM_PART, PROBLEM_WORDS } from './Problem.shared'
 
 export { ProblemLine, type ProblemLineProps } from './ProseText'
 
-/** The words a problem says. */
+/** The words of a problem. */
 export interface ProblemWords {
     technical: string
 }
 
 export interface ProblemProps {
     title: ReactNode
-    /** Where and how to fix it; a string's backticked parts are drawn as code. */
+    /** Where and how to correct it. In a string, the parts in backticks show as code. */
     detail?: ReactNode
-    /** The raw message, shown as written. */
+    /** The original message, shown unchanged. */
     technical?: string
     actions?: ReactNode
     tone?: 'error' | 'warning'
@@ -31,12 +31,14 @@ export interface ProblemProps {
 }
 
 /**
- * Something that went wrong, said for a person: what happened in one sentence, then where and what
- * a right value looks like, with machine words marked by backticks drawn in the code face. The raw
- * message a program produced, such as a validator's or a stack trace, is folded away under the
- * technical details, for whoever needs it. It stands beside what went wrong (a refused save, a
- * failed import); a failed read of the page's own data is a `PageState`, a state of the whole
- * screen that holds a `Banner`, and a note that is no failure a `Callout`.
+ * A failure, explained for a person. It tells what happened in one sentence, and then where, and
+ * what a correct value looks like. Code words in backticks show in the code face. The original
+ * message of a program, such as a validator's message or a stack trace, is folded under the
+ * technical details.
+ *
+ * Put it beside its subject, such as a refused save or a failed import. For a failed read of the
+ * page's own data, use a `PageState`. For a state of the full screen that continues, use a
+ * `Banner`. For a note that is not a failure, use a `Callout`.
  */
 export function Problem({ title, detail, technical, actions, tone = 'error', className, words: given }: ProblemProps) {
     const words = useWords(PROBLEM_PART, given)

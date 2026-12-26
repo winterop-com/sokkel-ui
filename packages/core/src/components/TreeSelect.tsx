@@ -48,27 +48,28 @@ export interface TreeSelectProps {
     value: readonly string[]
     onValueChange: (ids: string[]) => void
     multiple?: boolean
-    /** The branches unfolded when the popover first opens. */
+    /** The branches that are unfolded when the popover first opens. */
     defaultExpanded?: readonly string[]
-    /** Whether the popover is open, held from outside with `onOpenChange`. */
+    /** Whether the popover is open, when the app controls it with `onOpenChange`. */
     open?: boolean
-    /** Whether the popover starts open when `open` is not given. */
+    /** Whether the popover is open at the start, when there is no `open`. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
-    /** The search the popover opens with, for a still view of it. */
+    /** The search text when the popover opens, for a static view of it. */
     defaultQuery?: string
-    /** Brings the children of a node marked `hasChildren` when it is first opened. */
+    /** Loads the children of a node with `hasChildren` when it first opens. */
     loadChildren?: (node: TreeNode) => Promise<readonly TreeNode[]>
-    /** Answers a query over the whole hierarchy with each match and its ancestors. */
+    /** Answers a query over the full hierarchy with each match and its ancestors. */
     search?: (query: string) => Promise<readonly TreeTrail[]>
-    /** Where chosen nodes not loaded yet sit, so the trigger names them by their path and the tree opens to them. */
+    /** The places of selected nodes that are not loaded yet, so that the trigger names them by their path and the tree opens to them. */
     trails?: readonly TreeTrail[]
     /**
-     * Why a node cannot be chosen, such as a place outside a form's assignment, or `undefined` when
-     * it can. Its row is drawn shut with the reason at its end, and its branch still opens.
+     * Why the user cannot select a node, or `undefined` when they can. An example is a place outside
+     * the assignment of a form. Its row is disabled with the reason at its end, and its branch still
+     * opens.
      */
     unavailable?: (node: TreeNode) => string | undefined
-    /** The question may be left unanswered: the list opens with a row that clears the choice (`words.clear`). */
+    /** Lets the user leave the question without an answer. The list starts with a row that clears the selection (`words.clear`). */
     optional?: boolean
     words?: Partial<TreeSelectWords>
     className?: string
@@ -76,22 +77,25 @@ export interface TreeSelectProps {
 }
 
 /**
- * A field that picks from a hierarchy: the trigger reads like a select and names the choice with
- * its path, and the popover holds a search over a tree. `multiple` chooses several with checkboxes
- * and keeps the popover open; the trigger then lists the choices by name with their count at its
- * end. The tree opens on the branches that lead to a choice, and a parent holding some shows a dash.
+ * A field that selects from a hierarchy. The trigger looks like a select and shows the selected node
+ * with its path, and the popover has a search above a tree. `multiple` selects several nodes with
+ * checkboxes and keeps the popover open. The trigger then lists the names of the selected nodes with
+ * their count at its end. The branches that lead to a selected node are open at the start, and a
+ * parent with some selected nodes shows a dash.
  *
- * For a large hierarchy, `loadChildren` brings a level when it is first opened (kept for the next
- * time the popover opens), and `search` looks through the whole of it, listing each match with its
- * path. A choice not loaded yet is named by its path from `trails`, or from the search that found it.
+ * For a large hierarchy, `loadChildren` loads a level when it first opens, and keeps it for the next
+ * time the popover opens. `search` searches the full hierarchy and lists each match with its path.
+ * For a selected node that is not loaded yet, the path comes from `trails`, or from the search that
+ * found it.
  *
- * `unavailable` scopes the choice: a node it gives a reason for, such as a place outside a form's
- * assignment, is drawn shut with that reason and cannot be chosen, while its branch still opens.
- * `optional` starts the list with a Clear row, chosen while nothing is, that leaves the question
- * unanswered; without it the Clear button beside the search does that once something is chosen.
+ * `unavailable` limits the selection. A node with a reason is disabled and shows that reason, such as
+ * a place outside the assignment of a form. Its branch still opens. `optional` adds a Clear row at
+ * the start of the list, which leaves the question without an answer. It is selected while nothing
+ * else is. Without `optional`, the Clear button beside the search does this when there is a
+ * selection.
  *
- * Left to itself the popover opens and closes on its own, starting at `defaultOpen`; `open` with
- * `onOpenChange` holds it from outside.
+ * By default, the popover controls its own open state, and starts at `defaultOpen`. The app can
+ * control it with `open` and `onOpenChange`.
  */
 export function TreeSelect({
     id,

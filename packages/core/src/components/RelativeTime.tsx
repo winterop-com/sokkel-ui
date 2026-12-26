@@ -9,54 +9,59 @@ import { exactTime, relativeTime, tickFor } from './RelativeTime.shared'
 
 export { exactTime, relativeTime, tickFor } from './RelativeTime.shared'
 
-/** How a time is said relative to now; every option leaves the words as they were when left out. */
+/** How a time shows relative to now. Without an option, the words stay as they are by default. */
 export interface RelativeTimeOptions {
     locale?: string
-    /** Intl's style: `long` "3 minutes ago", `short` "3 min. ago", `narrow` the shortest. */
+    /** The style of Intl: `long` is "3 minutes ago", `short` is "3 min. ago", and `narrow` is the shortest. */
     length?: Intl.RelativeTimeFormatStyle
-    /** `auto` says "yesterday" and "last week"; `always` keeps to numbers, "1 day ago". */
+    /** `auto` gives "yesterday" and "last week". `always` uses only numbers, "1 day ago". */
     numeric?: Intl.RelativeTimeFormatNumeric
-    /** How a distance is cut to a whole unit: `trunc` drops the part (89 minutes is 1 hour), `round` takes the nearest. */
+    /** How to make a distance a whole unit. `trunc` removes the part (89 minutes is 1 hour), and `round` takes the nearest unit. */
     rounding?: 'trunc' | 'round'
-    /** Within this many milliseconds either way the time is said as now; a minute when left out. */
+    /** Within this number of milliseconds before or after now, the text is "now". The default is a minute. */
     nowWithin?: number
-    /** The word for now; Intl's own ("now") when left out. */
+    /** The word for now. The default is the word from Intl ("now"). */
     now?: string
-    /** Past this many milliseconds either way the time is said as its date rather than a distance. */
+    /** More than this number of milliseconds before or after now, the text is the date and not a distance. */
     horizon?: number
-    /** How the date past the horizon is spelled: Intl options or a function; a medium date when left out. */
+    /** The format of the date after the horizon: Intl options or a function. The default is a medium date. */
     horizonDate?: Intl.DateTimeFormatOptions | ((date: Date) => string)
-    /** The zone the date past the horizon is spelled in. */
+    /** The time zone of the date after the horizon. */
     timeZone?: string
 }
 
 export interface RelativeTimeWords {
-    /** The word for a time within `nowWithin` of now; Intl's own ("now") when left out. */
+    /** The word for a time within `nowWithin` of now. The default is the word from Intl ("now"). */
     now?: string
 }
 
 export interface RelativeTimeProps extends Omit<RelativeTimeOptions, 'now' | 'locale' | 'timeZone'> {
     date: Date | string | number
-    /** The moment to count from; without it, the clock. */
+    /** The time to count from. The default is the clock. */
     now?: Date
     locale?: string
     timeZone?: string
-    /** How the exact instant on hover is spelled: Intl options or the app's own function; a full date and time when left out. */
+    /** The format of the exact time on hover: Intl options or the app's own function. The default is a full date and time. */
     exact?: Intl.DateTimeFormatOptions | ((date: Date) => string)
-    /** False drops its own focus stop, for a time inside a row that is already one (a link); its instant is still its title. */
+    /**
+     * With false, the time is not a tab stop. Use it for a time inside a row that is already a tab
+     * stop (a link). The title still gives the exact time.
+     */
     focusable?: boolean
     words?: RelativeTimeWords
     className?: string
 }
 
 /**
- * A time said relative to now, "3 minutes ago", with the exact instant on hover and on focus. With
- * no `now` it keeps its own clock and reads itself again as the words may change: every 15 seconds
- * within an hour, every minute within a day, then hourly. An app that holds one clock for a whole
- * list, or a story that must render the same each time, passes `now`. `locale` and `timeZone` say
- * the words and the instant as the reader wants them; `length` is Intl's style, `short` giving
- * "3 min. ago". `numeric`, `rounding`, `nowWithin`, `horizon` and `exact` carry an app's own
- * conventions; `relativeTime` and `exactTime` spell the same in a sentence.
+ * A time relative to now, "3 minutes ago", with the exact time on hover and on focus. Without
+ * `now`, it has its own clock and updates its words when they can change. That is every 15 seconds
+ * within an hour, every minute within a day, then each hour. Give `now` if the app has one clock
+ * for a full list, or if a story must render the same each time.
+ *
+ * `locale` and `timeZone` set the words and the exact time for the reader. `length` is the style of
+ * Intl, and `short` gives "3 min. ago". `numeric`, `rounding`, `nowWithin`, `horizon` and `exact`
+ * set the app's own conventions. `relativeTime` and `exactTime` give the same text for use in a
+ * sentence.
  */
 export function RelativeTime({
     date,

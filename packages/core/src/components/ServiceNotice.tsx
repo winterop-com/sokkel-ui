@@ -11,13 +11,13 @@ import { SERVICE_NOTICE_PART } from './ServiceNotice.shared'
 
 export { SERVICE_NOTICE_PART, SERVICE_NOTICE_WORDS } from './ServiceNotice.shared'
 
-/** What a notice tells of: something that happened, work under way, or work planned ahead. */
+/** The subject of a notice: an event that occurred, work in progress, or planned work. */
 export type ServiceNoticeKind = 'incident' | 'work' | 'planned'
 
 export interface ServiceNoticeLine {
     code: string
     hue?: LineHue
-    /** Where it runs, said after the code. */
+    /** The route of the line, after the code. */
     name?: string
 }
 
@@ -30,15 +30,15 @@ export interface ServiceNoticeWords {
     from: string
     to: string
     updated: string
-    /** The head of the lines it may touch. */
+    /** The heading of the lines that the notice can affect. */
     lines: string
-    /** The head of the stations it may touch. */
+    /** The heading of the stations that the notice can affect. */
     stations: string
-    /** The head of the links out, such as to each operator. */
+    /** The heading of the external links, such as to each operator. */
     links: string
-    /** Said of a link that leaves for another site. */
+    /** The text for a link that opens a different site. */
     leaves: string
-    /** Each kind's name, said before the title to a screen reader and on its mark. */
+    /** The name of each kind. It is on the kind's mark, and a screen reader reads it before the title. */
     incident: string
     work: string
     planned: string
@@ -52,19 +52,19 @@ const MARK: Record<ServiceNoticeKind, string> = {
 }
 
 export interface ServiceNoticeProps {
-    /** The stretch or the station it is about, such as harbor to juniper. */
+    /** The section of line or the station that the notice is about, such as harbor to juniper. */
     title: string
     kind: ServiceNoticeKind
-    /** When it starts and ends, as the app writes them; an incident may have no end yet. */
+    /** When it starts and ends, in the app's own words. An incident can have no end yet. */
     from?: string
     to?: string
-    /** When it was last changed, as the app writes it. */
+    /** When it last changed, in the app's own words. */
     updated?: string
-    /** What happens, in a sentence or two. */
+    /** What happens, in one or two sentences. */
     children?: ReactNode
     lines?: readonly ServiceNoticeLine[]
     stations?: readonly string[]
-    /** Links out for more, such as to each operator; each opens another site. */
+    /** External links for more information, such as to each operator. Each one opens a different site. */
     links?: readonly ServiceNoticeLink[]
     open?: boolean
     defaultOpen?: boolean
@@ -92,10 +92,11 @@ function Times({ from, to, updated, words }: Pick<ServiceNoticeProps, 'from' | '
 }
 
 /**
- * A notice of trouble on a line: an incident, work under way or work planned, as a traffic page
- * lists them. Its row says what it is (its kind's mark and the stretch), and when it runs and was
- * last changed; unfolded, what happens, the lines and the stations it may touch, and the links out.
- * Each line is its badge with where it runs; each link says it opens another site.
+ * A notice of a problem on a line, as in the list of a traffic page: an incident, work in progress
+ * or planned work. Its row shows what it is (the mark of its kind and the section of line), when it
+ * applies, and when it last changed. The open notice also shows what happens, the lines and
+ * stations that it can affect, and the external links. Each line is its badge with its route. Each
+ * link tells that it opens a different site.
  */
 export function ServiceNotice({
     title,

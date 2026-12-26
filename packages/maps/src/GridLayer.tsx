@@ -13,8 +13,8 @@ import { gridImageSize, mercatorRows } from './GridLayer.shared'
 export { gridImageSize, gridValueAt, imageRows, mercatorRows } from './GridLayer.shared'
 
 /**
- * Values on a regular grid of longitude and latitude: `values` holds `rows` rows of `columns`
- * cells, northernmost row first and west to east within a row; null is a cell with no value.
+ * Values on a regular grid of longitude and latitude. `values` contains `rows` rows of `columns` cells. The
+ * northernmost row is first, and a row goes from west to east. Null is a cell without a value.
  */
 export interface Grid {
     bounds: Bounds
@@ -24,20 +24,20 @@ export interface Grid {
 }
 
 export interface GridLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
     grid: Grid
     scale: ColorScale
     opacity?: number
     visible?: boolean
-    /** Blends neighboring cells instead of drawing each as a square. */
+    /** Blends adjacent cells. By default, each cell is a square. */
     smooth?: boolean
 }
 
 /**
- * Gridded values, such as rainfall or temperature, drawn as one image over the grid's bounds with
- * every cell in its class color and cells without a value left clear, its rows placed at their
- * latitudes in Web Mercator. It redraws when the grid, the scale or the theme changes.
+ * Values on a grid, such as rainfall or temperature, as one image across the bounds of the grid. Each cell
+ * has the color of its class, and a cell without a value is transparent. The rows are at their latitudes in
+ * Web Mercator. The layer draws again when the grid, the scale or the theme changes.
  */
 export function GridLayer({ id, grid, scale, opacity = 0.85, visible = true, smooth = false }: GridLayerProps) {
     const { map, scope, reading, register } = useMapContext()

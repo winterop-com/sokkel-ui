@@ -1,6 +1,9 @@
 import type { DictationSupport, DictationMode, DictationProblem } from './use-dictation'
 
-/** How a dictation hears, from what the app gives and what the page offers; null when it cannot here. */
+/**
+ * The method of a dictation, from the options of the app and the features of the page. It is null
+ * when dictation is not possible here.
+ */
 export function dictationMode(
     given: { transcribe?: unknown; recognition?: boolean; microphone?: unknown },
     support: DictationSupport,
@@ -11,8 +14,9 @@ export function dictationMode(
 }
 
 /**
- * `value` with `text` put in at `at` (the end by default, and never past it), a space kept between
- * it and a word on either side; the text is trimmed, and nothing changes when it is empty.
+ * Puts `text` into `value` at `at`. The default place is the end, and `at` is never past it. There
+ * is always a space between the text and a word on either side. The function trims the text, and
+ * changes nothing when the text is empty.
  */
 export function insertTranscript(value: string, text: string, at = value.length): { value: string; caret: number } {
     const spoken = text.trim()
@@ -26,7 +30,7 @@ export function insertTranscript(value: string, text: string, at = value.length)
     return { value: `${before}${inserted}${after}`, caret: before.length + lead.length + spoken.length }
 }
 
-/** Why a failure happened, from the error a microphone, a recorder or a recognizer gave. */
+/** Why a dictation failed, from the error of a microphone, a recorder or a recognizer. */
 export function dictationProblem(error: unknown): DictationProblem {
     const name = error instanceof Error || error instanceof DOMException ? error.name : typeof error === 'string' ? error : ''
     if (['NotAllowedError', 'SecurityError', 'not-allowed', 'service-not-allowed'].includes(name)) return 'refused'
@@ -40,7 +44,7 @@ interface RecognitionResult {
     readonly [index: number]: { readonly transcript: string }
 }
 
-/** What the browser's recognition has heard so far, from its results in order. */
+/** The words from the browser's recognition up to now, from its results in order. */
 export function recognitionText(results: ArrayLike<RecognitionResult>): string {
     let text = ''
     for (let index = 0; index < results.length; index += 1) {
@@ -71,7 +75,7 @@ export function recognizerClass(): RecognizerClass | undefined {
     return found.SpeechRecognition ?? found.webkitSpeechRecognition
 }
 
-/** What this page offers to dictate with; nothing outside a browser. */
+/** The methods of dictation that this page has. Outside a browser there are none. */
 export function dictationSupport(microphone?: unknown): DictationSupport {
     if (typeof window === 'undefined') return { recognition: false, recording: false }
     const recorder = typeof MediaRecorder !== 'undefined'

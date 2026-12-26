@@ -18,77 +18,87 @@ export { RUN_TIMELINE_MESSAGES, RUN_TIMELINE_PART, RUN_TIMELINE_WORDS, formatShi
 /** A time: an ISO 8601 text or milliseconds since the epoch. */
 export type RunTimelineTime = TimelineTime
 
-/** One run of a lane. */
+/** One run in a lane. */
 export interface RunTimelineRun {
     id: string
-    /** When it starts, or is due to. */
+    /** When the run starts, or when it is scheduled to start. */
     at: RunTimelineTime
-    /** When it ended; a run without one is drawn as a mark at its start. */
+    /** When the run ended. A run without an end shows as a mark at its start. */
     end?: RunTimelineTime
-    /** Its state, one the status map knows: `succeeded`, `failed`. A run after `now` is drawn hollow as scheduled whatever it says. */
+    /**
+     * The state of the run, which the status map must know: `succeeded`, `failed`. A run after `now`
+     * shows hollow as scheduled, for any state.
+     */
     status?: string
 }
 
 /** One row of the timeline: a job and its runs. */
 export interface RunTimelineLane {
     id: string
-    /** What the lane is of, such as the job's name. */
+    /** The subject of the lane, such as the name of the job. */
     name: ReactNode
-    /** The name as text, for a screen reader and the drag; `name` when that is text. */
+    /** The name as text, for a screen reader and the drag. The default is `name` when that is text. */
     label?: string
-    /** A line under the name: its state, or what it holds (`Paused`, `nothing scheduled`). */
+    /** A line under the name: the state of the lane, or what is in it (`Paused`, `nothing scheduled`). */
     detail?: ReactNode
     runs: readonly RunTimelineRun[]
-    /** A row that adds up the others, such as how many run at once: drawn strong, under a line, and never chosen. */
+    /**
+     * A row with the total of the others, such as how many runs there are at the same time. It is
+     * strong, below a line, and the user cannot select it.
+     */
     total?: boolean
 }
 
-/** How far a lane's upcoming runs moved, as `onShift` hears it. */
+/** How far the upcoming runs of a lane moved, for `onShift`. */
 export interface RunTimelineShift {
     lane: string
-    /** How far, in milliseconds: later when above zero. */
+    /** The distance in milliseconds. A value above zero is later. */
     by: number
 }
 
 export interface RunTimelineWords {
     /** The label on the line at the current time. */
     now: string
-    /** The legend's entry for a run still to come. */
+    /** The entry in the legend for a future run. */
     scheduled: string
-    /** Beside the legend while a lane can be shifted. */
+    /** The text beside the legend while the user can shift a lane. */
     hint: string
-    /** What a screen reader calls a lane's upcoming runs. */
+    /** The name of a lane's upcoming runs for a screen reader. */
     upcoming: (lane: string) => string
-    /** On the card that follows the pointer, given how far the runs move written. */
+    /** The text on the card that follows the pointer. It gets the distance of the runs as text. */
     by: (amount: string) => string
-    /** Said once the runs moved. */
+    /** The announcement after the runs moved. */
     shifted: (lane: string, amount: string) => string
 }
 
 export interface RunTimelineProps {
     lanes: readonly RunTimelineLane[]
-    /** Where the axis starts. */
+    /** The start of the axis. */
     from: RunTimelineTime
-    /** Where the axis ends. */
+    /** The end of the axis. */
     to: RunTimelineTime
-    /** The current time, drawn as a line; runs after it are upcoming. Left out, nothing is upcoming. */
+    /** The current time, shown as a line. Runs after it are upcoming. Without it, no run is upcoming. */
     now?: RunTimelineTime
-    /** The lane chosen, drawn raised; its upcoming runs are the ones `onShift` moves. */
+    /** The selected lane, which shows raised. `onShift` moves its upcoming runs. */
     selected?: string | null
-    /** Called with the lane pressed. */
+    /** Called with the lane that the user presses. */
     onSelect?: (lane: string) => void
     /**
-     * Called once the chosen lane's upcoming runs are dragged sideways, or moved with the arrow keys:
-     * by `snap`, or a tick with Shift. The runs stay where they are until the app moves them.
+     * Called after a person drags the upcoming runs of the selected lane sideways, or moves them with
+     * the arrow keys. A key moves them by `snap`, or by a tick with Shift. The runs stay in their
+     * place until the app moves them.
      */
     onShift?: (shift: RunTimelineShift) => void
-    /** The step a shift snaps to, in milliseconds: a quarter of a tick by default. */
+    /** The step of a shift, in milliseconds. The default is a quarter of a tick. */
     snap?: number
-    /** The states the legend names, in order, with Scheduled after them; by default those the runs show. `false` hides it. */
+    /**
+     * The states in the legend, in order, with Scheduled after them. The default is the states of the
+     * shown runs. `false` hides the legend.
+     */
     legend?: readonly string[] | false
-    /** The IANA time zone ticks and times are written in; the browser's own when left out. */
+    /** The IANA time zone of the ticks and times. The default is the time zone of the browser. */
     timeZone?: string
-    /** The locale times are written in. */
+    /** The locale of the times. */
     locale?: string
     words?: Partial<RunTimelineWords>
     className?: string
@@ -130,12 +140,15 @@ function useDragLayer(wanted: boolean): DragLayer | undefined {
 }
 
 /**
- * Jobs and their runs along one time axis: a lane per job, its name and state at the start, its runs
- * as marks colored by their state where they fell, those still to come hollow, and a line at the
- * current time. Ticks fit the width, on the time zone's clock. A lane can be chosen, and with
- * `onShift` the chosen lane's upcoming runs drag sideways as one, snapped, a card at the pointer
- * saying how far; the arrow keys move them from the keyboard. A `total` lane, such as how many run
- * at once, closes the list.
+ * Jobs and their runs along one time axis, with one lane for each job. The name and state of the job
+ * are at the start of the lane. Its runs are marks at their times, in the color of their state, and
+ * future runs are hollow. A line shows the current time. The ticks fit the width and use the clock of
+ * the time zone.
+ *
+ * The user can select a lane. With `onShift`, a person can drag the upcoming runs of the selected
+ * lane sideways as one group, in steps of `snap`. A card at the pointer shows the distance. The arrow
+ * keys move the runs from the keyboard. A `total` lane, such as how many runs there are at the same
+ * time, is the last row of the list.
  */
 export function RunTimeline({
     lanes,

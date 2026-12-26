@@ -32,12 +32,12 @@ export const ASYNC_SELECT_MESSAGES: WordMessages<AsyncSelectWords> = {
 
 export const NO_ANSWER: AsyncAnswer<never> = { items: [], next: undefined, loading: null, failed: null, answered: false }
 
-/** A loader's answer as a page: a plain list is the one and last page. */
+/** A loader's answer as a page. A plain list is the one and last page. */
 export function pageOf<T>(answer: readonly T[] | AsyncPage<T>): AsyncPage<T> {
     return Array.isArray(answer) ? { items: answer as readonly T[] } : (answer as AsyncPage<T>)
 }
 
-/** A page landed: the first replaces the options, a later one adds those not listed yet. */
+/** The answer after a page loads. The first page replaces the options, and a later page adds the options that are not in the list yet. */
 export function withPage<T>(answer: AsyncAnswer<T>, page: AsyncPage<T>, at: 'first' | 'more', key: (item: T) => string): AsyncAnswer<T> {
     const known = new Set(at === 'more' ? answer.items.map(key) : [])
     const added = page.items.filter((item) => {
@@ -55,25 +55,27 @@ export function withPage<T>(answer: AsyncAnswer<T>, page: AsyncPage<T>, at: 'fir
     }
 }
 
-/** Whether the next page should load: there is one, nothing runs, and the first page did not fail. */
+/** Whether the next page can load: there is one, no load is in progress, and the first page did not fail. */
 export function wantsMore(answer: AsyncAnswer<unknown>): boolean {
     return answer.answered && answer.next !== undefined && answer.loading === null && answer.failed === null
 }
 
 /**
- * Whether the list waits for its query's options: no answer yet, asked or still in the pause in
- * typing, or a first page on its way in place of the options listed. A query too short to ask
- * waits for nothing.
+ * Whether the list waits for the options of its query. This is so when there is no answer yet,
+ * during the request or the pause in typing. It is also so when a first page loads to replace the
+ * options in the list. A query that is too short waits for nothing.
  */
 export function waitsForFirst(answer: AsyncAnswer<unknown>, short: boolean): boolean {
     return !short && (answer.loading === 'first' || !answer.answered)
 }
 
 /**
- * What the line under the list says, `waiting` for the Searching line's room kept unseen, or null
- * for no line. Searching shows only once the wait is slow, having run `wait-shown`: before that an
- * earlier answer of nothing still says nothing matches, and with no answer the line keeps its room
- * unseen, so an answer that comes sooner draws no Searching and the list does not jump.
+ * What the line below the list says. `waiting` keeps the space of the Searching line but does not
+ * show it, and null means no line.
+ *
+ * Searching shows only when the wait is slow, after `wait-shown`. Before that, an earlier empty
+ * answer still says that nothing matches. With no answer yet, the line keeps its space unseen. Thus
+ * an answer that comes sooner shows no Searching, and the list does not jump.
  */
 export function noteOf(
     answer: AsyncAnswer<unknown>,
@@ -88,15 +90,18 @@ export function noteOf(
     return answer.answered ? 'empty' : 'waiting'
 }
 
-/** Whether a list is scrolled within `margin` pixels of its end, or is too short to scroll at all. */
+/** Whether a list is within `margin` pixels of its scroll end, or is too short to scroll. */
 export function nearEnd(list: { scrollTop: number; clientHeight: number; scrollHeight: number }, margin = 48): boolean {
     return list.scrollTop + list.clientHeight >= list.scrollHeight - margin
 }
 
 /**
- * One option made at a time, and whether a made one may still be applied: `start` gives a ticket,
- * or null while one is being made, so the create row cannot be pressed twice; `pick` counts a value
- * picked meanwhile; `finish` frees the gate and says whether nothing was picked since its ticket.
+ * Lets the app make one option at a time, and tells whether the new option can still be applied.
+ *
+ * - `start` gives a ticket, or null while another option is in progress. Thus a second press on the
+ *   create row does nothing.
+ * - `pick` counts a value that the user picks in the meantime.
+ * - `finish` frees the gate and tells whether the user picked nothing since the ticket.
  */
 export function createGate() {
     let busy = false
@@ -120,20 +125,20 @@ export function createGate() {
     }
 }
 
-/** The values chosen with a made option added, unless one with its key is chosen already. */
+/** The chosen values plus a new option, unless a chosen value already has the same key. */
 export function withCreated<T>(chosen: readonly T[], made: T, key: (item: T) => string): T[] {
     return chosen.some((item) => key(item) === key(made)) ? [...chosen] : [...chosen, made]
 }
 
-/** Whether to offer making an option of the typed text: there is text, and no option is called that. */
+/** Whether to offer to make an option from the typed text. There must be text, and no option can have that name. */
 export function offersCreate<T>(text: string, items: readonly T[], label: (item: T) => string): boolean {
     const wanted = text.trim().toLocaleLowerCase('en-US')
     return wanted !== '' && !items.some((item) => label(item).trim().toLocaleLowerCase('en-US') === wanted)
 }
 
 /**
- * The options whose label, or whose detail when it is text, holds every word typed, in any case,
- * in their order; all of them for an empty query.
+ * The options that contain every typed word, in any case, in their order. The words can be in the
+ * label, or in the detail when the detail is text. An empty query gives all the options.
  */
 export function filterLocal<T>(items: readonly T[], query: string, label: (item: T) => string, detail?: (item: T) => ReactNode): T[] {
     const words = query.trim().toLocaleLowerCase('en-US').split(/\s+/).filter(Boolean)

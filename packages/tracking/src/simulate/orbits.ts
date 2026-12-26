@@ -6,7 +6,7 @@
  */
 import { parseOmmCsv, satellitePosition, STATION_ID, type Satellite, type StationPosition } from '../orbits'
 
-/** When the simulated elements were measured: midnight UTC on 20 November 2026. */
+/** The time of the simulated elements: midnight UTC on 20 November 2026. */
 export const ORBIT_EPOCH = Date.parse('2026-11-20T00:00:00Z')
 
 /**
@@ -44,8 +44,8 @@ const FIELDS =
     'OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT'
 
 /**
- * The simulated catalog as OMM in CSV, the form a catalog asks its readers to take: a line of field
- * names, then a line for each satellite, the station first.
+ * The simulated catalog as OMM in CSV, which is the form that a catalog asks its users to use. It has a line
+ * of field names, then a line for each satellite, with the station first.
  */
 export function simulateOmmCsv(): string {
     const epoch = new Date(ORBIT_EPOCH).toISOString().replace('Z', '000')
@@ -76,8 +76,9 @@ export function simulateOmmCsv(): string {
 let station: Satellite | undefined
 
 /**
- * Where the simulated station is at a moment, in milliseconds since the epoch, as a position service
- * answers: the point under it, its height in kilometers and its speed in kilometers an hour.
+ * The position of the simulated station at a time, in milliseconds since the epoch, in the form of an answer
+ * from a position service. It has the point below the station, its height in kilometers, and its speed in
+ * kilometers per hour.
  */
 export function simulateStation(at: number): StationPosition {
     station ??= parseOmmCsv(simulateOmmCsv())[0]

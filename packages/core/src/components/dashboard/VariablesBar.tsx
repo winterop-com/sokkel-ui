@@ -6,13 +6,13 @@ import { cn } from '../../lib/cn'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Switch } from '../ui/switch'
 
-/** One choice of a dashboard variable. */
+/** One choice for a variable of a dashboard. */
 export interface VariableOption {
     value: string
     label: string
 }
 
-/** A dashboard variable: a dropdown of choices, or a toggle. */
+/** A variable of a dashboard: a dropdown with choices, or a toggle. */
 export type Variable =
     | {
           kind: 'select'
@@ -87,8 +87,9 @@ export interface VariablesBarProps {
 }
 
 /**
- * The bar across a dashboard's top: its variables as labeled dropdowns and toggles that filter
- * every panel, and at the end, such as the range and refresh controls. It wraps on a narrow screen.
+ * The bar across the top of a dashboard, for its variables. The variables are dropdowns with labels
+ * and toggles that filter every panel. `end` is at the end of the bar, for example with the range
+ * and refresh controls. The bar wraps on a narrow screen.
  */
 export function VariablesBar({ variables, end, className }: VariablesBarProps) {
     return (

@@ -12,7 +12,7 @@ import { NAV_BAR_PART } from './NavBar.shared'
 
 export { NAV_BAR_PART, NAV_BAR_WORDS } from './NavBar.shared'
 
-/** One place the navbar leads to. */
+/** One place in the navigation bar. */
 export interface NavLink {
     id: string
     label: string
@@ -20,7 +20,7 @@ export interface NavLink {
     active?: boolean
 }
 
-/** The words a nav bar says. */
+/** The words of a navigation bar. */
 export interface NavBarWords {
     menu: string
     navigation: string
@@ -30,16 +30,16 @@ export interface NavBarProps {
     mark: ReactNode
     name: string
     links: readonly NavLink[]
-    /** What stands at the right end: a search, the scheme toggle, the account. */
+    /** Content at the right end, such as a search, the scheme toggle or the account. */
     end?: ReactNode
     className?: string
     words?: Partial<NavBarWords>
 }
 
 /**
- * The app's frame along the top, for an app with few places and no rail: the mark and name, the
- * places as links with the current one underlined, and the right-hand controls. On a phone the
- * places fold into a menu. Each place is a `Link`, drawn by the app's `LinkProvider`.
+ * The app's frame along the top, for an app with few places and no rail. It has the mark and name,
+ * the places as links, with a line under the current one, and the controls at the right. On a
+ * phone, the places fold into a menu. Each place is a `Link`, which the app's `LinkProvider` draws.
  */
 export function NavBar({ mark, name, links, end, className, words: given }: NavBarProps) {
     const words = useWords(NAV_BAR_PART, given)

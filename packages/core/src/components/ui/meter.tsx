@@ -10,20 +10,23 @@ import { meterTone } from './meter.shared'
 
 export { meterTone } from './meter.shared'
 
-/** How a meter's value stands against its bounds: under `low`, between, or past `high`, or none without them. */
+/** The position of a meter's value and its limits: below `low`, between them, or above `high`, or none without limits. */
 export type MeterTone = 'good' | 'warning' | 'critical' | 'none'
 
-/** Which end of the scale is the good one: `low` for what fills up (a disk, a quota), `high` for what should stay full (a battery). */
+/**
+ * Which end of the scale is good. Use `low` for a thing that fills up (a disk, a quota), and `high`
+ * for a thing that must stay full (a battery).
+ */
 export type MeterOptimum = 'low' | 'high'
 
 const Look = createContext<{ tone: MeterTone; said: string | undefined }>({ tone: 'none', said: undefined })
 
 export type MeterProps = MeterPrimitive.Root.Props & {
-    /** Where the scale stops being good: up to it the bar is good, past it the warning tone. */
+    /** The end of the good part of the scale. The bar is good up to this value, and has the warning tone above it. */
     low?: number
-    /** Where the scale turns critical. */
+    /** The value above which the scale is critical. */
     high?: number
-    /** Which end is good; the low end by default, so a fuller bar reads worse. */
+    /** Which end is good. The default is the low end, so that a fuller bar is worse. */
     optimum?: MeterOptimum
 }
 
@@ -31,10 +34,12 @@ export type MeterProps = MeterPrimitive.Root.Props & {
 const FILL: Record<MeterTone, string> = { good: 'bg-good', warning: 'bg-warning', critical: 'bg-critical', none: 'bg-primary' }
 
 /**
- * How much of something there is on a known scale, as a bar: a disk filled, a quota used, a battery
- * left; for work under way use `Progress`. With `low` and `high` the bar takes a tone, good up to
- * `low`, the warning tone up to `high` and critical past it, turned around with `optimum="high"` for
- * a scale whose full end is the good one. Without a `format` its value is said as a whole percent in the locale.
+ * A bar that shows an amount on a known scale: the used part of a disk or a quota, or the charge of
+ * a battery. For work in progress, use `Progress`.
+ *
+ * With `low` and `high`, the bar has a tone: good up to `low`, the warning tone up to `high`, and
+ * critical above it. `optimum="high"` reverses this, for a scale whose full end is good. Without a
+ * `format`, a screen reader reads the value as a full percentage in the locale.
  */
 function Meter({ className, children, value, min = 0, max = 100, low, high, optimum, format, getAriaValueText, ...props }: MeterProps) {
     const locale = useLocale()

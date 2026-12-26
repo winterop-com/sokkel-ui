@@ -12,7 +12,7 @@ import { NOTIFICATION_INBOX_PART } from './NotificationInbox.shared'
 
 export { NOTIFICATION_INBOX_MESSAGES, NOTIFICATION_INBOX_PART, NOTIFICATION_INBOX_WORDS } from './NotificationInbox.shared'
 
-/** How a notice stands out: a neutral one, or one in a status tone. */
+/** The look of a notice: neutral, or in a status tone. */
 export type NoticeTone = 'neutral' | 'good' | 'warning' | 'critical'
 
 /** One notice in the inbox. */
@@ -21,32 +21,32 @@ export interface Notice {
     title: string
     /** A line under the title. */
     body?: ReactNode
-    /** When it came, as the app writes it, such as with `RelativeTime`. */
+    /** The time when it arrived, as the app writes it, such as with `RelativeTime`. */
     when: ReactNode
     tone?: NoticeTone
-    /** Not read yet: marked with a dot, and counted on the bell. */
+    /** The notice is not read yet. It has a dot, and the bell counts it. */
     unread?: boolean
 }
 
 export interface NotificationInboxWords {
-    /** The bell's name, by how many are unread. */
+    /** The bell's name, from the number of unread notices. */
     bell: (count: number) => string
     /** The inbox's title. */
     title: string
     markAllRead: string
-    /** Said when there is nothing in the inbox. */
+    /** The text when the inbox is empty. */
     empty: string
-    /** Said to a screen reader of a notice not read yet. */
+    /** The text for a screen reader on a notice that is not read yet. */
     unread: string
 }
 
 export interface NotificationInboxProps {
     notices: readonly Notice[]
-    /** A notice pressed: the app opens what it is about and marks it read. */
+    /** Called when a person presses a notice. The app must open the subject of the notice and mark it as read. */
     onOpen?: (id: string) => void
-    /** Marks every notice read; the action shows while any is unread. */
+    /** Marks all notices as read. The button shows while there is an unread notice. */
     onMarkAllRead?: () => void
-    /** Whether the inbox is open, held from outside with `onOpenChange`. */
+    /** Whether the inbox is open, when the app controls it with `onOpenChange`. */
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
@@ -63,11 +63,13 @@ const MARK: Record<NoticeTone, string> = {
 }
 
 /**
- * What the app has told the viewer, behind a bell in the top bar: the bell carries how many are
- * unread, and opens a list of the notices, newest first as the app gives them, each with its tone's
- * mark, its title, a line and when it came, the unread ones marked with a dot and set on a wash.
- * Pressing a notice hands it to the app, which opens what it is about and marks it read; Mark all as
- * read clears the count. An empty inbox says so.
+ * The app's notices to the viewer, behind a bell in the top bar. The bell shows the number of
+ * unread notices and opens the list. The app gives the notices newest first. Each has its tone's
+ * icon, its title, a line and the time. An unread notice has a dot and a light tint. An empty inbox
+ * shows a text.
+ *
+ * A press on a notice calls the app, which opens the subject of the notice and marks it as read.
+ * Mark all as read clears the count.
  */
 export function NotificationInbox({
     notices,

@@ -1,14 +1,14 @@
 'use client'
 
 /**
- * The words a part says, as the app's `LocaleProvider` gives them: each part's English words under
- * its own id, translated from the provider's catalog, with the words an instance is given on top.
- * This module holds only what every part needs to ask; the catalog's reading and formatting load with
- * `LocaleProvider`, so an app without one pays for neither.
+ * The words of a part, from the `LocaleProvider` of the app. Each part has its English words under its
+ * own id. The catalog of the provider translates them, and the words of an instance replace both. This
+ * module holds only the code that every part needs. The code that reads and formats the catalog loads
+ * with `LocaleProvider`, so an app without one does not load it.
  */
 import { createContext, useContext, type ReactElement } from 'react'
 
-/** The keys of a part's words that are phrases taking arguments. */
+/** The keys of a part's words that are phrases with arguments. */
 export type PhraseKeys<W> = { [K in keyof W]-?: NonNullable<W[K]> extends (...args: never[]) => unknown ? K : never }[keyof W]
 
 type Phrase = (...args: never[]) => unknown
@@ -59,15 +59,16 @@ type NestedPaths<W, Held extends boolean> = {
 }[keyof W & string]
 
 /**
- * The phrases a part's words hold below the top, each by its path inside the words apart by dots:
- * `'alerts.banner'` for a phrase in the group `alerts`, `'steps.0'` for the first of a list.
+ * The paths of the phrases below the top level of a part's words, with dots between the steps. An
+ * example is `'alerts.banner'` for a phrase in the group `alerts`, or `'steps.0'` for the first of a
+ * list.
  */
 export type NestedPhrasePaths<W> = NestedPaths<W, false>
 
 /**
- * The nested phrases the words always hold: reached through no optional word, so a part names their
- * arguments and messages. A phrase under an optional word (a nested part's `Partial` words, which the
- * English leaves empty) may be named and need not be.
+ * The nested phrases that the words always have, without an optional word in their path. Thus a part
+ * must name their arguments and messages. A phrase under an optional word can be named, but this is not
+ * necessary. An example is the `Partial` words of a nested part, which the English words leave empty.
  */
 export type HeldPhrasePaths<W> = NestedPaths<W, true>
 
@@ -75,15 +76,17 @@ export type HeldPhrasePaths<W> = NestedPaths<W, true>
 type PartArgs<W> = [HeldPhrasePaths<W>] extends [never]
     ? {
           /**
-           * Each phrase's argument names, in the order the phrase takes them, apart by spaces: by key at
-           * the top (`rowMoved: 'row place count'`), by path below it (`'alerts.banner': 'count'`).
+           * The names of the arguments of each phrase, in the order of the phrase, with spaces between
+           * them. At the top level, use the key (`rowMoved: 'row place count'`). Below it, use the path
+           * (`'alerts.banner': 'count'`).
            */
           args?: { [K in PhraseKeys<W>]?: string } & { [P in NestedPhrasePaths<W>]?: string }
       }
     : {
           /**
-           * Each phrase's argument names, in the order the phrase takes them, apart by spaces: by key at
-           * the top (`rowMoved: 'row place count'`), by path below it (`'alerts.banner': 'count'`).
+           * The names of the arguments of each phrase, in the order of the phrase, with spaces between
+           * them. At the top level, use the key (`rowMoved: 'row place count'`). Below it, use the path
+           * (`'alerts.banner': 'count'`).
            */
           args: { [K in PhraseKeys<W>]?: string } & { [P in Exclude<NestedPhrasePaths<W>, HeldPhrasePaths<W>>]?: string } & {
               [P in HeldPhrasePaths<W>]: string
@@ -91,48 +94,50 @@ type PartArgs<W> = [HeldPhrasePaths<W>] extends [never]
       }
 
 /**
- * The words of one part as a catalog knows them. Each word's message id is the part's `id` and the
- * word's key (`dataTable.rows`), a nested word's the path to it (`emojiPicker.groups.recent`, and
- * `calendar.dayNames.0` for a list).
+ * The words of one part in the form for a catalog. The message id of a word is the `id` of the part and
+ * the key of the word (`dataTable.rows`). For a nested word, it has the path to the word
+ * (`emojiPicker.groups.recent`, and `calendar.dayNames.0` for a list).
  */
 export type WordsPart<W extends object> = {
-    /** The part's id: its words' constant named in camel case (`DATA_TABLE_WORDS` is `dataTable`). */
+    /** The id of the part: the name of its words constant in camel case (`DATA_TABLE_WORDS` is `dataTable`). */
     id: string
     /** The English words. */
     words: W
-    /** The parts these words take words from, which a catalog holds under those parts' ids. */
+    /** The parts from which these words take words. A catalog holds those words under the ids of those parts. */
     from?: readonly WordsPart<object>[]
 } & PartArgs<W>
 
 /**
- * Each phrase of a part as an ICU message in English (`'{count, plural, one {# row} other {# rows}}'`),
- * from which `bun run messages` writes the catalog, or null for a word that formats rather than says,
- * which only a part's `words` change. A phrase below the top is keyed by its path (`'alerts.banner'`).
+ * Each phrase of a part as an ICU message in English (`'{count, plural, one {# row} other {# rows}}'`).
+ * `bun run messages` writes the catalog from them. It is null for a word that formats and has no text of
+ * its own, which only the `words` of a part can change. The key of a phrase below the top level is its
+ * path (`'alerts.banner'`).
  */
 export type WordMessages<W> = { [K in PhraseKeys<W> as undefined extends W[K] ? never : K]: string | null } & {
     [K in PhraseKeys<W> as undefined extends W[K] ? K : never]?: string | null
 } & { [P in HeldPhrasePaths<W>]: string | null } & { [P in Exclude<NestedPhrasePaths<W>, HeldPhrasePaths<W>>]?: string | null }
 
-/** What a `LocaleProvider` hands the parts under it. */
+/** The data that a `LocaleProvider` gives to the parts inside it. */
 export interface LocaleState {
     /** The locale, a BCP 47 tag. */
     locale: string
-    /** The provider's catalog, by message id. */
+    /** The catalog of the provider, by message id. */
     messages: Readonly<Record<string, string>> | undefined
-    /** A part's words, translated from the catalog. */
+    /** The words of a part, translated from the catalog. */
     words: <W extends object>(part: WordsPart<W>) => W
 }
 
 export const LocaleContext = createContext<LocaleState | null>(null)
 
-/** The locale numbers, dates, lists and sorting follow: the `LocaleProvider`'s, or `en-US` without one. */
+/** The locale for numbers, dates, lists and the sort order: that of the `LocaleProvider`, or `en-US` without one. */
 export function useLocale(): string {
     return useContext(LocaleContext)?.locale ?? 'en-US'
 }
 
 /**
- * A part's words: those it is given over the provider's translation over its English words. A part
- * merging a nested set of words (`groups`) merges it over the result itself.
+ * The words of a part. The given words come first, then the translation of the provider, then the
+ * English words. A part that merges a nested set of words (`groups`) must merge it over the result
+ * itself.
  */
 export function useWords<W extends object>(part: WordsPart<W>, given?: Partial<W>): W {
     const context = useContext(LocaleContext)

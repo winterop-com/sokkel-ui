@@ -22,34 +22,35 @@ export { CHANNEL_LIST_MESSAGES, CHANNEL_LIST_PART, CHANNEL_LIST_WORDS } from './
 
 export type { Presence } from './PersonAvatar'
 
-/** One place to talk: a channel, or a conversation with people. */
+/** One entry in the list: a channel, or a conversation with people. */
 export interface ChannelEntry {
     id: string
-    /** A channel's name without the `#`, or the people a conversation is with. */
+    /** The name of a channel without the `#`, or the people in a conversation. */
     label: string
     kind: 'channel' | 'private' | 'direct'
-    /** For `direct`: the person, drawn as a small round avatar of their initials; their name is the label unless given. */
+    /** For `direct`: the person, as a small round avatar with their initials. The default name is the label. */
     person?: { name?: string; initials?: string; color?: KindColor; image?: string }
-    /** For `direct`: a picture or initials of the app's own, drawn in a small square in place of the avatar from `person`. */
+    /** For `direct`: the app's own picture or initials, in a small square. It replaces the avatar from `person`. */
     avatar?: ReactNode
-    /** For `direct`: whether the other person is around, a dot at the avatar's corner. */
+    /** For `direct`: whether the other person is present, as a dot at the corner of the avatar. */
     presence?: Presence
-    /** Has messages not read yet: drawn in the foreground weight. */
+    /** Has unread messages. The entry then has the foreground weight. */
     unread?: boolean
-    /** Messages that name you or are sent to you only. */
+    /** The number of messages that name the user or go only to the user. */
     mentions?: number
-    /** Muted: never bold, and drawn faint. */
+    /** Muted: never bold, and always faint. */
     muted?: boolean
     href?: string
     /**
-     * The entry as a place things dragged from the page land on, such as a file onto a
-     * conversation: which things it takes, and what to do with one let go on it. It takes drops
-     * inside a `RailDrops`, as a rail entry does, its row ringed while a thing it takes is over it.
+     * Makes the entry a drop target for things that the user drags on the page, such as a file onto
+     * a conversation. It says which things the entry takes, and what to do on a drop. It works
+     * inside a `RailDrops`, as for a rail entry. The row has a ring while a thing that it takes is
+     * over it.
      */
     drop?: RailDrop
 }
 
-/** A place above the sections, such as threads or saved messages, with a count of what is new there. */
+/** A place above the sections, such as threads or saved messages, with a count of its new items. */
 export interface ChannelPlace {
     id: string
     label: string
@@ -60,15 +61,18 @@ export interface ChannelPlace {
 export interface ChannelSection {
     id: string
     title: string
-    /** Drawn before the title, such as a star for the starred; the fold's chevron takes its place while the head is pointed at or the section is folded. */
+    /**
+     * Shows before the title, such as a star for the starred entries. The fold chevron replaces it
+     * while the pointer is on the head or the section is folded.
+     */
     icon?: ReactNode
     entries: readonly ChannelEntry[]
-    /** Offers an add button at the end of the section, as for a new channel or message. */
+    /** Adds a button at the end of the section, for a new channel or message. */
     onAdd?: () => void
     /**
-     * Puts the section's entries in the reader's order, such as the pinned or the starred: an entry
-     * drags as a whole to a new place, and Alt (Option) with the up and down arrows moves the
-     * focused one. Hears where the entry at `from` goes, both places among `entries`.
+     * Lets the user put the entries of the section in order, such as the pinned or the starred ones.
+     * The user drags an entry to a new place, or moves the focused one with Alt (Option) and the up
+     * and down arrows. `from` is the old place of the entry. Both places are among `entries`.
      */
     onMove?: (from: number, to: number) => void
 }
@@ -78,13 +82,13 @@ export interface ChannelListWords {
     collapse: (section: string) => string
     mentions: (count: number) => string
     presence: Record<Presence, string>
-    /** The find field's placeholder and name. */
+    /** The placeholder and the name of the find field. */
     find: string
     clear: string
-    /** Said when nothing matches what is typed in the find field. */
+    /** The text when nothing matches the text in the find field. */
     nothing: string
     resize: string
-    /** Said once an entry is moved from the keyboard, its new place counted from 1. */
+    /** The announcement after a move of an entry from the keyboard. The new place counts from 1. */
     moved: (entry: string, place: number, count: number) => string
 }
 
@@ -100,58 +104,63 @@ export interface ChannelListProps {
     places?: readonly ChannelPlace[]
     active?: string
     onSelect?: (id: string) => void
-    /** The workspace's name, or a menu that switches it, in a head the shell's top bar lines up with. */
+    /** The name of the workspace, or a menu that changes it. Its head aligns with the shell's top bar. */
     title?: ReactNode
-    /** Buttons at the end of the head, such as a new message. */
+    /** Buttons at the end of the head, such as one for a new message. */
     actions?: ReactNode
-    /** What sits above the sections, under the head: anything an app draws of its own. */
+    /** The app's own content above the sections and below the head. */
     header?: ReactNode
-    /** Shows the find field under the header. */
+    /** Shows the find field below the header. */
     find?: boolean
-    /** What the find field holds, when held from outside with `onQueryChange`. */
+    /** The text in the find field, when the app controls it with `onQueryChange`. */
     query?: string
     onQueryChange?: (query: string) => void
-    /** The ids of the folded sections, when held from outside with `onFoldedChange`. */
+    /** The ids of the folded sections, when the app controls them with `onFoldedChange`. */
     folded?: readonly string[]
-    /** The sections folded at first, when the list holds the folds itself. */
+    /** The sections that are folded at the start, when the list controls the folds itself. */
     defaultFolded?: readonly string[]
     onFoldedChange?: (folded: string[]) => void
-    /** The width in pixels, held from outside with `onSizeChange`. */
+    /** The width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the right edge drags to resize the list. */
+    /** Whether the user can drag the right edge to resize the list. */
     resizable?: boolean
     minSize?: number
     maxSize?: number
-    /** The width in pixels the list starts at and a double click on the edge returns to; without it, the width the class sets, and 256 for a held size. */
+    /**
+     * The width in pixels at the start, and after a double click on the edge. Without it, the class
+     * sets the width, and a controlled size returns to 256.
+     */
     defaultSize?: number
     className?: string
     words?: Partial<ChannelListWords>
 }
 
 /**
- * The places to talk, in sections that fold, each section with an icon of its own: channels with
- * `#` (a lock for a private one), and conversations with a small round picture of the person and a
- * dot for whether they are around. An entry with unread messages is in the foreground weight, one
- * that names you carries a count, a muted one is faint. The open entry is on a subtle wash.
- * `places` come first, above the sections: threads, activity, saved messages.
+ * The channels and conversations of a chat, in sections that fold. Each section can have its own
+ * icon. A channel has `#`, or a lock when it is private. A conversation has a small round picture of
+ * the person, and a dot for the person's presence. An entry with unread messages has the foreground
+ * weight, an entry that names the user has a count, and a muted entry is faint.
  *
- * With `find`, a field at the top narrows every section to the entries whose name holds what is
- * typed, folded sections included. A folded section still shows its open entry and those that name
- * you.
+ * The open entry has a light ground. `places` come first, above the sections: threads, activity,
+ * saved messages.
  *
- * Inside a `RailDrops`, an entry with a `drop` is a place things dragged from the page land on,
- * such as a file onto a conversation.
+ * With `find`, a field at the top filters every section to the entries whose name contains the typed
+ * text. This includes folded sections. A folded section still shows its open entry and the entries
+ * that name the user.
  *
- * A section with `onMove` is in the reader's order: an entry drags as a whole to a new place, a
- * finger holding it a moment first, and Alt (Option) with the up and down arrows moves the focused
- * entry, the focus following it. The drag engine loads only for a list that orders a section.
+ * Inside a `RailDrops`, an entry with a `drop` is a drop target for things from the page, such as a
+ * file onto a conversation.
  *
- * Its right edge drags to resize it, as `SidePanel`'s left edge does, and a double click on the
- * edge puts it back. Left to itself it holds its own width, starting at `defaultSize` when given and
- * otherwise at the width the caller's class sets; `size` with `onSizeChange` holds it from outside,
- * and `resizable={false}` keeps it fixed. In the shell's drawer on a narrow window the edge is not
- * drawn.
+ * A section with `onMove` is in the user's own order. The user drags an entry to a new place, and a
+ * finger must first hold it for a moment. Alt (Option) with the up and down arrows moves the focused
+ * entry, and the focus follows it. The drag engine loads only for a list with such a section.
+ *
+ * The user drags the right edge to resize the list, as with the left edge of `SidePanel`. A double
+ * click on the edge restores the width. By default, the list controls its own width. It starts at
+ * `defaultSize`, or at the width from the caller's class. With `size` and `onSizeChange`, the app
+ * controls the width, and `resizable={false}` keeps it fixed. In the shell's drawer on a narrow
+ * window, there is no edge to drag.
  */
 export function ChannelList({
     sections,

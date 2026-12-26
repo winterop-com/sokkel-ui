@@ -14,17 +14,17 @@ import { eciToGeodetic, gstime, json2satrec, propagate, type SatRec } from 'sate
 import { bearing, distance, EARTH_RADIUS } from './geo'
 import type { LonLat, Track, TrackAffiliation, TrackClassifier, TrackProperties } from './track'
 
-/** One satellite's mean elements as OMM in JSON; numbers come as numbers from CelesTrak and as text from Space-Track. */
+/** The mean elements of one satellite as OMM in JSON. The numbers are numbers from CelesTrak, and text from Space-Track. */
 export interface OmmRecord {
     OBJECT_NAME: string
     /** The international designator, such as `1998-067A`. */
     OBJECT_ID: string
-    /** When the elements were measured, in UTC, written without a zone. */
+    /** The time of the elements in UTC, written without a time zone. */
     EPOCH: string
-    /** Revolutions a day. */
+    /** The number of revolutions per day. */
     MEAN_MOTION: number | string
     ECCENTRICITY: number | string
-    /** In degrees, as the three angles after it. */
+    /** The inclination in degrees. The three angles after it are also in degrees. */
     INCLINATION: number | string
     RA_OF_ASC_NODE: number | string
     ARG_OF_PERICENTER: number | string
@@ -40,34 +40,34 @@ export interface OmmRecord {
     [field: string]: unknown
 }
 
-/** One satellite and its orbit, as a plain record: what is read once from its elements. */
+/** One satellite and its orbit as a plain record, which is read one time from its elements. */
 export interface Satellite {
-    /** The NORAD catalog number, as text: stable for as long as the object is in orbit. */
+    /** The NORAD catalog number, as text. It does not change while the object is in orbit. */
     id: string
     name: string
     /** The international designator, such as `1998-067A`. */
     designator?: string
-    /** When its elements were measured, in milliseconds since the epoch; a position far from it is less sure. */
+    /** The time of the elements, in milliseconds since the epoch. A position far from this time is less accurate. */
     epoch: number
-    /** How long one revolution takes, in seconds. */
+    /** The time of one revolution, in seconds. */
     period: number
-    /** How far its orbit tilts from the equator, in degrees. */
+    /** The angle between the orbit and the equator, in degrees. */
     inclination: number
     eccentricity: number
-    /** The elements as they were read, which every position is worked out from. */
+    /** The elements as they were read. Every position is calculated from them. */
     omm: OmmRecord
 }
 
-/** Where a satellite is at one time. */
+/** The position of a satellite at one time. */
 export interface SatellitePosition {
-    /** The point under it. */
+    /** The point below the satellite. */
     lon: number
     lat: number
-    /** Its height over the WGS84 ellipsoid, in meters. */
+    /** The height above the WGS84 ellipsoid, in meters. */
     altitude: number
-    /** Its speed along its orbit, in meters per second. */
+    /** The speed along the orbit, in meters per second. */
     velocity: number
-    /** The time the position is for, in milliseconds since the epoch. */
+    /** The time of the position, in milliseconds since the epoch. */
     at: number
 }
 
@@ -128,9 +128,9 @@ function recordOf(satellite: Satellite): SatRec | null {
 }
 
 /**
- * The satellites of an OMM answer: an array of records, or one record. A record without a catalog
- * number, an epoch or one of the elements SGP4 needs is skipped, as is one whose mean motion is not
- * above zero.
+ * Reads the satellites of an OMM answer, which is an array of records or one record. The function ignores a
+ * record without a catalog number, an epoch or one of the elements that SGP4 needs. It also ignores a record
+ * with a mean motion that is not above zero.
  */
 export function parseOmm(payload: OmmRecord[] | OmmRecord): Satellite[] {
     const rows: unknown[] = Array.isArray(payload) ? payload : [payload]
@@ -183,9 +183,9 @@ function csvFields(line: string): string[] {
 }
 
 /**
- * The satellites of an OMM answer in CSV (`FORMAT=csv`): a line of field names, then a line for each
- * satellite. It holds what the JSON holds at a third of the size, and is the form CelesTrak asks its
- * readers to take. A line that `parseOmm` would skip as a record is skipped.
+ * Reads the satellites of an OMM answer in CSV (`FORMAT=csv`): a line of field names, then a line for each
+ * satellite. The CSV has the same data as the JSON at one third of the size, and CelesTrak asks its users to
+ * use it. The function ignores a line that `parseOmm` ignores as a record.
  */
 export function parseOmmCsv(csv: string): Satellite[] {
     const [head, ...lines] = csv.split(/\r?\n/).filter((line) => line.trim() !== '')
@@ -200,8 +200,8 @@ export function parseOmmCsv(csv: string): Satellite[] {
 }
 
 /**
- * Where a satellite is at a time, in milliseconds since the epoch; undefined when SGP4 gives no
- * position for it, as for an orbit that has decayed.
+ * The position of a satellite at a time, in milliseconds since the epoch. It is undefined when SGP4 gives no
+ * position, for example for an orbit that has decayed.
  */
 export function satellitePosition(satellite: Satellite, at: number): SatellitePosition | undefined {
     const satrec = recordOf(satellite)
@@ -217,13 +217,16 @@ export function satellitePosition(satellite: Satellite, at: number): SatellitePo
     return { lon: ((((lon + 180) % 360) + 360) % 360) - 180, lat, altitude: place.height * 1000, velocity, at }
 }
 
-/** A satellite as a track: a `Track` whose kind is `satellite`. */
+/** A satellite as a track: a `Track` with the kind `satellite`. */
 export type SatelliteTrack = Track & { kind: 'satellite' }
 
 export interface SatelliteOptions {
-    /** Gives each satellite its affiliation from its name, catalog number or the rest; `unknown` when it gives none. */
+    /**
+     * Gives the affiliation of each satellite from its name, catalog number or other data. When it gives
+     * none, the affiliation is `unknown`.
+     */
     classify?: TrackClassifier
-    /** The tracks' `source`; `omm` by default. */
+    /** The `source` of the tracks. The default is `omm`. */
     source?: string
 }
 
@@ -231,9 +234,9 @@ export interface SatelliteOptions {
 const AHEAD = 1000
 
 /**
- * The satellites as tracks of kind `satellite` at a time, skipping any SGP4 cannot place. A track's
- * `heading` and `speed` are those of the point under the satellite, over the ground; its speed along
- * its orbit is `properties.velocity`.
+ * The satellites as tracks of the kind `satellite` at a time. The function ignores a satellite for which SGP4
+ * gives no position. The `heading` and `speed` of a track are those of the point below the satellite, over
+ * the ground. The speed along the orbit is `properties.velocity`.
  */
 export function satelliteTracks(satellites: readonly Satellite[], at: number, options: SatelliteOptions = {}): SatelliteTrack[] {
     const tracks: SatelliteTrack[] = []
@@ -277,9 +280,9 @@ export function satelliteTracks(satellites: readonly Satellite[], at: number, op
 }
 
 /**
- * A path as lines that never cross the antimeridian: where two positions in a row are more than half
- * the world apart in longitude, the line ends on one side at 180° and the next starts on the other at
- * the same latitude. A map then draws no line back across the whole world.
+ * A path as lines that never cross the antimeridian. When two positions in sequence are more than half the
+ * world apart in longitude, the line ends at 180° on one side. The next line starts on the other side at the
+ * same latitude. Thus a map does not draw a line back across the full world.
  */
 export function splitAtAntimeridian(path: readonly LonLat[]): LonLat[][] {
     const lines: LonLat[][] = []
@@ -303,21 +306,24 @@ export function splitAtAntimeridian(path: readonly LonLat[]): LonLat[][] {
 }
 
 export interface GroundTrackOptions {
-    /** How far back the past path reaches, in milliseconds; one revolution by default. */
+    /** The length of the past path, in milliseconds. The default is one revolution. */
     before?: number
-    /** How far ahead the future path reaches, in milliseconds; one revolution by default. */
+    /** The length of the future path, in milliseconds. The default is one revolution. */
     after?: number
-    /** The time between two positions of a path, in milliseconds; a 180th of a revolution by default, and never under a second. */
+    /**
+     * The time between two positions of a path, in milliseconds. The default is 1/180 of a revolution. The
+     * minimum is one second.
+     */
     step?: number
 }
 
-/** The path the point under a satellite draws over the ground, before and after a time. */
+/** The path over the ground of the point below a satellite, before and after a time. */
 export interface GroundTrack {
-    /** The satellite's id. */
+    /** The id of the satellite. */
     id: string
-    /** Where it has been, oldest first, ending where it is; lines split at the antimeridian. */
+    /** The past path, oldest first, which ends at the current position. The lines are split at the antimeridian. */
     past: LonLat[][]
-    /** Where it goes, starting where it is; lines split at the antimeridian. */
+    /** The future path, which starts at the current position. The lines are split at the antimeridian. */
     future: LonLat[][]
 }
 
@@ -334,8 +340,9 @@ function pathBetween(satellite: Satellite, from: number, to: number, step: numbe
 }
 
 /**
- * A satellite's ground track round a time: the path behind it and the path ahead of it, each as
- * lines split where they cross the antimeridian. Both meet where the satellite is at that time.
+ * The ground track of a satellite around a time: the past path and the future path. Each is a list of lines,
+ * split where the path crosses the antimeridian. The two paths meet at the position of the satellite at that
+ * time.
  */
 export function groundTrack(satellite: Satellite, at: number, options: GroundTrackOptions = {}): GroundTrack {
     const revolution = satellite.period * 1000
@@ -350,9 +357,9 @@ export function groundTrack(satellite: Satellite, at: number, options: GroundTra
 }
 
 /**
- * How far along the ground a satellite at an altitude is in view from, in meters from the point under
- * it: to the horizon, or to where it stands a least elevation, in degrees, over the horizon. The Earth
- * is taken as a sphere of its mean radius.
+ * The distance along the ground from which a satellite at an altitude is in view, in meters from the point
+ * below it. The limit is the horizon, or the place where the satellite is at a minimum elevation above the
+ * horizon, in degrees. The calculation uses a sphere with the Earth's mean radius.
  */
 export function horizonRange(altitude: number, elevation = 0): number {
     if (!finite(altitude) || altitude <= 0) return 0
@@ -362,55 +369,55 @@ export function horizonRange(altitude: number, elevation = 0): number {
 }
 
 export interface FootprintOptions {
-    /** How high over the horizon a satellite must stand to count as in view, in degrees; 0, the horizon, by default. */
+    /** The minimum height above the horizon at which a satellite is in view, in degrees. The default is 0, the horizon. */
     elevation?: number
 }
 
-/** The circle on the ground a satellite is in view from: its middle and how far it reaches, in meters. */
+/** The circle on the ground from which a satellite is in view: its center, and its radius in meters. */
 export interface Footprint {
-    /** The satellite's id. */
+    /** The id of the satellite. */
     id: string
-    /** The point under the satellite: longitude, latitude. */
+    /** The point below the satellite: longitude, latitude. */
     position: LonLat
-    /** How far the circle reaches from its middle, along the ground, in meters. */
+    /** The radius of the circle along the ground, in meters. */
     range: number
 }
 
-/** The footprint of a satellite's track, or undefined for a track without an altitude above the ground. */
+/** The footprint of the track of a satellite. It is undefined for a track without an altitude above the ground. */
 export function footprint(track: Pick<Track, 'id' | 'lon' | 'lat' | 'altitude'>, options: FootprintOptions = {}): Footprint | undefined {
     if (!finite(track.altitude) || track.altitude <= 0) return undefined
     return { id: track.id, position: [track.lon, track.lat], range: horizonRange(track.altitude, options.elevation) }
 }
 
-/** The station's position as two public services answer with it; only the fields read here are named. */
+/** The position of the station, as two public services give it. The type has only the fields that this module reads. */
 export interface StationPosition {
-    /** wheretheiss.at: the catalog number, the point under it, and its height and speed in `units`. */
+    /** The fields of wheretheiss.at: the catalog number, the point below the station, and its height and speed in `units`. */
     id?: number
     name?: string
     latitude?: number
     longitude?: number
     altitude?: number
     velocity?: number
-    /** `kilometers` (and kilometers an hour) or `miles` (and miles an hour). */
+    /** `kilometers` (and kilometers per hour) or `miles` (and miles per hour). */
     units?: string
     visibility?: string
-    /** Seconds since the epoch. */
+    /** The time in seconds since the epoch. */
     timestamp?: number
-    /** Open Notify: the point under it, as text. */
+    /** The field of Open Notify: the point below the station, as text. */
     iss_position?: { latitude?: string | number; longitude?: string | number }
     [field: string]: unknown
 }
 
-/** The International Space Station's catalog number. */
+/** The catalog number of the International Space Station. */
 export const STATION_ID = '25544'
 
 const UNIT_METERS: Readonly<Record<string, number>> = { kilometers: 1000, miles: 1609.344 }
 
 /**
- * The International Space Station's position as a track, read from what wheretheiss.at
- * (`/v1/satellites/25544`) or Open Notify (`/iss-now.json`) answers with. The first gives the height
- * and the speed along the orbit as well, turned to SI; the second gives the point alone. Undefined
- * when the answer holds no position.
+ * The position of the International Space Station as a track, from the answer of wheretheiss.at
+ * (`/v1/satellites/25544`) or Open Notify (`/iss-now.json`). The first also gives the height and the speed
+ * along the orbit, which the function changes to SI units. The second gives only the point. The result is
+ * undefined when the answer has no position.
  */
 export function parseStationPosition(response: StationPosition, options: SatelliteOptions = {}): SatelliteTrack | undefined {
     const point = response.iss_position

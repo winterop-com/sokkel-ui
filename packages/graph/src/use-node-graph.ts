@@ -10,23 +10,23 @@ import type { GraphDirection, GraphLayoutStyle, GraphShape } from './layout'
 import { useMeasure } from './measure'
 import { useGraphLayout } from './use-graph-layout'
 
-/** How wide a graph draws its node boxes: each from its words, between the two bounds. */
+/** The limits for the width of the node boxes in a graph. The width of each box comes from its words, between the two limits. */
 export interface GraphSizing {
-    /** The narrowest a box is drawn, 96 when left out. */
+    /** The minimum width of a box. The default is 96. */
     minNodeWidth?: number
-    /** The widest a box is drawn, 280 when left out; past it the words end in an ellipsis and show whole on pointing. */
+    /** The maximum width of a box. The default is 280. An ellipsis cuts longer words, and the full text shows on hover. */
     maxNodeWidth?: number
 }
 
-/** One node of a graph given as data: a node box by default, or a node kind of the canvas's with its own size. */
+/** One node of a graph given as data. It is a node box by default, or another node kind of the canvas with its own size. */
 export interface GraphItem {
     id: string
     data: GraphNodeData
-    /** A node kind the canvas was given; `box` when left out. */
+    /** A node kind that the canvas knows. The default is `box`. */
     type?: string
-    /** The size a node of another kind is drawn at; a box is measured from its words. */
+    /** The size of a node of another kind. The size of a box comes from its words. */
     size?: { width: number; height: number }
-    /** False for a node that cannot be chosen, such as a marker. */
+    /** False for a node that the user cannot choose, such as a marker. */
     selectable?: boolean
 }
 
@@ -36,11 +36,11 @@ export interface GraphLink {
     target: string
     label?: string
     tone?: GraphEdgeData['tone']
-    /** The state whose hue the line takes. */
+    /** The state whose hue the line gets. */
     tint?: GraphEdgeData['tint']
-    /** What travels the edge now. */
+    /** The movement on the edge now. */
     motion?: GraphEdgeData['motion']
-    /** Dashed, apart from the tone. */
+    /** Makes the line dashed, independent of its tone. */
     dashed?: boolean
     arrow?: boolean
 }
@@ -49,9 +49,9 @@ export interface GraphLink {
 const LABEL_CHROME = { width: 10, height: 17 }
 
 /**
- * A graph given as data, measured, placed and turned into React Flow's nodes and edges for
- * `GraphCanvas`, with `selected` marked. Nodes are measured in the page's fonts once they load, and
- * `settled` turns true once elk has placed the measured shape.
+ * Changes a graph given as data into the nodes and edges of React Flow for `GraphCanvas`, with measured sizes
+ * and positions. `selected` marks the chosen nodes. The hook measures the nodes in the fonts of the page
+ * after these load. `settled` becomes true when elk has placed the measured shape.
  */
 export function useNodeGraph(
     items: readonly GraphItem[],
@@ -68,9 +68,9 @@ export function useNodeGraph(
         maxNodeWidth,
     }: {
         direction?: GraphDirection
-        /** The chosen node, or every chosen node. */
+        /** The id of the chosen node, or the ids of all chosen nodes. */
         selected?: string | readonly string[] | null
-        /** Where nodes were moved to, by id, over where the layout put them. */
+        /** The positions of the nodes that the user moved, by id. They replace the positions from the layout. */
         positions?: Readonly<Record<string, { x: number; y: number }>>
     } & GraphLayoutStyle &
         GraphSizing = {},

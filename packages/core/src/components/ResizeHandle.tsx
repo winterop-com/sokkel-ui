@@ -8,50 +8,54 @@ import { cn } from '../lib/cn'
 export interface ResizeHandleProps {
     /** The element whose size the drag sets. */
     target: RefObject<HTMLElement | null>
-    /** The size in pixels; when not known, as for a panel resting at a CSS length, the target's rendered size. */
+    /** The size in pixels. If it is not known, as for a panel with a CSS length, the handle uses the rendered size of the target. */
     size?: number
     onSize: (size: number) => void
     min: number
     max: number
-    /** The size a double click or Enter returns to. */
+    /** The size that a double click or Enter returns to. */
     reset?: number
-    /** Called in place of returning to `reset`. */
+    /** Called instead of the return to `reset`. */
     onReset?: () => void
     axis?: 'x' | 'y'
-    /** 1 when dragging away from the origin grows the panel (a left panel's right edge), -1 otherwise. */
+    /** 1 when a drag away from the origin makes the panel larger (the right edge of a left panel), otherwise -1. */
     grows?: 1 | -1
     /**
-     * Whether the drag sets the target's own width or height as it moves; off when the size takes
-     * effect elsewhere, such as a grid's column. On, the target's own style must carry the size
-     * `onSize` hears, so a reset that clears it also clears what the drag wrote.
+     * Whether the drag sets the target's own width or height as it moves. Set it to false when the
+     * size applies to another element, such as a column of a grid. With true, the target's own style
+     * must have the size that `onSize` gets. A reset that clears this style then also clears the
+     * size that the drag wrote.
      */
     follow?: boolean
     label: string
     /**
-     * Given, the panel is collapsed and the edge is the way to expand it: pulled outward a few
-     * pixels it calls this and goes on sizing the panel under the pointer, and Enter, Space or the
-     * arrow that grows the panel call it too. It carries no size meanwhile.
+     * Makes the edge the control that expands a collapsed panel. A drag outward of a few pixels
+     * calls it, and then continues to size the panel under the pointer. Enter, Space or the arrow
+     * key that makes the panel larger also call it. The edge has no size value while the panel is
+     * collapsed.
      */
     onExpand?: () => void
     /**
-     * Given, the edge folds the panel away: a drag whose size under the pointer falls below
-     * `foldBelow` marks the target `data-folding` (a preview), and a release there calls this with
-     * the size put back to where the drag started; a new press of the arrow that shrinks the panel
-     * calls it too while the panel is at `min`, though a held key's repeats stop there.
+     * Lets the edge fold the panel. If the size under the pointer goes below `foldBelow` in a drag,
+     * the target gets `data-folding` as a preview. A release there calls this, and the size goes
+     * back to its value at the start of the drag. When the panel is at `min`, a new press of the
+     * arrow key that makes the panel smaller also calls it. The repeats of a held key stop at `min`.
      */
     onFold?: () => void
-    /** The size under the pointer below which a drag folds the panel, half of `min` by default. */
+    /** The size under the pointer below which a drag folds the panel. The default is half of `min`. */
     foldBelow?: number
     className?: string
 }
 
 /**
- * The edge a panel is resized by: dragged with a pointer, moved 16px a press with the arrows, sent
- * to its limits with Home and End, and put back to `reset` with a double click or Enter. It draws a
- * line in the accent while it is hovered, focused or dragged, and nothing otherwise. Inside an
- * element marked `data-overlay`, such as the shell's drawer and its panel sheet, it is not drawn.
- * With `onExpand` it is a collapsed panel's edge, which a drag outward or a key expands. With
- * `onFold` it folds the panel away from a drag well past `min`, or a further step from the keyboard.
+ * The edge that resizes a panel. A person can drag it with a pointer. The arrow keys move it by 16px
+ * for each press, and Home and End move it to its limits. A double click or Enter returns it to
+ * `reset`. It shows a line in the accent color during hover, focus or a drag, and nothing at other
+ * times. It does not show inside an element with `data-overlay`, such as the drawer and the panel
+ * sheet of the shell.
+ *
+ * With `onExpand`, it is the edge of a collapsed panel, and a drag outward or a key expands the
+ * panel. With `onFold`, a drag far below `min`, or one more step from the keyboard, folds the panel.
  */
 export function ResizeHandle({
     target,

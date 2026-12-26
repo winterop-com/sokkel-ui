@@ -22,7 +22,7 @@ import { GRAPH_NOTICE_PART, MARGIN, placeOverlay } from './GraphOverlay.shared'
 
 export { GRAPH_NOTICE_PART, GRAPH_NOTICE_WORDS, placeOverlay } from './GraphOverlay.shared'
 
-/** A rectangle on the screen, in the page's client pixels, such as `getBoundingClientRect` gives. */
+/** A rectangle on the screen, in client pixels of the page, as `getBoundingClientRect` gives it. */
 export interface GraphScreenRect {
     x: number
     y: number
@@ -31,11 +31,20 @@ export interface GraphScreenRect {
 }
 
 /**
- * Where an overlay stands. In the graph, following the view as it pans and zooms: a point in the
- * graph's coordinates, a point beside a node's output (`dx` and `dy` away from its port), or the
- * middle of an edge, by its id. On the screen, standing still: a point in client pixels such as a
- * pointer's, an element such as the button that opened it, a rectangle in client pixels, or
- * `center`, the middle of the canvas, for one opened from the keyboard.
+ * The place of an overlay.
+ *
+ * A place in the graph follows the view when it pans and zooms:
+ *
+ * - a point in the graph's coordinates
+ * - a point beside the output of a node, at the distance `dx` and `dy` from its port
+ * - the middle of an edge, by its id
+ *
+ * A place on the screen does not move:
+ *
+ * - a point in client pixels, such as that of the pointer
+ * - an element, such as the button that opened the overlay
+ * - a rectangle in client pixels
+ * - `center`, the middle of the canvas, for an overlay that the keyboard opens
  */
 export type GraphAnchor =
     | GraphPoint
@@ -97,8 +106,9 @@ function pointOf(
 }
 
 /**
- * What an overlay is placed beside, in the canvas's pixels: a `point` it opens below and to the
- * right of, a `box` it opens below or above without covering, or the canvas's `center`.
+ * The target that an overlay opens beside, in the pixels of the canvas. The overlay opens below and to the
+ * right of a `point`. It opens below or above a `box` and does not cover it. It can also open at the canvas's
+ * `center`.
  */
 export type GraphOverlayTarget = { kind: 'point'; x: number; y: number } | ({ kind: 'box' } & GraphScreenRect) | { kind: 'center' }
 
@@ -124,13 +134,13 @@ function sameTarget(a: GraphOverlayTarget | null, b: GraphOverlayTarget | null):
 
 export interface GraphOverlayProps {
     at: GraphAnchor
-    /** The node a pending connection is drawn from. */
+    /** The node from which a pending connection starts. */
     link?: string
-    /** Called with false when a person closes it. */
+    /** Called with false when the user closes the overlay. */
     onOpenChange?: (open: boolean) => void
     /**
-     * An element a press on does not close the overlay, such as the button that toggles it; an
-     * `element` anchor is never pressed outside of either.
+     * An element on which a press does not close the overlay, such as the button that opens and closes it. A
+     * press on an `element` anchor also does not close it.
      */
     ignore?: RefObject<Element | null>
     children: ReactNode
@@ -138,15 +148,16 @@ export interface GraphOverlayProps {
 }
 
 /**
- * Something held over a canvas, such as a `BlockPicker`: beside a place in the graph, following it
- * as the view pans and zooms, or beside a place on the screen, such as the button that opened it.
- * It opens on the side with room, never over the button it stands beside, and stays inside the
- * canvas, giving its content the height it has as `--graph-overlay-room` and the width as
- * `--graph-overlay-width`. Given `link`, a dashed
- * line runs from that node's output to the place, routed in right-angled steps as the edges are,
- * for a step about to be added there. Escape and a press outside close it; a press on its `element`
- * anchor or on `ignore` does not, so the button that opened it can close it. Render it as a child of
- * the canvas.
+ * Content on top of a canvas, such as a `BlockPicker`, beside a place in the graph or on the screen. Beside a
+ * place in the graph, it follows the view when it pans and zooms. A place on the screen can be the button
+ * that opened it. Render the overlay as a child of the canvas.
+ *
+ * The overlay opens on the side with room, and never covers the button beside it. It stays in the canvas. Its
+ * content gets the available height as `--graph-overlay-room` and the width as `--graph-overlay-width`.
+ *
+ * With `link`, a dashed line goes from the output of that node to the place, for a new step there. Its steps
+ * have right angles, as the edges do. Escape and a press outside close the overlay. A press on its `element`
+ * anchor or on `ignore` does not, so the button that opened the overlay can close it.
  */
 export function GraphOverlay({ at, link, onOpenChange, ignore, children, className }: GraphOverlayProps) {
     const direction = useGraphDirection()
@@ -294,22 +305,23 @@ function sameSize(a: { width: number; height: number }, b: { width: number; heig
     return a.width === b.width && a.height === b.height
 }
 
-/** The words a graph notice says. */
+/** The words of a graph notice. */
 export interface GraphNoticeWords {
     close: string
 }
 
 export interface GraphNoticeProps {
     tone?: 'critical' | 'info'
-    /** Called with false when a person closes it. */
+    /** Called with false when the user closes the notice. */
     onOpenChange?: (open: boolean) => void
     children: ReactNode
     words?: Partial<GraphNoticeWords>
 }
 
 /**
- * A short message across the foot of a canvas: why a connection was refused, or what a gesture
- * did. `critical` says a refusal; `info` says anything else. Render it as a child of the canvas.
+ * A short message across the bottom of a canvas, such as the reason for a refused connection or the result of
+ * a gesture. Use `critical` for a refusal and `info` for all other messages. Render it as a child of the
+ * canvas.
  */
 export function GraphNotice({ tone = 'info', onOpenChange, children, words: given }: GraphNoticeProps) {
     const words = useWords(GRAPH_NOTICE_PART, given)

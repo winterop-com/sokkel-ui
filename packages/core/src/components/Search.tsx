@@ -22,18 +22,18 @@ export type { SearchGroup, SearchResult, SearchSource } from '../lib/search'
 
 export interface SearchWords {
     placeholder: string
-    /** What the list of results is called to a screen reader. */
+    /** The name of the list of results for a screen reader. */
     results: string
     searching: string
-    /** Says that nothing matches the query. */
+    /** The text when nothing matches the query. */
     empty: (query: string) => string
-    /** Says the search failed, given the message the app's search threw or rejected with. */
+    /** The text when the search fails. It gets the message of the error from the app's search. */
     failed: (reason: string) => string
-    /** The way to ask a failed search again. */
+    /** The button that tries a failed search again. */
     retry: string
-    /** Says how many characters a search needs, shown once something shorter is typed. */
+    /** The number of characters that a search needs. It shows when the user types a shorter text. */
     tooShort: (minQuery: number) => string
-    /** The way to the results page for the query. */
+    /** The link to the results page for the query. */
     seeAll: (query: string) => string
     clear: string
 }
@@ -50,7 +50,7 @@ const THUMB = {
     md: 'size-10',
 } as const
 
-/** The status inks a result's line under its title can take. */
+/** The status colors for the line under the title of a result. */
 export type SearchDetailTone = 'critical' | 'warning' | 'good' | 'info'
 
 const DETAIL_INK: Record<SearchDetailTone, string> = {
@@ -62,26 +62,26 @@ const DETAIL_INK: Record<SearchDetailTone, string> = {
 
 export interface SearchResultBodyProps {
     result: SearchResult
-    /** The words marked in the title and the line under it, unless the result gives its own `matches`. */
+    /** The words to mark in the title and in the line under it. The result's own `matches` replace them. */
     query: string
     size?: keyof typeof THUMB
-    /** Drawn as the line under the title in place of the result's `detail`, such as a node with a mark of its own. */
+    /** The line under the title in place of the result's `detail`, such as a node with its own mark. */
     second?: ReactNode
-    /** Sets the line under the title in a status ink in place of the muted one. */
+    /** Shows the line under the title in a status color and not in the muted color. */
     detailTone?: SearchDetailTone
-    /** Sets the quiet fact at the end in a status ink in place of the muted one. */
+    /** Shows the muted fact at the end in a status color and not in the muted color. */
     metaTone?: SearchDetailTone
-    /** Sets the title in the code face, for a result named by a code. */
+    /** Shows the title in the code face, for a result whose name is a code. */
     mono?: boolean
-    /** Lets the title and the line under it wrap onto more lines rather than end in an ellipsis. */
+    /** Lets the title and the line under it wrap onto more lines, and not end in an ellipsis. */
     wrap?: boolean
     className?: string
 }
 
 /**
- * One result as a row draws it: its thumbnail or icon, its title with the query's words marked,
- * the line under it and a quiet fact at the end. The row around it (an option in a list, a link
- * on a results page, a palette's item) is the caller's; this is what it holds.
+ * The content of one result in a row. It has the thumbnail or icon, the title with the words of the
+ * query marked, and the line under it. A muted fact is at the end. The caller draws the row around it
+ * (an option in a list, a link on a results page, an item in a palette).
  */
 export function SearchResultBody({
     result,
@@ -164,16 +164,16 @@ export function SearchResultBody({
 export interface SearchPreviewProps {
     title: ReactNode
     detail?: ReactNode
-    /** The address of a picture drawn across the top of the pane. */
+    /** The address of a picture across the top of the pane. */
     picture?: string
     children?: ReactNode
     className?: string
 }
 
 /**
- * What the preview pane beside a search's results holds for one result: its picture across the
- * pane, its title and the line under it, then whatever the app shows of it, such as a
- * `DescriptionList` of its facts.
+ * The content of the preview pane beside the results of a search, for one result. It shows the
+ * picture across the pane, the title and the line under it. Below these is the app's own content,
+ * such as a `DescriptionList` of facts.
  */
 export function SearchPreview({ title, detail, picture, children, className }: SearchPreviewProps) {
     return (
@@ -193,7 +193,7 @@ export interface SearchGroupHeadingProps {
     className?: string
 }
 
-/** A group's heading with how many of its kind match, when more match than are listed. */
+/** The heading of a group. It shows the number of matches when there are more than the list shows. */
 export function SearchGroupHeading({ group, className }: SearchGroupHeadingProps) {
     const total = group.total ?? group.results.length
     return (
@@ -206,29 +206,30 @@ export function SearchGroupHeading({ group, className }: SearchGroupHeadingProps
 
 export interface SearchProps {
     search: SearchSource
-    /** Opens a result the person chose. The list closes after. */
+    /** Opens a result that the user selects. The list then closes. */
     onOpen: (result: SearchResult, group: SearchGroup) => void
-    /** Goes to the full results page for the query; the list ends in a way to it when given. */
+    /** Opens the full results page for the query. With it, the list has a link to that page at its end. */
     onSeeAll?: (query: string) => void
-    /** What the pane beside the list shows for the highlighted result, where the popover has room; none for null. */
+    /** The content of the pane beside the list for the highlighted result, where the popover has space. Null shows no pane. */
     renderPreview?: (result: SearchResult, group: SearchGroup) => ReactNode
-    /** The text in the field, held by the app with `onQueryChange`; held here from `defaultQuery` otherwise. */
+    /** The text in the field, when the app controls it with `onQueryChange`. Otherwise the field keeps it, from `defaultQuery`. */
     query?: string
     onQueryChange?: (query: string) => void
     defaultQuery?: string
-    /** Whether the results are open, held by the app with `onOpenChange`; held here from `defaultOpen` otherwise. */
+    /** Whether the results are open, when the app controls it with `onOpenChange`. Otherwise the field keeps it, from `defaultOpen`. */
     open?: boolean
     onOpenChange?: (open: boolean) => void
     defaultOpen?: boolean
-    /** Milliseconds of quiet typing before the search is asked again. */
+    /** The time without typing, in milliseconds, before the search runs again. */
     debounce?: number
-    /** Characters needed before the search is asked. */
+    /** The number of characters that the search needs before it runs. */
     minQuery?: number
-    /** Whether `/` focuses the field. Only one field on a page should take it. */
+    /** Whether `/` moves the focus to the field. Use it for only one field on a page. */
     shortcut?: boolean
     /**
-     * The element the results are drawn in, the page's body unless given: the element a search
-     * stands over, such as a map, so the results show in its full screen too and keep inside it.
+     * The element that contains the results. The default is the body of the page. Give the element
+     * that the search is over, such as a map. The results then also show in its full screen, and stay
+     * inside it.
      */
     container?: HTMLElement | null
     className?: string
@@ -236,24 +237,30 @@ export interface SearchProps {
 }
 
 /**
- * The one search for a page, built on `SearchField`: as words are typed the app's `search` is
- * asked, and its results open in a popover under the field, grouped by kind, each with its
- * thumbnail or icon, its title with the query's words marked and a line under it. Where the
- * popover has room, a pane beside the list previews the highlighted result through
- * `renderPreview`. The list opens on typing, a press on the field or the down arrow, never on focus
- * alone, so focus a closing dialog or the palette gives back leaves it closed. The arrows move
- * through the results, Enter opens the highlighted one through
- * `onOpen`, and Escape closes the list (a second Escape clears the field). With `onSeeAll` the
- * list ends in a way to the full results page, which Enter also takes when nothing is highlighted.
- * Inside a `Shell`, ⌘K or Ctrl+K opens the command palette over the results, which close as it opens.
+ * The search of a page, built on `SearchField`. While the user types, it calls the app's `search`,
+ * and the results open in a popover under the field, in groups by kind. Each result has its thumbnail
+ * or icon, its title with the words of the query marked, and a line under it. Where the popover has
+ * space, a pane beside the list shows a preview of the highlighted result from `renderPreview`.
  *
- * The search is the app's: it answers at once or with a promise, and the component never fetches.
- * The first query is asked at once and each change after a pause in typing. Results belong to the
- * query they answer: while the next answer is awaited the last results stay in place and cannot be
- * chosen, dimmed once the wait has run `wait-shown` (300 ms), long enough to see; with none the list
- * says it is searching then, so an answer that comes sooner draws neither. A failed search says so
- * (`words.failed`) with a Retry option in the results' place, whatever was listed before, which
- * Enter takes as it does a result.
+ * The list opens when the user types, presses the field or presses the down arrow key. It does not
+ * open on focus alone, so it stays closed when a dialog or the palette closes and returns the focus.
+ * The arrow keys move through the results, and Enter opens the highlighted one through `onOpen`.
+ * Escape closes the list, and a second Escape clears the field.
+ *
+ * With `onSeeAll`, the list ends in a link to the full results page, and Enter also opens it when no
+ * result is highlighted. Inside a `Shell`, ⌘K or Ctrl+K opens the command palette over the results,
+ * which then close.
+ *
+ * The app does the search. It answers at once or with a promise, and the component never downloads
+ * data. The component asks for the first query at once, and for each change after a pause in typing.
+ *
+ * Results belong to their query. While the next answer loads, the last results stay in place and the
+ * user cannot select them. They dim after the wait is longer than `wait-shown` (300 ms). If there are
+ * no last results, the list shows then that it is searching. An answer that comes sooner shows
+ * neither.
+ *
+ * A failed search shows a message (`words.failed`) with a Retry option in place of any earlier
+ * results. Enter selects Retry as it selects a result.
  */
 export function Search({
     search,

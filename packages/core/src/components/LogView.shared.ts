@@ -21,17 +21,23 @@ export const LOG_VIEW_MESSAGES: WordMessages<LogViewWords> = {
     repeated: '{count, plural, one {# time} other {# times}}',
 }
 
-/** Every level, in the order the log's level toggles stand. */
+/** All the levels, in the order of the log's level toggles. */
 export const LOG_LEVELS: readonly LogLevel[] = ['debug', 'info', 'warning', 'error']
 
-/** A line as the log draws it: the line, its place among all lines counted from 0, and how many times it was written in a row of repeats folded into it. */
+/**
+ * A line as the log draws it. It has the line and its place among all lines, counted from 0. It
+ * also has the number of times that the line was written in the repeats that are folded into it.
+ */
 export interface ShownLogLine {
     line: LogLine
     index: number
     count: number
 }
 
-/** What picks the lines a log shows: the levels shown, a query, whether it hides lines that miss it, and whether repeats fold. */
+/**
+ * The settings that select the lines of a log. They are the shown levels, a query, whether lines
+ * that do not match are hidden, and whether repeats fold.
+ */
 export interface LogLineFilter {
     levels?: readonly LogLevel[]
     query?: string
@@ -45,10 +51,13 @@ function sameLine(a: LogLine, b: LogLine): boolean {
 }
 
 /**
- * The lines a log shows. A line whose level is not in `levels` is left out (a line with no level
- * always shows); with `filter`, so is one whose text misses `query`, case aside. With `collapse`,
- * every later repeat of a line (its level, source, item and text) folds into its first, which counts
- * them; a repeat is folded before the levels and the query pick, so a count is the whole log's.
+ * The lines that a log shows. A line whose level is not in `levels` is omitted, but a line with no
+ * level always shows. With `filter`, a line whose text does not match `query` is also omitted. The
+ * match ignores case.
+ *
+ * With `collapse`, each later repeat of a line (with the same level, source, item and text) folds
+ * into the first one, which counts them. The repeats fold before the levels and the query select
+ * the lines. Thus a count is for the full log.
  */
 export function shownLines(
     lines: readonly LogLine[],
@@ -72,7 +81,7 @@ export function shownLines(
     )
 }
 
-/** How many lines a log holds at each level. */
+/** The number of lines in a log at each level. */
 export function levelCounts(lines: readonly LogLine[]): Record<LogLevel, number> {
     const counts: Record<LogLevel, number> = { debug: 0, info: 0, warning: 0, error: 0 }
     for (const line of lines) if (line.level !== undefined) counts[line.level] += 1

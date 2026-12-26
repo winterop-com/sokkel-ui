@@ -1,22 +1,22 @@
 import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
-/** One category of a categorical scale: the value it matches, what it is called, and its color. */
+/** One category of a categorical scale: the value that it matches, its name and its color. */
 export interface ScaleCategory {
     value: string | number
     label: string
-    /** Any CSS color, a token included. */
+    /** Any CSS color, which can be a token. */
     color: string
 }
 
-/** Values matched to named categories, each in its own color. */
+/** Values that match named categories, each with its own color. */
 export interface CategoricalScale {
     kind: 'categorical'
     categories: ScaleCategory[]
 }
 
 /**
- * Numbers sorted into classes by ascending breaks: a value below `breaks[0]` takes the first
- * color, a value at or above the last break the last, so there is one more color than breaks.
+ * Numbers in classes, with breaks in ascending order. A value below `breaks[0]` has the first color, and a
+ * value at or above the last break has the last color. Thus there is one more color than breaks.
  */
 export interface SequentialScale {
     kind: 'sequential'
@@ -25,7 +25,7 @@ export interface SequentialScale {
     format: (value: number) => string
 }
 
-/** A sequential scale whose colors run out in two hues from a neutral midpoint. */
+/** A sequential scale whose colors go from a neutral midpoint to two different hues. */
 export interface DivergingScale {
     kind: 'diverging'
     breaks: number[]
@@ -36,32 +36,32 @@ export interface DivergingScale {
 
 export type ColorScale = CategoricalScale | SequentialScale | DivergingScale
 
-/** The ground of an area with no value, which a hatch is drawn over. */
+/** The background of an area without a value, below the hatch. */
 export const NO_DATA_COLOR = 'var(--muted)'
 
-/** The hatch over an area with no value. */
+/** The color of the hatch on an area without a value. */
 export const NO_DATA_HATCH = 'color-mix(in oklab, var(--muted-foreground) 55%, var(--muted))'
 
-/** The no-data hatch as a CSS background, matching the pattern the map draws. */
+/** The no-data hatch as a CSS background, the same as the pattern on the map. */
 export const NO_DATA_BACKGROUND = `repeating-linear-gradient(135deg, ${NO_DATA_HATCH} 0 1px, transparent 1px 4px), ${NO_DATA_COLOR}`
 
-/** The color of a point with no value. */
+/** The color of a point without a value. */
 export const NO_DATA_POINT_COLOR = 'color-mix(in oklab, var(--muted-foreground) 60%, var(--card))'
 
-/** The selected feature's color: a hue of its own, apart from any data color. */
+/** The color of the selected feature. It has its own hue, different from all data colors. */
 export const SELECTION_COLOR = 'var(--map-selection)'
 
-/** The color of what is highlighted with the selection, such as the areas and points under it. */
+/** The color of the things that are highlighted with the selection, such as the areas and points below it. */
 export const HIGHLIGHT_COLOR = 'var(--map-highlight)'
 
-/** The ground plain areas are filled toward, and the line between them. */
+/** The color for the fill of plain areas, and for the line between them. */
 export const AREA_COLOR = 'var(--muted-foreground)'
 export const AREA_LINE = 'color-mix(in oklab, var(--muted-foreground) 70%, var(--card))'
 
-/** How much of its color a plain area's fill carries at each emphasis, over whatever lies under it. */
+/** The opacity of a plain area's fill for each emphasis, on top of the things below it. */
 export const AREA_FILL = { selected: 0.3, highlighted: 0.16, plain: 0.07 } as const
 
-/** One emphasis as a legend draws it: the fill over the card and the edge around it. */
+/** One emphasis in a legend: the fill on the card and the edge around it. */
 export interface Emphasis {
     color: string
     edge: string
@@ -70,8 +70,8 @@ export interface Emphasis {
 const over = (color: string, share: number) => `color-mix(in oklab, ${color} ${Math.round(share * 100)}%, var(--card))`
 
 /**
- * How plain boundaries draw the selected area, the areas highlighted with it and the rest, for a
- * `MapLegend` whose `entries` key them in the same colors the map paints.
+ * The look of the selected area, the highlighted areas and the other areas with plain boundaries. Use it for
+ * the `entries` of a `MapLegend`, so that they have the same colors as the map.
  */
 export const AREA_EMPHASIS: Record<'selected' | 'highlighted' | 'plain', Emphasis> = {
     selected: { color: over(SELECTION_COLOR, AREA_FILL.selected), edge: SELECTION_COLOR },
@@ -79,7 +79,7 @@ export const AREA_EMPHASIS: Record<'selected' | 'highlighted' | 'plain', Emphasi
     plain: { color: over(AREA_COLOR, AREA_FILL.plain), edge: AREA_LINE },
 }
 
-/** The categorical colors, in the order categories take them. */
+/** The categorical colors, in the order in which the categories use them. */
 export const CATEGORY_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)']
 
 const NUMBERS = new Map<string, (value: number) => string>()
@@ -107,7 +107,7 @@ function ramp(hue: string, t: number): string {
 /** The class a diverging scale centers on. */
 const NEUTRAL = 'color-mix(in oklab, var(--muted-foreground) 36%, var(--card))'
 
-/** A categorical scale; a category without a color takes the next chart color. */
+/** A categorical scale. A category without a color gets the next chart color. */
 export function categoricalScale(categories: (Omit<ScaleCategory, 'color'> & { color?: string })[]): CategoricalScale {
     return {
         kind: 'categorical',
@@ -119,8 +119,9 @@ export function categoricalScale(categories: (Omit<ScaleCategory, 'color'> & { c
 }
 
 /**
- * A sequential scale over ascending breaks, ramped in one hue (a chart token by default), or drawn
- * in `colors`, one per class, such as the good, warning and critical steps of a threshold scale.
+ * A sequential scale with breaks in ascending order. Its colors are a ramp in one hue (the default is a chart
+ * token). `colors` gives one color for each class in place of the ramp, such as the good, warning and
+ * critical steps of a threshold scale.
  */
 export function sequentialScale({
     breaks,
@@ -131,9 +132,9 @@ export function sequentialScale({
 }: {
     breaks: number[]
     hue?: string
-    /** One color per class, one more than the breaks, in place of the ramp. */
+    /** One color for each class, in place of the ramp. There must be one more color than breaks. */
     colors?: string[]
-    /** The locale the breaks are written in without a `format`, `en-US` by default: `useLocale()` gives the app's. */
+    /** The locale of the breaks when there is no `format`. The default is `en-US`. `useLocale()` gives the locale of the app. */
     locale?: string
     format?: (value: number) => string
 }): SequentialScale {
@@ -148,8 +149,8 @@ export function sequentialScale({
 }
 
 /**
- * A diverging scale over ascending breaks: classes below the midpoint ramp in `low`, classes above
- * it in `high`, and a class that holds the midpoint is neutral.
+ * A diverging scale with breaks in ascending order. The classes below the midpoint are a ramp in `low`, and
+ * the classes above it are a ramp in `high`. A class that contains the midpoint is neutral.
  */
 export function divergingScale({
     breaks,
@@ -163,7 +164,7 @@ export function divergingScale({
     midpoint?: number
     low?: string
     high?: string
-    /** The locale the breaks are written in without a `format`, `en-US` by default: `useLocale()` gives the app's. */
+    /** The locale of the breaks when there is no `format`. The default is `en-US`. `useLocale()` gives the locale of the app. */
     locale?: string
     format?: (value: number) => string
 }): DivergingScale {
@@ -182,7 +183,7 @@ export function divergingScale({
     return { kind: 'diverging', breaks, colors, midpoint, format }
 }
 
-/** The class a value falls in, or null for no data. */
+/** The class of a value, or null for no data. */
 export function classOf(scale: ColorScale, value: unknown): number | null {
     if (value === null || value === undefined) return null
     if (scale.kind === 'categorical') {
@@ -195,18 +196,18 @@ export function classOf(scale: ColorScale, value: unknown): number | null {
     return index
 }
 
-/** Every class color of a scale, in class order. */
+/** The colors of all classes of a scale, in the order of the classes. */
 export function scaleColors(scale: ColorScale): string[] {
     return scale.kind === 'categorical' ? scale.categories.map((category) => category.color) : scale.colors
 }
 
-/** The color a value is drawn in, or null for no data. */
+/** The color of a value, or null for no data. */
 export function colorOf(scale: ColorScale, value: unknown): string | null {
     const index = classOf(scale, value)
     return index === null ? null : scaleColors(scale)[index]
 }
 
-/** How many of the values fall in each class, in class order, and how many have no data. */
+/** The number of values in each class, in the order of the classes, and the number without data. */
 export function classCounts(scale: ColorScale, values: readonly unknown[]): { counts: number[]; noData: number } {
     const counts = scaleColors(scale).map(() => 0)
     let noData = 0
@@ -218,7 +219,10 @@ export function classCounts(scale: ColorScale, values: readonly unknown[]): { co
     return { counts, noData }
 }
 
-/** The words a scale's classes are written in: the one class of a scale with no breaks, and what stands before the first break and after the last. */
+/**
+ * The words for the classes of a scale. They are for the single class of a scale without breaks, and for the
+ * text before the first break and after the last.
+ */
 export interface ClassWords {
     all: string
     below: string
@@ -230,7 +234,7 @@ export const CLASS_WORDS: ClassWords = { all: 'All values', below: 'Below', abov
 /** Where a catalog holds the words a scale's classes are written in. */
 export const CLASS_PART: WordsPart<ClassWords> = { id: 'class', words: CLASS_WORDS }
 
-/** Each class written out: "Below 200", "200 – 260", "380 and above", or a category's label. */
+/** The text of each class: "Below 200", "200 – 260", "380 and above", or the label of a category. */
 export function classLabels(scale: ColorScale, words?: Partial<ClassWords>): string[] {
     if (scale.kind === 'categorical') return scale.categories.map((category) => category.label)
     const said = { ...CLASS_WORDS, ...words }

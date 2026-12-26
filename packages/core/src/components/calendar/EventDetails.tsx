@@ -12,19 +12,19 @@ import { EVENT_DETAILS_PART, eventSpan } from './EventDetails.shared'
 
 export { EVENT_DETAILS_MESSAGES, EVENT_DETAILS_PART, EVENT_DETAILS_WORDS, eventSpan } from './EventDetails.shared'
 
-/** How an invitee has answered: coming, not coming, maybe, or not yet. */
+/** The answer of an invited person: they come, they do not come, maybe, or no answer yet. */
 export type EventReply = 'accepted' | 'declined' | 'tentative' | 'none'
 
-/** A person at an event, by name, with their picture when there is one, and how they have answered. */
+/** A person at an event: the name, an optional picture, and the answer. */
 export interface EventPerson {
     name: string
     image?: string
     reply?: EventReply
-    /** The one who made the event, named so in the list. */
+    /** Marks the person who made the event. The list shows this. */
     organizer?: boolean
 }
 
-/** A line of the details with its own icon: the calendar, a run's state, a host. */
+/** A line of the details with its own icon: the calendar, the state of a run, a host. */
 export interface EventFact {
     id: string
     icon: ReactNode
@@ -33,33 +33,33 @@ export interface EventFact {
 
 export interface EventDetailsWords {
     /**
-     * The date and time line: an event's start and end, and its span, `day` for a whole day, `days`
-     * for an all-day event over several, `time` for a timed one.
+     * The date and time line, from the start, the end and the span of an event. The span is `day` for a
+     * whole day, `days` for an all-day event over several days, and `time` for a timed event.
      */
     when: (start: Date, end: Date, span: EventSpan) => string
-    /** The badge after the pictures shown, for the people left out. */
+    /** The badge after the pictures, for the people who are left out. */
     more: (count: number) => string
     people: string
     location: string
-    /** Each reply as the list of people says it. */
+    /** Each reply, as the list of people shows it. */
     accepted: string
     declined: string
     tentative: string
     none: string
     organizer: string
-    /** How many gave each reply, for the line over the list of people. */
+    /** The number of people for each reply, for the line above the list of people. */
     acceptedCount: (count: number) => string
     declinedCount: (count: number) => string
     tentativeCount: (count: number) => string
     noneCount: (count: number) => string
-    /** What the reader's own reply control is called, and its three answers. */
+    /** The name of the reader's own reply control, and its three answers. */
     reply: string
     yes: string
     maybe: string
     no: string
 }
 
-/** How much of the calendar an event's date line covers: a whole day, several, or a time of day. */
+/** How much of the calendar the date line of an event covers: a whole day, several days, or a time of day. */
 export type EventSpan = 'day' | 'days' | 'time'
 
 const REPLIES = ['accepted', 'tentative', 'declined', 'none'] as const
@@ -99,14 +99,14 @@ export interface EventDetailsProps {
     event: CalendarEvent
     code?: boolean
     facts?: readonly EventFact[]
-    /** Where it happens: a room, an address, a call. */
+    /** Where the event is: a room, an address or a call. */
     location?: ReactNode
     people?: readonly EventPerson[]
-    /** How many pictures show before the rest are counted. */
+    /** The number of pictures to show. A count replaces the others. */
     peopleShown?: number
     /**
-     * The reader's own answer, drawn at the foot as Yes, Maybe and No with `onReplyChange`; `none`
-     * chooses none of them.
+     * The reader's own answer. With `onReplyChange` it shows in the foot as Yes, Maybe and No. With
+     * `none`, no answer is selected.
      */
     reply?: EventReply
     onReplyChange?: (reply: Exclude<EventReply, 'none'>) => void
@@ -117,19 +117,20 @@ export interface EventDetailsProps {
 }
 
 /**
- * What an event is, as its popover or a dialog shows it: its color and title over the date and
- * time, then a line for each fact the app gives (`facts`: the calendar, a run's state, a host),
- * where it is, and who comes, their pictures up to `peopleShown` with a count of the rest and
- * their names after. Notes follow, and `actions` sit at the foot over a rule.
+ * The details of an event, for its popover or a dialog. The color and the title are above the date and
+ * time. Then there is a line for each of the app's `facts` (the calendar, the state of a run, a host),
+ * the location, and the people. The line for the people shows up to `peopleShown` pictures, a count of
+ * the others, and then the names. Notes follow, and `actions` are in the foot below a rule.
  *
- * When the people carry a `reply`, the line counts the replies, and the people are listed under it,
- * the organizer first and up to `peopleShown`: each picture wears a mark for the reply (a check for
- * going, a question mark for maybe, a cross for not going) and the reply is said at the row's end. With
- * `onReplyChange` the foot asks the reader's own answer, the current one chosen.
+ * When the people have a `reply`, the line counts the replies. The list of people is below it, with the
+ * organizer first and up to `peopleShown` people. Each picture has a mark for the reply: a check for
+ * yes, a question mark for maybe, and a cross for no. The words of the reply are at the end of the row.
+ * With `onReplyChange`, the foot asks for the reader's own answer and shows the current one as
+ * selected.
  *
- * Give it as a `renderDetail` to WeekGrid, MonthGrid or DayAgenda, or put it in a `DialogShell`.
- * `code` writes the title in the code face, as a job's name. The date and time are written by
- * `words.when`, which an app replaces for its own language and clock.
+ * Use it as a `renderDetail` of WeekGrid, MonthGrid or DayAgenda, or put it in a `DialogShell`. `code`
+ * puts the title in the code face, for the name of a job. `words.when` writes the date and time, and an
+ * app can replace it for its own language and clock.
  */
 export function EventDetails({
     event,

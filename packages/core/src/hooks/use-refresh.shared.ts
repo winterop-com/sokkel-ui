@@ -1,11 +1,12 @@
 import type { RefreshState, Refresher } from './use-refresh'
 
 /**
- * Runs `run` on asking and on a clock, one at a time: a refresh asked while one runs is dropped,
- * and a tick of the clock while the page is hidden is skipped. When the page shows again it
- * refreshes at once if a tick was skipped or one is due, and the clock starts over from there.
- * `changed` hears when a refresh starts and ends; a refresh that fails ends without a new
- * `updated`, its problem the app's to show.
+ * Runs `run` on request and on a clock, one at a time. It ignores a request while a refresh runs,
+ * and skips a tick of the clock while the page is hidden. When the page shows again, it refreshes
+ * immediately if a tick was skipped or is due, and the clock starts again from that moment.
+ *
+ * `changed` is called when a refresh starts and ends. A failed refresh ends without a new
+ * `updated`, and the app must show the problem.
  */
 export function refresher(run: () => unknown, changed: (state: Partial<RefreshState>) => void): Refresher {
     let running = false

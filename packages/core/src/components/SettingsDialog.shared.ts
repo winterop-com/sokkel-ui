@@ -4,7 +4,7 @@ import type { SettingsDialogWords } from './SettingsDialog'
 
 export { filterSettings } from './settings-parts.shared'
 
-/** A settings dialog's own words in English; a dialog with words of its own starts from these. */
+/** The English words of a settings dialog. A dialog with its own words starts from these. */
 export const SETTINGS_DIALOG_WORDS: SettingsDialogWords = { ...SETTINGS_WORDS, close: 'Close', back: 'Back' }
 
 /** Where a catalog holds a settings dialog's words. */

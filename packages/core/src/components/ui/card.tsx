@@ -4,10 +4,10 @@ import { cn } from '../../lib/cn'
 export type CardProps = React.ComponentProps<'div'> & { size?: 'md' | 'sm' }
 
 /**
- * A card: a bordered surface on the card's ground, with a header, content and a footer as its slots.
- * Its title is set in the heading face and the section heads' ink, as a `Section`'s is; a header
- * with `bar` is drawn as a boxed `Section`'s head, a strip on the section heads' ground over their
- * rule at the card's top edge.
+ * A card: a surface with a border and the background of a card, with slots for a header, content and
+ * a footer. Its title has the heading face and the text color of section heads, as in a `Section`. A
+ * header with `bar` looks like the head of a boxed `Section`. It is a strip at the top edge, with
+ * the background and the line of section heads.
  */
 function Card({ className, size = 'md', ...props }: CardProps) {
     return (
@@ -24,7 +24,7 @@ function Card({ className, size = 'md', ...props }: CardProps) {
 }
 
 export type CardHeaderProps = React.ComponentProps<'div'> & {
-    /** Drawn as a boxed `Section`'s head: a strip on the section heads' ground over their rule. */
+    /** Gives the header the look of a boxed `Section`'s head: a strip with the background of section heads above their line. */
     bar?: boolean
 }
 

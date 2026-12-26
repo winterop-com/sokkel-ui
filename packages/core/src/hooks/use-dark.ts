@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-/** Whether the document wears its dark scheme, following the `.dark` class on `<html>` as it changes. */
+/** Whether the document has the dark scheme. It follows the changes of the `.dark` class on `<html>`. */
 export function useDark(): boolean {
     const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'))
     useEffect(() => {

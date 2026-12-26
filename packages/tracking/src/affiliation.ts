@@ -19,10 +19,10 @@ export const TRACKING_WORDS: TrackingWords = {
 
 export const TRACKING_PART: WordsPart<TrackingWords> = { id: 'tracking', words: TRACKING_WORDS }
 
-/** The order tracks are grouped in, most pressing first. */
+/** The order of the groups of tracks, with the most urgent first. */
 export const AFFILIATION_ORDER: readonly TrackAffiliation[] = ['hostile', 'unknown', 'pending', 'neutral', 'friend']
 
-/** The color token each affiliation is painted with, by name: `track-friend` is `--track-friend` in a theme. */
+/** The name of the color token for each affiliation. For example, `track-friend` is `--track-friend` in a theme. */
 export const AFFILIATION_TOKENS: Readonly<Record<TrackAffiliation, string>> = {
     friend: 'track-friend',
     hostile: 'track-hostile',
@@ -37,8 +37,8 @@ export function compareAffiliation(a: TrackAffiliation, b: TrackAffiliation): nu
 }
 
 /**
- * Tracks by affiliation, in `AFFILIATION_ORDER`, each group keeping the tracks' own order; an
- * affiliation with no tracks is left out.
+ * The tracks in groups by affiliation, in `AFFILIATION_ORDER`. The tracks in a group keep their order. There
+ * is no group for an affiliation without tracks.
  */
 export function groupByAffiliation<T extends Pick<Track, 'affiliation'>>(tracks: readonly T[]): [TrackAffiliation, T[]][] {
     const groups = new Map<TrackAffiliation, T[]>(AFFILIATION_ORDER.map((affiliation) => [affiliation, []]))
@@ -46,7 +46,7 @@ export function groupByAffiliation<T extends Pick<Track, 'affiliation'>>(tracks:
     return [...groups].filter(([, members]) => members.length > 0)
 }
 
-/** Tracks sorted by affiliation, in `AFFILIATION_ORDER`; tracks of one affiliation keep their order. */
+/** The tracks sorted by affiliation, in `AFFILIATION_ORDER`. The tracks of one affiliation keep their order. */
 export function sortByAffiliation<T extends Pick<Track, 'affiliation'>>(tracks: readonly T[]): T[] {
     return [...tracks].sort((a, b) => compareAffiliation(a.affiliation, b.affiliation))
 }

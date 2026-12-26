@@ -3,11 +3,13 @@
 import { useState } from 'react'
 
 /**
- * The size of a panel that resizes. Given `size`, the caller holds it and hears every change in
- * `onSizeChange`; otherwise the panel holds it itself, at `rest` until the first drag. `rest` is a
- * number of pixels or a CSS length; a reset returns an uncontrolled panel to it, and a controlled
- * one to `rest` when it is a number, else to `fallback`. `style` is the value for the panel's
- * width or height.
+ * The size of a panel that a user can resize. With `size`, the caller controls it, and gets every
+ * change in `onSizeChange`. If not, the panel keeps its own size, which is `rest` until the first
+ * drag.
+ *
+ * `rest` is a number of pixels or a CSS length. A reset returns an uncontrolled panel to `rest`. It
+ * returns a controlled panel to `rest` when that is a number, and to `fallback` if not. `style` is
+ * the value for the width or height of the panel.
  */
 export function usePanelSize({
     size,
@@ -29,10 +31,10 @@ export function usePanelSize({
     const clamp = (value: number) => Math.round(Math.min(max, Math.max(min, value)))
     const current = held ? size : own
     return {
-        /** The size in pixels, or undefined while an uncontrolled panel rests at a CSS length. */
+        /** The size in pixels. It is undefined while an uncontrolled panel is at a `rest` that is a CSS length. */
         size: current ?? (typeof rest === 'number' ? rest : undefined),
         style: current ?? rest,
-        /** Whether a drag can change the size: not when it is held without a handler. */
+        /** Whether a drag can change the size. It is false when the caller controls the size without a handler. */
         changeable: !held || onSizeChange !== undefined,
         set: (next: number) => {
             if (!held) setOwn(next)

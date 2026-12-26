@@ -15,25 +15,25 @@ import { legendItems, panelFormat, seriesSpec, valueWriter, PANEL_CHART_PART } f
 import type { Threshold } from '@winterop-com/sokkel-ui/dashboard/thresholds'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
-/** How a time series is drawn: lines alone, lines over a fading area, or lines over a solid area. */
+/** The look of a time series: lines only, lines above an area that fades, or lines above a solid area. */
 export type SeriesFill = 'none' | 'gradient' | 'solid'
 
 export interface TimeSeriesPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    /** A main figure in the head beside the title: its value, the change and what the change is compared with. */
     figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
-    /** The time of each value, written for a reader. */
+    /** The time of each value, as text for a reader. */
     x: readonly string[]
     series: readonly PanelSeries[]
     unit?: string
     /**
-     * Places each figure is written with where `format` does not write it. The value axis never ticks
-     * closer than one step of the last place, so `0` ticks a count at whole figures.
+     * The decimal places of each figure, when there is no `format`. The ticks of the value axis are never
+     * closer than one step of the last place. Thus `0` gives a count ticks at whole figures only.
      */
     decimals?: number
     format?: (value: number) => string
@@ -41,40 +41,48 @@ export interface TimeSeriesPanelProps extends ChartFrameViewProps {
     stacked?: boolean
     step?: boolean
     thresholds?: readonly Threshold[]
-    /** Lines across at values, such as a target: dashed, in their color, the label and value written at the end; the axis reaches each. */
+    /**
+     * Horizontal lines at values, such as a target. Each line is dashed, in its own color, with its label
+     * and value at the end. The value axis always includes these values.
+     */
     marks?: readonly ChartTarget[]
     min?: number
     max?: number
-    /** Labels every nth time on the axis; ECharts picks when omitted. */
+    /** Labels every nth time on the axis. Without it, ECharts chooses. */
     labelEvery?: number
     legend?: 'list' | 'table' | 'none'
     legendStats?: readonly LegendStat[]
     span?: PanelSpan
     bodyClassName?: string
     loading?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /** The failed and stale states: a failed query with its raw message and Retry, and old figures. See `PanelStateProps`. */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
     empty?: boolean
     file?: string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For example,
+     * the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
-    /** The frame's words, and the heads of its data view's columns. */
+    /** The words of the frame, and the column heads of its data view. */
     words?: Partial<ChartFrameWords & PanelWords>
     className?: string
 }
 
 /**
- * A dashboard panel of values over time: lines, over a fading or solid area, alone or stacked,
- * with dashed threshold lines and lines across at `marks` (a target or a limit, its value written at
- * its end, the value axis reaching it), and a legend under it as a row or a table of each series' min, max,
- * mean and current value. It draws the `area` kind, or `line` without a fill and `step` for
- * steps. Keep `series` and `x` stable between renders.
+ * A dashboard panel of values over time, as lines. The lines can have a fading or solid area below them,
+ * and can be stacked. Thresholds are dashed lines. `marks` adds horizontal lines, such as a target or a
+ * limit, with the value at the end, and the value axis always includes them. The legend below the chart is
+ * a row, or a table with the min, max, mean and current value of each series.
+ *
+ * The panel draws the `area` kind, or `line` without a fill and `step` for steps. Keep `series` and `x`
+ * stable between renders.
  */
 export function TimeSeriesPanel({
     title,

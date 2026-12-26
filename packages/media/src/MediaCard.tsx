@@ -22,42 +22,42 @@ export interface MediaCardWords {
     playing: string
     menu: string
     watched: (percent: number) => string
-    /** The grip's name, with `drag`: what the keyboard picks the card up by. */
+    /** The name of the grip, with `drag`. The grip is for a drag with the keyboard. */
     drag: (title: string) => string
 }
 
 export interface MediaCardProps {
     title: string
-    /** Who made it, and when, or which episode it is. */
+    /** The artist or maker and the date, or the number of the episode. */
     subtitle?: ReactNode
-    /** The artwork, which fills the frame; without it a cover is drawn from `placeholderSeed`. */
+    /** The artwork, which fills the frame. Without it, the card draws a cover from `placeholderSeed`. */
     cover?: ReactNode
     /**
-     * A stable id, such as the record's, that the drawn cover is chosen from when there is no
-     * `cover`, so cards without pictures each wear their own; the title by default.
+     * A stable id, such as that of the record, for the drawn cover when there is no `cover`. Thus each card
+     * without a picture has its own cover. The default is the title.
      */
     placeholderSeed?: string
     shape?: 'square' | 'wide'
-    /** The cover above the words, or beside them at `coverWidth`. */
+    /** `stack` puts the cover above the words. `row` puts it beside them with the width `coverWidth`. */
     layout?: 'stack' | 'row'
     href?: string
     onSelect?: () => void
-    /** Plays it without opening it; the button shows only when this is given. */
+    /** Plays the item and does not open it. The button shows only with this handler. */
     onPlay?: () => void
-    /** Marks the one playing now. */
+    /** Marks the item that plays now. */
     playing?: boolean
-    /** A short mark on the frame's corner, such as the length of a video. */
+    /** A short mark on the corner of the frame, such as the length of a video. */
     badge?: ReactNode
-    /** How much was watched or heard, from 0 to 1. */
+    /** The share that the user has watched or heard, from 0 to 1. */
     progress?: number
-    /** Items for the card's menu. */
+    /** The items in the menu of the card. */
     menu?: ReactNode
-    /** How many lines the title may take: two for a wide cover or a row, one otherwise. */
+    /** The maximum number of lines for the title. The default is two for a wide cover or a row, and one for other cards. */
     titleLines?: TitleLines
     /**
-     * What the card carries when it is dragged to a target elsewhere on the page, such as a
-     * playlist in the rail inside a `RailDrops`; it does not drag without it. A small card with its
-     * title follows the pointer unless the data says otherwise.
+     * The data of a drag of the card to a target elsewhere on the page. An example is a playlist in the rail
+     * inside a `RailDrops`. Without it, the card does not drag. A small card with the title follows the
+     * pointer, unless the data sets something else.
      */
     drag?: DragData
     className?: string
@@ -65,17 +65,21 @@ export interface MediaCardProps {
 }
 
 /**
- * One album, film or episode in a grid: the cover first, then its title and a line under it. The
- * whole card opens it; a play button rises over the cover on hover and on focus. A square cover is
- * an album, a wide one a video, which can carry its length on the frame and how much of it was
- * watched along the foot of the frame, and gets up to two lines for its title. The words take the
- * height they need, so a short title leaves no gap under a card alone in its row; cards sharing a
- * grid row still line up, the row as tall as its tallest card. The full title shows on
- * hover over the card. `layout="row"` sets the cover beside the words, as a list of
- * what plays next does, with the title on up to two lines. `titleLines` sets another limit. A
- * card with no `cover` wears one drawn from `placeholderSeed`, so a grid of records without
- * pictures does not look all alike. With `drag` the card drags as a whole to a target elsewhere on
- * the page, and from the keyboard by the grip beside its title, shown on hover or focus.
+ * One album, film or episode in a grid, with its cover, its title and a line below it. A press on the card
+ * opens it. A play button shows on the cover on hover and on focus.
+ *
+ * A square cover is for an album, and a wide cover is for a video. A wide cover can show the length of the
+ * video on the frame, and the share that the user has watched along the bottom. Its title can have two lines.
+ * `titleLines` sets a different limit, and the full title shows on hover. A card without a `cover` has one
+ * drawn from `placeholderSeed`, so the records without pictures in a grid do not all look the same.
+ *
+ * The words use only the height that they need, so a short title leaves no gap below a card that is alone in
+ * its row. Cards in the same row of a grid still align, because the row is as tall as its tallest card.
+ * `layout="row"` puts the cover beside the words, for a list such as up next, with a title of up to two
+ * lines.
+ *
+ * With `drag`, the card drags as one piece to a target elsewhere on the page. With the keyboard, use the grip
+ * beside its title, which shows on hover or focus.
  */
 export function MediaCard({
     title,
@@ -220,15 +224,15 @@ export function MediaCard({
 
 export interface MediaGridProps {
     shape?: 'square' | 'wide'
-    /** The narrowest a card is drawn, as a CSS length. */
+    /** The minimum width of a card, as a CSS length. */
     min?: string
-    /** What the grid holds, for a screen reader. */
+    /** The name of the grid's content, for a screen reader. */
     label?: string
     className?: string
     children: ReactNode
 }
 
-/** Media cards in a grid that fills its width: as many columns as fit, covers at least `min` wide. */
+/** Media cards in a grid that fills its width, with as many columns as fit. A cover is at least `min` wide. */
 export function MediaGrid({ shape = 'square', min, label, className, children }: MediaGridProps) {
     const narrowest = min ?? (shape === 'square' ? '9.5rem' : '15rem')
     return (

@@ -32,22 +32,25 @@ const ICON: Record<CalloutTone, typeof Info> = {
 
 export interface CalloutProps {
     tone?: CalloutTone
-    /** What the box is about, in one line over the body. */
+    /** What the box is about, in one line above the body. */
     title?: ReactNode
-    /** Replaces the tone's icon; `false` draws none. */
+    /** Replaces the icon of the tone. With `false` there is no icon. */
     icon?: ReactNode | false
     actions?: ReactNode
     className?: string
-    /** The body; a string's backticked parts are drawn as code. */
+    /** The body. In a string, the parts between backticks show as code. */
     children?: ReactNode
 }
 
 /**
- * A boxed note inside a page or a panel: what a reader should know about what is around it, in a
- * tone. A hairline edge all the way round, tinted by the tone, with a title, a body and actions
- * under them. `Banner` is the strip across a screen's edge for a state that holds; `Problem` says
- * what went wrong with the raw message folded away; a callout sits in the content beside what it
- * is about, and is no failure: a failed read is a `PageState`.
+ * A note in a box inside a page or a panel, in a tone. It tells the reader something about the
+ * content around it. The box has a thin edge on all sides in the color of the tone, with a title, a
+ * body and the actions below them.
+ *
+ * A callout is in the content beside its subject, and does not report a failure. For other
+ * messages, use a different part. `Banner` is the strip across the edge of a screen for a state
+ * that continues. `Problem` says what went wrong, with the raw message folded. A failed read is a
+ * `PageState`.
  */
 export function Callout({ tone = 'info', title, icon, actions, className, children }: CalloutProps) {
     const Icon = ICON[tone]

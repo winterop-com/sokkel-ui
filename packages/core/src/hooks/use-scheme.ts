@@ -13,24 +13,27 @@ import {
     systemDark,
 } from '../lib/appearance'
 
-/** A layout effect in the browser, so the look is on `<html>` before the page draws; a plain one on a server. */
+/**
+ * A layout effect in the browser, so that the look is on `<html>` before the page draws. On a server
+ * it is a usual effect.
+ */
 export const useBeforePaint = typeof document === 'undefined' ? useEffect : useLayoutEffect
 
-/** What `useScheme` answers: the scheme chosen, the one worn, and how to choose. */
+/** The result of `useScheme`: the chosen scheme, the current one, and a function to choose. */
 export interface SchemeState {
-    /** The scheme chosen, or the fallback until one is. */
+    /** The chosen scheme, or the fallback before a choice. */
     scheme: Scheme
-    /** The scheme the document wears, with `system` answered. */
+    /** The scheme of the document. For `system`, it is the scheme of the system. */
     resolved: ResolvedScheme
-    /** Chooses a scheme and keeps it; `system` follows the system again. */
+    /** Chooses a scheme and stores it. `system` follows the system again. */
     setScheme: (scheme: Scheme) => void
 }
 
 /**
- * Light, dark or the system's: the scheme kept in `localStorage` (or the app's own storage, given to
- * `setAppearanceStorage`), following the system until one is chosen, worn as `.dark` on `<html>`.
- * Every component using it, in every tab, follows the same choice, and the system's changes as they
- * come.
+ * The scheme: light, dark or that of the system. The hook stores it in `localStorage`, or in the
+ * app's own storage from `setAppearanceStorage`. It follows the system until the user chooses a
+ * scheme, and sets `.dark` on `<html>` for the dark one. Every component with this hook, in every
+ * tab, has the same choice, and follows the changes of the system.
  */
 export function useScheme(fallback: Scheme = 'system'): SchemeState {
     const stored = useSyncExternalStore(subscribeAppearance, readStoredScheme, () => null)

@@ -17,15 +17,15 @@ import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
 export type ChartPanelProps = ChartSpec & {
     kind: ChartKind
-    /** What the chart shows, for a screen reader; the title when omitted. */
+    /** What the chart shows, for a screen reader. The default is the title. */
     label?: string
     title: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    /** A main figure in the head beside the title: its value, the change and what the change is compared with. */
     figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
     legend?: 'list' | 'table' | 'none'
     legendStats?: readonly LegendStat[]
@@ -33,27 +33,33 @@ export type ChartPanelProps = ChartSpec & {
     bodyClassName?: string
     loading?: boolean
     empty?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /**
+     * The failed and stale states: a failed query with its raw message and Retry, and old figures.
+     * See `PanelStateProps`.
+     */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
     file?: string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For
+     * example, the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
-    /** The frame's words; the chart's own are the spec's `words`. */
+    /** The words of the frame. The words of the chart are in `words` of the spec. */
     frameWords?: Partial<ChartFrameWords>
     className?: string
 } & ChartFrameViewProps
 
 /**
- * A dashboard panel of a `Chart` drawn from rows, for what the other panels do not draw: a ring of
- * shares, a cloud of points, or any kind the rows read best as. `kind` and the spec's fields say
- * how, as they do for `Chart`, and the legend lists what the kind draws, hiding and emphasizing it.
- * Keep `rows` stable between renders.
+ * A dashboard panel of a `Chart` drawn from rows, for the charts that the other panels do not draw.
+ * Examples are a ring of shares, a cloud of points, or any other kind that is best for the rows.
+ * `kind` and the fields of the spec set the chart, as for `Chart`. The legend lists the entries of
+ * the kind, and hides or highlights them. Keep `rows` stable between renders.
  */
 export function ChartPanel({
     kind,

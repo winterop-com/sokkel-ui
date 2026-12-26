@@ -1,34 +1,34 @@
 import type { WordMessages, WordsPart } from './words'
 import { writeCount } from './numbers'
-/** A day of the month named by a rule: the last (`L`), the last weekday (`LW`), the weekday nearest a day (`15W`). */
+/** A day of the month from a rule: the last day (`L`), the last weekday (`LW`), or the weekday nearest to a day (`15W`). */
 export type CronDayRule = { kind: 'last' } | { kind: 'lastWeekday' } | { kind: 'nearestWeekday'; day: number }
 
-/** A day of the week named by its place in the month: the second Friday (`5#2`), the last Friday (`5L`). */
+/** A day of the week by its place in the month: the second Friday (`5#2`) or the last Friday (`5L`). */
 export type CronWeekdayRule = { kind: 'nth'; weekday: number; nth: number } | { kind: 'last'; weekday: number }
 
-/** A five-field cron expression, each field read into the values it allows. */
+/** A cron expression with five fields. Each field has the values that it allows. */
 export interface Cron {
     minutes: readonly number[]
     hours: readonly number[]
     days: readonly number[]
     months: readonly number[]
     weekdays: readonly number[]
-    /** The days of the month named by a rule, beside the numbered `days`. */
+    /** The days of the month from a rule, in addition to the numbered `days`. */
     dayRules?: readonly CronDayRule[]
-    /** The days of the week named by their place in the month, beside the plain `weekdays`. */
+    /** The days of the week by their place in the month, in addition to the plain `weekdays`. */
     weekdayRules?: readonly CronWeekdayRule[]
-    /** Whether the day of the month and the weekday were each written as `*` (or `?`). */
+    /** Whether the day of the month is `*` (or `?`). `anyWeekday` is the same for the weekday. */
     anyDay: boolean
     anyWeekday: boolean
     /**
-     * Whether a day must be both one of the days of the month and one of the weekdays: when both
-     * fields are given and one of them starts with `*`, a step over the whole field, as Vixie cron
-     * reads it. Otherwise a day that is either runs.
+     * Whether a day must match both the days of the month and the weekdays. This is true when both fields have a value
+     * and one of them starts with `*`. That is a step over the full field, as in Vixie cron. If not, a day that matches
+     * one of the two is sufficient.
      */
     bothDays?: boolean
     /**
-     * Whether the minute or the hour field starts with `*`: such an expression runs on both passes
-     * of an hour the clock repeats in autumn, as Vixie cron does, and one at fixed times on the first.
+     * Whether the minute or the hour field starts with `*`. Such an expression runs in both passes of the hour that the
+     * clock repeats in autumn, as in Vixie cron. An expression with fixed times runs only in the first pass.
      */
     wildcardTime?: boolean
 }
@@ -115,9 +115,9 @@ function rules<T>(text: string, read: (part: string) => T | null | undefined): {
 }
 
 /**
- * Reads a five-field cron expression, or null when it is not one. Names such as `mon` and `jan` are
- * allowed, and the day fields take `?` for any, `L`, `LW` and `15W` for the day of the month, and
- * `5#2` and `5L` for the day of the week.
+ * Reads a cron expression with five fields, or returns null when it is not one. It allows names such as `mon` and
+ * `jan`. The day fields allow `?` for any day. The day of the month allows `L`, `LW` and `15W`, and the day of the week
+ * allows `5#2` and `5L`.
  */
 export function parseCron(expression: string): Cron | null {
     const parts = expression
@@ -181,7 +181,7 @@ function dayMatches(cron: Cron, date: Date): boolean {
     return cron.bothDays === true ? day && weekday : day || weekday
 }
 
-/** A wall-clock time in a zone: the month counts from 1, the weekday from Sunday as 0. */
+/** A wall-clock time in a time zone. The month counts from 1, and the weekday counts from Sunday as 0. */
 export interface ZonedTime {
     year: number
     month: number
@@ -212,7 +212,7 @@ function formatFor(timeZone: string): Intl.DateTimeFormat {
     return format
 }
 
-/** The wall-clock time of an instant in an IANA zone; UTC when no zone is given. */
+/** The wall-clock time of an instant in an IANA time zone. The default is UTC. */
 export function zonedTime(date: Date, timeZone?: string): ZonedTime {
     if (timeZone === undefined || timeZone === 'UTC') {
         return {
@@ -230,7 +230,10 @@ export function zonedTime(date: Date, timeZone?: string): ZonedTime {
     return { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour, minute: parts.minute, weekday }
 }
 
-/** How far a zone's wall clock is ahead of UTC at an instant, in milliseconds, to the minute. */
+/**
+ * The offset of the wall clock of a time zone from UTC at an instant, in milliseconds and accurate to the minute. It is
+ * positive when the zone is ahead of UTC.
+ */
 export function zoneOffset(date: Date, timeZone?: string): number {
     if (timeZone === undefined || timeZone === 'UTC') return 0
     const at = zonedTime(date, timeZone)
@@ -259,7 +262,7 @@ function instantsOf(wall: number, before: number, after: number, timeZone: strin
     return [high]
 }
 
-/** Whether `timeZone` names a zone this runtime knows. */
+/** Whether this runtime knows the time zone `timeZone`. */
 export function knownZone(timeZone: string): boolean {
     try {
         if (timeZone !== 'UTC') formatFor(timeZone)
@@ -270,13 +273,16 @@ export function knownZone(timeZone: string): boolean {
 }
 
 /**
- * The next times the expression fires after `from`, fewer when none come within eight years. The
- * expression is read as wall-clock time in `timeZone`, an IANA name such as Europe/Oslo, and in UTC
- * without one. Across a change of clocks it does what Vixie cron and cronie do: a time the clock
- * skips in spring runs once, at the instant the clock jumps (02:30 runs at 03:00), and a time the
- * clock passes twice in autumn runs once, at its first pass, unless the minute or the hour field
- * starts with `*`: `0 * * * *` runs on both passes, keeping to real time. A zone the runtime
- * does not know gives no runs.
+ * The next run times of the expression after `from`. There are fewer than `count` when no more come in the next eight
+ * years. The expression is in wall-clock time of `timeZone`, an IANA name such as Europe/Oslo, or in UTC without it. A
+ * time zone that the runtime does not know gives no runs.
+ *
+ * When the clock changes, the rules are those of Vixie cron and cronie:
+ *
+ * - A time that the clock skips in spring runs one time, at the instant of the change (02:30 runs at 03:00).
+ * - A time that the clock repeats in autumn runs one time, in its first pass.
+ * - An expression whose minute or hour field starts with `*`, such as `0 * * * *`, runs in both passes. It follows real
+ *   time.
  */
 export function nextRuns(expression: string | Cron, from: Date, count = 5, timeZone?: string): Date[] {
     const cron = typeof expression === 'string' ? parseCron(expression) : expression
@@ -317,40 +323,39 @@ function ordinal(number: number): string {
 }
 
 /**
- * The words `describeCron` reads an expression back in, a phrase at a time. Times come to them as
- * `02:00`, and days of the week and months by their names in `dayNames` and `monthNames`. A list
- * comes to a phrase already joined with `separator` and `lastSeparator`, so every word is a string
- * an app's catalogue holds.
+ * The words in which `describeCron` describes an expression, one phrase at a time. A time arrives as `02:00`, and the
+ * days of the week and the months arrive by their names in `dayNames` and `monthNames`. A list arrives as one text,
+ * joined with `separator` and `lastSeparator`. Thus every word is a string that the catalog of an app can hold.
  */
 export interface CronWords {
-    /** The days of the week, Sunday first. */
+    /** The days of the week, with Sunday first. */
     dayNames: readonly string[]
     monthNames: readonly string[]
-    /** Between the items of a list but the last two: the ", " of "Monday, Tuesday and Friday". */
+    /** The text between the items of a list, except the last two: the ", " of "Monday, Tuesday and Friday". */
     separator: string
-    /** Between the last two items of a list: the " and " of "Monday, Tuesday and Friday". */
+    /** The text between the last two items of a list: the " and " of "Monday, Tuesday and Friday". */
     lastSeparator: string
     /** A day of the month as an ordinal: "1st". */
     ordinal: (day: number) => string
     everyMinute: string
     everyMinutes: (step: number) => string
-    /** Once an hour, at a minute past it, 0 being on the hour. */
+    /** One time each hour, at a minute after the hour, where 0 is on the hour. */
     everyHour: (minute: number) => string
-    /** Every few hours from midnight, at a minute past each. */
+    /** Every few hours from midnight, at a minute after each. */
     everyHours: (step: number, minute: number) => string
-    /** Once an hour between two times. */
+    /** One time each hour between two times. */
     hourly: (from: string, to: string) => string
-    /** At a few times of day, joined: "02:00 and 14:00". */
+    /** At a few times of the day, joined: "02:00 and 14:00". */
     at: (times: string) => string
     /** Every few minutes between two times. */
     minutesBetween: (step: number, from: string, to: string) => string
     /** Every minute between two times: "every minute from 09:00 to 17:59". */
     everyMinuteBetween: (from: string, to: string) => string
-    /** Every minute of a few hours that do not run on, joined: "every minute of hours 2 and 14". */
+    /** Every minute of a few hours that do not follow each other, joined: "every minute of hours 2 and 14". */
     everyMinuteOfHours: (hours: string) => string
-    /** Any other set of minutes and hours, each joined. */
+    /** Any other set of minutes and hours, each one joined. */
     minutesOfHours: (minutes: string, hours: string) => string
-    /** Times of day, on every day: "every day at 02:00". */
+    /** Times of the day, on every day: "every day at 02:00". */
     daily: (time: string) => string
     /** Days of the month as ordinals, joined: "1st and 15th". */
     onDays: (days: string) => string
@@ -360,17 +365,17 @@ export interface CronWords {
     lastDay: string
     /** `LW`: "on the last weekday of the month". */
     lastWeekday: string
-    /** `15W`, given the day as an ordinal: "on the weekday nearest the 15th". */
+    /** `15W`, with the day as an ordinal: "on the weekday nearest the 15th". */
     nearestWeekday: (day: string) => string
-    /** `5#2`, given the place as an ordinal and the day's name: "on the 2nd Friday of the month". */
+    /** `5#2`, with the place as an ordinal and the name of the day: "on the 2nd Friday of the month". */
     nthOf: (nth: string, day: string) => string
-    /** `5L`, given the day's name: "on the last Friday of the month". */
+    /** `5L`, with the name of the day: "on the last Friday of the month". */
     lastOf: (day: string) => string
-    /** A run of days of the week: "on Monday to Thursday". */
+    /** A range of days of the week: "on Monday to Thursday". */
     weekdayRange: (from: string, to: string) => string
     /** Days of the week by name, joined. */
     onWeekdays: (days: string) => string
-    /** Every few days of the month from the 1st, given the step as an ordinal: "on every 2nd day of the month". */
+    /** Every few days of the month from the 1st, with the step as an ordinal: "on every 2nd day of the month". */
     everyNthDay: (nth: string) => string
     /** Days of the month or days of the week, when the expression names both. */
     either: (days: string, weekdays: string) => string
@@ -378,11 +383,11 @@ export interface CronWords {
     both: (days: string, weekdays: string) => string
     /** Months by name, joined. */
     inMonths: (months: string) => string
-    /** Puts the parts that apply together as a sentence. */
+    /** Joins the parts that apply into one sentence. */
     sentence: (parts: readonly string[]) => string
 }
 
-/** The English words `describeCron` uses when given none. */
+/** The English words that `describeCron` uses by default. */
 export const CRON_WORDS: CronWords = {
     dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -420,7 +425,7 @@ export const CRON_WORDS: CronWords = {
     },
 }
 
-/** Where a catalog holds a cron schedule read back's words, and the arguments its phrases name. */
+/** Where a catalog holds the words that describe a cron schedule, and the arguments its phrases name. */
 export const CRON_PART: WordsPart<CronWords> = {
     id: 'cron',
     words: CRON_WORDS,
@@ -449,7 +454,7 @@ export const CRON_PART: WordsPart<CronWords> = {
     },
 }
 
-/** A cron schedule read back's phrases as ICU messages in English, for the catalog. */
+/** The phrases that describe a cron schedule as ICU messages in English, for the catalog. */
 export const CRON_MESSAGES: WordMessages<CronWords> = {
     ordinal: '{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}',
     everyMinutes: 'every {step} minutes',
@@ -513,8 +518,9 @@ function weekdays(days: readonly number[], words: CronWords): string {
 }
 
 /**
- * The expression read back in words, English by default: "At 02:00 on weekdays", "At 09:00 on the
- * 2nd Friday of the month". Null when it is not a five-field cron expression. `words` puts it in another language, a phrase at a time.
+ * Describes the expression in words, in English by default: "At 02:00 on weekdays", "At 09:00 on the 2nd Friday of the
+ * month". It returns null when the text is not a cron expression with five fields. `words` gives another language, one
+ * phrase at a time.
  */
 export function describeCron(expression: string, words?: Partial<CronWords>): string | null {
     const cron = parseCron(expression)

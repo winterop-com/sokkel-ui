@@ -99,7 +99,7 @@ function formatInput(string: string): string {
     return string.toLowerCase().replace(COUNT_SPACE_REGEXP, ' ')
 }
 
-/** The list's own matching: how well `abbreviation` matches `string` and its aliases, from 0 to 1. */
+/** The list's own match score: how well `abbreviation` matches `string` and its aliases, from 0 to 1. */
 export function commandScore(string: string, abbreviation: string, aliases?: string[]): number {
     const all = aliases !== undefined && aliases.length > 0 ? `${string} ${aliases.join(' ')}` : string
     return commandScoreInner(all, abbreviation, formatInput(all), formatInput(abbreviation), 0, 0, new Map())
