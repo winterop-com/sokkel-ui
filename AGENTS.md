@@ -93,6 +93,7 @@ ask before you act.
   token, or anything that the spec of a part covers, update sokkel-design in the same round:
     1. In sokkel-design, update the spec and its changelog.
     2. There, move its pin on sokkel-ui (`bun scripts/resolve.ts --ref <commit>`) and run its checks.
+       The commit must be on main of sokkel-ui, so merge a change of tokens or words here first.
     3. Merge this before the sokkel-ui release that ships the change.
     4. Then run `bun run design --ref <its commit>` here.
 - A minor release follows the release train (Work and git). A patch release here needs no contract

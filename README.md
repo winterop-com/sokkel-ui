@@ -65,8 +65,8 @@ the packages, how to install and import them, and the rules that an app follows.
 - Themes are named for how they look. The one exception is `tidevann`, the base theme, named for the
   examples app that uses it. Tidevann defines every token and needs no `data-theme`.
 - The other themes are amber, paper, contrast, tokyo, vinyl, cassette, neon, ocean, indigo, terminal,
-  steel, ember, phosphor, phosphor-bright and tray. Each overrides only what it changes. That can be any
-  token: colors, typefaces, radius or density.
+  steel, ember, phosphor, phosphor-bright, tray and darkroom. Each overrides only what it changes. That
+  can be any token: colors, typefaces, radius or density.
 - An app sets its theme on `<html data-theme>` and dark mode with `.dark`. `data-theme-scope` draws one
   element in a theme of its own. A theme other than tidevann has an effect only after the app imports
   its file.
@@ -147,10 +147,10 @@ bun add @winterop-com/sokkel-ui-dhis2@0.46.6    # only for DHIS2's expression la
 bun add @winterop-com/sokkel-ui-tracking@0.46.6 # only for tracks, incidents and server checks on a tracking console
 ```
 
-The components have their style from Tailwind classes. Every app runs Tailwind CSS 4.1 or later and
-installs it itself, because the packages do not bring it. Every package that draws components has a
-`styles.css` of Tailwind source, not finished CSS. The domain add-ons (`fhir`, `dhis2`, `tracking`) draw
-none and have none.
+The components have their style from Tailwind classes. Every app runs Tailwind CSS 4.3.5 or later (the
+peer range is `^4.3.5`) and installs it itself, because the packages do not bring it. Every package that
+draws components has a `styles.css` of Tailwind source, not finished CSS. The domain add-ons (`fhir`,
+`dhis2`, `tracking`) draw none and have none.
 
 The `styles.css` of the core carries Tailwind, the fonts, the tokens and base styles, and points
 Tailwind at the components of the core. That of an add-on points Tailwind only at its own components.
@@ -258,7 +258,7 @@ An app without a provider loads only the hook that asks for one. The catalog rea
 
 `styles.css` points Tailwind at every module of the core, except the primitives that no part draws. Thus
 the CSS of an app carries the classes of components that it never imports. The forms page in `size/`
-ships 45 kB of CSS gzipped on it.
+ships about 49 kB of CSS gzipped on it.
 
 `styles.css` names the primitives that no part draws with `@source not`: `primitives/item`,
 `primitives/toggle-group`, `primitives/sidebar` and others. `primitives/toast` stays in. If the app
@@ -288,9 +288,10 @@ It then replaces the `styles.css` of the core with `styles-base.css` and the lis
 modules. It drops the `styles.css` of the add-ons, because the lists of the modules bring their lists.
 In the dev server, it writes the stylesheet again when you add or remove an import.
 
-The forms page built this way, `size/forms-lean`, ships 22 kB of CSS gzipped. The dashboard, map and
-music pages in `size/` go from 45, 55 and 46 kB to 23, 30 and 21 kB. An app on `styles.css` without the
-plugin gets every class except those of the primitives that no part draws.
+The forms page built this way, `size/forms-lean`, ships about 25 kB of CSS gzipped. The dashboard, map
+and music pages in `size/` ship about 49, 60 and 50 kB on `styles.css`. The size check does not build
+these three with the plugin. `size/budget.json` holds each CSS size plus 0.2 kB. An app on `styles.css`
+without the plugin gets every class except those of the primitives that no part draws.
 
 You can also do this by hand. If an app wants only its own classes, it imports `styles-base.css`
 instead, which is `styles.css` pointed at no module. After it, the app imports the list of sources of
@@ -371,40 +372,48 @@ frame has four parts, and an app has all four from its first screen:
 
 `useAppearance` keeps the look. Call it in the root of the app:
 
-- It reads the theme, scheme, density, corners, typeface and motion from `localStorage`.
+- It reads the theme, scheme, density, text size, corners, typeface and motion from `localStorage`.
 - It follows the scheme of the system until the user chooses one.
-- It sets them on `<html>` (`data-theme`, `.dark`, `data-density`, `data-motion`, `--radius` and the
-  typeface variables).
+- It sets them on `<html>` (`data-theme`, `.dark`, `data-density`, `data-text-size`, `data-motion`,
+  `--radius` and the typeface variables).
 
 `ThemePicker` takes the settings and setter of `useAppearance`. It also takes the option lists `THEMES`
 (every theme in the tokens), `CORNERS` and `TYPEFACES` from `lib/appearance`. Every call follows the
 same kept look, so a settings page calls `useAppearance()` again with the same defaults. If a settings
 page gives the theme and the scheme a row each, use the two parts that the picker is made of. These are
 `ThemeCards` (each theme a card drawn in its own tokens) and `SchemeChoice` (system, light and dark).
+`useThemeSettings` takes the props of the picker and returns its choices as the rows of a settings
+section.
 
 ```tsx
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import { useAppearance } from '@winterop-com/sokkel-ui/hooks/use-appearance'
+import { navigate, useHashRoute } from '@winterop-com/sokkel-ui/hooks/use-hash-route'
+import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { CORNERS, THEMES, TYPEFACES } from '@winterop-com/sokkel-ui/lib/appearance'
 import { appearanceCommands, placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
-import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
+import { SettingsDialog, type SettingsGroup } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
-import { ThemePicker } from '@winterop-com/sokkel-ui/ThemePicker'
+import { useThemeSettings } from '@winterop-com/sokkel-ui/ThemePicker'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
+import { Palette, Play, Settings } from 'lucide-react'
+import { useState } from 'react'
 
 const PLACES: RailGroup[] = [
-    { id: 'work', entries: [{ id: 'runs', label: 'Runs', icon: Play, href: '/runs' }] },
-    { id: 'system', title: 'System', entries: [{ id: 'settings', label: 'Settings', icon: Settings, href: '/settings' }] },
+    { id: 'work', entries: [{ id: 'runs', label: 'Runs', icon: Play, href: '#/runs' }] },
+    { id: 'system', title: 'System', entries: [{ id: 'settings', label: 'Settings', icon: Settings, href: '#/settings' }] },
 ]
 
 export function App() {
     const { settings, setSettings } = useAppearance()
-    const navigate = useNavigate()
+    // Settings are a dialog on `#/settings`, over the page from which the person opened them.
+    const overlay = useOverlayRoute(useHashRoute().path, 'settings')
     return (
         <Shell
-            palette={[...placeCommands(PLACES, navigate), ...appearanceCommands(settings, setSettings)]}
+            route={overlay.route.join('/')}
+            palette={[...placeCommands(PLACES, (href) => navigate(href.slice(1))), ...appearanceCommands(settings, setSettings)]}
             rail={
                 <Rail
                     mark={<Mark />}
@@ -415,12 +424,12 @@ export function App() {
                             name="Local"
                             local
                             onSettings={() => navigate('/settings')}
-                            onAppearance={() => navigate('/settings')}
+                            onAppearance={() => navigate('/settings/appearance')}
                         />
                     }
                 />
             }
-            top={<TopBar trail={[{ label: 'Runs' }]} actions={<SchemeToggle />} />}
+            top={<TopBar trail={[{ label: 'Runs' }]} />}
             foot={
                 <StatusLine note="Connected to api.example.org">
                     <StatusItem label="project">harbor</StatusItem>
@@ -428,23 +437,58 @@ export function App() {
                 </StatusLine>
             }
         >
-            <Routes />
+            <Pages route={overlay.route} />
+            {overlay.open && <AppSettings onClose={overlay.close} />}
         </Shell>
     )
 }
 
-/** The settings page: the same kept look, in the picker. */
-function Appearance() {
+/** Settings, over the page. Its Appearance section has the same kept look, one row for each choice. */
+function AppSettings({ onClose }: { onClose: () => void }) {
     const { settings, setSettings } = useAppearance()
-    return <ThemePicker value={settings} onValueChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
+    const [search, setSearch] = useState('')
+    const rows = useThemeSettings({
+        value: settings,
+        onValueChange: setSettings,
+        themes: THEMES,
+        corners: CORNERS,
+        typefaces: TYPEFACES,
+        system: true,
+    })
+    const groups: SettingsGroup[] = [{ id: 'app', sections: [{ id: 'appearance', label: 'Appearance', icon: Palette, settings: rows }] }]
+    return (
+        <SettingsDialog
+            open
+            onOpenChange={(open) => !open && onClose()}
+            groups={groups}
+            active="appearance"
+            onActiveChange={() => {}}
+            search={search}
+            onSearchChange={setSearch}
+        />
+    )
 }
 ```
 
-An app with only a light and dark switch needs only `useScheme()`. It returns
-`{ scheme, resolved, setScheme }`: light, dark or system, kept and set as `.dark`. The app can also use
-`SchemeToggle`, the light and dark switch connected to it. `useAppearance(defaults)` takes the look in
-which an app starts until the person chooses, such as `{ theme: 'paper' }`. Give `SchemeToggle` the same
-scheme as its `fallback`.
+The example keeps three rules of the frame:
+
+- Settings are a `SettingsDialog` over the page, on `#/settings` through `useOverlayRoute`. They are
+  never a routed page.
+- Settings have a visible entry in the last group of the rail. `placeCommands` also lists it in the
+  palette.
+- The person chooses light and dark only in Settings and in the palette (`appearanceCommands`). The
+  Appearance entry of the account menu opens Settings. Never put a scheme toggle in the top bar or in
+  the account menu.
+
+`useHashRoute` is the route of an app that has no router. An app with a client router gives
+`useOverlayRoute` the parts of its route, and its own `back` and `replace`. `Mark` and `Pages` are the
+mark of the app and its pages.
+
+An app with only a light and dark switch needs only `useScheme()`. It returns `{ scheme, resolved,
+setScheme }`: light, dark or system, kept and set as `.dark`. The app can also use `SchemeToggle`, the
+light and dark switch connected to it. Put the switch in the settings of the app, not in the top bar.
+`useAppearance(defaults)` takes the look in which an app starts until the person chooses, such as `{
+theme: 'paper' }`. Give `SchemeToggle` the same scheme as its `fallback`.
 
 `appearanceScript()` writes the kept look on `<html>` before the page draws. Thus the page never shows
 the wrong scheme while it loads. A Vite app puts the script at the top of `<head>`:
@@ -470,8 +514,8 @@ as `@winterop-com/sokkel-ui/appearance.js`. It is made from `appearanceScriptFil
 
 It is a classic script. Put it first in `<head>`, without `async`, `defer` or `type="module"`. It takes
 the defaults of `useAppearance` from its own data attributes (`data-theme`, `data-scheme`,
-`data-density`, `data-corners`, `data-typeface`, `data-motion`). An extension copies the file beside its
-pages. A Vite app can let the bundler give it a URL:
+`data-density`, `data-text-size`, `data-corners`, `data-typeface`, `data-motion`). An extension copies
+the file beside its pages. A Vite app can let the bundler give it a URL:
 
 ```html
 <script src="appearance.js" data-theme="paper"></script>
