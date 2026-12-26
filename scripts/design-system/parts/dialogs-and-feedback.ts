@@ -521,4 +521,72 @@ render(h(S.TooltipProvider, null, h(S.Row, { gap: 'lg' },
     h(S.Row, { gap: '2xs' }, h(Star, { from: false }), h(Star, { from: true })),
     h(S.Row, { gap: '2xs' }, h(Star, { from: false, variant: 'outline' }), h(Star, { from: true, variant: 'outline' })))))`,
     },
+    {
+        name: 'SettingsPage',
+        module: 'SettingsPage',
+        group: 'Forms',
+        height: 560,
+        shows: 'The settings as a page, open on General: the search and the sections on the left, the rows on one card, and the foot with Reset and Done.',
+        icons: ['Settings2', 'Bell'],
+        preview: `
+function Page() {
+    var shown = React.useState('general'), typed = React.useState(''), kept = React.useState({ newTab: false, confirm: true, failures: true });
+    function toggle(label, key) {
+        return h(S.Switch, { 'aria-label': label, checked: kept[0][key], onCheckedChange: function (next) { var change = {}; change[key] = next; kept[1](Object.assign({}, kept[0], change)) } });
+    }
+    return h(S.SettingsPage, {
+        groups: [{ id: 'preferences', title: 'Preferences', sections: [
+            { id: 'general', label: 'General', icon: S.Icons.Settings2, settings: [
+                { id: 'new-tab', title: 'Open runs in a new tab', description: 'The list stays open in its own tab.', layout: 'trailing', control: toggle('Open runs in a new tab', 'newTab') },
+                { id: 'confirm', title: 'Confirm before cancelling a run', description: 'Ask before a running job stops.', layout: 'trailing', control: toggle('Confirm before cancelling a run', 'confirm') },
+            ] },
+            { id: 'notifications', label: 'Notifications', icon: S.Icons.Bell, settings: [
+                { id: 'failures', title: 'Email me when a job fails', description: 'One email for each failed run.', layout: 'trailing', control: toggle('Email me when a job fails', 'failures') },
+            ] },
+        ] }],
+        active: shown[0], onActiveChange: shown[1], search: typed[0], onSearchChange: typed[1],
+        onReset: function () {}, onDone: function () {},
+    });
+}
+render(h(S.TooltipProvider, null, h('div', { style: { height: 520 }, className: 'flex' }, h(Page))))`,
+    },
+    {
+        name: 'SettingCard',
+        module: 'SettingCard',
+        group: 'Forms',
+        height: 220,
+        shows: 'Three dense settings on one card, with a line between them.',
+        preview: `
+render(h('div', { className: 'max-w-xl' }, h(S.SettingCard, { settings: [
+    { id: 'retry', title: 'Retry a failed run', layout: 'trailing', control: h(S.Switch, { 'aria-label': 'Retry a failed run', defaultChecked: true }) },
+    { id: 'pause', title: 'Pause the schedule', layout: 'trailing', control: h(S.Switch, { 'aria-label': 'Pause the schedule' }) },
+    { id: 'log', title: 'Log of the last run', layout: 'trailing', control: h(S.Button, { variant: 'outline', size: 'sm' }, 'View log') },
+] })))`,
+    },
+    {
+        name: 'KeyCaps',
+        module: 'KeyCaps',
+        group: 'Navigation',
+        height: 100,
+        shows: 'The keys of one press, and a sequence of two presses.',
+        preview: `
+render(h(S.Row, { gap: 'lg' },
+    h(S.KeyCaps, { names: ['⌘', 'K'] }),
+    h(S.KeyCaps, { names: ['⌥', 'Space'] }),
+    h(S.KeyCaps, { names: ['G'], next: ['D'] })))`,
+    },
+    {
+        name: 'ProgressCell',
+        module: 'ProgressCell',
+        group: 'Data',
+        height: 180,
+        shows: 'The steps done of a run in a small bar with its count: none, partial, complete, failed and cancelled.',
+        preview: `
+render(h('div', { className: 'flex w-40 flex-col gap-3' },
+    h(S.ProgressCell, { value: 0, max: 5 }),
+    h(S.ProgressCell, { value: 3, max: 5 }),
+    h(S.ProgressCell, { value: 5, max: 5 }),
+    h(S.ProgressCell, { value: 2, max: 4, failed: true }),
+    h(S.ProgressCell, { value: 2, max: 3, quiet: true })))`,
+    },
 ]
