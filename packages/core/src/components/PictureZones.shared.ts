@@ -4,7 +4,7 @@ import type { PictureZonesWords } from './PictureZones'
 export const PICTURE_ZONES_WORDS: PictureZonesWords = {
     zones: 'Zones',
     point: (zone, place) => `Point ${place.toLocaleString('en-US')} of ${zone}`,
-    drawing: 'Click or press Enter to add points; Enter on the last point finishes',
+    drawing: 'Click or press Enter to add points. Enter on the last point finishes',
     cursor: (across, down) => `Cursor at ${across.toLocaleString('en-US')}% across, ${down.toLocaleString('en-US')}% down`,
     placed: (place) => `Point ${place.toLocaleString('en-US')} placed`,
 }

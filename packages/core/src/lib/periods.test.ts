@@ -66,7 +66,7 @@ describe('periodIssue', () => {
     it('says why a typed id does not fit', () => {
         expect(periodIssue('202611', 'monthly')).toBeNull()
         expect(periodIssue(' ', 'monthly')).toBe('Type a period id.')
-        expect(periodIssue('2026Q4', 'monthly')).toBe('2026Q4 is a quarterly period; this one is monthly, such as 202611.')
+        expect(periodIssue('2026Q4', 'monthly')).toBe('2026Q4 is a quarterly period. This one is monthly, such as 202611.')
         expect(periodIssue('2026-11', 'monthly')).toBe('2026-11 is not a period id. A monthly period is written like 202611.')
     })
 })

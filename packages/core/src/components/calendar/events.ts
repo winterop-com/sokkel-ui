@@ -235,7 +235,7 @@ export const CALENDAR_WORDS: CalendarWords = {
         allDay
             ? `${title}: ${writeDay(start, SHORT_DAY)} to ${writeDay(end, SHORT_DAY)}`
             : `${title}: ${writeDay(start, SHORT_DAY)}, ${writeDay(start, CLOCK)} to ${writeDay(end, CLOCK)}`,
-    changeKeys: 'Alt and the arrow keys move it; with Shift they move its end.',
+    changeKeys: 'Alt and the arrow keys move it. With Shift, they move its end.',
 }
 
 /** Where a catalog holds a calendar's words, and the arguments its phrases name. */
