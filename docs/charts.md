@@ -1,39 +1,52 @@
 # Charts
 
-Every chart is drawn by ECharts from rows. `Chart` takes the rows, a `kind` that says how to draw
-them, and the fields to read, as a table's columns are picked. The same rows are a bar, a line, a
-ring or a grid by changing the kind and the fields alone, so a view of data is a choice, not code.
-Neither an app nor a story builds an ECharts option: a chart the kinds cannot draw becomes a new
+ECharts draws every chart from rows. `Chart` takes the rows, a `kind` that says how to draw them, and
+the fields to read. You pick the fields as you pick the columns of a table. To show the same rows as a
+bar, a line, a ring or a grid, change only the kind and the fields. Thus a view of data is a choice, not
+code.
+
+Neither an app nor a story builds an ECharts option. If the kinds cannot draw a chart, add a new
 kind, or an option on one.
 
-Charts are their own package, `@winterop-com/sokkel-ui-charts`, beside the core
-`@winterop-com/sokkel-ui`. An app that draws charts installs it, which brings `echarts` with it, and
-imports its `styles.css` after the core's, in the same stylesheet:
+Charts are in their own package, `@winterop-com/sokkel-ui-charts`, beside the core
+`@winterop-com/sokkel-ui`. An app that draws charts installs this package, which brings `echarts` with
+it. The app imports the `styles.css` of the package after that of the core, in the same stylesheet:
 
 ```css
 @import '@winterop-com/sokkel-ui/styles.css';
 @import '@winterop-com/sokkel-ui-charts/styles.css';
 ```
 
-It holds `Chart`, `ChartFrame`, `ChartGrid`, `ChartLegend`, the kinds
-(`@winterop-com/sokkel-ui-charts/kinds`) and the dashboard panels drawn by ECharts, under
-`@winterop-com/sokkel-ui-charts/dashboard/`. `EChart`, the raw ECharts wrapper they draw through, is
-private: an app draws with `Chart` and a kind, and a chart no kind draws becomes a new kind. The dashboard's frame and the panels with no chart
-(`DashboardGrid`, `DashboardRow`, `StatPanel`, `ScoreTable`, `ThresholdLegend`, `TimeRange`,
-`VariablesBar` and the thresholds) are in the core, under `@winterop-com/sokkel-ui/dashboard/`, so a
-dashboard of tiles needs no ECharts.
+The package holds:
 
-ECharts' core loads with the first chart, with the canvas renderer, the legend and the tooltip.
-Every chart type, and every other component and mark (the grid, zoom, color scale, the lines a
-series marks), loads the first time an option draws with it, so an app that draws only bars loads
-the bar series and the grid, and never a line, a gauge or a sankey. The SVG renderer loads only for
-an export to SVG, and the title component only for an export with a title. A kind's builder loads
-with the first chart of that kind, beside the engine, so a page carries none of the charts' code at
-start but `Chart`'s own, and a page that draws lines never loads a gauge's or a sankey's builder.
-`chartLegend` names a kind's legend and imports none: a frame loads that kind's legend, and the
-shaping it shares with the builder, the first time it lists one, so a page carries no legend at
-start and a page of lines never a fan's or a sankey's legend. A legend's table mode loads
-`DataTable` the first time a legend is drawn as a table, so a list legend carries none of it.
+- `Chart`, `ChartFrame`, `ChartGrid` and `ChartLegend`;
+- the kinds (`@winterop-com/sokkel-ui-charts/kinds`);
+- the dashboard panels that ECharts draws, under `@winterop-com/sokkel-ui-charts/dashboard/`.
+
+`EChart`, the raw ECharts wrapper that they draw through, is private. An app draws with `Chart` and a
+kind, and a chart that no kind draws becomes a new kind.
+
+The frame of the dashboard and the panels with no chart are in the core, under
+`@winterop-com/sokkel-ui/dashboard/`. These are `DashboardGrid`, `DashboardRow`, `StatPanel`,
+`ScoreTable`, `ThresholdLegend`, `TimeRange`, `VariablesBar` and the thresholds. Thus a dashboard of
+tiles needs no ECharts.
+
+**What loads, and when.** A page loads only the code that its charts need:
+
+- The core of ECharts loads with the first chart, with the canvas renderer, the legend and the tooltip.
+- Every chart type loads the first time an option draws with it. So does every other component and
+  mark: the grid, zoom, color scale and the lines that a series marks. Thus an app that draws only bars
+  loads the bar series and the grid, and never a line, a gauge or a sankey.
+- The SVG renderer loads only for an export to SVG. The title component loads only for an export with a
+  title.
+- The builder of a kind loads with the first chart of that kind, beside the engine. Thus, at start, a
+  page carries none of the code of the charts except `Chart`'s own. A page that draws lines never loads
+  the builder of a gauge or a sankey.
+- `chartLegend` names the legend of a kind and imports none. A frame loads that legend, and the shaping
+  that it shares with the builder, the first time the frame lists one. Thus a page carries no legend at
+  start, and a page of lines never carries the legend of a fan or a sankey.
+- The table mode of a legend loads `DataTable` the first time a legend is drawn as a table. Thus a list
+  legend carries none of it.
 
 ## Drawing a chart
 
@@ -46,18 +59,22 @@ export function RunsByJob({ runs }: { runs: readonly Run[] }) {
 ```
 
 `label` is what the chart shows, for a screen reader. Keep `rows` stable between renders, at module
-level or memoized: the chart is built again when they change. A chart fills its box, so give the
-box a size. Its colors, typefaces and sizes come from the theme it sits in: the page's, or that of a
-`data-theme-scope` around it, and it is drawn again when either changes.
+level or memoized: when they change, the chart is built again. A chart fills its box, so give the box a
+size. The colors, typefaces and sizes come from the theme around the chart. This is the theme of the
+page, or of a `data-theme-scope` around the chart. When either changes, the chart is drawn again.
 
-**In a frame.** `ChartFrame` puts a title, a subtitle, an Export menu (SVG and PNG), an expand
-button and a legend around a chart. Export is offered while a `Chart` inside can draw an image, so a
-frame around a `ChartGrid` has none. Expanding opens the chart and its legend near full screen
-through core's `WindowedPane`, as every expandable pane opens. `chartLegend`
-(`@winterop-com/sokkel-ui-charts/chart-legend`) gives the frame the legend for the same kind and
-spec, which the frame lists once that kind's legend has loaded, and the frame's state goes to the
-chart, so the legend hides and highlights what it lists. `legendFigures` writes each entry's figure
-beside it, a slice's or a stage's; `chartLegendItems` gives the entries themselves, for a test:
+**In a frame.** `ChartFrame` puts a title, a subtitle, an Export menu (SVG and PNG), an expand button
+and a legend around a chart.
+
+- **Export.** The frame offers Export while a `Chart` inside can draw an image. Thus a frame around a
+  `ChartGrid` has none.
+- **Expand.** The expand button opens the chart and its legend near full screen. It uses the core's
+  `WindowedPane`, as every expandable pane does.
+- **Legend.** `chartLegend` (`@winterop-com/sokkel-ui-charts/chart-legend`) gives the frame the legend
+  for the same kind and spec. The frame lists it after the legend of that kind loads. The state of the
+  frame goes to the chart, so the legend hides and highlights what it lists.
+- **Figures.** `legendFigures` writes the figure of each entry beside it, such as that of a slice or a
+  stage. `chartLegendItems` gives the entries themselves, for a test.
 
 ```tsx
 const SPEC: ChartSpec = { rows: RUNS, x: 'day', y: 'runs', series: 'project' }
@@ -72,27 +89,34 @@ export function RunsPerDay() {
 }
 ```
 
-**The data view.** A `Chart` or `ChartGrid` in a frame tells the frame what it draws, and the
-frame's Data button shows those rows as a table (`DataTable`, unframed and with no bar) in the
-chart's place, until Chart brings it back. The columns are the fields the spec reads, from the
-outermost in (a grid's facet, `path`, `x`, `series`), then the figures (a candlestick's `ohlc`
-fields, `y`, `value`, `history`, `points`), headed by their `fieldNames` and written with the spec's `format` and `unit`. A fan's
-`bands` stand around its `y` in quantile order: the bands' lows from the outermost in, the median,
-then their highs from the innermost out (`q10`, `q25`, `median`, `q75`, `q90`). The spec's
-`dataFields` add fields the chart does not draw but a reader needs beside it, such as the place the
-frame's title names or how far ahead a forecast reaches: after the drawn ones, headed by their
-`fieldNames` and written as they are. They live on the spec, beside the rows and `fieldNames` they
-read, so a `Chart`, a `ChartGrid` and a `ChartPanel` carry them to the frame alike. The first
-column stays pinned while the rest scroll sideways in a narrow frame. Every column is as wide as its
-longest cell or head, so a period such as `2020-01` reads whole and more figures fit; a column of
-labels stops growing at 14rem. The table loads the first time the view opens, so no page carries it at start.
-`defaultView`, or `view` with `onViewChange`, opens it from the start or from outside; `data={false}`
-leaves the button out, and a gauge, a single figure, has none. Every dashboard panel drawn in a frame
-(`ChartPanel`, `TimeSeriesPanel`, `BarPanel`, `ComboPanel`, `HeatmapPanel`, `RadarPanel`) takes
-`data`, `defaultView`, `view` and `onViewChange` and hands them to its frame, the view on by default.
+**The data view.** A `Chart` or `ChartGrid` in a frame tells the frame what it draws. The Data button
+of the frame then shows those rows as a table (`DataTable`, unframed and with no bar) in the place of
+the chart. The Chart button brings the chart back.
 
-`dataColumns(kind, spec, facet?)` (`@winterop-com/sokkel-ui-charts/data-columns`) gives the data
-view's columns in order, each with its `field` and `header`, so an app's test can pin what its
+- **Columns.** First come the fields that the spec reads, from the outermost in (the facet of a grid,
+  `path`, `x`, `series`). Then come the figures (the `ohlc` fields of a candlestick, `y`, `value`,
+  `history`, `points`). `fieldNames` gives the heads, and the `format` and `unit` of the spec write the
+  figures.
+- **Bands.** The `bands` of a fan are around its `y` in quantile order (`q10`, `q25`, `median`, `q75`,
+  `q90`). First come the lows of the bands from the outermost in, then the median, then the highs from
+  the innermost out.
+- **More fields.** The `dataFields` of the spec add fields that the chart does not draw but that a
+  reader needs beside it. Examples are the place that the title of the frame names, or how far ahead a
+  forecast reaches. They come after the drawn fields. `fieldNames` gives their heads, and they are
+  written as they are. They are on the spec, beside the rows and `fieldNames` that they read. Thus a
+  `Chart`, a `ChartGrid` and a `ChartPanel` all carry them to the frame.
+- **Width.** The first column stays pinned while the other columns scroll sideways in a narrow frame.
+  Every column is as wide as its longest cell or head. Thus a period such as `2020-01` is fully visible
+  and more figures fit. A column of labels stops at a width of 14rem.
+- **Load.** The table loads the first time the view opens, so no page carries it at start.
+- **Control.** `defaultView` opens the view from the start. `view` with `onViewChange` opens it from
+  outside. `data={false}` leaves the button out. A gauge, a single figure, has no button.
+- **Panels.** Every dashboard panel drawn in a frame takes `data`, `defaultView`, `view` and
+  `onViewChange`, and gives them to its frame. These panels are `ChartPanel`, `TimeSeriesPanel`,
+  `BarPanel`, `ComboPanel`, `HeatmapPanel` and `RadarPanel`. The view is on by default.
+
+`dataColumns(kind, spec, facet?)` (`@winterop-com/sokkel-ui-charts/data-columns`) gives the columns of
+the data view in order, each with its `field` and `header`. Thus a test in an app can check what its
 readers see:
 
 ```ts
@@ -101,18 +125,22 @@ import { dataColumns } from '@winterop-com/sokkel-ui-charts/data-columns'
 expect(dataColumns('fan', FORECAST).map((column) => column.header)).toEqual(['Week', 'q10', 'Median', 'q90', 'Project'])
 ```
 
-`dataCell` writes a row's cell as the view writes it, and `dataTrack` gives a column's width.
+`dataCell` writes the cell of a row as the view writes it, and `dataTrack` gives the width of a column.
 
-**Small multiples.** `ChartGrid` draws the same kind and fields once per label of `facet`, each
-from that label's rows, on one shared scale and in one set of colors, so one frame legend (with
-`fit` on the frame) serves them all. Each value axis is shared with the same axis of the others, so
-a `dual` chart's right axis with the other right axes and a `linked` chart's panels each with the
-same panel; a histogram's bins are cut from every chart's numbers, and a radar's spokes and a
-bullet chart's scale end where the furthest chart reaches.
+**Small multiples.** `ChartGrid` draws the same kind and fields once for each label of `facet`. Each
+chart draws the rows of its label. All charts have one shared scale and one set of colors. Thus one
+frame legend (with `fit` on the frame) serves them all.
 
-**In a dashboard.** `ChartPanel` is a dashboard panel of a `Chart`: the same `kind` and fields, with
-the panel's title, span in a `DashboardGrid`, legend and loading and empty states. Beside it, the
-dashboard panels draw what dashboards draw most, each with its own props:
+Each value axis is shared with the same axis of the other charts:
+
+- The right axis of a `dual` chart is shared with the other right axes.
+- Each panel of a `linked` chart is shared with the same panel of the others.
+- The bins of a histogram are cut from the numbers of every chart.
+- The spokes of a radar and the scale of a bullet chart end where the furthest chart reaches.
+
+**In a dashboard.** `ChartPanel` is a dashboard panel of a `Chart`. It takes the same `kind` and fields.
+It adds the title of the panel, its span in a `DashboardGrid`, a legend, and loading and empty states.
+The other dashboard panels draw what dashboards draw most, each with its own props:
 
 | Panel                                               | What it draws                                                                    | Story                                                 |
 | --------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -130,116 +158,126 @@ dashboard panels draw what dashboards draw most, each with its own props:
 | `DashboardGrid`, `DashboardRow`                     | The grid panels sit in, and a collapsible group of them under a heading          | Patterns/Monitoring/Dashboard panels, Apps/Dashboards |
 | `VariablesBar`, `TimeRangePicker`, `RefreshControl` | The bar of variables, the range and the refresh across a dashboard's top         | Patterns/Monitoring/Dashboard panels, Apps/Dashboards |
 
-The panels are thin: each shapes its props into rows and draws them with `Chart` and a kind, so a
-panel looks as its kind does and a chart a panel needs is a field of the kind. `BarPanel` draws
-`bar`; `TimeSeriesPanel` `area`, or `line` without a fill and `step` for steps; `ComboPanel`
-`dual`; `HeatmapPanel` `heatmap`; `RadarPanel` `radar`; and `GaugePanel` `gauge`.
+Each panel does little work: it shapes its props into rows and draws them with `Chart` and a kind. Thus
+a panel looks the same as its kind. If a panel needs something from a chart, that is a field of the
+kind. The panels draw these kinds:
 
-Every panel takes a `menu` of dropdown items behind a more button in its head, and the panels that
-open in a window take `expanded` with `onExpandedChange`, so the app's own menu can open one as
-its expand button does (Patterns/Monitoring/Dashboard panels, Panel menus). `RefreshControl`
-offers the app's own `intervals` and, with `onPausedChange`, a pause that keeps the interval for
-when it resumes.
+- `BarPanel` draws `bar`.
+- `TimeSeriesPanel` draws `area`, or `line` without a fill, or `step` for steps.
+- `ComboPanel` draws `dual`.
+- `HeatmapPanel` draws `heatmap`.
+- `RadarPanel` draws `radar`.
+- `GaugePanel` draws `gauge`.
+
+Every panel takes a `menu` of dropdown items, behind a more button in its head. The panels that open in
+a window take `expanded` with `onExpandedChange`. Thus the app's own menu can open a panel as its expand
+button does (Patterns/Monitoring/Dashboard panels, Panel menus). `RefreshControl` offers the app's own
+`intervals`. With `onPausedChange` it also offers a pause, which keeps the interval for when the refresh
+starts again.
 
 ## The spec
 
-What a chart reads. Each kind reads some of these fields; its row in the tables below says which.
+The spec is what a chart reads. Each kind reads some of these fields. The row of the kind in the tables
+below says which.
 
-| Field            | What it says                                                                                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rows`           | The rows the chart reads, one record of named fields each.                                                                                                                                                    |
-| `x`              | The field along the category axis, or the first number for a kind that plots two.                                                                                                                             |
-| `y`              | The field, or fields, whose numbers are drawn.                                                                                                                                                                |
-| `series`         | The field that splits the rows into series.                                                                                                                                                                   |
-| `value`          | A third field some kinds read: a point's size, a bullet's target.                                                                                                                                             |
-| `aggregate`      | How the values that fall in one place are combined (`sum`, `count`, `avg`, `min`, `max`, `median`, `p90`), or one per `y`.                                                                                    |
-| `stack`          | Bars and areas stacked (`stacked`), or as shares of each category's total (`percent`).                                                                                                                        |
-| `horizontal`     | Bars running sideways, categories down the side.                                                                                                                                                              |
-| `order`          | Categories in this order first.                                                                                                                                                                               |
-| `seriesOrder`    | Series in this order first.                                                                                                                                                                                   |
-| `colors`         | A color token for a series or a category by its name, such as `status-failed`; `muted-foreground/45` draws it at 45% opacity.                                                                                 |
-| `statuses`       | Series and categories named for a state in that state's status color: `true` for the run states, or the app's own `StatusMap` (as `StatusChip` reads it); a name in `colors` keeps its own token.             |
-| `palette`        | The color tokens series and categories take in turn where `colors` names none, in place of the theme's order.                                                                                                 |
-| `format`         | How a figure is written in tooltips, labels and the value axis' ticks; a tick's figure is written short, so `1,500 GB` reads `1.5K GB`.                                                                       |
-| `unit`           | A unit written after each figure, such as `s` or `%`, or one per `y` field.                                                                                                                                   |
-| `fieldNames`     | What a field is called where the chart names it.                                                                                                                                                              |
-| `dataFields`     | Fields the chart does not draw, shown after its own in a frame's data view, written as they are.                                                                                                              |
-| `smooth`         | A line drawn smooth rather than straight between points.                                                                                                                                                      |
-| `labelEvery`     | Labels every nth category on the category axis.                                                                                                                                                               |
-| `formatCategory` | How a category is written on the category axis and as the tooltip's title, such as an hour `15:00` as `15:00-16:00`; the rows, `order` and `marks` keep the category itself.                                  |
-| `gap`            | How far apart bars stand: `tight` draws a histogram's tall bars, nearly touching.                                                                                                                             |
-| `quiet`          | Bars and lines on a quiet axis: no value axis or lines across, the categories in mono.                                                                                                                        |
-| `baseline`       | A bar of zero drawn as a line one pixel high, so an empty category still shows.                                                                                                                               |
-| `fill`           | How an area is filled: `solid`, `gradient`, fading from its line toward the axis, or `none`.                                                                                                                  |
-| `showScale`      | A heatmap's color scale shown beside the grid.                                                                                                                                                                |
-| `total`          | A ring's total written in its middle with this word under it; under a gauge's figure, the word alone.                                                                                                         |
-| `fit`            | A scatter's axes, or a line's, an area's or a step's value axis, fitted to the figures rather than starting at zero: a pulse, a temperature.                                                                  |
-| `minStep`        | The least step between the value axis' ticks: `1` for counts, so 0 to 1 ticks at 0 and 1, never at 0.2. The dashboard panels set it from `decimals`, one step of the last place written.                      |
-| `bins`           | How many bins a histogram splits its numbers into, or `{ width }` for how wide each is, with `start` and `count` for the edges themselves.                                                                    |
-| `steps`          | Steps along the value axis, each a `value` where it starts, a `color` token and a `label`: thresholds, bands. A line draws each after the first as a dashed line across, kept when the legend hides a series. |
-| `min`, `max`     | Where the value axis starts and ends, for a kind that fixes it, such as a gauge's dial or a heatmap's scale.                                                                                                  |
-| `words`          | The words a chart writes itself (Count, Total, Rise, Fall, Open, Close, Target and others), for translation.                                                                                                  |
-| `path`           | The fields from the outermost in, for a kind that nests or flows through stages.                                                                                                                              |
-| `dial`           | A gauge's shape: `arc` (the default), `ring`, `half`, `bands` or `needle`.                                                                                                                                    |
-| `panels`         | How each panel of a linked chart is drawn, by its field's or series' name: `mark` (`bar`, `line`, `area`), `hang`, `weight`.                                                                                  |
-| `scales`         | Whether a linked chart's panels share one value scale: `shared` for panels split by `series`, `own` for separate fields.                                                                                      |
-| `zoom`           | The part of a linked or candlestick chart's axis in view at first: `[from, to]` in percent, or the first and last category.                                                                                   |
-| `stacks`         | The stack each series joins, by its name; series sharing one are drawn on top of each other.                                                                                                                  |
-| `dashed`         | Series drawn as a thin dashed line with no area: a reference, such as a target or the period before.                                                                                                          |
-| `layers`         | How a two-axis chart draws each series or field, by its name: `mark` (`bar`, `line`) and `axis` (`left`, `right`).                                                                                            |
-| `axes`           | A two-axis chart's axes, `left` and `right`: each one's `name`, `unit`, `format`, `minStep`, `min` and `max`. A chart of one value axis reads the `unit` of `left` for its ticks.                             |
-| `rims`           | Where each radar spoke ends, by its category's name, in place of the one scale.                                                                                                                               |
-| `round`          | A radar's rings drawn as circles rather than polygons.                                                                                                                                                        |
-| `levels`         | How many rings a radar's scale is drawn with.                                                                                                                                                                 |
-| `scale`          | The color tokens a heatmap's scale runs through: one shades from the card to it, several are stepped through.                                                                                                 |
-| `small`          | A gauge's figure written at the small size, for a dial in a small box.                                                                                                                                        |
-| `bands`          | A fan's bands from the outermost in, each from its `low` field to its `high` field, with a `label` (the fields' figures, `10-90`, by default).                                                                |
-| `points`         | The field drawn as dots, not a line: a fan's observed truth.                                                                                                                                                  |
-| `history`        | The field drawn as a solid line on the rows before a fan's forecast starts.                                                                                                                                   |
-| `bridge`         | Whether a fan's median is drawn from the last `history` figure, so history and forecast read as one line; true by default.                                                                                    |
-| `marks`          | Lines down the chart at categories of `x`, each dashed, with a `label` at its top and a `color` token: where a forecast starts.                                                                               |
-| `ohlc`           | The fields a candlestick reads its `open`, `high`, `low` and `close` from, its `volume` drawn as bars in a panel under it, and its `style`: `candles` (the default) or `bars`.                                |
-| `averages`       | Moving averages a candlestick draws over its closes, each a line over this many categories: `[5, 20]`.                                                                                                        |
+| Field            | What it says                                                                                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rows`           | The rows the chart reads, one record of named fields each.                                                                                                                                                                          |
+| `x`              | The field along the category axis, or the first number for a kind that plots two.                                                                                                                                                   |
+| `y`              | The field, or fields, whose numbers are drawn.                                                                                                                                                                                      |
+| `series`         | The field that splits the rows into series.                                                                                                                                                                                         |
+| `value`          | A third field some kinds read: a point's size, a bullet's target.                                                                                                                                                                   |
+| `aggregate`      | How the values that fall in one place are combined (`sum`, `count`, `avg`, `min`, `max`, `median`, `p90`), or one per `y`.                                                                                                          |
+| `stack`          | Bars and areas stacked (`stacked`), or as shares of each category's total (`percent`).                                                                                                                                              |
+| `horizontal`     | Bars running sideways, categories down the side.                                                                                                                                                                                    |
+| `order`          | Categories in this order first.                                                                                                                                                                                                     |
+| `seriesOrder`    | Series in this order first.                                                                                                                                                                                                         |
+| `colors`         | A color token for a series or a category by its name, such as `status-failed`; `muted-foreground/45` draws it at 45% opacity.                                                                                                       |
+| `statuses`       | Gives series and categories named for a state the status color of that state: `true` for the run states, or the app's own `StatusMap` (as `StatusChip` reads it). A name in `colors` keeps its own token.                           |
+| `palette`        | The color tokens that series and categories take in turn where `colors` names none, in place of the order of the theme.                                                                                                             |
+| `format`         | How a figure is written in tooltips, labels and the ticks of the value axis. The figure of a tick is written short, so `1,500 GB` reads `1.5K GB`.                                                                                  |
+| `unit`           | A unit written after each figure, such as `s` or `%`, or one per `y` field.                                                                                                                                                         |
+| `fieldNames`     | What a field is called where the chart names it.                                                                                                                                                                                    |
+| `dataFields`     | Fields the chart does not draw, shown after its own in a frame's data view, written as they are.                                                                                                                                    |
+| `smooth`         | A line drawn smooth rather than straight between points.                                                                                                                                                                            |
+| `labelEvery`     | Labels every nth category on the category axis.                                                                                                                                                                                     |
+| `formatCategory` | How a category is written on the category axis and as the title of the tooltip, such as an hour `15:00` as `15:00-16:00`. The rows, `order` and `marks` keep the category itself.                                                   |
+| `gap`            | How far apart bars stand: `tight` draws a histogram's tall bars, nearly touching.                                                                                                                                                   |
+| `quiet`          | Bars and lines on a quiet axis: no value axis or lines across, the categories in mono.                                                                                                                                              |
+| `baseline`       | A bar of zero drawn as a line one pixel high, so an empty category still shows.                                                                                                                                                     |
+| `fill`           | How an area is filled: `solid`, `gradient`, fading from its line toward the axis, or `none`.                                                                                                                                        |
+| `showScale`      | A heatmap's color scale shown beside the grid.                                                                                                                                                                                      |
+| `total`          | The word under the total in the middle of a ring. Under the figure of a gauge, only the word is written.                                                                                                                            |
+| `fit`            | Fits the axes to the figures, so that they do not start at zero: a pulse, a temperature. It applies to the axes of a scatter, and to the value axis of a line, an area or a step.                                                   |
+| `minStep`        | The smallest step between the ticks of the value axis: `1` for counts, so 0 to 1 ticks at 0 and 1, never at 0.2. The dashboard panels set it from `decimals`, one step of the last place written.                                   |
+| `bins`           | How many bins a histogram splits its numbers into, or `{ width }` for how wide each is, with `start` and `count` for the edges themselves.                                                                                          |
+| `steps`          | Steps along the value axis, each a `value` where it starts, a `color` token and a `label`: thresholds, bands. A line draws each step after the first as a dashed line across. The dashed lines stay when the legend hides a series. |
+| `min`, `max`     | Where the value axis starts and ends, for a kind that fixes it, such as a gauge's dial or a heatmap's scale.                                                                                                                        |
+| `words`          | The words a chart writes itself (Count, Total, Rise, Fall, Open, Close, Target and others), for translation.                                                                                                                        |
+| `path`           | The fields from the outermost in, for a kind that nests or flows through stages.                                                                                                                                                    |
+| `dial`           | A gauge's shape: `arc` (the default), `ring`, `half`, `bands` or `needle`.                                                                                                                                                          |
+| `panels`         | How each panel of a linked chart is drawn, by its field's or series' name: `mark` (`bar`, `line`, `area`), `hang`, `weight`.                                                                                                        |
+| `scales`         | Whether a linked chart's panels share one value scale: `shared` for panels split by `series`, `own` for separate fields.                                                                                                            |
+| `zoom`           | The part of a linked or candlestick chart's axis in view at first: `[from, to]` in percent, or the first and last category.                                                                                                         |
+| `stacks`         | The stack each series joins, by its name; series sharing one are drawn on top of each other.                                                                                                                                        |
+| `dashed`         | Series drawn as a thin dashed line with no area: a reference, such as a target or the period before.                                                                                                                                |
+| `layers`         | How a two-axis chart draws each series or field, by its name: `mark` (`bar`, `line`) and `axis` (`left`, `right`).                                                                                                                  |
+| `axes`           | The axes of a two-axis chart, `left` and `right`: the `name`, `unit`, `format`, `minStep`, `min` and `max` of each. A chart of one value axis reads the `unit` of `left` for its ticks.                                             |
+| `rims`           | Where each radar spoke ends, by its category's name, in place of the one scale.                                                                                                                                                     |
+| `round`          | A radar's rings drawn as circles rather than polygons.                                                                                                                                                                              |
+| `levels`         | How many rings a radar's scale is drawn with.                                                                                                                                                                                       |
+| `scale`          | The color tokens of the scale of a heatmap. With one token, the scale shades from the card to it. With several, the scale moves through them in steps.                                                                              |
+| `small`          | A gauge's figure written at the small size, for a dial in a small box.                                                                                                                                                              |
+| `bands`          | A fan's bands from the outermost in, each from its `low` field to its `high` field, with a `label` (the fields' figures, `10-90`, by default).                                                                                      |
+| `points`         | The field drawn as dots, not a line: a fan's observed truth.                                                                                                                                                                        |
+| `history`        | The field drawn as a solid line on the rows before a fan's forecast starts.                                                                                                                                                         |
+| `bridge`         | Whether the median of a fan is drawn from the last `history` figure, so that history and forecast look like one line. True by default.                                                                                              |
+| `marks`          | Lines down the chart at categories of `x`, each dashed, with a `label` at its top and a `color` token: where a forecast starts.                                                                                                     |
+| `ohlc`           | The fields that a candlestick reads its `open`, `high`, `low` and `close` from. Its `volume` is drawn as bars in a panel under it. Its `style` is `candles` (the default) or `bars`.                                                |
+| `averages`       | Moving averages a candlestick draws over its closes, each a line over this many categories: `[5, 20]`.                                                                                                                              |
 
-**Ticks.** A value axis writes its ticks as the tooltips write its figures: by `format`, then the
-unit, so ticks and tooltips never disagree on a unit. Ticks are short: the figure `format` writes
-for a tick's value is swapped for a compact one (`1.5K` for 1,500, up to two decimals below ten),
-keeping the words around it, so `1,500 GB` reads `1.5K GB`. A `format` that writes another figure,
-as one that moves to a larger unit does (`1.50 TB`), is kept as it writes it. `axes.left.unit` is
-the ticks' unit in place of the spec's on a chart of one value axis, and an axis with a `format` of
-its own in `axes` writes its ticks with it, unit and all. Figures stacked to 100% are written in
-percent; a needle gauge's ticks and a heatmap's scale follow `format` too. A builder that draws a
-value axis writes its ticks with `tickWriter` from `kinds/axes.ts`. Ticks never stand closer than
-`minStep`, on charts that share one scale too: a dashboard panel sets it from its `decimals`, one
-step of the last place written, so a panel of counts (`decimals={0}`) ticks at whole figures and
-never between two figures it can write.
+**Ticks.** A value axis writes its ticks as the tooltips write their figures: by `format`, then the
+unit. Thus ticks and tooltips always agree on a unit.
 
-**Dates.** A `Date` in the rows is read by the reader's own calendar: a category of its local day,
-`2026-03-01`, with its time after it where it is not midnight, `2026-03-01 10:00`, so two hours of
-one day stay two categories. A histogram writes its bins' edges to the decimals their width needs,
-`0.002–0.004`, unless `format` writes them.
+- **Short figures.** `format` writes a figure for the value of a tick. The axis replaces that figure
+  with a compact one (`1.5K` for 1,500, up to two decimals below ten). It keeps the words around the
+  figure, so `1,500 GB` reads `1.5K GB`. If `format` writes a different figure, the axis keeps it. An
+  example is a `format` that moves to a larger unit (`1.50 TB`).
+- **Units.** On a chart of one value axis, `axes.left.unit` is the unit of the ticks in place of that of
+  the spec. An axis with a `format` of its own in `axes` writes its ticks with it, unit included.
+- **Percent.** Figures stacked to 100% are written in percent.
+- **Other scales.** The ticks of a needle gauge and the scale of a heatmap also follow `format`.
+- **In code.** A builder that draws a value axis writes its ticks with `tickWriter` from
+  `kinds/axes.ts`.
+- **Distance.** Ticks are never closer than `minStep`, also on charts that share one scale. A dashboard
+  panel sets `minStep` from its `decimals`, one step of the last place written. Thus a panel of counts
+  (`decimals={0}`) has ticks at whole figures, and never between two figures that it can write.
 
-**Categories.** `formatCategory` writes a category where the chart shows it: on the category
-axis and as the tooltip's title, on the kinds with a category axis (`bar`, `line`, `area`, `step`,
-`range`, `fan`, `heatmap`, `dual`, `linked`, `candlestick`, `boxplot`, `waterfall`, `bullet` and
-`rose`). The
-category stays the key everywhere else: the rows, `order`, `marks`, `zoom` and the frame's data
-view, which shows the rows as they are.
+**Dates.** A `Date` in the rows is read by the reader's own calendar. It becomes a category of its local
+day, `2026-03-01`. If the time is not midnight, the time comes after the day, `2026-03-01 10:00`. Thus
+two hours of one day stay two categories. A histogram writes the edges of its bins to the decimals that
+their width needs, `0.002–0.004`, unless `format` writes them.
+
+**Categories.** `formatCategory` writes a category where the chart shows it: on the category axis and
+as the title of the tooltip. It applies to the kinds with a category axis: `bar`, `line`, `area`,
+`step`, `range`, `fan`, `heatmap`, `dual`, `linked`, `candlestick`, `boxplot`, `waterfall`, `bullet` and
+`rose`. The category stays the key everywhere else: the rows, `order`, `marks`, `zoom` and the data view
+of the frame. The data view shows the rows as they are.
 
 ```tsx
 <Chart kind="bar" label="Runs per hour" rows={RUNS} x="hour" y="runs" formatCategory={(hour) => `${hour}-${next(hour)}`} />
 ```
 
-**Missing figures.** A tooltip lists the series with a figure at the category under the pointer.
-A series with none there, as a stack missing one of its series, draws nothing at that category, so
-the tooltip leaves it out rather than writing a placeholder for it, as a fan's tooltip leaves out a
-band with no figure.
+**Missing figures.** A tooltip lists the series that have a figure at the category under the pointer. A
+series with no figure there draws nothing at that category, as when a stack does not have one of its
+series. The tooltip then leaves the series out and does not write a placeholder for it. In the same way,
+the tooltip of a fan leaves out a band with no figure.
 
 ## The kinds
 
-The registry is `packages/charts/src/kinds/index.ts`; each kind is one builder in its own file
-there, and its doc comment says what it draws and which fields it reads. Stories are named as they
-appear in Storybook.
+The registry is `packages/charts/src/kinds/index.ts`. Each kind is one builder in its own file there.
+The doc comment of the builder says what it draws and which fields it reads. Stories have the names that
+they have in Storybook.
 
 ### Categories and time
 
@@ -297,12 +335,16 @@ appear in Storybook.
 | `gauge` | One figure on a dial, in the color of the step it reaches, in the shape `dial` picks    | `y`, `aggregate`, `steps`, `min`, `max`, `dial`, `total`, `small`, `colors`, `format`, `unit` | Charts/Gauges |
 | `rings` | Concentric rings, one per label of `series` or per `y` field, each filling to its share | `y`, `series`, `aggregate`, `seriesOrder`, `min`, `max`, `colors`, `format`, `unit`           | Charts/Gauges |
 
-The dials: `arc`, the default, an open dial filled to the figure with the steps as a thin band
-outside it; `ring`, the same as a progress ring over a full circle; `half`, a half circle low
-enough for a stat tile, for a box about twice as wide as it is tall; `bands`, a graded arc in the
-steps' colors with a triangle pointing at the figure; and `needle`, a speedometer with ticks, round
-figures and a needle. `GaugePanel` draws the `gauge` kind's arc, so a dashboard's gauges match
-the charts'; on a phone gauges stand two to a row, their figures at `--chart-stat-size-small`.
+The dials are:
+
+- `arc`, the default: an open dial filled to the figure, with the steps as a thin band outside it.
+- `ring`: the same as a progress ring over a full circle.
+- `half`: a half circle, low enough for a stat tile. It is for a box about twice as wide as it is tall.
+- `bands`: a graded arc in the colors of the steps, with a triangle that points at the figure.
+- `needle`: a speedometer with ticks, round figures and a needle.
+
+`GaugePanel` draws the arc of the `gauge` kind, so the gauges of a dashboard match those of the charts.
+On a phone, gauges are two to a row, with their figures at `--chart-stat-size-small`.
 
 ### Linked
 
@@ -310,14 +352,18 @@ the charts'; on a phone gauges stand two to a row, their figures at `--chart-sta
 | -------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | `linked` | Panels on one shared axis, one per `y` field or per series, pointed at and zoomed together | `x`, `y`, `series`, `aggregate`, `order`, `seriesOrder`, `scales`, `panels`, `zoom`, `colors`, `fill`, `smooth`, `fieldNames`, `format`, `unit`, `labelEvery`, `formatCategory` | Charts/Linked |
 
-Each panel has a value axis of its own. Panels split by `series` share one scale, fitted to the days
-in view, so a panel's height compares with the others'; panels of separate `y` fields keep their own, as rain in
-millimeters beside flow in cubic meters; `scales` (`shared`, `own`) picks otherwise. Pointing at a category points at it in every panel, and
-one zoom moves them all: the slider under the last panel, a drag across a panel, or a pinch (Ctrl
-and the wheel with a mouse). `panels` draws each, by its field's or series' name, as bars, a line
-or an area (`mark`), hanging from its top on an inverted axis (`hang`), as rain hangs over the
-flow it feeds, and sets its share of the height (`weight`). `zoom` opens it on a window. Hiding a
-series in the legend drops its panel.
+Each panel has a value axis of its own.
+
+- **Scale.** Panels split by `series` share one scale, fitted to the days in view. Thus you can compare
+  the height of a panel with that of the others. Panels of separate `y` fields keep their own scale, as
+  for rain in millimeters beside flow in cubic meters. `scales` (`shared`, `own`) changes this.
+- **Pointer and zoom.** When you point at a category, every panel points at it. One zoom moves all the
+  panels: the slider under the last panel, a drag across a panel, or a pinch. With a mouse, the pinch is
+  Ctrl and the wheel. `zoom` sets the part in view at first.
+- **Drawing.** `panels` says how to draw each panel, by the name of its field or series. `mark` draws
+  bars, a line or an area. `hang` draws the panel down from its top on an inverted axis, as for rain
+  above the flow that it feeds. `weight` sets its share of the height.
+- **Legend.** When you hide a series in the legend, its panel goes away.
 
 ### Open, high, low and close
 
@@ -325,43 +371,55 @@ series in the legend drops its panel.
 | ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
 | `candlestick` | Prices or readings over time: a candle per category from its open to its close, low to high | `x`, `ohlc`, `averages`, `order`, `zoom`, `colors`, `palette`, `smooth`, `format`, `unit`, `fieldNames`, `words`, `labelEvery`, `formatCategory` | Charts/Candlestick |
 
-A category that closes at or above its open rises, in the `good` tone, and one below falls, in the
-`critical` tone, as a waterfall's rises and falls; `colors` names others for the words `Rise` and
-`Fall`, and the legend hides either. Several rows of one category make one candle: the first open,
-the last close, the highest high and the lowest low, so hourly readings draw daily candles. The
-value axis fits the figures in view. `ohlc.volume` adds a panel of bars under the candles on the
-same axis, each in its candle's tone, named through `fieldNames` and written with the second
-`unit`; `averages` draws a moving average of the closes per span, `Average 5`, in the palette's
-colors. `zoom` adds the linked chart's zoom: a slider under the panels, a drag or a pinch, moving
-both panels together. `ohlc.style` `bars` draws a line from the low to the high with a tick left at
-the open and right at the close in place of each candle. The tooltip writes Open, High, Low and
-Close, the averages and the volume.
+- **Tones.** A category that closes at or above its open rises, in the `good` tone. One that closes
+  below its open falls, in the `critical` tone. The rises and falls of a waterfall are the same.
+  `colors` gives other colors for the words `Rise` and `Fall`, and the legend can hide either.
+- **Rows.** Several rows of one category make one candle: the first open, the last close, the highest
+  high and the lowest low. Thus hourly readings draw daily candles.
+- **Axis.** The value axis fits the figures in view.
+- **Volume.** `ohlc.volume` adds a panel of bars under the candles on the same axis. Each bar is in the
+  tone of its candle. `fieldNames` gives the name of the volume, and the second `unit` its unit.
+- **Averages.** `averages` draws a moving average of the closes for each span, `Average 5`, in the
+  colors of the palette.
+- **Zoom.** `zoom` adds the zoom of the linked chart: a slider under the panels, a drag or a pinch. It
+  moves both panels together.
+- **Bars.** `ohlc.style` `bars` draws a line from the low to the high in place of each candle. The line
+  has a tick on the left at the open and on the right at the close.
+- **Tooltip.** The tooltip writes Open, High, Low and Close, the averages and the volume.
 
 ## Adding a kind
 
-1. **A builder.** A file under `packages/charts/src/kinds/`, exporting a `ChartBuilder`: a function
-   of the spec, the theme's look and the legend's hidden names that returns an ECharts option. Every
-   color comes from the look (`look.token`, `colorOf`, `look.mix`) and every size from `look.size`,
-   so a theme reaches it; every corner from `look.corner`. Its doc comment says what it draws and
-   which fields it reads. Shaping rows into figures goes in a function of its own, in the builder's
-   file or in `data.ts`, `stats.ts` or `shapes.ts`, where a test can reach it. A builder imports
-   what it shares with others (`written` from `kinds/spec.ts`, the axes, ticks and marks from
-   `kinds/axes.ts`), and another builder's file only to draw through that builder, as `step` draws
-   through `line`, so a kind loads only the builders it draws with.
-2. **The registry.** Add the builder to `KINDS` in `kinds/index.ts`, its file to `FILES` in
-   `kinds/load.ts`, so it loads the first time a chart of the kind is drawn, and its legend to
-   `LEGENDS` in `kinds/legends.ts`: `seriesLegend` for one entry per series, a legend of its own
-   for slices, bands or branches, or `none`. A legend and the shaping it shares with the builder
-   live in a `kinds/legend-*.ts` file of their own (`legend-series.ts` for the light ones), where
-   the builder imports the shaping from, so a legend never loads a builder or another kind's legend. A field the spec lacks
-   joins `ChartSpec` in `kinds/spec.ts`, documented, and this file's table. The builder's file is
-   private, reached through the registry: name it in `PRIVATE` in `scripts/components-index.ts`
-   beside the other kinds.
-3. **The engine.** A chart type or component outside the base set joins the `SERIES` or
-   `COMPONENTS` map in `engine.ts`, so it loads on first use. Never add it to the base set, the `use([...])` call in `init`.
-4. **Tests.** The kind's spec in `kinds/kinds.test.ts`, so it is drawn and its legend listed, and a
-   test for each piece of shaping.
-5. **Stories.** In `src/stories/charts/`, drawn with `Framed` from `Ground.tsx` from the Tidevann
-   fixtures in `src/stories/fixtures/`, from the simplest spec to the fullest. Name a story, or its
-   section, for the kind ("Treemap", "Box plot"), so a search of the catalog for the kind finds it;
+1. **A builder.** Add a file under `packages/charts/src/kinds/` that exports a `ChartBuilder`. This is a
+   function of the spec, the look of the theme and the hidden names of the legend. It returns an ECharts
+   option.
+    - Take every color from the look (`look.token`, `colorOf`, `look.mix`), every size from `look.size`
+      and every corner from `look.corner`. Thus a theme can change them.
+    - In its doc comment, say what it draws and which fields it reads.
+    - Put the code that shapes rows into figures in a function of its own, where a test can reach it.
+      Put that function in the file of the builder, or in `data.ts`, `stats.ts` or `shapes.ts`.
+    - Import what the builder shares with others: `written` from `kinds/spec.ts`, and the axes, ticks
+      and marks from `kinds/axes.ts`.
+    - Import the file of another builder only to draw through that builder, as `step` draws through
+      `line`. Thus a kind loads only the builders that it draws with.
+2. **The registry.** Add the kind in these places:
+    - Add the builder to `KINDS` in `kinds/index.ts`.
+    - Add its file to `FILES` in `kinds/load.ts`, so it loads the first time a chart of the kind is
+      drawn.
+    - Add its legend to `LEGENDS` in `kinds/legends.ts`. Use `seriesLegend` for one entry per series, a
+      legend of its own for slices, bands or branches, or `none`.
+    - Put a legend, and the shaping that it shares with the builder, in a `kinds/legend-*.ts` file of
+      its own (`legend-series.ts` for the light ones). The builder imports the shaping from there. Thus
+      a legend never loads a builder or the legend of another kind.
+    - If the spec does not have a field that you need, add the field to `ChartSpec` in `kinds/spec.ts`,
+      document it, and add it to the table in this file.
+    - The file of the builder is private, and code reaches it through the registry. Name it in `PRIVATE`
+      in `scripts/components-index.ts`, beside the other kinds.
+3. **The engine.** If the kind needs a chart type or component outside the base set, add that to the
+   `SERIES` or `COMPONENTS` map in `engine.ts`, so it loads on first use. Never add it to the base set,
+   the `use([...])` call in `init`.
+4. **Tests.** Add the spec of the kind to `kinds/kinds.test.ts`, so the test draws it and lists its
+   legend. Add a test for each piece of shaping.
+5. **Stories.** Add stories in `src/stories/charts/`, from the simplest spec to the fullest. Draw them
+   with `Framed` from `Ground.tsx`, from the Tidevann fixtures in `src/stories/fixtures/`. Name a story,
+   or its section, for the kind ("Treemap", "Box plot"), so that a search of the catalog finds the kind.
    `src/rules.test.ts` checks every kind. Add the kind to the tables above.
