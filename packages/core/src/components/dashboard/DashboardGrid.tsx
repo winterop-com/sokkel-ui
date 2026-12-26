@@ -218,6 +218,8 @@ export function DashboardPanel({
                     className={cn(
                         'flex min-w-0 items-baseline gap-2',
                         figure !== undefined ? 'shrink' : tools !== null ? 'grow basis-32' : 'flex-1',
+                        // 16 between them, so that the subtitle and the figure do not read as one phrase
+                        figure !== undefined && subtitle !== undefined && 'mr-2',
                     )}
                 >
                     <h3 className="truncate text-sm font-medium">{title}</h3>

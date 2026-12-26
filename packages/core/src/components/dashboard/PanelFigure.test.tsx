@@ -32,4 +32,17 @@ describe('PanelFigure', () => {
         expect(head?.[1]).toContain('flex-wrap')
         expect(head?.[0].indexOf('Runs')).toBeLessThan(head?.[0].indexOf('81') ?? -1)
     })
+
+    it('stands 16 after a subtitle in a dashboard panel head, and 8 after a title', () => {
+        const start = (subtitle?: string) =>
+            /<header[^>]*><div class="([^"]+)"/.exec(
+                renderToStaticMarkup(
+                    <DashboardPanel title="Runs" subtitle={subtitle} figure={{ value: 81 }}>
+                        body
+                    </DashboardPanel>,
+                ),
+            )?.[1]
+        expect(start('today')).toContain('mr-2')
+        expect(start()).not.toContain('mr-2')
+    })
 })
